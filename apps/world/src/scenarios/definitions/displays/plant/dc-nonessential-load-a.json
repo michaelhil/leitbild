@@ -1,0 +1,176 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/dc-nonessential-load-a",
+  "of": "tools/display",
+  "means": "Train A Discretionary UPS Loads: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 12,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 19,
+      "height": 11,
+      "nodes": [
+      {
+      "id": "dcInverterA",
+      "x": 0.5,
+      "y": 3.875,
+      "width": 9,
+      "height": 0.25,
+      "ports": { "acOutlet": { "x": 5, "y": 4, "face": "top" }, "dcInlet": { "x": 5, "y": 4, "face": "bottom" } },
+      "text": { "x": 9.75, "y": 3.3333333333333335, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "vitalBatteryA",
+      "x": 4,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 5, "y": 8, "face": "bottom" }, "outlet": { "x": 5, "y": 6, "face": "top" } },
+      "text": { "x": 6, "y": 6.333333333333333, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "dcNonessentialLoadA",
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 1, "y": 2, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.6666666666666666, "width": 5.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 8,
+      "y": 0,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 9, "y": 1, "face": "bottom" } },
+      "text": { "x": 10, "y": 0.16666666666666666, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 4,
+      "y": 9,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 5, "y": 9, "face": "top" } },
+      "text": { "x": 6, "y": 8.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-a-to-discretionary-load-a.0", "points": [[1, 4], [1, 2]], "gaps": [] },
+      { "id": "s1.edge", "points": [[9, 4], [9, 1]], "gaps": [] },
+      { "id": "battery-a-to-inverter-a.0", "points": [[5, 6], [5, 4]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 9], [5, 8]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "bcad46763c1f9602f3140940e6bf533a2d5675281633713cc3def9d2a37eeb07"
+      },
+      "nodes": [
+      {
+      "id": "vitalBatteryA",
+      "class": "bus",
+      "label": "Vital DC Supply A — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply A",
+      "element": "vital-battery-a"
+      },
+      {
+      "id": "dcInverterA",
+      "class": "bus",
+      "label": "DC Inverter A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter A",
+      "element": "dc-inverter-a"
+      },
+      {
+      "id": "dcNonessentialLoadA",
+      "class": "bus",
+      "label": "Train A Discretionary UPS Loads",
+      "bindings": [],
+      "shortLabel": "UPS discretionary A",
+      "element": "dc-nonessential-load-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus A"],
+      "far": [
+      {
+      "id": "safetyBusA",
+      "label": "Bus A",
+      "element": "safety-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to AFW valve ×2, ARV ×2 +4 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
+      "far": [
+      { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
+      { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
+      { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
+      { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
+      { "id": "plantControlsLoadA", "label": "Controls A", "element": "plant-controls-load-a", "bindings": [] },
+      { "id": "deltaTChannelA", "label": "dT channel A", "element": "delta-t-channel-a", "bindings": [] },
+      { "id": "deltaTChannelC", "label": "dT channel C", "element": "delta-t-channel-c", "bindings": [] },
+      { "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-a-to-discretionary-load-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Train A Discretionary UPS Loads" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

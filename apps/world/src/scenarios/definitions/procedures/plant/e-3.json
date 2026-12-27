@@ -1,0 +1,294 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/e-3",
+  "of": "tools/procedure",
+  "means": "E-3 Steam Generator Tube Rupture, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "E-3 Steam Generator Tube Rupture" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from E-3 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "identify-ruptured-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Identify ruptured SG",
+        "does": ["Identify the ruptured SG using the following detection paths in priority order"],
+        "cautions": [
+          "Positive identification is critical — isolating the wrong SG removes a working heat sink and worsens the radiological release",
+          "Time: 10 minutes of SGTR diagnosis from E-0 — leak duration drives release magnitude"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-N16: SG-A main steam line N-16 radiation monitor", "variable": "sg-a.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-B-N16: SG-B main steam line N-16 radiation monitor", "variable": "sg-b.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-C-N16: SG-C main steam line N-16 radiation monitor", "variable": "sg-c.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-D-N16: SG-D main steam line N-16 radiation monitor", "variable": "sg-d.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "AEJ-RAD: Condenser air-ejector radiation monitor" }
+          ]
+        }
+      },
+      "contains": {
+        "ruptured-sg-identified-positively-via-path": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Ruptured SG identified positively via path 1 (N-16)",
+            "because": "N-16 specificity allows immediate isolation",
+            "to": "../verify-intact-sg-available"
+          }
+        },
+        "ruptured-sg-identified-via-paths-2": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Ruptured SG identified via paths 2-4 with corroborating evidence",
+            "because": "Multi-path agreement is operationally equivalent to direct N-16",
+            "to": "../verify-intact-sg-available"
+          }
+        },
+        "identification-ambiguous-after-exhausting-all": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Identification ambiguous after exhausting all four paths",
+            "because": "Rediagnosis with expanded symptom check before any SG isolation",
+            "goes on in": "ES-0.0 Rediagnosis"
+          }
+        }
+      }
+    },
+    "verify-intact-sg-available": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 2, "label": "Verify intact SG available", "does": ["At least one intact SG with normal level, pressure, and AFW capability"] },
+      "contains": {
+        "intact-sg-available": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Intact SG available", "to": "../isolate-ruptured-sg" } },
+        "no-intact-sg-multiple-sgtrs-or": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "No intact SG (multiple SGTRs or concurrent faults)", "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink" }
+        }
+      }
+    },
+    "isolate-ruptured-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Isolate ruptured SG",
+        "does": [
+          "Close MSIV on ruptured SG (MSIV-A / MSIV-B / MSIV-C / MSIV-D as identified); close blowdown isolation (BLOWDOWN-A etc.); close sample line isolation; isolate AFW to ruptured SG (AFW-A-CV etc.)"
+        ],
+        "cautions": ["Isolating AFW removes one heat sink; verify intact SG AFW flow first"],
+        "reads": {
+          "list": [
+            { "label": "MSIV-A: SG-A main steam isolation valve position", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: SG-B main steam isolation valve position", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: SG-C main steam isolation valve position", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: SG-D main steam isolation valve position", "variable": "main-steam-isolation-valve-d.position", "unit": "1" },
+            { "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" },
+            { "label": "AFW-A-CV: SG-A AFW control valve position", "variable": "aux-feedwater-valve-a.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "isolation-complete": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Isolation complete", "to": "../verify-mfw-and-blowdown" } },
+        "msiv-cannot-close-steam-release-cannot": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "MSIV cannot close, steam release cannot be terminated", "goes on in": "ECA-3.3 SGTR Without Pressurizer Pressure Control" }
+        }
+      }
+    },
+    "verify-mfw-and-blowdown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Verify MFW and blowdown",
+        "does": ["Main feedwater (MFW-A-CV etc.) and blowdown (BLOWDOWN-A etc.) isolated on ruptured SG", "If not isolated, manually isolate"],
+        "reads": {
+          "list": [
+            { "label": "MFW-A-CV: SG-A main feedwater control valve position", "variable": "feedwater-control-valve-a.position", "unit": "1" },
+            { "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" }
+          ]
+        }
+      },
+      "contains": { "verified-isolated": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Verified isolated", "to": "../control-rcs-pressure" } } }
+    },
+    "control-rcs-pressure": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Control RCS pressure",
+        "does": ["Pressurizer pressure PT-455 controllable via PORV (PORV-456A / PORV-456B), normal spray, or auxiliary spray"],
+        "reads": {
+          "list": [
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "PORV-456A: Pressurizer PORV 456A position", "variable": "pressurizer.relief-valve-position", "unit": "1" },
+            { "label": "PORV-456B: Pressurizer PORV 456B position" }
+          ]
+        }
+      },
+      "contains": {
+        "pressure-controllable": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Pressure controllable", "to": "../initiate-cooldown" } },
+        "pressure-cannot-be-controlled-failed-porv": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Pressure cannot be controlled (failed PORV, lost spray)",
+            "because": "SGTR without pressure control requires alternative pressure-management procedure",
+            "goes on in": "ECA-3.3 SGTR Without Pressurizer Pressure Control"
+          }
+        }
+      }
+    },
+    "initiate-cooldown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Initiate cooldown",
+        "does": ["Cool down RCS using intact SG steam dump (preferred to condenser, atmospheric if necessary)"],
+        "cautions": ["Minimize time to leak termination — every minute of continued primary-to-secondary flow adds to integrated radiological release"]
+      },
+      "contains": {
+        "cooldown-progressing-and-subcooling-maintained": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Cooldown progressing AND subcooling maintained", "to": "../depressurize-rcs" } },
+        "cooldown-lagging-but-subcooling-intact": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Cooldown lagging but subcooling intact", "to": "../depressurize-rcs" } }
+      }
+    },
+    "depressurize-rcs": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Depressurize RCS",
+        "does": [
+          "Depressurize RCS using pressurizer PORV or auxiliary spray to a target below ruptured-SG pressure (compare PT-455 to ruptured-SG SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR)"
+        ],
+        "cautions": ["Maintain at least minimum subcooling margin during depressurization (monitor TE-411-HOT vs. PT-455 saturation)"],
+        "reads": {
+          "list": [
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" }
+          ]
+        }
+      },
+      "contains": {
+        "subcooled-rcs-pressure-ruptured-sg-pressure": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Subcooled, RCS pressure ≤ ruptured SG pressure", "to": "../verify-leak-terminated" }
+        },
+        "saturated-conditions-developing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Saturated conditions developing",
+            "because": "Saturated SGTR recovery has different cooldown trajectory",
+            "goes on in": "ECA-3.2 SGTR with Loss of Reactor Coolant — Saturated Recovery"
+          }
+        },
+        "significant-inventory-loss-with-subcooling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Significant inventory loss with subcooling intact",
+            "goes on in": "ECA-3.1 SGTR with Loss of Reactor Coolant — Subcooled Recovery"
+          }
+        }
+      }
+    },
+    "verify-leak-terminated": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 8, "label": "Verify leak terminated", "does": ["Ruptured SG level stable; no continued primary-to-secondary flow indications"] },
+      "contains": {
+        "leak-terminated": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Leak terminated", "to": "../check-si-termination" } },
+        "leak-continuing": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Leak continuing", "because": "Lower RCS pressure further to terminate leak", "to": "../depressurize-rcs" }
+        }
+      }
+    },
+    "check-si-termination": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 9,
+        "label": "Check SI termination",
+        "does": ["SI termination criteria (subcooling, heat sink, pressure stable, pressurizer level recoverable)"]
+      },
+      "contains": {
+        "all-criteria-met": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "All criteria met", "to": "../terminate-si" } },
+        "criteria-not-met": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Criteria not met", "because": "Continue SI; reassess after further cooldown", "to": "../check-si-termination" }
+        }
+      }
+    },
+    "terminate-si": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 10,
+        "label": "Terminate SI",
+        "does": ["Stop SI pumps; isolate SI; restore normal charging and letdown"],
+        "cautions": ["If any SI termination criterion is lost after termination, immediately re-establish SI"]
+      },
+      "contains": {
+        "si-terminated-conditions-stable": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "SI terminated, conditions stable", "to": "../monitor-during-recovery" } },
+        "conditions-degrading-after-termination": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Conditions degrading after termination", "to": "../check-si-termination" } }
+      }
+    },
+    "monitor-during-recovery": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 11,
+        "label": "Monitor during recovery",
+        "does": ["Ruptured-SG level (overfill risk), secondary-side radiation release, intact SG conditions"],
+        "cautions": ["Monitoring throughout the post-termination phase before path selection"]
+      },
+      "contains": {
+        "stable-progression": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Stable progression", "to": "../select-cooldown-method" } },
+        "secondary-overfill-imminent": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Secondary overfill imminent",
+            "because": "Blowdown procedure provides level control during recovery",
+            "goes on in": "ES-3.2 Post-SGTR Cooldown Using Blowdown"
+          }
+        },
+        "radiation-release-approaching-limits": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "Radiation release approaching limits", "goes on in": "FR-Z.3 Response to High Containment Radiation" }
+        }
+      }
+    },
+    "select-cooldown-method": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 12, "label": "Select cooldown method", "does": ["Which post-SGTR cooldown path applies — depends on ruptured-SG control method available"] },
+      "contains": {
+        "backfill-condensate-or-afw-into-ruptured": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Backfill (condensate or AFW into ruptured SG) available", "goes on in": "ES-3.1 Post-SGTR Cooldown Using Backfill" }
+        },
+        "blowdown-of-ruptured-sg-required": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Blowdown of ruptured SG required", "goes on in": "ES-3.2 Post-SGTR Cooldown Using Blowdown" }
+        },
+        "steam-dump-only-no-condensate-atmospheric": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "Steam dump only (no condensate, atmospheric release)", "goes on in": "ES-3.3 Post-SGTR Cooldown Using Steam Dump" }
+        }
+      }
+    }
+  }
+}

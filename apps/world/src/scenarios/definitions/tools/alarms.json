@@ -13,6 +13,6 @@
   "actions": { "acknowledge all": { "means": "say that every one of them was seen" } },
   "visuals": {
     "text": { "shows": { "label": "label", "standing": "standing", "not acknowledged": "not acknowledged", "worst": "worst" } },
-    "panel": { "code": "alarms", "opens": "by itself", "shows": { "label": "label", "standing": "standing", "not acknowledged": "not acknowledged", "first": "first" } }
+    "panel": { "code": "alarms", "opens": "once", "shows": { "label": "label", "standing": "standing", "not acknowledged": "not acknowledged", "first": "first" } }
   }
 }

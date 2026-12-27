@@ -1,0 +1,556 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/aux-feedwater-valve-b",
+  "of": "tools/display",
+  "means": "Auxiliary Feedwater Valve B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 20,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 30,
+      "height": 19,
+      "nodes": [
+      {
+      "id": "dcInverterB",
+      "x": 3.5,
+      "y": 7.875,
+      "width": 19,
+      "height": 0.25,
+      "ports": { "acOutlet": { "x": 13, "y": 8, "face": "top" }, "dcInlet": { "x": 13, "y": 8, "face": "bottom" } },
+      "text": { "x": 0.5416666666666666, "y": 7.333333333333333, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "left" }
+      },
+      {
+      "id": "auxFeedwaterHeader",
+      "x": 10.5,
+      "y": 8.875,
+      "width": 15,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 18, "y": 9, "face": "bottom" },
+      "inletB": { "x": 18, "y": 9, "face": "bottom" },
+      "inletC": { "x": 18, "y": 9, "face": "bottom" },
+      "outletA": { "x": 18, "y": 9, "face": "top" },
+      "outletB": { "x": 18, "y": 9, "face": "top" }
+      },
+      "text": { "x": 25.75, "y": 8.333333333333334, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "vitalBatteryB",
+      "x": 3,
+      "y": 11,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 4, "y": 13, "face": "bottom" }, "outlet": { "x": 4, "y": 11, "face": "top" } },
+      "text": { "x": 5, "y": 11.333333333333334, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterPumpMotor",
+      "x": 10,
+      "y": 11,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 12, "y": 13, "face": "bottom" },
+      "outlet": { "x": 11, "y": 11, "face": "top" },
+      "power": { "x": 11, "y": 13, "face": "bottom" }
+      },
+      "text": { "x": 13, "y": 11, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterPumpMotorB",
+      "x": 23,
+      "y": 11,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 24, "y": 13, "face": "bottom" },
+      "outlet": { "x": 25, "y": 11, "face": "top" },
+      "power": { "x": 25, "y": 13, "face": "bottom" }
+      },
+      "text": { "x": 26, "y": 11, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "x": 17,
+      "y": 11,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 18, "y": 13, "face": "bottom" }, "outlet": { "x": 18, "y": 11, "face": "top" } },
+      "text": { "x": 19, "y": 11, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterTank",
+      "x": 17,
+      "y": 15,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 18, "y": 15, "face": "top" } },
+      "text": { "x": 19, "y": 15.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s4",
+      "x": 3,
+      "y": 4,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 4, "y": 5, "face": "bottom" } },
+      "text": { "x": 5, "y": 4.166666666666667, "width": 8.041666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 14,
+      "y": 4,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 15, "y": 5, "face": "bottom" } },
+      "text": { "x": 16, "y": 4.166666666666667, "width": 4.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 3,
+      "y": 16,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 4, "y": 16, "face": "top" } },
+      "text": { "x": 5, "y": 15.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 10,
+      "y": 16,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 11, "y": 16, "face": "top" } },
+      "text": { "x": 12, "y": 15.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 24,
+      "y": 16,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 25, "y": 16, "face": "top" } },
+      "text": { "x": 26, "y": 15.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterValveB",
+      "x": 21,
+      "y": 4,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 23, "y": 6, "face": "bottom" },
+      "motorPower": { "x": 22, "y": 6, "face": "bottom" },
+      "outlet": { "x": 23, "y": 4, "face": "top" }
+      },
+      "text": { "x": 24, "y": 4, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "sgB",
+      "x": 22,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 23, "y": 3, "face": "bottom" } },
+      "text": { "x": 24, "y": 0.8333333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s4.edge", "points": [[4, 8], [4, 5]], "gaps": [] },
+      { "id": "inverter-b-to-auxFeedwaterValveB-motor.0", "points": [[22, 8], [22, 6]], "gaps": [] },
+      { "id": "s2.edge", "points": [[15, 9], [15, 5]], "gaps": [[15, 8]] },
+      { "id": "aux-feedwater-header-to-valve-b.0", "points": [[23, 9], [23, 6]], "gaps": [] },
+      { "id": "battery-b-to-inverter-b.0", "points": [[4, 11], [4, 8]], "gaps": [] },
+      { "id": "motor-afw-pump-to-header.0", "points": [[11, 11], [11, 9]], "gaps": [] },
+      { "id": "motor-afw-pump-b-to-header.0", "points": [[25, 11], [25, 9]], "gaps": [] },
+      { "id": "turbine-afw-pump-to-header.0", "points": [[18, 11], [18, 9]], "gaps": [] },
+      { "id": "aux-feedwater-tank-to-motor-pump.0", "points": [[18, 15], [18, 14], [12, 14], [12, 13]], "gaps": [] },
+      { "id": "aux-feedwater-tank-to-motor-pump-b.0", "points": [[18, 15], [18, 14], [24, 14], [24, 13]], "gaps": [] },
+      { "id": "aux-feedwater-tank-to-turbine-pump.0", "points": [[18, 15], [18, 13]], "gaps": [] },
+      { "id": "s3.edge", "points": [[4, 16], [4, 13]], "gaps": [] },
+      { "id": "s0.edge", "points": [[11, 16], [11, 13]], "gaps": [] },
+      { "id": "s1.edge", "points": [[25, 16], [25, 13]], "gaps": [] },
+      { "id": "aux-feedwater-valve-b-to-sg-b.0", "points": [[23, 4], [23, 3]], "gaps": [] }
+      ],
+      "crossings": 1,
+      "hash": "cd92638fa600784bd4a608eab1c06b12188290b9f2650633a52854fc8a644b6c"
+      },
+      "nodes": [
+      {
+      "id": "sgB",
+      "class": "transfer",
+      "label": "Steam Generator B",
+      "bindings": [
+      { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "SG B",
+      "element": "sg-b"
+      },
+      {
+      "id": "auxFeedwaterTank",
+      "class": "store",
+      "label": "Condensate Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "aux-feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "aux-feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CST",
+      "element": "aux-feedwater-tank"
+      },
+      {
+      "id": "auxFeedwaterPumpMotor",
+      "class": "mover",
+      "label": "Motor-Driven Auxiliary Feedwater Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-motor.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-motor.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "MD AFW A",
+      "element": "aux-feedwater-pump-motor"
+      },
+      {
+      "id": "auxFeedwaterPumpMotorB",
+      "class": "mover",
+      "label": "Motor-Driven Auxiliary Feedwater Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-motor-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-motor-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "MD AFW B",
+      "element": "aux-feedwater-pump-motor-b"
+      },
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "class": "mover",
+      "label": "Turbine-Driven Auxiliary Feedwater Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-turbine.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-turbine.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "TD AFW",
+      "element": "aux-feedwater-pump-turbine"
+      },
+      {
+      "id": "auxFeedwaterHeader",
+      "class": "junction",
+      "label": "Auxiliary Feedwater Header",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "AFW header",
+      "element": "aux-feedwater-header"
+      },
+      {
+      "id": "auxFeedwaterValveB",
+      "class": "switch",
+      "label": "Auxiliary Feedwater Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "aux-feedwater-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "AFW valve B",
+      "element": "aux-feedwater-valve-b"
+      },
+      {
+      "id": "vitalBatteryB",
+      "class": "bus",
+      "label": "Vital DC Supply B — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply B",
+      "element": "vital-battery-b"
+      },
+      {
+      "id": "dcInverterB",
+      "class": "bus",
+      "label": "DC Inverter B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter B",
+      "element": "dc-inverter-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus A"],
+      "far": [
+      {
+      "id": "safetyBusA",
+      "label": "Bus A",
+      "element": "safety-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from Bus B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus B"],
+      "far": [
+      {
+      "id": "safetyBusB",
+      "label": "Bus B",
+      "element": "safety-bus-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "to AFW valve ×3",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×3"],
+      "far": [
+      { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
+      { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
+      { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "from Bus B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus B"],
+      "far": [
+      {
+      "id": "safetyBusB",
+      "label": "Bus B",
+      "element": "safety-bus-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s4",
+      "class": "stop",
+      "label": "to AFW valve D, ARV ×2 +5 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve D, ARV ×2 +5 more"],
+      "far": [
+      { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] },
+      { "id": "steamGeneratorReliefValveB", "label": "ARV B", "element": "steam-generator-relief-valve-b", "bindings": [] },
+      { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
+      { "id": "plantControlsLoadB", "label": "Controls B", "element": "plant-controls-load-b", "bindings": [] },
+      { "id": "deltaTChannelB", "label": "dT channel B", "element": "delta-t-channel-b", "bindings": [] },
+      { "id": "deltaTChannelD", "label": "dT channel D", "element": "delta-t-channel-d", "bindings": [] },
+      { "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] },
+      { "id": "dcNonessentialLoadB", "label": "UPS discretionary B", "element": "dc-nonessential-load-b", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-b-to-auxFeedwaterValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "aux-feedwater-tank-to-motor-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-motor.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-tank-to-turbine-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-turbine.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "motor-afw-pump-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-motor.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "turbine-afw-pump-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-turbine.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-header-to-valve-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-valve-b-to-sg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-tank-to-motor-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-motor-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "motor-afw-pump-b-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-motor-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "s2.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "aux-feedwater-valve-a.inlet-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "aux-feedwater-valve-c.inlet-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "aux-feedwater-valve-d.inlet-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "auxiliary": true
+      },
+      { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Process valve effective position · AFW valve B",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "aux-feedwater-valve-b.effective-position",
+      "traced": true
+      },
+      { "label": "Process valve inlet flow · AFW valve B", "quantity": "flow", "unit": "kg/s", "ref": "aux-feedwater-valve-b.inlet-flow" },
+      { "label": "Process valve outlet flow · AFW valve B", "quantity": "flow", "unit": "kg/s", "ref": "aux-feedwater-valve-b.outlet-flow" },
+      {
+      "label": "State · AFW valve B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "aux-feedwater-valve-b.effective-position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "aux-feedwater-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Auxiliary Feedwater Valve B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

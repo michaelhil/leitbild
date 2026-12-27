@@ -1,0 +1,144 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-s-2",
+  "of": "tools/procedure",
+  "means": "FR-S.2 Response to Loss of Core Shutdown, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-S.2 Response to Loss of Core Shutdown" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-S.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-margin-loss": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify margin loss",
+        "does": [
+          "Source-range count rate NIS-SR trending up (factor-of-2 increase in any 30-minute window is the conservative recriticality indicator); RCS boron concentration RCS-BORON sample trending down; rod-position ROD-POS-AVG still bottomed"
+        ],
+        "cautions": [
+          "Source-range count rate is logarithmic — an apparent \"small\" rise may be a doubling already; verify against the trending log, not just instantaneous reading",
+          "During xenon transients (15–30 hours post-trip) source-range count rate naturally rises as Xe-135 decays; the discriminator is whether the rate of rise exceeds the xenon-decay envelope"
+        ],
+        "reads": {
+          "list": [
+            { "label": "NIS-SR: Nuclear instrumentation source range count rate", "variable": "core.source-range-count-rate", "unit": "counts a second" },
+            { "label": "RCS-BORON: RCS boron concentration (sampled)", "variable": "vessel.boron-concentration", "unit": "parts in a million" },
+            { "label": "ROD-POS-AVG: Average control rod bottom position", "variable": "core.rod-insertion", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "margin-loss-confirmed-count-rate-trending": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Margin loss confirmed (count rate trending up faster than xenon-decay envelope OR boron sample trending down)",
+            "because": "ORANGE-path entry — must identify dilution source and reverse before margin reaches recriticality",
+            "to": "../stop-dilution"
+          }
+        },
+        "false-alarm-rise-within-xenon-decay": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "False alarm (rise within xenon-decay envelope, boron stable, rod position normal)",
+            "because": "No dilution; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "stop-dilution": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Stop dilution",
+        "does": [
+          "Isolate primary water makeup paths — verify PRIMARY-WATER-VALVE closed; verify CVCS makeup is in BORATE mode not DILUTE",
+          "Isolate any unborated-water sources that could leak into RCS — demin water tank cross-connects, condensate makeup, RWST makeup during shutdown modes",
+          "Stop RHR pumps if RHR is in service AND there is any chance the RHR suction is on an unborated source (uncommon but possible during mid-loop / drained-loop operations)"
+        ],
+        "cautions": [
+          "Time: 5 minutes of dilution-source-identification — every minute of continued dilution narrows the response window",
+          "Stopping RHR removes decay-heat removal during shutdown; balance is between recriticality risk (short-term) and core uncovery (longer-term) — only stop RHR if there is genuine reason to suspect RHR is the dilution source"
+        ],
+        "reads": { "list": [{ "label": "PRIMARY-WATER-VALVE: Primary water makeup isolation valve" }] }
+      },
+      "contains": {
+        "dilution-stopped-verified-all-unborated-water": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Dilution stopped (verified all unborated-water paths isolated)",
+            "because": "Dilution must be both stopped AND reversed; boration follows isolation",
+            "to": "../boration"
+          }
+        },
+        "dilution-source-cannot-be-positively-identified": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Dilution source cannot be positively identified",
+            "because": "Even without identification, immediate boration creates positive margin recovery; isolation continues in parallel",
+            "to": "../boration"
+          }
+        }
+      }
+    },
+    "boration": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Boration",
+        "does": [
+          "Align charging pumps CHG-PUMP-A / CHG-PUMP-B suction to boric acid tank BAT-LVL; initiate emergency boration via",
+          "Target the higher of: (a) full restoration to last-known-good boron concentration, or (b) cold-shutdown boron concentration per the curve (typically 1800–2200 ppm for cold shutdown depending on cycle burnup)"
+        ],
+        "cautions": [
+          "Time: Target 30 ppm boron addition within 30 minutes — sets a floor on margin-restoration rate",
+          "Rapid boration can cool the RCS via cold borated-water injection — monitor PT-455 and SUB-MARGIN during boration to avoid PTS regime; if PTS limit approached, branch to FR-P.1",
+          "Sampling for boron concentration confirmation has a 20–45 minute analytic turnaround; do not wait for sample to keep borating — let trending data drive the action"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "BAT-LVL: Boric acid tank level", "variable": "boric-acid-tank.level", "unit": "%" },
+            { "label": "BORATE-FLOW: Emergency boration flow rate", "unit": "kg/s" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "adequate-shutdown-margin-restored-count-rate": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Adequate shutdown margin restored (count rate decaying, boron sample confirms target reached)",
+            "because": "Subcriticality CSF restored to GREEN; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "boration-in-progress-but-margin-still": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Boration in progress but margin still degrading (count rate continues to climb)",
+            "because": "Shutdown-margin loss has progressed to RED — power generation imminent or in progress",
+            "goes on in": "FR-S.1 Response to Nuclear Power Generation / ATWS"
+          }
+        }
+      }
+    }
+  }
+}

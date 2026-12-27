@@ -1,0 +1,210 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-s-1",
+  "of": "tools/procedure",
+  "means": "FR-S.1 Response to Nuclear Power Generation / ATWS, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-S.1 Response to Nuclear Power Generation / ATWS" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-S.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-power-generation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify power generation",
+        "does": [
+          "Neutron flux indications NIS-PR-AVG (power range), NIS-IR (intermediate range), and NIS-SR (source range) trends; rod bottom lights ROD-POS-AVG; reactor trip pushbutton RT-PB status"
+        ],
+        "cautions": [
+          "Positive moderator temperature coefficient (during low-boron or end-of-cycle conditions) can drive reactivity insertion as RCS cools — turbine isolation is part of the response, not optional",
+          "Confirm power generation rather than instrumentation failure before initiating manual trip — a stuck NIS detector reading \"100%\" with all rods bottomed is not ATWS"
+        ],
+        "reads": {
+          "list": [
+            { "label": "NIS-PR-AVG: Nuclear instrumentation power-range average (4-channel)", "variable": "core.power-range", "unit": "%" },
+            { "label": "NIS-IR: Nuclear instrumentation intermediate range", "variable": "core.intermediate-range-current", "unit": "A" },
+            { "label": "NIS-SR: Nuclear instrumentation source range count rate", "variable": "core.source-range-count-rate", "unit": "counts a second" },
+            { "label": "ROD-POS-AVG: Average control rod bottom position", "variable": "core.rod-insertion", "unit": "1" },
+            { "label": "RT-PB: Reactor trip pushbutton (front-panel) state" }
+          ]
+        }
+      },
+      "contains": {
+        "power-generation-confirmed-flux-not-decreasing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Power generation confirmed (flux not decreasing OR rod position not bottomed)",
+            "because": "ATWS criteria met — RED path entry is required",
+            "to": "../manual-trip"
+          }
+        },
+        "indications-consistent-with-successful-trip-flux": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Indications consistent with successful trip (flux decaying, rods bottomed, false NIS alarm)",
+            "because": "Return to diagnostic flow; no actual ATWS",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "manual-trip": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Manual trip",
+        "does": [
+          "Depress both reactor trip pushbuttons RT-PB simultaneously",
+          "If pushbuttons do not trip the breakers, verify trip breakers TRIP-BKR-A / TRIP-BKR-B status; dispatch operator to open trip breakers locally at the breaker cabinets",
+          "Verify turbine has tripped (AMSAC or manual); if turbine still running, trip turbine manually to remove the heat sink mismatch"
+        ],
+        "cautions": [
+          "Time: 2 minutes of ATWS recognition — every additional minute of full-power operation drives RCS heatup against an inadequate heat sink",
+          "Do NOT insert control rods manually from the rod-control console until trip-breaker action has been verified — driving rods in against a stuck rod-control system can damage drive mechanisms"
+        ],
+        "reads": {
+          "list": [
+            { "label": "RT-PB: Reactor trip pushbutton (front-panel) state" },
+            { "label": "TRIP-BKR-A: Reactor trip breaker A position", "variable": "reactor-trip-breaker-a.ordered-closed" },
+            { "label": "TRIP-BKR-B: Reactor trip breaker B position", "variable": "reactor-trip-breaker-b.ordered-closed" }
+          ]
+        }
+      },
+      "contains": {
+        "reactor-tripped-breakers-open-rods-bottoming": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Reactor tripped (breakers open, rods bottoming, flux decaying)",
+            "because": "Standard recovery path; verify before declaring restored",
+            "to": "../verify-shutdown"
+          }
+        },
+        "trip-breakers-will-not-open-by": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Trip breakers will not open by any means",
+            "because": "Boration becomes the only available subcriticality path; AMSAC AFW + turbine isolation limit consequences while boration takes effect",
+            "to": "../emergency-boration"
+          }
+        }
+      }
+    },
+    "emergency-boration": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Emergency boration",
+        "does": [
+          "Align charging pumps CHG-PUMP-A / CHG-PUMP-B suction to boric acid tank BAT-LVL (not RWST during initial response)",
+          "Open emergency boration flowpath valves; verify boron flow indication BORATE-FLOW rising",
+          "Maintain at least one running RCP per loop if available (boron mixing is dramatically slower without forced circulation) — but do NOT restart tripped RCPs if subcooling is lost"
+        ],
+        "cautions": [
+          "Time: 1 minute of trip-failure recognition — boration timeline is critical; subcritical boron concentration must be reached before refueling-water-storage-tank boron dilutes through the active core",
+          "High-concentration boric acid can precipitate if charging-pump suction temperature falls below the BAT solubility line (typically 145 °F at 4 wt% boric acid) — verify BAT and charging-line heat-tracing",
+          "AFW alignment via AMSAC should already be in service; verify AFW-PUMP-A / AFW-PUMP-B / AFW-PUMP-T running and feeding SGs"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "BAT-LVL: Boric acid tank level", "variable": "boric-acid-tank.level", "unit": "%" },
+            { "label": "BORATE-FLOW: Emergency boration flow rate", "unit": "kg/s" },
+            { "label": "AFW-PUMP-A: Motor-driven AFW pump A status", "variable": "aux-feedwater-pump-motor.ordered-running" },
+            { "label": "AFW-PUMP-B: Motor-driven AFW pump B status", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
+            { "label": "AFW-PUMP-T: Turbine-driven AFW pump status", "variable": "aux-feedwater-pump-turbine.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "subcriticality-achieved-flux-dropping-below": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Subcriticality achieved (flux dropping below shutdown level, S/R count rate falling)",
+            "because": "Standard verification path",
+            "to": "../verify-shutdown"
+          }
+        },
+        "borate-flow-established-but-flux-still": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Borate flow established but flux still not decreasing after 5 minutes",
+            "because": "Degraded subcriticality — ORANGE path with extended shutdown-margin restoration",
+            "goes on in": "FR-S.2 Response to Loss of Core Shutdown"
+          }
+        },
+        "cannot-establish-any-boration-flow-path": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Cannot establish any boration flow path",
+            "because": "ORANGE path covers alternative shutdown-margin restoration options",
+            "goes on in": "FR-S.2 Response to Loss of Core Shutdown"
+          }
+        }
+      }
+    },
+    "verify-shutdown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Verify shutdown",
+        "does": [
+          "Neutron flux at or below shutdown level (NIS-PR-AVG < 5×10⁻¹¹ A typical post-trip, source range NIS-SR count rate stable or decaying); rod position ROD-POS-AVG bottomed; RCS boron sample if available"
+        ],
+        "cautions": ["Shutdown margin verification requires sample confirmation eventually, but flux + rod-position is sufficient for immediate procedure exit"],
+        "reads": {
+          "list": [
+            { "label": "NIS-PR-AVG: Nuclear instrumentation power-range average (4-channel)", "variable": "core.power-range", "unit": "%" },
+            { "label": "NIS-SR: Nuclear instrumentation source range count rate", "variable": "core.source-range-count-rate", "unit": "counts a second" },
+            { "label": "ROD-POS-AVG: Average control rod bottom position", "variable": "core.rod-insertion", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "all-three-criteria-confirmed-flux-down": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All three criteria confirmed (flux down, rods bottomed, boron adequate or trending up)",
+            "because": "Subcriticality CSF restored to GREEN; return to diagnostic flow at E-0 step 1",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "flux-down-rods-bottomed-but-boron": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Flux down, rods bottomed, but boron sample low",
+            "because": "Low-margin subcriticality requires continued boration before exit",
+            "to": "../emergency-boration"
+          }
+        },
+        "indications-mixed-or-unstable": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Indications mixed or unstable",
+            "because": "Continue exercising emergency-boration response until margin is clearly restored",
+            "to": "../emergency-boration"
+          }
+        }
+      }
+    }
+  }
+}

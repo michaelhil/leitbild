@@ -1,0 +1,280 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/e-2",
+  "of": "tools/procedure",
+  "means": "E-2 Faulted Steam Generator Isolation, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "E-2 Faulted Steam Generator Isolation" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from E-2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "identify-faulted-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Identify faulted SG",
+        "does": [
+          "Which SG has the symptoms — rapidly decreasing pressure (SG-A-PR, SG-B-PR, SG-C-PR, SG-D-PR), high steam line radiation (SG-A-N16, SG-B-N16, SG-C-N16, SG-D-N16), abnormal level (SG-A-LVL-NR, SG-B-LVL-NR, SG-C-LVL-NR, SG-D-LVL-NR), or visible/audible break indications"
+        ],
+        "cautions": ["Identify positively before isolation — isolating an intact SG removes a heat sink"],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "SG-A-N16: SG-A main steam line N-16 radiation monitor", "variable": "sg-a.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-B-N16: SG-B main steam line N-16 radiation monitor", "variable": "sg-b.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-C-N16: SG-C main steam line N-16 radiation monitor", "variable": "sg-c.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-D-N16: SG-D main steam line N-16 radiation monitor", "variable": "sg-d.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "faulted-sg-identified": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Faulted SG identified", "to": "../verify-intact-sg" } },
+        "identification-ambiguous": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Identification ambiguous",
+            "because": "Rediagnosis with expanded symptom check before any SG isolation",
+            "goes on in": "ES-0.0 Rediagnosis"
+          }
+        }
+      }
+    },
+    "verify-intact-sg": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 2, "label": "Verify intact SG", "does": ["At least one intact SG available with adequate level and pressure capability"] },
+      "contains": {
+        "at-least-one-intact-sg": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "At least one intact SG", "to": "../isolate-faulted-sg" } },
+        "no-intact-sg-available": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "No intact SG available",
+            "because": "Total loss of secondary heat sink — bleed-and-feed required before isolation worsens conditions",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    },
+    "isolate-faulted-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Isolate faulted SG",
+        "does": [
+          "In order, (1) isolate AFW to faulted SG via AFW-A-CV (or B/C/D as identified), (2) isolate main feedwater via MFW-A-CV (or B/C/D), (3) isolate blowdown via BLOWDOWN-A (or B/C/D), (4) close the corresponding MSIV — MSIV-A / MSIV-B / MSIV-C / MSIV-D",
+          "If any isolation valve will not close, manually isolate at the next available downstream boundary"
+        ],
+        "cautions": [
+          "AFW and MFW to the faulted SG MUST be isolated BEFORE MSIV closure on that SG — closing the MSIV on a still-fed line risks water-hammer on the trapped steam volume and level-swell into the dryer assembly",
+          "Time: 5 minutes of faulted-SG identification — continued cooldown via the faulted SG must be terminated promptly"
+        ],
+        "reads": {
+          "list": [
+            { "label": "AFW-A-CV: SG-A AFW control valve position", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "MFW-A-CV: SG-A main feedwater control valve position", "variable": "feedwater-control-valve-a.position", "unit": "1" },
+            { "label": "BLOWDOWN-A: SG-A blowdown isolation valve position" },
+            { "label": "MSIV-A: SG-A main steam isolation valve position", "variable": "main-steam-isolation-valve-a.position", "unit": "1" },
+            { "label": "MSIV-B: SG-B main steam isolation valve position", "variable": "main-steam-isolation-valve-b.position", "unit": "1" },
+            { "label": "MSIV-C: SG-C main steam isolation valve position", "variable": "main-steam-isolation-valve-c.position", "unit": "1" },
+            { "label": "MSIV-D: SG-D main steam isolation valve position", "variable": "main-steam-isolation-valve-d.position", "unit": "1" }
+          ]
+        }
+      },
+      "contains": {
+        "isolation-complete-in-sequence": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Isolation complete in sequence",
+            "because": "Ordered isolation prevents water-hammer and SG overfill",
+            "to": "../verify-isolation"
+          }
+        }
+      }
+    },
+    "verify-isolation": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 4, "label": "Verify isolation", "does": ["Faulted SG fully isolated — pressure stabilizing or matching ambient, no continued steam release"] },
+      "contains": {
+        "isolation-effective-pressure-stable": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Isolation effective, pressure stable", "to": "../align-steam-dump-intact-sg" } },
+        "isolation-ineffective-continued-depressurization": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Isolation ineffective (continued depressurization)",
+            "because": "Cannot isolate — manage as uncontrolled multi-SG depressurization",
+            "goes on in": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators"
+          }
+        }
+      }
+    },
+    "align-steam-dump-intact-sg": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Align steam dump intact SG",
+        "does": [
+          "Condenser steam dump available AND at least one intact SG in service",
+          "Align steam dump from intact SG(s) to maintain controlled RCS cooldown after faulted-SG removal from heat-sink chain"
+        ],
+        "cautions": [
+          "Time: 10 minutes of faulted-SG isolation — uncontrolled secondary depressurization of the faulted SG drives unbalanced primary cooldown",
+          "Do not steam-dump from the faulted SG even if its MSIV reopens; verify selector is on intact SG(s) only"
+        ]
+      },
+      "contains": {
+        "steam-dump-aligned-to-intact-sg": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Steam dump aligned to intact SG(s), condenser available", "to": "../monitor-intact-sg-trends" }
+        },
+        "condenser-unavailable-steam-release-via-intact": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Condenser unavailable, steam release via intact-SG PORV",
+            "because": "PORV release maintains controlled cooldown path when condenser is lost",
+            "to": "../monitor-intact-sg-trends"
+          }
+        },
+        "no-steam-release-path-available-on": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "No steam release path available on any intact SG",
+            "because": "Total loss of secondary heat sink — bleed-and-feed required",
+            "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink"
+          }
+        }
+      }
+    },
+    "monitor-intact-sg-trends": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Monitor intact SG trends",
+        "does": [
+          "Intact SG narrow-range level SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR on non-faulted SGs AND intact-SG pressure trends",
+          "Maintain intact-SG level at no-load setpoint with AFW; control pressure via steam dump or PORV"
+        ],
+        "cautions": ["Overfeed of intact SG with subsequent return of the faulted-SG flow path can cause primary overcooling — verify isolation persists"],
+        "reads": {
+          "list": [
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "intact-sg-levels-stable-pressure-controlled": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Intact SG levels stable, pressure controlled", "to": "../control-rcs-cooldown" } },
+        "intact-sg-level-dropping-despite-afw": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Intact SG level dropping despite AFW alignment",
+            "because": "Low intact-SG level threatens the remaining heat sink",
+            "goes on in": "FR-H.5 Response to Steam Generator Low Level"
+          }
+        }
+      }
+    },
+    "control-rcs-cooldown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Control RCS cooldown",
+        "does": ["RCS cooldown rate (Tcold trend on TE-411-COLD, TE-421-COLD, TE-431-COLD, TE-441-COLD)"],
+        "cautions": ["Excessive cooldown rate challenges PTS limits and may cause boron dilution from cold-water injection"],
+        "reads": {
+          "list": [
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "unit": "degC" }
+          ]
+        }
+      },
+      "contains": {
+        "within-allowed-cooldown-rate-typically-100": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Within allowed cooldown rate (typically ≤100°F/hr)", "to": "../verify-si-status" }
+        },
+        "exceeding-cooldown-rate": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Exceeding cooldown rate",
+            "because": "Imminent pressurized thermal shock challenge",
+            "goes on in": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition"
+          }
+        }
+      }
+    },
+    "verify-si-status": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 8, "label": "Verify SI status", "does": ["SI status and termination criteria"] },
+      "contains": {
+        "si-not-active-faulted-sg-isolated": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "SI not active (faulted SG isolated, no LOCA symptoms, RCS stable)", "to": "../stabilize-on-intact-sg" }
+        },
+        "si-active-and-criteria-met": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "SI active AND criteria met", "goes on in": "ES-1.1 SI Termination" } },
+        "si-active-and-criteria-not-met": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "SI active AND criteria not met OR LOCA also indicated",
+            "because": "Concurrent LOCA + faulted-SG requires LOCA management priority",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "stabilize-on-intact-sg": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 9, "label": "Stabilize on intact SG", "does": ["Control intact SG(s) at no-load conditions; restore Tavg via intact-SG steam dump or PORV"] },
+      "contains": {
+        "stabilized": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Stabilized", "to": "../determine-recovery-path" } },
+        "cannot-stabilize-on-intact-sg": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Cannot stabilize on intact SG", "goes on in": "FR-H.1 Response to Loss of Secondary Heat Sink" }
+        }
+      }
+    },
+    "determine-recovery-path": {
+      "of": "tools/procedure/step",
+      "parameters": { "number": 10, "label": "Determine recovery path", "does": ["Recovery objective and plant conditions"] },
+      "contains": {
+        "plant-stable-no-si-hot-standby": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Plant stable, no SI, hot standby achieved", "goes on in": "ES-0.1 Reactor Trip Response" }
+        },
+        "cooldown-to-rhr-conditions-desired": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Cooldown to RHR conditions desired", "goes on in": "ES-0.2 Natural Circulation Cooldown" }
+        },
+        "loca-developed-concurrently": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "LOCA developed concurrently", "goes on in": "E-1 Loss of Reactor or Secondary Coolant" }
+        }
+      }
+    }
+  }
+}

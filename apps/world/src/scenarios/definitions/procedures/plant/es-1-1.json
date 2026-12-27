@@ -1,0 +1,169 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-1-1",
+  "of": "tools/procedure",
+  "means": "ES-1.1 SI Termination, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-1.1 SI Termination" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-1.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-termination-criteria": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify termination criteria",
+        "does": [
+          "All four SI termination criteria simultaneously satisfied:",
+          "(1) subcooling margin SUB-MARGIN ≥ 30 °F at lowest cold-leg AND CET subcooling at core exit",
+          "(2) secondary heat sink available — at least one intact SG with AFW flow AFW-A-CV / AFW-B-CV / AFW-C-CV / AFW-D-CV AND SG level SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR being controlled",
+          "(3) RCS pressure PT-455 stable or rising (NOT decreasing)",
+          "(4) pressurizer level PZR-LVL on-scale low AND recoverable (typically ≥ 14% indicated and trending up under charging)"
+        ],
+        "cautions": [
+          "All four criteria must be met simultaneously; meeting three out of four is NOT sufficient — partial satisfaction reflects the SI is still doing its job somewhere in the inventory accounting",
+          "Subcooling-margin criterion is evaluated at the LOWEST of all instrumented locations (cold-leg, CET, pressurizer reference T) — single-channel reading is not sufficient"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "AFW-A-CV: SG-A AFW control valve position", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: SG-B AFW control valve position", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: SG-C AFW control valve position", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: SG-D AFW control valve position", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "all-four-criteria-met-for-5": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All four criteria met for ≥ 5 minutes sustained",
+            "because": "Criteria satisfied; proceed with termination",
+            "to": "../terminate-si",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RCS subcooling margin: at least 16.67 K (≥ 30 °F)", "variable": "subcooling-margin", "unit": "dK", "at least": 16.67, "for": 300 },
+              "connected": ["../../../../plant/vessel"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Pressurizer level: at least 14 % (≥ 14 %)", "variable": "level", "unit": "%", "at least": 14, "for": 300 },
+              "connected": ["../../../../plant/pressurizer"]
+            }
+          }
+        },
+        "any-criterion-not-met-or-not": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Any criterion not met OR not yet sustained",
+            "because": "Continue LOCA management; re-evaluate at the next E-1 SI-termination-criteria check",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "terminate-si": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Terminate SI",
+        "does": [
+          "Stop SI pumps SI-PUMP-A / SI-PUMP-B — leave them in standby, NOT racked out",
+          "Close SI cold-leg injection isolation valves; verify accumulator discharge valves ACCUM-1 / ACCUM-2 / ACCUM-3 / ACCUM-4 reposition based on RCS pressure (accumulators reseat when RCS pressure rises above their nominal pressure)",
+          "Restore normal charging CHG-FLOW (1-2 charging pumps in service, letdown LET-FLOW open) to maintain pressurizer level",
+          "Restore normal pressurizer level program control via pressure controller"
+        ],
+        "cautions": [
+          "Time: Termination is performed deliberately, not rushed — verify each step before proceeding",
+          "Monitor SUB-MARGIN and PZR-LVL continuously after termination — any loss of either criterion requires immediate SI re-actuation; do NOT clear annunciators or de-arm SI signals"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "ACCUM-1: Accumulator tank 1 (cold-leg loop 1) discharge isolation", "variable": "safety-accumulator-a.discharge-isolation-open" },
+            { "label": "ACCUM-2: Accumulator tank 2 (cold-leg loop 2) discharge isolation", "variable": "safety-accumulator-b.discharge-isolation-open" },
+            { "label": "ACCUM-3: Accumulator tank 3 (cold-leg loop 3) discharge isolation", "variable": "safety-accumulator-c.discharge-isolation-open" },
+            { "label": "ACCUM-4: Accumulator tank 4 (cold-leg loop 4) discharge isolation", "variable": "safety-accumulator-d.discharge-isolation-open" },
+            { "label": "CHG-FLOW: Charging flow rate", "variable": "vessel.charging-flow", "unit": "kg/s" },
+            { "label": "LET-FLOW: Letdown flow rate", "variable": "vessel.letdown-flow", "unit": "kg/s" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "si-terminated-rcs-conditions-stable-pressure": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "SI terminated, RCS conditions stable (pressure, subcooling, level all in normal post-trip band) for ≥ 5 minutes",
+            "because": "Termination successful; proceed to stabilization",
+            "to": "../stabilize"
+          }
+        },
+        "conditions-degraded-after-termination-subcooling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Conditions degraded after termination (subcooling lost, level drops, pressure falling)",
+            "because": "Re-actuate SI; ongoing LOCA management resumes",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "stabilize": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Stabilize",
+        "does": [
+          "Stabilize at hot-standby (Mode 3) conditions: Tavg TAVG at no-load (~547 °F); pressurizer pressure controlled at no-load; pressurizer level in normal program; SG levels at no-load setpoint"
+        ],
+        "cautions": ["Time: 30 minutes to fully stable hot-standby"],
+        "reads": { "list": [{ "label": "TAVG: RCS average temperature (4-loop average)", "variable": "vessel.mean-primary-coolant-temperature", "unit": "K" }] }
+      },
+      "contains": {
+        "stable-hot-standby-achieved": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Stable hot-standby achieved",
+            "because": "Post-trip recovery procedure handles ongoing diagnosis and recovery-path selection",
+            "goes on in": "ES-0.1 Reactor Trip Response"
+          }
+        },
+        "cooldown-required-rcs-leak-being-repaired": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cooldown required (RCS leak being repaired, RHR transfer planned, refueling outage)",
+            "because": "Post-LOCA cooldown procedure covers Mode 3 → Mode 4 → Mode 5 transition",
+            "goes on in": "ES-1.2 Post-LOCA Cooldown and Depressurization"
+          }
+        }
+      }
+    }
+  }
+}

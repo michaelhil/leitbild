@@ -1,0 +1,247 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/safety-accumulator-a",
+  "of": "tools/display",
+  "means": "Safety Injection Accumulator A: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 15,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 10,
+      "height": 14,
+      "nodes": [
+      {
+      "id": "core",
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "coldLegA": { "x": 1, "y": 4, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.6666666666666666, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
+      },
+      {
+      "id": "safetyAccumulatorA.checkValve",
+      "x": 0,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "in": { "x": 1, "y": 8, "face": "bottom" }, "out": { "x": 1, "y": 6, "face": "top" } },
+      "text": { "x": 2, "y": 6.333333333333333, "width": 4.666666666666667, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "safetyAccumulatorA.dischargeIsolationValve",
+      "x": 0,
+      "y": 9,
+      "width": 2,
+      "height": 2,
+      "ports": { "in": { "x": 1, "y": 11, "face": "bottom" }, "out": { "x": 1, "y": 9, "face": "top" } },
+      "text": { "x": 2, "y": 9, "width": 7.958333333333333, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "safetyAccumulatorA",
+      "x": 0,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 1, "y": 12, "face": "top" } },
+      "text": { "x": 2, "y": 12, "width": 3.25, "height": 2, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-accumulator-a-to-cold-leg-a.0", "points": [[1, 6], [1, 4]], "gaps": [] },
+      { "id": "safetyAccumulatorA.dischargeIsolationValve>safetyAccumulatorA.checkValve:primaryInjection.0", "points": [[1, 9], [1, 8]], "gaps": [] },
+      { "id": "safetyAccumulatorA>safetyAccumulatorA.dischargeIsolationValve:primaryInjection.0", "points": [[1, 12], [1, 11]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "487dd8b99b3c34edf35299752a846323171ead1b23f59a2c8be49763a02d72d8"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      {
+      "id": "safetyAccumulatorA",
+      "class": "junction",
+      "label": "Safety Injection Accumulator A",
+      "bindings": [
+      { "role": "value", "ref": "safety-accumulator-a.gas-pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "shortLabel": "ACC A",
+      "element": "safety-accumulator-a"
+      },
+      {
+      "id": "safetyAccumulatorA.dischargeIsolationValve",
+      "class": "switch",
+      "label": "ACC A discharge isolation valve",
+      "bindings": [{ "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "element": "safety-accumulator-a"
+      },
+      {
+      "id": "safetyAccumulatorA.checkValve",
+      "class": "switch",
+      "label": "ACC A check valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-accumulator-a.check-valve-open",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 }
+      }
+      ],
+      "shortLabel": "ACC A check valve",
+      "element": "safety-accumulator-a"
+      }
+      ],
+      "edges": [
+      {
+      "id": "safety-accumulator-a-to-cold-leg-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-accumulator-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "safetyAccumulatorA>safetyAccumulatorA.dischargeIsolationValve:primaryInjection", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "safetyAccumulatorA.dischargeIsolationValve>safetyAccumulatorA.checkValve:primaryInjection",
+      "mediumKind": "fluid",
+      "bindings": [],
+      "auxiliary": true
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Accumulator outlet flow · ACC A",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "safety-accumulator-a.outlet-flow",
+      "limits": [{ "at": 1, "says": "alarm high" }]
+      },
+      {
+      "label": "Accumulator depleted fraction · ACC A",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "safety-accumulator-a.depleted",
+      "limits": [{ "at": 0.9, "says": "alarm high" }]
+      },
+      { "label": "Accumulator gas pressure · ACC A", "quantity": "pressure", "unit": "MPa", "ref": "safety-accumulator-a.gas-pressure", "traced": true },
+      { "label": "Accumulator liquid inventory · ACC A", "quantity": "mass", "unit": "kg", "ref": "safety-accumulator-a.liquid-inventory", "traced": true },
+      {
+      "label": "Accumulator available injection head · ACC A",
+      "quantity": "pressure-difference",
+      "unit": "MPa",
+      "ref": "safety-accumulator-a.available-injection-head"
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Safety Injection Accumulator A" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

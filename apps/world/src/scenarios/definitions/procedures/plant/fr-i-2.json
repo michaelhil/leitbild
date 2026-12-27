@@ -1,0 +1,147 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-i-2",
+  "of": "tools/procedure",
+  "means": "FR-I.2 Response to Low Pressurizer Level, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-I.2 Response to Low Pressurizer Level" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-I.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-low-level": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify low level",
+        "does": [
+          "Pressurizer level PZR-LVL trending toward low-low setpoint (~14% indicated); charging flow CHG-FLOW at maximum demand; subcooling margin SUB-MARGIN; RCS pressure PT-455 stable or decreasing"
+        ],
+        "cautions": [
+          "Low pressurizer level during planned cooldown is expected — FR-I.2 entry is unexpected low level OR level dropping faster than cooldown alone explains"
+        ],
+        "reads": {
+          "list": [
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            { "label": "CHG-FLOW: Charging flow rate", "variable": "vessel.charging-flow", "unit": "kg/s" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "low-level-confirmed-level-approaching-low": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Low level confirmed (level approaching low-low, charging at max demand)",
+            "because": "ORANGE-path action engages full inventory makeup",
+            "to": "../increase-makeup"
+          }
+        },
+        "stabilized-or-recovering": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Stabilized or recovering", "because": "Return to diagnostic flow", "goes on in": "E-0 Reactor Trip or Safety Injection" }
+        }
+      }
+    },
+    "increase-makeup": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Increase makeup",
+        "does": [
+          "Maximize charging flow CHG-FLOW — both charging pumps CHG-PUMP-A / CHG-PUMP-B running with control valve open as far as flow path allows",
+          "Isolate letdown LET-FLOW (close letdown isolation) to stop outflow",
+          "Verify SI status SI-SIG — if SI not active and conditions justify it (subcooling lost OR LOCA indicators present), actuate SI manually",
+          "Check RCS sample / inventory accounting for unexplained mass loss — small-break LOCA inside containment may not be obvious from instrumentation alone"
+        ],
+        "cautions": [
+          "Time: 5 minutes — uncovering of pressurizer instruments means loss of level indication; corrective action is needed before that",
+          "What it is about: inadvertent letdown isolation failure; inadvertent SI termination."
+        ],
+        "reads": {
+          "list": [
+            { "label": "CHG-FLOW: Charging flow rate", "variable": "vessel.charging-flow", "unit": "kg/s" },
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "LET-FLOW: Letdown flow rate", "variable": "vessel.letdown-flow", "unit": "kg/s" },
+            { "label": "SI-SIG: Safety injection actuation signal (latched)" }
+          ]
+        }
+      },
+      "contains": {
+        "pressurizer-level-recovering": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Pressurizer level recovering", "because": "Makeup restored RCS inventory; transition to monitoring", "to": "../monitor" }
+        },
+        "level-not-recovering-despite-max-charging": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Level not recovering despite max charging",
+            "because": "LOCA management is required when makeup cannot keep up",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "monitor": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Monitor",
+        "does": ["Pressurizer level PZR-LVL; RCS pressure PT-455; subcooling SUB-MARGIN; vessel level RVLS-DYN if indicated"],
+        "cautions": ["Time: Re-evaluate every 5 min during continued low-level recovery"],
+        "reads": {
+          "list": [
+            { "label": "PZR-LVL: Pressurizer level", "variable": "pressurizer.level", "unit": "%" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "pressurizer-level-back-in-normal-band": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Pressurizer level back in normal band AND RCS pressure stable",
+            "because": "Inventory CSF returned to GREEN",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "voiding-evidence-subcooling-lost-or-rvls": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Voiding evidence (subcooling lost OR RVLS dropping OR steam space in upper head expanding)",
+            "because": "Voids-in-vessel response handles the case where mass loss has progressed to voiding",
+            "goes on in": "FR-I.3 Response to Voids in Reactor Vessel"
+          }
+        },
+        "loca-progressing-despite-makeup": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "LOCA progressing despite makeup",
+            "because": "Ongoing LOCA management",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    }
+  }
+}

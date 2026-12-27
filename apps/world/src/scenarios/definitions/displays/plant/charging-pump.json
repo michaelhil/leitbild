@@ -1,0 +1,474 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/charging-pump",
+  "of": "tools/display",
+  "means": "Charging Pump: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 26,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 28,
+      "height": 25,
+      "nodes": [
+      {
+      "id": "safetyBusA",
+      "x": 12.5,
+      "y": 16.875,
+      "width": 3,
+      "height": 0.25,
+      "ports": { "inlet": { "x": 14, "y": 17, "face": "bottom" }, "outlet": { "x": 14, "y": 17, "face": "top" } },
+      "text": { "x": 15.75, "y": 16, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "chargingPump",
+      "x": 1,
+      "y": 7,
+      "width": 3,
+      "height": 2,
+      "ports": { "inlet": { "x": 2, "y": 9, "face": "bottom" }, "outlet": { "x": 3, "y": 7, "face": "top" }, "power": { "x": 3, "y": 9, "face": "bottom" } },
+      "text": { "x": 4, "y": 7, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "chargingPumpB",
+      "x": 18,
+      "y": 11,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 19, "y": 13, "face": "bottom" },
+      "outlet": { "x": 19, "y": 11, "face": "top" },
+      "power": { "x": 20, "y": 13, "face": "bottom" }
+      },
+      "text": { "x": 21, "y": 11, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "boricAcidTank",
+      "x": 0,
+      "y": 21,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 1, "y": 21, "face": "top" } },
+      "text": { "x": 2, "y": 21.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "volumeControlTank",
+      "x": 7,
+      "y": 21,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 8, "y": 21, "face": "top" } },
+      "text": { "x": 9, "y": 22.666666666666668, "width": 1.125, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "boricAcidInjectionValve",
+      "x": 8,
+      "y": 11,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 13, "face": "bottom" }, "outlet": { "x": 9, "y": 11, "face": "top" } },
+      "text": { "x": 10, "y": 11, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "core",
+      "x": 10,
+      "y": 2,
+      "width": 3,
+      "height": 2,
+      "ports": { "coldLegA": { "x": 11, "y": 4, "face": "bottom" }, "coldLegB": { "x": 12, "y": 4, "face": "bottom" } },
+      "text": { "x": 13, "y": 0.6666666666666666, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 12,
+      "y": 22,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 13, "y": 22, "face": "top" } },
+      "text": { "x": 14, "y": 21.833333333333332, "width": 7.708333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 8,
+      "y": 7,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 9, "y": 8, "face": "bottom" } },
+      "text": { "x": 10, "y": 7.166666666666667, "width": 8.291666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 23,
+      "y": 22,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 24, "y": 22, "face": "top" } },
+      "text": { "x": 25, "y": 21.833333333333332, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-bus-a-to-chargingPump.0", "points": [[14, 17], [14, 10], [3, 10], [3, 9]], "gaps": [[14, 15]] },
+      { "id": "s2.edge", "points": [[15, 17], [15, 9.5], [9, 9.5], [9, 8]], "gaps": [[15, 15]] },
+      { "id": "charging-pump-to-cold-leg-a.0", "points": [[3, 7], [3, 6.5], [11, 6.5], [11, 4]], "gaps": [] },
+      { "id": "charging-pump-b-to-cold-leg-b.0", "points": [[19, 11], [19, 6.5], [12, 6.5], [12, 4]], "gaps": [] },
+      { "id": "boric-acid-tank-to-injection-valve.0", "points": [[1, 21], [1, 19], [3, 19], [3, 14.5], [9, 14.5], [9, 13]], "gaps": [] },
+      { "id": "vct-to-charging-pump.0", "points": [[8, 21], [8, 20], [2, 20], [2, 9]], "gaps": [[2, 19]] },
+      { "id": "vct-to-charging-pump-b.0", "points": [[8, 21], [8, 20], [7, 20], [7, 15], [19, 15], [19, 13]], "gaps": [] },
+      { "id": "boric-acid-injection-to-charging-pump.0", "points": [[9, 11], [9, 10.5], [2, 10.5], [2, 9]], "gaps": [] },
+      { "id": "s1.edge", "points": [[13, 22], [13, 17]], "gaps": [] },
+      { "id": "s0.edge", "points": [[24, 22], [24, 20], [23, 20], [23, 15], [20, 15], [20, 13]], "gaps": [] }
+      ],
+      "crossings": 3,
+      "hash": "ca78f3a7b36602b7a0f3faead10431b917310214349950ba10e5c82bc008cc5e"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      { "id": "volumeControlTank", "class": "store", "label": "Volume Control Tank", "bindings": [], "shortLabel": "VCT", "element": "volume-control-tank" },
+      {
+      "id": "boricAcidTank",
+      "class": "store",
+      "label": "Boric Acid Tank",
+      "bindings": [
+      { "role": "value", "ref": "boric-acid-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "boric-acid-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "BAT",
+      "element": "boric-acid-tank"
+      },
+      {
+      "id": "chargingPump",
+      "class": "mover",
+      "label": "Charging Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "charging-pump.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "charging-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CHG A",
+      "element": "charging-pump"
+      },
+      {
+      "id": "chargingPumpB",
+      "class": "mover",
+      "label": "Charging Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "charging-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "charging-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CHG B",
+      "element": "charging-pump-b"
+      },
+      {
+      "id": "boricAcidInjectionValve",
+      "class": "switch",
+      "label": "Boric Acid Injection Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "boric-acid-injection-valve.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "boric-acid-injection-valve.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "boric-acid-injection-valve.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "BA valve",
+      "element": "boric-acid-injection-valve"
+      },
+      {
+      "id": "safetyBusA",
+      "class": "bus",
+      "label": "Safety Bus A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Bus A",
+      "element": "safety-bus-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus B"],
+      "far": [
+      {
+      "id": "safetyBusB",
+      "label": "Bus B",
+      "element": "safety-bus-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from EDG BKR A, Offsite BKR A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from EDG BKR A, Offsite BKR A"],
+      "far": [
+      {
+      "id": "dieselBreakerA",
+      "label": "EDG BKR A",
+      "element": "diesel-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "diesel-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "offsiteBreakerA",
+      "label": "Offsite BKR A",
+      "element": "offsite-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "to CCW A feeder, CFC A +11 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to CCW A feeder, CFC A +11 more"],
+      "far": [
+      { "id": "componentCoolingWaterPumpBreakerA", "label": "CCW A feeder", "element": "component-cooling-water-pump-breaker-a", "bindings": [] },
+      { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
+      { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
+      { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
+      { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
+      { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
+      { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+      { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
+      { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
+      { "id": "rhrPumpA", "label": "RHR A", "element": "rhr-pump-a", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] },
+      { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "vct-to-charging-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "boric-acid-tank-to-injection-valve", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      { "id": "boric-acid-injection-to-charging-pump", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "charging-pump-to-cold-leg-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "vct-to-charging-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "charging-pump-b-to-cold-leg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-bus-a-to-chargingPump",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Running · CHG A", "quantity": "state", "unit": "", "ref": "charging-pump.running", "turns": {}, "traced": true },
+      { "label": "Flow · CHG A", "quantity": "flow", "unit": "kg/s", "ref": "charging-pump.flow" },
+      {
+      "label": "State · CHG A",
+      "quantity": "state",
+      "unit": "",
+      "ref": "charging-pump.running",
+      "turns": {},
+      "ordered": { "ref": "charging-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Charging Pump" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

@@ -1,0 +1,906 @@
+{
+  "form": "definition/1",
+  "name": "displays/plant/sg-b",
+  "of": "tools/display",
+  "means": "Steam Generator B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
+      "is": {
+      "rows": 29,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 49,
+      "height": 28,
+      "nodes": [
+      {
+      "id": "auxFeedwaterHeader",
+      "x": 0.5,
+      "y": 23.875,
+      "width": 25,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 13, "y": 24, "face": "bottom" },
+      "inletB": { "x": 13, "y": 24, "face": "bottom" },
+      "outletA": { "x": 13, "y": 24, "face": "top" },
+      "outletB": { "x": 13, "y": 24, "face": "top" }
+      },
+      "text": { "x": 25.75, "y": 23.333333333333332, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "feedwaterHeader",
+      "x": 14.5,
+      "y": 24.875,
+      "width": 17,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 23, "y": 25, "face": "bottom" },
+      "outletA": { "x": 23, "y": 25, "face": "top" },
+      "outletB": { "x": 23, "y": 25, "face": "top" }
+      },
+      "text": { "x": 31.75, "y": 24.333333333333332, "width": 3.2916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "mainSteamHeader",
+      "x": 30.5,
+      "y": 5.875,
+      "width": 1,
+      "height": 0.25,
+      "ports": { "inletB": { "x": 31, "y": 6, "face": "bottom" }, "outletA": { "x": 31, "y": 6, "face": "top" } },
+      "text": { "x": 31.75, "y": 5.333333333333333, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "atmosphere",
+      "x": 17,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "releaseIn": { "x": 18, "y": 4, "face": "bottom" } },
+      "text": { "x": 19, "y": 2, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "x": 0,
+      "y": 20,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "driveSteamInlet": { "x": 1, "y": 20, "face": "top" },
+      "inlet": { "x": 2, "y": 20, "face": "top" },
+      "outlet": { "x": 1, "y": 22, "face": "bottom" }
+      },
+      "text": { "x": 3, "y": 20, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "pressurizer",
+      "x": 8,
+      "y": 12,
+      "width": 2,
+      "height": 4,
+      "ports": { "surgeLine": { "x": 9, "y": 16, "face": "bottom" } },
+      "text": { "x": 10, "y": 12.333333333333334, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "x": 9,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 10, "y": 10, "face": "bottom" }, "outlet": { "x": 10, "y": 8, "face": "top" } },
+      "text": { "x": 11, "y": 8, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterTurbineSteamValveB",
+      "x": 2,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 3, "y": 10, "face": "bottom" }, "outlet": { "x": 3, "y": 8, "face": "top" } },
+      "text": { "x": 4, "y": 8, "width": 4.25, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "core",
+      "x": 45,
+      "y": 15,
+      "width": 2,
+      "height": 5,
+      "ports": {
+      "coldLegB": { "x": 45, "y": 17, "face": "left" },
+      "hotLegA": { "x": 45, "y": 18, "face": "left" },
+      "hotLegB": { "x": 45, "y": 17.5, "face": "left" }
+      },
+      "text": { "x": 43.375, "y": 10.333333333333334, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "top" }
+      },
+      {
+      "id": "s4",
+      "x": 7,
+      "y": 27,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 27, "face": "top" } },
+      "text": { "x": 9, "y": 27.166666666666668, "width": 6.916666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s5",
+      "x": 7,
+      "y": 20,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 21, "face": "bottom" } },
+      "text": { "x": 9, "y": 20.166666666666668, "width": 4.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 22,
+      "y": 27,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 23, "y": 27, "face": "top" } },
+      "text": { "x": 24, "y": 27.166666666666668, "width": 5.208333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 14,
+      "y": 20,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 15, "y": 21, "face": "bottom" } },
+      "text": { "x": 16, "y": 20.166666666666668, "width": 5.583333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s6",
+      "x": 29,
+      "y": 0,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 30, "y": 1, "face": "bottom" } },
+      "text": { "x": 31, "y": 0.16666666666666666, "width": 6.791666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 3,
+      "y": 13,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 4, "y": 13, "face": "top" } },
+      "text": { "x": 5, "y": 13.166666666666666, "width": 2.4166666666666665, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 15,
+      "y": 13,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 16, "y": 14, "face": "bottom" } },
+      "text": { "x": 17, "y": 13.166666666666666, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "rcpB",
+      "x": 36,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 37, "y": 10, "face": "bottom" }, "outlet": { "x": 37, "y": 8, "face": "top" } },
+      "text": { "x": 38, "y": 8, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "feedwaterControlValveB",
+      "x": 30,
+      "y": 20,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 31, "y": 22, "face": "bottom" }, "outlet": { "x": 31, "y": 20, "face": "top" } },
+      "text": { "x": 32, "y": 20, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterValveB",
+      "x": 24,
+      "y": 20,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 25, "y": 22, "face": "bottom" }, "outlet": { "x": 25, "y": 20, "face": "top" } },
+      "text": { "x": 26, "y": 20, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "sgB",
+      "x": 23,
+      "y": 13,
+      "width": 5,
+      "height": 2,
+      "ports": {
+      "driveSteamOutlet": { "x": 24, "y": 13, "face": "top" },
+      "feedwaterInlet": { "x": 26, "y": 15, "face": "bottom" },
+      "primaryInlet": { "x": 27, "y": 15, "face": "bottom" },
+      "primaryOutlet": { "x": 27, "y": 13, "face": "top" },
+      "steamOutlet": { "x": 26, "y": 13, "face": "top" },
+      "steamReliefOutlet": { "x": 25, "y": 13, "face": "top" }
+      },
+      "text": { "x": 28, "y": 12.833333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "mainSteamIsolationValveB",
+      "x": 30,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 31, "y": 10, "face": "bottom" }, "outlet": { "x": 31, "y": 8, "face": "top" } },
+      "text": { "x": 32, "y": 8, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "x": 24,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 25, "y": 10, "face": "bottom" }, "outlet": { "x": 25, "y": 8, "face": "top" } },
+      "text": { "x": 26, "y": 8, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s5.edge", "points": [[8, 24], [8, 21]], "gaps": [] },
+      { "id": "aux-feedwater-header-to-valve-b.0", "points": [[25, 24], [25, 22]], "gaps": [] },
+      { "id": "s2.edge", "points": [[15, 25], [15, 21]], "gaps": [[15, 24]] },
+      { "id": "feedwater-header-to-control-valve-b.0", "points": [[31, 25], [31, 22]], "gaps": [] },
+      { "id": "s6.edge", "points": [[31, 6], [31, 1.5], [30, 1.5], [30, 1]], "gaps": [] },
+      { "id": "turbine-afw-pump-to-header.0", "points": [[1, 22], [1, 24]], "gaps": [] },
+      { "id": "main-steam-safety-valves-b-to-atmosphere.0", "points": [[10, 8], [10, 5], [18, 5], [18, 4]], "gaps": [] },
+      { "id": "turbine-afw-steam-valve-b-to-pump-turbine.0", "points": [[3, 8], [3, 7.5], [1, 7.5], [1, 20]], "gaps": [] },
+      { "id": "pressurizer-surge-line.0", "points": [[45, 18], [9, 18], [9, 16]], "gaps": [] },
+      { "id": "s0.edge", "points": [[45, 18], [16, 18], [16, 14]], "gaps": [] },
+      { "id": "rcs-hot-leg-b.0", "points": [[45, 17.5], [27, 17.5], [27, 15]], "gaps": [] },
+      { "id": "s4.edge", "points": [[8, 27], [8, 24]], "gaps": [] },
+      { "id": "s1.edge", "points": [[23, 27], [23, 25]], "gaps": [] },
+      { "id": "s3.edge", "points": [[4, 13], [4, 11.5], [2, 11.5], [2, 20]], "gaps": [] },
+      { "id": "rcp-b-to-core.0", "points": [[37, 8], [37, 7.5], [42, 7.5], [42, 17], [45, 17]], "gaps": [] },
+      { "id": "feedwater-control-valve-b-to-sg-b.0", "points": [[31, 20], [31, 19], [26, 19], [26, 15]], "gaps": [[26, 18]] },
+      { "id": "aux-feedwater-valve-b-to-sg-b.0", "points": [[25, 20], [25, 19], [26, 19], [26, 15]], "gaps": [] },
+      { "id": "sg-b-steam-to-turbine-afw-steam-valve-b.0", "points": [[24, 13], [24, 11], [3, 11], [3, 10]], "gaps": [] },
+      { "id": "rcs-cold-leg-b.0", "points": [[27, 13], [27, 11.5], [37, 11.5], [37, 10]], "gaps": [] },
+      { "id": "sg-b-steam-to-msiv-b.0", "points": [[26, 13], [26, 11], [31, 11], [31, 10]], "gaps": [] },
+      { "id": "sg-b-steam-to-safety-valves-b.0", "points": [[25, 13], [25, 10.5], [10, 10.5], [10, 10]], "gaps": [] },
+      { "id": "sg-b-steam-to-relief-valve-b.0", "points": [[25, 13], [25, 10]], "gaps": [] },
+      { "id": "msiv-b-to-main-steam-header.0", "points": [[31, 8], [31, 6]], "gaps": [] },
+      { "id": "steam-generator-relief-valve-b-to-atmosphere.0", "points": [[25, 8], [25, 5], [18, 5], [18, 4]], "gaps": [] }
+      ],
+      "crossings": 2,
+      "hash": "67cee5fc865354fdf80328dbf4be6014b9c21c64030bb79048f968d886191a95"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      {
+      "id": "pressurizer",
+      "class": "store",
+      "label": "Pressurizer",
+      "bindings": [
+      { "role": "value", "ref": "pressurizer.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "value", "ref": "pressurizer.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "pressurizer.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" },
+      { "role": "program", "ref": "pressurizer.level-program", "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "PZR",
+      "element": "pressurizer"
+      },
+      {
+      "id": "sgB",
+      "class": "transfer",
+      "label": "Steam Generator B",
+      "bindings": [
+      { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "SG B",
+      "element": "sg-b"
+      },
+      {
+      "id": "rcpB",
+      "class": "mover",
+      "label": "Reactor Coolant Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rcp-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rcp-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "RCP B",
+      "element": "rcp-b"
+      },
+      {
+      "id": "feedwaterHeader",
+      "class": "junction",
+      "label": "Main Feedwater Header",
+      "bindings": [{ "role": "flow", "ref": "feedwater-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "MFW header",
+      "element": "feedwater-header"
+      },
+      {
+      "id": "feedwaterControlValveB",
+      "class": "switch",
+      "label": "Feedwater Control Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "feedwater-control-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "feedwater-control-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "feedwater-control-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "FCV B",
+      "element": "feedwater-control-valve-b"
+      },
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "class": "mover",
+      "label": "Turbine-Driven Auxiliary Feedwater Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-turbine.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-turbine.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "TD AFW",
+      "element": "aux-feedwater-pump-turbine"
+      },
+      {
+      "id": "auxFeedwaterHeader",
+      "class": "junction",
+      "label": "Auxiliary Feedwater Header",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "AFW header",
+      "element": "aux-feedwater-header"
+      },
+      {
+      "id": "auxFeedwaterValveB",
+      "class": "switch",
+      "label": "Auxiliary Feedwater Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "aux-feedwater-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "AFW valve B",
+      "element": "aux-feedwater-valve-b"
+      },
+      {
+      "id": "mainSteamIsolationValveB",
+      "class": "switch",
+      "label": "Main Steam Isolation Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "main-steam-isolation-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "main-steam-isolation-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 2.1, "off": 2.1 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "main-steam-isolation-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "MSIV B",
+      "element": "main-steam-isolation-valve-b"
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "class": "switch",
+      "label": "Steam Generator B Atmospheric Relief Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "ARV B",
+      "element": "steam-generator-relief-valve-b"
+      },
+      {
+      "id": "mainSteamHeader",
+      "class": "junction",
+      "label": "Main Steam Header",
+      "bindings": [{ "role": "flow", "ref": "main-steam-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "Steam header",
+      "element": "main-steam-header"
+      },
+      {
+      "id": "atmosphere",
+      "class": "junction",
+      "label": "Atmosphere",
+      "bindings": [
+      { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
+      ],
+      "shortLabel": "ATM",
+      "element": "atmosphere"
+      },
+      {
+      "id": "auxFeedwaterTurbineSteamValveB",
+      "class": "switch",
+      "label": "TD AFW Pump Steam Supply Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "aux-feedwater-turbine-steam-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-turbine-steam-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "TD AFW steam B",
+      "element": "aux-feedwater-turbine-steam-valve-b"
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "class": "switch",
+      "label": "Main Steam Safety Valves B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "main-steam-safety-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "main-steam-safety-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "main-steam-safety-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "MSSV B",
+      "element": "main-steam-safety-valve-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to SG A, SG C, SG D",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to SG A, SG C, SG D"],
+      "far": [
+      { "id": "sgA", "label": "SG A", "element": "sg-a", "bindings": [] },
+      { "id": "sgC", "label": "SG C", "element": "sg-c", "bindings": [] },
+      { "id": "sgD", "label": "SG D", "element": "sg-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from MFW A, MFW B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from MFW A, MFW B"],
+      "far": [
+      { "id": "mainFeedwaterPumpA", "label": "MFW A", "element": "main-feedwater-pump-a", "bindings": [] },
+      { "id": "mainFeedwaterPumpB", "label": "MFW B", "element": "main-feedwater-pump-b", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "to FCV A, FCV C, FCV D",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to FCV A, FCV C, FCV D"],
+      "far": [
+      { "id": "feedwaterControlValveA", "label": "FCV A", "element": "feedwater-control-valve-a", "bindings": [] },
+      { "id": "feedwaterControlValveC", "label": "FCV C", "element": "feedwater-control-valve-c", "bindings": [] },
+      { "id": "feedwaterControlValveD", "label": "FCV D", "element": "feedwater-control-valve-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "from CST",
+      "bindings": [],
+      "stop": { "direction": "in", "lines": ["from CST"], "far": [{ "id": "auxFeedwaterTank", "label": "CST", "element": "aux-feedwater-tank", "bindings": [] }] }
+      },
+      {
+      "id": "s4",
+      "class": "stop",
+      "label": "from MD AFW A, MD AFW B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from MD AFW A, MD AFW B"],
+      "far": [
+      { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+      { "id": "auxFeedwaterPumpMotorB", "label": "MD AFW B", "element": "aux-feedwater-pump-motor-b", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s5",
+      "class": "stop",
+      "label": "to AFW valve ×3",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×3"],
+      "far": [
+      { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
+      { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
+      { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s6",
+      "class": "stop",
+      "label": "to Turbine bypass +1 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Turbine bypass +1 more"],
+      "far": [
+      { "id": "turbineBypassValve", "label": "Turbine bypass", "element": "turbine-bypass-valve", "bindings": [] },
+      { "id": "turbineStopValve", "label": "Turbine stop valves", "element": "turbine-stop-valve", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "pressurizer-surge-line", "mediumKind": "fluid", "bindings": [] },
+      { "id": "rcs-hot-leg-b", "mediumKind": "fluid", "bindings": [] },
+      { "id": "rcs-cold-leg-b", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "rcp-b-to-core", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "rcp-b.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "feedwater-header-to-control-valve-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "feedwater-control-valve-b-to-sg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "sg-b-steam-to-msiv-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "msiv-b-to-main-steam-header",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-isolation-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "turbine-afw-pump-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-turbine.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-header-to-valve-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "aux-feedwater-valve-b-to-sg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "sg-b-steam-to-relief-valve-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "steam-generator-relief-valve-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "sg-b-steam-to-turbine-afw-steam-valve-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "turbine-afw-steam-valve-b-to-pump-turbine",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "sg-b-steam-to-safety-valves-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "main-steam-safety-valves-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] },
+      { "id": "s1.edge", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "s2.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "feedwater-control-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "feedwater-control-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "feedwater-control-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      },
+      {
+      "id": "s3.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-pump-turbine.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s4.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "aux-feedwater-pump-motor.flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "aux-feedwater-pump-motor-b.flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "auxiliary": true
+      },
+      {
+      "id": "s5.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "aux-feedwater-valve-a.inlet-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "aux-feedwater-valve-c.inlet-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "aux-feedwater-valve-d.inlet-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "auxiliary": true
+      },
+      {
+      "id": "s6.edge",
+      "mediumKind": "steam",
+      "bindings": [
+      { "role": "flow", "ref": "turbine-stop-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "turbine-bypass-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Steam generator narrow-range level · SG B",
+      "quantity": "level",
+      "unit": "%",
+      "ref": "sg-b.level",
+      "traced": true,
+      "limits": [
+      { "at": 20, "says": "trip low" },
+      { "at": 20, "says": "trip low" },
+      { "at": 30, "says": "alarm low" },
+      { "at": 40, "says": "alarm low" },
+      { "at": 75, "says": "alarm high" },
+      { "at": 82, "says": "trip high" }
+      ]
+      },
+      { "label": "Steam generator wide-range level · SG B", "quantity": "level", "unit": "%", "ref": "sg-b.wide-range-level", "traced": true },
+      {
+      "label": "Secondary radiation · SG B",
+      "quantity": "dose-rate",
+      "unit": "mSv/h",
+      "ref": "sg-b.secondary-radiation",
+      "traced": true,
+      "limits": [{ "at": 0.03, "says": "alarm high" }, { "at": 0.5, "says": "alarm high" }]
+      },
+      {
+      "label": "Steam generator pressure · SG B",
+      "quantity": "pressure",
+      "unit": "MPa",
+      "ref": "sg-b.pressure",
+      "limits": [{ "at": 8.1, "says": "alarm high" }]
+      },
+      {
+      "label": "Feedwater inflow · SG B",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "sg-b.feedwater-flow",
+      "limits": [{ "at": 190, "says": "alarm low" }, { "at": 190, "says": "alarm low" }]
+      },
+      {
+      "label": "Auxiliary feedwater to steam generator B flow · AFW valve B → SG B",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "aux-feedwater-valve-b.inlet-flow"
+      },
+      {
+      "label": "Feedwater to steam generator B flow · FCV B → SG B",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "feedwater-control-valve-b.capacity-limited-flow"
+      },
+      { "label": "Primary inlet temperature · SG B", "quantity": "temperature", "unit": "degC", "ref": "sg-b.primary-inlet-temperature" },
+      { "label": "Primary outlet temperature · SG B", "quantity": "temperature", "unit": "degC", "ref": "sg-b.primary-outlet-temperature" }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Steam Generator B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

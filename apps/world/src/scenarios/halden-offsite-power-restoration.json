@@ -20,7 +20,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-four-unit", "guide/card", "moments/card"], "changes": [] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-4/displays", "exercise/halden-4/procedures", "exercise/halden-four-unit", "guide/card", "moments/card"], "changes": ["exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/displays", "exercise/halden-4/procedures"] }
     },
     "instructor": {
       "of": "people/desk",

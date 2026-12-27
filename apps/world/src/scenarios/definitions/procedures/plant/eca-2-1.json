@@ -1,0 +1,186 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/eca-2-1",
+  "of": "tools/procedure",
+  "means": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ECA-2.1 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "confirm-all-sg-depress": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Confirm all SG depress",
+        "does": [
+          "All SG pressures SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR decreasing simultaneously; main steam header pressure MS-HEADER-PR decreasing; no isolatable break point evident"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "MS-HEADER-PR: Main steam header pressure", "variable": "main-steam-header.mixed-pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "all-sgs-depressurizing-and-no-single": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All SGs depressurizing AND no single isolation point",
+            "because": "Extreme-conditions response — single-SG isolation procedure (E-2) is not applicable",
+            "to": "../limit-cooldown"
+          }
+        },
+        "single-sg-faulted-others-recovering-or": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Single SG faulted (others recovering or stable)",
+            "because": "Standard faulted-SG procedure applies",
+            "goes on in": "E-2 Faulted Steam Generator Isolation"
+          }
+        }
+      }
+    },
+    "limit-cooldown": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Limit cooldown",
+        "does": [
+          "Trip RCPs RCP-1 / RCP-2 / RCP-3 / RCP-4 — eliminates forced cooldown component, reduces ongoing primary-to-secondary heat transfer rate",
+          "Close any isolatable steam path: dispatch operators to close upstream-of-break MSIVs, isolate atmospheric reliefs ARV-A / ARV-B / ARV-C / ARV-D if not the break source",
+          "Maintain AFW AFW-A-CV / AFW-B-CV / AFW-C-CV / AFW-D-CV to all SGs initially — partial isolation may reveal an intact SG"
+        ],
+        "cautions": [
+          "Time: 2 minutes — RCS cooldown rate under all-SG depressurization can exceed 200 °F/hr; PTS challenge develops within minutes",
+          "Tripping RCPs accelerates loss of letdown / charging temperature-control; pressurizer pressure control may shift to auxiliary spray; monitor",
+          "Excessive RCS cooldown drives PTS — if TE-411-COLD rate of decrease exceeds 100 °F/hr, branch to FR-P.1"
+        ],
+        "reads": {
+          "list": [
+            { "label": "RCP-1: Reactor coolant pump 1 status", "variable": "rcp-a.ordered-running" },
+            { "label": "RCP-2: Reactor coolant pump 2 status", "variable": "rcp-b.ordered-running" },
+            { "label": "RCP-3: Reactor coolant pump 3 status", "variable": "rcp-c.ordered-running" },
+            { "label": "RCP-4: Reactor coolant pump 4 status", "variable": "rcp-d.ordered-running" },
+            { "label": "ARV-A: SG-A atmospheric relief valve position" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position" },
+            { "label": "AFW-A-CV: SG-A AFW control valve position", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: SG-B AFW control valve position", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: SG-C AFW control valve position", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: SG-D AFW control valve position", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" }
+          ]
+        }
+      },
+      "contains": {
+        "cooldown-rate-limited-rcps-tripped-partial": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Cooldown rate limited (RCPs tripped, partial isolation succeeded)",
+            "because": "Bounded cooldown; manage RCS conditions while diagnosis continues",
+            "to": "../manage-rcs"
+          }
+        },
+        "excessive-cooldown-unbounded": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Excessive cooldown unbounded",
+            "because": "PTS RED-path response",
+            "goes on in": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition"
+          }
+        }
+      }
+    },
+    "manage-rcs": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Manage RCS",
+        "does": [
+          "Maintain RCS inventory by maximizing charging CHG-FLOW and minimizing letdown LET-FLOW; verify SI SI-PUMP-A / SI-PUMP-B actuated if RCS pressure dropping below SI setpoint",
+          "Pressurizer heaters PZR-HTR energized as conditions allow to slow pressure decrease"
+        ],
+        "cautions": [
+          "Do NOT allow RCS to depressurize to a point where SI overpressurization would occur on cold restart — coordinate with shift-supervisor for SI throttling decisions"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CHG-FLOW: Charging flow rate", "variable": "vessel.charging-flow", "unit": "kg/s" },
+            { "label": "LET-FLOW: Letdown flow rate", "variable": "vessel.letdown-flow", "unit": "kg/s" },
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "PZR-HTR: Pressurizer heater bank energization status", "variable": "pressurizer.heater-power", "unit": "MW" }
+          ]
+        }
+      },
+      "contains": {
+        "stable-rcs-inventory-maintained-rcs-pressure": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Stable (RCS inventory maintained, RCS pressure trending toward equilibrium with SG pressure)",
+            "because": "Bounded; proceed to recovery monitoring",
+            "to": "../monitor-recovery"
+          }
+        },
+        "loca-also-developing-rcs-pressure-dropping": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "LOCA also developing (RCS pressure dropping faster than secondary, containment pressure rising)",
+            "because": "Concurrent LOCA + SG-depressurization is the worst-case; LOCA management takes precedence",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        }
+      }
+    },
+    "monitor-recovery": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Monitor recovery",
+        "does": ["SG conditions (any recovering pressure, any intact SG identifiable); RCS conditions; PTS trajectory"],
+        "cautions": ["Time: Re-evaluate every 5 minutes during recovery phase"]
+      },
+      "contains": {
+        "one-intact-sg-identified-pressure-recovering": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "One intact SG identified (pressure recovering, level controllable)",
+            "because": "Faulted-SG isolation now possible with the recoverable SG as the heat sink",
+            "goes on in": "E-2 Faulted Steam Generator Isolation"
+          }
+        },
+        "long-term-cooling-needed-via-natural": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Long-term cooling needed via natural-circ",
+            "because": "Natural-circulation cooldown procedure handles RCP-tripped path",
+            "goes on in": "ES-0.2 Natural Circulation Cooldown"
+          }
+        }
+      }
+    }
+  }
+}

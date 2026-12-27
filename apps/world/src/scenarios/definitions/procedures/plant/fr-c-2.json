@@ -1,0 +1,202 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-c-2",
+  "of": "tools/procedure",
+  "means": "FR-C.2 Response to Degraded Core Cooling, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-C.2 Response to Degraded Core Cooling" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-C.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-degradation": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify degradation",
+        "does": [
+          "Core-exit thermocouples CET-AVG trending up; subcooling margin SUB-MARGIN positive but decreasing; reactor vessel level RVLS-DYN dropping (but core still covered, RVLS > 50%)"
+        ],
+        "cautions": [
+          "ORANGE-path criteria must be re-evaluated continuously — if any RED indicator appears (CET ≥ T_sat, RVLS < 50%, subcooling negative) escalate immediately to FR-C.1 rather than waiting in FR-C.2",
+          "ORANGE-path entry is the time to make the SI lineup and RCP-restart calls deliberately, before the situation forces them under RED-path urgency"
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "degradation-confirmed-cets-rising-subcooling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Degradation confirmed (CETs rising, subcooling decreasing but positive, RVLS dropping but core covered)",
+            "because": "ORANGE-path response engages the operator-discretionary maximum-SI actions",
+            "to": "../increase-flow",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Reactor vessel level indication system, dynamic-pressure-compensated channel: above 50 % (> 50 %)",
+                "variable": "collapsed-liquid-level",
+                "unit": "%",
+                "above": 50
+              },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        },
+        "cooling-recovered-cets-stable-or-falling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Cooling recovered (CETs stable or falling, subcooling restored ≥ 30 °F, RVLS recovering)",
+            "because": "Degradation reversed; return to LOCA flow",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RCS subcooling margin: at least 16.67 K (≥ 30 °F)", "variable": "subcooling-margin", "unit": "dK", "at least": 16.67 },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        }
+      }
+    },
+    "increase-flow": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Increase flow",
+        "does": [
+          "Verify and restore maximum SI: all high-head SI pumps SI-PUMP-A / SI-PUMP-B running; both charging pumps CHG-PUMP-A / CHG-PUMP-B in SI alignment; accumulator discharge valves ACCUM-1 / ACCUM-2 / ACCUM-3 / ACCUM-4 open and armed",
+          "If RHR available AND RCS pressure ≤ RHR shutoff head (~200 psig), align RHR to inject from RWST",
+          "Assess RCP restart criteria — if subcooling margin SUB-MARGIN ≥ 30 °F AND RCP seal injection is available AND none of the RCPs has shown degraded-flow indications, consider restarting at least one RCP in each remaining loop to re-establish forced circulation"
+        ],
+        "cautions": [
+          "Time: 5 minutes of degradation confirmation — ORANGE-to-RED transition can happen quickly during ongoing LOCA inventory loss",
+          "Restarting RCPs after voiding has begun can collapse the upper-head steam bubble and momentarily worsen vessel level — only restart RCPs when subcooling is clearly recovering, not while it's still decreasing",
+          "The design-basis LOCA analysis assumes RCPs are tripped early in the event; RCP restart during recovery is an operator discretionary action with the SS approval gate"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
+            { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
+            { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
+            { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
+            { "label": "ACCUM-1: Accumulator tank 1 (cold-leg loop 1) discharge isolation", "variable": "safety-accumulator-a.discharge-isolation-open" },
+            { "label": "ACCUM-2: Accumulator tank 2 (cold-leg loop 2) discharge isolation", "variable": "safety-accumulator-b.discharge-isolation-open" },
+            { "label": "ACCUM-3: Accumulator tank 3 (cold-leg loop 3) discharge isolation", "variable": "safety-accumulator-c.discharge-isolation-open" },
+            { "label": "ACCUM-4: Accumulator tank 4 (cold-leg loop 4) discharge isolation", "variable": "safety-accumulator-d.discharge-isolation-open" },
+            { "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" },
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "subcooling-margin-restored-30-f-and": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Subcooling margin restored (≥ 30 °F and rising) AND vessel level recovering",
+            "because": "ORANGE-path response succeeded; proceed to recovery verification",
+            "to": "../verify-recovery",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RCS subcooling margin: at least 16.67 K (≥ 30 °F)", "variable": "subcooling-margin", "unit": "dK", "at least": 16.67 },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        },
+        "conditions-continuing-to-degrade-subcooling": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Conditions continuing to degrade (subcooling still dropping despite max-SI)",
+            "because": "RED-path escalation — inadequate core cooling response takes precedence",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    },
+    "verify-recovery": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Verify recovery",
+        "does": [
+          "Subcooling margin SUB-MARGIN ≥ 30 °F and stable or rising; core-exit thermocouples CET-AVG stable or falling; reactor vessel level RVLS-DYN stable or recovering; all trends sustained for ≥ 5 minutes"
+        ],
+        "reads": {
+          "list": [
+            { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" },
+            {
+              "label": "CET-AVG: Core-exit thermocouple average (5+ representative locations across the core)",
+              "variable": "core.core-exit-temperature",
+              "unit": "K"
+            },
+            {
+              "label": "RVLS-DYN: Reactor vessel level indication system, dynamic-pressure-compensated channel",
+              "variable": "vessel.collapsed-liquid-level",
+              "unit": "%"
+            }
+          ]
+        }
+      },
+      "contains": {
+        "all-recovery-criteria-met-for-5": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "All recovery criteria met for ≥ 5 minutes",
+            "because": "CSF core cooling restored to GREEN; LOCA flow at E-1 resumes",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "RCS subcooling margin: at least 16.67 K (≥ 30 °F)", "variable": "subcooling-margin", "unit": "dK", "at least": 16.67, "for": 300 },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        },
+        "any-criterion-not-met": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Any criterion not met",
+            "because": "ORANGE-path actions did not restore margin; RED-path response is required",
+            "goes on in": "FR-C.1 Response to Inadequate Core Cooling"
+          }
+        }
+      }
+    }
+  }
+}

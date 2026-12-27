@@ -1,0 +1,126 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/es-0-0",
+  "of": "tools/procedure",
+  "means": "ES-0.0 Rediagnosis, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "ES-0.0 Rediagnosis" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from ES-0.0 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "re-check-symptoms": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Re check symptoms",
+        "does": ["Classify the event using the full symptom set"],
+        "cautions": [
+          "Rediagnosis is iterative — if initial classification is wrong, return here from the new branch",
+          "ES-0.0 is the most common \"I don't know what's happening\" landing pad; conservatism is to keep all defensive measures in place while classification proceeds"
+        ],
+        "reads": {
+          "list": [
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" },
+            { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" },
+            { "label": "CTMT-RAD: Containment area radiation monitor", "variable": "containment.radiation-source-term", "unit": "mSv/h" },
+            { "label": "SG-A-PR: SG-A steam pressure", "variable": "sg-a.pressure", "unit": "MPa" },
+            { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
+            { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
+            { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
+            { "label": "SG-A-LVL-NR: SG-A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG-B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG-C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG-D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "SG-A-N16: SG-A main steam line N-16 radiation monitor", "variable": "sg-a.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-B-N16: SG-B main steam line N-16 radiation monitor", "variable": "sg-b.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-C-N16: SG-C main steam line N-16 radiation monitor", "variable": "sg-c.secondary-radiation", "unit": "mSv/h" },
+            { "label": "SG-D-N16: SG-D main steam line N-16 radiation monitor", "variable": "sg-d.secondary-radiation", "unit": "mSv/h" },
+            { "label": "BUS-A-EMERG: Emergency 4kV bus A energization status", "variable": "safety-bus-a.energized" },
+            { "label": "BUS-B-EMERG: Emergency 4kV bus B energization status", "variable": "safety-bus-b.energized" }
+          ]
+        }
+      },
+      "contains": {
+        "loca-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "LOCA confirmed", "because": "LOCA management procedure", "goes on in": "E-1 Loss of Reactor or Secondary Coolant" }
+        },
+        "faulted-sg-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Faulted SG confirmed", "because": "Faulted-SG isolation procedure", "goes on in": "E-2 Faulted Steam Generator Isolation" }
+        },
+        "sgtr-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "SGTR confirmed", "because": "SGTR response procedure", "goes on in": "E-3 Steam Generator Tube Rupture" }
+        },
+        "all-ac-lost": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 4,
+            "label": "All AC lost",
+            "because": "Station-blackout extreme-conditions procedure",
+            "goes on in": "ECA-0.0 Loss of AC power and finite vital DC support — Current PWR model"
+          }
+        },
+        "no-event-identifiable-plant-stable": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 5, "label": "No event identifiable, plant stable", "because": "Clean post-trip recovery", "goes on in": "ES-0.1 Reactor Trip Response" }
+        },
+        "conditions-actively-deteriorating-with-no-clear": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 6,
+            "label": "Conditions actively deteriorating with no clear class",
+            "because": "Defensive emergency-fallback step while classification continues",
+            "to": "../emergency-fallback"
+          }
+        }
+      }
+    },
+    "emergency-fallback": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Emergency fallback",
+        "does": [
+          "Maintain all safety injection actuated; maintain AFW to all SGs",
+          "Do NOT take actions that reduce inventory or heat-removal capacity until classification is positive",
+          "Declare emergency action level per the plant's EAL matrix; coordinate with SS / Emergency Coordinator"
+        ],
+        "cautions": [
+          "Time: 5 minutes — continued unidentified deterioration is the most-dangerous regime",
+          "Emergency-fallback bias is \"keep defenses on while diagnosing\"; bias against premature SI termination, AFW reduction, or other deconservative actions"
+        ]
+      },
+      "contains": {
+        "stabilized-conditions-stopped-deteriorating": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Stabilized (conditions stopped deteriorating, classification becoming clearer)",
+            "because": "Return to symptom-check loop",
+            "to": "../re-check-symptoms"
+          }
+        },
+        "critical-safety-function-challenged": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Critical safety function challenged",
+            "because": "Subcriticality is the first CSF to evaluate; CSF status trees take precedence — entry here is by example, the actual challenged CSF determines the FR-x branch",
+            "goes on in": "FR-S.1 Response to Nuclear Power Generation / ATWS"
+          }
+        }
+      }
+    }
+  }
+}

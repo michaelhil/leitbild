@@ -1,0 +1,144 @@
+{
+  "form": "definition/1",
+  "name": "procedures/plant/fr-z-2",
+  "of": "tools/procedure",
+  "means": "FR-Z.2 Response to Containment Flooding, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "FR-Z.2 Response to Containment Flooding" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Adapted from FR-Z.2 of pwr-ops by its contributors, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, https://github.com/samsinn-wikis/pwr-ops. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out. This does not imply that they endorse it."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" }
+  },
+  "contains": {
+    "verify-flooding": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Verify flooding",
+        "does": ["Containment sump level CTMT-SUMP-LVL above post-LOCA design level (typically > 85%); containment temperature CTMT-TEMP and pressure"],
+        "cautions": ["High sump level alone is not flooding — must be ABOVE expected post-LOCA inventory accounting (RWST delivered minus expected RCS retention)"],
+        "reads": {
+          "list": [
+            { "label": "CTMT-SUMP-LVL: Containment recirculation sump level", "variable": "containment.sump-level", "unit": "%" },
+            { "label": "CTMT-TEMP: Containment average temperature", "variable": "containment.temperature", "unit": "K" },
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "flooding-confirmed": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Flooding confirmed",
+            "because": "ORANGE-path response: identify and mitigate",
+            "to": "../identify-source",
+            "to judge": ["The rest of what the step and this way say."]
+          },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Containment recirculation sump level: above 85 % (> 85 %)", "variable": "sump-level", "unit": "%", "above": 85 },
+              "connected": ["../../../../plant/containment"]
+            }
+          }
+        },
+        "false-alarm-or-within-expected-envelope": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "False alarm or within expected envelope",
+            "because": "Return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        }
+      }
+    },
+    "identify-source": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Identify source",
+        "does": ["Identify the source of containment flooding"],
+        "reads": {
+          "list": [
+            { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
+            { "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" },
+            { "label": "SPRAY-FLOW: Containment spray total flow (header)", "variable": "containment.spray-flow", "unit": "kg/s" },
+            { "label": "CTMT-PR: Containment building pressure", "variable": "containment.pressure", "unit": "MPa" }
+          ]
+        }
+      },
+      "contains": {
+        "loca-source-ongoing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "LOCA source ongoing",
+            "because": "Ongoing LOCA management takes precedence; flooding is a consequence not the leading issue",
+            "goes on in": "E-1 Loss of Reactor or Secondary Coolant"
+          }
+        },
+        "spray-over-running": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Spray over-running", "because": "Throttle / stop spray to limit flooding", "to": "../stop-spray" }
+        },
+        "other-source-identified": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Other source identified",
+            "because": "Defensive action — limit further inventory addition while source identification continues",
+            "to": "../stop-spray"
+          }
+        }
+      }
+    },
+    "stop-spray": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Stop spray",
+        "does": [
+          "Throttle or stop containment spray pumps CSPRAY-A / CSPRAY-B based on cessation of spray-actuation criteria (containment pressure has returned to within spray-termination band)",
+          "Align spray suction to containment sump (recirculation mode) if cooldown phase has reached recirculation transfer per ES-1.3"
+        ],
+        "cautions": [
+          "Do NOT stop spray if containment pressure is still above spray-termination band — spray termination criteria are based on pressure, not on sump level"
+        ],
+        "reads": {
+          "list": [
+            { "label": "CSPRAY-A: Containment spray pump A status", "variable": "containment-spray-pump-a.ordered-running" },
+            { "label": "CSPRAY-B: Containment spray pump B status", "variable": "containment-spray-pump-b.ordered-running" }
+          ]
+        }
+      },
+      "contains": {
+        "sump-level-stabilizing": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 1,
+            "label": "Sump level stabilizing",
+            "because": "Containment flooding controlled; return to diagnostic flow",
+            "goes on in": "E-0 Reactor Trip or Safety Injection"
+          }
+        },
+        "sump-level-continues-to-rise": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 2,
+            "label": "Sump level continues to rise",
+            "because": "Cold-leg recirculation transfer routes RCS injection via sump; reduces RWST contribution to flooding",
+            "goes on in": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model"
+          }
+        }
+      }
+    }
+  }
+}
