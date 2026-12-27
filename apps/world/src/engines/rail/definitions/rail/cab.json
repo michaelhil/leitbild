@@ -2,6 +2,7 @@
   "form": "definition/1",
   "name": "rail/cab",
   "means": "The cab of a train, for one at a time. While it is taken the train is driven by hand from here, and does nothing by itself but brake. When it is left, the train drives itself.",
+  "parameters": {"label": {"is": "Cab", "means": "what it is called where it is shown"}},
   "role": {"for": ["person"], "sees": ["."], "requests": ["."], "at most": 1, "when left": {"it": "let go", "after": 30}},
-  "visuals": {"panel": {"code": "cab"}}
+  "visuals": {"text": {"shows": {"label": "label"}}, "panel": {"code": "cab"}}
 }

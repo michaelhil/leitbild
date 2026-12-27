@@ -39,6 +39,7 @@
     "kilometre": {"sort": "number", "means": "where its front is on the line, by the posts beside it, in kilometres"},
     "station": {"sort": "text", "means": "the station it is in"},
     "next station": {"sort": "data", "means": "the next \"station\" of its timetable, the metres \"to go\" by the posts, whether it \"stops\" there, whether it is the \"last\", and when it is \"due\" there in the time of the session"},
+    "stations": {"sort": "data", "means": "its timetable, under \"list\": each \"station\" by its name, when it is \"due\" there in the time of the session, and whether it \"stops\" there. It never changes"},
     "main signal": {"sort": "data", "means": "the nearest main signal in sight: its \"label\", its \"kind\" (entry or exit), its \"aspect\" (stop, reduced or proceed) and its \"size\", as large as it looks, 1 beside it"},
     "distant signal": {"sort": "data", "means": "the nearest distant signal in sight: the \"label\" of the signal it speaks of, and its \"aspect\" (dark, expect-stop, expect-reduced or expect-proceed)"},
     "train stop": {"is": "quiet", "one of": ["quiet", "warns", "slows", "brakes"], "means": "what the train stop does, which knows only what the lamps have told it: nothing; it warns; it slows the train to the speed allowed; or it brakes by force"},

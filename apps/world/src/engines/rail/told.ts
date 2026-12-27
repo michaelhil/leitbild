@@ -18,7 +18,11 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
   const called = (at: string | undefined, other: string): string =>
     (at === DISPATCHER ? 'the dispatcher' : trains.find(train => train.id === at)?.label ?? other)
   const messages = (all: readonly LogEntry[]): Data =>
-    ({ list: all.map(({ t, from: by, to, who, text }) => ({ time: time(t), from: called(by, who), to: called(to, ''), text })) })
+    ({ list: all.map(({ t, from: by, to, who, text }) => {
+      const from = called(by, who)
+      // A station that speaks for a train begins with its name, which stands under "from" already.
+      return { time: time(t), from, to: called(to, ''), text: by === undefined && text.startsWith(`${from}: `) ? text.slice(from.length + 2) : text }
+    }) })
   const said = run.record(0).filter(({ what }) => what === 'message')
   const signalNow = (id: string): Named<Data> => {
     const set = railway.interlocking.routeFrom(id), to = set === undefined ? null : `${engine}/signals/${net.route(set.id).to.id}`
@@ -47,7 +51,7 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
       ({ station: net.stop(station).label, expected: time(expectedMs), due: dueMs === null ? null : time(dueMs) })) },
     messages: messages(said.filter(({ from: by, to, who }) => by === id || to === id || (by === undefined && who === label)).slice(-MESSAGES)),
   })
-  const trainNow = ({ id }: Train): Named<Data> => {
+  const trainNow = ({ id, name }: Train): Named<Data> => {
     const x = state.trains[id]!, is = run.driver(id, false), { here, stuck, stop, lamps, next, board } = is
     const { track, at } = x.motion.head, back = x.direction === 'up', { station } = net.track(track)
     return {
@@ -63,6 +67,8 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
         station: net.stop(next.station).label, 'to go': metres(next.km), stops: next.stops,
         last: next.station === is.timetable.at(-1)?.station, due: next.at === null ? null : Math.round(next.at + from),
       },
+      ...(read.component(name)!.variables.stations ? {} : { stations: { list: is.timetable.map(({ station: stop, at: due, stops }) =>
+        ({ station: net.stop(stop).label, due: due === null ? null : Math.round(due + from), stops })) } }),
       messages: messages(is.messages),
     }
   }

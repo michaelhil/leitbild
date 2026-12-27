@@ -134,6 +134,7 @@ test('what the line and its trains say is checked when it starts, and what was k
   await expect(starts({ one: { ...south!, timetable: { list: [{ station: 'moss', at: 9 }] } } })).rejects.toThrow('/one: the line has no station moss')
   await expect(starts({ one: { ...south!, ready: [9, 3] } })).rejects.toThrow('earliest time first')
   await expect(starts({ one: { ...south!, from: 'skjeberg-9' } })).rejects.toThrow('skjeberg-9')
+  await expect(starts({ one: south!, two: south! })).rejects.toThrow('/two and /one begin where there is room for one train')
   await expect(starts({ one: { ...south!, direction: 'west' } })).rejects.toThrow('/one: direction')
   const line = alone(both)
   await line.compute(30)

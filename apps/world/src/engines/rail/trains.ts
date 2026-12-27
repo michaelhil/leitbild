@@ -2,6 +2,8 @@
 import type { Data, Read } from '@leitbild/scenario'
 import type { Network } from '../../plugins/railway/engine/network.ts'
 import { networkOf } from '../../plugins/railway/line/lines.ts'
+import { faceEachOther } from '../../plugins/railway/run/automatic.ts'
+import { beginsAt } from '../../plugins/railway/run/begins.ts'
 import { LINES, trainSettingsSchema, type TrainSettings } from '../../plugins/railway/model.ts'
 import type { RunTrain } from '../../plugins/railway/run/run.ts'
 
@@ -35,9 +37,19 @@ const settingsOf = (name: string, parameters: { readonly [name: string]: Data },
     wrong('a train on its way runs from the beginning and drives itself: leave "comes", "ready" and "driver" out')
   return read.data
 }
+/** Two trains that are there from the beginning do not begin on one track, nor face to face where there is room for one. */
+const apart = (trains: readonly Train[], net: Network): readonly Train[] => {
+  const stand: (readonly [track: string, name: string])[] = []
+  for (const { name, settings } of trains.filter(train => train.settings.comes === 0)) {
+    const { track } = beginsAt(net, name, settings), other = stand.find(([there]) => there === track || faceEachOther(net, track, there))
+    if (other !== undefined) throw new Error(`${name} and ${other[1]} begin where there is room for one train`)
+    stand.push([track, name])
+  }
+  return trains
+}
 /** The trains beside the line and in it, in the order of their names. `from`: the time of the session at which the run began. */
 export const trainsOf = (read: Read, net: Network, from: number): readonly Train[] =>
-  read.moves.filter(name => read.component(name)!.ofs.includes('rail/train')).sort().map((name, n) => {
+  apart(read.moves.filter(name => read.component(name)!.ofs.includes('rail/train')).sort().map((name, n) => {
     const { parameters } = read.component(name)!, said = settingsOf(name, parameters, net)
     // The law counts from when its run began; what a train says counts from the beginning of the session.
     const later = (time: number): number => Math.max(0, time - from)
@@ -46,4 +58,4 @@ export const trainsOf = (read: Read, net: Network, from: number): readonly Train
       timetable: said.timetable.map(stop => (stop.at === undefined ? stop : { ...stop, at: stop.at - from })),
     }
     return { name, id: `train-${n + 1}`, label: String(parameters.label), settings, cabs: rolesIn(read, name), said: JSON.stringify(said) }
-  })
+  }), net)
