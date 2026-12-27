@@ -1,0 +1,76 @@
+// What `startSession` is given, and the session it gives: the whole face a server and a test work with.
+
+import type { Definitions } from './definitions.ts'
+import type { Named } from './data.ts'
+import type { EngineCode, Later } from './engine.ts'
+import type { LogLines } from './lines.ts'
+import type { Answer, FileForm, Limits, Listed } from './form.ts'
+import type { LookMessage, RequestMessage } from './messages.ts'
+
+/** Who an agent is, as the server says (83): `person one`, or `{ agent: 'ai ada', for: 'one' }` for an AI and the person it comes
+ *  for (84). What an agent keeps lies under the name after `for`, and a person's under their own. An AI that comes for nobody
+ *  keeps nothing under `agent/`. */
+export type Agent = string | { readonly agent: string; readonly for?: string }
+
+/** Real time, which the package never makes: the one port for how long an engine is waited for (37) and how fast the time runs (33). */
+export type RealTime = {
+  /** Real seconds, counted from anywhere. */
+  now(): number
+  /** Calls `does` after so many real seconds, unless what it gives is called before. */
+  after(seconds: number, does: () => void): () => void
+  /** The stated number of real seconds within which an engine is done. */
+  readonly 'an engine has': number
+}
+
+export type Given = {
+  /** Where the definitions lie. */
+  readonly definitions: Definitions
+  /** The code the server has, by the name a definition says under `engine` (21, 23). */
+  readonly code?: Named<EngineCode>
+  /** How a file is read that an engine's definition names: the one with this checksum, or it fails. The session reads no file itself. */
+  readonly files?: (file: FileForm) => Later<Uint8Array>
+  /** The name of the session: one part. The server gives it (55). */
+  readonly name: string
+  /** Who starts it (83). */
+  readonly by: Agent
+  /** The scenario that is requested: the name of a definition (89). A session that rests goes on where this is `session/` and the
+   *  name of the session: then `by` is whoever comes, and the session still says who started it (78). */
+  readonly scenario: string
+  /** The session's own step, in seconds of its time: the engines are called to compute up to each step. Left out: 1. */
+  readonly step?: number
+  /** The limits of whoever runs the server (68). A scenario says less and never more. Left out: only what the scenario says holds. */
+  readonly limits?: Limits
+  /** Where the lines of the logs of this session lie. Left out: in memory. */
+  readonly logs?: LogLines
+  /** Left out: an engine is waited for without limit, and the time is taken to run as fast as its speed says. */
+  readonly 'real time'?: RealTime
+}
+export type LookSent = Omit<LookMessage, 'do' | 'session'>
+export type RequestSent = Omit<RequestMessage, 'do' | 'session'>
+export type Told = (answer: Answer) => void
+export type Session = {
+  readonly name: string
+  readonly is: 'running' | 'resting' | 'ended'
+  /** A message from an agent the server has let in: a look or a request that names this session. It is checked, and refused
+   *  whole where it is not understood (106). Messages are carried out in the order they arrive (61).
+   *  `told` is given each later answer of a look that stays open (92). `until` ends what stays open: whoever let the agent in
+   *  aborts it when the agent is gone. A look that stays open with no `until` holds the session: it never rests. */
+  send(agent: Agent, message: unknown, told?: Told, until?: AbortSignal): Promise<Answer>
+  /** A look, with `do` and `session` filled in. */
+  look(agent: Agent, look?: LookSent, told?: Told, until?: AbortSignal): Promise<Answer>
+  /** A request, with `do` and `session` filled in. */
+  request(agent: Agent, request: RequestSent, until?: AbortSignal): Promise<Answer>
+  /** Real seconds pass. The time runs as its speed says, and never ahead of an engine (33). A session in which no agent has
+   *  looked or requested for as long as its scenario says rests, runs on or ends (78, 79); a look or a request lets it go on.
+   *  An agent is let go from a role that says so, after so many real seconds with no look and no request from that role (53).
+   *  With `real time` given, the time runs for at most these seconds of it: pass the seconds that went by since the last call. */
+  pass(seconds: number): Promise<void>
+  /** The session rests now, whether or not it was left (78): it is written whole through the definitions, and goes on when an agent
+   *  comes again, or when it is started under its own name after the server was stopped. What stays open ends. */
+  rest(): Promise<void>
+  /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
+   *  it, and when it has ended. It lets nothing go on. */
+  listed(agent: Agent): Listed | undefined
+}
+/** The answer to start (89), and the session where it was done. */
+export type Started = { readonly answer: Answer; readonly session?: Session }

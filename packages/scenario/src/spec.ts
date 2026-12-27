@@ -18,8 +18,7 @@ export type Spec = {
   /** `[least, most]`, for a number. */
   readonly limits?: readonly [number, number]
   readonly 'one of'?: readonly Data[]
-  /** How the data is known. It is carried and never read.
-   *  MODEL: forms 3 names what may stand in it; since nothing reads it, it is taken here as any data with names. */
+  /** How the data is known. It is carried and never read. */
   readonly known?: Named<Data>
 }
 export type ActionSpec = { readonly means: string; readonly with?: Named<Spec>; readonly tells?: Spec }
@@ -66,8 +65,7 @@ const limits: Check<readonly [number, number]> = (x, here, faults) => {
   if (read.length !== 2 || read[0]! > read[1]!) wrong(faults, here, 'limits are [least, most]')
   return [read[0] ?? 0, read[1] ?? 0]
 }
-// MODEL: forms 3 holds a unit to the table of units of another package, which this package may not read. Here a unit is a text,
-// and whoever holds the table checks it.
+// A unit is a text here: whoever writes definitions holds it to the table of units.
 export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain), known: dataWithNames }, ['means'], (read, here, faults) => {
   const says = sortOf(read)
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')

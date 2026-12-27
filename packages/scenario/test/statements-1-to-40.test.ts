@@ -1,0 +1,285 @@
+// The model, statement by statement: 1 to 40, component, scenario and engine. The number of a statement begins the title of its test.
+import { expect, test } from 'bun:test'
+import { type Computed, type Data, type EngineCode, type Read, checkDefinition, checkEngine, definitionsInMemory, useOver } from '../src/index.ts'
+import { BUS, ONE, PUMP, UNIT, atDesk, begin, code, definition, from, refused, scenario, town } from './town.ts'
+
+const means = 'm', pos = (x: number, y: number, turn = 0): object => ({ pos: [x, y, 0], turn })
+
+test('1, 16: a scenario is made of components, each with a name, of a definition, and says only what differs, however far in', async () => {
+  const { seen } = await atDesk('site/two', [scenario('site/two', { a: { of: 'site/plant', at: pos(1, 2), contains: { unit: { contains: { 'rcp-a': { parameters: { capacity: 60 }, variables: { flow: 5 } } } } } }, b: { of: 'site/plant' } })])
+  expect(await seen('/a')).toMatchObject({ of: 'site/plant#1', at: pos(1, 2) })
+  expect(await seen('/a/unit/rcp-a')).toMatchObject({ of: 'pwr/pump#1', parameters: { capacity: 60 }, variables: { flow: 5, running: true } })
+  expect(await seen('/b/unit/rcp-a')).toMatchObject({ parameters: { capacity: 40 }, variables: { flow: 0 } })
+})
+test('2: properties are fixed; parameters are set; variables change while a session runs', async () => {
+  const fixed = [definition('a/part', means, { properties: { weight: { is: 3, means } }, parameters: { size: { is: 1, means } }, variables: { heat: { is: 0, means } } }), scenario('a/one', { p: { of: 'a/part' } })]
+  const { tryTo, to, seen } = await atDesk('a/one', fixed)
+  refused(await tryTo('set', '/p', { parameters: { weight: 4 } }), 'data', '"weight" is not known')
+  refused(await tryTo('set', '/p', { properties: { weight: 4 } }), 'message', '"properties" is not known')
+  await to('set', '/p', { parameters: { size: 2 }, variables: { heat: 9 } })
+  expect(await seen('/p')).toMatchObject({ parameters: { size: 2 }, variables: { heat: 9 } })
+})
+test('3: a definition is data with a name, and no code', () => {
+  expect(checkDefinition(definition('a/b', means, { parameters: { x: { is: () => 1, means } } })).faults).toBeDefined()
+})
+test('4: a definition that lacks a meaning does not start', () => {
+  for (const wrong of [{ form: 'definition/1', name: 'a/b' }, definition('a/b', means, { variables: { x: { is: 1 } } }), definition('a/b', means, { actions: { go: {} } })]) expect(JSON.stringify(checkDefinition(wrong).faults)).toContain('is needed')
+})
+test('5, 6: data is checked wherever it enters: in a definition, in a scenario, in a request, and of a variable', async () => {
+  expect(checkDefinition(definition('a/b', means, { parameters: { x: { is: 9, limits: [0, 5], means } } })).faults).toBeDefined()
+  const wrong = await begin('a/one', [scenario('a/one', { amb: { of: 'road/ambulance', parameters: { speed: 80 }, variables: { going: 'yes' } } })])
+  expect(refused(wrong.answer, 'data', 'does not start').faults).toMatchObject([{ component: '/amb', why: expect.stringContaining('at most 50') }, { component: '/amb', why: expect.stringContaining('not true or false') }])
+  const { tryTo } = await atDesk()
+  for (const [action, component, sent] of [['set', '/amb', { variables: { along: 'far' } }], ['take in', '/', { name: 'x', of: 'road/ambulance', parameters: { speed: -1 } }], ['drive', PUMP, { turns: 'fast' }]] as const)
+    refused(await tryTo(action, component, sent), 'data', '')
+  // null is "not set" for a variable, and an engine's own words for it
+  expect(await tryTo('set', '/amb', { variables: { along: null } })).toMatchObject({ done: true, was: { variables: { along: 0 } } })
+})
+test('7: a definition that is of another has its variables and actions, and an engine that moves the one moves the other', async () => {
+  const { seen } = await atDesk('a/one', [definition('road/fast ambulance', means, { of: 'road/ambulance', parameters: { speed: { is: 9, means } } }), scenario('a/one', { street: { of: 'road/street' }, amb: { of: 'road/fast ambulance' } })])
+  expect(await seen('/amb')).toMatchObject({ 'moved by': '/street', parameters: { speed: 9 }, variables: { along: 0 }, 'may be requested': ['start', 'stop', 'start later', 'look at'] })
+})
+test('8, 74: a definition written again gets the next number; what was kept says numbers, and starts as it was kept', async () => {
+  const { to, port } = await atDesk()
+  await to('keep', '/', { as: 'agent/one/town', means })
+  await port.write({ ...(await port.read('road/ambulance'))!, name: 'road/ambulance', means: 'Another one.' })
+  expect(JSON.stringify(await port.read('agent/one/town'))).toContain('site/town#1')
+  const again = await atDesk('agent/one/town', [], { definitions: port, name: 'try-2' })
+  expect((await again.seen('/amb')).of).toBe('road/ambulance#1')
+  await again.to('take in', '/', { name: 'new', of: 'road/ambulance' })
+  expect((await again.seen('/new')).of).toBe('road/ambulance#2')
+})
+test('9: definitions are filed by their names, and the first part says whose they are', async () => {
+  const { port, to } = await atDesk()
+  await to('keep', '/amb', { as: 'session/try-1/my ambulance', means })
+  expect(await port.names('road')).toEqual(['road/ambulance#1', 'road/cab#1', 'road/crew ambulance#1', 'road/street#1', 'road/town#1'])
+  expect(await port.names('session/try-1')).toEqual(['session/try-1/my ambulance#1'])
+})
+test('10: no request writes a definition for all', async () => {
+  const { tryTo } = await atDesk()
+  refused(await tryTo('keep', '/amb', { as: 'road/ambulance', means }), 'message', 'keep writes under')
+})
+test('11: a name in a parameter is read from the scenario of the component, and refused where nothing is there, or no such variable', async () => {
+  const { tryTo, to, seen } = await atDesk('site/town', [scenario('a/one', { amb: { of: 'road/ambulance', parameters: { home: 'nowhere' } } })])
+  await to('set', '/amb', { parameters: { home: 'plant/unit' } })
+  expect((await seen('/amb')).parameters).toMatchObject({ home: 'plant/unit' })
+  refused(await tryTo('set', '/amb', { parameters: { home: 'unit' } }), 'data', 'names /unit, and no component is there')
+  await to('set', '/amb', { parameters: { home: '/plant/unit/rcp-a.flow' } })
+  refused(await tryTo('set', '/amb', { parameters: { home: '/plant/unit/rcp-a.flows' } }), 'data', 'has no variable "flows"')
+  const wrong = await begin('a/one', [scenario('a/one', { amb: { of: 'road/ambulance', parameters: { home: 'nowhere' } }, b: { of: 'road/ambulance', parameters: { home: 'amb.colour' } } })])
+  expect(refused(wrong.answer, 'data', '').faults).toMatchObject([{ component: '/amb', why: expect.stringContaining('no component is there') }, { component: '/b', why: expect.stringContaining('no variable "colour"') }])
+})
+test('12: where a component is put is counted from what is around it, and where an engine has moved it to is the variable "at"', async () => {
+  const { to, seen, session } = await atDesk('a/one', [scenario('a/one', { town: { of: 'road/town', at: pos(100, 0, 90), contains: { amb: { of: 'road/ambulance', at: pos(5, 0) } } }, street: { of: 'road/street' }, there: { of: 'road/ambulance', variables: { at: pos(7, 7) } } })])
+  expect((await seen('/town/amb')).where as Data).toEqual(pos(100, 5, 90) as never)
+  expect((await seen('/there')).where as Data).toEqual(pos(7, 7) as never)
+  await to('start', '/town/amb')
+  await session.pass(2)
+  expect(await seen('/town/amb')).toMatchObject({ at: pos(5, 0), variables: { at: pos(4, 0) }, where: pos(100, 4, 90) })
+  const earth = await atDesk('a/two', [scenario('a/two', { site: { of: 'road/town', at: { lon: 10, lat: 60 }, contains: { yard: { of: 'road/town', at: { pos: [0, 111.31949, 0] } } } } })])
+  expect((await earth.seen('/site/yard')).where).toMatchObject({ lon: 10, lat: 60.001 })
+  expect(checkDefinition(definition('a/b', means, { variables: { at: { sort: 'data', means } } })).faults).toBeDefined()
+})
+test('13: connected with, said at either of the two, holds for both, and is given whole', async () => {
+  const { to, seen, tryTo } = await atDesk('a/one', [scenario('a/one', { a: { of: 'road/town' }, b: { of: 'road/town', connected: ['a'] }, c: { of: 'road/town' } })])
+  expect([(await seen('/a')).connected, (await seen('/b')).connected]).toEqual([['b'], ['a']])
+  const answer = await to('set', '/a', { connected: ['c'] })
+  expect(answer.was).toEqual({ connected: ['b'] })
+  expect([(await seen('/a')).connected, (await seen('/b')).connected, (await seen('/c')).connected]).toEqual([['c'], undefined, ['a']])
+  await to('set', '/a', answer.was as object)
+  expect((await seen('/b')).connected).toEqual(['a'])
+  expect((await tryTo('set', '/a', { connected: ['z'] }) as { faults?: unknown }).faults).toMatchObject([{ why: expect.stringContaining('connected with z') }])
+})
+test('14: linked, a component shows the variables of the other as its own and passes its actions on, by the names the link gives', async () => {
+  const { to, seen, tryTo, session } = await atDesk()
+  await session.pass(2)
+  await to('set', '/room/gauge', { link: { to: '../plant/unit/rcp-a', as: { shows: 'flow' } } })
+  await to('set', '/room/pump switch', { link: { to: '../plant/unit/rcp-a', as: { 'is on': 'running', on: 'start', off: 'stop' } } })
+  expect((await seen('/room/gauge')).variables).toEqual({ shows: 20 })
+  const off = await to('off', '/room/pump switch')
+  expect(off).toMatchObject({ told: 'Passed on as stop. Now: is on false. It was true.', now: { variables: { 'is on': false } } })
+  expect((await seen(PUMP)).variables).toMatchObject({ running: false })
+  expect((await seen('/room/pump switch')).variables).toEqual({ 'is on': false })
+  refused(await tryTo('set', '/room/gauge', { variables: { shows: 1 } }), 'data', 'shown through a link')
+  refused(await tryTo('set', '/room/gauge', { link: { to: '../plant/unit/rcp-a', as: { shows: 'running' } } }), 'data', 'of another sort')
+  refused(await tryTo('set', '/room/gauge', { link: { to: '../plant/unit/rcp-a' } }), 'data', 'its link passes nothing')
+  for (const [component, why] of [['/street', 'an engine is not linked'], ['/instructor', 'a role is not linked'], [PUMP, 'which moves it']] as const) refused(await tryTo('set', component, { link: { to: '/amb' } }), 'data', why)
+  await to('set', '/room/gauge', { link: null })
+  expect((await seen('/room/gauge')).variables).toEqual({})
+})
+test('15: a scenario is a component that contains components, and nothing is taken into any other', async () => {
+  refused(await (await atDesk()).tryTo('take in', '/amb', { name: 'x', of: 'road/ambulance' }), 'data', '/amb is no scenario')
+})
+test('17: a name the definition has not is a component more, and null says that a component is not there', async () => {
+  const { seen, tryTo } = await atDesk('a/one', [scenario('a/one', { plant: { of: 'site/plant', contains: { unit: { contains: { bus: null, 'rcp-b': { of: 'pwr/pump' } } } } } })])
+  expect(Object.keys((await seen('/plant/unit')).contains!)).toEqual(['rcp-a', 'rcp-b'])
+  refused(await tryTo('set', BUS, { variables: { powered: false } }), 'name', 'There is no component')
+  refused((await begin('a/two', [scenario('a/two', { plant: { of: 'site/plant', contains: { x: {} } } })])).answer, 'data', 'says no "of"')
+  expect(useOver({ of: 'a/b', parameters: { x: 1 } }, { parameters: { y: 2 } })).toEqual({ of: 'a/b', parameters: { x: 1, y: 2 } })
+})
+test('18: what is looked at can be sent back: one form', async () => {
+  const { seen, to } = await atDesk(), { of, at, parameters, variables } = await seen('/amb')
+  await to('take in', '/', { name: 'copy', of, at, parameters, variables })
+  expect(await seen('/copy')).toMatchObject({ of, at, parameters, variables } as object)
+})
+test('19: a component that contains may say which definitions it takes', async () => {
+  refused(await (await atDesk()).tryTo('take in', UNIT, { name: 'x', of: 'road/ambulance' }), 'data', '/plant/unit takes only pwr/pump, pwr/bus')
+})
+test('20: a scenario that contains itself, a definition that is of itself and links in a circle are refused, written and started', async () => {
+  const link = (to: string): object => ({ of: 'room/indicator', link: { to } })
+  refused((await begin('a/one', [scenario('a/one', { x: { of: 'a/two' } }), scenario('a/two', { x: { of: 'a/one' } })])).answer, 'data', 'contains itself')
+  refused((await begin('a/one', [definition('a/one', means, { of: 'a/two' }), definition('a/two', means, { of: 'a/one' })])).answer, 'name', 'is of itself')
+  refused((await begin('a/one', [scenario('a/one', { a: link('b'), b: link('a') })])).answer, 'data', 'in a circle')
+  const { tryTo } = await atDesk('a/one', [scenario('a/one', { a: link('b'), b: { of: 'room/indicator' } })])
+  refused(await tryTo('set', '/b', { link: { to: 'a' } }), 'data', 'in a circle')
+})
+test('21, 22: the code an engine names moves components: it computes their variables and carries out their actions', async () => {
+  const { to, variables, session } = await atDesk()
+  await to('start', '/amb')
+  await session.pass(3)
+  expect(await variables('/amb')).toMatchObject({ going: true, along: 6 })
+})
+test('23: no request changes the code of an engine', async () => {
+  const { tryTo } = await atDesk()
+  refused(await tryTo('set', '/street', { engine: { code: 'pwr' } }), 'message', 'no use changes "code"')
+})
+test('24: a component is moved by the engine it is in, then by one beside it, then by one further out', async () => {
+  const contains = { street: { of: 'road/street', contains: { a: { of: 'road/ambulance' } } }, amb: { of: 'road/ambulance' }, near: { of: 'road/town', contains: { street: { of: 'road/street' }, amb: { of: 'road/ambulance' } } }, far: { of: 'road/town', contains: { in: { of: 'road/town', contains: { amb: { of: 'road/ambulance' } } } } } }
+  const { seen, to } = await atDesk('a/one', [scenario('a/one', contains)])
+  for (const [name, engine] of [['/street/a', '/street'], ['/amb', '/street'], ['/near/amb', '/near/street'], ['/far/in/amb', '/street']] as const) expect((await seen(name))['moved by']).toBe(engine)
+  expect((await to('take in', '/far', { name: 'street', of: 'road/street' })).told).toContain('Moved now by /far/street: /far/in/amb')
+})
+test('25: two engines are never equally near to a component both move', async () => {
+  const { tryTo, seen } = await atDesk()
+  refused(await tryTo('take in', '/', { name: 'second', of: 'road/street' }), 'data', 'two engines are equally near')
+  expect(Object.keys((await seen('/')).contains!)).not.toContain('second')
+})
+test('26: an engine, a role and a linked component are moved by no engine', async () => {
+  const { seen, to } = await atDesk()
+  for (const name of ['/street', '/instructor']) expect((await seen(name))['moved by']).toBeUndefined()
+  await to('take in', '/', { name: 'model', of: 'road/ambulance', link: { to: 'amb' } })
+  expect((await seen('/model'))['moved by']).toBeUndefined()
+})
+
+/** A session with one engine of this code beside an ambulance, which it moves. */
+const withCode = async (own: EngineCode, more: object = {}): Promise<Awaited<ReturnType<typeof atDesk>>> => atDesk('a/one', [
+  definition('a/engine', means, { engine: { code: 'own', moves: ['road/ambulance'] }, variables: { a: { is: 0, means }, b: { sort: 'data', means } } }), scenario('a/one', { engine: { of: 'a/engine' }, amb: { of: 'road/ambulance' }, plant: { of: 'site/plant' }, ...more }),
+], { code: { ...code, own } })
+const computes = (does: (to: number, read: Read) => Computed): EngineCode => () => ({ compute: does, carryOut: () => ({ done: true }) })
+
+test('27: an engine computes its own variables and those of what it moves, and no others', async () => {
+  const { seen } = await withCode(computes(() => ({ variables: { [PUMP]: { flow: 1 } } })))
+  expect((await seen('/engine')).engine?.stands?.why).toBe(`it gave variables of ${PUMP}, which it does not move`)
+})
+test('28: an engine takes components in and out of itself, and only components it moves', async () => {
+  const { to, seen, tryTo } = await atDesk()
+  await to('bring', '/street', { as: 'extra' })
+  expect(await seen('/street/extra')).toMatchObject({ parameters: { speed: 3 }, 'moved by': '/street' })
+  await to('let out', '/street', { as: 'extra' })
+  refused(await tryTo('start', '/street/extra'), 'name', 'There is no component')
+  refused(await tryTo('let out', '/street', { as: 'extra' }), 'engine', 'which it does not move')
+  const wrong = await withCode(computes(() => ({ takesIn: { p: { of: 'pwr/pump' } } })))
+  expect((await wrong.seen('/engine')).engine?.stands?.why).toContain('which it does not move')
+})
+test('29, 30: an engine reads what is in the scenario it is in and what is connected, and only what was requested since it last computed', async () => {
+  const read: unknown[] = []
+  const own: EngineCode = () => ({ compute: (_to, r) => { read.push([r.component('/far/x') !== undefined, r.component('/in/amb')?.of, r.component('/far')?.of, r.requested.map(one => [one.action, one.from])]); return {} } })
+  const { to, session } = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'own', moves: ['road/ambulance'] } }),
+    scenario('a/one', { in: { of: 'road/town', contains: { engine: { of: 'a/engine' }, amb: { of: 'road/ambulance', connected: ['/far'] } } }, far: { of: 'road/town', contains: { x: { of: 'road/town' } } } })], { code: { own } })
+  await to('set', '/in/amb', { parameters: { speed: 4 } })
+  read.length = 0
+  await session.pass(2)
+  expect(read).toEqual([[false, 'road/ambulance#1', 'road/town#1', [['set', from]]], [false, 'road/ambulance#1', 'road/town#1', []]])
+})
+test('31: an engine takes a role only in the scenario it is in', async () => {
+  const own = computes((_to, read) => ({ requests: read.roles.length > 0 ? [] : [{ component: '/in/desk', action: 'take' }, { component: '/desk', action: 'take' }] }))
+  const { look } = await atDesk('a/two', [
+    definition('a/desk', means, { role: { for: ['engine'], sees: ['.'] } }), definition('a/engine', means, { engine: { code: 'own', moves: [] } }),
+    scenario('a/two', { engine: { of: 'a/engine' }, desk: { of: 'a/desk' }, in: { of: 'road/town', contains: { desk: { of: 'a/desk' } } } }),
+  ], { code: { own } })
+  expect((await look('/')).written?.map(line => [line.component, line.answer?.done]).slice(0, 2)).toEqual([['/in/desk', false], ['/desk', true]])
+})
+test('32: an engine need not be done at once', async () => {
+  const { variables, session } = await withCode(() => ({ compute: async (to, read) => { await Bun.sleep(1); return { variables: { [read.engine]: { a: to } } } } }))
+  await session.pass(3)
+  expect(await variables('/engine')).toMatchObject({ a: 3 })
+})
+test('33, 37: the time runs as fast as the engines can and says how fast; one that is not done within the stated seconds stands', async () => {
+  let real = 0
+  const slow: EngineCode = () => ({ compute: () => { real += 0.5; return {} } })
+  const port = { now: () => real, after: () => () => {}, 'an engine has': 1 }
+  const { to, look, session } = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'slow', moves: [] } }), scenario('a/one', { engine: { of: 'a/engine' } })], { code: { slow }, 'real time': port })
+  await to('set', '/', { session: { speed: 10 } })
+  await session.pass(2)
+  const seen = await look('/')
+  expect([seen.time! < 20, (seen.seen as { session: { 'runs at': number; speed: number } }).session]).toMatchObject([true, { speed: 10 }])
+  expect((seen.seen as { session: { 'runs at': number } }).session['runs at']).toBeLessThan(5)
+  const never: EngineCode = () => ({ compute: to => (to > 0 ? new Promise(() => {}) : {}) })
+  const stuck = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'never', moves: [] } }), scenario('a/one', { engine: { of: 'a/engine' }, plant: { of: 'site/plant' } })],
+    { code: { ...code, never }, 'real time': { now: () => 0, after: (_s, does) => { const id = setTimeout(does, 5); return () => clearTimeout(id) }, 'an engine has': 1 } })
+  await stuck.session.pass(2)
+  expect((await stuck.seen('/engine')).engine?.stands).toEqual({ time: 0, why: 'it was not done within 1 seconds' })
+  expect((await stuck.variables(PUMP)).flow).toBe(20)
+})
+test('34: every engine reads the variables as they were before, so the order of engines changes nothing', async () => {
+  const follows = (other: string): EngineCode => () => ({ compute: (to, read) => (to > read.computedTo ? { variables: { [read.engine]: { a: (read.component(other)!.variables.a as number) + 1 } } } : {}) })
+  const engine = (name: string): object => definition(`a/${name}`, means, { engine: { code: name, moves: [] }, variables: { a: { is: 0, means } } })
+  for (const names of [['x', 'y'], ['y', 'x']]) {
+    const { session, variables } = await atDesk('a/one', [engine('x'), engine('y'), scenario('a/one', Object.fromEntries(names.map(name => [name, { of: `a/${name}` }])))], { code: { x: follows('/y'), y: follows('/x') } })
+    await session.pass(3)
+    expect([await variables('/x'), await variables('/y')]).toEqual([{ a: 3 }, { a: 3 }])
+  }
+})
+test('35: with no time passed an engine computes only when its components were changed; before keep, one that has not read all requests', async () => {
+  const computed: string[] = []
+  const own: EngineCode = () => ({ compute: (to, read) => { computed.push(`${to}:${read.requested.map(one => one.action).join(',')}`); return {} } })
+  const { to, look } = await withCode(own)
+  await look('/')
+  await to('stop', PUMP)
+  expect(computed).toEqual(['0:'])
+  await to('set', '/amb', { parameters: { speed: 4 } })
+  await to('keep', '/', { as: 'session/try-1/a', means })
+  await to('keep', '/', { as: 'session/try-1/b', means })
+  expect(computed).toEqual(['0:', '0:take,stop', '0:set', '0:keep'])
+})
+test('36, 103: an engine may refuse a change it cannot go on with, and then nothing is changed', async () => {
+  const { tryTo, seen } = await atDesk()
+  expect(refused(await tryTo('set', '/amb', { at: pos(1, 1), parameters: { speed: 7 } }), 'engine', 'nothing drives at 7 here').instead).toBe('Send another speed.')
+  expect(await seen('/amb')).toMatchObject({ at: pos(5, 5, 90), parameters: { speed: 2 } })
+  const fails = await withCode(() => ({ compute: (_to, read) => { if (read.component('/amb')!.parameters.speed === 9) throw new Error('division by zero'); return {} } }))
+  refused(await fails.tryTo('set', '/amb', { parameters: { speed: 9 } }), 'engine', 'its code failed: division by zero')
+})
+test('38: an engine that stands is named by a look at "/", and is taken out or begun anew', async () => {
+  const { look, tryTo, to, session } = await atDesk('site/town', [], { code: { pwr: code.pwr!, street: () => ({ compute: (to, read) => { if (read.computedTo === 0 && to > 0) throw new Error('no road'); return {} } }) } })
+  await session.pass(1)
+  expect((await look('/')).faults).toEqual([{ component: '/street', why: 'this engine stands since 0: its code failed: no road' }])
+  expect(refused(await tryTo('start', '/amb'), 'engine', 'stands since 0').instead).toContain('set its "of" to begin that part anew')
+  await to('set', '/amb', { parameters: { speed: 3 } })
+  await to('set', '/street', { of: 'road/street' })
+  expect((await look('/')).faults).toBeUndefined()
+})
+test('39, 40: started from what was kept an engine goes on as it was, and the standard check says where it does not', async () => {
+  const more = [scenario('site/driving', { street: { of: 'road/street' }, amb: { of: 'road/ambulance' }, plant: { of: 'site/plant' } })]
+  const tried = { scenario: 'site/driving', 'kept at': 5, further: 7, requests: [{ time: 1, component: '/amb', action: 'start' }, { time: 3, component: PUMP, action: 'stop' }] }
+  expect(await checkEngine({ definitions: definitionsInMemory([...town, ...more]), code, ...tried, tolerance: 1e-9 })).toEqual([])
+  // It holds something it says to nobody: started from what was kept, it does not go on as it was.
+  const holds = (says: boolean): EngineCode => read => { let far = (read.component('/engine')!.variables.b as { far: number } | undefined)?.far ?? 0; return { compute: (to, r) => { far += to - r.computedTo; return { variables: { '/engine': { a: far } } } }, ...(says ? { carries: () => ({ '/engine': { b: { far } } }) } : {}) } }
+  const one = [definition('a/engine', means, { engine: { code: 'own', moves: [] }, variables: { a: { is: 0, means }, b: { sort: 'data', means } } }), scenario('a/one', { engine: { of: 'a/engine' } })]
+  expect(await checkEngine({ definitions: definitionsInMemory([...town, ...one]), code: { own: holds(false) }, scenario: 'a/one', 'kept at': 5, further: 4 })).toEqual(['/engine.a is 9, and started from what was kept 4'])
+  const good = (await checkEngine({ definitions: definitionsInMemory([...town, ...one]), code: { own: holds(true) }, scenario: 'a/one', 'kept at': 5, further: 4 })).filter(fault => !fault.startsWith('/engine.b'))
+  expect(good).toEqual([])
+})
+test('27: what an engine gives is written as a file holds it: nothing undefined, no -0, no number that is not finite, and only what differs', async () => {
+  const gives = async (a: unknown, b: unknown): Promise<Awaited<ReturnType<typeof withCode>>> => withCode(computes(() => ({ variables: { '/engine': { a, b } as never } })))
+  const plain = await gives(-0, { x: undefined, y: -0, z: [1, -0] }), now = await plain.variables('/engine')
+  expect([Object.is(now.a, 0), Object.keys(now.b as object), Object.is((now.b as { y: number }).y, 0), Object.is((now.b as { z: number[] }).z[1], 0)]).toEqual([true, ['y', 'z'], true, true])
+  expect(await (await gives(undefined, null)).variables('/engine')).toEqual({ a: 0, b: null })
+  for (const wrong of [NaN, Infinity, -Infinity]) expect((await (await gives(wrong, null)).seen('/engine')).engine?.stands?.why).toContain('is not a number')
+  expect((await (await gives(1, { x: [NaN] })).seen('/engine')).engine?.stands?.why).toContain('is not data with names')
+  // The same again is no change: nothing is told to an open look but the time.
+  const told: unknown[] = [], same = await withCode(computes(to => ({ variables: { '/engine': { a: 1, b: { y: [1, 2] } }, '/amb': { along: to } } })))
+  await same.session.look(ONE, { from, component: '/engine', open: true }, answer => told.push(answer))
+  await same.session.pass(1)
+  expect(told).toMatchObject([{ seen: { name: '/engine', engine: { 'computed to': 1 } } }])
+  expect(JSON.stringify(told)).not.toContain('variables')
+})

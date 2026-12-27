@@ -28,9 +28,9 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word.
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
-3. Look at the session with no `from`. You see its roles, and who may take each.
-4. Request `take` of a role, with no `from`. The answer says what is written down of your requests, and who may read it.
-5. Look from your role: with nothing, at what the role sees; with `component`, at one; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
+3. Look at the session with no `from`. You see its roles, and who may take each. The definition of a role says what it allows.
+4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.
+5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it: so go down, one by one; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
 6. Request an action of a component. Then look: say that something is so only when a look has told you.
 
 ## Names
@@ -55,17 +55,20 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## What is written down
 
-- A component's last lines, in a look at it, say who requested what of it, and from which role.
+- A component's last 20 lines, in a look at it, say who requested what of it, and from which role.
 - For what happened since your last look: send `"since"` with the `n` of your last answer.
-- How a variable ran is written by a log, a component. Look for the word "log". If none writes what you need, take one in and set what it writes. Then look at it.
+- Lines with an `n` below `first line` of "/" were written before this session.
+- How a variable ran is written by a log, a component. Look for the word "log". If none writes what you need, take one in and name the variables it writes. Then look at it.
 
 ## Taking back, keeping, another day
 
 - To take a change back: send the `was` of its answer with `set`; after `take out`, with `take in`.
 - Before a larger change: `keep` with `{"as": "session/7kq2-m4x9/before", "means": "before the test"}`. To go back: `set` with `{"of": "session/7kq2-m4x9/before"}`. It is gone when the session ends.
-- To keep a scenario: `keep` of "/" with `{"as": "agent/your name/a name", "means": "what it is"}`. An AI keeps under the name of the person it comes for. Only that agent sees it. What would not start is refused. Send `"written": "all"` to take the lines along.
+- To keep a scenario: `keep` of "/" with `{"as": "agent/your name/a name", "means": "what it is"}`. Look with no `session` for the name you keep under (`keeps under`). Only you see it, unless you send `"for"`: a list of agents' names, or `"all"`. What would not start is refused. Send `"written": "all"` to take the lines along.
 - To go on another day: do nothing. A session that nobody looks at rests, and goes on when you look or request in it: the same name, your role, its lines.
+- A role with `when left` lets you go after so many seconds with no look or request from it. Take it again.
 - To find a session again: look with no `session`. You are told the sessions you started or have a role in, and what you kept.
+- To take away what you kept: `{"do": "request", "name": "agent/your name/a name", "action": "take out"}`.
 - To end a session: request `end` of "/". Everything of it is gone. Try it first: others may have a role. The answer names what stays.
 - To make a lesson: take in a role for whoever is led, and the guide, with one component in it for each step. Their definitions say what they need. Then keep "/".
 
@@ -81,9 +84,9 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 ## What a request cannot do
 
 - Make a new variable or action: these need code, which only whoever runs the server adds.
-- Write a definition for all.
+- Write a definition that is not under your name or the session's.
 - Tell you when something happens: look again, with `since`.
 
 ## Everything else
 
-A look at a definition tells its parameters, its actions with what each is sent, and what each means. Learn everything else from such looks and from the answers.
+A look at a definition tells its parameters, its actions with what each is sent, and what each means. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.

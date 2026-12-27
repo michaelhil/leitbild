@@ -1,5 +1,4 @@
-// Start a session in memory: a region with a plant of two components and one engine. What the first, plain body carries out,
-// and that it refuses what it does not carry out yet by saying so.
+// A session in memory: a region with a plant of two components and one engine.
 import { expect, test } from 'bun:test'
 import { type Answer, type Done, type EngineCode, type Refused, type Seen, type Session, checkAnswer, definitionsInMemory, startSession } from '../src/index.ts'
 import { definitions, pwr } from './plant.ts'
@@ -28,7 +27,7 @@ const scenario = (name: string, contains: object, more: object = {}): object => 
 
 test('start answers with the name of the session and what a look at "/" says', async () => {
   const { answer, session } = await start()
-  expect(answer).toEqual({ done: true, session: 'try-1', n: 0, time: 0, seen: { name: '/', of: 'site/region#1', session: { time: 0, speed: 1, 'when left': { it: 'rests', after: 30 }, 'keep writes': 'none', 'started by': ONE } } })
+  expect(answer).toEqual({ done: true, session: 'try-1', n: 0, time: 0, seen: { name: '/', of: 'site/region#1', session: { time: 0, speed: 1, 'when left': { it: 'rests', after: 30 }, 'keep writes': 'none', 'started by': ONE, 'runs at': 1, 'first line': 1 } } })
   expect(checkAnswer(answer).faults).toBeUndefined()
   expect(session.name).toBe('try-1')
   expect(session.is).toBe('running')
@@ -77,7 +76,7 @@ test('a component\'s own action is carried out by the engine that moves it, and 
   const session = await atDesk()
   await session.pass(2)
   const answer = done(await session.request(ONE, { from, component: PUMP, action: 'stop' }))
-  expect(answer).toEqual({ done: true, told: 'Now: {"running":false}. It was: {"running":true}.', now: { variables: { running: false } }, was: { variables: { running: true } }, n: 2, time: 2 })
+  expect(answer).toEqual({ done: true, told: 'Now: running false. It was true.', now: { variables: { running: false } }, was: { variables: { running: true } }, n: 2, time: 2 })
   await session.pass(1)
   expect((await seen(session, PUMP)).variables).toEqual({ running: false, flow: 12 })
   expect(done(await session.request(ONE, { from, component: PUMP, action: 'drive', with: { turns: 900 } })).told).toBe('Done: drive.')
@@ -122,7 +121,7 @@ test('every request is written down with its answer as a line, and a look tells 
   const told = done(await session.look(ONE, { from, component: PUMP }))
   expect(told.n).toBe(3)
   expect(told.written).toEqual([
-    { n: 2, time: 1, component: PUMP, by: ONE, from, action: 'stop', with: {}, answer: { done: true, told: 'Now: {"running":false}. It was: {"running":true}.', now: { variables: { running: false } }, was: { variables: { running: true } } } },
+    { n: 2, time: 1, component: PUMP, by: ONE, from, action: 'stop', with: {}, answer: { done: true, told: 'Now: running false. It was true.', now: { variables: { running: false } }, was: { variables: { running: true } } } },
     { n: 3, time: 1, component: PUMP, by: ONE, from, action: 'drive', with: { turns: 1400 }, answer: { done: false, why: 'The engine /plant/unit refuses: its motor turns at most 1200 times a minute', instead: 'Send 1200 or less.', because: 'engine' } },
   ])
   expect(done(await session.look(ONE, { from, component: '/', since: 2 })).written?.map(line => line.n)).toEqual([3])
@@ -176,25 +175,6 @@ test('a message that is not understood is refused whole, and requests are carrie
   expect(((all[3] as Done).seen as Seen).variables).toEqual({ running: true, flow: 0 })
 })
 
-test('what is not carried out yet is refused, and says so', async () => {
-  const session = await atDesk(), request = { from, component: PUMP }
-  const notYet = async (answer: Promise<Answer>, what: string): Promise<void> => void refused(await answer, 'message', `Not carried out yet: ${what}`)
-  await notYet(session.request(ONE, { from, component: '/', action: 'keep', with: { as: 'agent/one/monday', means: 'The region on Monday.' } }), 'the action "keep"')
-  await notYet(session.request(ONE, { from, component: '/plant', action: 'take in', with: { name: 'unit-2', of: 'pwr/unit' } }), 'the action "take in"')
-  await notYet(session.request(ONE, { ...request, action: 'take out' }), 'the action "take out"')
-  await notYet(session.request(ONE, { ...request, action: 'stop', tried: true }), 'a request that is tried')
-  await notYet(session.request(ONE, { ...request, action: 'drive', with: { turns: 5 }, open: true }), 'a request that stays open')
-  await notYet(session.request(ONE, { ...request, action: 'set', with: { of: 'pwr/pump', at: { pos: [1, 0, 0] }, link: null } }), 'set with of, at, link')
-  await notYet(session.request(ONE, { from, component: '/', action: 'set', with: { session: { time: 9 } } }), 'set with session.time')
-  await notYet(session.request(ONE, { component: '/guest', action: 'leave', with: { who: ADA } }), 'to let another agent go from a role')
-  await notYet(session.look(ONE, { from, word: 'pump' }), 'a look with "word"')
-  await notYet(session.look(ONE, { from, component: PUMP, as: 'text' }), 'a look with "as"')
-  await notYet(session.look(ONE, { from, component: PUMP, open: true }), 'a look with "open"')
-  expect((await seen(session, PUMP)).variables).toEqual({ running: true, flow: 0 })
-  const { answer } = await start([scenario('site/limited', { desk: { of: 'site/instructor' } }, { session: { limits: { components: 5 } } })], 'site/limited')
-  refused(answer, 'data', 'not carried out yet: the limits of a session')
-})
-
 test('a session that nobody looks at rests, and goes on with its name, its roles and its lines when an agent comes again', async () => {
   const session = await atDesk()
   await session.pass(29)
@@ -241,9 +221,9 @@ test('an engine that fails while the time runs stands, everything else goes on, 
 
 test('an engine whose code the server has not got stands from the start, and so does one that refuses what it is started on', async () => {
   const session = await atDesk([], 'site/region', {})
-  expect((await seen(session, UNIT)).engine).toEqual({ stands: { time: 0, why: 'the server has not got its code "pwr"' } })
+  expect((await seen(session, UNIT)).engine).toEqual({ 'computed to': 0, stands: { time: 0, why: 'the server has not got its code "pwr"' } })
   const refuses = await atDesk([], 'site/region', { pwr: () => ({ done: false, why: 'it was written for another plant' }) })
-  expect((await seen(refuses, UNIT)).engine).toEqual({ stands: { time: 0, why: 'it was written for another plant' } })
+  expect((await seen(refuses, UNIT)).engine).toEqual({ 'computed to': 0, stands: { time: 0, why: 'it was written for another plant' } })
   const gives = await atDesk([], 'site/region', { pwr: () => ({ compute: () => ({ variables: { '/instructor': { flow: 1 } } }) }) })
   expect((await seen(gives, UNIT)).engine?.stands?.why).toBe('it gave variables of /instructor, which it does not move')
 })
@@ -319,8 +299,8 @@ test('before a session rests or ends, only an engine that has not yet read every
   expect([session.is, computed.length, computed.slice(0, 2)]).toEqual(['resting', 31, [0, 0]])
   done(await session.request(ONE, { from, component: PUMP, action: 'stop' }))
   done(await session.request(ONE, { component: '/', action: 'end' }))
-  // the engine has not yet read the request it carried out: it computes once more, and reads it
-  expect(computed.slice(31)).toEqual([1])
+  // what an engine carried out itself it has read: it does not compute once more
+  expect(computed.slice(31)).toEqual([])
 })
 
 test('a scenario that cannot start is refused with every fault at once', async () => {
@@ -343,7 +323,7 @@ test('a scenario that cannot start is refused with every fault at once', async (
   const circle = [{ form: 'definition/1', name: 'a/one', means: 'm', of: 'a/two' }, { form: 'definition/1', name: 'a/two', means: 'm', of: 'a/one' }]
   refused((await start(circle, 'a/one')).answer, 'name', 'the definition a/one is of itself')
   const adds = [{ form: 'definition/1', name: 'pwr/big pump', means: 'A larger pump.', of: 'pwr/pump', variables: { heat: { is: 0, means: 'how warm it is' } } }, scenario('site/big', { p: { of: 'pwr/big pump' } })]
-  refused((await start(adds, 'site/big')).answer, 'data', 'has the same variables and actions: it cannot add heat')
+  refused((await start(adds, 'site/big')).answer, 'name', 'has the same variables and actions: it cannot add heat')
   expect((await startSession({ definitions: definitionsInMemory(definitions), name: 'Try 1', by: ONE, scenario: 'site/region' })).answer).toMatchObject({ done: false, because: 'name' })
 })
 
