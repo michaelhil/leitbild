@@ -16,8 +16,9 @@ import { withNames } from './rights.ts'
 import { type Did, type Doing, growing } from './set.ts'
 
 const AROUND = 'Look at the scenario around it, and take the name from that look.'
-/** Whether a component can be taken into this one: a scenario is a component that contains components (15). */
-export const isScenario = (here: InCopy): boolean => here.name === '/' || here.definition.contains !== undefined || here.definition.takes !== undefined || here.contains.length > 0
+/** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
+ *  moves some, which may be in it (24). */
+export const isScenario = (here: InCopy): boolean => here.name === '/' || here.definition.contains !== undefined || here.definition.takes !== undefined || here.contains.length > 0 || (here.engine?.moves.length ?? 0) > 0
 
 export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<Refused | Did> => {
   const { on, rights } = doing, { name, component, ...use } = sent, full = inScenario(here.name, name), takes = here.definition.takes
