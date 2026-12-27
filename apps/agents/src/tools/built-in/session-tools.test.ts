@@ -1,18 +1,24 @@
 import { expect, test } from 'bun:test'
-import type { Answer } from '@leitbild/scenario'
-import { definitions, pwr } from '../../../../../packages/scenario/test/plant.ts'
+import { type Answer, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { definitions, pwr } from '@leitbild/scenario/test-plant'
 import { createAIAgent, type Decision } from '../../agents/ai-agent.ts'
 import { createToolExecutor } from '../../agents/spawn.ts'
 import { createToolRegistry } from '../../core/tool-registry.ts'
 import type { ChatRequest, LLMProvider } from '../../core/types/llm.ts'
 import { toolsToDefinitions } from '../../llm/tool-capability.ts'
-import { SESSION_TOOL_NAMES, type Send, createSessionTools, guideForAI } from './session-tools.ts'
-import { holdSessions, letInTo } from './session-tools-fixture.ts'
+import { type LetIn, SESSION_TOOL_NAMES, type Send, createSessionTools, guideForAI } from './session-tools.ts'
 
 const caller = { callerId: 'agent-1', callerName: 'ada' }
 const use = (send: Send) => {
   const tools = createSessionTools(() => send)
   return (name: string, sent: Record<string, unknown> = {}) => tools.find(tool => tool.name === name)!.execute(sent, caller)
+}
+
+/** A session that a person started, and the way an AI is let in to it: under the name this program knows it by, for that person. */
+const begin = async () => {
+  const { session } = await startSession({ definitions: definitionsInMemory(definitions), code: { pwr }, name: 'try-1', by: 'person one', scenario: 'site/region' })
+  const letIn: LetIn = ({ callerName }) => message => session!.send({ agent: `ai ${callerName}`, for: 'one' }, message)
+  return { session: session!, letIn }
 }
 
 type Turn = ChatRequest['messages']
@@ -34,11 +40,10 @@ const scripted = (steps: readonly Step[]): { readonly provider: LLMProvider; rea
 }
 
 test('an assistant beside a session takes a role, tells a variable by a look and requests an action', async () => {
-  const holder = holdSessions(definitions, { pwr })
-  const { session } = await holder.send('person one', { do: 'start', scenario: 'site/region' }) as { session: string }
-  await holder.pass(8)
+  const { session: here, letIn } = await begin(), session = here.name
+  await here.pass(8)
   const registry = createToolRegistry()
-  registry.registerAll(createSessionTools(letInTo(holder)))
+  registry.registerAll(createSessionTools(letIn))
 
   let role = '', pump = ''
   const { provider, asked } = scripted([
@@ -69,7 +74,7 @@ test('an assistant beside a session takes a role, tells a variable by a look and
 
   const said = Promise.withResolvers<Decision>()
   const names = [...SESSION_TOOL_NAMES]
-  const assistant = createAIAgent({ name: 'ada', model: 'scripted', persona: await guideForAI(session), tools: names }, provider, said.resolve, {
+  const assistant = createAIAgent({ name: 'ada', model: 'scripted', persona: guideForAI(session), tools: names }, provider, said.resolve, {
     toolExecutor: createToolExecutor(registry, names, caller), toolDefinitions: toolsToDefinitions(registry.list()),
   })
   assistant.receive({ id: 'm1', roomId: 'room-1', senderId: 'one', content: 'What does the pump move? Stop it.', timestamp: 1, type: 'chat' })
@@ -81,8 +86,8 @@ test('an assistant beside a session takes a role, tells a variable by a look and
   expect(JSON.stringify([asked[0]!.messages, asked[0]!.systemBlocks])).toContain(session)
   expect(asked[0]!.tools!.map(tool => tool.function.name)).toEqual(names)
   // Another agent reads the same line: the name is the one the AI was let in under.
-  await holder.send('person one', { do: 'request', session, component: '/instructor', action: 'take' })
-  const seen = await holder.send('person one', { do: 'look', session, from: '/instructor', component: pump })
+  await here.request('person one', { component: '/instructor', action: 'take' })
+  const seen = await here.look('person one', { from: '/instructor', component: pump })
   expect(seen).toMatchObject({ written: [{ by: 'ai ada', from: '/instructor', action: 'stop' }], seen: { variables: { running: false } } })
 })
 
@@ -103,9 +108,8 @@ test('each tool sends its message as it was written, and gives the answer unchan
 })
 
 test('the AI does not say who it is, and a look stays a look', async () => {
-  const holder = holdSessions(definitions, { pwr }), tools = createSessionTools(letInTo(holder))
+  const tools = createSessionTools((await begin()).letIn)
   const call = async (name: string, sent: Record<string, unknown>) => (await tools.find(tool => tool.name === name)!.execute(sent, caller)).data
-  await call('start', { scenario: 'site/region' })
   for (const word of ['by', 'agent', 'who']) expect(await call('request', { session: 'try-1', component: '/instructor', action: 'take', [word]: 'person one' })).toMatchObject({ done: false, because: 'message' })
   expect(await call('look', { do: 'request', session: 'try-1', component: '/instructor', action: 'take' })).toMatchObject({ done: false, because: 'message' })
   expect(await call('look', { session: 'try-1', from: '/instructor' })).toMatchObject({ done: false, because: 'role' })
