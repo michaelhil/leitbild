@@ -51,12 +51,12 @@ export const definitionOver = (below: Definition, said: Definition): Definition 
   })
 }
 
-/** For whom a definition is: one of a session for that session, one of an agent for that agent and for those it names (9, 70). */
-export const isFor = (definition: Pick<Definition, 'name' | 'for'>, who: Who, session?: string): boolean => {
+/** Whether a definition is for an agent that keeps under this name: one of a session for that session, one of an agent for that agent and for those it names (9, 70). */
+export const isFor = (definition: Pick<Definition, 'name' | 'for'>, keeps: string | undefined, session?: string): boolean => {
   const [first, whose] = plainName(definition.name).split('/')
   if (first === 'session') return whose === session
-  return first !== 'agent' || definition.for === 'all' || (who.keeps !== undefined
-    && (who.keeps === whose || definition.for?.includes(who.keeps) === true))
+  return first !== 'agent' || definition.for === 'all' || (keeps !== undefined
+    && (keeps === whose || definition.for?.includes(keeps) === true))
 }
 
 type All = Whole & { readonly all: readonly Definition[] }
@@ -89,7 +89,7 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
       const made = await make(said, [])
       if (typeof made === 'string') return made
       if (typeof name === 'string') held.set(said.name, made)
-      const not = who && made.all.find(one => !isFor(one, who, session))
+      const not = who && made.all.find(one => !isFor(one, who.keeps, session))
       return not === undefined ? made : `the definition ${not.name} is not for ${who!.agent}`
     },
   }

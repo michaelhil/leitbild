@@ -4,7 +4,7 @@
 import type { Data, Named } from './data.ts'
 import type { Engine } from './engine.ts'
 import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, Stands } from './form.ts'
-import { inScenario, lastPart, scenarioOf } from './names.ts'
+import { inScenario, lastPart, plainName, scenarioOf } from './names.ts'
 
 /** What is wrong in a copy. `to`: the full name it leads to; to a role that may not see that, `less` is told and not `why` (48). */
 export type Wrong = AnswerFault & { readonly because?: Because; readonly to?: string; readonly less?: string }
@@ -112,3 +112,6 @@ export const dropFrom = (copy: Copy, name: string): readonly InCopy[] => {
   if (around !== undefined) copy.put({ ...around, contains: around.contains.filter(inner => inner !== lastPart(name)) })
   return gone
 }
+/** Why this one does not take in a component that is of `ofs`: it says which definitions it takes (19). */
+export const takesNot = ({ name, definition: { takes } }: Pick<InCopy, 'name' | 'definition'>, ofs: readonly string[]): string | undefined =>
+  (takes === undefined || takes.some(taken => ofs.includes(plainName(taken))) ? undefined : `${name} takes only ${takes.join(', ')}`)

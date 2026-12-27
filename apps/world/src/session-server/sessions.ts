@@ -5,11 +5,11 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LookMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type Session, type Use, checkMessage, listedFrom, readDefinitionName, startSession,
+  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import type { ServerLimits } from './limits.ts'
-import { isFor, lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
+import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
 
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
@@ -61,8 +61,6 @@ const newName = (): string => [...randomBytes(16)].map((byte, i) => (i > 0 && i 
 /** The most real seconds that pass in a session at once: what an agent sends meanwhile waits no longer. A slow engine makes the time run slower (33). */
 const TURN = 0.25
 
-const no = (because: Refused['because'], why: string, instead: string): Refused => ({ done: false, why, instead, because })
-
 /** Of what was written: who has taken which role, and nothing else. Thousands of sessions rest, and a look with no session wakes none. */
 const rolesOf = <T extends Definition | Use>(use: T): Pick<T, 'role' | 'contains'> => {
   const contains = Object.entries(use.contains ?? {}).flatMap(([name, inner]) => {
@@ -108,7 +106,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
     const by = written(who), found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
-    if (definition === undefined || !isFor(keeperOf(who), definition)) return noDefinition(scenario)
+    if (definition === undefined || !isFor(definition, keeperOf(who))) return noDefinition(scenario)
     if ([...known.values()].filter(one => one.by === by).length >= limits.sessionsOfOne)
       return no('limit', `One agent has at most ${limits.sessionsOfOne} sessions, running and resting.`, 'Look with no "session" to find yours, and end those you do not need.')
     if (known.size >= limits.sessions) return no('limit', `This server holds at most ${limits.sessions} sessions.`, 'Tell whoever runs the server.')

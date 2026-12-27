@@ -53,7 +53,7 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   await requestsOfEngines(on)
   return shorter(on, { ...done.answer, n: line.n, time: done.answer.time ?? on.time })
 }
-// MODEL: forms 11 says how a look is cut. The answer to a request that is above the limit leaves out what was, and says so.
+/** The answer to a request that is above the limit leaves out what was and what is now, and says so. */
 const shorter = (on: Inside, answer: Answer): Answer => {
   if (!answer.done || sizeOf(answer) <= (on.limits.answer ?? Infinity)) return answer
   const { was: _was, now: _now, ...rest } = answer
@@ -143,7 +143,7 @@ const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; reado
 
 const isWhere = (x: Data | undefined): x is Data & At => checkAtSent(x).faults === undefined
 /** A component's own action: carried out by the engine that moves it, an engine's by itself, or through its link (95). */
-export const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights | undefined): Promise<Carried> => {
+const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights | undefined): Promise<Carried> => {
   const { copy } = on, sees = rights?.sees ?? (() => true), name = here.name, action = sent.action,
     spec = saidOf(here.definition.actions, action), sentWith = sent.with ?? {}
   const refuse = (because: Refused['because'], why: string, instead: string): Carried => ({ answer: no(because, why, instead) })
