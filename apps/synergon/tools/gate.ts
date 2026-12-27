@@ -160,6 +160,9 @@ export interface CheckReceipt {
   checks: { name: string; result: "ok" | "warn" | "FAIL"; summary: string; seconds: number }[];
   /** the rows that did not run because the run stopped at its first failure (none with --run-on, which runs every row) */
   notRun?: string[]; runOn?: boolean;
+  /** the rows a whole run left out before a release, and why: the model checks of the components the release does not change
+   *  (tools/walked.ts modelChecked). They are owed after it (`bun run check --walks`), and the release says so. */
+  leftOut?: { rows: string[]; why: string };
   /** the distribution the run built and checked */
   dist: { revision: string; built: string; digest: string } | null;
 }

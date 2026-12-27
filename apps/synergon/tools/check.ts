@@ -18,7 +18,9 @@
 // script, what reads dist/, and the scene page's browser checks. Each --asset <id> adds the row of that asset (its whole part of the gate,
 // as in a whole run); --asset may be given more than once. A partial run like --worlds: its receipt never counts for a release or a push to main.
 // The three browser checks that walk every component take in a whole run only those this release changes and three unlike ones (tools/walked.ts).
-// --walks: all of them, every component: the run after a release. Its receipt never counts for one.
+// The further assets' own model checks (the rows `asset <id>`) likewise, since 27 December 2026: the receipt names those left out.
+// --walks: all of them, every component, and every asset's model checks: the run after a release. Its receipt never counts for one.
+// `bun tools/walked.ts` says what a whole run of this folder would take and leave out, and runs nothing.
 // --no-wait: say who runs a check on this Mac and exit (75) instead of waiting for it.
 // --run-on: run every row even after a failure, and report every failure in one run (a release train's check: if two changes
 // broke something, one run shows both). Without it the run stops at its first failure and its receipt names the rows not run.
@@ -55,7 +57,7 @@ import { python3, WINDOWS } from "./unix.ts";
 import { distDigest, endTools, holdLock, inOrder, lastSeconds, partialRun, partOf, powerSource, ROOMY, runRows, runTool, sleepsSince, stayAwake, versions, writeReceipt, type CheckReceipt, type Ran, type Row } from "./gate.ts";
 import { placeOf, sourceTree, uncommitted } from "./source.ts";
 import { findChrome } from "./render.ts";
-import { changedSinceLive, keepWalks, walked } from "./walked.ts";
+import { changedSinceLive, keepWalks, liveRevision, modelChecked, readByAllModels, walked } from "./walked.ts";
 
 const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 // --short keeps the first asset as the run's own: each of its --asset options names a further asset whose row is added (`added`)
@@ -123,7 +125,7 @@ const why = (r: Ran, rest: string[]) => [...(r.hung ? [r.hung] : []), ...rest];
  *  results this one reads (the editions: SYNERGON_EDITIONS; dist: the dist/ of these files); `estimate`: seconds, used only while no
  *  receipt has the row's time; `reports`: the result names its time is found under (default its name); `lane`: where it runs. */
 const rows: (Row & { run: () => Promise<void> })[] = [], notRun: string[] = [];
-const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && !added.some((a) => name === `asset ${a}` || name === AGAIN))) return; rows.push({ name, ...o, run: () => here.run({ row: name, at: performance.now() }, async () => { await work(); }) }); };
+const row = (name: string, o: Omit<Row, "name">, work: () => Promise<void> | void) => { if ((worlds && !WORLDS.includes(name)) || (short && !SHORT.includes(name) && !(walks && (name.startsWith("asset ") || name === AGAIN)) && !added.some((a) => name === `asset ${a}` || name === AGAIN))) return; rows.push({ name, ...o, run: () => here.run({ row: name, at: performance.now() }, async () => { await work(); }) }); };
 
 /** The end of every run: the rows, side by side; at the first failure the rest do not run, unless --run-on. Then the last line. */
 async function runAll(): Promise<never> {
@@ -168,7 +170,7 @@ function finish(result?: "aborted"): never {
     r.treeAtEnd = sourceTree("now"); r.result = result ?? (failures ? "failed" : "passed"); r.finished = new Date(end).toISOString(); r.seconds = Math.round((end - Date.parse(r.started)) / 100) / 10;
     if (r.treeAtEnd !== r.tree) console.log("files changed while the check ran: its receipt is not good for a release");
     console.log(`receipt: ${relative(ROOT, writeReceipt(r))}`);
-    if (walks) keepWalks({ commit: r.commit, finished: r.finished, result: r.result, failed: found });
+    if (walks) keepWalks({ commit: r.commit, finished: r.finished, result: r.result, failed: found, models: rows.filter((x) => x.name.startsWith("asset ")).length });
   }
   // Windows removes no file that a program a test left behind still holds open: then the folder stays
   if (runDir) try { rmSync(runDir, { recursive: true, force: true }); } catch (e) { if (!WINDOWS) throw e; }
@@ -708,6 +710,9 @@ if (!fast && !own) for (const [name, cmd, summary, estimate] of [
 // what a whole run's three walks take: null, and so every component, when what all share has changed or it cannot be told what is live
 const since = complete ? changedSinceLive() : null, some = since && walked(since);
 if (some) console.log(`the component walks take ${some.join(", ")}; every component after the release: bun run check --walks --run-on`);
+// and what its further assets' own model checks take, by the same rule (the first asset's are in every run)
+const models = since && modelChecked(since), unchanged: string[] = [];
+if (since && !models) { const read = readByAllModels(since); console.log(`every asset's model checks run: every one may read ${read.slice(0, 3).join(", ")}${read.length > 3 ? ` and ${read.length - 3} more` : ""}`); }
 // the browser checks of the platform, each with its seconds in the receipt of 19 December 2026; each serves the room from the run's
 // editions (the Norway page, which opens dist/, is further up)
 if (!fast && !own) for (const [name, script, estimate, also] of [
@@ -742,6 +747,7 @@ const slow: string[] = [], assetCheck = async (id: string) => {
 };
 if (!own && !buildFolder) for (const id of readdirSync(join(ROOT, "assets")).sort()) {
   if (id === asset || !existsSync(join(ROOT, "assets", id, "spec", "rig.toml"))) continue;
+  if (models && !models.includes(id)) { unchanged.push(`asset ${id}`); continue; }
   row(`asset ${id}`, { needs: ["editions"], estimate: 16, lane: "browser" }, async () => {
     const r = await assetCheck(id), low = (l: string) => l.startsWith("warn frame rate:"); if (r.ok && r.warnings.some(low)) slow.push(id);
     report(r.ok, `asset ${id}`, r.summary, r.ok ? r.warnings.filter((l) => !low(l)) : r.failed);
@@ -752,6 +758,11 @@ if (!fast && rows.some((r) => r.name.startsWith("asset "))) row(AGAIN, { estimat
   for (const id of slow) { const r = await assetCheck(id), w = r.warnings.filter((l) => l.startsWith("warn frame rate:")); report(r.ok ? w.length ? "warn" : true : false, AGAIN, `${id}: ${r.ok ? w[0]?.slice(5) ?? "as fast as it should be, measured alone" : r.summary}`, r.ok ? [] : r.failed); }
   if (!slow.length) report(true, AGAIN, "every asset was fast enough beside the other rows");
 });
+if (unchanged.length) {
+  const why = `this release changes no file of these components, nor anything all model checks read, against the live ${liveRevision()}; the changed ones and three unlike ran (${models!.filter((id) => id !== asset).join(", ")}). Every component's after the release: bun run check --walks --run-on`;
+  if (receipt) receipt.leftOut = { rows: unchanged, why };
+  console.log(`left out, the model checks of ${unchanged.length} components: ${why}`);
+}
 
 // ---- 17. the rows, side by side; at the first failure the rest do not run, unless --run-on -----------------------------------
 await runAll();
