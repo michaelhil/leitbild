@@ -178,7 +178,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     fault('tubeLeaks', 'A tube leaks'), fault('tubeBroken', 'A tube is broken'), order('tubeBreak', 'Broken tube found'),
   ], { keyValues: ['leadOutletTemperature', 'steamTemperature', 'pressure', 'feedFlow', 'steamFlow'] }),
   kind('lfrLeadPump', 'Lead pump', { inlet: into('lead'), outlet: outOf('lead') }, [
-    speed('speed', 'Speed'), twoWayFlow('flow', 'Lead flow', allLead / 8), state('driven', 'Motor on'), state('runsBackwards', 'Lead runs backwards'),
+    speed('speed', 'Speed'), twoWayFlow('flow', 'Lead flow', allLead / 8), state('driven', 'Motor on'), state('runsBackwards', `Lead runs backwards, by more than ${Math.round(valueOf('leadBackwardsPercent') / 100 * allLead / 8)} kg/s`),
     state('slow', 'Far below speed asked for'), // In kilowatts a slow pump would read 0: a display writes those without decimals.
     share('motorLoad', `Motor load, of ${valueOf('leadPumpMotorKw')} kW`, 'load'),
     order('run', 'Run'), demand('speedDemand', 'Speed asked for', 'ratio', 'percent', { min: 0, max: 100 }, 'speed'),
@@ -193,7 +193,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrTurbineGenerator', 'Turbine-generator', { steamInlet: into('steam', 'steam'), exhaust: outOf('steam', 'steam'), power: { kind: 'electricalAc', direction: 'out' } }, [
     electric('electricPower', 'Generator output'), speed('speed', 'Turbine speed'), flow('exhaustFlow', 'Exhaust steam flow'), state('tripped', 'Turbine tripped'), state('onLine', 'On line'),
     state('shortOfLead', 'Too little lead for load'),
-    order('trip', 'Turbine trip'), order('tripOrder', 'Turbine trip order'), demand('loadDemand', 'Load asked for', 'power', 'MW', { min: 5, max: 60 }, undefined, 'electrical'), order('loadSetByTrip', 'A reactor trip set the load asked for'), order('loadSetByPerson', 'A person set the load asked for'),
+    order('trip', 'Turbine trip'), order('tripOrder', 'Turbine trip order'), demand('loadDemand', 'Load asked for', 'power', 'MW', { min: 5, max: valueOf('grossPowerMw') }, undefined, 'electrical'), order('loadSetByTrip', 'A reactor trip set the load asked for'), order('loadSetByPerson', 'A person set the load asked for'),
   ], { keyValues: ['electricPower'], energy: [{ role: 'sink', circuit: 'steam', rate: 'electricPower' }], aspects: [aspect('running', { variable: 'onLine', reading: 'true' })] }),
   kind('lfrCondenser', 'Condenser', { steamInlet: into('steam', 'steam'), condensateOutlet: outOf('steam'), seaInlet: into('sea'), seaOutlet: outOf('sea') }, [
     pressure('pressure', 'Condenser pressure', 'Pa', kept), share('level', 'Condensate level', 'level'), reading('heatToSea', 'Heat to the sea', 'power', 'MW', 'thermal', { limits: bothWays(valueOf('thermalPowerMw')) }),

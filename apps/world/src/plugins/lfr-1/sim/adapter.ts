@@ -14,17 +14,24 @@ import { followersOf, haltSentence, projectionKey, projectUnit } from '../projec
 import { answerLfrQuery } from '../queries.ts'
 import { lfrAdapterId, lfrRuntimeId } from './constants.ts'
 import { controlOrders, eventOrders, resetTrip, type Order } from './orders.ts'
-import { byInstructor, lfrStateSchema, type LfrState } from './saves.ts'
+import { anotherVersion, byInstructor, lfrStateSchema, type LfrState } from './saves.ts'
 import { startUnit } from './starts.ts'
 import type { LfrUnit } from './unit.ts'
 
 const wallTickMs = 1_000
 const provenance = { source: 'simulator', adapterId: lfrAdapterId } as const
 
+/** A save of another form, as every version of the plant before a change to what it keeps left it, is refused in the words of a save of another version, with what is wrong after them. */
+const readSave = (saved: unknown): LfrState => {
+  const read = lfrStateSchema.safeParse(saved)
+  if (read.success) return read.data
+  throw new Error(`${anotherVersion} (${read.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ')})`)
+}
+
 const connect = async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
   const handlers = new Set<PluginRuntimeEventHandler>()
   const saved = await config.runtimeStateStore?.load()
-  const restored = saved === undefined || saved === null ? null : lfrStateSchema.parse(saved)
+  const restored = saved === undefined || saved === null ? null : readSave(saved)
   const initialObjects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.pluginId === lfrPluginId)
   const objects = new Map<ObjectId, OperationalObject>(initialObjects.map(object => [object.id, object]))
   const units = new Map<string, LfrUnit>(initialObjects.map(object => {

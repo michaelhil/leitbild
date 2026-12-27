@@ -10,7 +10,8 @@ import type { Read } from './orders.ts'
 import { stateLayout, type Orders } from './physics/contract.ts'
 import { readPlant, stepPlant } from './physics/plant.ts'
 import { startState } from './physics/state.ts'
-import { operationsKept, sheetLinesKept, type Operation, type SheetLine, type UnitHalt, type UnitSave } from './saves.ts'
+import { anotherVersion, operationsKept, sheetLinesKept, type Operation, type SheetLine, type UnitHalt, type UnitSave } from './saves.ts'
+import { plantVersion } from './version.ts'
 
 /** Pushbuttons: pressed for one step, in which the rules see them, and then released. */
 const pushbuttons = ['PROT.manualTrip', 'TG.trip', 'DGA.start', 'DGB.start'] as ReadonlyArray<string> as ReadonlyArray<VariablePath>
@@ -41,7 +42,7 @@ export interface LfrUnit {
 /** One running unit: its values, its calculation and its rules, new or as a save left them. */
 export const createLfrUnit = (config: { readonly plant: CompiledPlant; readonly sceneId: SceneId; readonly saved?: UnitSave }): LfrUnit => {
   const { plant, saved } = config
-  if (saved !== undefined && saved.modelDigest !== plant.modelDigest) throw new Error('This save is of another version of LFR-01, so it cannot run on. Start the scene anew.')
+  if (saved !== undefined && saved.plantVersion !== plantVersion(plant)) throw new Error(anotherVersion)
   const start = plant.ownCalculation!.operatingPointValues
   const table = createValueTable(plant, (_component, path) => start.get(path)!, undefined, saved?.waiting.map(({ path, value }) => ({ type: 'setVariable', path, value })))
   const writable = plant.graph.variables.filter(variable => variable.descriptor.writable).map(variable => variable.path)
@@ -133,7 +134,7 @@ export const createLfrUnit = (config: { readonly plant: CompiledPlant; readonly 
       return events
     },
     save: () => ({
-      plantId: plant.id, layout: stateLayout, modelDigest: plant.modelDigest, elapsedMs: elapsed, remainderMs: remainder,
+      plantId: plant.id, layout: stateLayout, plantVersion: plantVersion(plant), elapsedMs: elapsed, remainderMs: remainder,
       orders: writable.map(path => ({ path, value: table.read(path) })),
       waiting: table.queuedCommands().map(({ path, value }) => ({ path, value })),
       physics, protection: structuredClone(protection.snapshot()), operations: [...operations], sheet: [...sheet],

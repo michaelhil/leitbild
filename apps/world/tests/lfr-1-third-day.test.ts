@@ -2,7 +2,11 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { nearerLimit, betweenPaths, howGoodWords, lookBackWords, springsWords, type Between } from '../src/plugins/lfr-1/between.ts'
 import { valueOf } from '../src/plugins/lfr-1/plant/values.ts'
+import type { SceneId } from '../src/core/model/index.ts'
+import { compileLfr } from '../src/plugins/lfr-1/definition.ts'
 import { keptStart, thirdDayFile } from '../src/plugins/lfr-1/sim/starts.ts'
+import { createLfrUnit } from '../src/plugins/lfr-1/sim/unit.ts'
+import { plantVersion } from '../src/plugins/lfr-1/sim/version.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 import { wronglySaid } from './fixtures/lfr-1-said.ts'
 
@@ -12,8 +16,20 @@ const file = readFileSync(thirdDayFile, 'utf8'), kept = () => keptStart(file, 'L
 const coldC = valueOf('coldLeadAlarmC'), hotC = valueOf('hotStandbyAlarmC')
 const powerLost = ['GRID.lost', 'DGA.fails', 'DGB.fails']
 
+test('a save made with other alarms and trips is of another version of the plant, though the calculation is the same', () => {
+  // One rule that waits a second longer: nothing of the graph or its kinds changes, so the calculation's own fingerprint stays.
+  const plant = compileLfr('x'), [first, ...rest] = plant.automation.rules
+  const other = { ...plant, automation: { ...plant.automation, rules: [{ ...first!, delayMs: first!.delayMs + 1_000 }, ...rest] } }
+  expect(other.modelDigest).toBe(plant.modelDigest)
+  expect(plantVersion(other)).not.toBe(plantVersion(plant))
+  const sceneId = 'run:versions' as SceneId, save = createLfrUnit({ plant, sceneId }).save()
+  expect(save.plantVersion).toBe(plantVersion(plant))
+  expect(() => createLfrUnit({ plant, sceneId, saved: save })).not.toThrow()
+  expect(() => createLfrUnit({ plant: other, sceneId, saved: save })).toThrow('another version of LFR-01')
+})
+
 test('a kept state of another version is refused in words', () => {
-  expect(() => keptStart(file.replace(/"modelDigest": "[a-f0-9]{8}/u, '"modelDigest": "00000000'), 'x')).toThrow('Make it anew')
+  expect(() => keptStart(file.replace(/"plantVersion": "[a-f0-9]{8}/u, '"plantVersion": "00000000'), 'x')).toThrow('Make it anew')
   expect(() => keptStart(file.replace(/"layout": \d+/u, '"layout": 1'), 'x')).toThrow('Make it anew')
 })
 

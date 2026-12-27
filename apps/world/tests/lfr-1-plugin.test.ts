@@ -108,7 +108,8 @@ test('a number is taken within its limits and by hand only, and by hand starts f
     expect(await write('TG.loadDemand', 40)).toMatchObject({ ok: true })
     // What is asked for shows before the next step, so also while the scene is paused.
     expect((await scene.projection()).orders['TG.loadDemand']).toBe(40)
-    expect(await write('TG.loadDemand', 61)).toMatchObject({ ok: false, reason: 'Load asked for is between 5 and 60 MW' })
+    // Full load is the most that can be asked for.
+    expect(await write('TG.loadDemand', 57.9)).toMatchObject({ ok: false, reason: 'Load asked for is between 5 and 57.8 MW' })
     // Too little is refused with the reason and the way out, and what was asked before stays.
     for (const tooLow of [0, 4.9]) expect(await write('TG.loadDemand', tooLow)).toMatchObject({ ok: false, reason: 'The least load is 5 MW, or no water would cool the reactor: to stop the unit, go to 5 MW, then trip the reactor by hand' })
     expect((await scene.projection()).orders['TG.loadDemand']).toBe(40)
@@ -722,7 +723,12 @@ test('a save with an unknown field, or of another version of the plant, is refus
     await scene.save()
     scene.spoil(state => { state.units[0].physics.forgotten = 1 })
     await expect(scene.connect()).rejects.toThrow('forgotten')
-    scene.spoil(state => { delete state.units[0].physics.forgotten; state.units[0].modelDigest = '0'.repeat(64) })
+    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start the scene anew. (units.0.physics: ')
+    // A save as the plant kept it before 27 December 2026, with the calculation's fingerprint alone: the same plain words.
+    scene.spoil(state => { delete state.units[0].physics.forgotten; state.units[0].modelDigest = state.units[0].plantVersion; delete state.units[0].plantVersion })
+    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start the scene anew. (units.0.plantVersion: ')
+    scene.spoil(state => { state.units[0].plantVersion = state.units[0].modelDigest; delete state.units[0].modelDigest; state.units[0].physics.forgotten = 1 })
+    scene.spoil(state => { delete state.units[0].physics.forgotten; state.units[0].plantVersion = '0'.repeat(64) })
     await expect(scene.connect()).rejects.toThrow('another version of LFR-01')
   } finally {
     await scene.close()

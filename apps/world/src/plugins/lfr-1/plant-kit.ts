@@ -16,6 +16,8 @@ export { processPlantIcConfigSchema as rulesSchema } from '../process-plant/runt
 export { createProcessPlantProtectionRunner as createProtection } from '../process-plant/runtime/ic/control-protection.ts'
 export { evaluateProcessPlantIcCondition as evaluateCondition } from '../process-plant/runtime/ic/control-protection-conditions.ts'
 export { processPlantOperatingMode as operatingMode } from '../process-plant/runtime/ic/control-protection.ts'
+// The fingerprint of a plant's rules, as the plant's own of its graph: a save is of one version of both.
+export { processPlantAutomationDigest as rulesDigest } from '../process-plant/evidence-frame.ts'
 // The running plant around a calculation: its table of values, its alarm list, and what a save holds of both.
 export { createProcessPlantVariableTable as createValueTable } from '../process-plant/runtime/variable-table.ts'
 export { createProcessPlantRampRunner as createRamps } from '../process-plant/runtime/ramps.ts'
