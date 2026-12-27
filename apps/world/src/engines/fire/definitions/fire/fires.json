@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "fire/fires",
+  "means": "Fires that grow until enough water reaches them. Each burns as its kind does, and is fought by the units that stand at its call. What the first unit there sees is told once a minute under \"reports\"; a role that sees the reports and not the fires knows no more than that.",
+  "engine": { "code": "fire", "moves": ["fire/fire", "fire/reports"] },
+  "takes": ["fire/fire", "fire/reports"],
+  "parameters": { "seed": { "means": "What fires of one kind differ by: with the same seed each burns the same each time.", "is": "fires" } },
+  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its fires, while the session rests." } },
+  "contains": { "reports": { "of": "fire/reports" } }
+}

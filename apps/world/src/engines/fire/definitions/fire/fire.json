@@ -18,6 +18,16 @@
     "area": { "means": "Surface it has taken, wetted or not.", "sort": "number", "unit": "m2" },
     "water-flowing": { "means": "Water that reaches it.", "sort": "number", "unit": "l/min" },
     "water-left": { "means": "Water left in the units that fight it.", "sort": "number", "unit": "l" },
-    "stage": { "means": "How far it has come.", "sort": "text", "one of": ["growing", "falling", "held", "flared", "out", "burnt out"] }
+    "stage": { "means": "How far it has come.", "sort": "text", "one of": ["growing", "falling", "held", "flared", "out", "burnt out"] },
+    "smoke goes to": {
+      "means": "Where the wind carries its smoke, from true north. Set where a weather probe is contained in it, or connected with it or with its engine.",
+      "sort": "number",
+      "unit": "deg"
+    }
+  },
+  "visuals": {
+    "map": { "symbol": "flame", "colour": "#c0261c" },
+    "text": { "shows": { "stage": "stage", "heat": "heat", "area": "area" } },
+    "panel": { "shows": { "stage": "stage", "heat": "heat", "area": "area", "water-flowing": "water-flowing", "water-left": "water-left" } }
   }
 }
