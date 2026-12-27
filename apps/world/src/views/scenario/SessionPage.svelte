@@ -182,7 +182,7 @@
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
       </section>
     {/if}
-    {#if watches.length > 0}<AskAI {ais} session={session.name} roles={roles.filter(role => role.for.split(', ').includes('ai')).map(({ name }) => name)} />{/if}
+    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} roles={roles.filter(role => role.for.split(', ').includes('ai')).map(({ name }) => name)} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />

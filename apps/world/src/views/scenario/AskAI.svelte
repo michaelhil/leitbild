@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { AIs, AskedIn } from './ais.ts'
+  import { type AIs, type AskedIn, askedAs } from './ais.ts'
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */
-  const { ais, session, roles }: { readonly ais: AIs; readonly session: string; readonly roles: readonly string[] } = $props()
+  const { ais, session, roles, me }: { readonly ais: AIs; readonly session: string; readonly roles: readonly string[]; readonly me: string | undefined } = $props()
   let there = $state.raw<readonly AskedIn[]>(), role = $state(''), name = $state(''), task = $state(''), asked = $state(false), said = $state('')
   const chosen = $derived(roles.includes(role) ? role : roles[0] ?? '')
   const look = async (): Promise<void> => { there = await ais.in(session) }
@@ -16,8 +16,9 @@
 {#if there !== undefined && (roles.length > 0 || there.length > 0)}
   <section aria-label="AIs">
     <h2>AIs</h2>
-    {#if there.length > 0}<ul>{#each there as each (each.name)}<li><span><b>{each.name}</b> <span class="quiet">in {each.role}, {each.is}{each.why === undefined ? '' : `: ${each.why}`}</span></span>
-      {#if each.is !== 'out'}<button type="button" disabled={asked} aria-label="Send {each.name} out" onclick={() => go(ais.sendOut(session, each.name), `${each.name} is out.`)}>Send out</button>{/if}</li>{/each}</ul>{/if}
+    {#if there.length > 0}<ul>{#each there as each (each.name)}{@const again = each.is === 'not running' ? askedAs(each.name, me) : undefined}<li><span><b>{each.name}</b> <span class="quiet">in {each.role}, {each.is}{each.why === undefined ? '' : `: ${each.why}`}</span></span>
+      {#if each.is !== 'out'}<span class="does">{#if again !== undefined}<button type="button" disabled={asked} aria-label="Ask {each.name} in again" onclick={() => go(ais.askIn({ session, role: each.role, name: again }), `${each.name} is in again.`)}>Ask in again</button>{/if}
+        <button type="button" disabled={asked} aria-label="Send {each.name} out" onclick={() => go(ais.sendOut(session, each.name), `${each.name} is out.`)}>Send out</button></span>{/if}</li>{/each}</ul>{/if}
     {#if roles.length > 0}
       <details>
         <summary>Ask an AI in</summary>
@@ -35,5 +36,5 @@
 
 <style>
   section, form, ul { display: grid; gap: 8px; } h2 { font-size: 16px; } ul { list-style: none; } form { padding-top: 8px; } label { display: grid; gap: 4px; } p { overflow-wrap: anywhere; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; } .does { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
 </style>
