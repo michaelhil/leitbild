@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-border",
-  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. One person takes the role “Blue (one person)”, or two share it as “Civil desks” and “Blue military”; “Controller” leads. Click a call on the map to see what it needs, and send a unit from the card of the unit.",
+  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. One person takes the role “Blue (one person)”, or two share it as “Civil desks” and “Blue military”; “Controller” leads. Choose a call on the desk to see what it needs, and send units from there. A unit is also ordered from its own card.",
   "at": { "lon": 11.4345, "lat": 59.135, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -834,7 +834,7 @@
           "parameters": {
             "number": 3,
             "label": "Send units to calls",
-            "say": "Click a call on the map: its card says what it needs. Send a unit from the unit's card, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
+            "say": "Choose a call on the desk or on the map: it says what it needs. Tick the units for it and send them, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
           }
         },
         "blue-recce": {
@@ -842,7 +842,7 @@
           "parameters": {
             "number": 4,
             "label": "See before you name",
-            "say": "Click one of your recce units. Read what it has seen, and how long ago, before you order it on. What is seen from afar may be something else.",
+            "say": "What your units have found stands on the map as numbered contacts. Click one: the card of your side says when each was last seen. Read that before you order a recce unit on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -890,7 +890,7 @@
           "parameters": {
             "number": 3,
             "label": "Send units to calls",
-            "say": "Click a call on the map: its card says what it needs. Send a unit from the unit's card, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
+            "say": "Choose a call on the desk or on the map: it says what it needs. Tick the units for it and send them, then see when it leaves and when it arrives. That nothing stands on the map does not mean that nobody is there."
           }
         },
         "perspective": {
@@ -928,7 +928,7 @@
           "parameters": {
             "number": 4,
             "label": "See before you name",
-            "say": "Click one of your recce units. Read what it has seen, and how long ago, before you order it on. What is seen from afar may be something else.",
+            "say": "What your units have found stands on the map as numbered contacts. Click one: the card of your side says when each was last seen. Read that before you order a recce unit on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },

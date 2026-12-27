@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path'
 import { type Data, type Definition, type EngineCode, type Named, type Use, startSession } from '@leitbild/scenario'
 import { filesIn } from '../../session-server/engine-code.ts'
 import { definitionsOnDisk, writtenByPeople } from '../store.ts'
-import { pretended } from './pretended.ts'
+import { ENGINES } from './engines.ts'
 
-const ENGINES = join(import.meta.dir, '../../engines'), HERE = join(import.meta.dir, '..')
-const folders = [HERE, ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(ENGINES)].map(file => join(ENGINES, file.split(/[\\/]/)[0]!, 'definitions')))]
+const FOLDER = join(import.meta.dir, '../../engines'), HERE = join(import.meta.dir, '..')
+const folders = [HERE, ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(FOLDER)].map(file => join(FOLDER, file.split(/[\\/]/)[0]!, 'definitions')))]
 const data = await mkdtemp(join(tmpdir(), 'scenarios-'))
 afterAll(() => rm(data, { recursive: true, force: true }))
 export const people = await writtenByPeople(folders), definitions = await definitionsOnDisk(data, folders)
@@ -26,7 +26,7 @@ export const usesOf = (one: Pick<Definition, 'of' | 'contains'>, at = ''): [stri
 export const codeOf = (of: string | undefined): string | undefined => { const one = of === undefined ? undefined : people.get(of); return one?.engine?.code ?? (one?.of === undefined ? undefined : codeOf(one.of)) }
 /** A session of a scenario with a person in the role that sees all of it. */
 export const start = async (name: string, code: Named<EngineCode>) => {
-  const { answer, session } = await startSession({ definitions, code, files: filesIn([ENGINES]), name: 'one', by: 'person one', scenario: name })
+  const { answer, session } = await startSession({ definitions, code, files: filesIn([FOLDER]), name: 'one', by: 'person one', scenario: name })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const said = people.get(name)!, from = said.contains!.instructor ? '/instructor' : said.contains!.controller ? '/controller' : '/desk'
   expect(await session.request('person one', { component: from, action: 'take' })).toMatchObject({ done: true })
@@ -49,9 +49,9 @@ const DOES: Named<readonly [component: string, action: string, sent?: Named<Data
 
 /** Every moment of a scenario comes, and each of its guides leads from its first step to its end. */
 export const runsThrough = async (name: string): Promise<void> => {
-  const { code, wish } = pretended(), { session, act, look, at, uses, from } = await start(name, code)
+  const { session, act, look, at, uses, from } = await start(name, ENGINES)
   expect((await look('/')).faults).toBeUndefined()
-  const inside = (scenario: string) => [...uses].filter(([one]) => dirname(one) === scenario), full = (scenario: string, x: string): string => x.replace(/^\.\./, dirname(scenario) === '/' ? '' : dirname(scenario))
+  const inside = (scenario: string) => [...uses].filter(([one]) => dirname(one) === scenario)
   const moments = [...uses].filter(([, use]) => use.of === 'tools/moment'), guides = [...uses].filter(([, use]) => use.of === 'tools/guide').map(([one]) => one)
   const isLong = [...uses].some(([, use]) => LONG.includes(codeOf(use.of) ?? '')), last = isLong ? SECONDS : Math.max(0, ...moments.map(([, use]) => use.parameters!.time as number)), went = new Map(guides.map(one => [one, [] as string[]]))
   expect(guides.length).toBeGreaterThan(0)
@@ -68,7 +68,6 @@ export const runsThrough = async (name: string): Promise<void> => {
         expect(card).toMatchObject({ label: said.label!, say: said.say! })
         const does = DOES[`${guide}/${card.step}`]
         if (does !== undefined) expect(await act(...does)).toMatchObject({ done: true })
-        else if (said.until !== undefined) wish(full(guide, said.until as string), said['is true'] ?? said['is text'] ?? said['at least']!)
       }
       if (card['left by go on'] !== true) { waits = true; break }
       expect(await act(`${guide}/card`, 'go on')).toMatchObject({ done: true })

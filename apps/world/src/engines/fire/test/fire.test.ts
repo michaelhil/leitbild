@@ -1,14 +1,14 @@
 // The fires with real units at them. No engine imports another; this test starts a session with several, as a server does.
 import { expect, test } from 'bun:test'
 import { checkEngine, type Data, type Named } from '@leitbild/scenario'
-import { MOVED } from '../../../scenarios/test/pretended.ts'
+import { ENGINES } from '../../../scenarios/test/engines.ts'
 import { definitions, scenario, start } from '../../dispatch/test/tried.ts'
 
 const CALL = '/exercise/calls/smoke-across-the-road', FIRE = '/exercise/fires/smoke-across-the-road'
 type Report = { readonly list: readonly Named<Data>[] }
 
 test('a fire of fire-desk grows, is reported by the first unit there, and goes out under water', async () => {
-  const { session, take, act, look, at } = await start('fire-desk', '/instructor', MOVED)
+  const { session, take, act, look, at } = await start('fire-desk', '/instructor', ENGINES)
   expect(await take('/desk', 'person two')).toMatchObject({ done: true })
   const desk = (component: string, action: string, sent?: Named<Data>) => act(component, action, sent, '/desk', 'person two')
   await session.pass(250)
@@ -52,7 +52,7 @@ const small = scenario({
   fires: { of: 'fire/fires', connected: ['probe'], contains: { bin: { of: 'fire/fire', at, parameters: { call: '../calls/bin', burns: 'room', 'burning-for': 60 } } } },
 })
 test('the wind of a connected weather probe carries the smoke; a call has one fire, and a fire a call', async () => {
-  const { act, at: is, session } = await start(small, '/desk', MOVED)
+  const { act, at: is, session } = await start(small, '/desk', ENGINES)
   await session.pass(5)
   expect(await is('/fires/bin')).toMatchObject({ stage: 'growing', 'smoke goes to': 20 })
   for (const call of ['/calls/bin', '/town/unit']) expect(await act('/fires', 'take in', { name: 'two', of: 'fire/fire', at, parameters: { call, burns: 'car' } } as never)).toMatchObject({ done: false, because: 'engine' })
@@ -61,10 +61,10 @@ test('the wind of a connected weather probe carries the smoke; a call has one fi
   expect(await is('/fires/bin')).toMatchObject({ stage: 'growing' })
 })
 test('kept while it burns and while it is fought, a fire goes on as it was', async () => {
-  for (const time of [60.5, 260]) expect(await checkEngine({ definitions: definitions(small), code: MOVED, scenario: 'tried', 'kept at': time, further: 200, requests: [{ time: 5, component: '/calls/bin', action: 'send', with: { units: ['/town/unit'] } }] })).toEqual([])
+  for (const time of [60.5, 260]) expect(await checkEngine({ definitions: definitions(small), code: ENGINES, scenario: 'tried', 'kept at': time, further: 200, requests: [{ time: 5, component: '/calls/bin', action: 'send', with: { units: ['/town/unit'] } }] })).toEqual([])
 })
 test('the incident leader sends to calls and to nothing else, and a crew speaks as its unit and sees no other', async () => {
-  const { take, act, look, at, session } = await start('fire-desk', '/instructor', MOVED)
+  const { take, act, look, at, session } = await start('fire-desk', '/instructor', ENGINES)
   await session.pass(245)
   await take('/leader', 'person two')
   await take('/exercise/town/engine-1/crew', 'person three')
@@ -84,6 +84,6 @@ test('the incident leader sends to calls and to nothing else, and a crew speaks 
 })
 test('fire-desk kept while two units are on their way to a fire goes on as it was', async () => {
   // A log taken in while it runs names its first whole line by a number of the session, and a session started without the lines counts anew: both are right.
-  expect(await checkEngine({ definitions: definitions(), code: MOVED, scenario: 'fire-desk', 'kept at': 700, further: 200, tolerance: { 'whole from': Infinity },
+  expect(await checkEngine({ definitions: definitions(), code: ENGINES, scenario: 'fire-desk', 'kept at': 700, further: 200, tolerance: { 'whole from': Infinity },
     requests: [{ time: 260, component: CALL, action: 'send', with: { units: ['/exercise/town/engine-1', '/exercise/town/engine-2'] } }] })).toEqual([])
 }, 20_000)

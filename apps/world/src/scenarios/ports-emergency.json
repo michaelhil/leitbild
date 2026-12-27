@@ -502,7 +502,7 @@
           "parameters": {
             "number": 1,
             "label": "Send units",
-            "say": "Calls come in on the map. Click a call to read what it needs, and order units to it from their own cards. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "Calls come in on the desk and on the map. Choose a call to read what it needs, tick the units for it and send them; a unit is also ordered from its own card. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         },
         "train": {
@@ -510,7 +510,7 @@
           "parameters": {
             "number": 2,
             "label": "Stop the train",
-            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. Take the role /exercise/line/dispatcher: the diagram of the line opens. Take back the route in front of the train, and it stops at the signal. When the smoke is gone, set the route again, or leave the role: then the routes are set by themselves."
+            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. Take the role /exercise/line/dispatcher: the diagram of the line opens. Take back the route in front of the train, and it stops at the signal. When the reports from the fires say that the fire is out, set the route again, or leave the role: then the routes are set by themselves."
           }
         },
         "explore": {
@@ -518,7 +518,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Take the role in one of the units, such as its cab, and drive it yourself. At the cable works an order ends at the gate, where the public road ends; you can drive on through it. A unit that you drive has not reached its call by itself: leave the role, and it drives there."
+            "say": "Take the role “crew” of one of the units. Driving by hand is done in the 3D view: this page has no wheel. At the cable works an order ends at the gate, where the public road ends; you can drive on through it. A unit that you drive has not reached its call by itself: leave the role, and it drives there."
           }
         }
       }

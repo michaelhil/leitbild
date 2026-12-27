@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { checkEngine, type EngineTried } from '@leitbild/scenario'
 import { filesIn } from '../../../session-server/engine-code.ts'
-import { MOVED } from '../../../scenarios/test/pretended.ts'
+import { ENGINES } from '../../../scenarios/test/engines.ts'
 import { store } from './definitions.ts'
 
 const { definitions, clear } = await store()
@@ -22,6 +22,6 @@ const tried: readonly [string, Pick<EngineTried, 'kept at' | 'further' | 'reques
 /** What is no fault of a unit: a log names the lines of its own session. */
 const others = [/\/[^/ ]*log\.whole from is /]
 test.each(tried)('%s, kept and started from what was kept, goes on as it was', async (scenario, more) => {
-  const faults = await checkEngine({ definitions, code: MOVED, files, scenario, ...more })
+  const faults = await checkEngine({ definitions, code: ENGINES, files, scenario, ...more })
   expect(faults.filter(fault => !others.some(other => other.test(fault)))).toEqual([])
 }, 60_000)

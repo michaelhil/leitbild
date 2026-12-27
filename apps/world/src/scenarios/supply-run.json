@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "supply-run",
-  "means": "A fictional 30-minute logistics exercise in Halden: keep kitchens, shelters, a clinic and a pumping station supplied from two depots, Tosterød in the west and Brekke in the east, with trucks of different payloads. A routine request needs a truck of at least 500 kg and an urgent bulk request a heavy truck of at least 1,000 kg; only Truck 2 and Truck 4 are heavy. Truck 2 joins at 2 minutes, the 300 kg Truck 1 is upgraded to 600 kg at 3 and a hired 700 kg Truck 5 joins at 5½. Three choices matter: divert Truck 2 from a routine request to the pumping station; give the scout camp and the farm shop to Truck 3 in one go, so Truck 4 stays home for the clinic; and add the guest harbour after a busy truck's current job rather than send Truck 4 across town. Places and requests are invented for the exercise. Click a request to see what it needs, and send a truck from the card of the truck. A truck can be given more than one request, one after the other.",
+  "means": "A fictional 30-minute logistics exercise in Halden: keep kitchens, shelters, a clinic and a pumping station supplied from two depots, Tosterød in the west and Brekke in the east, with trucks of different payloads. A routine request needs a truck of at least 500 kg and an urgent bulk request a heavy truck of at least 1,000 kg; only Truck 2 and Truck 4 are heavy. Truck 2 joins at 2 minutes, the 300 kg Truck 1 is upgraded to 600 kg at 3 and a hired 700 kg Truck 5 joins at 5½. Three choices matter: divert Truck 2 from a routine request to the pumping station; give the scout camp and the farm shop to Truck 3 in one go, so Truck 4 stays home for the clinic; and add the guest harbour after a busy truck's current job rather than send Truck 4 across town. Places and requests are invented for the exercise. The desk lists the requests and the trucks: choose a request to see what it needs, and send a truck from there. A truck is also ordered from its own card. A truck can be given more than one request, one after the other.",
   "at": { "lon": 11.3775, "lat": 59.1315, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -292,7 +292,7 @@
           "parameters": {
             "time": 1800,
             "label": "Scheduled request sequence complete",
-            "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Read under “Written down” when each request was reached, and compare it with 4 minutes for the urgent ones and 10 for the others."
+            "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Click a request: it says when it came in and how soon the first truck was there. Compare that with 4 minutes for the urgent ones and 10 for the others."
           }
         }
       }
@@ -306,7 +306,7 @@
           "parameters": {
             "number": 1,
             "label": "Find the depots and the requests",
-            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to read what it carries. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. The speed is set from the role /instructor: where you are alone, take that role as well."
           }
         },
         "dispatch": {
@@ -314,7 +314,7 @@
           "parameters": {
             "number": 2,
             "label": "Send the first truck",
-            "say": "Look at the field kitchen. Then click Truck 3 and order it to that request. That the order was accepted does not mean that anything has arrived: it has to drive there and unload.",
+            "say": "Choose the field kitchen on the desk, tick Truck 3 and send it; or click Truck 3 and send it from there. That the order was accepted does not mean that anything has arrived: it has to drive there and unload.",
             "show": ["../exercise/calls/field-kitchen"]
           }
         },
@@ -334,7 +334,7 @@
           "parameters": {
             "number": 4,
             "label": "Plan more than one stop",
-            "say": "Give a truck that is busy its next request already. Truck 1 can carry more after three minutes, and more requests and trucks come. Read what a truck can carry now before you send it."
+            "say": "Give a truck that is busy its next request already. Truck 1 can carry more after three minutes, and more requests and trucks come. What a truck can carry now stands under “All its data” of the truck: read it before you send it."
           }
         },
         "outcomes": {
@@ -342,7 +342,7 @@
           "parameters": {
             "number": 5,
             "label": "Look at how it went",
-            "say": "Whenever you stop, read under “Written down” when each request came in and when it was reached. Find the urgent ones and the longest wait."
+            "say": "Whenever you stop, click the requests one after the other: each says when it came in and how soon the first truck was there. Find the urgent ones and the longest wait."
           }
         },
         "explore": {
