@@ -175,6 +175,7 @@ export const plantValues = {
   outletLostTripS: decided(60, 's', 'Own choice: longer than a short break of the signal, too short to go on working without any thermometer at the core outlet'),
   thermometersDifferC: decided(5, '°C', 'Own setting: two thermometers at the core outlet, or in the lead before the core, are this far apart, and one of them is wrong'),
   pumpSlowPercent: decided(80, '%', 'Two of eight pumps below this trip the reactor'),
+  leadBackwardsPercent: decided(2, '%', 'Own choice: lead through one steam generator counts as running backwards from this share of its full flow on, 18 kg/s'),
   shutdownRodFallS: decided(3, 's', 'Longest time from the order to fully in; a bank that takes longer has an alarm'),
   shutdownRodDelayS: decided(0.5, 's', 'From the order to the first movement; as in a published trip model of a lead-bismuth plant'),
   shutdownRodDrawMmPerS: decided(2, 'mm/s', 'A bank is out in twelve minutes'),

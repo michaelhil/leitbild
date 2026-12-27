@@ -211,8 +211,6 @@ const endWhereLeadFreezes = (lead: Circuit): void => {
 const countsAtFullPower = 3e12, countersEndAt = 1e6
 /** Level gauges reach 1 m up and down from their middle; at full power the pools stand at 70 and 75 %. */
 const gaugeM = 2, hotGauge = 70, coldGauge = 75
-/** Lead counts as running backwards from this share of a leg's full flow on. Own choice. */
-const backwardsShare = 0.02
 
 /** Feedwater and regulating rods on automatic go by one of the two; by hand neither does. */
 const usesInlet = (orders: Orders): boolean => orders('FP.feedAutomatic') === true || orders('CORE.rodsAutomatic') === true
@@ -245,7 +243,7 @@ export const readPrimary = (state: PrimaryState, orders: Orders): Readings => {
       const speed = lead.speeds[index]!, kgPerS = lead.legKgPerS[index]!
       return [
         [`LP${unit}.speed`, speed * valueOf('leadPumpSpeedRpm')], [`LP${unit}.flow`, kgPerS], [`LP${unit}.driven`, lead.driven[index]!],
-        [`LP${unit}.runsBackwards`, kgPerS < -backwardsShare * valueOf('leadFlowKgPerS') / 8], [`LP${unit}.slow`, speed < lead.asked[index]! * shareOf(valueOf('pumpSlowPercent'))],
+        [`LP${unit}.runsBackwards`, kgPerS < -shareOf(valueOf('leadBackwardsPercent')) * valueOf('leadFlowKgPerS') / 8], [`LP${unit}.slow`, speed < lead.asked[index]! * shareOf(valueOf('pumpSlowPercent'))],
         [`LP${unit}.motorLoad`, 100 * pumpKw(lead, index) / valueOf('leadPumpMotorKw')],
       ]
     })),
