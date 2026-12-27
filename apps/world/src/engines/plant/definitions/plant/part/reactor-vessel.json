@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/reactor-vessel",
+  "means": "A part of the plant: reactor vessel.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "primary-coolant-inventory": { "means": "Primary coolant inventory.", "sort": "number", "unit": "kg" },
+    "primary-coolant-inventory-deviation": { "means": "Primary coolant inventory deviation.", "sort": "number", "unit": "kg" },
+    "collapsed-liquid-level": { "means": "RCS collapsed liquid level (RVLIS-equivalent).", "sort": "number", "unit": "%" },
+    "mean-primary-coolant-temperature": { "means": "Mean primary coolant temperature.", "sort": "number", "unit": "K" },
+    "subcooling-margin": { "means": "RCS subcooling margin.", "sort": "number", "unit": "dK" },
+    "loop-steam-mass": { "means": "Reactor coolant loop steam.", "sort": "number", "unit": "kg" },
+    "loop-steam-volume": { "means": "Reactor coolant loop steam volume.", "sort": "number", "unit": "m3" },
+    "loop-void": { "means": "Reactor coolant loop void fraction.", "sort": "number", "unit": "1" },
+    "surge-flow": { "means": "Pressurizer surge flow.", "sort": "number", "unit": "kg/s" },
+    "charging-flow": { "means": "Primary charging flow.", "sort": "number", "unit": "kg/s" },
+    "safety-injection-flow": { "means": "Primary safety injection flow.", "sort": "number", "unit": "kg/s" },
+    "shutdown-cooling-withdrawal-flow": { "means": "RCS shutdown-cooling withdrawal flow.", "sort": "number", "unit": "kg/s" },
+    "letdown-flow": { "means": "Primary letdown flow.", "sort": "number", "unit": "kg/s" },
+    "relief-outflow": { "means": "Primary relief outflow.", "sort": "number", "unit": "kg/s" },
+    "primary-leak-flow": { "means": "Primary coolant boundary leak flow.", "sort": "number", "unit": "kg/s" },
+    "tube-leak-flow": { "means": "Primary-to-secondary tube leak flow.", "sort": "number", "unit": "kg/s" },
+    "net-inventory-flow": { "means": "Primary inventory net flow.", "sort": "number", "unit": "kg/s" },
+    "primary-inventory-balance-residual": { "means": "Primary inventory balance residual.", "sort": "number", "unit": "kg" },
+    "boron-concentration": { "means": "Primary coolant boron concentration, in parts in a million.", "sort": "number" },
+    "primary-release-radiation": { "means": "Primary release radiation source term, in mSv/h.", "sort": "number" }
+  }
+}

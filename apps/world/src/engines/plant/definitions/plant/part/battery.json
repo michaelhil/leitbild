@@ -1,0 +1,34 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/battery",
+  "means": "A part of the plant: battery.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "state-of-charge": { "means": "Battery state of charge.", "sort": "number", "unit": "1" },
+    "voltage-vdc": { "means": "DC supply rail voltage.", "sort": "number", "unit": "V" },
+    "battery-connected": { "means": "Storage battery isolator close command.", "sort": "true or false" },
+    "battery-connection-closed": { "means": "Storage battery isolator closed.", "sort": "true or false" },
+    "charger-available": { "means": "Integrated charger AC supply available.", "sort": "true or false" },
+    "charger-input": { "means": "Integrated charger AC input.", "sort": "number", "unit": "MW" },
+    "charger-output": { "means": "Integrated charger DC output.", "sort": "number", "unit": "MW" },
+    "charge-power": { "means": "Power stored in battery.", "sort": "number", "unit": "MW" },
+    "discharge-power": { "means": "Power drawn from battery.", "sort": "number", "unit": "MW" },
+    "conversion-loss": { "means": "Integrated charger and charging losses.", "sort": "number", "unit": "MW" },
+    "load-demand": { "means": "Downstream DC demand including inverter losses.", "sort": "number", "unit": "MW" },
+    "unserved-load": { "means": "Unserved downstream DC demand.", "sort": "number", "unit": "MW" },
+    "stored-energy": { "means": "Battery stored energy, in MJ.", "sort": "number" },
+    "energized": { "means": "Battery energized.", "sort": "true or false" },
+    "available-power": { "means": "Battery available power.", "sort": "number", "unit": "MW" },
+    "voltage-fraction": { "means": "Battery voltage.", "sort": "number", "unit": "1" },
+    "charger-enabled": { "means": "Integrated charger enable command.", "sort": "true or false" }
+  },
+  "actions": {
+    "connect": { "means": "Connect the battery." },
+    "disconnect": { "means": "Disconnect the battery." },
+    "charger on": { "means": "Let its charger run." },
+    "charger off": { "means": "Stop its charger." }
+  }
+}

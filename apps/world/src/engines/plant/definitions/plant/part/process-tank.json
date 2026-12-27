@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/process-tank",
+  "means": "A part of the plant: process tank.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "inventory": { "means": "Tank inventory.", "sort": "number", "unit": "kg" },
+    "level": { "means": "Tank level.", "sort": "number", "unit": "%" },
+    "temperature": { "means": "Tank temperature.", "sort": "number", "unit": "K" },
+    "solute-concentration": { "means": "Tank solute concentration, in parts in a million.", "sort": "number" },
+    "makeup-flow": { "means": "Tank makeup flow.", "sort": "number", "unit": "kg/s" },
+    "available-outlet-flow": { "means": "Available outlet flow.", "sort": "number", "unit": "kg/s" },
+    "inlet-control": { "means": "Inlet level control valve position.", "sort": "number", "unit": "1" }
+  }
+}

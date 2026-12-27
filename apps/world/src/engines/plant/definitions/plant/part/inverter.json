@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/inverter",
+  "means": "A part of the plant: inverter.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "energized": { "means": "Inverter output energized.", "sort": "true or false" },
+    "available-power": { "means": "Inverter output available power.", "sort": "number", "unit": "MW" },
+    "voltage": { "means": "Inverter output voltage.", "sort": "number", "unit": "1" }
+  }
+}

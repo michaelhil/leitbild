@@ -1,0 +1,32 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/centrifugal-pump",
+  "means": "A part of the plant: centrifugal pump.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "ordered-running": { "means": "Run command.", "sort": "true or false" },
+    "running": { "means": "Running.", "sort": "true or false" },
+    "speed-fraction": { "means": "Speed.", "sort": "number", "unit": "1" },
+    "speed-rpm": { "means": "Rotational speed.", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
+    "developed-head": { "means": "Developed head.", "sort": "number", "unit": "Pa" },
+    "demand": { "means": "Pump electrical demand.", "sort": "number", "unit": "MW" },
+    "loop-flow-target": { "means": "Primary loop target flow.", "sort": "number", "unit": "kg/s" },
+    "loop-flow": { "means": "Primary loop flow.", "sort": "number", "unit": "kg/s" },
+    "loop-reverse-flow": { "means": "Primary loop reverse flow.", "sort": "number", "unit": "kg/s" }
+  },
+  "actions": {
+    "start": { "means": "Order it to run; it runs while it has power." },
+    "stop": { "means": "Order it to stop." },
+    "set speed": {
+      "means": "Order how fast it turns, as a share of its rated speed.",
+      "with": {
+        "to": { "means": "Speed.", "sort": "number", "unit": "1", "limits": [0, 1] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    }
+  }
+}

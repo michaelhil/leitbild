@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/electrical-load",
+  "means": "A part of the plant: electrical load.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "connected": { "means": "Load feeder breaker close command.", "sort": "true or false" },
+    "demand": { "means": "Load demand.", "sort": "number", "unit": "MW" },
+    "served-mw": { "means": "Load served.", "sort": "number", "unit": "MW" },
+    "served-fraction": { "means": "Load served fraction.", "sort": "number", "unit": "1" },
+    "energized": { "means": "Load energized.", "sort": "true or false" }
+  },
+  "actions": { "connect": { "means": "Connect it to its supply." }, "disconnect": { "means": "Disconnect it from its supply." } }
+}

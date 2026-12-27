@@ -8,13 +8,14 @@ import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
 import { monitorOver } from '../../engines/monitor/engine.ts'
 import { madeUp } from '../../engines/monitor/test/outside.ts'
+import { engine as plant } from '../../engines/plant/engine.ts'
 import { engine as rail } from '../../engines/rail/engine.ts'
 import { engine as sea } from '../../engines/sea/engine.ts'
 import { engine as traffic } from '../../engines/traffic/engine.ts'
 import { engine as weather } from '../../engines/weather/engine.ts'
 
-export const MOVED: Named<EngineCode> = { grid, guide, log, moment, monitor: monitorOver(madeUp()), rail, sea, traffic, weather }
-const AWAITING = ['dispatch', 'fire', 'planning', 'plant', 'quarry']
+export const MOVED: Named<EngineCode> = { grid, guide, log, moment, monitor: monitorOver(madeUp()), plant, rail, sea, traffic, weather }
+const AWAITING = ['dispatch', 'fire', 'planning', 'quarry']
 
 /** The code of every engine, and `wish`: from the next computing on, that variable is so. */
 export const pretended = () => {

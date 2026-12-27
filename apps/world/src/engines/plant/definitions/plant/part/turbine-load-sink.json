@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/turbine-load-sink",
+  "means": "A part of the plant: turbine load sink.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "electric": { "means": "Electrical output.", "sort": "number", "unit": "MW" },
+    "output-breaker-closed": { "means": "Generator output breaker closed.", "sort": "true or false" },
+    "load": { "means": "Load demand.", "sort": "number", "unit": "1" },
+    "steam-flow": { "means": "Turbine steam flow.", "sort": "number", "unit": "kg/s" },
+    "steam-demand": { "means": "Turbine steam demand.", "sort": "number", "unit": "kg/s" },
+    "steam-availability": { "means": "Turbine steam availability.", "sort": "number", "unit": "1" },
+    "exhaust-temperature": { "means": "Turbine exhaust temperature.", "sort": "number", "unit": "K" },
+    "impulse-load": { "means": "Turbine load (impulse pressure, from steam flow).", "sort": "number", "unit": "%" },
+    "speed": { "means": "Turbine-generator speed (synchronous).", "sort": "number", "unit": "rpm" }
+  },
+  "actions": {
+    "set load": {
+      "means": "Order how much of its rated load the turbine takes.",
+      "with": {
+        "to": { "means": "Load demand.", "sort": "number", "unit": "1", "limits": [0, 1] },
+        "over": { "means": "Within how many seconds it goes there, evenly. Not sent: at once.", "sort": "number", "unit": "s", "limits": [1, 86400] }
+      }
+    }
+  }
+}

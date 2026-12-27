@@ -1,0 +1,25 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/heat-exchanger",
+  "means": "A part of the plant: heat exchanger.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "hot-inlet-temperature": { "means": "Heat exchanger hot inlet temperature.", "sort": "number", "unit": "K" },
+    "hot-outlet-temperature": { "means": "Heat exchanger hot outlet temperature.", "sort": "number", "unit": "K" },
+    "cold-inlet-temperature": { "means": "Heat exchanger cold inlet temperature.", "sort": "number", "unit": "K" },
+    "cold-outlet-temperature": { "means": "Heat exchanger cold outlet temperature.", "sort": "number", "unit": "K" },
+    "hot-side-flow": { "means": "Heat exchanger hot side flow.", "sort": "number", "unit": "kg/s" },
+    "cold-side-flow": { "means": "Heat exchanger cold side flow.", "sort": "number", "unit": "kg/s" },
+    "heat-transfer": { "means": "Heat exchanger signed heat transfer.", "sort": "number", "unit": "MW" },
+    "heat-transfer-capacity": { "means": "Heat exchanger heat transfer capacity.", "sort": "number", "unit": "MW" },
+    "approach-temperature": { "means": "Heat exchanger approach temperature.", "sort": "number", "unit": "K" },
+    "effectiveness": { "means": "Heat exchanger effectiveness.", "sort": "number", "unit": "1" },
+    "cooling-availability": { "means": "Heat exchanger cooling availability.", "sort": "number", "unit": "1" },
+    "hot-side-pressure-drop": { "means": "Heat exchanger hot side pressure drop.", "sort": "number", "unit": "MPa" },
+    "cold-side-pressure-drop": { "means": "Heat exchanger cold side pressure drop.", "sort": "number", "unit": "MPa" },
+    "heat-balance-residual": { "means": "Heat exchanger heat balance residual.", "sort": "number", "unit": "MW" }
+  }
+}

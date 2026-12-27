@@ -1,0 +1,126 @@
+// The frozen plant behind the engine's face, in sessions in memory with the real plant.
+import { afterAll, expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { checkDefinition, checkEngine } from '@leitbild/scenario'
+import { COMMON, read } from '@shared/components'
+import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
+import { createProcessPlantRuntimeInstances } from '../../../plugins/process-plant/sim/runtime-instance-factory.ts'
+import { unitFaults } from '../../../scenarios/tools/units.ts'
+import { definitions as parts, FOLDER, PARTS, written } from '../tools/write-parts.ts'
+import { alone, code, people, start, store } from './definitions.ts'
+
+const { definitions, clear } = await store(alone)
+afterAll(clear)
+
+test('the definitions of the parts are those the tool writes from the plant, each with a meaning and units of the table', async () => {
+  for (const one of parts) expect(await Bun.file(join(FOLDER, `${one.name}.json`)).text()).toBe(written(one))
+  const own = [...people.values()].filter(one => one.name.startsWith('plant/')), { units } = read([COMMON]).words
+  expect(own).toHaveLength(parts.length + 5)
+  expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toEqual(expect.arrayContaining([...PARTS]))
+  expect(own.flatMap(one => [...checkDefinition(one).faults ?? [], ...unitFaults(units, one)])).toEqual([])
+})
+
+test('engineering-thermal starts and runs a minute; a pump is stopped by a request, and a look tells what follows', async () => {
+  const { answer, look, act, pass, at } = await start(definitions, 'engineering-thermal'), unit = '/engineering-thermal', pump = `${unit}/plant/rcp-a`
+  expect(answer).toMatchObject({ done: true }); expect(answer).not.toHaveProperty('faults')
+  expect(await at(`${unit}/reactor`)).toMatchObject({ power: 3400, tripped: false, 'average-temperature': 578.823 })
+  expect(await act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
+  await pass(60)
+  expect(await look('/')).not.toHaveProperty('faults')
+  const before = await at(pump)
+  expect(before).toMatchObject({ 'ordered-running': true, running: true }); expect(before.flow as number).toBeGreaterThan(4_000)
+  expect((await look(pump)).seen['may be requested']).toEqual(['start', 'stop', 'set speed'])
+
+  expect(await act(pump, 'stop', undefined, true)).toMatchObject({ done: true })
+  expect(await at(pump)).toEqual(before)
+  expect(await act(pump, 'stop')).toMatchObject({ done: true, now: { variables: { 'ordered-running': false } }, was: { variables: { 'ordered-running': true } } })
+  // It is ordered at once; what follows from it comes as time passes.
+  expect(await at(pump)).toMatchObject({ 'ordered-running': false, running: true, flow: before.flow! })
+  await pass(60)
+  const after = await at(pump)
+  expect(after).toMatchObject({ 'ordered-running': false, running: false }); expect(after.flow as number).toBeLessThan(1_000)
+  expect(await at(`${unit}/reactor`)).toMatchObject({ tripped: true })
+  expect(await at(`${unit}/steam`)).toMatchObject({ 'turbine-tripped': true, 'electrical-power': 0 })
+}, 30_000)
+
+test('the plant computes the same numbers as when it is driven by itself, a second at a time, whatever the step of the session', async () => {
+  const { act, pass, at } = await start(definitions)
+  await pass(30); await act('/unit/plant/rcp-b', 'stop'); await pass(45)
+  const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' }))
+  const { runtime, protection } = createProcessPlantRuntimeInstances({ compiledPlants: [plant], runtimeState: null }).get('unit')!
+  for (let i = 0; i < 75; i++) {
+    if (i === 30) runtime.writeCommand({ type: 'setVariable', path: 'rcpB.running' as never, value: false })
+    runtime.tick(1_000); protection!.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), sceneId: 'unit' as never, sourceRuntimeId: 'unit' })
+  }
+  const value = (path: string): number => +(runtime.readVariable(path as never) as number).toPrecision(6)
+  expect(await at('/unit/plant/core')).toMatchObject({ power: value('core.powerMw'), reactivity: value('core.reactivityPcm') })
+  expect(await at('/unit/plant/rcp-b')).toMatchObject({ flow: value('rcpB.flowKgPerS') })
+  expect(await at('/unit/plant/sg-a')).toMatchObject({ level: value('sgA.levelPercent'), pressure: value('sgA.pressureMPa') })
+}, 30_000)
+
+test('what the plant does not allow is refused in its own words, and orders that wait are judged together', async () => {
+  const { act, pass, at } = await start(definitions), valve = '/unit/plant/feedwater-control-valve-a'
+  await act('/', 'set', { session: { speed: 0 } })
+  expect(await act(valve, 'set position', { to: 0.4 })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('select MAN') })
+  expect(await act(valve, 'set position', { to: 4 })).toMatchObject({ done: false, because: 'data' })
+  expect(await act(valve, 'set manual')).toMatchObject({ done: true })
+  expect(await act(valve, 'set position', { to: 0.4, over: 40 })).toMatchObject({ done: true, told: expect.stringContaining('within 40 seconds') })
+  expect(await at(valve)).toMatchObject({ 'controller-automatic': false })
+  await act('/', 'set', { session: { speed: 1 } })
+  const { position: first } = await at(valve)
+  await pass(20)
+  const half = (await at(valve)).position as number
+  expect(half).toBeLessThan(first as number); expect(half).toBeGreaterThan(0.4)
+  await pass(20)
+  expect(await at(valve)).toMatchObject({ position: 0.4 })
+}, 30_000)
+
+test('a part cannot be taken out, nor the loops be changed, while the plant goes on; nothing is changed by the refusal', async () => {
+  const { act, look, pass, at } = await start(definitions)
+  await pass(5)
+  const before = await at('/unit/plant/core')
+  expect(await act('/unit/plant/rcp-a', 'take out')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('rcpA') })
+  expect(await act('/unit/plant', 'set', { parameters: { loops: 3 } })).toMatchObject({ done: false, because: 'engine' })
+  expect(await at('/unit/plant/core')).toEqual(before)
+  await pass(5)
+  expect(await look('/')).not.toHaveProperty('faults')
+}, 30_000)
+
+test('kept in the middle of a transient and started from what was kept, every variable is equal further on', async () => {
+  expect(await checkEngine({
+    definitions, code, scenario: alone.name, 'kept at': 40.5, further: 60,
+    requests: [
+      { time: 25, component: '/unit/faults', action: 'leak', with: { pipe: 'rcp-a-to-core', area: 0.5 } },
+      { time: 1, component: '/unit/plant/turbine', action: 'set load', with: { to: 0.6, over: 60 } },
+      { time: 40.5, component: '/unit/plant/rcp-c', action: 'stop' },
+    ],
+  })).toEqual([])
+}, 60_000)
+
+test('what another edition of the plant left is refused, and the unit stands and says why', async () => {
+  const one = await start(definitions)
+  await one.pass(10)
+  expect(await one.act('/', 'keep', { as: 'session/try-1/kept', means: 'Ten seconds on.' })).toMatchObject({ done: true })
+  const kept = JSON.parse(JSON.stringify(await definitions.read('session/try-1/kept')))
+  const own = kept.contains.unit.variables, begin = async (carried: unknown, name: string) => {
+    const again = structuredClone(kept); again.name = `session/${name}/kept`
+    again.contains.unit.variables = carried === undefined ? {} : { ...own, carried }
+    await definitions.write(again)
+    return (await start(definitions, again.name, name)).look('/')
+  }
+  const other = { ...own.carried, runtime: { ...own.carried.runtime, modelDigest: '0'.repeat(64) } }
+  expect(await begin(other, 'try-2')).toMatchObject({ done: true, faults: [{ component: '/unit', why: expect.stringContaining('does not match') }] })
+  expect(await begin(undefined, 'try-3')).toMatchObject({ faults: [{ component: '/unit', why: expect.stringContaining('not what the plant carries') }] })
+  expect(await begin(own.carried, 'try-4')).not.toHaveProperty('faults')
+}, 30_000)
+
+test('halden-cold-leg-recirculation: its moment opens the leak, and the plant trips and injects', async () => {
+  const { act, pass, at, look } = await start(definitions, 'halden-cold-leg-recirculation', 'try-1', '/instructor')
+  await act('/', 'set', { session: { speed: 1 } })
+  await pass(120)
+  const unit = '/exercise/halden-2'
+  expect(await at(`${unit}/reactor`)).toMatchObject({ tripped: true })
+  expect((await at(`${unit}/safety`)).injected as number).toBeGreaterThan(0)
+  expect(await look('/')).not.toHaveProperty('faults')
+}, 60_000)

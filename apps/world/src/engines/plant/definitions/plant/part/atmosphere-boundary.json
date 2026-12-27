@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/atmosphere-boundary",
+  "means": "A part of the plant: atmosphere boundary.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "pressure": { "means": "Atmospheric pressure.", "sort": "number", "unit": "MPa" },
+    "release-flow": { "means": "Release flow to atmosphere.", "sort": "number", "unit": "kg/s" },
+    "released-mass": { "means": "Mass released to atmosphere.", "sort": "number", "unit": "kg" }
+  }
+}

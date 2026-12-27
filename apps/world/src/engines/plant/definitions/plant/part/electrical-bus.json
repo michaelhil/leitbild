@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/electrical-bus",
+  "means": "A part of the plant: electrical bus.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "energized": { "means": "Electrical bus energized.", "sort": "true or false" },
+    "available-power": { "means": "Electrical bus available power.", "sort": "number", "unit": "MW" },
+    "voltage-fraction": { "means": "Electrical bus voltage.", "sort": "number", "unit": "1" },
+    "voltage-kv": { "means": "Bus voltage.", "sort": "number", "unit": "kV" },
+    "served-load": { "means": "Bus served load.", "sort": "number", "unit": "MW" },
+    "margin": { "means": "Bus power margin.", "sort": "number", "unit": "MW" },
+    "degraded": { "means": "Bus degraded voltage.", "sort": "true or false" }
+  }
+}

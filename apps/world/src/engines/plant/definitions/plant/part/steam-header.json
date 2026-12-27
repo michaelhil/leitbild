@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "plant/part/steam-header",
+  "means": "A part of the plant: steam header.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  },
+  "variables": {
+    "inventory": { "means": "Steam header inventory.", "sort": "number", "unit": "kg" },
+    "inlet-flow": { "means": "Steam header inlet flow.", "sort": "number", "unit": "kg/s" },
+    "outlet-flow": { "means": "Steam header outlet flow.", "sort": "number", "unit": "kg/s" },
+    "flow-balance-residual": { "means": "Steam header flow balance residual.", "sort": "number", "unit": "kg/s" },
+    "mixed-temperature": { "means": "Steam header mixed temperature.", "sort": "number", "unit": "K" },
+    "mixed-pressure": { "means": "Steam header mixed pressure.", "sort": "number", "unit": "MPa" },
+    "pressure-node": { "means": "Steam header pressure node.", "sort": "number", "unit": "MPa" },
+    "unmet-demand": { "means": "Steam header unmet demand.", "sort": "number", "unit": "kg/s" }
+  }
+}

@@ -3,10 +3,11 @@
   "name": "plant/power",
   "means": "Where a unit has its own power from.",
   "variables": {
-    "from-the-grid": { "means": "Whether the grid gives it power.", "sort": "true or false" },
+    "from-the-grid": { "means": "Whether there is voltage from the grid.", "sort": "true or false" },
     "safety-bus-a": { "means": "Whether the first safety bus has power.", "sort": "true or false" },
     "safety-bus-b": { "means": "Whether the second safety bus has power.", "sort": "true or false" },
     "diesel-a": { "means": "Whether the first emergency diesel generator runs.", "sort": "true or false" },
     "diesel-b": { "means": "Whether the second emergency diesel generator runs.", "sort": "true or false" }
-  }
+  },
+  "visuals": { "text": { "shows": { "from-the-grid": "from-the-grid", "safety-bus-a": "safety-bus-a", "safety-bus-b": "safety-bus-b", "diesel-a": "diesel-a", "diesel-b": "diesel-b" } } }
 }
