@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "grid/halden/buses",
+  "means": "The buses of the grid: where lines, transformers, generating units and loads come together at one voltage.",
+  "of": "grid/norway/buses",
+  "contains": { "curated-halden-pwr-switchyard-420": { "of": "grid/bus", "at": { "lon": 11.48, "lat": 59.08 } } }
+}

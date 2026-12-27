@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "grid/link",
+  "means": "A direct current link to another country. It is connected with the bus at each end.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "rating": { "means": "The most it carries.", "sort": "number", "unit": "MW" },
+    "is": {
+      "means": "Whether it runs; blocked: it stands ready at 0 MW; tripped: its protection stopped it.",
+      "sort": "text",
+      "one of": ["runs", "blocked", "tripped"]
+    },
+    "ordered": { "means": "The power ordered, above 0 out of the country.", "sort": "number", "unit": "MW" },
+    "flow": { "means": "The power it carries, above 0 out of the country.", "sort": "number", "unit": "MW" },
+    "losses": { "means": "What is lost in it.", "sort": "number", "unit": "MW" },
+    "why": { "means": "Where it tripped, why.", "sort": "text" }
+  },
+  "actions": {
+    "order": { "means": "Order the power it is to carry.", "with": { "power": { "means": "Above 0: out of the country.", "sort": "number", "unit": "MW" } } },
+    "block": { "means": "Stop it at once." },
+    "deblock": { "means": "Let it run again, at 0 MW." },
+    "trip": { "means": "Trip it, as its protection would." },
+    "reset": { "means": "Reset its protection after a trip. It is then blocked." }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why" } },
+    "panel": { "action": "order", "shows": { "is": "is", "flow": "flow", "power": "ordered" } }
+  }
+}

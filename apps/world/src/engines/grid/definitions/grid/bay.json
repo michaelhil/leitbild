@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "grid/bay",
+  "means": "A bay where a power station and the grid are connected: one of the grid and one of the station, connected with each other. The engine of the station says in its own whether it is joined and what it gives; the engine of the grid says in its own what the station finds there.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "joined": { "means": "Whether the breaker of the station is closed and it has power.", "sort": "true or false" },
+    "power": { "means": "What the station gives to the grid; below 0, what it takes.", "sort": "number", "unit": "MW" },
+    "powered": { "means": "Whether the grid has power there.", "sort": "true or false" },
+    "voltage": { "means": "The voltage of the grid there.", "sort": "number", "unit": "kV" },
+    "frequency": { "means": "The frequency of the grid there.", "sort": "number", "unit": "Hz" }
+  },
+  "visuals": { "text": { "shows": { "label": "called", "powered": "powered", "joined": "joined", "power": "power", "voltage": "voltage" } } }
+}

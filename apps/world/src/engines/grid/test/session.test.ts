@@ -1,0 +1,110 @@
+// The grid in a session in memory: what a person or an AI sees and requests, and that it goes on as it was.
+import { afterAll, expect, test } from 'bun:test'
+import { checkEngine, type Data, definitionsInMemory, type EngineCode, type Named } from '@leitbild/scenario'
+import { CODE, onDisk, start } from './start.ts'
+
+const disk = await onDisk(), { definitions } = disk
+afterAll(disk.close)
+const NORWAY = '/exercise/norway', running = async (scenario: string, code?: Named<EngineCode>) => { const one = await start(definitions, scenario, code); await one.act('/', 'set', { session: { speed: 1 } }); return one }
+
+test('the largest station trips: the frequency falls, is held and comes back, and the log says so by the names of variables', async () => {
+  const { at, look, pass } = await running('nordic-frequency-event')
+  expect((await look('/')).faults).toBeUndefined()
+  expect(await at(`${NORWAY}/balance`)).toMatchObject({ frequency: 50, 'not-served': 0, islands: 1 })
+  const unit = await at(`${NORWAY}/generators/nve-hydro-222`)
+  expect(unit).toMatchObject({ sort: 'hydro', is: 'online' }); expect(unit.output as number).toBeGreaterThan(1000)
+  await pass(180)
+  expect(await at(`${NORWAY}/generators/nve-hydro-222`)).toMatchObject({ is: 'tripped', output: 0, why: 'it was requested' })
+  const low = (await at(`${NORWAY}/balance`)).frequency as number
+  expect(low).toBeGreaterThan(49.5); expect(low).toBeLessThan(49.8)
+  expect(Object.values((await at(`${NORWAY}/islands`)).each as Named<{ stages: Named<{ is: string }> }>)[0]!.stages['stage-1']!.is).toBe('armed')
+  await pass(540)
+  expect((await at(`${NORWAY}/balance`)).frequency as number).toBeGreaterThan(49.9)
+  const lines = (await look(`${NORWAY}/log`, 0)).written! as unknown as { time: number; component: string; variables: Named<Data> }[]
+  expect(lines.length).toBeGreaterThan(200)
+  const balance = lines.filter(line => line.component === `${NORWAY}/balance` && typeof line.variables.frequency === 'number')
+  expect(balance.find(line => line.time > 170 && line.time < 190)!.variables.frequency as number).toBeLessThan(49.8)
+  expect((await look('/')).faults).toBeUndefined()
+}, 60_000)
+
+test('one action changes what many components show, in one computing', async () => {
+  const { at, act, look } = await running('engineering-grid'), lines = async () => (await look('/engineering/lines')).seen!.contains as Named<{ variables: Named<Data> }>
+  const before = await lines(), corridor = 'osm-ac345cb49df196e1'
+  expect(before[corridor]!.variables).toMatchObject({ is: 'closed' })
+  expect(await act(`/engineering/lines/${corridor}`, 'open', undefined, { tried: true })).toMatchObject({ done: true, now: { variables: { is: 'open', flow: 0 } } })
+  expect((await at(`/engineering/lines/${corridor}`)).is).toBe('closed'); expect(await lines()).toEqual(before)
+  expect(await act(`/engineering/lines/${corridor}`, 'open')).toMatchObject({ done: true })
+  const after = await lines(), other = Object.keys(after).filter(name => after[name]!.variables.flow !== before[name]!.variables.flow)
+  expect(other.length).toBeGreaterThan(50)
+  expect(await act(`/engineering/lines/${corridor}`, 'open')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining(`lines/${corridor} is already open`) })
+  expect(await act(`/engineering/lines/${corridor}`, 'close')).toMatchObject({ done: true })
+}, 30_000)
+
+test('the weak corridor is found, a remedy is tried, and with it the trip leaves the loads served', async () => {
+  const outage = '../exercise/norway/lines/osm-ac345cb49df196e1', tie = 'lines/osm-0fb54dfbafcab6d8'
+  const alone = await running('nordland-corridor-security'), remedied = await running('nordland-corridor-security')
+  await alone.pass(10); await remedied.pass(10)
+  expect(await remedied.at(`${NORWAY}/${tie}`)).toMatchObject({ is: 'closed' })
+  const screened = await remedied.act(NORWAY, 'screen outages', { outages: [outage] })
+  expect(screened).toMatchObject({ done: true, tells: { screened: 1, 'with overloads': 1, outages: [{ of: 'lines/osm-ac345cb49df196e1' }] } })
+  const tried = await remedied.act(NORWAY, 'try remedies', { outages: [outage], remedies: { first: { component: tie, action: 'open' } } }) as unknown as { tells: { before: { overloads: number }; after: { overloads: number } } }
+  expect(tried.tells.after.overloads).toBeLessThan(tried.tells.before.overloads)
+  expect(await remedied.act(NORWAY, 'try remedies', { remedies: { first: { component: 'lines/none', action: 'open' } } })).toMatchObject({ done: false, why: expect.stringContaining('no component "lines/none"') })
+  expect(await remedied.act(`${NORWAY}/${tie}`, 'open')).toMatchObject({ done: true })
+  await Promise.all([alone.pass(620), remedied.pass(620)])
+  const tripped = async (one: typeof alone) => Object.values((await one.look(`${NORWAY}/lines`)).seen!.contains as Named<{ variables: Named<Data> }>).filter(({ variables }) => variables.is === 'tripped').length
+  expect(await remedied.at(`${NORWAY}/balance`)).toMatchObject({ 'not-served': 0 }); expect(await tripped(remedied)).toBe(0)
+  expect((await alone.at(`${NORWAY}/balance`))['not-served'] as number).toBeGreaterThan(0); expect(await tripped(alone)).toBeGreaterThan(0)
+}, 60_000)
+
+test('units, loads, links, neighbours and alarms carry out what is requested, and refuse with a reason', async () => {
+  const { at, act, pass } = await running('engineering-grid'), g = '/engineering', load = `${g}/loads/site-yara-porsgrunn`, unit = `${g}/generators/nve-hydro-222`
+  expect(await act(unit, 'dispatch', { to: 900 })).toMatchObject({ done: true })
+  expect(await act(unit, 'dispatch', { to: 9000 })).toMatchObject({ done: false, because: 'engine' })
+  expect(await act(load, 'shed', { to: 20 })).toMatchObject({ done: false, because: 'engine' })
+  expect(await act(load, 'shed', { to: 20, emergency: true })).toMatchObject({ done: true, now: { variables: { served: 20, limit: 20 } } })
+  expect(await act(`${g}/links/nordlink`, 'order', { power: 1000 })).toMatchObject({ done: true })
+  expect(await act(`${g}/neighbours/nordic-remainder`, 'order export', { to: 1000 })).toMatchObject({ done: true, now: { variables: { 'ordered export': 1000 } } })
+  const [alarm] = Object.keys((await at(`${g}/alarms`)).each as Named<Data>)
+  expect(await act(`${g}/alarms`, 'acknowledge', { alarms: [alarm!] })).toMatchObject({ done: true })
+  expect(await act(`${g}/alarms`, 'acknowledge', { alarms: ['none'] })).toMatchObject({ done: false, why: expect.stringContaining('no alarm "none"') })
+  expect(await act(`${g}/islands`, 'restore stage', { island: 'none', stage: 'stage-1' })).toMatchObject({ done: false, why: expect.stringContaining('no island "none"') })
+  await pass(180)
+  const now = await at(unit); expect(now.output as number).toBeGreaterThan(850); expect(now.output as number).toBeLessThan(950)
+  expect(await at(`${g}/links/nordlink`)).toMatchObject({ ordered: 1000, flow: 1250 })
+  expect(await act(load, 'restore')).toMatchObject({ done: true })
+  expect(await act(g, 'leaves out')).toMatchObject({ done: true, tells: { flows: expect.anything() } })
+}, 30_000)
+
+test('what the law works out is not set, its network does not change, and neither does what it was started on', async () => {
+  const { act, look } = await running('engineering-grid'), line = '/engineering/lines/osm-ac345cb49df196e1'
+  expect(await act(line, 'set', { variables: { flow: 3 } })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('worked out') })
+  expect(await act(line, 'take out', {})).toMatchObject({ done: false, because: 'engine', instead: expect.stringContaining('Open a line') })
+  expect(await act('/engineering', 'set', { parameters: { start: 'norway.summer-night-low' } })).toMatchObject({ done: false, because: 'engine' })
+  expect(await act('/engineering', 'set', { parameters: { label: 'Another name' } })).toMatchObject({ done: true })
+  expect((await look('/')).faults).toBeUndefined()
+}, 30_000)
+
+test('kept in the middle of a fall of the frequency it goes on as it was', async () => {
+  expect(await checkEngine({ definitions, code: CODE, scenario: 'nordic-frequency-event', 'kept at': 131, further: 70,
+    requests: [{ time: 20, component: `${NORWAY}/lines/osm-ac345cb49df196e1`, action: 'open' }] })).toEqual([])
+}, 120_000)
+
+test('a station joined to a bay gives its power to the grid, and finds there whether the grid has power', async () => {
+  let gives = 900
+  const station: EngineCode = () => ({ compute: (_to, read) => ({ variables: Object.fromEntries(read.moves.map(name => [name, { joined: true, power: gives }])) }) })
+  const all = [{ form: 'definition/1', name: 'try/station', means: 'A station that gives a power.', engine: { code: 'station', moves: ['grid/bay'] }, contains: { bay: { of: 'grid/bay', connected: ['../grid/unit-1'] } } },
+    { form: 'definition/1', name: 'try/joined', means: 'A station and the grid.', session: { speed: 0 }, contains: { desk: { of: 'people/desk' }, station: { of: 'try/station' }, grid: { of: 'grid/halden', parameters: { start: 'norway.summer-night-low', automation: 'frequency.nordic-2025' } } } }]
+  const memory = definitionsInMemory([...all, ...await Promise.all(definitions.names('').filter(name => /^(grid|tools|people)\//.test(name)).map(async name => { const { name: numbered, ...one } = (await definitions.read(name))!; return JSON.parse(JSON.stringify({ ...one, name: numbered }).replaceAll(/#\d+"/g, '"')) }))])
+  const { act, at, pass, look } = await start(memory as never, 'try/joined', { ...CODE, station })
+  await act('/', 'set', { session: { speed: 1 } })
+  await pass(10)
+  expect((await look('/')).faults).toBeUndefined()
+  expect(await at('/grid/unit-1')).toMatchObject({ powered: true, joined: true, power: 900 }); expect((await at('/grid/unit-1')).voltage as number).toBeGreaterThan(400)
+  expect(await at('/grid/unit-2')).toMatchObject({ powered: true, joined: false, power: 0 })
+  gives = 0
+  await pass(20)
+  expect((await at('/grid/balance')).frequency as number).toBeLessThan(49.95)
+  for (const line of ['hasle-1', 'hasle-2', 'hasle-3', 'tegneby-1', 'tegneby-2', 'tegneby-3']) expect(await act(`/grid/lines/curated-halden-pwr-${line}`, 'open')).toMatchObject({ done: true })
+  expect(await at('/grid/unit-1')).toMatchObject({ powered: false, power: 0 })
+}, 60_000)

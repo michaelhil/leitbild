@@ -9,9 +9,9 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Screen every branch outage (contingency.screen, all-branches). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
-        "Evaluate candidate remedial actions with remedial-actions.evaluate (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
-        "Apply the chosen action with its command and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
+        "Screen the loss of every line (the action screen outages of the grid). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
+        "Try remedies with the action try remedies of the grid (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
+        "Request the chosen action of the component itself and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
         "When Svartisen – Rana trips at ten minutes, verify that no branch trips and that all load is still served."
       ]
     }
@@ -33,7 +33,7 @@
         "norway": {
           "of": "grid/norway",
           "at": { "lon": 15.5, "lat": 64.7 },
-          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025", "date": "2026-01-12T07:00:00.000Z" }
         }
       }
     },
@@ -47,9 +47,8 @@
           "parameters": {
             "time": 0,
             "label": "Sjona tie left closed after switching",
-            "component": "../exercise/norway",
-            "action": "close branch",
-            "with": { "branch": "branch:osm-0fb54dfbafcab6d8" }
+            "component": "../exercise/norway/lines/osm-0fb54dfbafcab6d8",
+            "action": "close"
           }
         },
         "svartisen-rana-trip": {
@@ -57,9 +56,8 @@
           "parameters": {
             "time": 600,
             "label": "Svartisen – Rana 420 kV trips",
-            "component": "../exercise/norway",
-            "action": "open branch",
-            "with": { "branch": "branch:osm-ac345cb49df196e1" },
+            "component": "../exercise/norway/lines/osm-ac345cb49df196e1",
+            "action": "open",
             "say": "Inspect the contingency outcome. The scheduled Svartisen – Rana trip has been attempted. Compare actual topology, affected load, branch trips and observation times in the original and remedied sessions. The default model predicts a different cascade when Smibelg – Sjona is open; verify the result and any partial cue failure rather than assuming that prediction occurred.",
             "show": ["../exercise/norway"]
           }

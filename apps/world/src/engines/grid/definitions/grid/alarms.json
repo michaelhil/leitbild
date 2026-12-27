@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "grid/alarms",
+  "means": "The alarms of the grid.",
+  "variables": {
+    "each": {
+      "means": "Each alarm, the most pressing first, by its name: the component it is of, what it says, its priority (1 is the highest), whether it still holds, whether it was acknowledged, the value, the limit and their unit, when it was raised and when it ended (s), until when it is shelved, and how often it came.",
+      "sort": "data"
+    }
+  },
+  "actions": {
+    "acknowledge": {
+      "means": "Say that they were seen.",
+      "with": { "alarms": { "means": "The alarms, each by its name there; all of them change, or none.", "sort": ["text"] } }
+    },
+    "shelve": {
+      "means": "Put them away for a time.",
+      "with": {
+        "alarms": { "means": "The alarms, each by its name there; all of them change, or none.", "sort": ["text"] },
+        "seconds": { "means": "For how long.", "sort": "number", "unit": "s", "limits": [1, 86400] },
+        "why": { "means": "Why.", "sort": "text" }
+      }
+    },
+    "unshelve": {
+      "means": "Bring them back.",
+      "with": { "alarms": { "means": "The alarms, each by its name there; all of them change, or none.", "sort": ["text"] } }
+    }
+  },
+  "visuals": { "text": { "shows": { "alarms": "each" } } }
+}

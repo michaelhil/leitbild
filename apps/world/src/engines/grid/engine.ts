@@ -1,0 +1,132 @@
+// The grid: the engine that works out the flows, the frequency and the automatic controls of a transmission grid. The law is today's,
+// imported as it is (law.ts). This file finds the components, lets the law go on, and gives what changed as variables of buses, lines,
+// generating units, loads, links and neighbours. The law holds what it computes on while the session runs; "carried" is all of that, packed.
+import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
+import { dispatchGridFromLiveIslands } from '../../plugins/electric-grid/runtime/dispatch.ts'
+import { alarmOrder, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
+import { begin, copied, definitionOf, type Grid, hourAt, packed, STEP, type Started, step, stepsAt, unpacked } from './law.ts'
+import { assetsOf, inOurWords } from './names.ts'
+import { LEAVES_OUT, remedied, screened } from './tells.ts'
+import { type Parts, variablesOf } from './variables.ts'
+
+const refused = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
+const words = (fault: unknown): string => (fault instanceof Error ? fault.message : String(fault))
+const same = (a: Data | undefined, b: Data | undefined): boolean => (a ?? null) === (b ?? null) || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b))
+
+/** What the grid is started on, from its property, its parameters and its bays. */
+const startOf = (read: Read): Started => {
+  const { properties, parameters } = read.component(read.engine)!, { start, automation, date } = parameters
+  if (typeof start !== 'string' || typeof automation !== 'string') throw new Error('it needs the parameters "start" and "automation"')
+  const definition = definitionOf(String(properties.model), start, automation)
+  // MODEL: (29, 63) an engine cannot read the date of the session, which "/" holds. Until it can, the grid has it as a parameter.
+  const from = Date.parse(typeof date === 'string' ? date : definition.model.demandProfiles.find(({ series }) => series !== null)?.series?.referenceHour ?? '')
+  if (Number.isNaN(from)) throw new Error(`"date" is ${date}, and no date with an hour, as 2026-01-12T07:00:00Z`)
+  return { definition, from, bays: Object.values(baysIn(read, definition.model.connectionPoints.map(({ id }) => id))) }
+}
+/** The bays in the grid: the bay "unit-1" is the law's point "unit-1-420kv". */
+const baysIn = (read: Read, points: readonly string[]): Named<string> => Object.fromEntries(points.flatMap(id => { const name = id.replace(/-\d+kv$/, ''); return read.component(`${read.engine}/${name}`) ? [[name, id]] : [] }))
+/** What a bay of the grid is connected with: the bay of a station. */
+const stationAt = (read: Read, bay: string): string | undefined => read.component(`${read.engine}/${bay}`)!.connected[0]
+
+export const engine: EngineCode = first => {
+  const fullName = (name: string): string => `${first.engine}/${name}`, inside = (name: string): string => name.slice(first.engine.length + 1)
+  let started: Started, parts: Parts, grid: Grid, said: string
+  const byName = new Map<string, Parts['assets'][number]>()
+  /** What the session has of each component, as it was last given: only what is otherwise is given again. */
+  const has = new Map<string, Named<Data>>()
+  const inWords = (text: string): string => inOurWords(text, parts.nameById)
+  /** What is read once, when it starts. What it is called may change. */
+  const saidOf = (read: Read): string => { const { start, automation, date } = read.component(read.engine)!.parameters; return JSON.stringify([start, automation, date]) }
+
+  /** The components of the grid must be those of the law's model, each connected as there: the law moves no others. */
+  const unfit = (read: Read): string | undefined => {
+    const names = new Set(read.moves.map(inside))
+    for (const { name, buses } of parts.assets) {
+      if (!names.delete(name)) return `${name} is not there: the network it works out is that of its model`
+      const { connected } = read.component(fullName(name))!
+      if (!buses.every(bus => connected.includes(fullName(bus)))) return `${name} is not connected as it is in its model, with ${buses.join(' and ')}`
+    }
+    const more = [...names].find(name => /^(buses|lines|generators|loads|links|neighbours)\//.test(name))
+    return more && `${more} is not in its model: the network cannot grow while it is worked out`
+  }
+  try {
+    started = startOf(first), said = saidOf(first)
+    const assets = assetsOf(started.definition.model), nameById = new Map(assets.map(({ id, name }) => [id, name]))
+    parts = { assets, bays: baysIn(first, started.definition.model.connectionPoints.map(({ id }) => id)), nameById, said: text => inOurWords(text, nameById) }
+    for (const asset of assets) byName.set(asset.name, asset)
+    const wrong = unfit(first)
+    if (wrong !== undefined) return refused(wrong)
+    const carried = first.component(first.engine)!.variables.carried
+    grid = carried ? unpacked(started, carried) : begin(started, first.computedTo)
+    if (carried) for (const name of first.moves) has.set(inside(name), first.component(name)!.variables)
+  } catch (fault) { return refused(words(fault)) }
+
+  /** What is now otherwise than the session has it. */
+  const changed = (now: ReadonlyMap<string, Named<Data>>, keep = true): Named<Named<Data>> => Object.fromEntries([...now].flatMap(([name, variables]) => {
+    const before = has.get(name) ?? {}, other = Object.entries(variables).filter(([variable, x]) => !same(x, before[variable]))
+    if (other.length === 0) return []
+    if (keep) has.set(name, { ...before, ...Object.fromEntries(other) })
+    return [[fullName(name), Object.fromEntries(other)]]
+  }))
+  /** What the stations give, read from the bays connected with the grid's own. The power they give is above 0. */
+  const readStations = (read: Read): void => {
+    for (const [name, id] of Object.entries(parts.bays)) {
+      const bay = grid.externalConnections.get(id), station = stationAt(read, name), says = station === undefined ? {} : read.component(station)?.variables ?? {}
+      if (bay === undefined) continue
+      const { maximumSystemExportMw: most, maximumSystemImportMw: least } = bay.definition
+      bay.systemPresent = typeof says.power === 'number'
+      bay.connected = bay.systemPresent && says.joined === true
+      bay.systemActivePowerMw = bay.systemPresent ? Math.max(-least, Math.min(most, says.power as number)) : 0
+    }
+    // The units of the grid are dispatched once around what the stations give; then its relays begin.
+    // One that has said nothing by the first step counts as absent.
+    if (!grid.protection.startingDispatchPending) return
+    dispatchGridFromLiveIslands(grid, Date.parse(hourAt(started, read.computedTo)))
+    grid.protection.startingDispatchPending = false
+  }
+  /** Nobody but the law says what the components do, and what the grid was started on stays. */
+  const changedByOthers = (read: Read): Refusal | undefined => {
+    if (saidOf(read) !== said) return refused('the start, the automatic controls and the date of a grid are read when it starts', 'Set "of" of the grid together with its parameters: it then starts anew.')
+    const wrong = unfit(read)
+    if (wrong !== undefined) return refused(wrong, 'Open a line, stop a unit or shed a load instead.')
+    for (const [name, variables] of has) {
+      const now = read.component(fullName(name))?.variables ?? {}
+      const other = Object.keys(variables).find(variable => !same(variables[variable], now[variable]))
+      if (other !== undefined) return refused(`"${other}" of ${name} is worked out, and is not set`, 'Request an action of it: a look says which it has.')
+    }
+    return undefined
+  }
+
+  const compute = (to: number, read: Read): Computed | Refusal => {
+    if (to === read.computedTo) {
+      const not = changedByOthers(read)
+      if (not) return not
+    } else {
+      const last = stepsAt(to)
+      if (last > stepsAt(read.computedTo)) readStations(read)
+      for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP))
+    }
+    return { variables: { ...changed(variablesOf(grid, parts)), [read.engine]: { carried: null } } }
+  }
+
+  const ordered = (on: Grid, { component, action, with: sent }: Requested): Ordered | undefined => {
+    const name = inside(component), asset = byName.get(name)
+    return asset ? orderOf(asset, action, sent) : name === 'islands' ? stageOrder(on, action, sent) : name === 'alarms' ? alarmOrder(on, action, sent, parts.nameById) : undefined
+  }
+  const carryOut = async (request: Requested, read: Read): Promise<CarriedOut | Refusal> => {
+    try {
+      if (request.component === read.engine) {
+        // A name that was sent is a full one here; the grid's own components are known by what comes after its name.
+        const outages = request.with.outages as string[] | undefined, sent = { ...request.with, ...(outages ? { outages: outages.map(inside) } : {}) }
+        const tells = request.action === 'leaves out' ? LEAVES_OUT : await (request.action === 'try remedies' ? remedied : screened)(grid, { byName, nameById: parts.nameById }, sent)
+        return { done: true, tells }
+      }
+      const on = request.tried ? copied(started, grid, read.computedTo) : grid, order = ordered(on, request)
+      if (order === undefined) return refused(`it carries out no "${request.action}" of ${inside(request.component)}`)
+      carryOutOn(on, order)
+      step(on, 0, hourAt(started, read.computedTo))
+      return { done: true, told: order.told, variables: changed(variablesOf(on, parts), request.tried !== true) }
+    } catch (fault) { return refused(inWords(words(fault))) }
+  }
+  return { compute, carryOut, carries: read => ({ [read.engine]: { carried: packed(grid, read.computedTo) } }) }
+}

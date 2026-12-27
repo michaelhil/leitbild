@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "grid/line",
+  "means": "A line, a cable or a transformer between two buses, with the breakers at its ends. It is connected with both. Its protection opens it where it carries too much.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "sort": { "means": "What it is.", "sort": "text", "one of": ["line", "cable", "transformer"] },
+    "rating": { "means": "What it may carry for as long as one likes.", "sort": "number", "unit": "MW" },
+    "is": { "means": "Whether its breakers are closed; tripped: its protection opened them.", "sort": "text", "one of": ["closed", "open", "tripped"] },
+    "usable": { "means": "The share of its rating that may be used.", "sort": "number", "unit": "1" },
+    "flow": { "means": "The power it carries, above 0 from the first bus of its model to the second.", "sort": "number", "unit": "MW" },
+    "loading": { "means": "How far it is loaded, of what it may carry.", "sort": "number", "unit": "%" },
+    "why": { "means": "Where it tripped, why.", "sort": "text" }
+  },
+  "actions": {
+    "open": { "means": "Open its breakers." },
+    "close": { "means": "Close its breakers. Refused where the two ends are too far apart in frequency or in angle." },
+    "derate": { "means": "Let it carry only a share of its rating.", "with": { "to": { "means": "The share.", "sort": "number", "unit": "1", "limits": [0.05, 1] } } },
+    "clear derating": { "means": "Let it carry its full rating again." },
+    "reset": { "means": "Reset its protection after a trip. It stays open until it is closed." }
+  },
+  "visuals": {
+    "map": { "code": "grid-network" },
+    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" } }
+  }
+}

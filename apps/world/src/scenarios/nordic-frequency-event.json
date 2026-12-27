@@ -9,10 +9,10 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Before the trip, read the island frequency, the dispatch of the largest units and the allocated FCR-N, FCR-D, aFRR and mFRR volumes (grid.summary, islands.list).",
+        "Before the trip, read the island frequency, the dispatch of the largest units and the allocated FCR-N, FCR-D, aFRR and mFRR volumes (the balance, the islands and the generating units of the grid).",
         "When The largest hydropower station trips, follow the nadir, the rate of change of frequency and the FCR-D activation that arrests the fall; confirm that no under-frequency load-shedding stage operates and no other unit trips.",
         "Follow the restoration: FCR holds the frequency below 50 Hz after the arrest, aFRR starts to restore it, and mFRR, activated once aFRR has been used persistently, brings it back into the ±100 mHz standard range and to 50 Hz and releases the activated FCR.",
-        "Assess what is left for a second incident: compare the activated FCR, aFRR and mFRR of the largest units (asset.get) with their allocated volumes, and propose the re-dispatch or unit starts that would restore the reserves before the next trip."
+        "Assess what is left for a second incident: compare the activated FCR, aFRR and mFRR of the largest units (a look at each unit) with their allocated volumes, and propose the re-dispatch or unit starts that would restore the reserves before the next trip."
       ]
     }
   },
@@ -33,7 +33,7 @@
         "norway": {
           "of": "grid/norway",
           "at": { "lon": 15.5, "lat": 64.7 },
-          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025", "date": "2026-01-12T07:00:00.000Z" }
         }
       }
     },
@@ -47,9 +47,8 @@
           "parameters": {
             "time": 120,
             "label": "The largest hydropower station trips",
-            "component": "../exercise/norway",
-            "action": "trip generator",
-            "with": { "generator": "generator:nve-hydro-222" },
+            "component": "../exercise/norway/generators/nve-hydro-222",
+            "action": "trip",
             "say": "Inspect the generator-trip response. Inspect the actual state of the generator and cue outcome. Follow measured nadir and FCR-D, then aFRR and mFRR in the model. Check recovery, observation time and reserves remaining; the scheduled event does not establish that frequency reached 50 Hz.",
             "show": ["../exercise/norway"]
           }

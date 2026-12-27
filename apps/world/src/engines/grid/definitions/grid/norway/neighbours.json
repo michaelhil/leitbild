@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "grid/norway/neighbours",
+  "means": "The grids of other countries, as far as they act on this one.",
+  "contains": {
+    "nordic-remainder": {
+      "of": "grid/neighbour",
+      "connected": [
+        "../buses/boundary-fi-220",
+        "../buses/boundary-se1-132",
+        "../buses/boundary-se1-420",
+        "../buses/boundary-se2-220",
+        "../buses/boundary-se2-420",
+        "../buses/boundary-se3-132",
+        "../buses/boundary-se3-420"
+      ]
+    },
+    "de": { "of": "grid/neighbour", "connected": ["../buses/boundary-de"] },
+    "dk1": { "of": "grid/neighbour", "connected": ["../buses/boundary-dk1"] },
+    "gb": { "of": "grid/neighbour", "connected": ["../buses/boundary-gb"] },
+    "nl": { "of": "grid/neighbour", "connected": ["../buses/boundary-nl"] }
+  }
+}

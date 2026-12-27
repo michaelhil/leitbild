@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "grid/bus",
+  "means": "A bus of a station: where lines, transformers, units and loads come together at one voltage.",
+  "variables": {
+    "called": { "means": "What it is called.", "sort": "text" },
+    "nominal": { "means": "The voltage it is built for.", "sort": "number", "unit": "kV" },
+    "powered": { "means": "Whether it has power.", "sort": "true or false" },
+    "voltage": { "means": "Its voltage now. Not set where it has no power, or where the load flow of its island finds no answer.", "sort": "number", "unit": "kV" },
+    "island": { "means": "The island it is in, by its name in islands.", "sort": "text" }
+  },
+  "visuals": {
+    "map": { "code": "grid-network" },
+    "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island" } }
+  }
+}
