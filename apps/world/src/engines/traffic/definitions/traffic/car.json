@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "traffic/car",
+  "means": "A car of the traffic itself, on its way from somewhere to somewhere. The engine takes it in when it comes and out when it is gone.",
+  "variables": {
+    "heading": { "sort": "number", "unit": "deg", "means": "where its front points, from true north" },
+    "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives" }
+  },
+  "visuals": {
+    "map": { "symbol": "car", "colour": "#5b6472", "shows": { "heading": "heading" } },
+    "text": { "shows": { "speed": "speed", "heading": "heading" } }
+  }
+}

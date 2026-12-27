@@ -1,0 +1,129 @@
+// The traffic: the engine that moves vehicles on roads. The law is the street package's; this file tells it which components there
+// are, steps it, and gives where they are as variables. The law's own cars come and go, and with each the engine takes a component in
+// or out. How the law stands is held in here while the engine runs, and given whole before a session keeps or rests.
+import { type Car, TICK, traffic, type Traffic } from '@leitbild/street'
+import type { CarriedOut, Computed, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Use } from '@leitbild/scenario'
+import { areaOf, northAt, placeOf, pointOf, roadsFor } from './roads.ts'
+import { arrive, CAR_LENGTH, doneBy, isGone, tend, type Trip, tripOf } from './trips.ts'
+
+/** The law's own cars: so many on each kilometre of a small road, more on a bigger one, and never more than so many together. */
+const LEVELS: Named<{ readonly perKm: number; readonly most: number }> = { light: { perKm: 1, most: 60 }, normal: { perKm: 2, most: 120 }, busy: { perKm: 4, most: 200 } }
+const CAR = 'traffic/car', TRIP = 'traffic/trip', VEHICLE = 'traffic/vehicle', OWN = /^car-\d+$/
+/** m/s: slower than this it stands. */
+const STANDS = 0.05
+
+const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
+/** How many steps of the law lie before a time. Counted from 0, so that nothing is left over between two computings. */
+const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
+const numberOr = (x: Data | undefined, other: number): number => (typeof x === 'number' ? x : other)
+/** What the engine reads of itself once, when it starts. */
+const saidOf = ({ level, area, seed }: Named<Data>): string => JSON.stringify([level, area, seed])
+const ordered = (x: Named<Data>): { readonly steer: number; readonly go: number } => ({ steer: numberOr(x['ordered wheel'], 0), go: numberOr(x['ordered go'], 0) })
+const isSteered = (cab: boolean, x: Named<Data>): boolean => cab && typeof x['ordered wheel'] === 'number'
+const NOT_ORDERED = { 'ordered wheel': null, 'ordered go': null }
+
+export const engine: EngineCode = async started => {
+  const own = started.component(started.engine)!, said = saidOf(own.parameters), area = areaOf(own.parameters.area), up = northAt(area.middle)
+  const { perKm, most } = LEVELS[String(own.parameters.level)]!, kept = own.variables.drive as { readonly said: string; readonly law: Data } | null | undefined
+  if (kept && kept.said !== said) return no('What was kept of its cars is of another level, area or seed than it has.', 'Set "drive" to null: its own cars then begin anew.')
+  // MODEL: an engine reads files by the names its definition says under `engine`, and is not told those names (29). So they stand a
+  // second time in the parameter `files`. Proposal: `Read` lists them.
+  const roads = await roadsFor(own.parameters.files as readonly string[], area, started.file)
+  const law = traffic({ roads, seed: String(own.parameters.seed), cars: 0, perKm, most, ...(kept ? { kept: JSON.stringify(kept.law) } : {}) })
+  law.wake([{ x: area.middle[0], y: area.middle[1], r: area.radius, sight: 0 }])
+  let began = false
+
+  const inside = `${started.engine}/`, isInside = (name: string): boolean => name.startsWith(inside)
+  /** As the law names a component: its own cars are car0, car1 and so on, and any other name begins with a sign no name of its own has. */
+  const idOf = (name: string): string => { const last = name.slice(inside.length); return !isInside(name) ? name : OWN.test(last) ? last.replace('-', '') : `:${last}` }
+  const cabTaken = (here: ReadComponent, read: Read): boolean => here.contains.some(inner => read.component(inner)?.taken === true)
+  const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => read.component(name)!.ofs.includes(definition))
+  const placed = ({ x, y, h, v, free }: Car): Named<Data> => ({ ...placeOf(x, y, h, up), speed: +(free?.v ?? v).toFixed(2) })
+  /** Null: not set. Otherwise it would stand where it last was. */
+  const nowhere = { at: null, heading: null, speed: null }
+
+  /** What does not fit is refused when it is changed. When the engine starts it is told by the component instead, and all others drive. */
+  const unfit = (read: Read): Refusal | undefined => {
+    if (saidOf(read.component(read.engine)!.parameters) !== said) return no('Its level, its area and its seed are read when it starts.', 'Take the engine out, and take it in again with what you want.')
+    const cars = new Set(isOf(read, CAR))
+    // MODEL: `takes` says what may be taken in, and not by whom (28): so this engine refuses by itself what only it takes in and out.
+    for (const car of law.cars) if (!car.unit && !cars.has(`${inside}${car.id.replace('car', 'car-')}`)) return no(`The car ${car.id.replace('car', 'car-')} comes and goes with the traffic, and only the engine takes it out.`, 'Take the engine in with a lower level.')
+    for (const name of read.moves) {
+      const here = read.component(name)!
+      if (cars.has(name) ? law.car(idOf(name)) === undefined : isInside(name) && OWN.test(name.slice(inside.length))) return no(`${name} has a name, or is of a definition, that is for the cars this engine takes in itself.`, `Take in a ${VEHICLE} or a ${TRIP}, by another name.`)
+      if (cars.has(name) || law.car(idOf(name)) !== undefined) continue
+      const from = here.ofs.includes(TRIP) ? tripOf(idOf(name), here) : pointOf(here.where as Data | undefined) ?? 'It says no "lon" and "lat" where it is put.'
+      if (typeof from === 'string') return no(`${name}: ${from}`)
+      if (law.router.near('places' in from ? from.from : from, 500).length === 0) return no(`${name}: there is no road within 500 metres of where it is put.`)
+    }
+    return undefined
+  }
+  /** A vehicle on the road, driven by itself or from its cab. Why not, where it cannot be. */
+  const drive = (name: string, here: ReadComponent, taken: boolean): string | undefined => {
+    const id = idOf(name)
+    if (law.car(id) === undefined) {
+      const at = (here.variables.at ?? here.where) as Data | undefined, point = pointOf(at), turn = (at as { readonly turn?: number } | undefined)?.turn
+      const put = point === undefined ? 'It says no "lon" and "lat" where it is put.' : law.unit(id, point, { len: numberOr(here.parameters.length, CAR_LENGTH) }, turn === undefined ? undefined : up + turn * Math.PI / 180)
+      if (typeof put === 'string') return put
+    }
+    // By itself it drives as the road allows. Steered it is told no speed: with nothing ordered it rolls out and stands.
+    const steered = isSteered(taken, here.variables)
+    if (steered !== (law.car(id)!.set === undefined)) law.speed(id, steered ? undefined : 'road')
+    return law.levers(id, steered ? ordered(here.variables) : undefined)
+  }
+  const vehicleNow = (name: string, here: ReadComponent, taken: boolean, not: string | undefined): Named<Data> => {
+    const car = law.car(idOf(name)), steered = isSteered(taken, here.variables)
+    if (car === undefined) return { ...nowhere, does: 'cannot drive', why: not ?? null, ...NOT_ORDERED }
+    const stands = Math.abs(car.v) < STANDS, why = car.blocked ?? (stands && car.free && !steered ? 'It is off the road, and finds no lane near enough to come back to by itself.' : null)
+    return { ...placed(car), does: steered ? 'steered' : stands ? 'stands' : 'drives', why, ...(steered ? {} : NOT_ORDERED) }
+  }
+
+  const compute = (to: number, read: Read): Computed | Refusal => {
+    // What was kept is read, and not carried on: a look at the engine stays short.
+    const itself = (cars: number): Named<Named<Data>> => ({ [read.engine]: { cars, drive: null } })
+    if (to === read.computedTo) return (began ? unfit(read) : undefined) ?? {}
+    began = true
+    const from = stepsAt(read.computedTo), until = stepsAt(to), cars = isOf(read, CAR), vehicles = isOf(read, VEHICLE).map(name => [name, read.component(name)!] as const)
+    const trips = new Map<string, Trip>(), tripNames = new Map<string, string>(), variables: { [name: string]: Named<Data> } = {}
+    for (const name of isOf(read, TRIP)) {
+      const trip = tripOf(idOf(name), read.component(name)!)
+      if (typeof trip === 'string') variables[name] = { does: 'cannot drive', why: trip }
+      else trips.set(trip.id, trip), tripNames.set(trip.id, name)
+    }
+    const units = new Set([...trips.keys(), ...vehicles.map(([name]) => idOf(name))])
+    for (const car of [...law.cars]) if (car.unit && !units.has(car.id)) law.remove(car.id)
+    const driven = vehicles.map(([name, here]) => { const taken = cabTaken(here, read); return { name, here, taken, not: drive(name, here, taken) } })
+    for (let step = from; step < until; step++) {
+      tend(law, trips.values(), step * TICK)
+      law.step()
+      arrive(law, trips, (step + 1) * TICK)
+    }
+    for (const { name, here, taken, not } of driven) variables[name] = vehicleNow(name, here, taken, not)
+    for (const [id, trip] of trips) { const car = law.car(id); variables[tripNames.get(id)!] = { ...doneBy(trip), ...(car ? placed(car) : nowhere) } }
+    // The law's own cars: a component comes with each that came, and goes with each that went.
+    const takesIn: { [name: string]: Use } = {}, there = new Set(cars)
+    let many = 0
+    for (const car of law.cars) if (!car.unit) {
+      const name = car.id.replace('car', 'car-')
+      many++
+      if (there.delete(inside + name)) variables[inside + name] = placed(car)
+      else takesIn[name] = { of: CAR, variables: placed(car) }
+    }
+    const gone = [...trips].flatMap(([id, trip]) => (isGone(trip) && isInside(tripNames.get(id)!) ? [tripNames.get(id)!] : []))
+    return { variables: { ...variables, ...itself(many) }, takesIn, takesOut: [...there, ...gone] }
+  }
+
+  const carryOut = ({ component, action, from, with: sent }: Requested, read: Read): CarriedOut | Refusal => {
+    const here = read.component(component)!
+    if (action !== 'steer') return no(`This engine does not carry out "${action}".`)
+    if (!here.contains.includes(from ?? '')) return no('It is steered from its cab only.', `Take the role ${here.contains[0] ?? 'of a cab in it'} and request it from there.`)
+    if (law.car(idOf(component)) === undefined) return no('It is not on the road.', 'Look at it: "why" says what keeps it, or it comes as soon as time passes.')
+    if (sent.wheel === undefined && sent.go === undefined) return no('Neither "wheel" nor "go" was sent.', 'Send one or both.')
+    const was = ordered(here.variables), wheel = numberOr(sent.wheel, was.steer), go = numberOr(sent.go, was.go)
+    return {
+      done: true, variables: { [component]: { 'ordered wheel': wheel, 'ordered go': go, does: 'steered' } },
+      told: wheel === 0 && go === 0 ? 'It rolls out and stands, and stays yours to steer.' : 'It is steered as you order until you order otherwise. The others on the road see it, and nothing but you keeps it on the road.',
+    }
+  }
+  return { compute, carryOut, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data } } }) }
+}

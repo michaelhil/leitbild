@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { type Data, type Definition, type EngineCode, type Named, type Use, startSession } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
+import { filesIn } from '../session-server/engine-code.ts'
 import { definitionsOnDisk, writtenByPeople } from './store.ts'
 import { MOVED, pretended } from './test/pretended.ts'
 import { unitFaults } from './tools/units.ts'
@@ -26,7 +27,7 @@ const usesOf = (one: Pick<Definition, 'of' | 'contains'>, at = ''): [string, Use
 const codeOf = (of: string | undefined): string | undefined => { const one = of === undefined ? undefined : people.get(of); return one?.engine?.code ?? (one?.of === undefined ? undefined : codeOf(one.of)) }
 /** A session of a scenario with a person in the role that sees all of it. */
 const start = async (name: string, code: Named<EngineCode>) => {
-  const { answer, session } = await startSession({ definitions, code, name: 'one', by: 'person one', scenario: name })
+  const { answer, session } = await startSession({ definitions, code, files: filesIn([ENGINES]), name: 'one', by: 'person one', scenario: name })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const said = people.get(name)!, from = said.contains!.instructor ? '/instructor' : said.contains!.controller ? '/controller' : '/desk'
   expect(await session.request('person one', { component: from, action: 'take' })).toMatchObject({ done: true })

@@ -6,9 +6,10 @@ import { engine as guide } from '../../engines/guide/engine.ts'
 import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
 import { engine as sea } from '../../engines/sea/engine.ts'
+import { engine as traffic } from '../../engines/traffic/engine.ts'
 
-export const MOVED: Named<EngineCode> = { guide, log, moment, sea }
-const AWAITING = ['dispatch', 'fire', 'grid', 'monitor', 'planning', 'plant', 'quarry', 'rail', 'traffic', 'weather']
+export const MOVED: Named<EngineCode> = { guide, log, moment, sea, traffic }
+const AWAITING = ['dispatch', 'fire', 'grid', 'monitor', 'planning', 'plant', 'quarry', 'rail', 'weather']
 
 /** The code of every engine, and `wish`: from the next computing on, that variable is so. */
 export const pretended = () => {

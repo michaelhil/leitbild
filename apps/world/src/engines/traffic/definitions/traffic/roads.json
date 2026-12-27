@@ -1,0 +1,40 @@
+{
+  "form": "definition/1",
+  "name": "traffic/roads",
+  "means": "The traffic on the roads of an area: cars of its own that come and go, the cars a scenario sends, and vehicles whose cab an agent may take. All of them drive by the same rules and mind one another.",
+  "properties": {
+    "roads from": { "means": "Where the roads are from.", "is": "© OpenStreetMap contributors, under the Open Database License (ODbL) 1.0" },
+    "leaves out": {
+      "means": "What this traffic does not know of.",
+      "is": [ "People on foot", "Vehicles that another engine moves", "Roadworks, weather and light" ]
+    }
+  },
+  "engine": {
+    "code": "traffic",
+    "moves": [ "traffic/car", "traffic/vehicle", "traffic/trip" ],
+    "files": [
+      { "file": "traffic/roads/halden.json", "checksum": "sha256:b2a7d6b52beed1bcd2ea60fac1c3fe69fbbcaabd0f88179422cee3f36e08321c" },
+      { "file": "traffic/roads/moss.json", "checksum": "sha256:4dd3fd90f611defc3a93e5f608cf1d57e0de8e06218a0b66f4221bd5cdb141d1" }
+    ]
+  },
+  "takes": [ "traffic/car", "traffic/vehicle", "traffic/trip" ],
+  "parameters": {
+    "level": { "means": "How many cars of its own there are. Read when the engine starts.", "is": "normal", "one of": [ "light", "normal", "busy" ] },
+    "area": {
+      "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). One of its files of roads has to have the whole area. Read when the engine starts.",
+      "sort": "data"
+    },
+    "seed": { "means": "Any text: the same text gives the same traffic, and another text other traffic. Read when the engine starts.", "is": "roads" },
+    "files": {
+      "means": "The files of roads it looks in, in this order: each one that its definition names under \"engine\".",
+      "is": [ "traffic/roads/halden.json", "traffic/roads/moss.json" ]
+    }
+  },
+  "variables": {
+    "cars": { "sort": "number", "unit": "count", "means": "how many cars of its own drive now" },
+    "drive": {
+      "sort": "data",
+      "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs"
+    }
+  }
+}
