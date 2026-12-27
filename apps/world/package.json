@@ -36,6 +36,7 @@
     "@leitbild/knowledge": "workspace:*",
     "@leitbild/procmd": "workspace:*",
     "@leitbild/scenario": "workspace:*",
+    "@leitbild/schedule": "workspace:*",
     "@leitbild/sea": "workspace:*",
     "@leitbild/street": "workspace:*",
     "@shared/components": "workspace:*",

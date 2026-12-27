@@ -2,9 +2,9 @@
 // The link card comes first until a scene is linked; the Module's own attention items follow; then the
 // one-sentence answer about the recommended option.
 import { simulationNow } from './edit-forms.ts'
-import { preconditions, usedWorldRefs } from '../plan/readiness.ts'
-import { sizeBand, sizeRefusalWords } from '../plan/summary.ts'
-import type { Robust } from '../plan/schema.ts'
+import { preconditions, usedWorldRefs } from '@leitbild/schedule/plan/readiness.ts'
+import { sizeBand, sizeRefusalWords } from '@leitbild/schedule/plan/summary.ts'
+import type { Robust } from '@leitbild/schedule/plan/schema.ts'
 import { hoursText, moneyText, quantityText, sourceMark, type Mark } from './format.ts'
 import { extraUseText } from './ladder.ts'
 import { joinWords, planOptions, type AttentionKind, type OptionView, type PlanModel } from './model.ts'

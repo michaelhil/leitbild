@@ -9,8 +9,8 @@ import {
 import {
   explainResultSchema, generateResultSchema, writeResultSchema,
   type baselineInputSchema, type editInputSchema, type explainInputSchema, type generateInputSchema, type readInputSchema,
-} from '../api/contract.ts'
-import type { Edit } from '../plan/edit-schema.ts'
+} from '@leitbild/schedule/api/contract.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
 import { scheduleDisplayResultSchema, type scheduleDisplayInputSchema } from '../api/schedule-display-contract.ts'
 
 export type WriteResult = z.infer<typeof writeResultSchema>

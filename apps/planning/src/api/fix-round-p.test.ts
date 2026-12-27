@@ -1,13 +1,13 @@
 // Lane P's batch 2 fix round (impl/inc23/batch2-fix-round.md; adversary inc2-server-review findings 5 and 6, and
 // the banner side of U1), through the operations on stored plans.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { sectionDataSchemas } from './contract.ts'
+import { sectionDataSchemas } from '@leitbild/schedule/api/contract.ts'
 import { createSolverDouble } from './fixtures/doubles.ts'
-import { formulation, found, planWith, provenOn, rebuild, refused, refusedWith, swap, trainAInputs, variantOf, type Option } from './fixtures/choose.ts'
+import { formulation, found, planWith, provenOn, rebuild, refused, refusedWith, swap, trainAInputs, variantOf, type Option } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
-import { rungsOf } from '../plan/buys.ts'
-import { optionSchema } from '../plan/schema.ts'
+import { rungsOf } from '@leitbild/schedule/plan/buys.ts'
+import { optionSchema } from '@leitbild/schedule/plan/schema.ts'
 
 const harness = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
 afterAll(() => harness.close())

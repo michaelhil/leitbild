@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from 'bun:test'
 import { createPlanningClient } from '../../../apps/planning/src/ui/api.ts'
-import { checkForSolver } from '../../../apps/planning/src/solve/lane-k-ports.ts'
+import { checkForSolver } from '../../schedule/src/solve/lane-k-ports.ts'
 import { inputsDigest } from '../../../apps/planning/src/plan/store.ts'
 import { createPlanningStack } from './planning-stack.ts'
 

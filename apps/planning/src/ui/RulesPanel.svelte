@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Edit } from '../plan/edit-schema.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
   import { dueMoveEdit, localInputValue } from './edit-forms.ts'
   import MarkTag from './MarkTag.svelte'
   import RuleForm from './RuleForm.svelte'

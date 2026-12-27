@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { planInputsSchema, type PlanInputs } from '../plan/schema.ts'
-import type { CheckRow, CheckVariant } from './check.ts'
-import { atHigh, judgeRetiming, rangedJobs } from './retime.ts'
+import { planInputsSchema, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import type { CheckRow, CheckVariant } from '@leitbild/schedule/check/check.ts'
+import { atHigh, judgeRetiming, rangedJobs } from '@leitbild/schedule/check/retime.ts'
 
 // The pessimistic card's check (design §4.2): a re-timed schedule (same order and crews, nothing earlier) is
 // judged at the high estimates by the checker, and the first rule it breaks, its job and by how much are
@@ -147,14 +147,14 @@ describe("Train A: tube cleaning at its high estimate leaves the eddy-current te
   // repair path with CCWHXA-CLEAN at 12 h. The eddy-current team is booked Wed 18 Nov 06:00Z-18:00Z only
   // (calendar 'ect'), and CCWHXA-ECT is 8 h without a break: it fits no later than 10:00Z, so none of the
   // team's time remains from 10:30Z. The cleaning, on the contractor's nights, ends after that.
-  const { generate } = await import('../solve/generate.ts')
-  const { searchEngine } = await import('../solve/search.ts')
-  const { laneKCheck, laneKVerify, laneKVerifyBound } = await import('../solve/fixtures/lane-k.ts')
-  const { trainAInputs } = await import('../solve/fixtures/train-a-case.ts')
+  const { generate } = await import('@leitbild/schedule/solve/generate.ts')
+  const { searchEngine } = await import('@leitbild/schedule/solve/search.ts')
+  const { laneKCheck, laneKVerify, laneKVerifyBound } = await import('@leitbild/schedule/solve/fixtures/lane-k.ts')
+  const { trainAInputs } = await import('@leitbild/schedule/solve/fixtures/train-a-case.ts')
   const flagship = trainAInputs({ read: true })
   const option = (await generate({ engine: searchEngine(), check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound }, { inputs: flagship, revision: 1, previous: null, input: { variants: [{ label: 'Swap', methods: [{ choice: 'SWA-method', option: 'swap' }] }] }, by: { kind: 'service', name: 'test' }, signal: new AbortController().signal, seed: 1, evals: 600 })).optionSet.options[0]!
   const { placedRows: placedBy } = await import('../../tests/harness/sensitivity-table.ts')
-  const { atHigh: highFor } = await import('../solve/retime.ts')
+  const { atHigh: highFor } = await import('@leitbild/schedule/solve/retime.ts')
   // lane S's repair, keeping the rows of the jobs it places (tests/harness/sensitivity-table.ts placedRows)
   const placedRows = placedBy(flagship, highFor(flagship, new Set(['CCWHXA-CLEAN'])), option)
   test('the repair loses the test and what follows it', () => {
@@ -235,11 +235,11 @@ describe("a re-timing's extra use of what the option already buys, and its cost 
 })
 
 describe('Train A: the eddy-current test locked at Wed 08:00Z (the adversary\'s B2 repro, through a real Generate)', async () => {
-  const { generate } = await import('../solve/generate.ts')
-  const { searchEngine } = await import('../solve/search.ts')
-  const { laneKCheck, laneKVerify, laneKVerifyBound } = await import('../solve/fixtures/lane-k.ts')
-  const { trainAInputs } = await import('../solve/fixtures/train-a-case.ts')
-  const { atHigh: highFor, retimedRows } = await import('../solve/retime.ts')
+  const { generate } = await import('@leitbild/schedule/solve/generate.ts')
+  const { searchEngine } = await import('@leitbild/schedule/solve/search.ts')
+  const { laneKCheck, laneKVerify, laneKVerifyBound } = await import('@leitbild/schedule/solve/fixtures/lane-k.ts')
+  const { trainAInputs } = await import('@leitbild/schedule/solve/fixtures/train-a-case.ts')
+  const { atHigh: highFor, retimedRows } = await import('@leitbild/schedule/solve/retime.ts')
   const base = trainAInputs({ read: true })
   const flagship: PlanInputs = { ...base, jobs: base.jobs.map(job => job.key === 'CCWHXA-ECT' ? { ...job, lock: { start: '2026-11-18T08:00:00Z' } } : job) }
   const option = (await generate({ engine: searchEngine(), check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound }, { inputs: flagship, revision: 1, previous: null, input: { variants: [{ label: 'Swap', methods: [{ choice: 'SWA-method', option: 'swap' }] }] }, by: { kind: 'service', name: 'test' }, signal: new AbortController().signal, seed: 1, evals: 600 })).optionSet.options[0]!

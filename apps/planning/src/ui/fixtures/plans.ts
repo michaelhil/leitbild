@@ -1,15 +1,15 @@
 // Test-only plans for the screen's presenters (this folder does not ship). Inputs are lane A's
 // fixtures. Every schedule number below is a hand calculation from those fixtures, written out here;
 // nothing is typed in as a result. These rows are presenter input, not solver output.
-import { itemStatusSchema, type ItemStatus } from '../../api/contract.ts'
-import { planInputsSchema, statusSchema, type PlanInputs, type Status, type WorldFactCopy } from '../../plan/schema.ts'
-import { timeUnitMs } from '../../time/units.ts'
+import { itemStatusSchema, type ItemStatus } from '@leitbild/schedule/api/contract.ts'
+import { planInputsSchema, statusSchema, type PlanInputs, type Status, type WorldFactCopy } from '@leitbild/schedule/plan/schema.ts'
+import { timeUnitMs } from '@leitbild/schedule/time/units.ts'
 import type { DatedRow, OptionView, PlanModel } from '../model.ts'
 
 export const hourMs = timeUnitMs.h
 const iso = (ms: number): string => new Date(ms).toISOString()
 
-const fixture = async (name: string): Promise<unknown> => Bun.file(new URL(`../../plan/fixtures/${name}`, import.meta.url)).json()
+const fixture = async (name: string): Promise<unknown> => Bun.file(new URL(`../../../../../packages/schedule/src/plan/fixtures/${name}`, import.meta.url)).json()
 const trainAJson = await fixture('train-a.fragment.json')
 const supplyRunJson = await fixture('supply-run.case2.json')
 

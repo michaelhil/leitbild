@@ -1,6 +1,6 @@
 // The plan's size against the certified size, as the one short line under the plan's title.
-import type { CertifiedSize, PlanInputs } from '../plan/schema.ts'
-import { jobsPerSolve, sizeBand } from '../plan/summary.ts'
+import type { CertifiedSize, PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { jobsPerSolve, sizeBand } from '@leitbild/schedule/plan/summary.ts'
 
 /**
  * "Plan size: 33 jobs · certified up to 33, handles up to 40 with a caution". Jobs are counted as Generate

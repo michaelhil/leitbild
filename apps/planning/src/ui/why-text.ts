@@ -3,7 +3,7 @@
 // `recommended` and `versus` fields), never from its lines: the deciding goal, each goal's value against the
 // other option's, the trade, the caveats, the measures that changed and the jobs that moved. The plan's rule
 // is its own goal order in words. Nothing here ranks or compares options itself.
-import type { RecommendedFacts, VersusFacts } from '../api/contract.ts'
+import type { RecommendedFacts, VersusFacts } from '@leitbild/schedule/api/contract.ts'
 import { noPreviousWords, type ExplainResult } from './api.ts'
 import { hoursText, quantityText, type Mark } from './format.ts'
 import type { OptionView, PlanModel } from './model.ts'

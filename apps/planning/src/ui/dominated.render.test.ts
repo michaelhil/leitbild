@@ -3,7 +3,7 @@
 // opens. The option shown on the timeline is never hidden.
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { optionItemSchema } from '../api/contract.ts'
+import { optionItemSchema } from '@leitbild/schedule/api/contract.ts'
 import { modelOf, optionOf, trainAPlanned } from './fixtures/plans.ts'
 import { readableText, registerSvelte, renderHtml } from './fixtures/svelte-ssr.ts'
 import { createTimeFormat } from './format.ts'

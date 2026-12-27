@@ -34,8 +34,8 @@ import { createPlanningOperations } from '../../../apps/planning/src/api/operati
 import { createPlanDefinitions, type PlanDefinition } from '../../../apps/planning/src/definitions/index.ts'
 import { createPlanStore } from '../../../apps/planning/src/plan/store.ts'
 import { createPlanningHostClient } from '../../../apps/planning/src/host-client.ts'
-import { createRealSolver } from '../../../apps/planning/src/api/wiring.ts'
-import { createSolverPool } from '../../../apps/planning/src/solve/pool.ts'
+import { createRealSolver } from '../../schedule/src/api/wiring.ts'
+import { createSolverPool } from '../../schedule/src/solve/pool.ts'
 
 // What World starts with, as its src/index.ts takes it.
 const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedSceneDefinitions } = builtinWorldStartup(worldPlugins)

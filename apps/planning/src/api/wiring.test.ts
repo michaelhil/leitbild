@@ -2,19 +2,19 @@
 // child; the tests below run lane K's code on what was stored, as an independent witness):
 // the frozen flagship Train A case's inputs (V1 and V2) and result sizes on twin v3.
 import { afterAll, describe, expect, test } from 'bun:test'
-import { planInputsSchema, planSchema, type Plan, type PlanInputs } from '../plan/schema.ts'
-import { createSolverPool } from '../solve/pool.ts'
+import { planInputsSchema, planSchema, type Plan, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { createSolverPool } from '@leitbild/schedule/solve/pool.ts'
 import { bundledPlanDefinitions } from '../definitions/index.ts'
-import { twinPlan, twinV3Options } from '../../tests/harness/twin-plan.ts'
+import { twinPlan, twinV3Options } from '@leitbild/schedule/tests/harness/twin-plan.ts'
 import { createHarness, type Answer } from './fixtures/harness.ts'
-import { createRealSolver } from './wiring.ts'
-import { checkPlan } from '../check/check.ts'
-import { verifyCertificate } from '../check/certificate.ts'
-import { verifyOptimality } from '../check/optimal.ts'
-import { preconditionFacts, trainAInputs as flagshipInputs } from '../solve/fixtures/train-a-case.ts'
-import { compiled, scheduleOf } from '../solve/preview.ts'
-import { makeExplainer, type ExplainItem } from '../solve/explain.ts'
-import { totalFloat } from '../solve/float.ts'
+import { createRealSolver } from '@leitbild/schedule/api/wiring.ts'
+import { checkPlan } from '@leitbild/schedule/check/check.ts'
+import { verifyCertificate } from '@leitbild/schedule/check/certificate.ts'
+import { verifyOptimality } from '@leitbild/schedule/check/optimal.ts'
+import { preconditionFacts, trainAInputs as flagshipInputs } from '@leitbild/schedule/solve/fixtures/train-a-case.ts'
+import { compiled, scheduleOf } from '@leitbild/schedule/solve/preview.ts'
+import { makeExplainer, type ExplainItem } from '@leitbild/schedule/solve/explain.ts'
+import { totalFloat } from '@leitbild/schedule/solve/float.ts'
 
 const pool = createSolverPool()
 const harness = await createHarness({ solver: createRealSolver(pool) })
@@ -153,7 +153,7 @@ describe('the operations on the real solver and checker', () => {
   }, 120_000)
 
   test('twin v3: Generate refuses it above the certified size in planner words; every result stays within 4 KB', async () => {
-    const bench = JSON.parse(await Bun.file(new URL('../solve/fixtures/twin-v3.json', import.meta.url)).text())
+    const bench = JSON.parse(await Bun.file(new URL('../../../../packages/schedule/src/solve/fixtures/twin-v3.json', import.meta.url)).text())
     const twin = twinPlan(bench, twinV3Options(bench))
     const id = await planOf(twin.inputs)
     // 330 jobs per solve against the measured 33: refused before any solve (a 330-job solve is the solver's, called directly).

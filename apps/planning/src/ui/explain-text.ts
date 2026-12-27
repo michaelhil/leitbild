@@ -1,9 +1,9 @@
 // "Why it starts then" and "what sets the finish", generated from planning.plan.explain's structure.
 import type { z } from 'zod'
-import type { explainResultSchema } from '../api/contract.ts'
-import type { PlanInputs } from '../plan/schema.ts'
-import { expandCalendar } from '../time/calendar.ts'
-import { gridSlotMs } from '../time/units.ts'
+import type { explainResultSchema } from '@leitbild/schedule/api/contract.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { expandCalendar } from '@leitbild/schedule/time/calendar.ts'
+import { gridSlotMs } from '@leitbild/schedule/time/units.ts'
 import { hoursText } from './format.ts'
 import type { DatedRow } from './model.ts'
 import type { Context } from './status-text.ts'

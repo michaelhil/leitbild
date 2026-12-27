@@ -3,7 +3,7 @@
 // "Cheapest that keeps every rule" solves the plan's extra-cost goal first. Each is one Generate request kept
 // beside the options already there. Its answer is a card: never a row of the options table, never
 // recommended, never a rung. Goals are named by the plan's ids, never by their place in a list.
-import { timeUnitMs } from '../time/units.ts'
+import { timeUnitMs } from '@leitbild/schedule/time/units.ts'
 import type { GenerateInput } from './api.ts'
 import { hoursText, quantityText } from './format.ts'
 import { createNames, otherWarnings, sizeCautionOf, type OptionView, type PlanModel } from './model.ts'

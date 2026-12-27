@@ -4,9 +4,9 @@
 // hours and money; what each rung uses is the checker's own measure. A rung is named by what it buys, from the
 // plan's purchases, and solved by lane S's per-method request. Nothing here compares or ranks options.
 import type { z } from 'zod'
-import type { buysRowSchema, buysRungSchema, sectionDataSchemas } from '../api/contract.ts'
-import type { PlanInputs } from '../plan/schema.ts'
-import { isTimeUnit, timeUnitMs } from '../time/units.ts'
+import type { buysRowSchema, buysRungSchema, sectionDataSchemas } from '@leitbild/schedule/api/contract.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { isTimeUnit, timeUnitMs } from '@leitbild/schedule/time/units.ts'
 import { causeParts, type Part } from './explain-text.ts'
 import { hoursNumber, hoursText, moneyText, quantityText, type Mark, type TimeFormat } from './format.ts'
 import { joinWords, type OptionView, type PlanModel } from './model.ts'

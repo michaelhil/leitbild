@@ -2,7 +2,7 @@ import {
   moduleCapabilityInvocationResultSchema, workspaceCapabilityInvocationRequestSchema, workspaceResourceCatalogSchema,
   type AccessContext, type WorkspaceCapabilityInvocationRequest, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
-import { planningError } from './errors.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
 
 /**
  * Calls a published Capability through Host as the caller, so the caller's access applies. Only a

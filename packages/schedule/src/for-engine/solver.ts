@@ -1,6 +1,5 @@
-// Today's solver behind the port of the planning engine (apps/world/src/engines/planning/solver.ts), which it fits by its shape: neither
-// side imports the other. Nothing uses it until the solver is a package that both may import; the joint test of
-// packages/integration-tests puts the two together.
+// Today's solver behind the port of the planning engine (apps/world/src/engines/planning/solver.ts), which it fits by its shape: this
+// package knows no app, so World says the port and its type check holds the two together.
 import { z } from 'zod'
 import { createRealSolver } from '../api/wiring.ts'
 import { readiness } from '../plan/readiness.ts'
@@ -11,6 +10,9 @@ import { createSolverPool } from '../solve/pool.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 type Variant = NonNullable<GenerateInput['variants']>[number]
+/** An option as plain data: the engine holds it, and gives it back as it came. */
+type Data = null | boolean | number | string | readonly Data[] | Held
+type Held = { readonly [name: string]: Data }
 /** What the engine reads of the plant itself, and tells itself. */
 const NOT_ASKED = new Set(['link-scene', 'world-unread', 'world-unusable', 'world-duration', 'precondition-unmet', 'precondition-unread', 'options-stale'])
 const IS = { 'validated feasible': 'fits', 'proven infeasible': 'cannot be done', unresolved: 'not found', cancelled: 'not found', 'invalid input': 'not worked out', 'unsupported feature': 'not worked out' } as const
@@ -39,7 +41,7 @@ const toldOf = (inputs: PlanInputs, option: Option) => {
     key: option.key, label: option.label, is: IS[option.status.word], says: statusSentence(option.status, inputs), cost: spanAndCost(inputs, option).cost ?? option.metrics.find(metric => metric.id === 'extra-cost')?.value ?? 0,
     notes: [...(methodWords(inputs, option.variant.methods) === undefined ? [] : [`Done by: ${methodWords(inputs, option.variant.methods)}.`]), ...caveats.map(one => one.words), ...(option.sizeCaution === true ? [sizeCautionWords(CERTIFIED_SIZE)] : []), ...longest(inputs, option)],
     buys: option.metrics.flatMap(({ id, value }) => (id.startsWith('bought:') && value > 0 ? [id.slice('bought:'.length)] : [])),
-    rows: option.status.word === 'validated feasible' ? rowsOf(option.rows) : [], held: option,
+    rows: option.status.word === 'validated feasible' ? rowsOf(option.rows) : [], held: JSON.parse(JSON.stringify(option)) as Held,
   }
 }
 

@@ -1,7 +1,7 @@
 import type { TimeFormat } from './format.ts'
 import type { DatedRow, Job, PlanModel } from './model.ts'
 import type { ExplainInput, ExplainResult, PlanningClient } from './api.ts'
-import { addDays, localParts, localToInstant } from '../time/zone.ts'
+import { addDays, localParts, localToInstant } from '@leitbild/schedule/time/zone.ts'
 
 export interface ScheduleDay { readonly label: string; readonly left: number; readonly width: number }
 export interface ScheduleTick { readonly label: string; readonly left: number }

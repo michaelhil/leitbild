@@ -1,10 +1,10 @@
 // The coordinated timeline: availability lanes per function group with their limit and guideline marks,
 // each equipment item's row with its outage and the jobs on it, a row for each job on no equipment, and
 // load lanes per crew or tool with their shifts. Pure; positions are percentages.
-import type { PlanInputs } from '../plan/schema.ts'
-import { expandCalendar } from '../time/calendar.ts'
-import { gridSlotMs, isTimeUnit, timeUnitMs } from '../time/units.ts'
-import { localParts } from '../time/zone.ts'
+import type { PlanInputs } from '@leitbild/schedule/plan/schema.ts'
+import { expandCalendar } from '@leitbild/schedule/time/calendar.ts'
+import { gridSlotMs, isTimeUnit, timeUnitMs } from '@leitbild/schedule/time/units.ts'
+import { localParts } from '@leitbild/schedule/time/zone.ts'
 import { hoursNumber, hoursText, spanText, type Mark, type TimeFormat } from './format.ts'
 import { joinWords, type DatedRow, type Job } from './model.ts'
 

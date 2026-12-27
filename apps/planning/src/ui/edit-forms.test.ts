@@ -1,7 +1,7 @@
 // Forms to edits: valid edits in the plan's own vocabulary, or the reason in words. Keys are made here.
 import { describe, expect, test } from 'bun:test'
 import type { PlanningSubject } from '@leitbild/contracts'
-import { editSchema } from '../plan/edit-schema.ts'
+import { editSchema } from '@leitbild/schedule/plan/edit-schema.ts'
 import {
   crewEdits, equipmentFromWorld, goalsEdit, jobEdits, keyFor, linkEdit, localInputValue, lockEdit, planEdits, resourceFromWorld, ruleEdit,
   type CrewForm, type JobForm, type RuleForm,

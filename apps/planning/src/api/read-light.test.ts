@@ -3,10 +3,10 @@
 // answer from stored figures only. This file counts lane K's checkPlan calls made during those reads on the
 // real wiring. read buys fails it until lane K's rungStanding over stored data lands and the service uses it.
 import { afterAll, expect, mock, test } from 'bun:test'
-import * as check from '../check/check.ts'
-import * as certificate from '../check/certificate.ts'
-import * as compiling from '../solve/compile.ts'
-import * as bounding from '../solve/bounds.ts'
+import * as check from '@leitbild/schedule/check/check.ts'
+import * as certificate from '@leitbild/schedule/check/certificate.ts'
+import * as compiling from '@leitbild/schedule/solve/compile.ts'
+import * as bounding from '@leitbild/schedule/solve/bounds.ts'
 
 // Lane K's checker counts on every read; compile and bounds count too, and none may run when a refusal is
 // worded (re-walk N2, N4). The finish cause of "what overtime buys" is increment 1's explanation path, allowed in process.
@@ -14,17 +14,17 @@ const original = check.checkPlan
 const originals = { verifyCertificate: certificate.verifyCertificate, verifySpanRefusal: certificate.verifySpanRefusal, compile: compiling.compile, bounds: bounding.bounds }
 let checks = 0
 let solving = 0
-mock.module('../check/check.ts', () => ({ ...check, checkPlan: (...args: Parameters<typeof original>) => { checks += 1; return original(...args) } }))
-mock.module('../check/certificate.ts', () => ({ ...certificate,
+mock.module('@leitbild/schedule/check/check.ts', () => ({ ...check, checkPlan: (...args: Parameters<typeof original>) => { checks += 1; return original(...args) } }))
+mock.module('@leitbild/schedule/check/certificate.ts', () => ({ ...certificate,
   verifyCertificate: (...args: Parameters<typeof originals.verifyCertificate>) => { checks += 1; return originals.verifyCertificate(...args) },
   verifySpanRefusal: (...args: Parameters<typeof originals.verifySpanRefusal>) => { checks += 1; return originals.verifySpanRefusal(...args) } }))
-mock.module('../solve/compile.ts', () => ({ ...compiling, compile: (...args: Parameters<typeof originals.compile>) => { solving += 1; return originals.compile(...args) } }))
-mock.module('../solve/bounds.ts', () => ({ ...bounding, bounds: (...args: Parameters<typeof originals.bounds>) => { solving += 1; return originals.bounds(...args) } }))
+mock.module('@leitbild/schedule/solve/compile.ts', () => ({ ...compiling, compile: (...args: Parameters<typeof originals.compile>) => { solving += 1; return originals.compile(...args) } }))
+mock.module('@leitbild/schedule/solve/bounds.ts', () => ({ ...bounding, bounds: (...args: Parameters<typeof originals.bounds>) => { solving += 1; return originals.bounds(...args) } }))
 
-const { createSolverPool } = await import('../solve/pool.ts')
-const { createRealSolver } = await import('./wiring.ts')
+const { createSolverPool } = await import('@leitbild/schedule/solve/pool.ts')
+const { createRealSolver } = await import('@leitbild/schedule/api/wiring.ts')
 const { createHarness } = await import('./fixtures/harness.ts')
-const { ladderFor, planWith, rebuild, setAt, swap, variantOf } = await import('./fixtures/choose.ts')
+const { ladderFor, planWith, rebuild, setAt, swap, variantOf } = await import('@leitbild/schedule/api/fixtures/choose.ts')
 
 const pool = createSolverPool()
 const solver = createRealSolver(pool)

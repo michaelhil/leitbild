@@ -1,9 +1,9 @@
 // What the screen holds about one plan, assembled from planning.plan.read sections (read-plan.ts).
 // Presenters read only this; they never fetch.
 import type { z } from 'zod'
-import type { ItemStatus, OptionWarning, writeResultSchema } from '../api/contract.ts'
-import type { Edit } from '../plan/edit-schema.ts'
-import type { CertifiedSize, Plan, PlanInputs, RobustField, Status, optionSchema } from '../plan/schema.ts'
+import type { ItemStatus, OptionWarning, writeResultSchema } from '@leitbild/schedule/api/contract.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+import type { CertifiedSize, Plan, PlanInputs, RobustField, Status, optionSchema } from '@leitbild/schedule/plan/schema.ts'
 
 export type { ItemStatus, Status }
 export type StoredOption = z.infer<typeof optionSchema>

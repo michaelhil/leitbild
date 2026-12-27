@@ -4,7 +4,7 @@
 // finish", the pointer to a finer trade, and a part of Planning not built yet said as "not available yet".
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { sectionDataSchemas } from '../api/contract.ts'
+import { sectionDataSchemas } from '@leitbild/schedule/api/contract.ts'
 import { createPlanningClient, isNotBuilt, refusalText } from './api.ts'
 import { hourMs, identifiers, modelOf, optionOf, runBasis, status, trainACaseInputs, trainAInputs, trainAPlanned, trainARows } from './fixtures/plans.ts'
 import { readableText, registerSvelte, renderHtml, routineBreaches } from './fixtures/svelte-ssr.ts'

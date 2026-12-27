@@ -1,6 +1,6 @@
 // Status in words, generated from the stored structure and never stored. The status and goal words are
 // exactly the status schema's; everything around them explains what they cover.
-import type { Certificate, GoalWord, PlanInputs, StatusWord } from '../plan/schema.ts'
+import type { Certificate, GoalWord, PlanInputs, StatusWord } from '@leitbild/schedule/plan/schema.ts'
 import { hoursNumber, hoursText, quantityText, type Mark, type TimeFormat } from './format.ts'
 import { joinWords, type Goal, type ItemStatus, type Names, type Status } from './model.ts'
 

@@ -4,7 +4,7 @@
 // not hold (test minimums, the cost step, function keys, the switchyard of case change C10), each named.
 // Every note is shown to planners, so notes are planner words: review traces (case versions, change ids,
 // reviewer names) stay in comments, the .sha256 sibling and commit messages, never in a note.
-// usage: bun apps/planning/src/plan/fixtures/train-a-case.convert.ts   (rewrites train-a.case.json)
+// usage: bun packages/schedule/src/plan/fixtures/train-a-case.convert.ts   (rewrites train-a.case.json)
 import caseJson from '../../solve/fixtures/train-a-case-v0.2.json'
 import { planInputsSchema, type PlanInputs } from '../schema.ts'
 

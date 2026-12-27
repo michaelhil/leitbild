@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { ABOUT_RELATION, moduleDefinitionCollectionSchema, type ModuleDefinitionDescriptor, type WorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import { keySchema, labelSchema, planInputsSchema, type PlanInputs } from '../plan/schema.ts'
+import { keySchema, labelSchema, planInputsSchema, type PlanInputs } from '@leitbild/schedule/plan/schema.ts'
 import blank from './blank.plan-definition.json' with { type: 'json' }
 import supplyRun from './supply-run.plan-definition.json' with { type: 'json' }
 import maintenanceDemo from './nuclear-maintenance-planning.plan-definition.json' with { type: 'json' }

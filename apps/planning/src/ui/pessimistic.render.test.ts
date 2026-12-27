@@ -4,7 +4,7 @@
 // unplaced job is tested on the real stored Train A case in fix-round-u.render.test.ts.
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { robustNotWorkedOutSchema, robustSchema } from '../plan/schema.ts'
+import { robustNotWorkedOutSchema, robustSchema } from '@leitbild/schedule/plan/schema.ts'
 import { attentionCards, pessimisticCard } from './attention.ts'
 import { identifiers, trainAPlanned } from './fixtures/plans.ts'
 import { readableText, registerSvelte, renderHtml, routineBreaches } from './fixtures/svelte-ssr.ts'

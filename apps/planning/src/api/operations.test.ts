@@ -1,19 +1,19 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { PlanningSubject } from '@leitbild/contracts'
-import { planInputsSchema, planSchema } from '../plan/schema.ts'
-import { rungsOf } from '../plan/buys.ts'
-import { buysPointer } from '../plan/summary.ts'
-import { buysHonesty } from '../../tests/harness/buys-honesty.ts'
-import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from './contract.ts'
+import { planInputsSchema, planSchema } from '@leitbild/schedule/plan/schema.ts'
+import { rungsOf } from '@leitbild/schedule/plan/buys.ts'
+import { buysPointer } from '@leitbild/schedule/plan/summary.ts'
+import { buysHonesty } from '@leitbild/schedule/tests/harness/buys-honesty.ts'
+import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '@leitbild/schedule/api/contract.ts'
 import { versus } from '../plan/versus.ts'
 import { whyRecommended } from '../plan/why.ts'
-import { formulation, ladderFor, planWith, rebuild, refusedWith, swap, trainAInputs, variantOf } from './fixtures/choose.ts'
+import { formulation, ladderFor, planWith, rebuild, refusedWith, swap, trainAInputs, variantOf } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
-import { worldSubjects } from '../plan/readiness.ts'
+import { worldSubjects } from '@leitbild/schedule/plan/readiness.ts'
 import { createSolverDouble, doubleVariantKey, subjectsFor } from './fixtures/doubles.ts'
 import { createHarness } from './fixtures/harness.ts'
 
-const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../plan/fixtures/supply-run.case2.json', import.meta.url)).json())
+const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../../../../packages/schedule/src/plan/fixtures/supply-run.case2.json', import.meta.url)).json())
 const trainA = planInputsSchema.parse(trainACase.inputs)
 
 // World values the double answers: one per fact id the Supply run names. They are World inputs, not schedules.

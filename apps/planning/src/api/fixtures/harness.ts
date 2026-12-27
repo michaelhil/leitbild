@@ -6,7 +6,8 @@ import { newRequestId, workspaceIdSchema, type PlanningSubject, type WorkspaceId
 import { bundledPlanDefinitions, createPlanDefinitions, type PlanDefinition } from '../../definitions/index.ts'
 import { createPlanStore } from '../../plan/store.ts'
 import { createPlanningModuleApi } from '../module-api.ts'
-import { createPlanningOperations, type SolverPort } from '../operations.ts'
+import { createPlanningOperations } from '../operations.ts'
+import type { SolverPort } from '@leitbild/schedule/api/solver-port.ts'
 import { createSolverDouble, createWorldDouble } from './doubles.ts'
 
 export interface Call {

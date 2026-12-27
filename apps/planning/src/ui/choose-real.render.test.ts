@@ -3,8 +3,8 @@
 // by the real solver and checker). The screen renders the facts, and none of the Module's lines.
 import { describe, expect, test } from 'bun:test'
 import type { Component } from 'svelte'
-import { explainResultSchema } from '../api/contract.ts'
-import { planWith, rebuild, swap, trainAInputs, variantOf } from '../api/fixtures/choose.ts'
+import { explainResultSchema } from '@leitbild/schedule/api/contract.ts'
+import { planWith, rebuild, swap, trainAInputs, variantOf } from '@leitbild/schedule/api/fixtures/choose.ts'
 import { versus } from '../plan/versus.ts'
 import { whyRecommended } from '../plan/why.ts'
 import { identifiers, modelOf, optionOf } from './fixtures/plans.ts'

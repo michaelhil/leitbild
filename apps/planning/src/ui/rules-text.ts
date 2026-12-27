@@ -1,7 +1,7 @@
 // Rules, settings, estimates and unknowns in words. Each kind has its own shape and word, so they never
 // differ by colour alone: ■ Rule, ≈ Estimate, ? Unknown, △ Assumption, § Reference, ◉ From World.
-import type { WorldFactCopy } from '../plan/schema.ts'
-import { combineWorldFacts } from '../plan/schema.ts'
+import type { WorldFactCopy } from '@leitbild/schedule/plan/schema.ts'
+import { combineWorldFacts } from '@leitbild/schedule/plan/schema.ts'
 import { basisWord, durationText, quantityText, readAt, sourceMark, type Mark, type TimeFormat } from './format.ts'
 import type { Job, Names, Resource, Rule } from './model.ts'
 import type { Context } from './status-text.ts'

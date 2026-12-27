@@ -1,10 +1,10 @@
 // Build a plan from its Definition and edits, inside planning.plan.create. The caller owns persistence
 // and any World read, including a guided demo's initial read.
-import { planningError } from '../errors.ts'
-import { applyEdits, requireAuthority, type ChangeRecord, type StoredActor } from '../plan/edits.ts'
-import type { Edit } from '../plan/edit-schema.ts'
-import { planInputsSchema, type Plan } from '../plan/schema.ts'
-import { changeSummary, clip } from '../plan/summary.ts'
+import { planningError } from '@leitbild/schedule/errors.ts'
+import { applyEdits, requireAuthority, type ChangeRecord, type StoredActor } from '@leitbild/schedule/plan/edits.ts'
+import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
+import { planInputsSchema, type Plan } from '@leitbild/schedule/plan/schema.ts'
+import { changeSummary, clip } from '@leitbild/schedule/plan/summary.ts'
 import type { PlanDefinition, PlanDefinitionsPort } from './index.ts'
 
 /** The exact revision a caller names, or 404: a start never falls back to another revision. */

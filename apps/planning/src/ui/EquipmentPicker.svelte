@@ -1,7 +1,7 @@
 <script lang="ts">
   import Choice from './Choice.svelte'
   import type { PlanningSubject } from '@leitbild/contracts'
-  import type { Edit } from '../plan/edit-schema.ts'
+  import type { Edit } from '@leitbild/schedule/plan/edit-schema.ts'
   import { addedAs, equipmentFromWorld, resourceFromWorld, wholeWindowCalendars } from './edit-forms.ts'
   import { factText, routineFact } from './format.ts'
   import MarkTag from './MarkTag.svelte'
