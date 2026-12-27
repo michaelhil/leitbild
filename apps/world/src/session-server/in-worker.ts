@@ -42,7 +42,7 @@ export const codeInWorker = (path: string, has: number): EngineCode => async sta
   })
   worker.onmessage = ({ data }: MessageEvent<Gave>) => tell?.(data)
   worker.onerror = failure => stop(failure.message)
-  worker.postMessage({ path, port: port2, shared } satisfies Way, [port2 as unknown as Transferable])
+  worker.postMessage({ path, port: port2, shared } satisfies Way, [port2] as never)
 
   /** One call after the other, as a session makes them. */
   const call = async (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
