@@ -1,8 +1,8 @@
 // The map of the page. What a component gets on it is said in its visual `map` (109), as drawing.ts writes it.
 import { createBaseMap } from '@shared/map'
-import type { Drawing, DrawingCode, Ground, Shown } from '../drawing.ts'
+import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
 import type { LonLat } from '../visuals.ts'
-import { drawingOf } from './found.ts'
+import { drawingOf, drawingOfAll } from './found.ts'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
@@ -18,6 +18,7 @@ export type ScenarioMap = {
 export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
   const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
   const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
+  const together = new Map<DrawingOfAll, { readonly drawing: ReturnType<DrawingOfAll>; readonly told: readonly Shown[]; readonly pointed: ReadonlySet<string> }>()
   let opened = false, isStyled = false
   const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
   map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
@@ -28,7 +29,17 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   }
   return {
     opensAt,
-    show: (all, pointed) => {
+    show: (shows, pointed) => {
+      const parts = Map.groupBy(shows, ({ visual }) => drawingOfAll(visual)), all = parts.get(undefined) ?? []
+      for (const code of new Set([...together.keys(), ...parts.keys()])) {
+        if (code === undefined) continue
+        const has = together.get(code), told = parts.get(code) ?? []
+        // What is the same data is not drawn again.
+        if (has?.told.length === told.length && has.told.every((one, i) => one === told[i]) && [...has.pointed].join() === [...pointed].join()) continue
+        const { drawing } = has ?? { drawing: code(ground, given.chosen) }
+        together.set(code, { drawing, told, pointed })
+        drawing.show(told, pointed)
+      }
       const now = new Set(all.map(({ name }) => name))
       for (const [name, { drawing }] of drawn) if (!now.has(name)) drawing.takeAway(), drawn.delete(name)
       for (const shown of all) {
@@ -42,9 +53,9 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
         drawing.show(shown, is)
       }
       // No role says how the view opens: it opens where the first component is.
-      const at = opened ? undefined : all.find(shown => shown.at !== undefined)?.at
+      const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
     },
-    end: () => { for (const { drawing } of drawn.values()) drawing.takeAway(); destroy() },
+    end: () => { for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
   }
 }

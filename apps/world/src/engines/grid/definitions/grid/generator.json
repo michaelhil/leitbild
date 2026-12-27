@@ -24,7 +24,7 @@
     "set availability": { "means": "Say what it can give at most.", "with": { "to": { "means": "What it can give at most.", "sort": "number", "unit": "MW" } } }
   },
   "visuals": {
-    "map": { "code": "grid-network" },
+    "map": { "code": "grid-network", "colour": "#12805c", "near": true, "shows": { "is": "is" } },
     "text": { "shows": { "label": "called", "sort": "sort", "is": "is", "output": "output", "ordered": "ordered", "available": "available", "why": "why" } },
     "panel": { "action": "dispatch", "shows": { "is": "is", "output": "output", "to": "ordered", "available": "available" } }
   }

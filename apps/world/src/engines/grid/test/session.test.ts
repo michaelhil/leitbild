@@ -76,6 +76,21 @@ test('units, loads, links, neighbours and alarms carry out what is requested, an
   expect(await act(g, 'leaves out')).toMatchObject({ done: true, tells: { flows: expect.anything() } })
 }, 30_000)
 
+test('an order that the law refuses leaves the grid as it was', async () => {
+  const { at, act, pass } = await running('engineering-grid'), g = '/engineering', unit = `${g}/generators/nve-hydro-222`
+  await pass(10)
+  /** All the law holds, as it is when the session is kept. */
+  const held = async (as: string): Promise<unknown> => {
+    expect(await act('/', 'keep', { as: `agent/one/${as}`, means: 'For a test.' })).toMatchObject({ done: true })
+    return (await definitions.read(`agent/one/${as}`))!.contains!.engineering!.variables!.carried
+  }
+  const before = await held('before'), shown = await at(unit)
+  expect(before).toBeObject()
+  for (const [component, action, sent] of [[unit, 'dispatch', { to: 9000 }], [unit, 'reset', {}], [`${g}/loads/site-yara-porsgrunn`, 'shed', { to: 20 }], [`${g}/lines/osm-ac345cb49df196e1`, 'close', {}], [`${g}/links/nordlink`, 'order', { power: 90_000 }], [`${g}/alarms`, 'acknowledge', { alarms: ['none'] }]] as const)
+    expect(await act(component, action, sent as Named<Data>)).toMatchObject({ done: false, because: 'engine' })
+  expect(await at(unit)).toEqual(shown); expect(await held('after')).toEqual(before)
+}, 30_000)
+
 test('what the law works out is not set, its network does not change, and neither does what it was started on', async () => {
   const { act, look } = await running('engineering-grid'), line = '/engineering/lines/osm-ac345cb49df196e1'
   expect(await act(line, 'set', { variables: { flow: 3 } })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('worked out') })

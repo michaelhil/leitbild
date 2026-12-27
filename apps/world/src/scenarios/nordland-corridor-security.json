@@ -33,7 +33,7 @@
         "norway": {
           "of": "grid/norway",
           "at": { "lon": 15.5, "lat": 64.7 },
-          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025", "date": "2026-01-12T07:00:00.000Z" }
+          "parameters": { "label": "Norway transmission grid", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
         }
       }
     },

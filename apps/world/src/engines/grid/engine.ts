@@ -15,12 +15,12 @@ const same = (a: Data | undefined, b: Data | undefined): boolean => (a ?? null) 
 
 /** What the grid is started on, from its property, its parameters and its bays. */
 const startOf = (read: Read): Started => {
-  const { properties, parameters } = read.component(read.engine)!, { start, automation, date } = parameters
+  const { properties, parameters } = read.component(read.engine)!, { start, automation } = parameters, { date } = read
   if (typeof start !== 'string' || typeof automation !== 'string') throw new Error('it needs the parameters "start" and "automation"')
   const definition = definitionOf(String(properties.model), start, automation)
-  // MODEL: (29, 63) an engine cannot read the date of the session, which "/" holds. Until it can, the grid has it as a parameter.
-  const from = Date.parse(typeof date === 'string' ? date : definition.model.demandProfiles.find(({ series }) => series !== null)?.series?.referenceHour ?? '')
-  if (Number.isNaN(from)) throw new Error(`"date" is ${date}, and no date with an hour, as 2026-01-12T07:00:00Z`)
+  // What is asked for follows the hour of the day. A scenario that says no date has the hour the start of its grid is of.
+  const from = Date.parse(date ?? definition.model.demandProfiles.find(({ series }) => series !== null)?.series?.referenceHour ?? '')
+  if (Number.isNaN(from)) throw new Error(`the date of the session is ${date}, and no date with an hour, as 2026-01-12T07:00:00Z`)
   return { definition, from, bays: Object.values(baysIn(read, definition.model.connectionPoints.map(({ id }) => id))) }
 }
 /** The bays in the grid: the bay "unit-1" is the law's point "unit-1-420kv". */
@@ -36,7 +36,7 @@ export const engine: EngineCode = first => {
   const has = new Map<string, Named<Data>>()
   const inWords = (text: string): string => inOurWords(text, parts.nameById)
   /** What is read once, when it starts. What it is called may change. */
-  const saidOf = (read: Read): string => { const { start, automation, date } = read.component(read.engine)!.parameters; return JSON.stringify([start, automation, date]) }
+  const saidOf = (read: Read): string => { const { start, automation } = read.component(read.engine)!.parameters; return JSON.stringify([start, automation, read.date]) }
 
   /** The components of the grid must be those of the law's model, each connected as there: the law moves no others. */
   const unfit = (read: Read): string | undefined => {

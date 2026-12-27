@@ -20,7 +20,7 @@
     "reset": { "means": "Reset its protection after a trip. It stays open until it is closed." }
   },
   "visuals": {
-    "map": { "code": "grid-network" },
+    "map": { "code": "grid-network", "shows": { "is": "is", "loading": "loading" } },
     "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" } }
   }
 }

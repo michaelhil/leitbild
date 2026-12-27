@@ -12,11 +12,10 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Norway transmission grid" },
     "start": { "means": "The operating point it starts from, by its name in the grid's own files: norway.winter-weekday-peak or norway.summer-night-low.", "sort": "text" },
-    "automation": { "means": "The automatic controls that act on it, by their name in the grid's own files: frequency.nordic-2025, for one.", "sort": "text" },
-    "date": { "means": "The date and hour of the time 0, as the session has it: what is asked for follows the hour of the day. Not set: the hour its start is of.", "sort": "text" }
+    "automation": { "means": "The automatic controls that act on it, by their name in the grid's own files: frequency.nordic-2025, for one.", "sort": "text" }
   },
   "variables": {
-    "carried": { "means": "All that its engine needs to go on from where it was kept; only the engine reads it.", "sort": "data" }
+    "carried": { "means": "All that its engine needs to go on from where it was kept; only the engine reads it.", "sort": "data", "for": ["engine"] }
   },
   "actions": {
     "screen outages": {

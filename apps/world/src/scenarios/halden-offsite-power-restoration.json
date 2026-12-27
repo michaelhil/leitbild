@@ -69,7 +69,7 @@
         "halden-four-unit": {
           "of": "grid/halden",
           "at": { "lon": 11.48, "lat": 59.08 },
-          "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025", "date": "2026-07-12T04:00:00.000Z" }
+          "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
         },
         "halden-campus": { "of": "pwr/pwr-campus", "parameters": { "label": "Halden shared campus and switchyard" } }
       }

@@ -7,16 +7,22 @@
 //   shows   for the plain mark also `label`, `heading` in degrees from true north, and `line`: data as {"points": [{"at": {"lon", "lat"}}]},
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
 //
-// A component with a line and no place on the earth is drawn as its line alone.
+// A component with a line and no place on the earth is drawn as its line alone. One with neither is told to its drawing with the places
+// of those it is connected with. A drawing for thousands exports `drawAll` in place of `draw`, and is told all of them at once.
 
 import type { MapLibreMap } from '@shared/map'
 import type { Data, Named, Visual } from '@leitbild/scenario'
 import type { LonLat } from './visuals.ts'
 
 /** A component as a drawing is told it: its visual, what the picture follows now, and where it is on the earth. */
-export type Shown = { readonly name: string; readonly visual: Visual; readonly follows: Named<Data>; readonly at: LonLat | undefined; readonly means: string }
+export type Shown = { readonly name: string; readonly visual: Visual; readonly follows: Named<Data>; readonly at: LonLat | undefined; readonly means: string
+  /** Of one with no place and no line of its own: where those lie that it is connected with, two or more. */
+  readonly ends?: readonly LonLat[] }
 /** `pointed`: something on the page points at it now, as a guide does. */
 export type Drawing = { show(shown: Shown, pointed: boolean): void; takeAway(): void }
 /** What a drawing draws on. `styled` calls once the map takes lines and areas; a mark needs not wait for it. */
 export type Ground = { readonly map: MapLibreMap; readonly styled: (does: () => void) => void }
 export type DrawingCode = (ground: Ground, chosen: () => void) => Drawing
+/** Draws all components whose visual names it as one picture: for thousands of them, as a grid has. The file exports it as `drawAll`,
+ *  in place of `draw`. `show` is told all of them whenever one is otherwise. */
+export type DrawingOfAll = (ground: Ground, chosen: (name: string) => void) => { show(all: readonly Shown[], pointed: ReadonlySet<string>): void; takeAway(): void }
