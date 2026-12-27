@@ -787,7 +787,7 @@
   {
    "id": 84,
    "word": "agent",
-   "text": "An AI comes for one person: outside a session it may do what that person may and no more, and what it keeps lies under that person's name."
+   "text": "An AI comes for one person: outside a session it may do what that person may and no more, and what it keeps lies under that person's name. It is an agent of its own: a session that person started, the AI did not start."
   },
   {
    "id": 85,
@@ -892,7 +892,7 @@
   {
    "id": 105,
    "word": "action",
-   "text": "A request can stay open, under a name the agent gives it: what is sent with it may change, the engine follows the latest, and it is written down once, when it ends."
+   "text": "A request can stay open, under a name the agent gives it: what is sent with it may change, the engine follows the latest it did not refuse, and that is written down once, when the request ends."
   },
   {
    "id": 106,
