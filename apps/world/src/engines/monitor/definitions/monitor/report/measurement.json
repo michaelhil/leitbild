@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/measurement",
+  "of": "monitor/report",
+  "means": "What a station outside measured.",
+  "visuals": {
+    "map": {
+      "symbol": "thermometer",
+      "colour": "#06b6d4",
+      "shows": {
+        "label": "label",
+        "shape": "shape"
+      }
+    }
+  }
+}

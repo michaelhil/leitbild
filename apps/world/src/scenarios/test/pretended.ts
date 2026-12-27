@@ -5,10 +5,12 @@ import type { Data, EngineCode, Named } from '@leitbild/scenario'
 import { engine as guide } from '../../engines/guide/engine.ts'
 import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
+import { monitorOver } from '../../engines/monitor/engine.ts'
+import { madeUp } from '../../engines/monitor/test/outside.ts'
 import { engine as sea } from '../../engines/sea/engine.ts'
 
-export const MOVED: Named<EngineCode> = { guide, log, moment, sea }
-const AWAITING = ['dispatch', 'fire', 'grid', 'monitor', 'planning', 'plant', 'quarry', 'rail', 'traffic', 'weather']
+export const MOVED: Named<EngineCode> = { guide, log, moment, monitor: monitorOver(madeUp()), sea }
+const AWAITING = ['dispatch', 'fire', 'grid', 'planning', 'plant', 'quarry', 'rail', 'traffic', 'weather']
 
 /** The code of every engine, and `wish`: from the next computing on, that variable is so. */
 export const pretended = () => {

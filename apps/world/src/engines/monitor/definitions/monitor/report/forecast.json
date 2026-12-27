@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/forecast",
+  "of": "monitor/report",
+  "means": "A forecast for one place, for the hour nearest to when it was read, with the hours that follow. It was not measured, and it moves no weather in the session.",
+  "visuals": {
+    "map": {
+      "symbol": "cloud-sun",
+      "colour": "#0fcdfa",
+      "shows": {
+        "label": "label",
+        "shape": "shape"
+      }
+    }
+  }
+}

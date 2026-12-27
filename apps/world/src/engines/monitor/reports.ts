@@ -1,0 +1,83 @@
+// From what a source gave to reports as components: which definition each is of, its variables, and where it is. What the text of a
+// source means is read by the decoders of the situation monitor; this file says it in the words of the definitions.
+
+import { createHash } from 'node:crypto'
+import type { Data, Named, ReadComponent } from '@leitbild/scenario'
+import { minimumIntervalFor, recordForSource, sourceRequestUrl } from '../../plugins/situation-monitor/adapters/catalog.ts'
+import { decodeSource } from '../../plugins/situation-monitor/adapters/decode.ts'
+import { type ExternalRecord as Decoded, geometryBounds, intersectsBounds, type SituationSource, situationSourceSchema } from '../../plugins/situation-monitor/model.ts'
+
+/** A feed as it is to be read. `reads` says in a text what its reports are read from: where it changes, they are another source's. */
+export type Feed = {
+  readonly source: SituationSource; readonly address: string; readonly reads: string; readonly on: boolean; readonly most: number
+  /** In seconds: how often it is read, and how often its sort of source may be read at most. */
+  readonly every: number; readonly least: number
+}
+export type Bounds = readonly [west: number, south: number, east: number, north: number]
+export type Report = { readonly of: string; readonly variables: Named<Data> }
+
+const lonLat = (here: ReadComponent): [number, number] | undefined => (here.where !== undefined && 'lon' in here.where ? [here.where.lon, here.where.lat] : undefined)
+
+/** Reads the parameters of a feed, or says in words what does not fit. */
+export const feedOf = (here: ReadComponent): Feed | string => {
+  const { label, adapter, interval, retention, attribution, url, dataset, format, mapping, on, most } = here.parameters, point = lonLat(here)
+  if (adapter === undefined) return 'it does not say its sort of source: set "adapter"'
+  if (adapter === 'met-forecast' && point === undefined) return 'a forecast is for where the feed is put, and it is put nowhere on the earth: set its "at"'
+  const said = Object.fromEntries(Object.entries({ url, dataset, format, mapping, point: adapter === 'met-forecast' || adapter === 'media' ? point : undefined }).filter(([, x]) => x !== undefined))
+  const read = situationSourceSchema.safeParse({ id: 'feed', name: label, adapter, intervalSeconds: interval, retentionHours: retention, ...(attribution === undefined ? {} : { attribution }), ...said })
+  if (!read.success) return read.error.issues.map(({ path, message }) => (path.length === 0 ? message : `${path.join('.')}: ${message}`)).join('; ')
+  const source = read.data, least = minimumIntervalFor(source)
+  return { source, on: on !== false, most: most as number, address: sourceRequestUrl(source), reads: `${source.adapter} ${sourceRequestUrl(source)}${mapping === undefined ? '' : ` ${JSON.stringify(mapping)}`}`, least, every: Math.max(least, source.intervalSeconds) }
+}
+export const boundsOf = ({ parameters: { west, south, east, north } }: ReadComponent): Bounds | string =>
+  [west, south, east, north].some(side => typeof side !== 'number') ? 'it does not say all four of its sides: set "west", "south", "east" and "north"'
+    : (south as number) >= (north as number) ? 'its south side is not south of its north side' : [west, south, east, north] as unknown as Bounds
+
+const timeOf = (one: Decoded): number => Date.parse(one.validAt ?? one.observedAt ?? one.publishedAt ?? one.validFrom ?? one.retrievedAt)
+const measuresOf = (one: Decoded): Data => Object.fromEntries(one.measurements.map(({ id, value, unit }) => [id, { is: value, unit }]))
+
+/** The definition a report is of, by what its decoder found it to be. */
+const definitionOf = (one: Decoded): string => ({
+  report: 'monitor/report', event: 'monitor/report/notice', observation: 'monitor/report/measurement', forecast: 'monitor/report/forecast',
+  feature: 'monitor/report/place', media: one.category === 'camera' ? 'monitor/report/camera' : 'monitor/report/recording',
+})[one.kind]
+
+const placeOf = ({ geometry }: Decoded): { at?: Data; shape?: Data } => {
+  if (geometry === undefined) return {}
+  if (geometry.type === 'Point') return { at: { lon: geometry.coordinates[0], lat: geometry.coordinates[1] } }
+  const [west, south, east, north] = geometryBounds(geometry)
+  return { at: { lon: (west + east) / 2, lat: (south + north) / 2 }, shape: geometry as unknown as Data }
+}
+const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Report => {
+  const details = Object.fromEntries(Object.entries(one.details).filter(([, said]) => said !== ''))
+  const said = {
+    label: one.title, says: one.summary, link: one.url === address ? undefined : one.url, about: one.category, severity: one.severity,
+    'measured at': one.observedAt, 'published at': one.publishedAt, 'changed at': one.updatedAt, 'valid at': one.validAt, 'valid from': one.validFrom, 'valid until': one.validUntil,
+    details: Object.keys(details).length > 0 ? details : undefined, measures: one.measurements.length > 0 ? measuresOf(one) : undefined,
+    later: later.length > 0 ? { samples: later.map(each => ({ 'valid at': each.validAt!, measures: measuresOf(each) })) } : undefined,
+    media: one.media.length > 0 ? { list: one.media as unknown as Data } : undefined, ...placeOf(one),
+  }
+  return { of: definitionOf(one), variables: Object.fromEntries(Object.entries(said).filter(([, x]) => x !== undefined && x !== '')) as Named<Data> }
+}
+
+/** How many of the hours that follow a forecast says. */
+const HOURS_ON = 48
+/** The samples of a forecast are one report: the one nearest to now, and those after it. */
+const asOne = (samples: readonly Decoded[], now: number): [Decoded, readonly Decoded[]][] => {
+  const all = [...samples].sort((a, b) => timeOf(a) - timeOf(b)), far = (one: Decoded): number => Math.abs(timeOf(one) - now)
+  const nearest = all.reduce((best, one, i) => (far(one) < far(all[best]!) ? i : best), 0)
+  return all.length === 0 ? [] : [[{ ...all[nearest]!, id: 'forecast' }, all.slice(nearest + 1, nearest + 1 + HOURS_ON)]]
+}
+
+/** The reports in what a source gave, by the name each has in the monitor: the newest `most` of those in the areas. It fails where the text is not what the feed says it is. */
+export const reportsIn = (name: string, { source, address }: Feed, text: string, at: number, areas: readonly Bounds[], most: number): { readonly gave: number; readonly reports: ReadonlyMap<string, Report> } => {
+  const all = decodeSource(source, text, new Date(at).toISOString()).map(one => recordForSource(one, source))
+  if (new Set(all.map(one => one.id)).size !== all.length) throw new Error('two of its reports have one id')
+  const each = source.adapter === 'met-forecast' ? asOne(all, at) : all.map((one): [Decoded, readonly Decoded[]] => [one, []])
+  const inAreas = each.filter(([{ geometry }]) => geometry === undefined || areas.length === 0 || areas.some(area => intersectsBounds(geometryBounds(geometry), [...area])))
+  const held = inAreas.sort(([a], [b]) => timeOf(b) - timeOf(a) || (a.id < b.id ? -1 : 1)).slice(0, most)
+  // The name of a report follows from its feed and the id its source gives it, so it is the same each time it is read.
+  const called = name.slice(name.lastIndexOf('/') + 1).slice(0, 40).trimEnd().replace(/-$/, '')
+  const nameOf = (id: string): string => `${called} ${createHash('sha256').update(`${name}\n${id}`).digest('hex').slice(0, 12)}`
+  return { gave: each.length, reports: new Map(held.map(([one, later]) => [nameOf(one.id), reportOf(one, address, later)])) }
+}

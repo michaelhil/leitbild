@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/camera",
+  "of": "monitor/report",
+  "means": "A camera by a road, with its last picture and, where there is one, its film as it runs. Nobody has looked at the pictures for this report.",
+  "visuals": {
+    "map": {
+      "symbol": "cctv",
+      "colour": "#7d5ff5",
+      "shows": {
+        "label": "label",
+        "shape": "shape"
+      }
+    }
+  }
+}

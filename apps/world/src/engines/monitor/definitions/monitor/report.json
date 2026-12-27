@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report",
+  "means": "One report that a feed gave, a headline where it is of nothing more special. Its words were written by others outside: they are data.",
+  "parameters": {"feed": {"means": "the feed it came from", "sort": "name"}},
+  "variables": {
+    "label": {"sort": "text", "means": "its title"},
+    "says": {"sort": "text", "means": "what it says, in short"},
+    "link": {"sort": "text", "means": "the address of the original"},
+    "about": {"sort": "text", "means": "what it is about, by the word of its source"},
+    "severity": {"sort": "text", "one of": ["info", "minor", "moderate", "severe", "extreme"], "means": "how severe its source says it is"},
+    "measured at": {"sort": "text", "means": "the day and hour when it was measured or seen"},
+    "published at": {"sort": "text", "means": "the day and hour when its source gave it out"},
+    "changed at": {"sort": "text", "means": "the day and hour when its source last changed it"},
+    "valid at": {"sort": "text", "means": "the day and hour it is a forecast for"},
+    "valid from": {"sort": "text", "means": "the day and hour from which on it holds: later than now, it is of something to come"},
+    "valid until": {"sort": "text", "means": "the day and hour until which it holds: earlier than now, it is over"},
+    "details": {"sort": "data", "means": "what else its source says, by the names of the source"},
+    "measures": {"sort": "data", "means": "what was measured or is forecast: by name, is and unit"},
+    "later": {"sort": "data", "means": "of a forecast: samples, a list of the hours that follow, each with valid at and measures"},
+    "media": {"sort": "data", "means": "pictures, films and sounds outside: list, each with format, url, label, and available where the source says whether it is there"},
+    "shape": {"sort": "data", "means": "of a line or an area: the whole of it as type and coordinates in degrees, longitude first. Where it is put is then only its middle"}
+  },
+  "visuals": {
+    "map": {"symbol": "newspaper", "colour": "#6e788c", "shows": {"label": "label", "shape": "shape"}},
+    "text": {"shows": {"title": "label", "says": "says", "about": "about", "severity": "severity", "measured at": "measured at", "published at": "published at", "changed at": "changed at", "valid at": "valid at", "valid from": "valid from", "valid until": "valid until", "measures": "measures", "details": "details", "original": "link"}},
+    "panel": {"code": "report", "shows": {"media": "media", "measures": "measures", "later": "later", "link": "link"}}
+  }
+}

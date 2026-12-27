@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "norway-situation-monitor",
-  "means": "Explore Norway's live road cameras, measured road weather, traffic and roadworks, and MET warning areas. Cameras and stations are discovered from current provider catalogues, not a fixed list. Click map symbols and warning polygons to inspect evidence, advice and on-demand images or video.",
+  "means": "Explore Norway's road cameras as they are now, measured road weather, traffic and roadworks, and MET warning areas. Cameras and stations are discovered from current provider catalogues, not a fixed list. Click map symbols and warning polygons to inspect evidence, advice and on-demand images or video.",
   "at": { "lon": 13, "lat": 64.5, "up": 0 },
   "session": { "time": 0, "speed": 1, "date": "2026-09-03T00:00:00.000Z" },
   "parameters": {
@@ -11,7 +11,7 @@
       "is": [
         "Build a sourced picture across Norway; distinguish observations, scheduled roadworks, warnings and camera availability.",
         "Inspect original evidence, measurement times, warning validity and provider advice. Missing coverage is not proof that nothing happened.",
-        "Open the session Assistant to discover sources and summarize retained evidence. Media references do not give the assistant video understanding."
+        "Ask an AI in the session to look at the feeds and sum up what is reported. That a camera is listed does not mean that anybody has looked at its picture."
       ]
     }
   },
@@ -44,7 +44,7 @@
           "parameters": {
             "number": 1,
             "label": "Discover active sources",
-            "say": "Open Situation Monitor. Inspect active sources and current coverage; an empty or failed source is explicit missing evidence."
+            "say": "Look at the four feeds: what each does, when it was last read and how many reports it gave. A feed that is empty or cannot be read is evidence that is missing."
           }
         },
         "times": {
@@ -52,15 +52,15 @@
           "parameters": {
             "number": 2,
             "label": "Read observation and validity times",
-            "say": "Select a current record and compare observation time, fetched time and validity. A scheduled roadwork notice or warning is not necessarily an observed current incident."
+            "say": "Click a report on the map. Compare when it was measured or published, from when until when it is valid, and when its feed was read. Works that are planned or a warning are not necessarily something that happens now."
           }
         },
         "summary": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Ask the Assistant",
-            "say": "Edit and send the suggestion. Inspect the actual response and its cited reads. If no provider is available, Skip and inspect source records manually. A camera listing does not prove image understanding.",
+            "label": "Ask an AI",
+            "say": "Change the suggestion as you like and send it. Check the answer against the reports it names. If no AI is in the session, look at the reports yourself and go on. That a camera is listed does not show that its picture was understood.",
             "offers": "Summarise the currently available Norway situation observations. Cite original evidence and distinguish expired, scheduled, missing and current coverage."
           }
         },
@@ -69,15 +69,15 @@
           "parameters": {
             "number": 4,
             "label": "Inspect a coverage gap",
-            "say": "Find a missing, unavailable or expired source, or explicitly record that none is currently shown. Explain what cannot be concluded. Do not fabricate a deterministic fault or media interpretation to complete the tour."
+            "say": "Find a feed that could not be read, a camera without a picture or a report that is over, or note that there is none now. Say what cannot be concluded from it. Do not make up a fault to complete this step."
           }
         },
         "live-clock": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Continue in live time",
-            "say": "Follow source refreshes in wall time and keep original evidence links with your conclusions. This session does not support fast-forwarding external events."
+            "label": "Follow the day outside",
+            "say": "The feeds are read again by the hour outside while the time of the session runs. Keep the links to the originals with what you conclude. A faster session brings nothing outside sooner."
           }
         },
         "explore": {
@@ -85,7 +85,7 @@
           "parameters": {
             "number": 6,
             "label": "Continue exploring",
-            "say": "This guide is finished. The same session remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the session before trying a different intervention. Acknowledgements record your choice to continue, not a qualification."
+            "say": "This guide ends here, and the session runs on. Take in a feed or an area of your own, or keep the session and start another one from it."
           }
         }
       }
