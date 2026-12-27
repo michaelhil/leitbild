@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "talk/net",
+  "means": "What is said among several: a room, a telephone line, a radio channel. A role speaks on it when it, or the component it is in, is connected with the net and the role's requests name the net; a role hears it when what the role sees names the net itself. What was said are the lines of the net.",
+  "engine": { "code": "net", "moves": [] },
+  "parameters": {
+    "label": { "sort": "text", "is": "Net", "means": "what it is called where it is shown" },
+    "words a second": { "is": 0, "limits": [0, 10], "means": "how fast words are spoken: until they are over nobody else can speak on it. 0: words are there at once, and it is never busy" }
+  },
+  "variables": {
+    "on it": { "sort": ["text"], "is": [], "means": "what each component that is connected with it is called on it: its label, or the last part of its name" },
+    "there": { "sort": ["text"], "is": [], "means": "those on it where somebody has taken a role now, as last computed" },
+    "by": { "sort": "text", "means": "who spoke last, as called on it" },
+    "words": { "sort": "text", "means": "what was said last" },
+    "free at": { "sort": "number", "unit": "s", "means": "the time at which who speaks now is done; not set while it is free" }
+  },
+  "actions": {
+    "say": { "means": "say something to all who hear it", "with": { "words": { "sort": "text", "means": "what is said" } } }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "on it": "on it", "there now": "there", "last spoke": "by", "said": "words" } },
+    "panel": { "code": "net", "action": "say", "opens": "by itself", "shows": { "label": "label", "on it": "on it", "there": "there", "by": "by", "words": "words", "free at": "free at" } }
+  }
+}
