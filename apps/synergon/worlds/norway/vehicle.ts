@@ -13,6 +13,8 @@ interface Manifest { joints: Joint[]; datums: { id: string; origin: number[]; x_
 interface Release { id: string; asset: string; roles?: readonly string[]; modelUrl: string; lightUrl?: string; manifestUrl: string; footprint: { min: [number, number]; max: [number, number] }; carried?: { carries?: string } }
 type Fact = { name: string; value?: unknown; unit?: string };
 interface Card { release?: string; facts: Fact[]; simulation?: { values: Values } }
+/** The numbers of a fact with several, each written with its unit ("10.2 m"); none where one is no number in this unit. */
+export const severalOf = (value: unknown, unit: string): number[] => { const all = Array.isArray(value) ? value.map((v) => typeof v === "string" && v.endsWith(" " + unit) ? Number(v.slice(0, -unit.length - 1)) : NaN) : []; return all.every(Number.isFinite) ? all : []; };
 /** A fact's number in metres or metres a second, from the units the library writes; nothing where it is not one of them. */
 const IN: Record<string, number> = { m: 1, cm: .01, mm: .001, "m/s": 1, "km/h": 1 / 3.6 };
 const fact = (c: Card, name: string) => { const f = c.facts.find((x) => x.name === name); return typeof f?.value === "number" && IN[f.unit ?? ""] ? f.value * IN[f.unit!]! : undefined; };
@@ -45,6 +47,7 @@ export class Vehicle {
     this.wheelbase = this.steered.length ? this.steered.reduce((s, j) => s + Math.abs(j.origin?.[0] ?? 0), 0) / this.steered.length : this.length * .6;
     this.half = this.wheels.length ? this.wheels.reduce((s, w) => s + Math.abs(w.j.origin?.[1] ?? 0), 0) / this.wheels.length : (width ?? 1.8) * .43;
   }
+  /** The numbers of one of its component's facts that has several, in this unit (`severalOf`). */ several(name: string, unit: string) { return severalOf(this.facts.find((x) => x.name === name)?.value, unit); }
   /** The number of one of its component's facts, in this unit as the component writes it, or without one. */
   fact(name: string, unit?: string) { const f = this.facts.find((x) => x.name === name); return typeof f?.value === "number" && (f.unit || undefined) === unit ? f.value : undefined; }
   /** Where it stands: its origin in the scene, heading `yaw` (0 along the scene's x, to the left), its nose `pitch` up and leaning `roll` to the right. */

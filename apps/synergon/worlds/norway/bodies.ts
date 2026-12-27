@@ -1,21 +1,23 @@
 // What runs on a told line (./course.ts), and what stands beside it: bodies that somebody else moves, the lamps on their masts, the barriers across a road. The page round this one
 // says a few times a second which pieces of track each body's way leads over, how far along them its front is, how fast it goes and how much faster it gets; in between it runs on here by that,
 // at most `ON` long, and what the next word corrects it takes up gently. `Aboard` is the way of being in one: its foremost cab, or behind it.
-import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import { Consist, type Car as Laid } from "./consist.ts"; import { LineSound } from "./line-sound.ts"; import { Signs } from "./signs.ts"; import { Waiting } from "./waiting.ts"; import type { FolkFiles } from "./folk.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { LOOK } from "./ride.ts"; import type { Desk } from "./desk-screen.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { RAIL } from "./course.ts"; import { Faces, Trackway } from "./trackway.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import type { Chase, Seen } from "./chase.ts"; import { Consist, type Car as Laid } from "./consist.ts"; import { LineSound, type Heard } from "./line-sound.ts"; import { Signs } from "./signs.ts"; import { Waiting, type Door } from "./waiting.ts"; import type { FolkFiles } from "./folk.ts"; import type { Colour, Course, Mast, Spot as Place } from "./course.ts"; import { LOOK } from "./ride.ts"; import type { Desk } from "./desk-screen.ts"; import { standIn } from "./stand-in.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { RAIL } from "./course.ts"; import { Faces, Trackway } from "./trackway.ts"; import { crown, halfOf, MOUTH } from "./tunnel.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** ms a body runs on without a word; then it stands, and the picture says so. */ export const ON = 1500;
 /** 1/s: how fast what the last word corrects is taken up; m: more than that is a jump. */ const EASE = 3, JUMP = 40;
 /** ms until a model that did not come is asked for again. */ const RETRY = 15_000;
-/** m from the eye: masts and barriers are drawn, a moving body has the sun's shadows drawn anew. */ const BESIDE = 1600, SHADOW = 200;
+/** m from the eye: masts and barriers are drawn, a moving body has the sun's shadows drawn anew. */ const BESIDE = 1600, SHADOW = 200; /** m from the middle of a track where a floor lies whose people get on there. */ const STEP = 2.4;
+/** m from which on another train is not heard. */ const FAR = 500;
+/** m: land lower than this over the rail, over a car's middle or so far to its side, does not hide the car: as high as a track's tunnel is. */ const ROOF = crown(halfOf("rail")) + .3, SIDE = 1.8;
 /** Dots: a lamp that burns is never drawn smaller, so that red is told from green as far off as an eye would. */ export const DOTS = 3.2;
 type Piece = readonly [track: string, from: number, to: number];
-export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; /** What pulls (to 1) or brakes it (to -1) now, whoever asked for it. */ pull?: number; long: number; /** The component of the library that is drawn for it; a plain stand-in without one. */ model?: string }
+export interface Body { id: string; way: Piece[]; /** m along the way to its front; m it has run in all. */ front: number; run: number; speed: number; gain: number; /** What pulls (to 1) or brakes it (to -1) now, whoever asked for it. */ pull?: number; long: number; /** The component of the library that is drawn for it; a plain stand-in without one. */ model?: string; /** Its doors are open. */ open?: true }
 export interface Sight { /** ms of the teller's clock, and how fast that runs: 0 while nothing moves. */ when: number; rate: number; bodies: Body[]; lit: Record<string, string>; shut: string[]; seat: string; /** The body somebody is in is heard. */ sound: boolean }
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** What a message says of them, or nothing if it is not in this form or names a track the line has not. */
 export function sightIn(data: unknown, course: Course): Sight | undefined {
   const d = data as { type?: unknown; eye?: { from?: unknown; body?: unknown; sound?: unknown }; when?: unknown; rate?: unknown; bodies?: unknown; lit?: unknown; shut?: unknown } | null; if (!d || typeof d !== "object" || d.type !== "set" || d.eye?.from !== "body" || typeof d.eye.body !== "string" || !num(d.when) || !num(d.rate) || d.rate < 0 || !Array.isArray(d.bodies) || d.bodies.length > 200 || !d.lit || typeof d.lit !== "object" || !Array.isArray(d.shut)) return undefined;
-  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && (b.pull === undefined || num(b.pull) && Math.abs(b.pull) <= 1) && (b.model === undefined || typeof b.model === "string" && /^[a-z0-9-]{1,60}$/.test(b.model)) && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
+  const good = (b: Partial<Body>) => b && typeof b.id === "string" && [b.front, b.run, b.speed, b.gain, b.long].every(num) && b.speed! >= 0 && b.long! > 5 && b.long! < 1000 && (b.open === undefined || b.open === true) && (b.pull === undefined || num(b.pull) && Math.abs(b.pull) <= 1) && (b.model === undefined || typeof b.model === "string" && /^[a-z0-9-]{1,60}$/.test(b.model)) && Array.isArray(b.way) && b.way.length > 0 && b.way.length < 100 && b.way.every((p) => Array.isArray(p) && course.tracks.has(p[0]) && num(p[1]) && num(p[2]) && p[1] !== p[2]);
   return { when: d.when, rate: d.rate, bodies: d.bodies.filter(good) as Body[], lit: d.lit as Record<string, string>, shut: d.shut as string[], seat: d.eye.body, sound: d.eye.sound === true };
 }
 /** What a person who is in a body moves it by: a handle that stays where it is put, from -1 to 1, what it says there, and what else has a key. The teller moves the handle: here it is only asked for. */
@@ -28,6 +30,10 @@ export function handleIn(data: unknown): Handle | undefined {
 }
 /** Where a place `m` metres along a body's way is, and which way the body goes there. */
 export function along(course: Course, way: readonly Piece[], m: number): Place { let k = 0; while (k < way.length - 1 && m > Math.abs(way[k]![2] - way[k]![1])) { m -= Math.abs(way[k]![2] - way[k]![1]); k++; } const [track, from, to] = way[k]!, s = Math.sign(to - from), p = course.spot(track, from + s * m); return s > 0 ? p : { ...p, de: -p.de, dn: -p.dn, climb: -p.climb }; }
+/** Where a way leads over gaps in the rails, m along it. */
+export const gapsAlong = (course: Course, way: readonly Piece[]): number[] => { let run = 0; return way.flatMap(([track, from, to]) => { const start = run; run += Math.abs(to - from); return course.gaps(track).filter((m) => m >= Math.min(from, to) && m < Math.max(from, to)).map((m) => start + Math.abs(m - from)); }); };
+/** Whether a place on the line lies in a tunnel and more than MOUTH metres from where one looks into it: on, and back, it is a tunnel there too. The picture of a tunnel begins there to be another from outside than from inside (./tunnel.ts). */
+export const deep = (course: Course, { e, n, de, dn }: Pick<Place, "e" | "n" | "de" | "dn">): boolean => { const l = Math.hypot(de, dn) || 1; return [0, MOUTH, -MOUTH].every((m) => { const q = course.near(e + de / l * m, n + dn / l * m, 5); return !!q && course.carried(q.track.id, q.m)?.[3] === "tunnel"; }); };
 /** How far a body has come by `ms` after a word, m, and how fast it goes then: it does not run backwards when it brakes to a stand. */
 export function onward({ run, speed, gain }: Pick<Body, "run" | "speed" | "gain">, ms: number) { let t = Math.max(0, Math.min(ON, ms)) / 1000; if (gain < 0) t = Math.min(t, speed / -gain); return { run: run + speed * t + gain * t * t / 2, speed: Math.max(0, speed + gain * t) }; }
 /** The teller's clock as it is read here: the quickest of the last words says how far it is from ours. */
@@ -39,7 +45,7 @@ export class Teller {
 }
 /** One car: where its two bogies stand is where it stands. The stand-in's first one shows its desk to who sits in it, and its shell to all others. */
 interface Car extends Laid { shell?: THREE.Object3D; cab?: THREE.Object3D }
-interface Run { told: Body; run?: number; speed: number; cars: Car[]; /** Of the first car: its length, m, and the driver's eye in its frame. */ long: number; eye: [number, number, number]; /** The library's train, once it is there. */ consist?: Consist; /** When it was last asked for, ms; never again once it does not fit. */ asked?: number }
+interface Run { told: Body; /** On which side its doors open: that of the floor it stands at. */ side?: "left" | "right"; /** They have been told to shut. */ shuts?: true; run?: number; /** m it had run when it was last heard. */ heard?: number; speed: number; cars: Car[]; /** Of the first car: its length, m, and the driver's eye in its frame. */ long: number; eye: [number, number, number]; /** The library's train, once it is there. */ consist?: Consist; /** When it was last asked for, ms; never again once it does not fit. */ asked?: number }
 const LAMP: Record<Colour, number> = { red: 0xff2a18, yellow: 0xffb300, green: 0x18f08c }, DARK = 0x15181b, POST: [number, number, number] = [.45, .47, .48], BLACK: [number, number, number] = [.018, .019, .021];
 interface Lamps { mast: Mast; e: number; n: number; root: THREE.Group; discs: { on: THREE.Mesh; colour: Colour }[] }
 interface Barrier { id: string; e: number; n: number; shutsS: number; root?: THREE.Group; arms: THREE.Object3D[]; lamps: THREE.Mesh[]; /** 0 down, 1 up; s it has been asked to shut. */ up: number; asked: number }
@@ -50,7 +56,7 @@ export class Bodies {
   constructor(readonly course: Course, people?: FolkFiles) { this.trackway = new Trackway(course); this.signs = new Signs(course, BESIDE); this.waiting = new Waiting(course, people); const disc = new THREE.CircleGeometry(.1, 20).rotateY(-Math.PI / 2); this.lamps = course.word.masts.map((mast) => this.mast(mast, disc)); this.gates = course.word.gates.map((g) => { const s = course.spot(g.track, g.m); return { id: g.id, e: s.e, n: s.n, shutsS: g.shutsS, arms: [], lamps: [], up: 1, asked: 0 }; }); }
   /** What there is now: a body no longer named is gone. */
   hear(s: Sight, now = performance.now()) {
-    this.teller.hear(s.when, s.rate, now); if (!this.sight) for (const g of this.gates) if (s.shut.includes(g.id)) { g.up = 0; g.asked = 1e3; } this.sight = s; this.seat = s.seat; const named = new Set(s.bodies.map((b) => b.id)); for (const [id, r] of this.all) if (!named.has(id)) { for (const c of r.cars) c.root.removeFromParent(); this.all.delete(id); }
+    this.teller.hear(s.when, s.rate, now); if (!this.sight) for (const g of this.gates) if (s.shut.includes(g.id)) { g.up = 0; g.asked = 1e3; } this.sight = s; this.seat = s.seat; const named = new Set(s.bodies.map((b) => b.id)); for (const [id, r] of this.all) if (!named.has(id)) { for (const c of r.cars) c.root.removeFromParent(); this.all.delete(id); this.waiting.shut(id); }
     for (const b of s.bodies) { const had = this.all.get(b.id); if (had) had.told = b; else { const n = Math.max(1, Math.round(b.long / 21)), pitch = b.long / n; const run: Run = { told: b, speed: 0, long: pitch, eye: [pitch / 2 - 2.1, 0, 2.75], cars: Array.from({ length: n }, (_, k) => ({ fore: (k + .14) * pitch, aft: (k + .86) * pitch, ...standIn(pitch, k === 0 ? "front" : k === n - 1 ? "rear" : "between") })) }; this.all.set(b.id, run); } const r = this.all.get(b.id)!; if (b.model && !r.consist && now - (r.asked ?? -Infinity) > RETRY) { r.asked = now; void this.drawn(r, b.model); } }
   }
   /** The library's train takes the place of the stand-in as soon as it is here. One that does not come is asked for again; one of another length would lie where the teller has no train, so the stand-in stays. */
@@ -64,20 +70,41 @@ export class Bodies {
   get speed() { return this.of(this.seat)?.speed ?? 0; } get silent() { const s = this.teller.since(performance.now()); return s > ON ? s : 0; } get stands() { return this.sight?.rate === 0; } get sound() { return this.sight?.sound === true; }
   /** Where the middle of its first car is, on the national grid. */
   spot(id: string): Place | undefined { const r = this.of(id); const car = r?.cars[0]; return r && car && this.place(r, (car.fore + car.aft) / 2); }
+  /** Whether its first car lies deep in a tunnel, where nobody outside sees it. */
+  deep(id: string) { const p = this.spot(id); return !!p && deep(this.course, p); }
+  /** What of the line and of others is heard with a body, from a place of the scene. */
+  hears(r: Run, inside: boolean, ear: { x: number; y: number; z: number }): Pick<Heard, "knocks" | "tunnel" | "other"> { const at = this.spot(r.told.id), other = this.other(r, ear); return { knocks: this.knocks(r, ear), tunnel: !!at && (inside ? this.inTunnel(at) : deep(this.course, at)), ...(other ? { other } : {}) }; }
+  private inTunnel({ e, n }: Place) { const q = this.course.near(e, n, 5); return !!q && this.course.carried(q.track.id, q.m)?.[3] === "tunnel"; }
+  /** The bogies of a body that ran over a gap in the rails since this was last asked: how far each is from who hears it, m. */
+  private knocks(r: Run, { x, y, z }: { x: number; y: number; z: number }): number[] { const now = r.run ?? r.told.run, was = r.heard ?? now; r.heard = now; return now - was > JUMP ? [] : gapsAlong(this.course, r.told.way).flatMap((m) => { const at = r.told.run + m - r.told.front; return r.cars.flatMap(({ fore, aft, root: { position: p } }, k) => [fore, aft].filter((back, i) => was - back < at && now - back >= at && !(i === 0 && k && Math.abs(r.cars[k - 1]!.aft - back) < 1)).map(() => Math.hypot(p.x - x, p.y - y, p.z - z))); }); }
+  /** The nearest other body: how fast it goes and how far its nearest car is from a place of the scene. */
+  private other(than: Run, { x, y, z }: { x: number; y: number; z: number }) { let best: { speed: number; off: number } | undefined; for (const r of this.all.values()) if (r !== than) for (const { root: { position: p, visible } } of r.cars) { const off = Math.hypot(p.x - x, p.y - y, p.z - z); if (visible && off < FAR && (!best || off < best.off)) best = { speed: r.speed, off }; } return best; }
   private place(r: Run, back: number) { return along(this.course, r.told.way, r.told.front + (r.run === undefined ? 0 : r.run - r.told.run) - back); }
   /** One picture. */
   step(world: World, dt: number, inside: boolean) {
-    const c = world.country, eye = world.camera.position, since = this.teller.since(performance.now()); this.trackway.step(world, this.joined ? 2 : 30); if (!this.joined) { this.joined = true; for (const l of this.lamps) world.scene.add(l.root); }
+    const c = world.country, eye = world.camera.position, since = this.teller.since(performance.now()), below = c.inTube(eye); this.trackway.step(world, this.joined ? 2 : 30); if (!this.joined) { this.joined = true; for (const l of this.lamps) world.scene.add(l.root); }
     for (const [id, r] of this.all) {
       const want = onward(r.told, since), off = r.run === undefined ? 0 : want.run - r.run; r.speed = since > ON ? 0 : want.speed;
       if (r.run === undefined || Math.abs(off) > JUMP) r.run = want.run; else { const next = r.run + r.speed * dt, left = want.run - next; r.run = Math.max(r.run, next + left * Math.min(1, dt * EASE)); }
       for (const [k, car] of r.cars.entries()) { const a = this.place(r, car.fore), b = this.place(r, car.aft), [x, z] = c.into((a.e + b.e) / 2, (a.n + b.n) / 2), far = Math.hypot(x - eye.x, z - eye.z), g = car.root; if (!g.parent) { world.compile(g); world.scene.add(g); }
-        g.visible = id === this.seat || c.height(x, z) !== undefined; g.position.set(x, (a.h + b.h) / 2 + RAIL, z); g.rotation.set(0, Math.atan2(a.n - b.n, a.e - b.e), Math.atan2(a.h - b.h, car.aft - car.fore), "YZX"); g.updateMatrixWorld(); if (car.cab) { const sat = inside && id === this.seat && k === 0; car.cab.visible = sat; car.shell!.visible = !sat; } if (far < SHADOW && r.speed > 0) world.moved = true; }
+        g.visible = id === this.seat || c.height(x, z) !== undefined; g.position.set(x, (a.h + b.h) / 2 + RAIL, z); g.rotation.set(0, Math.atan2(a.n - b.n, a.e - b.e), Math.atan2(a.h - b.h, car.aft - car.fore), "YZX"); g.updateMatrixWorld(); if (car.cab) { const sat = inside && id === this.seat && k === 0; car.cab.visible = sat; car.shell!.visible = !sat; } if (g.visible && !below && deep(this.course, { e: (a.e + b.e) / 2, n: (a.n + b.n) / 2, de: a.e - b.e, dn: a.n - b.n }) && [0, SIDE, -SIDE].some((o) => { const h = c.height(x + Math.sin(g.rotation.y) * o, z + Math.cos(g.rotation.y) * o); return h !== undefined && h < g.position.y + ROOF; })) g.visible = false; if (far < SHADOW && r.speed > 0) world.moved = true; }
+      if (r.consist) this.doors(id, r, r.consist, dt);
       r.consist?.step(dt, r.speed, (back) => { const p = this.place(r, back); return Math.atan2(p.dn, p.de); }, r.cars.map((c) => c.root.rotation.y));
     }
     // a lamp that burns is as large as it is, and never smaller than a few dots
     const dot = 2 * Math.tan(world.camera.fov * Math.PI / 360) / world.renderer.domElement.height, on = performance.now() % 1000 < 500; for (const l of this.lamps) { const [x, z] = c.into(l.e, l.n), far = Math.hypot(x - eye.x, z - eye.z); l.root.visible = far < BESIDE && c.height(x, z) !== undefined; if (!l.root.visible) continue; l.root.position.x = x; l.root.position.z = z; const says = this.sight?.lit[l.mast.id] ?? "", size = Math.max(1, DOTS * dot * far / .2); l.discs.forEach((d, k) => { d.on.visible = says[k] === "l" || says[k] === "b" && on; d.on.scale.setScalar(size); }); }
-    this.signs.step(world); this.waiting.step(world); for (const g of this.gates) this.gate(g, world, dt, on);
+    this.signs.step(world); this.waiting.step(world, dt * (this.sight?.rate ?? 0)); for (const g of this.gates) this.gate(g, world, dt, on);
+  }
+  /** A body's doors, on the side where most of them lie at a floor, while it is told that they are open; and who gets on and off there. */
+  private doors(id: string, r: Run, c: Consist, dt: number) {
+    const told = r.told.open === true && r.speed === 0;
+    if (told && !r.side) {
+      const [left, right] = ([-1, 1] as const).map((s) => c.doors.flatMap((back): Door[] => { const p = this.place(r, back), q = this.course.near(p.e, p.n, 3); if (!q) return []; const t = this.course.spot(q.track.id, q.m), side = p.de * t.de + p.dn * t.dn < 0 ? -s as 1 | -1 : s, e = p.e + p.dn * s * STEP, n = p.n - p.de * s * STEP, floor = this.course.floor(e, n, .6); return floor ? [{ track: q.track.id, m: q.m, side, floor }] : []; })) as [Door[], Door[]], all = left.length > right.length ? left : right;
+      if (all.length) { r.side = all === left ? "left" : "right"; this.waiting.open(id, all, c.opens); }
+    }
+    if (told) delete r.shuts; else if (r.side && !r.shuts) { r.shuts = true; this.waiting.shut(id); }
+    for (const [k, side] of (["left", "right"] as const).entries()) { const to = told && r.side === side ? 1 : 0, was = c.open[k]!; c.open[k] = to > was ? Math.min(1, was + dt / c.opens) : Math.max(0, was - dt / c.opens); }
+    if (!told && r.side && !c.open[0] && !c.open[1]) { delete r.side; delete r.shuts; }
   }
   /** A mast on the right of whoever reads it, its boards towards them. */
   private mast(mast: Mast, disc: THREE.BufferGeometry): Lamps {
@@ -111,7 +138,7 @@ export class Aboard implements Way {
   }
   private get lead() { return this.bodies?.of(this.bodies.seat); }
   /** What is heard: the teller says how hard it pulls or brakes, for a brake may go on that no hand asked for; else how fast it gets faster does. */
-  private sounds(r: Run) { const g = r.told.gain; this.heard.hear(this.bodies.sound && !this.bodies.stands && !this.bodies.silent ? { speed: r.speed, pull: r.told.pull ?? (Math.abs(g) < .05 ? 0 : Math.max(-1, Math.min(1, g / .8))), inside: this.inside, horn: this.hand?.keys.some((k) => k.sounds === "horn" && this.down.has(k.id)) ?? false } : undefined, r.consist?.hums); }
+  private sounds(r: Run, world: World) { const g = r.told.gain, inside = this.inside; this.heard.hear(this.bodies.sound && !this.bodies.stands && !this.bodies.silent ? { speed: r.speed, pull: r.told.pull ?? (Math.abs(g) < .05 ? 0 : Math.max(-1, Math.min(1, g / .8))), inside, ...this.bodies.hears(r, inside, world.camera.position), horn: this.hand?.keys.some((k) => k.sounds === "horn" && this.down.has(k.id)) ?? false } : undefined, r.consist?.hums); }
   get inside() { return this.chase.eye().icon === "view-cab"; }
   get at(): Spot { const s = this.bodies.seat === undefined ? undefined : this.bodies.spot(this.bodies.seat); return s ? { east: s.e, north: s.n, turn: Math.atan2(s.de, s.dn) } : { east: 0, north: 0, turn: 0 }; }
   eye() { return this.chase.eye(); } view() { this.chase.view(); }
@@ -120,6 +147,6 @@ export class Aboard implements Way {
   begin(world: World) { world.nearest = .2; }
   step(world: World, dt: number, h: Hands): Look {
     if (this.hand && dt) this.feel(dt, h.at); const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
-    this.sounds(r); if (r.consist) { r.consist.handle = this.hand?.at ?? 0; r.consist.desk = this.desk; } const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
+    this.sounds(r, world); if (r.consist) { r.consist.handle = this.hand?.at ?? 0; r.consist.desk = this.desk; } const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : !this.inside && this.bodies.deep(r.told.id) ? "The train is in a tunnel." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
   }
 }
