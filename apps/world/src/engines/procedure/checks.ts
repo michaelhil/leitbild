@@ -1,4 +1,5 @@
 // What a step of a procedure checks, read from the components its checks are connected with, and whether each way on from it is met.
+// MODEL: a variable of the sort data is data with names, so what was read, a number or true or a text, stands under "is".
 import type { Data, Named, Read, ReadComponent } from '@leitbild/scenario'
 
 export type Here = ReadComponent & { readonly name: string }
