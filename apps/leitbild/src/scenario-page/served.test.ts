@@ -26,12 +26,12 @@ test('the page and each view are served from their folders, the page anew each t
 
 test('nothing outside the two folders is served, and no other address is answered', async () => {
   for (const path of ['/views/other/', '/scenarios/none.js', '/scenarios/..%2fkey.txt', '/scenarios/..%5ckey.txt', '/scenarios/%2e%2e%2fpage-2/']) expect((await get(path))!.status).toBe(404)
-  for (const path of ['/', '/messages', '/letting-in', '/scenarios-other', '/scenarios/../key.txt', '/scenarios/%2e%2e/key.txt']) expect(await get(path)).toBeUndefined()
+  for (const path of ['/', '/llms.txt', '/messages', '/letting-in', '/scenarios-other', '/scenarios/../key.txt', '/scenarios/%2e%2e/key.txt']) expect(await get(path)).toBeUndefined()
   expect((await get('/scenarios/', { method: 'POST' }))!.status).toBe(405)
 })
 
 test('the guide is the text of the model, after how this site is reached: by the address the reader used', async () => {
-  const back = (await get('/llms.txt', { headers: { host: 'site.test', 'x-forwarded-proto': 'https' } }))!
+  const back = (await get('/scenarios/guide', { headers: { host: 'site.test', 'x-forwarded-proto': 'https' } }))!
   expect(back.headers.get('content-type')).toBe('text/plain; charset=utf-8')
   expect(back.text).toEndWith(guide)
   expect(back.text).toContain('curl -s https://site.test/messages -H "authorization: Bearer <your proof>"')

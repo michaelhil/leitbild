@@ -1,0 +1,68 @@
+// All that the Host answers for the scenarios, as one. It stands beside what the Host answered before, at addresses of its own, and is
+// there only where the Host is told so in its environment:
+//
+//   LETTING_IN_SIGNING_KEY   the key that proofs are signed with (make-keys.ts); the Host alone has it
+//   SESSION_SERVER           where the server of the sessions answers, as http://127.0.0.1:4583
+//   AIS_SERVER               where the program that runs AIs in roles answers; left out, /ais is not there
+//
+//   /letting-in, /letting-in/ai, /messages, /ais, /scenarios/, /views/, and of these /views/map/ is the server of the sessions' own
+
+import { resolve } from 'node:path'
+import { proofKeys } from '@leitbild/scenario'
+import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
+import { createLettingIn } from './letting-in.ts'
+import { AIS, createPassAIs } from './pass-ais.ts'
+import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
+
+/** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). No view is named so. */
+export const MAP = `${VIEWS}map/`
+/** What the map is asked with. No cookie goes along: a map is the same for everybody. */
+const MAP_ASKED_WITH = ['accept-encoding', 'if-none-match', 'if-modified-since', 'range']
+
+const none = (): Response => new Response('There is nothing here.', { status: 404 })
+/** The files come packed and stay so on their way through. */
+export const createPassMap = (to: string) => async (request: Request): Promise<Response> => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('This is read with GET.', { status: 405, headers: { allow: 'GET, HEAD' } })
+  const { pathname, search } = new URL(request.url), sent = MAP_ASKED_WITH.flatMap(name => { const said = request.headers.get(name); return said === null ? [] : [[name, said] as [string, string]] })
+  // Bun asks for packed files by itself where nothing is said: so what the page can read is always said.
+  const headers = { 'accept-encoding': 'identity', ...Object.fromEntries(sent) }
+  try {
+    const back = await fetch(new URL(pathname + search, to), { method: request.method, headers, decompress: false, signal: request.signal })
+    const given = new Headers(back.headers)
+    for (const ofTheWay of ['connection', 'keep-alive', 'transfer-encoding', 'date']) given.delete(ofTheWay)
+    return new Response(back.body, { status: back.status, headers: given })
+  } catch { return new Response('The server of the map does not answer.', { status: 502 }) }
+}
+
+export type SwitchedOn = {
+  /** Whether an address is one of these. Any other is not touched here. */
+  readonly has: (pathname: string) => boolean
+  /** Undefined: a socket was opened, and there is nothing more to answer. */
+  readonly answers: (request: Request, server: Bun.Server<OfSocket>) => Promise<Response | undefined>
+  readonly websocket: Bun.WebSocketHandler<OfSocket>
+}
+type Given = { readonly signing: string; readonly sessions: string; readonly ais?: string; readonly page?: string; readonly views?: string }
+
+export const switchOn = async ({ signing, sessions, ais, page, views }: Given): Promise<SwitchedOn> => {
+  const keys = await proofKeys(signing), lettingIn = createLettingIn(keys), passMap = createPassMap(sessions)
+  const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys }), passAIs = ais === undefined ? undefined : createPassAIs({ to: ais, keys })
+  const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist') })
+  return {
+    has: pathname => ['/letting-in', '/letting-in/ai', MESSAGES, AIS, PAGE.slice(0, -1)].includes(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
+    answers: async (request, server) => {
+      const { pathname } = new URL(request.url)
+      if (pathname === MESSAGES) return passOn.answers(request, server)
+      if (pathname === AIS) return passAIs === undefined ? none() : passAIs(request, server)
+      if (pathname.startsWith(MAP)) return passMap(request)
+      return await lettingIn(request) ?? await files(request) ?? none()
+    },
+    websocket: passOn.websocket,
+  }
+}
+
+/** What the environment says. Without the key or without the server of the sessions nothing is switched on, and the Host is what it was.
+ *  A key that is no key is an error: the Host does not start with it. */
+export const switchedOnBy = async (env: Readonly<Record<string, string | undefined>>): Promise<SwitchedOn | undefined> => {
+  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: ais } = env
+  return signing === undefined || sessions === undefined ? undefined : switchOn({ signing, sessions, ...(ais === undefined ? {} : { ais }) })
+}

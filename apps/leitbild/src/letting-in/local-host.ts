@@ -6,7 +6,7 @@
 //   bun apps/world/src/session-server/main.ts --data <folder> --port 4583
 //   bun apps/leitbild/src/letting-in/local-host.ts --port 4584 --to http://127.0.0.1:4583/messages
 //
-//   --map <address>   where a server has the files of the map, under /map/, as apps/world/src/views/map-files.ts does; left out, or
+//   --map <address>   where a server has the files of the map, under /views/map/, as apps/world/src/views/map-files.ts does; left out, or
 //                     where it has none: the page draws a plain ground, and says so
 
 import { resolve } from 'node:path'
@@ -15,6 +15,7 @@ import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, createPassOn } from './pass-on.ts'
+import { MAP, createPassMap } from './switched-on.ts'
 
 const { values: said } = parseArgs({ options: { port: { type: 'string' }, to: { type: 'string' }, map: { type: 'string' } } })
 const port = Number(said.port)
@@ -23,16 +24,17 @@ if (!Number.isInteger(port) || said.to === undefined) throw new Error('say --por
 const keys = await proofKeys(process.env.LETTING_IN_SIGNING_KEY ?? '')
 const lettingIn = createLettingIn(keys), passOn = createPassOn({ to: said.to, keys })
 const scenarioPage = createScenarioPage({ page: resolve(import.meta.dir, '../scenario-page/dist'), views: resolve(import.meta.dir, '../../../world/src/views/dist') })
+const passMap = said.map === undefined ? undefined : createPassMap(said.map)
 const none = (): Response => new Response('There is nothing here.', { status: 404 })
 
 const server = Bun.serve({
   hostname: '127.0.0.1', port, websocket: passOn.websocket,
   fetch: async (request, server) => {
-    const { pathname, search } = new URL(request.url)
+    const { pathname } = new URL(request.url)
     if (pathname === MESSAGES) return passOn.answers(request, server)
     const letIn = await lettingIn(request)
     if (letIn !== undefined) return letIn
-    if (pathname.startsWith('/map/')) return said.map === undefined ? none() : fetch(new URL(pathname + search, said.map)).catch(none)
+    if (pathname.startsWith(MAP)) return passMap === undefined ? none() : passMap(request)
     return await scenarioPage(request) ?? none()
   },
 })

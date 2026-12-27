@@ -3,12 +3,12 @@
 //
 //   /scenarios/   the page: scenarios to start, your sessions, and one session with its view in a frame
 //   /views/       the built views, each in a folder of its own: /views/<view>/?session=<name>&role=<role>
-//   /llms.txt     what an AI reads first: how it is let in and where its messages go, then the guide of the model
+//   /scenarios/guide   what an AI reads first: how it is let in and where its messages go, then the guide of the model
 
 import { join, resolve, sep } from 'node:path'
 import { guide } from '@leitbild/scenario/guide'
 
-export const PAGE = '/scenarios/', VIEWS = '/views/', GUIDE = '/llms.txt'
+export const PAGE = '/scenarios/', VIEWS = '/views/', GUIDE = '/scenarios/guide'
 
 /** The address of this site as whoever asks wrote it: what stands before the Host says by which way the request came. */
 const siteOf = (request: Request): string => {
