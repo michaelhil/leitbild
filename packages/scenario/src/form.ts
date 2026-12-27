@@ -256,7 +256,7 @@ export const BY_SESSION = {
 }
 /** How a look with no session tells a session (87). */
 export type Listed = { readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[] }
-export const LISTED = ['name', 'scenario', 'is', 'roles'] as const
+const LISTED = ['name', 'scenario', 'is', 'roles'] as const
 export const NAMES = {
   file: file.names, limits: LIMITS, listed: LISTED, definition: asPeopleWrite.names, use: use.names, engine: Object.keys(engineNames),
     role: Object.keys(roleNames), session: Object.keys(sessionNames), whenLeft: whenLeft.names, at: atSent.names, link: link.names,

@@ -2,7 +2,7 @@
 
 import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { tooMuch } from './check.ts'
-import { type InCopy, dropFrom, putIn, within } from './copy.ts'
+import { type InCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
 import { tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused } from './form.ts'
@@ -11,7 +11,7 @@ import { type Inside, comes } from './inside.ts'
 import { useNow } from './keep.ts'
 import { no } from './limits.ts'
 import type { TakeIn } from './messages.ts'
-import { fullName, inScenario, isIn, lastPart, nameFrom, plainName, readAgent, scenarioOf } from './names.ts'
+import { fullName, inScenario, isIn, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
 import { withNames } from './rights.ts'
 
 const AROUND = 'Look at the scenario around it, and take the name from that look.'
@@ -21,7 +21,7 @@ export const isScenario = (here: InCopy): boolean => here.name === '/' || here.d
   || here.definition.takes !== undefined || here.contains.length > 0 || (here.engine?.moves.length ?? 0) > 0
 
 export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<Refused | Did> => {
-  const { on, rights } = doing, { name, component, ...use } = sent, full = inScenario(here.name, name), takes = here.definition.takes
+  const { on, rights } = doing, { name, component, ...use } = sent, full = inScenario(here.name, name)
   if (!isScenario(here)) return no('data', `${here.name} is no scenario: its definition contains nothing.`, 'Take it in, in the scenario around it.')
   if (on.copy.has(full)) return no('name', `${full} is there already.`, 'Give it another name, or set it.')
   if (component !== undefined) return moveIn(doing, here, full, component, Object.keys(use))
@@ -29,8 +29,8 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
   const grown = await grow(growing(doing), full, use), root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
-  if (takes !== undefined && !takes.some(taken => root.ofs.includes(plainName(taken))))
-    return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
+  const not = takesNot(here, root.ofs)
+  if (not !== undefined) return no('data', `${not}.`, 'Take in one of these.')
   putIn(on.copy, grown.here)
   for (const one of grown.here) { const over = tooMuch(on.copy, rights, one);
   if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.') }
@@ -41,7 +41,7 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
 /** A component of this session enters as it is, under another name or elsewhere: with its variables and whoever has a role in it. Every
  *  name that led somewhere leads there still (51), but the places of a role, which stay as they are written (44). */
 const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, component: string, more: readonly string[]): Promise<Refused | Did> => {
-  const { copy } = on, takes = here.definition.takes
+  const { copy } = on
   if (more.length > 0) return no('data', `${component} enters as it is: nothing else is sent with "component".`,
     'Take it in, then set what is to differ.')
   if (!rights.sees(component)) return no('role', `The role ${rights.role} may not see ${component}.`,
@@ -51,8 +51,8 @@ const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, compone
   if (!rights.changes(component)) return no('role', `The role ${rights.role} may not change ${component}.`,
     'Request it from a role that may, or tell whoever gave you the task.')
   if (isIn(here.name, component)) return no('data', `${component} cannot be taken into itself.`, 'Take it into another scenario.')
-  if (takes !== undefined && !takes.some(taken => moved.ofs.includes(plainName(taken))))
-    return no('data', `${here.name} takes only ${takes.join(', ')}.`, 'Take in one of these.')
+  const takenNot = takesNot(here, moved.ofs)
+  if (takenNot !== undefined) return no('data', `${takenNot}.`, 'Take in one of these.')
   // An engine that gets another name starts anew on all it carried.
   const not = (await carriesAll(on, within(copy, component).filter(one => one.engine).map(one => one.name)))[0]
   if (not !== undefined) return no('engine', `The engine ${not.engine} cannot be moved: ${not.why}`, 'Try again, or take it in from the definitions.')
@@ -105,8 +105,8 @@ export const takeOut = async (doing: Doing, here: InCopy): Promise<Refused | Did
 }
 
 const ROLES = 'Look at the session with no "from" to see its roles.'
-// MODEL: 84 does not say how a session knows for whom an AI comes where it takes a role: a role is for a sort of agent, for one agent by
-// its written name, or for whoever started, and an AI that comes for the person who started is not that person.
+/** A role is for a sort of agent, for one agent by its written name, or for whoever started: an AI that comes for that person is not
+ *  that person (84). */
 export const take = (on: Inside, by: string, name: string, tried: boolean): Answer => {
   const here = on.copy.get(name), role = here?.role, who = readAgent(by)!
   // The same words whether nothing is there or no role: with no role an agent sees roles, and nothing else (48, 86).

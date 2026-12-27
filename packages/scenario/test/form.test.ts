@@ -1,11 +1,9 @@
 // Every example of the forms is taken: one test for each. The examples lie in forms-examples.json, as the forms write them.
 import { expect, test } from 'bun:test'
 import {
-  type Checked, type SessionAction, FORM, checkAnswer, checkComponentName, checkDefinition, checkDefinitionName, checkLine, checkMessage,
-    checkNameOrVariable,
-  checkSeen, checkSent, checkSpec, checkUse,
+  type Checked, type SessionAction, FORM, checkAnswer, checkDefinition, checkLine, checkMessage, checkSeen, checkSent, checkUse,
 } from '../src/index.ts'
-import { checkAt, checkVisuals } from './parts.ts'
+import { checkAt, checkComponentName, checkDefinitionName, checkNameOrVariable, checkSpec, checkVisuals } from './parts.ts'
 
 type Example = { readonly section: string; readonly sort: string; readonly data: unknown }
 const examples: Example[] = await Bun.file(new URL('./forms-examples.json', import.meta.url)).json()

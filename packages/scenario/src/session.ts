@@ -48,7 +48,6 @@ export const startSession = async (given: Given): Promise<Started> => {
 
   /** What the session holds while it runs. At rest it holds nothing, and is what was written (78). */
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()
-  let restsAs = goesOn(given) ? (await given.definitions.find(given.scenario)) : undefined
   /** One after the other, in the order they arrive (61). Then every open look is told what changed. */
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
     const now = last.then(async () => { const made = await does(); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
@@ -75,8 +74,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     }
     written = await atRest(now)
     const full = await given.definitions.write(written)
-    if (restsAs !== undefined && restsAs !== full) await given.definitions.takeAway(restsAs)
-    restsAs = full, written = { ...written, name: full }
+    written = { ...written, name: full }
     tellOpen(now), endLooks(now, no('server', `The session ${name} rests.`, 'Look again: it goes on where it was.'))
     await allEngines(now)
     now.logs.drop()
