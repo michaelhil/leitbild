@@ -27,7 +27,18 @@ const shownOf = (held: Held, definition: Definition): Shown | undefined => {
   // With no visual for the map it is still shown where it says itself that it is on the earth, plainly, with what it means (110).
   if (visual === undefined) return at === undefined || held.engine !== undefined ? undefined : { name, visual: {}, follows: {}, at, means }
   const follows = followed(visual, held), where: unknown = held.where, place = at ?? (isLonLat(where) ? where : undefined)
-  return place === undefined && follows.line === undefined ? undefined : { name, visual, follows, at: place, means }
+  // One that says no heading and moves points as it is turned: a turn is counted the other way round than a heading (12).
+  const turn = (at as { readonly turn?: unknown } | undefined)?.turn, points = typeof turn === 'number' && follows.heading === undefined ? { heading: (360 - turn) % 360 } : {}
+  return { name, visual, follows: { ...follows, ...points }, at: place, means }
+}
+/** Where the components lie that one is connected with: a line of a grid goes from one to the other. The same data while they lie still. */
+const betweenOf = new WeakMap<Shown, Shown>()
+const withEnds = (shown: Shown, held: Held, all: ReadonlyMap<string, Held>): Shown | undefined => {
+  const ends = namesFrom(held, held.connected as Data | undefined).flatMap(name => { const at: unknown = all.get(name)?.where; return isLonLat(at) ? [{ lon: at.lon, lat: at.lat }] : [] })
+  if (ends.length < 2) return undefined
+  const has = betweenOf.get(shown), now = has?.ends?.length === ends.length && has.ends.every((at, i) => at.lon === ends[i]!.lon && at.lat === ends[i]!.lat) ? has : { ...shown, ends }
+  betweenOf.set(shown, now)
+  return now
 }
 /** The components that are on the map: those with a visual for it, and those that say a place on the earth. */
 export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Shown[] => [...all.values()].flatMap(held => {
@@ -35,7 +46,9 @@ export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions):
   if (definition === undefined) return []
   const has = worked.get(held), now = has?.by === definition ? has : { by: definition, shown: shownOf(held, definition) }
   worked.set(held, now)
-  return now.shown ?? []
+  const { shown } = now
+  if (shown === undefined) return []
+  return shown.at === undefined && shown.follows.line === undefined ? withEnds(shown, held, all) ?? [] : [shown]
 })
 type Point = { readonly at: LonLat; readonly name?: string }
 type Has = { readonly [name: string]: unknown }
@@ -58,10 +71,11 @@ export const opensFrom = (role: Held, definition: Definition | undefined): (LonL
   return isLonLat(opens) ? opens : undefined
 }
 
-/** The role to request an action from: of two that may, the one in the component itself, as a bridge is, else the one taken last. */
-export const roleFor = (watches: readonly Watch[], component: string, action: string): string | undefined => {
+/** The role to request an action from: of two that may, `first`, whose panel it is requested in; else the one in the component itself,
+ *  as a bridge is, else the one taken last. */
+export const roleFor = (watches: readonly Watch[], component: string, action: string, first?: string): string | undefined => {
   const may = [...watches].reverse().filter(({ components }) => { const held = components.get(component); return held?.['may be requested']?.includes(action) === true || held?.['may be changed']?.includes(action) === true })
-  return (may.find(({ from }) => isIn(from, component)) ?? may[0])?.from
+  return (may.find(({ from }) => from === first) ?? may.find(({ from }) => isIn(from, component)) ?? may[0])?.from
 }
 /** The actions of its own that may be requested of a component. */
 export const requestable = (watches: readonly Watch[], component: string): readonly string[] => [...new Set(watches.flatMap(({ components }) => components.get(component)?.['may be requested'] ?? []))]
@@ -98,9 +112,3 @@ export const unheard = (panels: readonly Panel[], watches: readonly Watch[]): re
   })
 /** What those panels point at now. */
 export const pointedAt = (panels: readonly Panel[]): ReadonlySet<string> => new Set(panels.flatMap(({ held, visual }) => namesFrom(held, followed(visual, held).points)))
-
-type Listed = { readonly role: { readonly for?: readonly string[] | null }; readonly 'may be changed'?: readonly string[] }
-/** Whether this agent may take a role: the server says `take` in the list of roles (forms 11). STAND-IN: while the package tells it of no
- *  role at all, every role is offered but those for engines alone, and the server refuses. It goes when the package tells it. */
-export const mayTake = (role: Listed, all: readonly Listed[]): boolean =>
-  all.some(one => one['may be changed'] !== undefined) ? role['may be changed']?.includes('take') === true : role.role.for?.some(whom => whom !== 'engine') ?? true

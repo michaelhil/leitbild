@@ -9,7 +9,7 @@ import { overTheNet } from '../over-the-net.ts'
 import { createTextView } from '../text-view.ts'
 import { addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
-import { calledIn, linesIn, mayTake, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, standing, unheard } from '../scenario/shown.ts'
+import { calledIn, linesIn, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, standing, unheard } from '../scenario/shown.ts'
 import { lineInWords, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
@@ -184,14 +184,12 @@ test('panels: a role that is taken, one that opens by itself, one that is chosen
   await session.request(undefined, '/', 'end')
 }, 30_000)
 
-test('the address says a session and its roles; ways are read from data; a role is offered where the server says so', () => {
+test('the address says a session and its roles; and ways are read from data', () => {
   const address = addressOf('7kq2', ['/desk', '/ferry/bridge'])
   expect(address).toBe('?session=7kq2&role=/desk&role=/ferry/bridge')
   expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'] })
   const at = { lon: 10, lat: 59 }
   expect(linesIn({ lines: [{ points: [{ at, name: 'A' }, { at, stop: { name: 'B' } }, { at }] }, { points: 3 }] })).toEqual([[{ at, name: 'A' }, { at, name: 'B' }, { at }]])
-  const open = { role: { for: ['person'] }, 'may be changed': ['take'] }, shut = { role: { for: ['person two'] } }
-  expect([mayTake(open, [open, shut]), mayTake(shut, [open, shut])]).toEqual([true, false])
 })
 
 test('no two panels, and no two drawings, have one name', () => {

@@ -11,7 +11,7 @@
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
-  import { type ToChange, calledIn, definitionOf, linesOf, mayTake, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
   const { client, session, from: asked, map: style, goes }: {
@@ -36,16 +36,18 @@
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
   const speeds = $derived([...new Set([0, 1, 10, 60, top?.speed ?? 1])].filter(speed => speed <= (top?.limits?.speed ?? Infinity)).sort((a, b) => a - b))
 
-  const reach: Reach = {
+  /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
+  const reachFrom = (first?: string): Reach => ({
     get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
-      const role = roleFor(watches, component, action)
+      const role = roleFor(watches, component, action, first)
       return role === undefined ? { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' } : session.request(role, component, action, sent)
     },
-    hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action) ?? '', component, action, sent, hears)),
+    hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
     choose: component => { chosen = component },
-  }
+  })
+  const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
 
   const learning = new Set<string>()
   const learn = (of: string | undefined): void => {
@@ -76,7 +78,7 @@
     const answer = await session.roles()
     if (!answer.done) { wrong = saidBy(answer); return }
     const list = answer.seen as unknown as readonly { readonly name: string; readonly of: string; readonly role: RoleForm; readonly 'may be changed'?: readonly string[] }[]
-    roles = list.map(role => ({ name: role.name, of: role.of, for: (role.role.for ?? []).join(', '), most: role.role['at most'] ?? undefined, may: mayTake(role, list) }))
+    roles = list.map(role => ({ name: role.name, of: role.of, for: (role.role.for ?? []).join(', '), most: role.role['at most'] ?? undefined, may: role['may be changed']?.includes('take') === true }))
     for (const { of } of roles) learn(of)
     const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
     for (const role of has) if (!watches.some(each => each.from === role)) await watch(role, role === first)
@@ -135,7 +137,7 @@
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. Trying again.</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
-    {#each own.filter(({ visual }) => visual.wide !== true) as one (one.held.name)}<PanelOf panel={one} {reach} named={one.held.role !== undefined} />{/each}
+    {#each own.filter(({ visual }) => visual.wide !== true) as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
     {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} />{/key}{/if}
     {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
 
@@ -159,7 +161,7 @@
     {/if}
   </aside>
   <div class="map" bind:this={place}></div>
-  {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} {reach} named />{/each}</div>{/if}
+  {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>
 
 <style>
