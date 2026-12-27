@@ -1,0 +1,143 @@
+// What the lanes needed of the package while the engines were built, each held by a test.
+import { expect, test } from 'bun:test'
+import { type Answer, type Data, type Done, type Engine, type EngineCode, type Named, type Read, checkDefinition, readOf } from '../src/index.ts'
+import { ADA, ONE, TWO, atDesk, begin, code, definition, done, from, handOf, scenario } from './town.ts'
+
+const means = 'm'
+/** It counts in its code and shows only every tenth; what it counted it gives when the session requests all it carries. */
+const counting: EngineCode = read => {
+  const own = read.component(read.engine)!.variables
+  let count = (own.carried as Named<Data> | null | undefined)?.count as number | undefined ?? 0
+  return {
+    compute: (to, read) => { count += to - read.computedTo; return { variables: { [read.engine]: { tens: Math.floor(count / 10), carried: null } } } },
+    carryOut: (_request, read) => { count += 5; return { done: true, variables: { [read.engine]: { carried: { count } } } } },
+    carries: read => { if (count === 13) throw new Error('not at 13'); return { [read.engine]: { carried: { count } } } },
+  }
+}
+const counter = definition('a/counter', means, { engine: { code: 'counting', moves: [] }, actions: { more: { means } },
+  variables: { tens: { is: 0, means }, carried: { sort: 'data', for: ['engine'], means } } })
+
+test('7: a definition of another may say variables and actions more, and the engine of the one moves it', async () => {
+  const warm: EngineCode = () => ({ compute: (to, read) => ({ variables: Object.fromEntries(read.moves.map(name => [name, { heat: to }])) }),
+    carryOut: (request, read) => ({ done: true, told: `${request.action} of ${read.component(request.component)!.ofs.join(' and ')}` }) })
+  const { session, to, seen } = await atDesk('a/one', [definition('a/hot pump', means, { of: 'pwr/pump', variables: { heat: { is: 0, means } }, actions: { cool: { means } } }),
+    definition('a/heater', means, { engine: { code: 'warm', moves: ['pwr/pump'] } }), scenario('a/one', { heater: { of: 'a/heater' }, p: { of: 'a/hot pump' } })], { code: { ...code, warm } })
+  await session.pass(3)
+  expect(await seen('/p')).toMatchObject({ 'moved by': '/heater', variables: { running: true, heat: 3 }, 'may be requested': ['start', 'stop', 'drive', 'cool'] })
+  expect((await to('cool', '/p')).told).toBe('cool of a/hot pump and pwr/pump')
+})
+
+test('39: what a variable is for the engine alone no look, link, log, line or other engine is told, and what is kept goes on from it', async () => {
+  const read: (Named<Data> | undefined)[] = [], other: EngineCode = () => ({ compute: (_to, on) => { read.push(on.component('/it')?.variables); return {} } })
+  const { session, port, to, seen, look } = await atDesk('a/one', [counter, definition('a/other', means, { engine: { code: 'other', moves: [] } }), scenario('a/one', {
+    it: { of: 'a/counter' }, linked: { of: 'a/counter copy', link: { to: 'it' } }, other: { of: 'a/other' }, log: { of: 'tools/log', parameters: { of: ['it.carried', 'it.tens'] } } }),
+    definition('a/counter copy', means, { variables: { tens: { is: 0, means }, carried: { sort: 'data', means } } })], { code: { ...code, counting, other } })
+  const told: Answer[] = []
+  told.push(await session.look(ONE, { from, component: '/', open: true }, one => told.push(one)))
+  await session.pass(6)
+  told.push(await to('more', '/it'), await look('/'), await look('/it'), await look('/linked'), await look('/log'))
+  await session.pass(1)
+  expect(JSON.stringify([told, read, await look('/', { since: 0 })])).not.toContain('"carried":')
+  expect(read.at(-1)).toEqual({ tens: 0 })
+  await to('keep', '/', { as: 'agent/one/a', means })
+  expect((await port.read('agent/one/a'))!.contains!.it!.variables).toEqual({ tens: 1, carried: { count: 12 } })
+  expect(done(await look('/it'))).not.toHaveProperty('seen.variables.carried')
+  const again = await atDesk('agent/one/a', [], { definitions: port, name: 'try-2', code: { ...code, counting, other } })
+  await again.session.pass(8), await session.pass(8)
+  expect([(await seen('/it')).variables, (await again.seen('/it')).variables]).toEqual([{ tens: 2 }, { tens: 2 }])
+})
+test('39: only a variable is for the engine, and for nobody else', () => {
+  const faults = (more: object): string => JSON.stringify(checkDefinition(definition('a/x', means, more)).faults ?? [])
+  expect(faults({ variables: { x: { is: 0, means, for: ['person'] } } })).toContain('variables.x.for')
+  for (const [list, at] of [['parameters', 'parameters.x.for'], ['properties', 'properties.x.for']] as const) expect(faults({ [list]: { x: { is: 0, means, for: ['engine'] } } })).toContain(at)
+  expect(faults({ actions: { go: { means, with: { x: { sort: 'number', means, for: ['engine'] } } } } })).toContain('actions.go.with.x.for')
+})
+test('39, 98: what an engine carries goes along in what it was: taken in again it goes on from it; one that cannot give it is let go all the same', async () => {
+  const { session, to, variables } = await atDesk('a/one', [counter, scenario('a/one', { yard: { of: 'road/town', contains: { it: { of: 'a/counter' } } } })], { code: { ...code, counting } })
+  await session.pass(8)
+  const out = await to('take out', '/yard')
+  expect(out.was).toMatchObject({ contains: { it: { variables: { carried: { count: 8 } } } } })
+  await to('take in', '/', out.was as object)
+  await session.pass(3)
+  expect(await variables('/yard/it')).toEqual({ tens: 1 })
+  const set = await to('set', '/yard/it', { of: 'a/counter' })
+  expect(set.was).toMatchObject({ variables: { carried: { count: 11 } } })
+  await to('set', '/yard/it', set.was as object)
+  await session.pass(2)
+  const last = await to('take out', '/yard')
+  expect(last.told).toContain('What /yard/it carried is not in what was: its code failed: not at 13.')
+  expect(JSON.stringify(last.was)).not.toContain('"count"')
+})
+
+test('29: an engine reads the day, the names of its files and what is connected with itself; what is as it was is the same data', async () => {
+  const reads: Read[] = [], asItReads: EngineCode = () => ({ compute: (_to, read) => { reads.push(read); return {} } })
+  const { session, to } = await atDesk('a/one', [definition('a/reader', means, { engine: { code: 'reads', moves: ['road/ambulance'],
+    files: [{ file: 'b', checksum: 'x' }, { file: 'a', checksum: 'y' }] } }), scenario('a/one', { far: { of: 'pwr/bus' },
+      yard: { of: 'road/town', contains: { it: { of: 'a/reader', connected: ['../far'] }, amb: { of: 'road/ambulance' } } } }, { session: { date: '2026-12-24T18:00:00+01:00' } })],
+  { code: { ...code, reads: asItReads } })
+  await session.pass(1)
+  const [first, last] = [reads[0]!, reads.at(-1)!], amb = (read: Read) => read.component('/yard/amb')!
+  expect([last.date, last.files, last.component('/far')?.of, last.component('/instructor')]).toEqual(['2026-12-24T18:00:00+01:00', ['b', 'a'], 'pwr/bus#1', undefined])
+  expect([amb(first).variables === amb(last).variables, amb(first).parameters === amb(last).parameters]).toEqual([true, true])
+  await to('set', '/yard/amb', { parameters: { speed: 5 } })
+  expect([amb(reads.at(-1)!).variables === amb(last).variables, amb(reads.at(-1)!).parameters]).toEqual([true, { speed: 5 }])
+  expect(readOf('/it', { '/it': {} }, { date: 'x', files: { a: new Uint8Array() } })).toMatchObject({ date: 'x', files: ['a'] })
+})
+
+test('86: the list of roles says of each whether it is for the agent that looks', async () => {
+  const { session } = await begin('site/region'), mine = async (agent: string): Promise<unknown[]> =>
+    ((await session.look(agent) as Done).seen as Named<Data>[]).filter(one => (one['may be changed'] as string[] | undefined)?.includes('take')).map(one => one.name)
+  expect([await mine(ONE), await mine(TWO), await mine(ADA)]).toEqual([['/instructor', '/owner'], ['/instructor'], ['/instructor', '/guest']])
+})
+
+test('92: a look waits for no engine that computes, but for what its agent requested before; what stays open goes in turn', async () => {
+  let goes: () => void = () => undefined, waits = false
+  const slow: EngineCode = () => ({ compute: (to, read) => new Promise(tell => { const does = (): void => tell({ variables: { [read.engine]: { at: to } } } as never); if (waits) goes = does; else does() }) })
+  const at: EngineCode = async read => { const made = await slow(read) as Engine
+    return { compute: async (to, now) => { await made.compute(to, now); return { variables: { [now.engine]: { tens: to } } } } } }
+  const { session, look, to } = await atDesk('a/one', [definition('a/slow', means, { engine: { code: 'at', moves: [] }, variables: { tens: { is: 0, means } } }),
+    scenario('a/one', { it: { of: 'a/slow' }, amb: { of: 'road/ambulance' } })], { code: { ...code, at } })
+  done(await session.request(TWO, { component: from, action: 'take' }))
+  await session.pass(1)
+  waits = true
+  // Sent while nothing computes yet, and while it computes: both are answered before it is done.
+  const passes = session.pass(1), early = look('/it')
+  expect([(await early).time, (await look('/it')).seen]).toMatchObject([1, { variables: { tens: 1 } }])
+  const order: string[] = [], note = (name: string) => (answer: Answer): void => void order.push(`${name} ${(answer as Done).time}`)
+  const all = [to('set', '/amb', { parameters: { speed: 3 } }).then(note('set')), look('/amb').then(note('mine')),
+    session.look(ONE, { from, component: '/it', open: true }, () => undefined).then(note('open'))]
+  await session.look(TWO, { from, component: '/amb' }).then(note('other'))
+  expect(order).toEqual(['other 1'])
+  waits = false
+  goes()
+  await Promise.all([passes, ...all])
+  expect(order).toEqual(['other 1', 'set 2', 'mine 2', 'open 2'])
+})
+
+test('105: an engine reads that a request held open has ended, with its last data, however it ended', async () => {
+  const heard: object[] = [], rider: EngineCode = () => ({
+    compute: (_to, read) => { heard.push(...read.requested.filter(one => one.component !== from).map(({ component, action, with: sent, done }) => ({ component, action, sent, done }))); return {} },
+    carryOut: () => ({ done: true }) })
+  const { session } = await atDesk('a/one', [definition('a/rider', means, { engine: { code: 'rider', moves: [] }, actions: { steer: { means, with: { go: { sort: 'number', means } } } } }),
+    definition('a/lever', means, { actions: { push: { means, with: { go: { sort: 'number', means } } } } }),
+    scenario('a/one', { it: { of: 'a/rider' }, lever: { of: 'a/lever', link: { to: 'it', as: { push: 'steer' } } } })], { code: { ...code, rider } })
+  const steer = (go: number, component = '/it', open = true, until?: AbortSignal): Promise<Answer> => session.request(ONE, { from, component,
+    action: component === '/it' ? 'steer' : 'push', with: { go }, once: component.slice(1), ...(open ? { open: true } : {}) }, until)
+  const gone = new AbortController()
+  for (const go of [1, 2]) done(await steer(go, '/it', true, gone.signal)), await session.pass(1)
+  expect(heard).toEqual([])
+  // Whoever held it is cut off.
+  gone.abort()
+  await session.pass(1)
+  expect(heard).toEqual([{ component: '/it', action: 'steer', sent: { go: 2 }, done: true }])
+  done(await steer(3, '/lever'))
+  await session.pass(1)
+  done(await steer(4, '/lever', false))
+  await session.pass(1)
+  expect(heard.slice(1)).toContainEqual({ component: '/it', action: 'steer', sent: { go: 4 }, done: true })
+  // What is not held open the engine carried out itself, and it is not told it again.
+  done(await handOf(session).to('steer', '/it', { go: 5 }))
+  const { length } = heard
+  await session.pass(1)
+  expect(heard).toHaveLength(length)
+})

@@ -9,7 +9,7 @@ import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
 import { cutLogs, lastLine, next } from './lines.ts'
-import { inScenario, isIn, isPart, scenarioOf } from './names.ts'
+import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { directlyIn, nearIn, variablesOf } from './near.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
 import { fits, sortOf } from './spec.ts'
@@ -17,25 +17,34 @@ import { whereOf } from './where.ts'
 
 export const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
-/** What an engine may read (29): itself, the scenario it is in, what is connected to what it moves, what a role it has taken sees. */
+/** Parameters with full names, once for as long as they are the same: an engine may compare them. */
+const inFull = new WeakMap<Named<Data>, Named<Data>>()
+const parametersOf = ({ name, definition, parameters }: InCopy): Named<Data> => {
+  const found = inFull.get(parameters) ?? fullNames(definition.parameters, parameters, scenarioOf(name) ?? '/')
+  inFull.set(parameters, found)
+  return found
+}
+/** What an engine may read (29): itself, the scenario it is in, what is connected to it and to what it moves, what a role it has taken sees. */
 export const readFor = (on: Inside, engine: string): Read => {
   const { copy } = on, near = nearIn(copy), around = scenarioOf(engine) ?? '/', own = copy.get(engine)!, moves = near.moves.get(engine) ?? []
   const roles = near.roles.filter(name => hasTaken(`engine ${engine}`, copy.get(name))), rights = roles.map(name => rightsOf(copy.get(name)))
   let connected: Set<string> | undefined
   const mayRead = (name: string): boolean => name === engine || isIn(name, around) || rights.some(role => role.sees(name))
-    || (connected ??= new Set(moves.flatMap(moved => near.connected.get(moved) ?? []))).has(name)
+    || (connected ??= new Set([engine, ...moves].flatMap(moved => near.connected.get(moved) ?? []))).has(name)
   const read = new Map<string, ReadComponent>()
   return {
-    engine, moves, roles, computedTo: own.engine!['computed to'],
+    engine, moves, roles, computedTo: own.engine!['computed to'], files: own.engine!.files.map(one => one.file),
+    ...(on.says.date === undefined ? {} : { date: on.says.date }),
     component: name => {
       const found = read.get(name), here = found ?? !mayRead(name) ? undefined : copy.get(name)
       if (here === undefined) return found
       const { definition } = here, where = whereOf(copy, name)
       const one: ReadComponent = {
-        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here), connected: near.connected.get(name) ?? [], contains: directlyIn(here),
+        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here, name === engine || near.movedBy.get(name) === engine),
+        connected: near.connected.get(name) ?? [], contains: directlyIn(here),
         properties: Object.fromEntries(Object.entries(definition.properties ?? {}).flatMap(([property, spec]) =>
           (spec.is === undefined ? [] : [[property, spec.is]]))),
-        parameters: fullNames(definition.parameters, here.parameters, scenarioOf(name) ?? '/'), actions: Object.keys(definition.actions ?? {}),
+        parameters: parametersOf(here), actions: Object.keys(definition.actions ?? {}),
         ...(here.at ? { at: here.at } : {}), ...(where ? { where } : {}), ...(here.role ? { taken: here.role['taken by'].length > 0 } : {}),
       }
       read.set(name, one)
@@ -113,23 +122,29 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     }
     if (now !== undefined) copy.put({ ...here, variables: now })
   }
-  for (const name of gave.takesOut ?? []) {
+  const out = gave.takesOut ?? [], roots: string[] = [], fresh: InCopy[] = []
+  for (const name of out) {
     if (near.movedBy.get(name) !== engine || !isIn(name, engine)) return `it takes ${name} out, which it does not move in itself`
     const taken = within(copy, name).find(here => here.role?.['taken by'].length)
     if (taken !== undefined) return `it takes ${name} out, and the role ${taken.name} is taken`
-    dropFrom(copy, name)
   }
+  if (out.length > 0) dropFrom(copy, ...out)
   for (const [name, use] of Object.entries(gave.takesIn ?? {})) {
     const full = inScenario(engine, name)
     if (!isPart(name) || use.of === undefined || copy.has(full))
       return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
     const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits,
-      already: copy.size }, full, use)
-    putIn(copy, grown.here)
-    const names = grown.here.map(here => here.name), wrong = [...grown.refused, ...wrongIn(copy, names)][0]
+      already: copy.size + fresh.length }, full, use), wrong = grown.refused[0]
     if (wrong !== undefined) return `it takes in "${name}": ${wrong.component}: ${wrong.why}`
-    if (nearIn(copy).movedBy.get(full) !== engine) return `it takes in "${name}", which it does not move`
-    for (const inner of names) if (copy.get(inner)!.engine !== undefined) await startEngine(on, inner)
+    roots.push(full), fresh.push(...grown.here)
+  }
+  // What is near is worked out once, with everything that one answer takes in.
+  if (roots.length > 0) {
+    putIn(copy, fresh, roots)
+    const wrong = wrongIn(copy, fresh.map(here => here.name))[0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
+    if (wrong !== undefined) return `what it takes in does not fit: ${wrong.component}: ${wrong.why}`
+    if (not !== undefined) return `it takes in "${lastPart(not)}", which it does not move`
+    for (const { name, engine } of fresh) if (engine !== undefined) await startEngine(on, name)
   }
   for (const [name, variables] of Object.entries(gave.writes ?? {})) {
     const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at'
@@ -179,8 +194,9 @@ export const round = async (on: Inside, to: number, which: 'all' | 'once more' |
     if (runs === undefined || (which === 'started' && copy.get(name)!.engine!.left)) return false
     return which !== 'once more' || (runs.reads && runs.told < on.count && readFor(on, name).requested.length > 0)
   })
+  on.isComputing = true, on.looks?.()
   const all = await Promise.all(names.map(name => computeOnce(on, name, to)))
-  on.time = to
+  on.isComputing = false, on.time = to
   for (const [i, name] of names.entries()) {
     if (copy.get(name)?.runs === undefined) continue
     const journal = copy.begin(), waits = on.later.length, gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)

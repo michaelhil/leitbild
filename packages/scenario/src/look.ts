@@ -11,7 +11,7 @@ import { linesTold } from './lines.ts'
 import { inScenario, lastPart, nameFrom, plainName, scenarioOf } from './names.ts'
 import { from, nearIn, through, variablesOf } from './near.ts'
 import { type Rights, hasTaken, places, rightsOf, seenNames, seenRole, toldTo } from './rights.ts'
-import { isScenario } from './take.ts'
+import { isScenario, notFor } from './take.ts'
 import { asText } from './text.ts'
 import { whereOf } from './where.ts'
 
@@ -81,7 +81,7 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   if (sent.from === undefined) return list(nearIn(on.copy).roles.map(name => {
     const here = on.copy.get(name)!, forWhom = here.role!.for
     return { name, of: here.of, role: tidy<Named<Data>>({ for: forWhom.length > 0 ? forWhom : ['whoever started'],
-      'at most': here.role!['at most'] }) }
+      'at most': here.role!['at most'] }), ...(notFor(on, here, agent) === undefined ? { 'may be changed': ['take'] } : {}) }
   }))
   const found = roleFor(on, agent, sent.from)
   if ('done' in found) return found

@@ -3,6 +3,7 @@
 
 import type { Copy, InCopy, Wrong } from './copy.ts'
 import { type Data, type Named, saidOf } from './data.ts'
+import type { Definition } from './form.ts'
 import { fullName, inScenario, plainName, scenarioOf } from './names.ts'
 
 export type Near = {
@@ -82,14 +83,25 @@ readonly name: string } | undefined => {
   }
   return { at, name: called }
 }
-/** The variables a component shows: a linked one shows those of the other as its own (14). */
-export const variablesOf = (copy: Copy, here: InCopy): Named<Data> => {
-  if (here.link === undefined) return here.variables
+const own = new WeakMap<Definition, readonly string[]>()
+/** The variables that a definition says are for the engine alone (39). */
+export const forEngine = (definition: Definition): readonly string[] => {
+  const found = own.get(definition)
+    ?? Object.entries(definition.variables ?? {}).flatMap(([name, spec]) => (spec.for === undefined ? [] : [name]))
+  own.set(definition, found)
+  return found
+}
+/** The variables a component shows: a linked one shows those of the other as its own (14). `toEngine`: to the engine that moves it. */
+export const variablesOf = (copy: Copy, here: InCopy, toEngine = false): Named<Data> => {
+  const hidden = toEngine ? [] : forEngine(here.definition)
+  if (here.link === undefined && hidden.length === 0) return here.variables
   const out: { [name: string]: Data } = { ...here.variables }
+  for (const name of hidden) delete out[name]
+  if (here.link === undefined) return out
   for (const name of Object.keys(here.definition.variables ?? {})) {
     const end = through(copy, here, 'variables', name)
     if (end === undefined) continue
-    const now = saidOf(end.at.variables, end.name)
+    const now = forEngine(end.at.definition).includes(end.name) ? undefined : saidOf(end.at.variables, end.name)
     if (now === undefined) delete out[name]
     else out[name] = now
   }

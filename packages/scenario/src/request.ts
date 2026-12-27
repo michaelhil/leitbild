@@ -14,7 +14,7 @@ import { addLine, heardOf, lastLine } from './lines.ts'
 import { TELL, notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, scenarioOf } from './names.ts'
-import { nearIn, through } from './near.ts'
+import { forEngine, nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
 import { type Rights, fullNames, seenNames } from './rights.ts'
 import { fitting, namesWrong, setOne } from './set.ts'
@@ -181,8 +181,8 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
   const journal = copy.begin(), waits = on.later.length, gave = await call(on, () => runs.engine.carryOut!(request, readFor(on, engine))),
     before = at.variables
   const why = isRefusal(gave) ? gave.why : await give(on, engine, gave)
-  const isSo = copy.get(at.name)?.variables ?? {}, now = Object.keys(isSo).filter(variable =>
-    !same(isSo[variable], saidOf(before, variable))), fresh = started(on, journal.before)
+  const isSo = copy.get(at.name)?.variables ?? {}, hidden = forEngine(at.definition),
+    now = Object.keys(isSo).filter(variable => !hidden.includes(variable) && !same(isSo[variable], saidOf(before, variable))), fresh = started(on, journal.before)
   if (why !== undefined || sent.tried) journal.back(), on.later.length = waits, await end(on, fresh)
   else journal.stay(), await end(on, gone(on, journal.before)), carryLater(on)
   if (isRefusal(gave) || why !== undefined)
@@ -220,7 +220,7 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
       const line = addLine(on, tidy<Omit<Line, 'n' | 'time'>>({
         component: sent.component, by: who.agent, from: sent.from, action: sent.action, with: sent.with ?? {},
         answer: done.answer, once: sent.once, through: done.through }))
-      heardOf(on, line, done)
+      heardOf(on, line, done.answer.done && done.request ? { request: done.request } : done)
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
     }
     // What is refused while it is open is only answered: what was carried out before holds, and is what the line has.
@@ -231,7 +231,7 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     }
     on.openRequests.set(key, tidy({
       who, from: sent.from!, component: sent.component, action: sent.action, once: sent.once!, with: sent.with ?? {}, answer: done.answer,
-        through: done.through, carriedBy: done.carriedBy,
+        through: done.through, request: done.request,
     }) as never)
     await requestsOfEngines(on)
     if (sent.open) return { ...done.answer, n: on.count, time: done.answer.time ?? on.time }

@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { type Definition, type Definitions, type Named, type Use, checkDefinition, readDefinitionName } from '@leitbild/scenario'
+import { type Definition, type Definitions, type Named, checkDefinition, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 
 /** The port, and what whoever holds sessions needs beside it. */
 export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
@@ -31,12 +31,6 @@ const byPeople = (name: string): boolean => !/^(session|agent)(\/|$)/.test(name)
 const isSession = (name: string): boolean => /^session\/[^/]+$/.test(name)
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 const ifThere = (failure: unknown): undefined => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure }
-/** A definition with every definition that it names under `of`, itself or in what it contains, named as `named` says. */
-const naming = <T extends Definition | Use>(said: T, named: (name: string) => string): T => ({
-  ...said, ...(said.of === undefined ? {} : { of: named(said.of) }),
-  ...(said.contains === undefined ? {} : { contains: Object.fromEntries(Object.entries(said.contains).map(([name, use]) => [name, use && naming(use, named)])) }),
-})
-const namesIn = (said: Definition): string[] => { const all: string[] = []; naming(said, name => (all.push(name), name)); return all }
 
 /** Reads what people wrote, by name. Every fault is told at once, each with its file. */
 export const writtenByPeople = async (folders: readonly string[]): Promise<Map<string, Definition>> => {
