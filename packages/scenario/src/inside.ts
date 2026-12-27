@@ -7,6 +7,7 @@ import type { Data, Named } from './data.ts'
 import { type Answer, type Limits, type Line, type SessionForm, type Use } from './form.ts'
 import type { Given, Told } from './given.ts'
 import type { LogLines } from './lines.ts'
+import { readAgent } from './names.ts'
 import type { Reader, Who } from './whole.ts'
 
 /** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
@@ -53,8 +54,11 @@ export type Inside = {
   readonly lastFrom: Map<string, number>
   readonly sent: Map<string, readonly number[]>
 }
-export const comes = (on: Inside, role: string | undefined, agent: string): void => { on.left = 0;
-if (role !== undefined) on.lastFrom.set(`${role}\n${agent}`, on.real) }
+/** An agent comes. An engine is none: what it requests keeps no session from resting (78, 82). */
+export const comes = (on: Inside, role: string | undefined, by: string): void => {
+  if (readAgent(by)?.is !== 'engine') on.left = 0
+  if (role !== undefined) on.lastFrom.set(`${role}\n${by}`, on.real)
+}
 export const WHEN_LEFT = { it: 'rests', after: 30 } as const
 export const whenLeft = (on: Inside): { readonly it: 'rests' | 'runs on' | 'ends'; readonly after: number } =>
   ({ it: on.says['when left']?.it ?? WHEN_LEFT.it, after: on.says['when left']?.after ?? WHEN_LEFT.after })
