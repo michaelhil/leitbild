@@ -52,8 +52,6 @@ export const engine: EngineCode = started => orRefuse(() => {
   /** A run, and who the law has been told sits in it. A name drawn by chance decides when each train is ready, once and for all. */
   const begun = (goesOn?: RunState) =>
     ({ run: createRun(net, norway, trains, crypto.randomUUID(), goesOn), sits: new Set(Object.keys(goesOn?.seats ?? {})) })
-  // MODEL: statement 30 says that an engine holds in variables what it needs later, and 39 that it gives all it carries when the session
-  // keeps. The run is taken as the second: as a variable it would be told every second to everyone who looks at the line.
   const now = begun(left?.run)
   let isBuilt = Boolean(left)
   /** The trains with the cabs they have now. */

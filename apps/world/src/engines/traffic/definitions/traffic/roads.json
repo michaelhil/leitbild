@@ -24,17 +24,14 @@
       "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). One of its files of roads has to have the whole area. Read when the engine starts.",
       "sort": "data"
     },
-    "seed": { "means": "Any text: the same text gives the same traffic, and another text other traffic. Read when the engine starts.", "is": "roads" },
-    "files": {
-      "means": "The files of roads it looks in, in this order: each one that its definition names under \"engine\".",
-      "is": [ "traffic/roads/halden.json", "traffic/roads/moss.json" ]
-    }
+    "seed": { "means": "Any text: the same text gives the same traffic, and another text other traffic. Read when the engine starts.", "is": "roads" }
   },
   "variables": {
     "cars": { "sort": "number", "unit": "count", "means": "how many cars of its own drive now" },
     "drive": {
       "sort": "data",
-      "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs"
+      "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs",
+      "for": ["engine"]
     }
   }
 }

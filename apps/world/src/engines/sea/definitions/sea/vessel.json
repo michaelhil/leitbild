@@ -30,7 +30,7 @@
     "to go": {"sort": "number", "unit": "m", "means": "how far it is to the next berth; not set while it lies, waits on the water, has stopped or is steered by hand"},
     "there at": {"sort": "number", "unit": "s", "means": "about when it is at the next berth, in the time of the session"},
     "leaves at": {"sort": "number", "unit": "s", "means": "when it leaves the berth it lies at, in the time of the session; not set where it is told to wait"},
-    "voyage": {"sort": "data", "means": "all that its engine needs to go on from here; only the engine reads it"}
+    "voyage": {"sort": "data", "means": "all that its engine needs to go on from here; only the engine reads it", "for": ["engine"]}
   },
   "actions": {
     "sail": {"means": "leave the berth now, or sail on where it was told to wait"},

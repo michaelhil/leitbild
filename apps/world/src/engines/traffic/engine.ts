@@ -26,9 +26,7 @@ export const engine: EngineCode = async started => {
   const own = started.component(started.engine)!, said = saidOf(own.parameters), area = areaOf(own.parameters.area), up = northAt(area.middle)
   const { perKm, most } = LEVELS[String(own.parameters.level)]!, kept = own.variables.drive as { readonly said: string; readonly law: Data } | null | undefined
   if (kept && kept.said !== said) return no('What was kept of its cars is of another level, area or seed than it has.', 'Set "drive" to null: its own cars then begin anew.')
-  // MODEL: an engine reads files by the names its definition says under `engine`, and is not told those names (29). So they stand a
-  // second time in the parameter `files`. Proposal: `Read` lists them.
-  const roads = await roadsFor(own.parameters.files as readonly string[], area, started.file)
+  const roads = await roadsFor(started.files, area, started.file)
   const law = traffic({ roads, seed: String(own.parameters.seed), cars: 0, perKm, most, ...(kept ? { kept: JSON.stringify(kept.law) } : {}) })
   law.wake([{ x: area.middle[0], y: area.middle[1], r: area.radius, sight: 0 }])
   let began = false
@@ -46,7 +44,7 @@ export const engine: EngineCode = async started => {
   const unfit = (read: Read): Refusal | undefined => {
     if (saidOf(read.component(read.engine)!.parameters) !== said) return no('Its level, its area and its seed are read when it starts.', 'Take the engine out, and take it in again with what you want.')
     const cars = new Set(isOf(read, CAR))
-    // MODEL: `takes` says what may be taken in, and not by whom (28): so this engine refuses by itself what only it takes in and out.
+    // What only this engine takes in and out it refuses by itself: a definition says what may be taken in, and not by whom (28, 36).
     for (const car of law.cars) if (!car.unit && !cars.has(`${inside}${car.id.replace('car', 'car-')}`)) return no(`The car ${car.id.replace('car', 'car-')} comes and goes with the traffic, and only the engine takes it out.`, 'Take the engine in with a lower level.')
     for (const name of read.moves) {
       const here = read.component(name)!
