@@ -30,10 +30,14 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   return {
     opensAt,
     show: (shows, pointed) => {
-      const parts = Map.groupBy(shows, ({ visual }) => drawingOfAll(visual)), all = parts.get(undefined) ?? []
-      for (const code of new Set([...together.keys(), ...parts.keys()])) {
-        if (code === undefined) continue
-        const has = together.get(code), told = parts.get(code) ?? []
+      const parts = new Map<DrawingOfAll, Shown[]>([...together.keys()].map(code => [code, []])), all: Shown[] = []
+      for (const shown of shows) {
+        const code = drawingOfAll(shown.visual), others = code === undefined ? all : parts.get(code) ?? []
+        others.push(shown)
+        if (code !== undefined) parts.set(code, others)
+      }
+      for (const [code, told] of parts) {
+        const has = together.get(code)
         // What is the same data is not drawn again.
         if (has?.told.length === told.length && has.told.every((one, i) => one === told[i]) && [...has.pointed].join() === [...pointed].join()) continue
         const { drawing } = has ?? { drawing: code(ground, given.chosen) }
