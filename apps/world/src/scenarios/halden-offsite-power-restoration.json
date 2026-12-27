@@ -9,7 +9,7 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Before the fault, note the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
+        "Before the fault, note the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (the bays and the lines of the grid).",
         "When the switchyard is isolated, confirm that its bays are de-energised (no voltage, no frequency) and that the Plants report loss of offsite power; follow the island frequency, the LFDD stages that operate and the reserves.",
         "Restore offsite power: close one Hasle circuit onto the dead switchyard (dead-bus closing), check that the bays are energised and the Plants draw station service from the grid, then close the remaining five circuits; synchro-check limits the voltage-angle difference across each loop you close.",
         "Restore the grid: raise hydro output until the frequency is back within the ±100 mHz standard range, then reconnect the load that automatic under-frequency shedding cut, one stage at a time, without another under-frequency excursion, and re-arm each stage."
@@ -69,7 +69,7 @@
         "halden-four-unit": {
           "of": "grid/halden",
           "at": { "lon": 11.48, "lat": 59.08 },
-          "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
+          "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025", "date": "2026-07-12T04:00:00.000Z" }
         },
         "halden-campus": { "of": "pwr/pwr-campus", "parameters": { "label": "Halden shared campus and switchyard" } }
       }
@@ -84,9 +84,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-hasle-1" },
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1",
+            "action": "open",
             "say": "Inspect the switchyard fault outcome. The scheduled switchyard fault cue was attempted. Inspect circuit positions, each unit’s indications and the grid frequency before drawing conclusions. Check the cue notice for incomplete or uncertain actions. In the Grid operations panel, open Assets to inspect Hasle circuit 1 and its switching controls. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). The Assistant can help explain observed changes.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
@@ -96,9 +95,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-hasle-2" }
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-2",
+            "action": "open"
           }
         },
         "switchyard-busbar-fault 3": {
@@ -106,9 +104,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-hasle-3" }
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-3",
+            "action": "open"
           }
         },
         "switchyard-busbar-fault 4": {
@@ -116,9 +113,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-tegneby-1" }
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-tegneby-1",
+            "action": "open"
           }
         },
         "switchyard-busbar-fault 5": {
@@ -126,9 +122,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-tegneby-2" }
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-tegneby-2",
+            "action": "open"
           }
         },
         "switchyard-busbar-fault 6": {
@@ -136,9 +131,8 @@
           "parameters": {
             "time": 120,
             "label": "Busbar fault isolates the Halden switchyard",
-            "component": "../exercise/halden-four-unit",
-            "action": "open branch",
-            "with": { "branch": "branch:curated-halden-pwr-tegneby-3" }
+            "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-tegneby-3",
+            "action": "open"
           }
         },
         "offsite-power-briefing": {

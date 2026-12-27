@@ -9,7 +9,7 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
+        "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (the bays and the lines of the grid).",
         "Follow the grid frequency and the reserves in steady state; nothing in this session is scheduled to disturb them.",
         "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
         "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
@@ -57,7 +57,7 @@
     "halden-four-unit": {
       "of": "grid/halden",
       "at": { "lon": 11.48, "lat": 59.08 },
-      "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
+      "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025", "date": "2026-07-12T04:00:00.000Z" }
     },
     "halden-shower": {
       "of": "weather/area",
