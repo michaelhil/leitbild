@@ -1,9 +1,10 @@
 // Every example of the forms is taken: one test for each. The examples lie in forms-examples.json, as the forms write them.
 import { expect, test } from 'bun:test'
 import {
-  type Checked, type SessionAction, FORM, checkAnswer, checkAt, checkComponentName, checkDefinition, checkDefinitionName, checkLine, checkMessage, checkNameOrVariable,
-  checkSeen, checkSent, checkSpec, checkUse, checkVisuals,
+  type Checked, type SessionAction, FORM, checkAnswer, checkComponentName, checkDefinition, checkDefinitionName, checkLine, checkMessage, checkNameOrVariable,
+  checkSeen, checkSent, checkSpec, checkUse,
 } from '../src/index.ts'
+import { checkAt, checkVisuals } from './parts.ts'
 
 type Example = { readonly section: string; readonly sort: string; readonly data: unknown }
 const examples: Example[] = await Bun.file(new URL('./forms-examples.json', import.meta.url)).json()
@@ -27,8 +28,8 @@ const checks: { readonly [sort: string]: (x: unknown) => Checked<unknown>[] } = 
   visuals: x => [checkVisuals(x)],
 }
 
-test('the forms have 49 examples, of the eleven sorts', () => {
-  expect(examples.length).toBe(49)
+test('the forms have 58 examples, of the eleven sorts', () => {
+  expect(examples.length).toBe(58)
   expect([...new Set(examples.map(example => example.sort))].sort()).toEqual(Object.keys(checks).sort())
 })
 
@@ -51,7 +52,9 @@ test('what was decided after the examples were written is taken: when a role let
 
 test('the names of the form are those of the table, row by row', () => {
   expect(Object.keys(FORM).sort()).toEqual(concepts.form.map(row => row.where).sort())
-  for (const row of concepts.form) expect([row.where, [...FORM[row.where]!].sort()]).toEqual([row.where, [...row.names].sort()])
+  // Decided for the bridge of a vessel, and not in the table yet.
+  const more: { readonly [where: string]: readonly string[] } = { role: ['at most'] }
+  for (const row of concepts.form) expect([row.where, [...FORM[row.where]!].sort()]).toEqual([row.where, [...new Set([...row.names, ...(more[row.where] ?? [])])].sort()])
 })
 
 test('a full name is read from the scenario of the component that says it', async () => {
