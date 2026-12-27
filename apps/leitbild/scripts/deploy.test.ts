@@ -201,11 +201,15 @@ test('what the server of the sessions, the Host and Agents read for the scenario
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/sessions')
   // Not installed or not running, it holds up neither of the two; and without its file of keys the Host starts as before.
   expect(host).not.toMatch(/^Requires=.*sessions/m)
+  // Each has its own most of memory, and its own start again: what fills the one never stops the other.
+  for (const text of [unit, host]) { expect(text).toMatch(/^MemoryMax=/m); expect(text).toMatch(/^Restart=/m); expect(text).not.toMatch(/^(Slice|PartOf|BindsTo)=/m) }
   expect(host).toContain('EnvironmentFile=-/etc/leitbild/host.env')
   for (const text of [host, agents]) expect(text).toContain('Environment=SESSION_SERVER=http://127.0.0.1:4583')
   for (const name of ['host', 'sessions', 'agents']) expect(await read(`${name}.env.example`)).not.toMatch(/^(LETTING_IN_|ASK_AIS_IN)/m)
   // That an AI may be asked in costs the use of a model: no unit says it, only the owner's own files on the server.
   for (const text of [unit, host, agents, await read('sessions.env.example')]) expect(text).not.toContain('ASK_AIS_IN')
+  // The front believes nobody before it, so that the address it says is the visitor's own: by it the Host counts.
+  expect(front).not.toMatch(/trusted_proxies|X-Forwarded-For/i)
   // The front gives the new addresses to the Host, as it does with all that it does not name.
   const named = [...front!.matchAll(/^\s*@(world|agents|planning) path_regexp \1 (.+)$/gm)].map(match => new RegExp(match[2]!))
   expect(named).toHaveLength(3)
