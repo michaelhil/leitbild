@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "traffic/trip",
+  "means": "A car that drives one way from one place to another, the same each time the scenario is played. Soon after it has arrived the engine takes it out.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Car" },
+    "leave": { "means": "When it drives off, in the time of the session.", "sort": "number", "unit": "s", "limits": [ 0, 86400 ] },
+    "from": { "means": "Where it begins (\"lon\", \"lat\"): it is put on the nearest road.", "sort": "data" },
+    "to": { "means": "Where it drives to (\"lon\", \"lat\"): it is gone soon after it arrives.", "sort": "data" },
+    "via": {
+      "means": "Places on its way under \"list\", in this order: each with \"lon\", \"lat\" and how many seconds it stands there (\"waits\"); with none it drives past.",
+      "sort": "data"
+    }
+  },
+  "variables": {
+    "does": {
+      "is": "waits",
+      "one of": [ "waits", "drives", "stands", "arrived", "cannot drive" ],
+      "means": "what it does now: waits until it leaves; drives; stands at a place on its way or where it arrived; has arrived and is gone from the road; or cannot drive, and \"why\" says why"
+    },
+    "why": { "sort": "text", "means": "where it cannot drive, why" },
+    "heading": { "sort": "number", "unit": "deg", "means": "where its front points, from true north" },
+    "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives" },
+    "next place": { "sort": "number", "means": "the place it drives to or stands at, counted from 0, first those under \"via\"" },
+    "goes on at": { "sort": "number", "unit": "s", "means": "where it stands, when it goes on, in the time of the session" }
+  },
+  "visuals": {
+    "map": { "symbol": "car", "colour": "#8a5a1f", "shows": { "heading": "heading", "label": "label" } },
+    "text": { "shows": { "does": "does", "why": "why", "speed": "speed", "goes on at": "goes on at" } }
+  }
+}
