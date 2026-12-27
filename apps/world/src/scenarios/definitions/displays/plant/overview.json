@@ -1414,6 +1414,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-subcriticality.status",
+      "more": { "ref": "safety-function-subcriticality.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },
@@ -1428,6 +1429,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-core-cooling.status",
+      "more": { "ref": "safety-function-core-cooling.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },
@@ -1442,6 +1444,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-heat-sink.status",
+      "more": { "ref": "safety-function-heat-sink.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },
@@ -1456,6 +1459,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-rcs-integrity.status",
+      "more": { "ref": "safety-function-rcs-integrity.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },
@@ -1470,6 +1474,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-containment.status",
+      "more": { "ref": "safety-function-containment.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },
@@ -1484,6 +1489,7 @@
       "quantity": "state",
       "unit": "",
       "ref": "safety-function-rcs-inventory.status",
+      "more": { "ref": "safety-function-rcs-inventory.meaning", "not beside": ["green"] },
       "states": [
       { "value": "green", "label": "GREEN" },
       { "value": "yellow", "label": "YELLOW" },

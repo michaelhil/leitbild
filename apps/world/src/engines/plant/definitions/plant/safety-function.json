@@ -9,6 +9,7 @@
       "sort": "text",
       "one of": ["green", "yellow", "orange", "red", "unknown", "not-monitored"]
     },
+    "meaning": { "means": "What its status means, or why it is not judged now.", "sort": "text" },
     "procedure": { "means": "The procedure its status sends to. Not set: none.", "sort": "text" },
     "why": { "means": "What was asked and read on the way to its status.", "sort": "text" },
     "checks-met": { "means": "How many of its further checks are met, of those that apply now. Not set: none applies.", "sort": "number", "unit": "count" },

@@ -36,6 +36,10 @@ test('it shows live variables of the plant from one look, and what stands in ala
   expect(before.texts.sgA!.lines).toEqual([expect.any(String), 'LVL 55.0 %', '6.90 MPa'])
   expect(before.texts.rcpA!.lines).toContain('RUN')
   expect([before.texts.rcpA!.tone, before.texts.rcpB!.tone]).toEqual([null, 'warning'])
+  // At power nobody judges whether the reactor is subcritical, and the display says why; of what is green it says no more.
+  const judged = (name: string) => before.readings.find(({ ref }) => ref === `safety-function-${name}.status`)!
+  expect(judged('subcriticality')).toMatchObject({ value: 'not-monitored', why: expect.stringContaining('at power the reactor is critical by design') })
+  expect(judged('heat-sink')).toMatchObject({ value: 'green' }); expect(judged('heat-sink')).not.toHaveProperty('why')
   await act('/unit/plant/rcp-a', 'stop'); await pass(20)
   const after = draws(25)
   expect(after.texts.rcpA!.lines).not.toContain('RUN')
