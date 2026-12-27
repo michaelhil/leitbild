@@ -7,898 +7,900 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 30,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 55,
-          "height": 29,
-          "nodes": [
-            {
-              "id": "safetyBusB",
-              "x": 24.875,
-              "y": 7.5,
-              "width": 0.25,
-              "height": 6,
-              "ports": { "inlet": { "x": 25, "y": 10.5, "face": "left" }, "outlet": { "x": 25, "y": 10.5, "face": "right" } },
-              "text": { "x": 23.645833333333332, "y": 13.75, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "unitAuxTransformer",
-              "x": 4.875,
-              "y": 0.5,
-              "width": 0.25,
-              "height": 5,
-              "ports": { "primary": { "x": 5, "y": 3, "face": "left" }, "secondary": { "x": 5, "y": 3, "face": "right" } },
-              "text": { "x": 4.125, "y": 5.75, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "dcInverterB",
-              "x": 39.875,
-              "y": 1.5,
-              "width": 0.25,
-              "height": 25,
-              "ports": { "acOutlet": { "x": 40, "y": 14, "face": "right" }, "dcInlet": { "x": 40, "y": 14, "face": "left" } },
-              "text": { "x": 38.645833333333336, "y": 26.75, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "vitalBatteryB",
-              "x": 28,
-              "y": 8,
-              "width": 2,
-              "height": 2,
-              "ports": { "chargerPower": { "x": 28, "y": 9, "face": "left" }, "outlet": { "x": 30, "y": 9, "face": "right" } },
-              "text": { "x": 27.4375, "y": 10, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "dieselGeneratorB",
-              "x": 1,
-              "y": 9,
-              "width": 2,
-              "height": 2,
-              "ports": { "outlet": { "x": 3, "y": 10, "face": "right" } },
-              "text": { "x": 0.4166666666666667, "y": 11, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "bottom" }
-            },
-            {
-              "id": "offsiteBreakerB",
-              "x": 13,
-              "y": 7,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 13, "y": 8, "face": "left" }, "outlet": { "x": 15, "y": 8, "face": "right" } },
-              "text": { "x": 12.020833333333334, "y": 9, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "dieselBreakerB",
-              "x": 8,
-              "y": 10,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 8, "y": 11, "face": "left" }, "outlet": { "x": 10, "y": 11, "face": "right" } },
-              "text": { "x": 7.020833333333333, "y": 12, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "offsiteGrid",
-              "x": 1,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "outlet": { "x": 3, "y": 1, "face": "right" } },
-              "text": { "x": 1.125, "y": 2, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "plantControlsLoadB",
-              "x": 42,
-              "y": 1,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 42, "y": 2, "face": "left" } },
-              "text": { "x": 44, "y": 1.3333333333333333, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "dcNonessentialLoadB",
-              "x": 42,
-              "y": 4,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 42, "y": 5, "face": "left" } },
-              "text": { "x": 44, "y": 4.666666666666667, "width": 5.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "auxFeedwaterTurbineSteamValveB",
-              "x": 42,
-              "y": 7,
-              "width": 2,
-              "height": 2,
-              "ports": { "motorPower": { "x": 42, "y": 8, "face": "left" } },
-              "text": { "x": 44, "y": 7, "width": 4.25, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "turbine",
-              "x": 1,
-              "y": 4,
-              "width": 2,
-              "height": 2,
-              "ports": { "generatorOutput": { "x": 3, "y": 5, "face": "right" } },
-              "text": { "x": 0.4375, "y": 6, "width": 3.125, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "s1",
-              "x": 29,
-              "y": 12,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 29, "y": 13, "face": "left" } },
-              "text": { "x": 30, "y": 12.333333333333334, "width": 8, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 14,
-              "y": 1,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 14, "y": 2, "face": "left" } },
-              "text": { "x": 15, "y": 1.3333333333333333, "width": 7.333333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "deltaTChannelB",
-              "x": 42,
-              "y": 10,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 42, "y": 11, "face": "left" } },
-              "text": { "x": 44, "y": 10, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "auxFeedwaterValveB",
-              "x": 42,
-              "y": 13,
-              "width": 2,
-              "height": 2,
-              "ports": { "motorPower": { "x": 42, "y": 14, "face": "left" } },
-              "text": { "x": 44, "y": 13, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "steamGeneratorReliefValveB",
-              "x": 42,
-              "y": 16,
-              "width": 2,
-              "height": 2,
-              "ports": { "motorPower": { "x": 42, "y": 17, "face": "left" } },
-              "text": { "x": 44, "y": 16, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "deltaTChannelD",
-              "x": 42,
-              "y": 19,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 42, "y": 20, "face": "left" } },
-              "text": { "x": 44, "y": 19, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "auxFeedwaterValveD",
-              "x": 42,
-              "y": 22,
-              "width": 2,
-              "height": 2,
-              "ports": { "motorPower": { "x": 42, "y": 23, "face": "left" } },
-              "text": { "x": 44, "y": 22, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "steamGeneratorReliefValveD",
-              "x": 42,
-              "y": 25,
-              "width": 2,
-              "height": 2,
-              "ports": { "motorPower": { "x": 42, "y": 26, "face": "left" } },
-              "text": { "x": 44, "y": 25, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "safety-bus-b-to-integrated-charger-b.0", "points": [[25, 9], [28, 9]], "gaps": [] },
-            { "id": "s1.edge", "points": [[25, 13], [29, 13]], "gaps": [] },
-            { "id": "unit-aux-transformer-to-offsite-breaker-b.0", "points": [[5, 5], [11.5, 5], [11.5, 8], [13, 8]], "gaps": [] },
-            { "id": "s0.edge", "points": [[5, 2], [14, 2]], "gaps": [] },
-            { "id": "inverter-b-to-controls-load-b.0", "points": [[40, 2], [42, 2]], "gaps": [] },
-            { "id": "inverter-b-to-discretionary-load-b.0", "points": [[40, 5], [42, 5]], "gaps": [] },
-            { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor.0", "points": [[40, 8], [42, 8]], "gaps": [] },
-            { "id": "inverter-b-to-delta-t-channel-b.0", "points": [[40, 11], [42, 11]], "gaps": [] },
-            { "id": "inverter-b-to-auxFeedwaterValveB-motor.0", "points": [[40, 14], [42, 14]], "gaps": [] },
-            { "id": "inverter-b-to-steamGeneratorReliefValveB-motor.0", "points": [[40, 17], [42, 17]], "gaps": [] },
-            { "id": "inverter-b-to-delta-t-channel-d.0", "points": [[40, 20], [42, 20]], "gaps": [] },
-            { "id": "inverter-b-to-auxFeedwaterValveD-motor.0", "points": [[40, 23], [42, 23]], "gaps": [] },
-            { "id": "inverter-b-to-steamGeneratorReliefValveD-motor.0", "points": [[40, 26], [42, 26]], "gaps": [] },
-            { "id": "battery-b-to-inverter-b.0", "points": [[30, 9], [40, 9]], "gaps": [] },
-            { "id": "diesel-generator-b-to-breaker-b.0", "points": [[3, 10], [6.5, 10], [6.5, 11], [8, 11]], "gaps": [] },
-            { "id": "offsite-breaker-b-to-safety-bus-b.0", "points": [[15, 8], [25, 8]], "gaps": [] },
-            { "id": "diesel-breaker-b-to-safety-bus-b.0", "points": [[10, 11], [11.5, 11], [11.5, 12], [25, 12]], "gaps": [] },
-            { "id": "offsite-grid-to-unit-aux-transformer.0", "points": [[3, 1], [5, 1]], "gaps": [] },
-            { "id": "turbine-generator-to-unit-aux-transformer.0", "points": [[3, 5], [5, 5]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "117ad6d9f4399c75540d69f155b570fc70198d13c24d0e793bc130a310f89017"
-        },
-        "nodes": [
-          {
-            "id": "auxFeedwaterValveB",
-            "class": "switch",
-            "label": "Auxiliary Feedwater Valve B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "aux-feedwater-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "aux-feedwater-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "aux-feedwater-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "AFW valve B",
-            "element": "aux-feedwater-valve-b"
-          },
-          {
-            "id": "auxFeedwaterValveD",
-            "class": "switch",
-            "label": "Auxiliary Feedwater Valve D",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "aux-feedwater-valve-d.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "aux-feedwater-valve-d.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "aux-feedwater-valve-d.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "AFW valve D",
-            "element": "aux-feedwater-valve-d"
-          },
-          {
-            "id": "steamGeneratorReliefValveB",
-            "class": "switch",
-            "label": "Steam Generator B Atmospheric Relief Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "steam-generator-relief-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "steam-generator-relief-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "ARV B",
-            "element": "steam-generator-relief-valve-b"
-          },
-          {
-            "id": "steamGeneratorReliefValveD",
-            "class": "switch",
-            "label": "Steam Generator D Atmospheric Relief Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "steam-generator-relief-valve-d.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "steam-generator-relief-valve-d.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "steam-generator-relief-valve-d.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "ARV D",
-            "element": "steam-generator-relief-valve-d"
-          },
-          {
-            "id": "turbine",
-            "class": "sink",
-            "label": "Turbine Generator",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "turbine.output-breaker-closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
-                "turns": {}
-              },
-              { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
-            ],
-            "shortLabel": "Turbine",
-            "element": "turbine"
-          },
-          {
-            "id": "offsiteGrid",
-            "class": "bus",
-            "label": "420 kV Grid Interface",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "offsite-grid.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "Grid",
-            "element": "offsite-grid"
-          },
-          {
-            "id": "unitAuxTransformer",
-            "class": "bus",
-            "label": "Unit Auxiliary Transformer",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "unit-aux-transformer.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "UAT",
-            "element": "unit-aux-transformer"
-          },
-          {
-            "id": "safetyBusB",
-            "class": "bus",
-            "label": "Safety Bus B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "safety-bus-b.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              },
-              { "role": "value", "ref": "safety-bus-b.voltage-kv", "quantity": "voltage", "unit": "kV" }
-            ],
-            "shortLabel": "Bus B",
-            "element": "safety-bus-b"
-          },
-          {
-            "id": "offsiteBreakerB",
-            "class": "switch",
-            "label": "Offsite Breaker B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "offsite-breaker-b.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "Offsite BKR B",
-            "element": "offsite-breaker-b"
-          },
-          {
-            "id": "dieselGeneratorB",
-            "class": "mover",
-            "label": "Emergency Diesel Generator B",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "diesel-generator-b.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-generator-b.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
-                "commanded": true
-              },
-              { "role": "value", "ref": "diesel-generator-b.output", "quantity": "electric-power", "unit": "kW" }
-            ],
-            "shortLabel": "EDG B",
-            "element": "diesel-generator-b"
-          },
-          {
-            "id": "dieselBreakerB",
-            "class": "switch",
-            "label": "Diesel Breaker B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "diesel-breaker-b.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "EDG BKR B",
-            "element": "diesel-breaker-b"
-          },
-          {
-            "id": "vitalBatteryB",
-            "class": "bus",
-            "label": "Vital DC Supply B — Battery and Charger",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "vital-battery-b.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "DC supply B",
-            "element": "vital-battery-b"
-          },
-          {
-            "id": "dcInverterB",
-            "class": "bus",
-            "label": "DC Inverter B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "dc-inverter-b.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "Inverter B",
-            "element": "dc-inverter-b"
-          },
-          {
-            "id": "plantControlsLoadB",
-            "class": "bus",
-            "label": "Plant Controls Load B",
-            "bindings": [{ "role": "conducting", "ref": "plant-controls-load-b.energized", "quantity": "state", "unit": "" }],
-            "shortLabel": "Controls B",
-            "element": "plant-controls-load-b"
-          },
-          {
-            "id": "dcNonessentialLoadB",
-            "class": "bus",
-            "label": "Train B Discretionary UPS Loads",
-            "bindings": [],
-            "shortLabel": "UPS discretionary B",
-            "element": "dc-nonessential-load-b"
-          },
-          {
-            "id": "deltaTChannelB",
-            "class": "junction",
-            "label": "Loop B Delta-T Protection Channel",
-            "bindings": [
-              {
-                "role": "value",
-                "ref": "delta-t-channel-b.overtemperature-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "OTΔT margin B"
-              },
-              {
-                "role": "value",
-                "ref": "delta-t-channel-b.overpower-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "Overpower delta-T margin"
-              }
-            ],
-            "shortLabel": "dT channel B",
-            "element": "delta-t-channel-b"
-          },
-          {
-            "id": "deltaTChannelD",
-            "class": "junction",
-            "label": "Loop D Delta-T Protection Channel",
-            "bindings": [
-              {
-                "role": "value",
-                "ref": "delta-t-channel-d.overtemperature-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "OTΔT margin D"
-              },
-              {
-                "role": "value",
-                "ref": "delta-t-channel-d.overpower-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "Overpower delta-T margin"
-              }
-            ],
-            "shortLabel": "dT channel D",
-            "element": "delta-t-channel-d"
-          },
-          {
-            "id": "auxFeedwaterTurbineSteamValveB",
-            "class": "switch",
-            "label": "TD AFW Pump Steam Supply Valve B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "aux-feedwater-turbine-steam-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "aux-feedwater-turbine-steam-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "TD AFW steam B",
-            "element": "aux-feedwater-turbine-steam-valve-b"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to Offsite BKR A, Unit BKR ×2",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to Offsite BKR A, Unit BKR ×2"],
-              "far": [
-                {
-                  "id": "offsiteBreakerA",
-                  "label": "Offsite BKR A",
-                  "element": "offsite-breaker-a",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "offsite-breaker-a.closed",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                      "turns": {},
-                      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "unitBusBreakerA",
-                  "label": "Unit BKR A",
-                  "element": "unit-bus-breaker-a",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "unit-bus-breaker-a.closed",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                      "turns": {},
-                      "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "unitBusBreakerB",
-                  "label": "Unit BKR B",
-                  "element": "unit-bus-breaker-b",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "unit-bus-breaker-b.closed",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                      "turns": {},
-                      "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "to CCW B feeder, CFC B +9 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to CCW B feeder, CFC B +9 more"],
-              "far": [
-                {
-                  "id": "componentCoolingWaterPumpBreakerB",
-                  "label": "CCW B feeder",
-                  "element": "component-cooling-water-pump-breaker-b",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "component-cooling-water-pump-breaker-b.closed",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                      "turns": {},
-                      "ordered": { "ref": "component-cooling-water-pump-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "containmentFanCoolersB",
-                  "label": "CFC B",
-                  "element": "containment-fan-coolers-b",
-                  "bindings": [{ "role": "conducting", "ref": "containment-fan-coolers-b.energized", "quantity": "state", "unit": "" }]
-                },
-                {
-                  "id": "chargingPumpB",
-                  "label": "CHG B",
-                  "element": "charging-pump-b",
-                  "bindings": [
-                    {
-                      "role": "running",
-                      "ref": "charging-pump-b.running",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                      "turns": {},
-                      "ordered": { "ref": "charging-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "containmentSprayPumpB",
-                  "label": "CS B",
-                  "element": "containment-spray-pump-b",
-                  "bindings": [
-                    {
-                      "role": "running",
-                      "ref": "containment-spray-pump-b.running",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                      "turns": {},
-                      "ordered": { "ref": "containment-spray-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "safetyInjectionPumpB",
-                  "label": "HHSI B",
-                  "element": "safety-injection-pump-b",
-                  "bindings": [
-                    {
-                      "role": "running",
-                      "ref": "safety-injection-pump-b.running",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                      "turns": {},
-                      "ordered": { "ref": "safety-injection-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "loadCentresB",
-                  "label": "LC B",
-                  "element": "load-centres-b",
-                  "bindings": [{ "role": "conducting", "ref": "load-centres-b.energized", "quantity": "state", "unit": "" }]
-                },
-                {
-                  "id": "auxFeedwaterPumpMotorB",
-                  "label": "MD AFW B",
-                  "element": "aux-feedwater-pump-motor-b",
-                  "bindings": [
-                    {
-                      "role": "running",
-                      "ref": "aux-feedwater-pump-motor-b.running",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                      "turns": {},
-                      "ordered": { "ref": "aux-feedwater-pump-motor-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "rhrPumpB",
-                  "label": "RHR B",
-                  "element": "rhr-pump-b",
-                  "bindings": [
-                    {
-                      "role": "running",
-                      "ref": "rhr-pump-b.running",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                      "turns": {},
-                      "ordered": { "ref": "rhr-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "rhrShutdownSuctionValveB1",
-                  "label": "RHR B RCS inner",
-                  "element": "rhr-shutdown-suction-valve-b1",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "rhr-shutdown-suction-valve-b1.effective-position",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [
-                        { "value": "on", "label": "OPEN", "active": true },
-                        { "value": "off", "label": "SHUT" },
-                        { "value": "between", "label": "part open", "active": true }
-                      ],
-                      "turns": { "off to": 0.05, "on from": 0.95 },
-                      "ordered": { "ref": "rhr-shutdown-suction-valve-b1.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "rhrShutdownSuctionValveB2",
-                  "label": "RHR B RCS outer",
-                  "element": "rhr-shutdown-suction-valve-b2",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "rhr-shutdown-suction-valve-b2.effective-position",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [
-                        { "value": "on", "label": "OPEN", "active": true },
-                        { "value": "off", "label": "SHUT" },
-                        { "value": "between", "label": "part open", "active": true }
-                      ],
-                      "turns": { "off to": 0.05, "on from": 0.95 },
-                      "ordered": { "ref": "rhr-shutdown-suction-valve-b2.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                      "commanded": true
-                    }
-                  ]
-                },
-                {
-                  "id": "serviceWaterPumpBreakerB",
-                  "label": "SW B feeder",
-                  "element": "service-water-pump-breaker-b",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "service-water-pump-breaker-b.closed",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                      "turns": {},
-                      "ordered": { "ref": "service-water-pump-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                      "commanded": true
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          { "id": "inverter-b-to-delta-t-channel-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-delta-t-channel-d", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-steamGeneratorReliefValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-auxFeedwaterValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-auxFeedwaterValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          {
-            "id": "safety-bus-b-to-integrated-charger-b",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "safety-bus-b.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          { "id": "inverter-b-to-discretionary-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          {
-            "id": "turbine-generator-to-unit-aux-transformer",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "turbine.output-breaker-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "offsite-grid-to-unit-aux-transformer",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "offsite-grid.available", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "unit-aux-transformer-to-offsite-breaker-b",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "offsite-breaker-b-to-safety-bus-b",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "offsite-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-generator-b-to-breaker-b",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-generator-b.running", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-breaker-b-to-safety-bus-b",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-b-to-controls-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 30,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 55,
+      "height": 29,
+      "nodes": [
+      {
+      "id": "safetyBusB",
+      "x": 24.875,
+      "y": 7.5,
+      "width": 0.25,
+      "height": 6,
+      "ports": { "inlet": { "x": 25, "y": 10.5, "face": "left" }, "outlet": { "x": 25, "y": 10.5, "face": "right" } },
+      "text": { "x": 23.645833333333332, "y": 13.75, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "unitAuxTransformer",
+      "x": 4.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 5,
+      "ports": { "primary": { "x": 5, "y": 3, "face": "left" }, "secondary": { "x": 5, "y": 3, "face": "right" } },
+      "text": { "x": 4.125, "y": 5.75, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "dcInverterB",
+      "x": 39.875,
+      "y": 1.5,
+      "width": 0.25,
+      "height": 25,
+      "ports": { "acOutlet": { "x": 40, "y": 14, "face": "right" }, "dcInlet": { "x": 40, "y": 14, "face": "left" } },
+      "text": { "x": 38.645833333333336, "y": 26.75, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "vitalBatteryB",
+      "x": 28,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 28, "y": 9, "face": "left" }, "outlet": { "x": 30, "y": 9, "face": "right" } },
+      "text": { "x": 27.4375, "y": 10, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "dieselGeneratorB",
+      "x": 1,
+      "y": 9,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 3, "y": 10, "face": "right" } },
+      "text": { "x": 0.4166666666666667, "y": 11, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "bottom" }
+      },
+      {
+      "id": "offsiteBreakerB",
+      "x": 13,
+      "y": 7,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 8, "face": "left" }, "outlet": { "x": 15, "y": 8, "face": "right" } },
+      "text": { "x": 12.020833333333334, "y": 9, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "dieselBreakerB",
+      "x": 8,
+      "y": 10,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 8, "y": 11, "face": "left" }, "outlet": { "x": 10, "y": 11, "face": "right" } },
+      "text": { "x": 7.020833333333333, "y": 12, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "offsiteGrid",
+      "x": 1,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 3, "y": 1, "face": "right" } },
+      "text": { "x": 1.125, "y": 2, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "plantControlsLoadB",
+      "x": 42,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 42, "y": 2, "face": "left" } },
+      "text": { "x": 44, "y": 1.3333333333333333, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "dcNonessentialLoadB",
+      "x": 42,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 42, "y": 5, "face": "left" } },
+      "text": { "x": 44, "y": 4.666666666666667, "width": 5.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterTurbineSteamValveB",
+      "x": 42,
+      "y": 7,
+      "width": 2,
+      "height": 2,
+      "ports": { "motorPower": { "x": 42, "y": 8, "face": "left" } },
+      "text": { "x": 44, "y": 7, "width": 4.25, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "turbine",
+      "x": 1,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "generatorOutput": { "x": 3, "y": 5, "face": "right" } },
+      "text": { "x": 0.4375, "y": 6, "width": 3.125, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "s1",
+      "x": 29,
+      "y": 12,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 29, "y": 13, "face": "left" } },
+      "text": { "x": 30, "y": 12.333333333333334, "width": 8, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 14,
+      "y": 1,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 14, "y": 2, "face": "left" } },
+      "text": { "x": 15, "y": 1.3333333333333333, "width": 7.333333333333333, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "deltaTChannelB",
+      "x": 42,
+      "y": 10,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 42, "y": 11, "face": "left" } },
+      "text": { "x": 44, "y": 10, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterValveB",
+      "x": 42,
+      "y": 13,
+      "width": 2,
+      "height": 2,
+      "ports": { "motorPower": { "x": 42, "y": 14, "face": "left" } },
+      "text": { "x": 44, "y": 13, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "x": 42,
+      "y": 16,
+      "width": 2,
+      "height": 2,
+      "ports": { "motorPower": { "x": 42, "y": 17, "face": "left" } },
+      "text": { "x": 44, "y": 16, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "deltaTChannelD",
+      "x": 42,
+      "y": 19,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 42, "y": 20, "face": "left" } },
+      "text": { "x": 44, "y": 19, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterValveD",
+      "x": 42,
+      "y": 22,
+      "width": 2,
+      "height": 2,
+      "ports": { "motorPower": { "x": 42, "y": 23, "face": "left" } },
+      "text": { "x": 44, "y": 22, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "steamGeneratorReliefValveD",
+      "x": 42,
+      "y": 25,
+      "width": 2,
+      "height": 2,
+      "ports": { "motorPower": { "x": 42, "y": 26, "face": "left" } },
+      "text": { "x": 44, "y": 25, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-bus-b-to-integrated-charger-b.0", "points": [[25, 9], [28, 9]], "gaps": [] },
+      { "id": "s1.edge", "points": [[25, 13], [29, 13]], "gaps": [] },
+      { "id": "unit-aux-transformer-to-offsite-breaker-b.0", "points": [[5, 5], [11.5, 5], [11.5, 8], [13, 8]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 2], [14, 2]], "gaps": [] },
+      { "id": "inverter-b-to-controls-load-b.0", "points": [[40, 2], [42, 2]], "gaps": [] },
+      { "id": "inverter-b-to-discretionary-load-b.0", "points": [[40, 5], [42, 5]], "gaps": [] },
+      { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor.0", "points": [[40, 8], [42, 8]], "gaps": [] },
+      { "id": "inverter-b-to-delta-t-channel-b.0", "points": [[40, 11], [42, 11]], "gaps": [] },
+      { "id": "inverter-b-to-auxFeedwaterValveB-motor.0", "points": [[40, 14], [42, 14]], "gaps": [] },
+      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor.0", "points": [[40, 17], [42, 17]], "gaps": [] },
+      { "id": "inverter-b-to-delta-t-channel-d.0", "points": [[40, 20], [42, 20]], "gaps": [] },
+      { "id": "inverter-b-to-auxFeedwaterValveD-motor.0", "points": [[40, 23], [42, 23]], "gaps": [] },
+      { "id": "inverter-b-to-steamGeneratorReliefValveD-motor.0", "points": [[40, 26], [42, 26]], "gaps": [] },
+      { "id": "battery-b-to-inverter-b.0", "points": [[30, 9], [40, 9]], "gaps": [] },
+      { "id": "diesel-generator-b-to-breaker-b.0", "points": [[3, 10], [6.5, 10], [6.5, 11], [8, 11]], "gaps": [] },
+      { "id": "offsite-breaker-b-to-safety-bus-b.0", "points": [[15, 8], [25, 8]], "gaps": [] },
+      { "id": "diesel-breaker-b-to-safety-bus-b.0", "points": [[10, 11], [11.5, 11], [11.5, 12], [25, 12]], "gaps": [] },
+      { "id": "offsite-grid-to-unit-aux-transformer.0", "points": [[3, 1], [5, 1]], "gaps": [] },
+      { "id": "turbine-generator-to-unit-aux-transformer.0", "points": [[3, 5], [5, 5]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "117ad6d9f4399c75540d69f155b570fc70198d13c24d0e793bc130a310f89017"
+      },
+      "nodes": [
+      {
+      "id": "auxFeedwaterValveB",
+      "class": "switch",
+      "label": "Auxiliary Feedwater Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "aux-feedwater-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "AFW valve B",
+      "element": "aux-feedwater-valve-b"
+      },
+      {
+      "id": "auxFeedwaterValveD",
+      "class": "switch",
+      "label": "Auxiliary Feedwater Valve D",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-valve-d.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "aux-feedwater-valve-d.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-valve-d.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "AFW valve D",
+      "element": "aux-feedwater-valve-d"
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "class": "switch",
+      "label": "Steam Generator B Atmospheric Relief Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "ARV B",
+      "element": "steam-generator-relief-valve-b"
+      },
+      {
+      "id": "steamGeneratorReliefValveD",
+      "class": "switch",
+      "label": "Steam Generator D Atmospheric Relief Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "steam-generator-relief-valve-d.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-d.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "steam-generator-relief-valve-d.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "ARV D",
+      "element": "steam-generator-relief-valve-d"
+      },
+      {
+      "id": "turbine",
+      "class": "sink",
+      "label": "Turbine Generator",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "turbine.output-breaker-closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "turbine.electric", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Turbine",
+      "element": "turbine"
+      },
+      {
+      "id": "offsiteGrid",
+      "class": "bus",
+      "label": "420 kV Grid Interface",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-grid.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Grid",
+      "element": "offsite-grid"
+      },
+      {
+      "id": "unitAuxTransformer",
+      "class": "bus",
+      "label": "Unit Auxiliary Transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "UAT",
+      "element": "unit-aux-transformer"
+      },
+      {
+      "id": "safetyBusB",
+      "class": "bus",
+      "label": "Safety Bus B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "safety-bus-b.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Bus B",
+      "element": "safety-bus-b"
+      },
+      {
+      "id": "offsiteBreakerB",
+      "class": "switch",
+      "label": "Offsite Breaker B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Offsite BKR B",
+      "element": "offsite-breaker-b"
+      },
+      {
+      "id": "dieselGeneratorB",
+      "class": "mover",
+      "label": "Emergency Diesel Generator B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "diesel-generator-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-generator-b.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+      "commanded": true
+      },
+      { "role": "value", "ref": "diesel-generator-b.output", "quantity": "electric-power", "unit": "kW" }
+      ],
+      "shortLabel": "EDG B",
+      "element": "diesel-generator-b"
+      },
+      {
+      "id": "dieselBreakerB",
+      "class": "switch",
+      "label": "Diesel Breaker B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "diesel-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "EDG BKR B",
+      "element": "diesel-breaker-b"
+      },
+      {
+      "id": "vitalBatteryB",
+      "class": "bus",
+      "label": "Vital DC Supply B — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply B",
+      "element": "vital-battery-b"
+      },
+      {
+      "id": "dcInverterB",
+      "class": "bus",
+      "label": "DC Inverter B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter B",
+      "element": "dc-inverter-b"
+      },
+      {
+      "id": "plantControlsLoadB",
+      "class": "bus",
+      "label": "Plant Controls Load B",
+      "bindings": [{ "role": "conducting", "ref": "plant-controls-load-b.energized", "quantity": "state", "unit": "" }],
+      "shortLabel": "Controls B",
+      "element": "plant-controls-load-b"
+      },
+      {
+      "id": "dcNonessentialLoadB",
+      "class": "bus",
+      "label": "Train B Discretionary UPS Loads",
+      "bindings": [],
+      "shortLabel": "UPS discretionary B",
+      "element": "dc-nonessential-load-b"
+      },
+      {
+      "id": "deltaTChannelB",
+      "class": "junction",
+      "label": "Loop B Delta-T Protection Channel",
+      "bindings": [
+      {
+      "role": "value",
+      "ref": "delta-t-channel-b.overtemperature-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "OTΔT margin B"
+      },
+      {
+      "role": "value",
+      "ref": "delta-t-channel-b.overpower-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "Overpower delta-T margin"
+      }
+      ],
+      "shortLabel": "dT channel B",
+      "element": "delta-t-channel-b"
+      },
+      {
+      "id": "deltaTChannelD",
+      "class": "junction",
+      "label": "Loop D Delta-T Protection Channel",
+      "bindings": [
+      {
+      "role": "value",
+      "ref": "delta-t-channel-d.overtemperature-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "OTΔT margin D"
+      },
+      {
+      "role": "value",
+      "ref": "delta-t-channel-d.overpower-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "Overpower delta-T margin"
+      }
+      ],
+      "shortLabel": "dT channel D",
+      "element": "delta-t-channel-d"
+      },
+      {
+      "id": "auxFeedwaterTurbineSteamValveB",
+      "class": "switch",
+      "label": "TD AFW Pump Steam Supply Valve B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "aux-feedwater-turbine-steam-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "aux-feedwater-turbine-steam-valve-b.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 5, "off": 5 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "aux-feedwater-turbine-steam-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "TD AFW steam B",
+      "element": "aux-feedwater-turbine-steam-valve-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to Offsite BKR A, Unit BKR ×2",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Offsite BKR A, Unit BKR ×2"],
+      "far": [
+      {
+      "id": "offsiteBreakerA",
+      "label": "Offsite BKR A",
+      "element": "offsite-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "unitBusBreakerA",
+      "label": "Unit BKR A",
+      "element": "unit-bus-breaker-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "unit-bus-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "unitBusBreakerB",
+      "label": "Unit BKR B",
+      "element": "unit-bus-breaker-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-bus-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "unit-bus-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to CCW B feeder, CFC B +9 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to CCW B feeder, CFC B +9 more"],
+      "far": [
+      {
+      "id": "componentCoolingWaterPumpBreakerB",
+      "label": "CCW B feeder",
+      "element": "component-cooling-water-pump-breaker-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "component-cooling-water-pump-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "component-cooling-water-pump-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "containmentFanCoolersB",
+      "label": "CFC B",
+      "element": "containment-fan-coolers-b",
+      "bindings": [{ "role": "conducting", "ref": "containment-fan-coolers-b.energized", "quantity": "state", "unit": "" }]
+      },
+      {
+      "id": "chargingPumpB",
+      "label": "CHG B",
+      "element": "charging-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "charging-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "charging-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "containmentSprayPumpB",
+      "label": "CS B",
+      "element": "containment-spray-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "containment-spray-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "containment-spray-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "safetyInjectionPumpB",
+      "label": "HHSI B",
+      "element": "safety-injection-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "safety-injection-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "safety-injection-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "loadCentresB",
+      "label": "LC B",
+      "element": "load-centres-b",
+      "bindings": [{ "role": "conducting", "ref": "load-centres-b.energized", "quantity": "state", "unit": "" }]
+      },
+      {
+      "id": "auxFeedwaterPumpMotorB",
+      "label": "MD AFW B",
+      "element": "aux-feedwater-pump-motor-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-motor-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-motor-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rhrPumpB",
+      "label": "RHR B",
+      "element": "rhr-pump-b",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rhr-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rhr-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rhrShutdownSuctionValveB1",
+      "label": "RHR B RCS inner",
+      "element": "rhr-shutdown-suction-valve-b1",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "rhr-shutdown-suction-valve-b1.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "rhr-shutdown-suction-valve-b1.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "rhrShutdownSuctionValveB2",
+      "label": "RHR B RCS outer",
+      "element": "rhr-shutdown-suction-valve-b2",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "rhr-shutdown-suction-valve-b2.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "rhr-shutdown-suction-valve-b2.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      }
+      ]
+      },
+      {
+      "id": "serviceWaterPumpBreakerB",
+      "label": "SW B feeder",
+      "element": "service-water-pump-breaker-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "service-water-pump-breaker-b.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "service-water-pump-breaker-b.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-b-to-delta-t-channel-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-delta-t-channel-d", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-steamGeneratorReliefValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-auxFeedwaterValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-auxFeedwaterValveD-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-auxFeedwaterTurbineSteamValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "safety-bus-b-to-integrated-charger-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      { "id": "inverter-b-to-discretionary-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "turbine-generator-to-unit-aux-transformer",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "turbine.output-breaker-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "offsite-grid-to-unit-aux-transformer",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-grid.available", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "unit-aux-transformer-to-offsite-breaker-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "unit-aux-transformer.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "offsite-breaker-b-to-safety-bus-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-generator-b-to-breaker-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-generator-b.running", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-breaker-b-to-safety-bus-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-breaker-b.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-b-to-controls-load-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "State · DC supply B",
-          "quantity": "state",
-          "unit": "",
-          "ref": "vital-battery-b.energized",
-          "turns": {},
-          "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }]
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "State · DC supply B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "vital-battery-b.energized",
+      "turns": {},
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }]
+      }
+      ]
+      }
     }
   },
   "parameters": {

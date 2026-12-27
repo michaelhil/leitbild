@@ -7,126 +7,128 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 9,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 13,
-          "height": 8,
-          "nodes": [
-            {
-              "id": "atmosphere",
-              "x": 7,
-              "y": 2,
-              "width": 2,
-              "height": 2,
-              "ports": { "releaseIn": { "x": 7, "y": 3, "face": "left" } },
-              "text": { "x": 9, "y": 2, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "auxFeedwaterPumpTurbine",
-              "x": 2,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "driveSteamExhaust": { "x": 4, "y": 1, "face": "right" } },
-              "text": { "x": 1.4166666666666667, "y": 2, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "s0",
-              "x": 3,
-              "y": 5,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 4, "y": 6, "face": "right" } },
-              "text": { "x": 0.7291666666666666, "y": 7, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            }
-          ],
-          "edges": [
-            { "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere.0", "points": [[4, 1], [6.5, 1], [6.5, 3], [7, 3]], "gaps": [] },
-            { "id": "s0.edge", "points": [[4, 6], [6.5, 6], [6.5, 3], [7, 3]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "60f0006d6b194ccbaa1a521c3c6521c01a68d35dd741e04e62b05edcd2f62764"
-        },
-        "nodes": [
-          {
-            "id": "auxFeedwaterPumpTurbine",
-            "class": "mover",
-            "label": "Turbine-Driven Auxiliary Feedwater Pump",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "aux-feedwater-pump-turbine.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "aux-feedwater-pump-turbine.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "TD AFW",
-            "element": "aux-feedwater-pump-turbine"
-          },
-          {
-            "id": "atmosphere",
-            "class": "junction",
-            "label": "Atmosphere",
-            "bindings": [
-              { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
-            ],
-            "shortLabel": "ATM",
-            "element": "atmosphere"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "from ARV ×4, MSSV ×4",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from ARV ×4, MSSV ×4"],
-              "far": [
-                { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
-                { "id": "steamGeneratorReliefValveB", "label": "ARV B", "element": "steam-generator-relief-valve-b", "bindings": [] },
-                { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
-                { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
-                { "id": "mainSteamSafetyValveA", "label": "MSSV A", "element": "main-steam-safety-valve-a", "bindings": [] },
-                { "id": "mainSteamSafetyValveB", "label": "MSSV B", "element": "main-steam-safety-valve-b", "bindings": [] },
-                { "id": "mainSteamSafetyValveC", "label": "MSSV C", "element": "main-steam-safety-valve-c", "bindings": [] },
-                { "id": "mainSteamSafetyValveD", "label": "MSSV D", "element": "main-steam-safety-valve-d", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          { "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-          {
-            "id": "s0.edge",
-            "mediumKind": "steam",
-            "bindings": [
-              { "role": "flow", "ref": "steam-generator-relief-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "steam-generator-relief-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "steam-generator-relief-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
-            ],
-            "auxiliary": true
-          }
-        ]
+      "rows": 9,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 13,
+      "height": 8,
+      "nodes": [
+      {
+      "id": "atmosphere",
+      "x": 7,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "releaseIn": { "x": 7, "y": 3, "face": "left" } },
+      "text": { "x": 9, "y": 2, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "driveSteamExhaust": { "x": 4, "y": 1, "face": "right" } },
+      "text": { "x": 1.4166666666666667, "y": 2, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 3,
+      "y": 5,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 4, "y": 6, "face": "right" } },
+      "text": { "x": 0.7291666666666666, "y": 7, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere.0", "points": [[4, 1], [6.5, 1], [6.5, 3], [7, 3]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 6], [6.5, 6], [6.5, 3], [7, 3]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "60f0006d6b194ccbaa1a521c3c6521c01a68d35dd741e04e62b05edcd2f62764"
+      },
+      "nodes": [
+      {
+      "id": "auxFeedwaterPumpTurbine",
+      "class": "mover",
+      "label": "Turbine-Driven Auxiliary Feedwater Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "aux-feedwater-pump-turbine.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "aux-feedwater-pump-turbine.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "TD AFW",
+      "element": "aux-feedwater-pump-turbine"
+      },
+      {
+      "id": "atmosphere",
+      "class": "junction",
+      "label": "Atmosphere",
+      "bindings": [
+      { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
+      ],
+      "shortLabel": "ATM",
+      "element": "atmosphere"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from ARV ×4, MSSV ×4",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from ARV ×4, MSSV ×4"],
+      "far": [
+      { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
+      { "id": "steamGeneratorReliefValveB", "label": "ARV B", "element": "steam-generator-relief-valve-b", "bindings": [] },
+      { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
+      { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
+      { "id": "mainSteamSafetyValveA", "label": "MSSV A", "element": "main-steam-safety-valve-a", "bindings": [] },
+      { "id": "mainSteamSafetyValveB", "label": "MSSV B", "element": "main-steam-safety-valve-b", "bindings": [] },
+      { "id": "mainSteamSafetyValveC", "label": "MSSV C", "element": "main-steam-safety-valve-c", "bindings": [] },
+      { "id": "mainSteamSafetyValveD", "label": "MSSV D", "element": "main-steam-safety-valve-d", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "turbine-afw-pump-turbine-exhaust-to-atmosphere", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+      {
+      "id": "s0.edge",
+      "mediumKind": "steam",
+      "bindings": [
+      { "role": "flow", "ref": "steam-generator-relief-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "steam-generator-relief-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "steam-generator-relief-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "auxiliary": true
+      }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        { "label": "Release flow to atmosphere", "quantity": "flow", "unit": "kg/s", "ref": "atmosphere.release-flow" },
-        { "label": "Mass released to atmosphere", "quantity": "mass", "unit": "kg", "ref": "atmosphere.released-mass", "traced": true }
-      ] }
+      "is": {
+      "list": [
+      { "label": "Release flow to atmosphere", "quantity": "flow", "unit": "kg/s", "ref": "atmosphere.release-flow" },
+      { "label": "Mass released to atmosphere", "quantity": "mass", "unit": "kg", "ref": "atmosphere.released-mass", "traced": true }
+      ]
+      }
     }
   },
   "parameters": {

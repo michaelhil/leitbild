@@ -7,170 +7,172 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 12,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 17,
-          "height": 11,
-          "nodes": [
-            {
-              "id": "dcInverterA",
-              "x": 0.5,
-              "y": 3.875,
-              "width": 7,
-              "height": 0.25,
-              "ports": { "acOutlet": { "x": 4, "y": 4, "face": "top" }, "dcInlet": { "x": 4, "y": 4, "face": "bottom" } },
-              "text": { "x": 7.75, "y": 3.3333333333333335, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "vitalBatteryA",
-              "x": 3,
-              "y": 6,
-              "width": 2,
-              "height": 2,
-              "ports": { "chargerPower": { "x": 4, "y": 8, "face": "bottom" }, "outlet": { "x": 4, "y": 6, "face": "top" } },
-              "text": { "x": 5, "y": 6.333333333333333, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "plantControlsLoadA",
-              "x": 0,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 1, "y": 2, "face": "bottom" } },
-              "text": { "x": 2, "y": 0.3333333333333333, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 6,
-              "y": 0,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 7, "y": 1, "face": "bottom" } },
-              "text": { "x": 8, "y": 0.16666666666666666, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 3,
-              "y": 9,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 4, "y": 9, "face": "top" } },
-              "text": { "x": 5, "y": 8.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "inverter-a-to-controls-load-a.0", "points": [[1, 4], [1, 2]], "gaps": [] },
-            { "id": "s1.edge", "points": [[7, 4], [7, 1]], "gaps": [] },
-            { "id": "battery-a-to-inverter-a.0", "points": [[4, 6], [4, 4]], "gaps": [] },
-            { "id": "s0.edge", "points": [[4, 9], [4, 8]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "10441827d80e719070aa0bcb7683ff55e1e3c76f9722823c666d954bd0fc07f9"
-        },
-        "nodes": [
-          {
-            "id": "vitalBatteryA",
-            "class": "bus",
-            "label": "Vital DC Supply A — Battery and Charger",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "vital-battery-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "DC supply A",
-            "element": "vital-battery-a"
-          },
-          {
-            "id": "dcInverterA",
-            "class": "bus",
-            "label": "DC Inverter A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "dc-inverter-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "Inverter A",
-            "element": "dc-inverter-a"
-          },
-          {
-            "id": "plantControlsLoadA",
-            "class": "bus",
-            "label": "Plant Controls Load A",
-            "bindings": [{ "role": "conducting", "ref": "plant-controls-load-a.energized", "quantity": "state", "unit": "" }],
-            "shortLabel": "Controls A",
-            "element": "plant-controls-load-a"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "from Bus A",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from Bus A"],
-              "far": [
-                {
-                  "id": "safetyBusA",
-                  "label": "Bus A",
-                  "element": "safety-bus-a",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "safety-bus-a.energized",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                      "turns": {}
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "to AFW valve ×2, ARV ×2 +4 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
-              "far": [
-                { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
-                { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
-                { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
-                { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
-                { "id": "deltaTChannelA", "label": "dT channel A", "element": "delta-t-channel-a", "bindings": [] },
-                { "id": "deltaTChannelC", "label": "dT channel C", "element": "delta-t-channel-c", "bindings": [] },
-                { "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] },
-                { "id": "dcNonessentialLoadA", "label": "UPS discretionary A", "element": "dc-nonessential-load-a", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "inverter-a-to-controls-load-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 12,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 17,
+      "height": 11,
+      "nodes": [
+      {
+      "id": "dcInverterA",
+      "x": 0.5,
+      "y": 3.875,
+      "width": 7,
+      "height": 0.25,
+      "ports": { "acOutlet": { "x": 4, "y": 4, "face": "top" }, "dcInlet": { "x": 4, "y": 4, "face": "bottom" } },
+      "text": { "x": 7.75, "y": 3.3333333333333335, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "vitalBatteryA",
+      "x": 3,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 4, "y": 8, "face": "bottom" }, "outlet": { "x": 4, "y": 6, "face": "top" } },
+      "text": { "x": 5, "y": 6.333333333333333, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "plantControlsLoadA",
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 1, "y": 2, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.3333333333333333, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 6,
+      "y": 0,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 7, "y": 1, "face": "bottom" } },
+      "text": { "x": 8, "y": 0.16666666666666666, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 3,
+      "y": 9,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 4, "y": 9, "face": "top" } },
+      "text": { "x": 5, "y": 8.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-a-to-controls-load-a.0", "points": [[1, 4], [1, 2]], "gaps": [] },
+      { "id": "s1.edge", "points": [[7, 4], [7, 1]], "gaps": [] },
+      { "id": "battery-a-to-inverter-a.0", "points": [[4, 6], [4, 4]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 9], [4, 8]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "10441827d80e719070aa0bcb7683ff55e1e3c76f9722823c666d954bd0fc07f9"
+      },
+      "nodes": [
+      {
+      "id": "vitalBatteryA",
+      "class": "bus",
+      "label": "Vital DC Supply A — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply A",
+      "element": "vital-battery-a"
+      },
+      {
+      "id": "dcInverterA",
+      "class": "bus",
+      "label": "DC Inverter A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter A",
+      "element": "dc-inverter-a"
+      },
+      {
+      "id": "plantControlsLoadA",
+      "class": "bus",
+      "label": "Plant Controls Load A",
+      "bindings": [{ "role": "conducting", "ref": "plant-controls-load-a.energized", "quantity": "state", "unit": "" }],
+      "shortLabel": "Controls A",
+      "element": "plant-controls-load-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus A"],
+      "far": [
+      {
+      "id": "safetyBusA",
+      "label": "Bus A",
+      "element": "safety-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to AFW valve ×2, ARV ×2 +4 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
+      "far": [
+      { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
+      { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
+      { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
+      { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
+      { "id": "deltaTChannelA", "label": "dT channel A", "element": "delta-t-channel-a", "bindings": [] },
+      { "id": "deltaTChannelC", "label": "dT channel C", "element": "delta-t-channel-c", "bindings": [] },
+      { "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] },
+      { "id": "dcNonessentialLoadA", "label": "UPS discretionary A", "element": "dc-nonessential-load-a", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "inverter-a-to-controls-load-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [{ "label": "Load energized · Controls A", "quantity": "state", "unit": "", "ref": "plant-controls-load-a.energized", "turns": {}, "traced": true }] }
+      "is": {
+      "list": [{ "label": "Load energized · Controls A", "quantity": "state", "unit": "", "ref": "plant-controls-load-a.energized", "turns": {}, "traced": true }]
+      }
     }
   },
   "parameters": {

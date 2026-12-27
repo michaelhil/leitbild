@@ -20,7 +20,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 1,
-        "label": "Identify faulted sg",
+        "label": "Identify faulted SG",
         "does": [
           "Which SG has the symptoms — rapidly decreasing pressure (SG-A-PR, SG-B-PR, SG-C-PR, SG-D-PR), high steam line radiation (SG-A-N16, SG-B-N16, SG-C-N16, SG-D-N16), abnormal level (SG-A-LVL-NR, SG-B-LVL-NR, SG-C-LVL-NR, SG-D-LVL-NR), or visible/audible break indications"
         ],
@@ -57,7 +57,7 @@
     },
     "verify-intact-sg": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 2, "label": "Verify intact sg", "does": ["At least one intact SG available with adequate level and pressure capability"] },
+      "parameters": { "number": 2, "label": "Verify intact SG", "does": ["At least one intact SG available with adequate level and pressure capability"] },
       "contains": {
         "at-least-one-intact-sg": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "At least one intact SG", "to": "../isolate-faulted-sg" } },
         "no-intact-sg-available": {
@@ -75,7 +75,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 3,
-        "label": "Isolate faulted sg",
+        "label": "Isolate faulted SG",
         "does": [
           "In order, (1) isolate AFW to faulted SG via AFW-A-CV (or B/C/D as identified), (2) isolate main feedwater via MFW-A-CV (or B/C/D), (3) isolate blowdown via BLOWDOWN-A (or B/C/D), (4) close the corresponding MSIV — MSIV-A / MSIV-B / MSIV-C / MSIV-D",
           "If any isolation valve will not close, manually isolate at the next available downstream boundary"
@@ -128,7 +128,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 5,
-        "label": "Align steam dump intact sg",
+        "label": "Align steam dump intact SG",
         "does": [
           "Condenser steam dump available AND at least one intact SG in service",
           "Align steam dump from intact SG(s) to maintain controlled RCS cooldown after faulted-SG removal from heat-sink chain"
@@ -167,7 +167,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 6,
-        "label": "Monitor intact sg trends",
+        "label": "Monitor intact SG trends",
         "does": [
           "Intact SG narrow-range level SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR on non-faulted SGs AND intact-SG pressure trends",
           "Maintain intact-SG level at no-load setpoint with AFW; control pressure via steam dump or PORV"
@@ -199,15 +199,15 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 7,
-        "label": "Control rcs cooldown",
+        "label": "Control RCS cooldown",
         "does": ["RCS cooldown rate (Tcold trend on TE-411-COLD, TE-421-COLD, TE-431-COLD, TE-441-COLD)"],
         "cautions": ["Excessive cooldown rate challenges PTS limits and may cause boron dilution from cold-water injection"],
         "reads": {
           "list": [
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature" },
-            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature" },
-            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature" },
-            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature" }
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "unit": "degC" }
           ]
         }
       },
@@ -229,7 +229,7 @@
     },
     "verify-si-status": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 8, "label": "Verify si status", "does": ["SI status and termination criteria"] },
+      "parameters": { "number": 8, "label": "Verify SI status", "does": ["SI status and termination criteria"] },
       "contains": {
         "si-not-active-faulted-sg-isolated": {
           "of": "tools/procedure/way",
@@ -249,7 +249,7 @@
     },
     "stabilize-on-intact-sg": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 9, "label": "Stabilize on intact sg", "does": ["Control intact SG(s) at no-load conditions; restore Tavg via intact-SG steam dump or PORV"] },
+      "parameters": { "number": 9, "label": "Stabilize on intact SG", "does": ["Control intact SG(s) at no-load conditions; restore Tavg via intact-SG steam dump or PORV"] },
       "contains": {
         "stabilized": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Stabilized", "to": "../determine-recovery-path" } },
         "cannot-stabilize-on-intact-sg": {

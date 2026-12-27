@@ -443,16 +443,18 @@
             { "label": "AFW-PUMP-T-RUNNING: Turbine-driven auxiliary feedwater pump run feedback", "variable": "aux-feedwater-pump-turbine.running" },
             {
               "label": "TDAFW-STM-B-FLOW: Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine",
-              "variable": "aux-feedwater-turbine-steam-valve-b.inlet-flow"
+              "variable": "aux-feedwater-turbine-steam-valve-b.inlet-flow",
+              "unit": "kg/s"
             },
             {
               "label": "TDAFW-STM-C-FLOW: Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine",
-              "variable": "aux-feedwater-turbine-steam-valve-c.inlet-flow"
+              "variable": "aux-feedwater-turbine-steam-valve-c.inlet-flow",
+              "unit": "kg/s"
             },
-            { "label": "AFW-A-FLOW: Auxiliary feedwater flow to steam generator A", "variable": "aux-feedwater-valve-a.inlet-flow" },
-            { "label": "AFW-B-FLOW: Auxiliary feedwater flow to steam generator B", "variable": "aux-feedwater-valve-b.inlet-flow" },
-            { "label": "AFW-C-FLOW: Auxiliary feedwater flow to steam generator C", "variable": "aux-feedwater-valve-c.inlet-flow" },
-            { "label": "AFW-D-FLOW: Auxiliary feedwater flow to steam generator D", "variable": "aux-feedwater-valve-d.inlet-flow" },
+            { "label": "AFW-A-FLOW: Auxiliary feedwater flow to steam generator A", "variable": "aux-feedwater-valve-a.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-B-FLOW: Auxiliary feedwater flow to steam generator B", "variable": "aux-feedwater-valve-b.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-C-FLOW: Auxiliary feedwater flow to steam generator C", "variable": "aux-feedwater-valve-c.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-D-FLOW: Auxiliary feedwater flow to steam generator D", "variable": "aux-feedwater-valve-d.inlet-flow", "unit": "kg/s" },
             { "label": "SG-A-LVL-NR: Steam generator A narrow-range level", "variable": "sg-a.level", "unit": "%" },
             { "label": "SG-B-LVL-NR: Steam generator B narrow-range level", "variable": "sg-b.level", "unit": "%" },
             { "label": "SG-C-LVL-NR: Steam generator C narrow-range level", "variable": "sg-c.level", "unit": "%" },
@@ -646,8 +648,9 @@
                 "check-01": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0
                   },
                   "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-b"]
@@ -655,8 +658,9 @@
                 "check-02": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0
                   },
                   "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-c"]
@@ -665,22 +669,22 @@
             },
             "check-29": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-a"]
             },
             "check-30": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-b"]
             },
             "check-31": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-c"]
             },
             "check-32": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-d"]
             },
             "check-33": {
@@ -1065,8 +1069,9 @@
                 "check-01": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0,
                     "for": 5
                   },
@@ -1075,8 +1080,9 @@
                 "check-02": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0,
                     "for": 5
                   },
@@ -1086,22 +1092,22 @@
             },
             "check-36": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1", "variable": "inlet-flow", "at least": 1, "for": 5 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
               "connected": ["../../../../plant/aux-feedwater-valve-a"]
             },
             "check-37": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1", "variable": "inlet-flow", "at least": 1, "for": 5 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
               "connected": ["../../../../plant/aux-feedwater-valve-b"]
             },
             "check-38": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1", "variable": "inlet-flow", "at least": 1, "for": 5 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
               "connected": ["../../../../plant/aux-feedwater-valve-c"]
             },
             "check-39": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1", "variable": "inlet-flow", "at least": 1, "for": 5 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1, "for": 5 },
               "connected": ["../../../../plant/aux-feedwater-valve-d"]
             },
             "check-40": {
@@ -1567,8 +1573,9 @@
                 "check-01": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator B to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0
                   },
                   "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-b"]
@@ -1576,8 +1583,9 @@
                 "check-02": {
                   "of": "tools/procedure/check",
                   "parameters": {
-                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0",
+                    "label": "Steam flow from steam generator C to the turbine-driven auxiliary feedwater pump turbine: above 0 kg/s",
                     "variable": "inlet-flow",
+                    "unit": "kg/s",
                     "above": 0
                   },
                   "connected": ["../../../../../plant/aux-feedwater-turbine-steam-valve-c"]
@@ -1586,22 +1594,22 @@
             },
             "check-29": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-a"]
             },
             "check-30": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-b"]
             },
             "check-31": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-c"]
             },
             "check-32": {
               "of": "tools/procedure/check",
-              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1", "variable": "inlet-flow", "at least": 1 },
+              "parameters": { "label": "Auxiliary feedwater flow to steam generator D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
               "connected": ["../../../../plant/aux-feedwater-valve-d"]
             },
             "check-33": {

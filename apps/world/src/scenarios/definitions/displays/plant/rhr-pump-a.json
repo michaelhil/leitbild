@@ -7,656 +7,658 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 30,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 44,
-          "height": 29,
-          "nodes": [
-            {
-              "id": "safetyBusA",
-              "x": 30.5,
-              "y": 19.875,
-              "width": 8,
-              "height": 0.25,
-              "ports": { "inlet": { "x": 34.5, "y": 20, "face": "bottom" }, "outlet": { "x": 34.5, "y": 20, "face": "top" } },
-              "text": { "x": 38.75, "y": 19, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrSuctionHeaderA",
-              "x": 12.5,
-              "y": 11.875,
-              "width": 9,
-              "height": 0.25,
-              "ports": {
-                "inletA": { "x": 17, "y": 12, "face": "bottom" },
-                "inletB": { "x": 17, "y": 12, "face": "bottom" },
-                "inletC": { "x": 17, "y": 12, "face": "bottom" },
-                "outletA": { "x": 17, "y": 12, "face": "top" }
-              },
-              "text": { "x": 21.75, "y": 11.333333333333334, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "rhrDischargeHeaderA",
-              "x": 14.5,
-              "y": 2.875,
-              "width": 2,
-              "height": 0.25,
-              "ports": { "inletA": { "x": 15.5, "y": 3, "face": "bottom" }, "outletA": { "x": 15.5, "y": 3, "face": "top" } },
-              "text": { "x": 16.75, "y": 2.3333333333333335, "width": 4.291666666666667, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "rhrPumpA",
-              "x": 15,
-              "y": 8,
-              "width": 3,
-              "height": 2,
-              "ports": { "inlet": { "x": 16, "y": 10, "face": "bottom" }, "outlet": { "x": 16, "y": 8, "face": "top" }, "power": { "x": 17, "y": 10, "face": "bottom" } },
-              "text": { "x": 18, "y": 8, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "containment",
-              "x": 19,
-              "y": 25,
-              "width": 2,
-              "height": 4,
-              "ports": { "sumpOut": { "x": 20, "y": 25, "face": "top" } },
-              "text": { "x": 21, "y": 25.333333333333332, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
-            },
-            {
-              "id": "dieselGeneratorA",
-              "x": 30,
-              "y": 26,
-              "width": 2,
-              "height": 2,
-              "ports": { "outlet": { "x": 31, "y": 26, "face": "top" } },
-              "text": { "x": 32, "y": 25.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
-            },
-            {
-              "id": "offsiteBreakerA",
-              "x": 37,
-              "y": 22,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 38, "y": 24, "face": "bottom" }, "outlet": { "x": 38, "y": 22, "face": "top" } },
-              "text": { "x": 39, "y": 22, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "dieselBreakerA",
-              "x": 30,
-              "y": 22,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 31, "y": 24, "face": "bottom" }, "outlet": { "x": 31, "y": 22, "face": "top" } },
-              "text": { "x": 32, "y": 22, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrHeatExchangerA",
-              "x": 15,
-              "y": 5,
-              "width": 2,
-              "height": 2,
-              "ports": { "hotIn": { "x": 16, "y": 7, "face": "bottom" }, "hotOut": { "x": 16, "y": 5, "face": "top" } },
-              "text": { "x": 17, "y": 4.833333333333333, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rwst",
-              "x": 4,
-              "y": 25,
-              "width": 2,
-              "height": 4,
-              "ports": { "outlet": { "x": 5, "y": 25, "face": "top" } },
-              "text": { "x": 6, "y": 25.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrShutdownSuctionValveA2",
-              "x": 19,
-              "y": 14,
-              "width": 3,
-              "height": 2,
-              "ports": {
-                "inlet": { "x": 20, "y": 16, "face": "bottom" },
-                "motorPower": { "x": 21, "y": 16, "face": "bottom" },
-                "outlet": { "x": 21, "y": 14, "face": "top" }
-              },
-              "text": { "x": 22, "y": 14, "width": 4.25, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrRwstSuctionValveA",
-              "x": 8,
-              "y": 22,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 9, "y": 24, "face": "bottom" }, "outlet": { "x": 9, "y": 22, "face": "top" } },
-              "text": { "x": 10, "y": 22, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrSumpSuctionValveA",
-              "x": 23,
-              "y": 22,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 24, "y": 24, "face": "bottom" }, "outlet": { "x": 24, "y": 22, "face": "top" } },
-              "text": { "x": 25, "y": 22, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "s4",
-              "x": 33,
-              "y": 14,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 34, "y": 15, "face": "bottom" } },
-              "text": { "x": 35, "y": 14.166666666666666, "width": 8.291666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s2",
-              "x": 14,
-              "y": 0,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 15, "y": 1, "face": "bottom" } },
-              "text": { "x": 16, "y": 0.16666666666666666, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s3",
-              "x": 15,
-              "y": 22,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 16, "y": 23, "face": "bottom" } },
-              "text": { "x": 17, "y": 22.166666666666668, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s5",
-              "x": 37,
-              "y": 26,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 38, "y": 26, "face": "top" } },
-              "text": { "x": 39, "y": 25.833333333333332, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 0,
-              "y": 22,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 1, "y": 23, "face": "bottom" } },
-              "text": { "x": 2, "y": 22.166666666666668, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 19,
-              "y": 17,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 20, "y": 17, "face": "top" } },
-              "text": { "x": 21, "y": 17.166666666666668, "width": 5.583333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "safety-bus-a-to-rhrPumpA.0", "points": [[32, 20], [32, 11], [17, 11], [17, 10]], "gaps": [] },
-            { "id": "safety-bus-a-to-rhr-shutdown-suction-a2.0", "points": [[31, 20], [31, 16.5], [21, 16.5], [21, 16]], "gaps": [] },
-            { "id": "s4.edge", "points": [[33, 20], [33, 16.5], [34, 16.5], [34, 15]], "gaps": [] },
-            { "id": "rhr-suction-header-a-to-pump.0", "points": [[16, 12], [16, 10]], "gaps": [] },
-            { "id": "s2.edge", "points": [[15, 3], [15, 1]], "gaps": [] },
-            { "id": "rhr-pump-a-to-heat-exchanger.0", "points": [[16, 8], [16, 7]], "gaps": [] },
-            { "id": "containment-sump-to-rhr-sump-suction-valve-a.0", "points": [[20, 25], [20, 24.5], [24, 24.5], [24, 24]], "gaps": [] },
-            { "id": "s3.edge", "points": [[20, 25], [20, 24.5], [16, 24.5], [16, 23]], "gaps": [] },
-            { "id": "diesel-generator-a-to-breaker-a.0", "points": [[31, 26], [31, 24]], "gaps": [] },
-            { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[38, 22], [38, 20]], "gaps": [] },
-            { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[31, 22], [31, 20]], "gaps": [] },
-            { "id": "rhr-heat-exchanger-a-to-discharge-header.0", "points": [[16, 5], [16, 3]], "gaps": [] },
-            { "id": "rwst-to-rhr-rwst-suction-valve-a.0", "points": [[5, 25], [5, 24.5], [9, 24.5], [9, 24]], "gaps": [] },
-            { "id": "s0.edge", "points": [[5, 25], [5, 24.5], [1, 24.5], [1, 23]], "gaps": [] },
-            { "id": "rhr-shutdown-suction-a-to-header.0", "points": [[21, 14], [21, 12]], "gaps": [] },
-            { "id": "rhr-rwst-suction-valve-a-to-suction-header.0", "points": [[9, 22], [9, 21.5], [13, 21.5], [13, 12]], "gaps": [] },
-            { "id": "rhr-sump-suction-valve-a-to-suction-header.0", "points": [[24, 22], [24, 21.5], [18, 21.5], [18, 12]], "gaps": [] },
-            { "id": "s5.edge", "points": [[38, 26], [38, 24]], "gaps": [] },
-            { "id": "s1.edge", "points": [[20, 17], [20, 16]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "143e948be9258dc49bd86a73137eb7bdfe48c724c0c21be2dc27e6ea585e0e8e"
-        },
-        "nodes": [
-          {
-            "id": "rwst",
-            "class": "store",
-            "label": "Refueling Water Storage Tank",
-            "bindings": [
-              { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "RWST",
-            "element": "rwst"
-          },
-          {
-            "id": "rhrShutdownSuctionValveA2",
-            "class": "switch",
-            "label": "RHR A RCS Suction Outer Isolation",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "rhr-shutdown-suction-valve-a2.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "rhr-shutdown-suction-valve-a2.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "rhr-shutdown-suction-valve-a2.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "RHR A RCS outer",
-            "element": "rhr-shutdown-suction-valve-a2"
-          },
-          {
-            "id": "rhrPumpA",
-            "class": "mover",
-            "label": "Residual Heat Removal Pump A",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "rhr-pump-a.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "RHR A",
-            "element": "rhr-pump-a"
-          },
-          {
-            "id": "rhrRwstSuctionValveA",
-            "class": "switch",
-            "label": "RHR A RWST Suction Isolation Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "rhr-rwst-suction-valve-a.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "rhr-rwst-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "rhr-rwst-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "RHR A RWST iso",
-            "element": "rhr-rwst-suction-valve-a"
-          },
-          {
-            "id": "rhrSumpSuctionValveA",
-            "class": "switch",
-            "label": "RHR A Sump Suction Isolation Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "rhr-sump-suction-valve-a.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "rhr-sump-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "rhr-sump-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "RHR A sump iso",
-            "element": "rhr-sump-suction-valve-a"
-          },
-          {
-            "id": "rhrSuctionHeaderA",
-            "class": "junction",
-            "label": "RHR A Suction Header",
-            "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "shortLabel": "RHR A suction",
-            "element": "rhr-suction-header-a"
-          },
-          {
-            "id": "rhrDischargeHeaderA",
-            "class": "junction",
-            "label": "RHR A Cooled Discharge Header",
-            "bindings": [{ "role": "flow", "ref": "rhr-discharge-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "shortLabel": "RHR A discharge",
-            "element": "rhr-discharge-header-a"
-          },
-          {
-            "id": "containment",
-            "class": "store",
-            "label": "Containment",
-            "bindings": [
-              { "role": "value", "ref": "containment.pressure", "quantity": "pressure", "unit": "MPa" },
-              { "role": "value", "ref": "containment.sump-level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "containment.sump-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "CTMT",
-            "element": "containment"
-          },
-          {
-            "id": "safetyBusA",
-            "class": "bus",
-            "label": "Safety Bus A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "safety-bus-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              },
-              { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
-            ],
-            "shortLabel": "Bus A",
-            "element": "safety-bus-a"
-          },
-          {
-            "id": "offsiteBreakerA",
-            "class": "switch",
-            "label": "Offsite Breaker A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "offsite-breaker-a.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "Offsite BKR A",
-            "element": "offsite-breaker-a"
-          },
-          {
-            "id": "dieselGeneratorA",
-            "class": "mover",
-            "label": "Emergency Diesel Generator A",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "diesel-generator-a.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
-                "commanded": true
-              },
-              { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
-            ],
-            "shortLabel": "EDG A",
-            "element": "diesel-generator-a"
-          },
-          {
-            "id": "dieselBreakerA",
-            "class": "switch",
-            "label": "Diesel Breaker A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "diesel-breaker-a.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "EDG BKR A",
-            "element": "diesel-breaker-a"
-          },
-          {
-            "id": "rhrHeatExchangerA",
-            "class": "transfer",
-            "label": "RHR Heat Exchanger A",
-            "bindings": [
-              { "role": "value", "ref": "rhr-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
-              { "role": "value", "ref": "rhr-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-              { "role": "value", "ref": "rhr-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
-            ],
-            "shortLabel": "RHR-HX A",
-            "element": "rhr-heat-exchanger-a"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to RHR B RWST iso",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to RHR B RWST iso"],
-              "far": [{ "id": "rhrRwstSuctionValveB", "label": "RHR B RWST iso", "element": "rhr-rwst-suction-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "from RHR A RCS inner",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from RHR A RCS inner"],
-              "far": [{ "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s2",
-            "class": "stop",
-            "label": "to RHR A injection iso",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to RHR A injection iso"],
-              "far": [{ "id": "rhrInjectionValveA", "label": "RHR A injection iso", "element": "rhr-injection-valve-a", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s3",
-            "class": "stop",
-            "label": "to RHR B sump iso",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to RHR B sump iso"],
-              "far": [{ "id": "rhrSumpSuctionValveB", "label": "RHR B sump iso", "element": "rhr-sump-suction-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s4",
-            "class": "stop",
-            "label": "to CCW A feeder, CFC A +10 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to CCW A feeder, CFC A +10 more"],
-              "far": [
-                { "id": "componentCoolingWaterPumpBreakerA", "label": "CCW A feeder", "element": "component-cooling-water-pump-breaker-a", "bindings": [] },
-                { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
-                { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
-                { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
-                { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
-                { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
-                { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
-                { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
-                { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
-                { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
-                { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
-                { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
-              ]
-            }
-          },
-          {
-            "id": "s5",
-            "class": "stop",
-            "label": "from UAT",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from UAT"],
-              "far": [
-                {
-                  "id": "unitAuxTransformer",
-                  "label": "UAT",
-                  "element": "unit-aux-transformer",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "unit-aux-transformer.energized",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                      "turns": {}
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "safety-bus-a-to-rhr-shutdown-suction-a2",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-shutdown-suction-a-to-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-shutdown-suction-valve-a2.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-pump-a-to-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "offsite-breaker-a-to-safety-bus-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-generator-a-to-breaker-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-breaker-a-to-safety-bus-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "safety-bus-a-to-rhrPumpA",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rwst-to-rhr-rwst-suction-valve-a",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-rwst-suction-valve-a-to-suction-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "containment-sump-to-rhr-sump-suction-valve-a",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-sump-suction-valve-a-to-suction-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-suction-header-a-to-pump",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-heat-exchanger-a-to-discharge-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-a.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s0.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s1.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-shutdown-suction-valve-a1.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s2.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-injection-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s3.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s5.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 30,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 44,
+      "height": 29,
+      "nodes": [
+      {
+      "id": "safetyBusA",
+      "x": 30.5,
+      "y": 19.875,
+      "width": 8,
+      "height": 0.25,
+      "ports": { "inlet": { "x": 34.5, "y": 20, "face": "bottom" }, "outlet": { "x": 34.5, "y": 20, "face": "top" } },
+      "text": { "x": 38.75, "y": 19, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrSuctionHeaderA",
+      "x": 12.5,
+      "y": 11.875,
+      "width": 9,
+      "height": 0.25,
+      "ports": {
+      "inletA": { "x": 17, "y": 12, "face": "bottom" },
+      "inletB": { "x": 17, "y": 12, "face": "bottom" },
+      "inletC": { "x": 17, "y": 12, "face": "bottom" },
+      "outletA": { "x": 17, "y": 12, "face": "top" }
+      },
+      "text": { "x": 21.75, "y": 11.333333333333334, "width": 3.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "rhrDischargeHeaderA",
+      "x": 14.5,
+      "y": 2.875,
+      "width": 2,
+      "height": 0.25,
+      "ports": { "inletA": { "x": 15.5, "y": 3, "face": "bottom" }, "outletA": { "x": 15.5, "y": 3, "face": "top" } },
+      "text": { "x": 16.75, "y": 2.3333333333333335, "width": 4.291666666666667, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "rhrPumpA",
+      "x": 15,
+      "y": 8,
+      "width": 3,
+      "height": 2,
+      "ports": { "inlet": { "x": 16, "y": 10, "face": "bottom" }, "outlet": { "x": 16, "y": 8, "face": "top" }, "power": { "x": 17, "y": 10, "face": "bottom" } },
+      "text": { "x": 18, "y": 8, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "containment",
+      "x": 19,
+      "y": 25,
+      "width": 2,
+      "height": 4,
+      "ports": { "sumpOut": { "x": 20, "y": 25, "face": "top" } },
+      "text": { "x": 21, "y": 25.333333333333332, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "dieselGeneratorA",
+      "x": 30,
+      "y": 26,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 31, "y": 26, "face": "top" } },
+      "text": { "x": 32, "y": 25.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "offsiteBreakerA",
+      "x": 37,
+      "y": 22,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 38, "y": 24, "face": "bottom" }, "outlet": { "x": 38, "y": 22, "face": "top" } },
+      "text": { "x": 39, "y": 22, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "dieselBreakerA",
+      "x": 30,
+      "y": 22,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 31, "y": 24, "face": "bottom" }, "outlet": { "x": 31, "y": 22, "face": "top" } },
+      "text": { "x": 32, "y": 22, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrHeatExchangerA",
+      "x": 15,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "hotIn": { "x": 16, "y": 7, "face": "bottom" }, "hotOut": { "x": 16, "y": 5, "face": "top" } },
+      "text": { "x": 17, "y": 4.833333333333333, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rwst",
+      "x": 4,
+      "y": 25,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 5, "y": 25, "face": "top" } },
+      "text": { "x": 6, "y": 25.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrShutdownSuctionValveA2",
+      "x": 19,
+      "y": 14,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 20, "y": 16, "face": "bottom" },
+      "motorPower": { "x": 21, "y": 16, "face": "bottom" },
+      "outlet": { "x": 21, "y": 14, "face": "top" }
+      },
+      "text": { "x": 22, "y": 14, "width": 4.25, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrRwstSuctionValveA",
+      "x": 8,
+      "y": 22,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 24, "face": "bottom" }, "outlet": { "x": 9, "y": 22, "face": "top" } },
+      "text": { "x": 10, "y": 22, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrSumpSuctionValveA",
+      "x": 23,
+      "y": 22,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 24, "y": 24, "face": "bottom" }, "outlet": { "x": 24, "y": 22, "face": "top" } },
+      "text": { "x": 25, "y": 22, "width": 4.041666666666667, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s4",
+      "x": 33,
+      "y": 14,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 34, "y": 15, "face": "bottom" } },
+      "text": { "x": 35, "y": 14.166666666666666, "width": 8.291666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 14,
+      "y": 0,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 15, "y": 1, "face": "bottom" } },
+      "text": { "x": 16, "y": 0.16666666666666666, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 15,
+      "y": 22,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 16, "y": 23, "face": "bottom" } },
+      "text": { "x": 17, "y": 22.166666666666668, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s5",
+      "x": 37,
+      "y": 26,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 38, "y": 26, "face": "top" } },
+      "text": { "x": 39, "y": 25.833333333333332, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 0,
+      "y": 22,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 1, "y": 23, "face": "bottom" } },
+      "text": { "x": 2, "y": 22.166666666666668, "width": 4.708333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 19,
+      "y": 17,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 20, "y": 17, "face": "top" } },
+      "text": { "x": 21, "y": 17.166666666666668, "width": 5.583333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-bus-a-to-rhrPumpA.0", "points": [[32, 20], [32, 11], [17, 11], [17, 10]], "gaps": [] },
+      { "id": "safety-bus-a-to-rhr-shutdown-suction-a2.0", "points": [[31, 20], [31, 16.5], [21, 16.5], [21, 16]], "gaps": [] },
+      { "id": "s4.edge", "points": [[33, 20], [33, 16.5], [34, 16.5], [34, 15]], "gaps": [] },
+      { "id": "rhr-suction-header-a-to-pump.0", "points": [[16, 12], [16, 10]], "gaps": [] },
+      { "id": "s2.edge", "points": [[15, 3], [15, 1]], "gaps": [] },
+      { "id": "rhr-pump-a-to-heat-exchanger.0", "points": [[16, 8], [16, 7]], "gaps": [] },
+      { "id": "containment-sump-to-rhr-sump-suction-valve-a.0", "points": [[20, 25], [20, 24.5], [24, 24.5], [24, 24]], "gaps": [] },
+      { "id": "s3.edge", "points": [[20, 25], [20, 24.5], [16, 24.5], [16, 23]], "gaps": [] },
+      { "id": "diesel-generator-a-to-breaker-a.0", "points": [[31, 26], [31, 24]], "gaps": [] },
+      { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[38, 22], [38, 20]], "gaps": [] },
+      { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[31, 22], [31, 20]], "gaps": [] },
+      { "id": "rhr-heat-exchanger-a-to-discharge-header.0", "points": [[16, 5], [16, 3]], "gaps": [] },
+      { "id": "rwst-to-rhr-rwst-suction-valve-a.0", "points": [[5, 25], [5, 24.5], [9, 24.5], [9, 24]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 25], [5, 24.5], [1, 24.5], [1, 23]], "gaps": [] },
+      { "id": "rhr-shutdown-suction-a-to-header.0", "points": [[21, 14], [21, 12]], "gaps": [] },
+      { "id": "rhr-rwst-suction-valve-a-to-suction-header.0", "points": [[9, 22], [9, 21.5], [13, 21.5], [13, 12]], "gaps": [] },
+      { "id": "rhr-sump-suction-valve-a-to-suction-header.0", "points": [[24, 22], [24, 21.5], [18, 21.5], [18, 12]], "gaps": [] },
+      { "id": "s5.edge", "points": [[38, 26], [38, 24]], "gaps": [] },
+      { "id": "s1.edge", "points": [[20, 17], [20, 16]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "143e948be9258dc49bd86a73137eb7bdfe48c724c0c21be2dc27e6ea585e0e8e"
+      },
+      "nodes": [
+      {
+      "id": "rwst",
+      "class": "store",
+      "label": "Refueling Water Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "RWST",
+      "element": "rwst"
+      },
+      {
+      "id": "rhrShutdownSuctionValveA2",
+      "class": "switch",
+      "label": "RHR A RCS Suction Outer Isolation",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "rhr-shutdown-suction-valve-a2.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "rhr-shutdown-suction-valve-a2.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "rhr-shutdown-suction-valve-a2.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "RHR A RCS outer",
+      "element": "rhr-shutdown-suction-valve-a2"
+      },
+      {
+      "id": "rhrPumpA",
+      "class": "mover",
+      "label": "Residual Heat Removal Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "rhr-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "RHR A",
+      "element": "rhr-pump-a"
+      },
+      {
+      "id": "rhrRwstSuctionValveA",
+      "class": "switch",
+      "label": "RHR A RWST Suction Isolation Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "rhr-rwst-suction-valve-a.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "rhr-rwst-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "rhr-rwst-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "RHR A RWST iso",
+      "element": "rhr-rwst-suction-valve-a"
+      },
+      {
+      "id": "rhrSumpSuctionValveA",
+      "class": "switch",
+      "label": "RHR A Sump Suction Isolation Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "rhr-sump-suction-valve-a.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "rhr-sump-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "rhr-sump-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "RHR A sump iso",
+      "element": "rhr-sump-suction-valve-a"
+      },
+      {
+      "id": "rhrSuctionHeaderA",
+      "class": "junction",
+      "label": "RHR A Suction Header",
+      "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "RHR A suction",
+      "element": "rhr-suction-header-a"
+      },
+      {
+      "id": "rhrDischargeHeaderA",
+      "class": "junction",
+      "label": "RHR A Cooled Discharge Header",
+      "bindings": [{ "role": "flow", "ref": "rhr-discharge-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "RHR A discharge",
+      "element": "rhr-discharge-header-a"
+      },
+      {
+      "id": "containment",
+      "class": "store",
+      "label": "Containment",
+      "bindings": [
+      { "role": "value", "ref": "containment.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "value", "ref": "containment.sump-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "containment.sump-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CTMT",
+      "element": "containment"
+      },
+      {
+      "id": "safetyBusA",
+      "class": "bus",
+      "label": "Safety Bus A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Bus A",
+      "element": "safety-bus-a"
+      },
+      {
+      "id": "offsiteBreakerA",
+      "class": "switch",
+      "label": "Offsite Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Offsite BKR A",
+      "element": "offsite-breaker-a"
+      },
+      {
+      "id": "dieselGeneratorA",
+      "class": "mover",
+      "label": "Emergency Diesel Generator A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "diesel-generator-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+      "commanded": true
+      },
+      { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
+      ],
+      "shortLabel": "EDG A",
+      "element": "diesel-generator-a"
+      },
+      {
+      "id": "dieselBreakerA",
+      "class": "switch",
+      "label": "Diesel Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "diesel-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "EDG BKR A",
+      "element": "diesel-breaker-a"
+      },
+      {
+      "id": "rhrHeatExchangerA",
+      "class": "transfer",
+      "label": "RHR Heat Exchanger A",
+      "bindings": [
+      { "role": "value", "ref": "rhr-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "rhr-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "value", "ref": "rhr-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "RHR-HX A",
+      "element": "rhr-heat-exchanger-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to RHR B RWST iso",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to RHR B RWST iso"],
+      "far": [{ "id": "rhrRwstSuctionValveB", "label": "RHR B RWST iso", "element": "rhr-rwst-suction-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from RHR A RCS inner",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from RHR A RCS inner"],
+      "far": [{ "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "to RHR A injection iso",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to RHR A injection iso"],
+      "far": [{ "id": "rhrInjectionValveA", "label": "RHR A injection iso", "element": "rhr-injection-valve-a", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "to RHR B sump iso",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to RHR B sump iso"],
+      "far": [{ "id": "rhrSumpSuctionValveB", "label": "RHR B sump iso", "element": "rhr-sump-suction-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s4",
+      "class": "stop",
+      "label": "to CCW A feeder, CFC A +10 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to CCW A feeder, CFC A +10 more"],
+      "far": [
+      { "id": "componentCoolingWaterPumpBreakerA", "label": "CCW A feeder", "element": "component-cooling-water-pump-breaker-a", "bindings": [] },
+      { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
+      { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
+      { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
+      { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
+      { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
+      { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
+      { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+      { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
+      { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
+      { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s5",
+      "class": "stop",
+      "label": "from UAT",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from UAT"],
+      "far": [
+      {
+      "id": "unitAuxTransformer",
+      "label": "UAT",
+      "element": "unit-aux-transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "safety-bus-a-to-rhr-shutdown-suction-a2",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-shutdown-suction-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-shutdown-suction-valve-a2.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-pump-a-to-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "offsite-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-generator-a-to-breaker-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-bus-a-to-rhrPumpA",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rwst-to-rhr-rwst-suction-valve-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-rwst-suction-valve-a-to-suction-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "containment-sump-to-rhr-sump-suction-valve-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-sump-suction-valve-a-to-suction-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-suction-header-a-to-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-suction-header-a.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-heat-exchanger-a-to-discharge-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-a.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-rwst-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s1.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-shutdown-suction-valve-a1.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s2.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-injection-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s3.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-sump-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s4.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s5.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        { "label": "Running · RHR A", "quantity": "state", "unit": "", "ref": "rhr-pump-a.running", "turns": {}, "traced": true },
-        { "label": "Flow · RHR A", "quantity": "flow", "unit": "kg/s", "ref": "rhr-pump-a.flow" },
-        {
-          "label": "State · RHR A",
-          "quantity": "state",
-          "unit": "",
-          "ref": "rhr-pump-a.running",
-          "turns": {},
-          "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-          "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
-        }
-      ] }
+      "is": {
+      "list": [
+      { "label": "Running · RHR A", "quantity": "state", "unit": "", "ref": "rhr-pump-a.running", "turns": {}, "traced": true },
+      { "label": "Flow · RHR A", "quantity": "flow", "unit": "kg/s", "ref": "rhr-pump-a.flow" },
+      {
+      "label": "State · RHR A",
+      "quantity": "state",
+      "unit": "",
+      "ref": "rhr-pump-a.running",
+      "turns": {},
+      "ordered": { "ref": "rhr-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
     }
   },
   "parameters": {

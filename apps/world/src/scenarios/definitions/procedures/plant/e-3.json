@@ -20,7 +20,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 1,
-        "label": "Identify ruptured sg",
+        "label": "Identify ruptured SG",
         "does": ["Identify the ruptured SG using the following detection paths in priority order"],
         "cautions": [
           "Positive identification is critical — isolating the wrong SG removes a working heat sink and worsens the radiological release",
@@ -72,7 +72,7 @@
     },
     "verify-intact-sg-available": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 2, "label": "Verify intact sg available", "does": ["At least one intact SG with normal level, pressure, and AFW capability"] },
+      "parameters": { "number": 2, "label": "Verify intact SG available", "does": ["At least one intact SG with normal level, pressure, and AFW capability"] },
       "contains": {
         "intact-sg-available": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Intact SG available", "to": "../isolate-ruptured-sg" } },
         "no-intact-sg-multiple-sgtrs-or": {
@@ -85,7 +85,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 3,
-        "label": "Isolate ruptured sg",
+        "label": "Isolate ruptured SG",
         "does": [
           "Close MSIV on ruptured SG (MSIV-A / MSIV-B / MSIV-C / MSIV-D as identified); close blowdown isolation (BLOWDOWN-A etc.); close sample line isolation; isolate AFW to ruptured SG (AFW-A-CV etc.)"
         ],
@@ -113,7 +113,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 4,
-        "label": "Verify mfw and blowdown",
+        "label": "Verify MFW and blowdown",
         "does": ["Main feedwater (MFW-A-CV etc.) and blowdown (BLOWDOWN-A etc.) isolated on ruptured SG", "If not isolated, manually isolate"],
         "reads": {
           "list": [
@@ -128,7 +128,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 5,
-        "label": "Control rcs pressure",
+        "label": "Control RCS pressure",
         "does": ["Pressurizer pressure PT-455 controllable via PORV (PORV-456A / PORV-456B), normal spray, or auxiliary spray"],
         "reads": {
           "list": [
@@ -168,7 +168,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 7,
-        "label": "Depressurize rcs",
+        "label": "Depressurize RCS",
         "does": [
           "Depressurize RCS using pressurizer PORV or auxiliary spray to a target below ruptured-SG pressure (compare PT-455 to ruptured-SG SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR)"
         ],
@@ -180,7 +180,7 @@
             { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
             { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
             { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
-            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature" }
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" }
           ]
         }
       },
@@ -223,7 +223,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 9,
-        "label": "Check si termination",
+        "label": "Check SI termination",
         "does": ["SI termination criteria (subcooling, heat sink, pressure stable, pressurizer level recoverable)"]
       },
       "contains": {
@@ -238,7 +238,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 10,
-        "label": "Terminate si",
+        "label": "Terminate SI",
         "does": ["Stop SI pumps; isolate SI; restore normal charging and letdown"],
         "cautions": ["If any SI termination criterion is lost after termination, immediately re-establish SI"]
       },

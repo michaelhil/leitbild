@@ -7,424 +7,426 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 15,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 40,
-          "height": 14,
-          "nodes": [
-            {
-              "id": "safetyInjectionHeader",
-              "x": 29.875,
-              "y": 4.5,
-              "width": 0.25,
-              "height": 6,
-              "ports": {
-                "inletA": { "x": 30, "y": 7.5, "face": "left" },
-                "inletB": { "x": 30, "y": 7.5, "face": "left" },
-                "outletA": { "x": 30, "y": 7.5, "face": "right" },
-                "outletB": { "x": 30, "y": 7.5, "face": "right" },
-                "outletC": { "x": 30, "y": 7.5, "face": "right" },
-                "outletD": { "x": 30, "y": 7.5, "face": "right" }
-              },
-              "text": { "x": 28.395833333333332, "y": 10.75, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "siSuctionHeaderA",
-              "x": 20.875,
-              "y": 0.5,
-              "width": 0.25,
-              "height": 6,
-              "ports": {
-                "inletA": { "x": 21, "y": 3.5, "face": "left" },
-                "inletB": { "x": 21, "y": 3.5, "face": "left" },
-                "outletA": { "x": 21, "y": 3.5, "face": "right" }
-              },
-              "text": { "x": 19.395833333333332, "y": 6.75, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "rhrDischargeHeaderA",
-              "x": 2.875,
-              "y": 0.5,
-              "width": 0.25,
-              "height": 1,
-              "ports": { "outletB": { "x": 3, "y": 1, "face": "right" } },
-              "text": { "x": 0.8541666666666666, "y": 1.75, "width": 4.291666666666667, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "safetyInjectionPumpA",
-              "x": 24,
-              "y": 4,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 24, "y": 5, "face": "left" }, "outlet": { "x": 26, "y": 5, "face": "right" } },
-              "text": { "x": 23.416666666666668, "y": 6, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "rwst",
-              "x": 7,
-              "y": 7,
-              "width": 2,
-              "height": 4,
-              "ports": { "outlet": { "x": 9, "y": 9, "face": "right" } },
-              "text": { "x": 5.9375, "y": 11, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "siPiggybackValveA",
-              "x": 12,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 12, "y": 1, "face": "left" }, "outlet": { "x": 14, "y": 1, "face": "right" } },
-              "text": { "x": 11.3125, "y": 2, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "siRwstSuctionValveA",
-              "x": 12,
-              "y": 5,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 12, "y": 6, "face": "left" }, "outlet": { "x": 14, "y": 6, "face": "right" } },
-              "text": { "x": 11.25, "y": 7, "width": 3.5, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "core",
-              "x": 32,
-              "y": 5,
-              "width": 2,
-              "height": 5,
-              "ports": {
-                "coldLegA": { "x": 32, "y": 6, "face": "left" },
-                "coldLegB": { "x": 32, "y": 7, "face": "left" },
-                "coldLegC": { "x": 32, "y": 8, "face": "left" },
-                "coldLegD": { "x": 32, "y": 9, "face": "left" }
-              },
-              "text": { "x": 34, "y": 5.166666666666667, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 25,
-              "y": 9,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 26, "y": 10, "face": "right" } },
-              "text": { "x": 23.875, "y": 11, "width": 3.25, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            },
-            {
-              "id": "s0",
-              "x": 13,
-              "y": 10,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 13, "y": 11, "face": "left" } },
-              "text": { "x": 14, "y": 10.666666666666666, "width": 4.125, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "safety-injection-header-to-cold-leg-a.0", "points": [[30, 6], [32, 6]], "gaps": [] },
-            { "id": "safety-injection-header-to-cold-leg-b.0", "points": [[30, 7], [32, 7]], "gaps": [] },
-            { "id": "safety-injection-header-to-cold-leg-c.0", "points": [[30, 8], [32, 8]], "gaps": [] },
-            { "id": "safety-injection-header-to-cold-leg-d.0", "points": [[30, 9], [32, 9]], "gaps": [] },
-            { "id": "si-suction-header-a-to-pump.0", "points": [[21, 5], [24, 5]], "gaps": [] },
-            { "id": "rhr-discharge-header-a-to-si-piggyback-valve.0", "points": [[3, 1], [12, 1]], "gaps": [] },
-            { "id": "safety-injection-pump-a-to-header.0", "points": [[26, 5], [30, 5]], "gaps": [] },
-            { "id": "rwst-to-si-rwst-suction-valve-a.0", "points": [[9, 9], [10.5, 9], [10.5, 6], [12, 6]], "gaps": [] },
-            { "id": "s0.edge", "points": [[9, 9], [10.5, 9], [10.5, 11], [13, 11]], "gaps": [] },
-            { "id": "si-piggyback-valve-a-to-suction-header.0", "points": [[14, 1], [21, 1]], "gaps": [] },
-            { "id": "si-rwst-suction-valve-a-to-suction-header.0", "points": [[14, 6], [21, 6]], "gaps": [] },
-            { "id": "s1.edge", "points": [[26, 10], [30, 10]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "0bdf1c6f4185ab8f1f4aa018d92e5e5a0b0af91a0309bb244c6c37fc1651754f"
-        },
-        "nodes": [
-          {
-            "id": "core",
-            "class": "source",
-            "label": "Reactor Core",
-            "bindings": [
-              {
-                "role": "stopped",
-                "ref": "core.rods-on-bottom",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
-                "turns": {},
-                "should be on after": [
-                  [
-                    { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
-                    { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
-                    { "ref": "core.rod-insertion", "is": 1 }
-                  ]
-                ]
-              },
-              { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
-              { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
-              { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
-              { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
-              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-a-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-b-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-c-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-d-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-a-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-b-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-c-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-d-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              }
-            ],
-            "shortLabel": "Core",
-            "element": "core"
-          },
-          {
-            "id": "rwst",
-            "class": "store",
-            "label": "Refueling Water Storage Tank",
-            "bindings": [
-              { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "RWST",
-            "element": "rwst"
-          },
-          {
-            "id": "safetyInjectionPumpA",
-            "class": "mover",
-            "label": "High-Head Safety Injection Pump A",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "safety-injection-pump-a.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "safety-injection-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "HHSI A",
-            "element": "safety-injection-pump-a"
-          },
-          {
-            "id": "safetyInjectionHeader",
-            "class": "junction",
-            "label": "Safety Injection Header",
-            "bindings": [{ "role": "flow", "ref": "safety-injection-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "shortLabel": "SI header",
-            "element": "safety-injection-header"
-          },
-          {
-            "id": "rhrDischargeHeaderA",
-            "class": "junction",
-            "label": "RHR A Cooled Discharge Header",
-            "bindings": [{ "role": "flow", "ref": "rhr-discharge-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "shortLabel": "RHR A discharge",
-            "element": "rhr-discharge-header-a"
-          },
-          {
-            "id": "siPiggybackValveA",
-            "class": "switch",
-            "label": "High-Head SI A RHR Suction Isolation Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "si-piggyback-valve-a.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "si-piggyback-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "si-piggyback-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "SI A RHR iso",
-            "element": "si-piggyback-valve-a"
-          },
-          {
-            "id": "siRwstSuctionValveA",
-            "class": "switch",
-            "label": "High-Head SI A RWST Suction Isolation Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "si-rwst-suction-valve-a.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": { "ref": "si-rwst-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
-                "commanded": true
-              },
-              { "role": "position", "ref": "si-rwst-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "SI A RWST iso",
-            "element": "si-rwst-suction-valve-a"
-          },
-          {
-            "id": "siSuctionHeaderA",
-            "class": "junction",
-            "label": "High-Head SI A Suction Header",
-            "bindings": [{ "role": "flow", "ref": "si-suction-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "shortLabel": "SI A suction",
-            "element": "si-suction-header-a"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to SI B RWST iso",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to SI B RWST iso"],
-              "far": [{ "id": "siRwstSuctionValveB", "label": "SI B RWST iso", "element": "si-rwst-suction-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "from HHSI B",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from HHSI B"],
-              "far": [{ "id": "safetyInjectionPumpB", "label": "HHSI B", "element": "safety-injection-pump-b", "bindings": [] }]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "safety-injection-pump-a-to-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "safety-injection-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "safety-injection-header-to-cold-leg-a", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-          { "id": "safety-injection-header-to-cold-leg-b", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-          { "id": "safety-injection-header-to-cold-leg-c", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-          { "id": "safety-injection-header-to-cold-leg-d", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
-          {
-            "id": "rhr-discharge-header-a-to-si-piggyback-valve",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-piggyback-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "si-piggyback-valve-a-to-suction-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-piggyback-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rwst-to-si-rwst-suction-valve-a",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "si-rwst-suction-valve-a-to-suction-header",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "si-suction-header-a-to-pump",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-suction-header-a.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s0.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s1.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "safety-injection-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          }
-        ]
+      "rows": 15,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 40,
+      "height": 14,
+      "nodes": [
+      {
+      "id": "safetyInjectionHeader",
+      "x": 29.875,
+      "y": 4.5,
+      "width": 0.25,
+      "height": 6,
+      "ports": {
+      "inletA": { "x": 30, "y": 7.5, "face": "left" },
+      "inletB": { "x": 30, "y": 7.5, "face": "left" },
+      "outletA": { "x": 30, "y": 7.5, "face": "right" },
+      "outletB": { "x": 30, "y": 7.5, "face": "right" },
+      "outletC": { "x": 30, "y": 7.5, "face": "right" },
+      "outletD": { "x": 30, "y": 7.5, "face": "right" }
+      },
+      "text": { "x": 28.395833333333332, "y": 10.75, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "siSuctionHeaderA",
+      "x": 20.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 6,
+      "ports": {
+      "inletA": { "x": 21, "y": 3.5, "face": "left" },
+      "inletB": { "x": 21, "y": 3.5, "face": "left" },
+      "outletA": { "x": 21, "y": 3.5, "face": "right" }
+      },
+      "text": { "x": 19.395833333333332, "y": 6.75, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "rhrDischargeHeaderA",
+      "x": 2.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 1,
+      "ports": { "outletB": { "x": 3, "y": 1, "face": "right" } },
+      "text": { "x": 0.8541666666666666, "y": 1.75, "width": 4.291666666666667, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "safetyInjectionPumpA",
+      "x": 24,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 24, "y": 5, "face": "left" }, "outlet": { "x": 26, "y": 5, "face": "right" } },
+      "text": { "x": 23.416666666666668, "y": 6, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "rwst",
+      "x": 7,
+      "y": 7,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 9, "y": 9, "face": "right" } },
+      "text": { "x": 5.9375, "y": 11, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "siPiggybackValveA",
+      "x": 12,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 12, "y": 1, "face": "left" }, "outlet": { "x": 14, "y": 1, "face": "right" } },
+      "text": { "x": 11.3125, "y": 2, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "siRwstSuctionValveA",
+      "x": 12,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 12, "y": 6, "face": "left" }, "outlet": { "x": 14, "y": 6, "face": "right" } },
+      "text": { "x": 11.25, "y": 7, "width": 3.5, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "core",
+      "x": 32,
+      "y": 5,
+      "width": 2,
+      "height": 5,
+      "ports": {
+      "coldLegA": { "x": 32, "y": 6, "face": "left" },
+      "coldLegB": { "x": 32, "y": 7, "face": "left" },
+      "coldLegC": { "x": 32, "y": 8, "face": "left" },
+      "coldLegD": { "x": 32, "y": 9, "face": "left" }
+      },
+      "text": { "x": 34, "y": 5.166666666666667, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 25,
+      "y": 9,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 26, "y": 10, "face": "right" } },
+      "text": { "x": 23.875, "y": 11, "width": 3.25, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 13,
+      "y": 10,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 13, "y": 11, "face": "left" } },
+      "text": { "x": 14, "y": 10.666666666666666, "width": 4.125, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-injection-header-to-cold-leg-a.0", "points": [[30, 6], [32, 6]], "gaps": [] },
+      { "id": "safety-injection-header-to-cold-leg-b.0", "points": [[30, 7], [32, 7]], "gaps": [] },
+      { "id": "safety-injection-header-to-cold-leg-c.0", "points": [[30, 8], [32, 8]], "gaps": [] },
+      { "id": "safety-injection-header-to-cold-leg-d.0", "points": [[30, 9], [32, 9]], "gaps": [] },
+      { "id": "si-suction-header-a-to-pump.0", "points": [[21, 5], [24, 5]], "gaps": [] },
+      { "id": "rhr-discharge-header-a-to-si-piggyback-valve.0", "points": [[3, 1], [12, 1]], "gaps": [] },
+      { "id": "safety-injection-pump-a-to-header.0", "points": [[26, 5], [30, 5]], "gaps": [] },
+      { "id": "rwst-to-si-rwst-suction-valve-a.0", "points": [[9, 9], [10.5, 9], [10.5, 6], [12, 6]], "gaps": [] },
+      { "id": "s0.edge", "points": [[9, 9], [10.5, 9], [10.5, 11], [13, 11]], "gaps": [] },
+      { "id": "si-piggyback-valve-a-to-suction-header.0", "points": [[14, 1], [21, 1]], "gaps": [] },
+      { "id": "si-rwst-suction-valve-a-to-suction-header.0", "points": [[14, 6], [21, 6]], "gaps": [] },
+      { "id": "s1.edge", "points": [[26, 10], [30, 10]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "0bdf1c6f4185ab8f1f4aa018d92e5e5a0b0af91a0309bb244c6c37fc1651754f"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      {
+      "id": "rwst",
+      "class": "store",
+      "label": "Refueling Water Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "rwst.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "rwst.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "RWST",
+      "element": "rwst"
+      },
+      {
+      "id": "safetyInjectionPumpA",
+      "class": "mover",
+      "label": "High-Head Safety Injection Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "safety-injection-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "safety-injection-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "HHSI A",
+      "element": "safety-injection-pump-a"
+      },
+      {
+      "id": "safetyInjectionHeader",
+      "class": "junction",
+      "label": "Safety Injection Header",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-header.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "SI header",
+      "element": "safety-injection-header"
+      },
+      {
+      "id": "rhrDischargeHeaderA",
+      "class": "junction",
+      "label": "RHR A Cooled Discharge Header",
+      "bindings": [{ "role": "flow", "ref": "rhr-discharge-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "RHR A discharge",
+      "element": "rhr-discharge-header-a"
+      },
+      {
+      "id": "siPiggybackValveA",
+      "class": "switch",
+      "label": "High-Head SI A RHR Suction Isolation Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "si-piggyback-valve-a.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "si-piggyback-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "si-piggyback-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "SI A RHR iso",
+      "element": "si-piggyback-valve-a"
+      },
+      {
+      "id": "siRwstSuctionValveA",
+      "class": "switch",
+      "label": "High-Head SI A RWST Suction Isolation Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "si-rwst-suction-valve-a.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": { "ref": "si-rwst-suction-valve-a.position", "turns": { "off to": 0.05, "on from": 0.95 }, "within": { "on": 10, "off": 10 } },
+      "commanded": true
+      },
+      { "role": "position", "ref": "si-rwst-suction-valve-a.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "SI A RWST iso",
+      "element": "si-rwst-suction-valve-a"
+      },
+      {
+      "id": "siSuctionHeaderA",
+      "class": "junction",
+      "label": "High-Head SI A Suction Header",
+      "bindings": [{ "role": "flow", "ref": "si-suction-header-a.outlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "shortLabel": "SI A suction",
+      "element": "si-suction-header-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to SI B RWST iso",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to SI B RWST iso"],
+      "far": [{ "id": "siRwstSuctionValveB", "label": "SI B RWST iso", "element": "si-rwst-suction-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from HHSI B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from HHSI B"],
+      "far": [{ "id": "safetyInjectionPumpB", "label": "HHSI B", "element": "safety-injection-pump-b", "bindings": [] }]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "safety-injection-pump-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "safety-injection-header-to-cold-leg-a", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      { "id": "safety-injection-header-to-cold-leg-b", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      { "id": "safety-injection-header-to-cold-leg-c", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      { "id": "safety-injection-header-to-cold-leg-d", "mediumKind": "fluid", "bindings": [], "auxiliary": true },
+      {
+      "id": "rhr-discharge-header-a-to-si-piggyback-valve",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-piggyback-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "si-piggyback-valve-a-to-suction-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-piggyback-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rwst-to-si-rwst-suction-valve-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "si-rwst-suction-valve-a-to-suction-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "si-suction-header-a-to-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-suction-header-a.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "si-rwst-suction-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s1.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "safety-injection-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        { "label": "Process header outlet flow · SI A suction", "quantity": "flow", "unit": "kg/s", "ref": "si-suction-header-a.outlet-flow", "traced": true },
-        {
-          "label": "Process header mixed temperature · SI A suction",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "si-suction-header-a.mixed-temperature",
-          "traced": true
-        }
-      ] }
+      "is": {
+      "list": [
+      { "label": "Process header outlet flow · SI A suction", "quantity": "flow", "unit": "kg/s", "ref": "si-suction-header-a.outlet-flow", "traced": true },
+      {
+      "label": "Process header mixed temperature · SI A suction",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "si-suction-header-a.mixed-temperature",
+      "traced": true
+      }
+      ]
+      }
     }
   },
   "parameters": {

@@ -6,24 +6,26 @@
   "properties": {
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Load sequencer step · SEQ A",
-          "quantity": "count",
-          "unit": "1",
-          "ref": "load-sequencer-a.step",
-          "states": [
-            { "value": "0", "label": "step 0" },
-            { "value": "1", "label": "step 1" },
-            { "value": "2", "label": "step 2 · Diesel generator A load sequencer auxiliary feedwater step" },
-            { "value": "3", "label": "step 3 · Diesel generator A load sequencer component cooling water pump step" },
-            { "value": "4", "label": "step 4 · Diesel generator A load sequencer service water pump step" },
-            { "value": "5", "label": "step 5 · Diesel generator A load sequencer containment fan coolers step" },
-            { "value": "6", "label": "step 6 · Diesel generator A load sequencer pressurizer backup heater step" }
-          ],
-          "traced": true
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Load sequencer step · SEQ A",
+      "quantity": "count",
+      "unit": "1",
+      "ref": "load-sequencer-a.step",
+      "states": [
+      { "value": "0", "label": "step 0" },
+      { "value": "1", "label": "step 1" },
+      { "value": "2", "label": "step 2 · Diesel generator A load sequencer auxiliary feedwater step" },
+      { "value": "3", "label": "step 3 · Diesel generator A load sequencer component cooling water pump step" },
+      { "value": "4", "label": "step 4 · Diesel generator A load sequencer service water pump step" },
+      { "value": "5", "label": "step 5 · Diesel generator A load sequencer containment fan coolers step" },
+      { "value": "6", "label": "step 6 · Diesel generator A load sequencer pressurizer backup heater step" }
+      ],
+      "traced": true
+      }
+      ]
+      }
     }
   },
   "parameters": {

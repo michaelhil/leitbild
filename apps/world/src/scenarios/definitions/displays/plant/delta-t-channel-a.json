@@ -7,231 +7,233 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 8,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 24,
-          "height": 7,
-          "nodes": [
-            {
-              "id": "dcInverterA",
-              "x": 8.875,
-              "y": 0.5,
-              "width": 0.25,
-              "height": 4,
-              "ports": { "acOutlet": { "x": 9, "y": 2.5, "face": "right" }, "dcInlet": { "x": 9, "y": 2.5, "face": "left" } },
-              "text": { "x": 7.625, "y": 4.75, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "vitalBatteryA",
-              "x": 4,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "chargerPower": { "x": 4, "y": 1, "face": "left" }, "outlet": { "x": 6, "y": 1, "face": "right" } },
-              "text": { "x": 3.4375, "y": 2, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "s1",
-              "x": 12,
-              "y": 3,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 12, "y": 4, "face": "left" } },
-              "text": { "x": 13, "y": 3.6666666666666665, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 1,
-              "y": 0,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 2, "y": 1, "face": "right" } },
-              "text": { "x": 0.041666666666666664, "y": 2, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
-            },
-            {
-              "id": "deltaTChannelA",
-              "x": 11,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "power": { "x": 11, "y": 1, "face": "left" } },
-              "text": { "x": 13, "y": 0, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "s1.edge", "points": [[9, 4], [12, 4]], "gaps": [] },
-            { "id": "inverter-a-to-delta-t-channel-a.0", "points": [[9, 1], [11, 1]], "gaps": [] },
-            { "id": "battery-a-to-inverter-a.0", "points": [[6, 1], [9, 1]], "gaps": [] },
-            { "id": "s0.edge", "points": [[2, 1], [4, 1]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "8c1488c9aa345a70d5f6b8e2482559d81008ebf28f593acf6c44451a21922ebd"
-        },
-        "nodes": [
-          {
-            "id": "vitalBatteryA",
-            "class": "bus",
-            "label": "Vital DC Supply A — Battery and Charger",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "vital-battery-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "DC supply A",
-            "element": "vital-battery-a"
-          },
-          {
-            "id": "dcInverterA",
-            "class": "bus",
-            "label": "DC Inverter A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "dc-inverter-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "Inverter A",
-            "element": "dc-inverter-a"
-          },
-          {
-            "id": "deltaTChannelA",
-            "class": "junction",
-            "label": "Loop A Delta-T Protection Channel",
-            "bindings": [
-              {
-                "role": "value",
-                "ref": "delta-t-channel-a.overtemperature-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "OTΔT margin A"
-              },
-              {
-                "role": "value",
-                "ref": "delta-t-channel-a.overpower-margin",
-                "quantity": "temperature-difference",
-                "unit": "degC",
-                "shortLabel": "Overpower delta-T margin"
-              }
-            ],
-            "shortLabel": "dT channel A",
-            "element": "delta-t-channel-a"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "from Bus A",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from Bus A"],
-              "far": [
-                {
-                  "id": "safetyBusA",
-                  "label": "Bus A",
-                  "element": "safety-bus-a",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "safety-bus-a.energized",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                      "turns": {}
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "to AFW valve ×2, ARV ×2 +4 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
-              "far": [
-                { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
-                { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
-                { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
-                { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
-                { "id": "plantControlsLoadA", "label": "Controls A", "element": "plant-controls-load-a", "bindings": [] },
-                { "id": "deltaTChannelC", "label": "dT channel C", "element": "delta-t-channel-c", "bindings": [] },
-                { "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] },
-                { "id": "dcNonessentialLoadA", "label": "UPS discretionary A", "element": "dc-nonessential-load-a", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          { "id": "inverter-a-to-delta-t-channel-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 8,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 24,
+      "height": 7,
+      "nodes": [
+      {
+      "id": "dcInverterA",
+      "x": 8.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 4,
+      "ports": { "acOutlet": { "x": 9, "y": 2.5, "face": "right" }, "dcInlet": { "x": 9, "y": 2.5, "face": "left" } },
+      "text": { "x": 7.625, "y": 4.75, "width": 2.75, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "vitalBatteryA",
+      "x": 4,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 4, "y": 1, "face": "left" }, "outlet": { "x": 6, "y": 1, "face": "right" } },
+      "text": { "x": 3.4375, "y": 2, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "s1",
+      "x": 12,
+      "y": 3,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 12, "y": 4, "face": "left" } },
+      "text": { "x": 13, "y": 3.6666666666666665, "width": 8.208333333333334, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 1,
+      "y": 0,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 2, "y": 1, "face": "right" } },
+      "text": { "x": 0.041666666666666664, "y": 2, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "deltaTChannelA",
+      "x": 11,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 11, "y": 1, "face": "left" } },
+      "text": { "x": 13, "y": 0, "width": 10.083333333333334, "height": 2, "lines": 3, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s1.edge", "points": [[9, 4], [12, 4]], "gaps": [] },
+      { "id": "inverter-a-to-delta-t-channel-a.0", "points": [[9, 1], [11, 1]], "gaps": [] },
+      { "id": "battery-a-to-inverter-a.0", "points": [[6, 1], [9, 1]], "gaps": [] },
+      { "id": "s0.edge", "points": [[2, 1], [4, 1]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "8c1488c9aa345a70d5f6b8e2482559d81008ebf28f593acf6c44451a21922ebd"
+      },
+      "nodes": [
+      {
+      "id": "vitalBatteryA",
+      "class": "bus",
+      "label": "Vital DC Supply A — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply A",
+      "element": "vital-battery-a"
+      },
+      {
+      "id": "dcInverterA",
+      "class": "bus",
+      "label": "DC Inverter A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter A",
+      "element": "dc-inverter-a"
+      },
+      {
+      "id": "deltaTChannelA",
+      "class": "junction",
+      "label": "Loop A Delta-T Protection Channel",
+      "bindings": [
+      {
+      "role": "value",
+      "ref": "delta-t-channel-a.overtemperature-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "OTΔT margin A"
+      },
+      {
+      "role": "value",
+      "ref": "delta-t-channel-a.overpower-margin",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "shortLabel": "Overpower delta-T margin"
+      }
+      ],
+      "shortLabel": "dT channel A",
+      "element": "delta-t-channel-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Bus A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus A"],
+      "far": [
+      {
+      "id": "safetyBusA",
+      "label": "Bus A",
+      "element": "safety-bus-a",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to AFW valve ×2, ARV ×2 +4 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×2, ARV ×2 +4 more"],
+      "far": [
+      { "id": "auxFeedwaterValveA", "label": "AFW valve A", "element": "aux-feedwater-valve-a", "bindings": [] },
+      { "id": "auxFeedwaterValveC", "label": "AFW valve C", "element": "aux-feedwater-valve-c", "bindings": [] },
+      { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
+      { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
+      { "id": "plantControlsLoadA", "label": "Controls A", "element": "plant-controls-load-a", "bindings": [] },
+      { "id": "deltaTChannelC", "label": "dT channel C", "element": "delta-t-channel-c", "bindings": [] },
+      { "id": "auxFeedwaterTurbineSteamValveC", "label": "TD AFW steam C", "element": "aux-feedwater-turbine-steam-valve-c", "bindings": [] },
+      { "id": "dcNonessentialLoadA", "label": "UPS discretionary A", "element": "dc-nonessential-load-a", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-a-to-delta-t-channel-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Overtemperature delta-T margin · dT channel A",
-          "quantity": "temperature-difference",
-          "unit": "degC",
-          "ref": "delta-t-channel-a.overtemperature-margin",
-          "traced": true,
-          "limits": [{ "at": 0, "says": "trip low" }]
-        },
-        {
-          "label": "Overpower delta-T margin · dT channel A",
-          "quantity": "temperature-difference",
-          "unit": "degC",
-          "ref": "delta-t-channel-a.overpower-margin",
-          "traced": true,
-          "limits": [{ "at": 0, "says": "trip low" }]
-        },
-        { "label": "Loop delta-T · dT channel A", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-a.delta-t", "traced": true },
-        {
-          "label": "Loop average temperature (Tavg) · dT channel A",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "delta-t-channel-a.average-temperature",
-          "traced": true
-        },
-        {
-          "label": "Overtemperature delta-T setpoint · dT channel A",
-          "quantity": "temperature-difference",
-          "unit": "degC",
-          "ref": "delta-t-channel-a.overtemperature-setpoint"
-        },
-        {
-          "label": "Overpower delta-T setpoint · dT channel A",
-          "quantity": "temperature-difference",
-          "unit": "degC",
-          "ref": "delta-t-channel-a.overpower-setpoint"
-        },
-        { "label": "Loop delta-T power · dT channel A", "quantity": "thermal-fraction", "unit": "%", "ref": "delta-t-channel-a.delta-t-power" },
-        {
-          "label": "Loop forced flow · dT channel A",
-          "quantity": "state",
-          "unit": "",
-          "ref": "delta-t-channel-a.forced-flow",
-          "turns": {},
-          "states": [{ "value": "on", "label": "Forced flow", "active": true }, { "value": "off", "label": "No forced flow" }]
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Overtemperature delta-T margin · dT channel A",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "delta-t-channel-a.overtemperature-margin",
+      "traced": true,
+      "limits": [{ "at": 0, "says": "trip low" }]
+      },
+      {
+      "label": "Overpower delta-T margin · dT channel A",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "delta-t-channel-a.overpower-margin",
+      "traced": true,
+      "limits": [{ "at": 0, "says": "trip low" }]
+      },
+      { "label": "Loop delta-T · dT channel A", "quantity": "temperature-difference", "unit": "degC", "ref": "delta-t-channel-a.delta-t", "traced": true },
+      {
+      "label": "Loop average temperature (Tavg) · dT channel A",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "delta-t-channel-a.average-temperature",
+      "traced": true
+      },
+      {
+      "label": "Overtemperature delta-T setpoint · dT channel A",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "delta-t-channel-a.overtemperature-setpoint"
+      },
+      {
+      "label": "Overpower delta-T setpoint · dT channel A",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "delta-t-channel-a.overpower-setpoint"
+      },
+      { "label": "Loop delta-T power · dT channel A", "quantity": "thermal-fraction", "unit": "%", "ref": "delta-t-channel-a.delta-t-power" },
+      {
+      "label": "Loop forced flow · dT channel A",
+      "quantity": "state",
+      "unit": "",
+      "ref": "delta-t-channel-a.forced-flow",
+      "turns": {},
+      "states": [{ "value": "on", "label": "Forced flow", "active": true }, { "value": "off", "label": "No forced flow" }]
+      }
+      ]
+      }
     }
   },
   "parameters": {

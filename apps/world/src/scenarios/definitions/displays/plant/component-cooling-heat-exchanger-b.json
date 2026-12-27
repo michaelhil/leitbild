@@ -7,328 +7,335 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 21,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 25,
-          "height": 20,
-          "nodes": [
-            {
-              "id": "componentCoolingWaterPumpB",
-              "x": 3,
-              "y": 8,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 3, "y": 9, "face": "left" }, "outlet": { "x": 5, "y": 9, "face": "right" } },
-              "text": { "x": 2.4166666666666665, "y": 10, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "serviceWaterPumpB",
-              "x": 8,
-              "y": 3,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 8, "y": 4, "face": "left" }, "outlet": { "x": 10, "y": 4, "face": "right" } },
-              "text": { "x": 7.416666666666667, "y": 5, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "componentCoolingHeatExchangerB",
-              "x": 14,
-              "y": 5,
-              "width": 2,
-              "height": 3,
-              "ports": {
-                "coldIn": { "x": 14, "y": 6, "face": "left" },
-                "coldOut": { "x": 16, "y": 6, "face": "right" },
-                "hotIn": { "x": 14, "y": 7, "face": "left" },
-                "hotOut": { "x": 16, "y": 7, "face": "right" }
-              },
-              "text": { "x": 13.25, "y": 8, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "rhrHeatExchangerB",
-              "x": 8,
-              "y": 8,
-              "width": 2,
-              "height": 2,
-              "ports": { "coldIn": { "x": 8, "y": 9, "face": "left" }, "coldOut": { "x": 10, "y": 9, "face": "right" } },
-              "text": { "x": 7.25, "y": 10, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "componentCoolingTankB",
-              "x": 8,
-              "y": 13,
-              "width": 2,
-              "height": 4,
-              "ports": { "inlet": { "x": 10, "y": 15, "face": "right" }, "outlet": { "x": 8, "y": 15, "face": "left" } },
-              "text": { "x": 6.833333333333333, "y": 17, "width": 4.333333333333333, "height": 2.5, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "coolingWaterDischarge",
-              "x": 19,
-              "y": 2,
-              "width": 2,
-              "height": 4,
-              "ports": { "inlet": { "x": 19, "y": 4, "face": "left" } },
-              "text": { "x": 21, "y": 3.6666666666666665, "width": 3.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "ultimateHeatSink",
-              "x": 3,
-              "y": 1,
-              "width": 2,
-              "height": 4,
-              "ports": { "outlet": { "x": 5, "y": 3, "face": "right" } },
-              "text": { "x": 1.9375, "y": 5, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "s1",
-              "x": 15,
-              "y": 1,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 16, "y": 2, "face": "right" } },
-              "text": { "x": 13.5, "y": 3, "width": 4, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            },
-            {
-              "id": "s0",
-              "x": 9,
-              "y": 0,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 9, "y": 1, "face": "left" } },
-              "text": { "x": 10, "y": 0.6666666666666666, "width": 2.0833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "ccw-pump-b-to-rhr-heat-exchanger.0", "points": [[5, 9], [8, 9]], "gaps": [] },
-            { "id": "service-water-pump-b-to-ccw-heat-exchanger.0", "points": [[10, 4], [12.5, 4], [12.5, 6], [14, 6]], "gaps": [] },
-            { "id": "ccw-heat-exchanger-b-to-discharge.0", "points": [[16, 6], [18, 6], [18, 4], [19, 4]], "gaps": [] },
-            { "id": "ccw-heat-exchanger-b-to-inventory.0", "points": [[16, 7], [18, 7], [18, 15], [10, 15]], "gaps": [] },
-            { "id": "rhr-heat-exchanger-b-to-ccw-heat-exchanger.0", "points": [[10, 9], [12.5, 9], [12.5, 7], [14, 7]], "gaps": [] },
-            { "id": "ccw-inventory-b-to-pump.0", "points": [[8, 15], [1, 15], [1, 9], [3, 9]], "gaps": [] },
-            { "id": "ultimate-heat-sink-to-service-water-pump-b.0", "points": [[5, 3], [6.5, 3], [6.5, 4], [8, 4]], "gaps": [] },
-            { "id": "s0.edge", "points": [[5, 3], [6.5, 3], [6.5, 1], [9, 1]], "gaps": [] },
-            { "id": "s1.edge", "points": [[16, 2], [18, 2], [18, 4], [19, 4]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "c64cd96eff7d9cc62eebebdcc17121774b751fd3c0d12e6e72fdfbb917002332"
-        },
-        "nodes": [
-          {
-            "id": "ultimateHeatSink",
-            "class": "store",
-            "label": "Ultimate Heat Sink",
-            "bindings": [
-              { "role": "value", "ref": "ultimate-heat-sink.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "ultimate-heat-sink.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "UHS",
-            "element": "ultimate-heat-sink"
-          },
-          {
-            "id": "coolingWaterDischarge",
-            "class": "store",
-            "label": "Cooling Water Discharge",
-            "bindings": [],
-            "shortLabel": "CW discharge",
-            "element": "cooling-water-discharge"
-          },
-          {
-            "id": "componentCoolingWaterPumpB",
-            "class": "mover",
-            "label": "Component Cooling Water Pump B",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "component-cooling-water-pump-b.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "component-cooling-water-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "CCW B",
-            "element": "component-cooling-water-pump-b"
-          },
-          {
-            "id": "serviceWaterPumpB",
-            "class": "mover",
-            "label": "Service Water Pump B",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "service-water-pump-b.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "service-water-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "SW B",
-            "element": "service-water-pump-b"
-          },
-          {
-            "id": "rhrHeatExchangerB",
-            "class": "transfer",
-            "label": "RHR Heat Exchanger B",
-            "bindings": [
-              { "role": "value", "ref": "rhr-heat-exchanger-b.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
-              { "role": "value", "ref": "rhr-heat-exchanger-b.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-              { "role": "value", "ref": "rhr-heat-exchanger-b.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
-            ],
-            "shortLabel": "RHR-HX B",
-            "element": "rhr-heat-exchanger-b"
-          },
-          {
-            "id": "componentCoolingHeatExchangerB",
-            "class": "transfer",
-            "label": "Component Cooling Heat Exchanger B",
-            "bindings": [
-              { "role": "value", "ref": "component-cooling-heat-exchanger-b.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
-              { "role": "value", "ref": "component-cooling-heat-exchanger-b.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-              { "role": "value", "ref": "component-cooling-heat-exchanger-b.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
-            ],
-            "shortLabel": "CCW-HX B",
-            "element": "component-cooling-heat-exchanger-b"
-          },
-          {
-            "id": "componentCoolingTankB",
-            "class": "store",
-            "label": "Component Cooling Water Inventory B",
-            "bindings": [
-              { "role": "value", "ref": "component-cooling-tank-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "component-cooling-tank-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "CCW B inventory",
-            "element": "component-cooling-tank-b"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to SW A",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to SW A"],
-              "far": [{ "id": "serviceWaterPumpA", "label": "SW A", "element": "service-water-pump-a", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "from CCW-HX A",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from CCW-HX A"],
-              "far": [{ "id": "componentCoolingHeatExchangerA", "label": "CCW-HX A", "element": "component-cooling-heat-exchanger-a", "bindings": [] }]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "ccw-inventory-b-to-pump",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-pump-b-to-rhr-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-heat-exchanger-b-to-ccw-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-b.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-heat-exchanger-b-to-inventory",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-b.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ultimate-heat-sink-to-service-water-pump-b",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "service-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "service-water-pump-b-to-ccw-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "service-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-heat-exchanger-b-to-discharge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-b.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s0.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "service-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s1.edge",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-a.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          }
-        ]
+      "rows": 21,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 25,
+      "height": 20,
+      "nodes": [
+      {
+      "id": "componentCoolingWaterPumpB",
+      "x": 3,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 3, "y": 9, "face": "left" }, "outlet": { "x": 5, "y": 9, "face": "right" } },
+      "text": { "x": 2.4166666666666665, "y": 10, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "serviceWaterPumpB",
+      "x": 8,
+      "y": 3,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 8, "y": 4, "face": "left" }, "outlet": { "x": 10, "y": 4, "face": "right" } },
+      "text": { "x": 7.416666666666667, "y": 5, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "componentCoolingHeatExchangerB",
+      "x": 14,
+      "y": 5,
+      "width": 2,
+      "height": 3,
+      "ports": {
+      "coldIn": { "x": 14, "y": 6, "face": "left" },
+      "coldOut": { "x": 16, "y": 6, "face": "right" },
+      "hotIn": { "x": 14, "y": 7, "face": "left" },
+      "hotOut": { "x": 16, "y": 7, "face": "right" }
+      },
+      "text": { "x": 13.25, "y": 8, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "rhrHeatExchangerB",
+      "x": 8,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "coldIn": { "x": 8, "y": 9, "face": "left" }, "coldOut": { "x": 10, "y": 9, "face": "right" } },
+      "text": { "x": 7.25, "y": 10, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "componentCoolingTankB",
+      "x": 8,
+      "y": 13,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 10, "y": 15, "face": "right" }, "outlet": { "x": 8, "y": 15, "face": "left" } },
+      "text": { "x": 6.833333333333333, "y": 17, "width": 4.333333333333333, "height": 2.5, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "coolingWaterDischarge",
+      "x": 19,
+      "y": 2,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 19, "y": 4, "face": "left" } },
+      "text": { "x": 21, "y": 3.6666666666666665, "width": 3.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "ultimateHeatSink",
+      "x": 3,
+      "y": 1,
+      "width": 2,
+      "height": 4,
+      "ports": { "outlet": { "x": 5, "y": 3, "face": "right" } },
+      "text": { "x": 1.9375, "y": 5, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "s1",
+      "x": 15,
+      "y": 1,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 16, "y": 2, "face": "right" } },
+      "text": { "x": 13.5, "y": 3, "width": 4, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 9,
+      "y": 0,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 9, "y": 1, "face": "left" } },
+      "text": { "x": 10, "y": 0.6666666666666666, "width": 2.0833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "ccw-pump-b-to-rhr-heat-exchanger.0", "points": [[5, 9], [8, 9]], "gaps": [] },
+      { "id": "service-water-pump-b-to-ccw-heat-exchanger.0", "points": [[10, 4], [12.5, 4], [12.5, 6], [14, 6]], "gaps": [] },
+      { "id": "ccw-heat-exchanger-b-to-discharge.0", "points": [[16, 6], [18, 6], [18, 4], [19, 4]], "gaps": [] },
+      { "id": "ccw-heat-exchanger-b-to-inventory.0", "points": [[16, 7], [18, 7], [18, 15], [10, 15]], "gaps": [] },
+      { "id": "rhr-heat-exchanger-b-to-ccw-heat-exchanger.0", "points": [[10, 9], [12.5, 9], [12.5, 7], [14, 7]], "gaps": [] },
+      { "id": "ccw-inventory-b-to-pump.0", "points": [[8, 15], [1, 15], [1, 9], [3, 9]], "gaps": [] },
+      { "id": "ultimate-heat-sink-to-service-water-pump-b.0", "points": [[5, 3], [6.5, 3], [6.5, 4], [8, 4]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 3], [6.5, 3], [6.5, 1], [9, 1]], "gaps": [] },
+      { "id": "s1.edge", "points": [[16, 2], [18, 2], [18, 4], [19, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "c64cd96eff7d9cc62eebebdcc17121774b751fd3c0d12e6e72fdfbb917002332"
+      },
+      "nodes": [
+      {
+      "id": "ultimateHeatSink",
+      "class": "store",
+      "label": "Ultimate Heat Sink",
+      "bindings": [
+      { "role": "value", "ref": "ultimate-heat-sink.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "ultimate-heat-sink.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "UHS",
+      "element": "ultimate-heat-sink"
+      },
+      {
+      "id": "coolingWaterDischarge",
+      "class": "store",
+      "label": "Cooling Water Discharge",
+      "bindings": [],
+      "shortLabel": "CW discharge",
+      "element": "cooling-water-discharge"
+      },
+      {
+      "id": "componentCoolingWaterPumpB",
+      "class": "mover",
+      "label": "Component Cooling Water Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "component-cooling-water-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "component-cooling-water-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CCW B",
+      "element": "component-cooling-water-pump-b"
+      },
+      {
+      "id": "serviceWaterPumpB",
+      "class": "mover",
+      "label": "Service Water Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "service-water-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "service-water-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "SW B",
+      "element": "service-water-pump-b"
+      },
+      {
+      "id": "rhrHeatExchangerB",
+      "class": "transfer",
+      "label": "RHR Heat Exchanger B",
+      "bindings": [
+      { "role": "value", "ref": "rhr-heat-exchanger-b.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "rhr-heat-exchanger-b.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "value", "ref": "rhr-heat-exchanger-b.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "RHR-HX B",
+      "element": "rhr-heat-exchanger-b"
+      },
+      {
+      "id": "componentCoolingHeatExchangerB",
+      "class": "transfer",
+      "label": "Component Cooling Heat Exchanger B",
+      "bindings": [
+      { "role": "value", "ref": "component-cooling-heat-exchanger-b.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "component-cooling-heat-exchanger-b.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "value", "ref": "component-cooling-heat-exchanger-b.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "CCW-HX B",
+      "element": "component-cooling-heat-exchanger-b"
+      },
+      {
+      "id": "componentCoolingTankB",
+      "class": "store",
+      "label": "Component Cooling Water Inventory B",
+      "bindings": [
+      { "role": "value", "ref": "component-cooling-tank-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "component-cooling-tank-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CCW B inventory",
+      "element": "component-cooling-tank-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to SW A",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to SW A"],
+      "far": [{ "id": "serviceWaterPumpA", "label": "SW A", "element": "service-water-pump-a", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from CCW-HX A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from CCW-HX A"],
+      "far": [{ "id": "componentCoolingHeatExchangerA", "label": "CCW-HX A", "element": "component-cooling-heat-exchanger-a", "bindings": [] }]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "ccw-inventory-b-to-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-pump-b-to-rhr-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-heat-exchanger-b-to-ccw-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-b.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-heat-exchanger-b-to-inventory",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-b.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ultimate-heat-sink-to-service-water-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "service-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "service-water-pump-b-to-ccw-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "service-water-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-heat-exchanger-b-to-discharge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-b.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "service-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s1.edge",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-a.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Heat exchanger signed heat transfer · CCW-HX B",
-          "quantity": "thermal-power",
-          "unit": "MW",
-          "ref": "component-cooling-heat-exchanger-b.heat-transfer",
-          "traced": true
-        },
-        {
-          "label": "Heat exchanger hot outlet temperature · CCW-HX B",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "component-cooling-heat-exchanger-b.hot-outlet-temperature",
-          "traced": true
-        },
-        {
-          "label": "Heat exchanger cold outlet temperature · CCW-HX B",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "component-cooling-heat-exchanger-b.cold-outlet-temperature",
-          "traced": true
-        },
-        {
-          "label": "Heat exchanger hot inlet temperature · CCW-HX B",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "component-cooling-heat-exchanger-b.hot-inlet-temperature",
-          "traced": true
-        },
-        {
-          "label": "Heat exchanger cold inlet temperature · CCW-HX B",
-          "quantity": "temperature",
-          "unit": "degC",
-          "ref": "component-cooling-heat-exchanger-b.cold-inlet-temperature"
-        },
-        { "label": "Heat exchanger hot side flow · CCW-HX B", "quantity": "flow", "unit": "kg/s", "ref": "component-cooling-heat-exchanger-b.hot-side-flow" },
-        { "label": "Heat exchanger cold side flow · CCW-HX B", "quantity": "flow", "unit": "kg/s", "ref": "component-cooling-heat-exchanger-b.cold-side-flow" }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Heat exchanger signed heat transfer · CCW-HX B",
+      "quantity": "thermal-power",
+      "unit": "MW",
+      "ref": "component-cooling-heat-exchanger-b.heat-transfer",
+      "traced": true
+      },
+      {
+      "label": "Heat exchanger hot outlet temperature · CCW-HX B",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "component-cooling-heat-exchanger-b.hot-outlet-temperature",
+      "traced": true
+      },
+      {
+      "label": "Heat exchanger cold outlet temperature · CCW-HX B",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "component-cooling-heat-exchanger-b.cold-outlet-temperature",
+      "traced": true
+      },
+      {
+      "label": "Heat exchanger hot inlet temperature · CCW-HX B",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "component-cooling-heat-exchanger-b.hot-inlet-temperature",
+      "traced": true
+      },
+      {
+      "label": "Heat exchanger cold inlet temperature · CCW-HX B",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "component-cooling-heat-exchanger-b.cold-inlet-temperature"
+      },
+      { "label": "Heat exchanger hot side flow · CCW-HX B", "quantity": "flow", "unit": "kg/s", "ref": "component-cooling-heat-exchanger-b.hot-side-flow" },
+      {
+      "label": "Heat exchanger cold side flow · CCW-HX B",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "component-cooling-heat-exchanger-b.cold-side-flow"
+      }
+      ]
+      }
     }
   },
   "parameters": {

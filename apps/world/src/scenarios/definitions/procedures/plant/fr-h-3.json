@@ -96,10 +96,10 @@
             { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
             { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
             { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
-            { "label": "AFW-A-FLOW: AFW flow to SG A", "variable": "aux-feedwater-valve-a.inlet-flow" },
-            { "label": "AFW-B-FLOW: AFW flow to SG B", "variable": "aux-feedwater-valve-b.inlet-flow" },
-            { "label": "AFW-C-FLOW: AFW flow to SG C", "variable": "aux-feedwater-valve-c.inlet-flow" },
-            { "label": "AFW-D-FLOW: AFW flow to SG D", "variable": "aux-feedwater-valve-d.inlet-flow" },
+            { "label": "AFW-A-FLOW: AFW flow to SG A", "variable": "aux-feedwater-valve-a.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-B-FLOW: AFW flow to SG B", "variable": "aux-feedwater-valve-b.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-C-FLOW: AFW flow to SG C", "variable": "aux-feedwater-valve-c.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-D-FLOW: AFW flow to SG D", "variable": "aux-feedwater-valve-d.inlet-flow", "unit": "kg/s" },
             { "label": "AFW-A-CV-POS: AFW valve A position", "variable": "aux-feedwater-valve-a.effective-position", "unit": "1" },
             { "label": "AFW-B-CV-POS: AFW valve B position", "variable": "aux-feedwater-valve-b.effective-position", "unit": "1" },
             { "label": "AFW-C-CV-POS: AFW valve C position", "variable": "aux-feedwater-valve-c.effective-position", "unit": "1" },
@@ -122,22 +122,22 @@
               "contains": {
                 "check-01": {
                   "of": "tools/procedure/check",
-                  "parameters": { "label": "AFW flow to SG A: below 1", "variable": "inlet-flow", "below": 1 },
+                  "parameters": { "label": "AFW flow to SG A: below 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "below": 1 },
                   "connected": ["../../../../../plant/aux-feedwater-valve-a"]
                 },
                 "check-02": {
                   "of": "tools/procedure/check",
-                  "parameters": { "label": "AFW flow to SG B: below 1", "variable": "inlet-flow", "below": 1 },
+                  "parameters": { "label": "AFW flow to SG B: below 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "below": 1 },
                   "connected": ["../../../../../plant/aux-feedwater-valve-b"]
                 },
                 "check-03": {
                   "of": "tools/procedure/check",
-                  "parameters": { "label": "AFW flow to SG C: below 1", "variable": "inlet-flow", "below": 1 },
+                  "parameters": { "label": "AFW flow to SG C: below 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "below": 1 },
                   "connected": ["../../../../../plant/aux-feedwater-valve-c"]
                 },
                 "check-04": {
                   "of": "tools/procedure/check",
-                  "parameters": { "label": "AFW flow to SG D: below 1", "variable": "inlet-flow", "below": 1 },
+                  "parameters": { "label": "AFW flow to SG D: below 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "below": 1 },
                   "connected": ["../../../../../plant/aux-feedwater-valve-d"]
                 }
               }

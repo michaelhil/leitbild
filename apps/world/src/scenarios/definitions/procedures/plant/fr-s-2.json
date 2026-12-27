@@ -113,7 +113,7 @@
             { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
             { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
             { "label": "BAT-LVL: Boric acid tank level", "variable": "boric-acid-tank.level", "unit": "%" },
-            { "label": "BORATE-FLOW: Emergency boration flow rate" },
+            { "label": "BORATE-FLOW: Emergency boration flow rate", "unit": "kg/s" },
             { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
             { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
           ]

@@ -7,379 +7,381 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 17,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 26,
-          "height": 16,
-          "nodes": [
-            {
-              "id": "dcInverterB",
-              "x": 0.5,
-              "y": 7.875,
-              "width": 13,
-              "height": 0.25,
-              "ports": { "acOutlet": { "x": 7, "y": 8, "face": "top" }, "dcInlet": { "x": 7, "y": 8, "face": "bottom" } },
-              "text": { "x": 13.75, "y": 7.333333333333333, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "atmosphere",
-              "x": 12,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "releaseIn": { "x": 13, "y": 2, "face": "bottom" } },
-              "text": { "x": 14, "y": 0, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "vitalBatteryB",
-              "x": 0,
-              "y": 10,
-              "width": 2,
-              "height": 2,
-              "ports": { "chargerPower": { "x": 1, "y": 12, "face": "bottom" }, "outlet": { "x": 1, "y": 10, "face": "top" } },
-              "text": { "x": 2, "y": 10.333333333333334, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "mainSteamSafetyValveB",
-              "x": 6,
-              "y": 10,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 7, "y": 12, "face": "bottom" }, "outlet": { "x": 7, "y": 10, "face": "top" } },
-              "text": { "x": 8, "y": 10, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "s3",
-              "x": 0,
-              "y": 3,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 1, "y": 4, "face": "bottom" } },
-              "text": { "x": 2, "y": 3.1666666666666665, "width": 8.041666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s2",
-              "x": 0,
-              "y": 13,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 1, "y": 13, "face": "top" } },
-              "text": { "x": 2, "y": 12.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            },
-            {
-              "id": "sgB",
-              "x": 12,
-              "y": 13,
-              "width": 4,
-              "height": 2,
-              "ports": {
-                "driveSteamOutlet": { "x": 14, "y": 13, "face": "top" },
-                "steamOutlet": { "x": 15, "y": 13, "face": "top" },
-                "steamReliefOutlet": { "x": 13, "y": 13, "face": "top" }
-              },
-              "text": { "x": 16, "y": 12.833333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "steamGeneratorReliefValveB",
-              "x": 12,
-              "y": 3,
-              "width": 3,
-              "height": 2,
-              "ports": {
-                "inlet": { "x": 14, "y": 5, "face": "bottom" },
-                "motorPower": { "x": 13, "y": 5, "face": "bottom" },
-                "outlet": { "x": 13, "y": 3, "face": "top" }
-              },
-              "text": { "x": 15, "y": 3, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 13,
-              "y": 10,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 14, "y": 11, "face": "bottom" } },
-              "text": { "x": 15, "y": 10.166666666666666, "width": 4.875, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 21,
-              "y": 10,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 22, "y": 11, "face": "bottom" } },
-              "text": { "x": 23, "y": 10.166666666666666, "width": 2.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "s3.edge", "points": [[1, 8], [1, 4]], "gaps": [] },
-            { "id": "inverter-b-to-steamGeneratorReliefValveB-motor.0", "points": [[13, 8], [13, 5]], "gaps": [[13, 6]] },
-            { "id": "battery-b-to-inverter-b.0", "points": [[1, 10], [1, 8]], "gaps": [] },
-            { "id": "main-steam-safety-valves-b-to-atmosphere.0", "points": [[7, 10], [7, 9.5], [11, 9.5], [11, 2.5], [13, 2.5], [13, 2]], "gaps": [[11, 8]] },
-            { "id": "s2.edge", "points": [[1, 13], [1, 12]], "gaps": [] },
-            { "id": "s0.edge", "points": [[14, 13], [14, 11]], "gaps": [] },
-            { "id": "s1.edge", "points": [[15, 13], [15, 12.5], [22, 12.5], [22, 11]], "gaps": [] },
-            { "id": "sg-b-steam-to-safety-valves-b.0", "points": [[13, 13], [13, 12.5], [7, 12.5], [7, 12]], "gaps": [] },
-            { "id": "sg-b-steam-to-relief-valve-b.0", "points": [[13, 13], [13, 12.5], [12, 12.5], [12, 6], [14, 6], [14, 5]], "gaps": [[12, 8]] },
-            { "id": "steam-generator-relief-valve-b-to-atmosphere.0", "points": [[13, 3], [13, 2]], "gaps": [] }
-          ],
-          "crossings": 3,
-          "hash": "e2f373bb50c895e6fd806c09a533cfa9b7bbd5f7147672b84d084bfcb7fb1d7c"
-        },
-        "nodes": [
-          {
-            "id": "sgB",
-            "class": "transfer",
-            "label": "Steam Generator B",
-            "bindings": [
-              { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
-              { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "SG B",
-            "element": "sg-b"
-          },
-          {
-            "id": "steamGeneratorReliefValveB",
-            "class": "switch",
-            "label": "Steam Generator B Atmospheric Relief Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "steam-generator-relief-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "steam-generator-relief-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "ARV B",
-            "element": "steam-generator-relief-valve-b"
-          },
-          {
-            "id": "atmosphere",
-            "class": "junction",
-            "label": "Atmosphere",
-            "bindings": [
-              { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
-            ],
-            "shortLabel": "ATM",
-            "element": "atmosphere"
-          },
-          {
-            "id": "vitalBatteryB",
-            "class": "bus",
-            "label": "Vital DC Supply B — Battery and Charger",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "vital-battery-b.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "DC supply B",
-            "element": "vital-battery-b"
-          },
-          {
-            "id": "dcInverterB",
-            "class": "bus",
-            "label": "DC Inverter B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "dc-inverter-b.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              }
-            ],
-            "shortLabel": "Inverter B",
-            "element": "dc-inverter-b"
-          },
-          {
-            "id": "mainSteamSafetyValveB",
-            "class": "switch",
-            "label": "Main Steam Safety Valves B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "main-steam-safety-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "main-steam-safety-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "main-steam-safety-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "MSSV B",
-            "element": "main-steam-safety-valve-b"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to TD AFW steam B",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to TD AFW steam B"],
-              "far": [{ "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "to MSIV B",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to MSIV B"],
-              "far": [{ "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s2",
-            "class": "stop",
-            "label": "from Bus B",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from Bus B"],
-              "far": [
-                {
-                  "id": "safetyBusB",
-                  "label": "Bus B",
-                  "element": "safety-bus-b",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "safety-bus-b.energized",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                      "turns": {}
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "id": "s3",
-            "class": "stop",
-            "label": "to AFW valve ×2, ARV D +5 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to AFW valve ×2, ARV D +5 more"],
-              "far": [
-                { "id": "auxFeedwaterValveB", "label": "AFW valve B", "element": "aux-feedwater-valve-b", "bindings": [] },
-                { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] },
-                { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
-                { "id": "plantControlsLoadB", "label": "Controls B", "element": "plant-controls-load-b", "bindings": [] },
-                { "id": "deltaTChannelB", "label": "dT channel B", "element": "delta-t-channel-b", "bindings": [] },
-                { "id": "deltaTChannelD", "label": "dT channel D", "element": "delta-t-channel-d", "bindings": [] },
-                { "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] },
-                { "id": "dcNonessentialLoadB", "label": "UPS discretionary B", "element": "dc-nonessential-load-b", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          {
-            "id": "sg-b-steam-to-relief-valve-b",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "steam-generator-relief-valve-b-to-atmosphere",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          {
-            "id": "sg-b-steam-to-safety-valves-b",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "main-steam-safety-valves-b-to-atmosphere",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s0.edge",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s1.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }] },
-          { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 17,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 26,
+      "height": 16,
+      "nodes": [
+      {
+      "id": "dcInverterB",
+      "x": 0.5,
+      "y": 7.875,
+      "width": 13,
+      "height": 0.25,
+      "ports": { "acOutlet": { "x": 7, "y": 8, "face": "top" }, "dcInlet": { "x": 7, "y": 8, "face": "bottom" } },
+      "text": { "x": 13.75, "y": 7.333333333333333, "width": 2.7083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "atmosphere",
+      "x": 12,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "releaseIn": { "x": 13, "y": 2, "face": "bottom" } },
+      "text": { "x": 14, "y": 0, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "vitalBatteryB",
+      "x": 0,
+      "y": 10,
+      "width": 2,
+      "height": 2,
+      "ports": { "chargerPower": { "x": 1, "y": 12, "face": "bottom" }, "outlet": { "x": 1, "y": 10, "face": "top" } },
+      "text": { "x": 2, "y": 10.333333333333334, "width": 3.125, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "x": 6,
+      "y": 10,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 7, "y": 12, "face": "bottom" }, "outlet": { "x": 7, "y": 10, "face": "top" } },
+      "text": { "x": 8, "y": 10, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s3",
+      "x": 0,
+      "y": 3,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 1, "y": 4, "face": "bottom" } },
+      "text": { "x": 2, "y": 3.1666666666666665, "width": 8.041666666666666, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s2",
+      "x": 0,
+      "y": 13,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 1, "y": 13, "face": "top" } },
+      "text": { "x": 2, "y": 12.833333333333334, "width": 2.9166666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "sgB",
+      "x": 12,
+      "y": 13,
+      "width": 4,
+      "height": 2,
+      "ports": {
+      "driveSteamOutlet": { "x": 14, "y": 13, "face": "top" },
+      "steamOutlet": { "x": 15, "y": 13, "face": "top" },
+      "steamReliefOutlet": { "x": 13, "y": 13, "face": "top" }
+      },
+      "text": { "x": 16, "y": 12.833333333333334, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "x": 12,
+      "y": 3,
+      "width": 3,
+      "height": 2,
+      "ports": {
+      "inlet": { "x": 14, "y": 5, "face": "bottom" },
+      "motorPower": { "x": 13, "y": 5, "face": "bottom" },
+      "outlet": { "x": 13, "y": 3, "face": "top" }
+      },
+      "text": { "x": 15, "y": 3, "width": 3.375, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 13,
+      "y": 10,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 14, "y": 11, "face": "bottom" } },
+      "text": { "x": 15, "y": 10.166666666666666, "width": 4.875, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 21,
+      "y": 10,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 22, "y": 11, "face": "bottom" } },
+      "text": { "x": 23, "y": 10.166666666666666, "width": 2.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "s3.edge", "points": [[1, 8], [1, 4]], "gaps": [] },
+      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor.0", "points": [[13, 8], [13, 5]], "gaps": [[13, 6]] },
+      { "id": "battery-b-to-inverter-b.0", "points": [[1, 10], [1, 8]], "gaps": [] },
+      { "id": "main-steam-safety-valves-b-to-atmosphere.0", "points": [[7, 10], [7, 9.5], [11, 9.5], [11, 2.5], [13, 2.5], [13, 2]], "gaps": [[11, 8]] },
+      { "id": "s2.edge", "points": [[1, 13], [1, 12]], "gaps": [] },
+      { "id": "s0.edge", "points": [[14, 13], [14, 11]], "gaps": [] },
+      { "id": "s1.edge", "points": [[15, 13], [15, 12.5], [22, 12.5], [22, 11]], "gaps": [] },
+      { "id": "sg-b-steam-to-safety-valves-b.0", "points": [[13, 13], [13, 12.5], [7, 12.5], [7, 12]], "gaps": [] },
+      { "id": "sg-b-steam-to-relief-valve-b.0", "points": [[13, 13], [13, 12.5], [12, 12.5], [12, 6], [14, 6], [14, 5]], "gaps": [[12, 8]] },
+      { "id": "steam-generator-relief-valve-b-to-atmosphere.0", "points": [[13, 3], [13, 2]], "gaps": [] }
+      ],
+      "crossings": 3,
+      "hash": "e2f373bb50c895e6fd806c09a533cfa9b7bbd5f7147672b84d084bfcb7fb1d7c"
+      },
+      "nodes": [
+      {
+      "id": "sgB",
+      "class": "transfer",
+      "label": "Steam Generator B",
+      "bindings": [
+      { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "SG B",
+      "element": "sg-b"
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "class": "switch",
+      "label": "Steam Generator B Atmospheric Relief Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "ARV B",
+      "element": "steam-generator-relief-valve-b"
+      },
+      {
+      "id": "atmosphere",
+      "class": "junction",
+      "label": "Atmosphere",
+      "bindings": [
+      { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
+      ],
+      "shortLabel": "ATM",
+      "element": "atmosphere"
+      },
+      {
+      "id": "vitalBatteryB",
+      "class": "bus",
+      "label": "Vital DC Supply B — Battery and Charger",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "vital-battery-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "DC supply B",
+      "element": "vital-battery-b"
+      },
+      {
+      "id": "dcInverterB",
+      "class": "bus",
+      "label": "DC Inverter B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dc-inverter-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Inverter B",
+      "element": "dc-inverter-b"
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "class": "switch",
+      "label": "Main Steam Safety Valves B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "main-steam-safety-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "main-steam-safety-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "main-steam-safety-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "MSSV B",
+      "element": "main-steam-safety-valve-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to TD AFW steam B",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to TD AFW steam B"],
+      "far": [{ "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to MSIV B",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to MSIV B"],
+      "far": [{ "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "from Bus B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Bus B"],
+      "far": [
+      {
+      "id": "safetyBusB",
+      "label": "Bus B",
+      "element": "safety-bus-b",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-b.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s3",
+      "class": "stop",
+      "label": "to AFW valve ×2, ARV D +5 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to AFW valve ×2, ARV D +5 more"],
+      "far": [
+      { "id": "auxFeedwaterValveB", "label": "AFW valve B", "element": "aux-feedwater-valve-b", "bindings": [] },
+      { "id": "auxFeedwaterValveD", "label": "AFW valve D", "element": "aux-feedwater-valve-d", "bindings": [] },
+      { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
+      { "id": "plantControlsLoadB", "label": "Controls B", "element": "plant-controls-load-b", "bindings": [] },
+      { "id": "deltaTChannelB", "label": "dT channel B", "element": "delta-t-channel-b", "bindings": [] },
+      { "id": "deltaTChannelD", "label": "dT channel D", "element": "delta-t-channel-d", "bindings": [] },
+      { "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] },
+      { "id": "dcNonessentialLoadB", "label": "UPS discretionary B", "element": "dc-nonessential-load-b", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "sg-b-steam-to-relief-valve-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "steam-generator-relief-valve-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "sg-b-steam-to-safety-valves-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "main-steam-safety-valves-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s1.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s2.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s3.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Steam valve effective position · ARV B",
-          "quantity": "fraction",
-          "unit": "1",
-          "ref": "steam-generator-relief-valve-b.effective-position",
-          "traced": true,
-          "limits": [{ "at": 0.05, "says": "alarm high" }]
-        },
-        {
-          "label": "State · ARV B",
-          "quantity": "state",
-          "unit": "",
-          "ref": "steam-generator-relief-valve-b.effective-position",
-          "turns": { "off to": 0.05, "on from": 0.95 },
-          "ordered": {
-            "ref": "steam-generator-relief-valve-b.position",
-            "turns": { "off to": 0.05, "on from": 0.95 },
-            "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
-          },
-          "states": [
-            { "value": "on", "label": "OPEN", "active": true },
-            { "value": "off", "label": "SHUT" },
-            { "value": "between", "label": "part open", "active": true }
-          ]
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Steam valve effective position · ARV B",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "traced": true,
+      "limits": [{ "at": 0.05, "says": "alarm high" }]
+      },
+      {
+      "label": "State · ARV B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ]
+      }
+      ]
+      }
     }
   },
   "parameters": {

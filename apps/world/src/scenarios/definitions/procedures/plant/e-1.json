@@ -20,7 +20,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 1,
-        "label": "Verify loca symptoms",
+        "label": "Verify LOCA symptoms",
         "does": [
           "RCS pressure PT-455 decreasing AND containment pressure CTMT-PR rising OR containment sump level CTMT-SUMP-LVL rising OR containment radiation CTMT-RAD rising"
         ],
@@ -50,7 +50,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 2,
-        "label": "Verify si active",
+        "label": "Verify SI active",
         "does": ["SI signal SI-SIG active AND high-head SI pumps SI-PUMP-A / SI-PUMP-B running", "If SI not active and required, manually actuate SI"],
         "reads": {
           "list": [
@@ -77,7 +77,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 3,
-        "label": "Check rcp status",
+        "label": "Check RCP status",
         "does": ["RCS pressure PT-455 AND subcooling margin SUB-MARGIN AND RCP status", "If subcooling margin SUB-MARGIN < 30 °F AND RCPs running, trip all RCPs"],
         "cautions": [
           "Tripping RCPs after voiding has begun may stop natural circulation; do not restart RCPs once voiding is established",
@@ -127,7 +127,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 4,
-        "label": "Verify msiv status",
+        "label": "Verify MSIV status",
         "does": ["MSIVs status — closed if MSLI signal was generated", "If MSIV open with MSLI signal active, manually close"]
       },
       "contains": {
@@ -138,7 +138,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 5,
-        "label": "Monitor sg levels",
+        "label": "Monitor SG levels",
         "does": [
           "SG narrow-range levels (SG-A-LVL-NR, SG-B-LVL-NR, SG-C-LVL-NR, SG-D-LVL-NR) and AFW flow to each SG",
           "Maintain SG levels at no-load setpoint with AFW"
@@ -186,7 +186,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 7,
-        "label": "Check rcs pressure trend",
+        "label": "Check RCS pressure trend",
         "does": ["RCS pressure PT-455 trend after SI delivery", "Classify break severity and recovery path from the RCS pressure response to full SI"],
         "cautions": ["Pressure trend is the primary classifier of break size and disposition"],
         "reads": { "list": [{ "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }] }
@@ -220,7 +220,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 8,
-        "label": "Check si termination criteria",
+        "label": "Check SI termination criteria",
         "does": ["All four SI termination criteria"],
         "cautions": [
           "Criteria are (1) subcooling ≥ minimum, (2) secondary heat sink available, (3) RCS pressure stable or rising, (4) pressurizer level on-scale or recovering"
@@ -243,7 +243,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 9,
-        "label": "Manage rcs pressure",
+        "label": "Manage RCS pressure",
         "does": ["Maintain SI; control RCS pressure via charging and PORV operation as appropriate"],
         "cautions": ["Do not interrupt SI flow before all four termination criteria are satisfied"]
       },
@@ -259,7 +259,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 10,
-        "label": "Monitor rwst level",
+        "label": "Monitor RWST level",
         "does": ["RWST level RWST-LVL trend"],
         "cautions": ["Time: Anticipate transfer to recirculation when RWST reaches low-low setpoint"],
         "reads": { "list": [{ "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" }] }
@@ -285,7 +285,12 @@
         "does": [
           "Hot-leg / cold-leg ΔT and Tcold trends in each loop using TE-411-HOT / TE-411-COLD (loop 1) and analogous loop-2/3/4 instruments (only relevant if RCPs tripped)"
         ],
-        "reads": { "list": [{ "label": "TE-411-HOT: RCS loop 1 hot-leg temperature" }, { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature" }] }
+        "reads": {
+          "list": [
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" }
+          ]
+        }
       },
       "contains": {
         "natural-circulation-indicated-or-rcps-running": {

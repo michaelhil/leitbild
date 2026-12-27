@@ -7,291 +7,293 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 21,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 23,
-          "height": 20,
-          "nodes": [
-            {
-              "id": "atmosphere",
-              "x": 17,
-              "y": 6,
-              "width": 2,
-              "height": 2,
-              "ports": { "releaseIn": { "x": 17, "y": 7, "face": "left" } },
-              "text": { "x": 19, "y": 6, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "mainSteamSafetyValveB",
-              "x": 8,
-              "y": 0,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 8, "y": 1, "face": "left" }, "outlet": { "x": 10, "y": 1, "face": "right" } },
-              "text": { "x": 7.3125, "y": 2, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "s2",
-              "x": 9,
-              "y": 17,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 10, "y": 18, "face": "right" } },
-              "text": { "x": 6.729166666666667, "y": 19, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            },
-            {
-              "id": "sgB",
-              "x": 2,
-              "y": 5,
-              "width": 2,
-              "height": 4,
-              "ports": {
-                "driveSteamOutlet": { "x": 4, "y": 7, "face": "right" },
-                "steamOutlet": { "x": 4, "y": 8, "face": "right" },
-                "steamReliefOutlet": { "x": 4, "y": 6, "face": "right" }
-              },
-              "text": { "x": 0.9375, "y": 9, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "steamGeneratorReliefValveB",
-              "x": 8,
-              "y": 6,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 8, "y": 7, "face": "left" }, "outlet": { "x": 10, "y": 7, "face": "right" } },
-              "text": { "x": 7.3125, "y": 8, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "s0",
-              "x": 9,
-              "y": 11,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 9, "y": 12, "face": "left" } },
-              "text": { "x": 10, "y": 11.666666666666666, "width": 4.875, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 9,
-              "y": 14,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 9, "y": 15, "face": "left" } },
-              "text": { "x": 10, "y": 14.666666666666666, "width": 2.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "main-steam-safety-valves-b-to-atmosphere.0", "points": [[10, 1], [16, 1], [16, 7], [17, 7]], "gaps": [] },
-            { "id": "s2.edge", "points": [[10, 18], [16, 18], [16, 7], [17, 7]], "gaps": [] },
-            { "id": "s0.edge", "points": [[4, 7], [6, 7], [6, 12], [9, 12]], "gaps": [] },
-            { "id": "s1.edge", "points": [[4, 8], [5.5, 8], [5.5, 15], [9, 15]], "gaps": [] },
-            { "id": "sg-b-steam-to-safety-valves-b.0", "points": [[4, 6], [6.5, 6], [6.5, 1], [8, 1]], "gaps": [] },
-            { "id": "sg-b-steam-to-relief-valve-b.0", "points": [[4, 6], [6.5, 6], [6.5, 7], [8, 7]], "gaps": [] },
-            { "id": "steam-generator-relief-valve-b-to-atmosphere.0", "points": [[10, 7], [17, 7]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "f553c2ce9085d453b4136bfbce566818c2a72a13ae8093c55cec1585a0c81a82"
-        },
-        "nodes": [
-          {
-            "id": "sgB",
-            "class": "transfer",
-            "label": "Steam Generator B",
-            "bindings": [
-              { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
-              { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "SG B",
-            "element": "sg-b"
-          },
-          {
-            "id": "steamGeneratorReliefValveB",
-            "class": "switch",
-            "label": "Steam Generator B Atmospheric Relief Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "steam-generator-relief-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "steam-generator-relief-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "ARV B",
-            "element": "steam-generator-relief-valve-b"
-          },
-          {
-            "id": "atmosphere",
-            "class": "junction",
-            "label": "Atmosphere",
-            "bindings": [
-              { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
-            ],
-            "shortLabel": "ATM",
-            "element": "atmosphere"
-          },
-          {
-            "id": "mainSteamSafetyValveB",
-            "class": "switch",
-            "label": "Main Steam Safety Valves B",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "main-steam-safety-valve-b.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "main-steam-safety-valve-b.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "main-steam-safety-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "MSSV B",
-            "element": "main-steam-safety-valve-b"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to TD AFW steam B",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to TD AFW steam B"],
-              "far": [{ "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "to MSIV B",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to MSIV B"],
-              "far": [{ "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] }]
-            }
-          },
-          {
-            "id": "s2",
-            "class": "stop",
-            "label": "from ARV ×3, MSSV ×3",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from ARV ×3, MSSV ×3"],
-              "far": [
-                { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
-                { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
-                { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
-                { "id": "mainSteamSafetyValveA", "label": "MSSV A", "element": "main-steam-safety-valve-a", "bindings": [] },
-                { "id": "mainSteamSafetyValveC", "label": "MSSV C", "element": "main-steam-safety-valve-c", "bindings": [] },
-                { "id": "mainSteamSafetyValveD", "label": "MSSV D", "element": "main-steam-safety-valve-d", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "sg-b-steam-to-relief-valve-b",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "steam-generator-relief-valve-b-to-atmosphere",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "sg-b-steam-to-safety-valves-b",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "main-steam-safety-valves-b-to-atmosphere",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "s0.edge",
-            "mediumKind": "steam",
-            "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s1.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }] },
-          {
-            "id": "s2.edge",
-            "mediumKind": "steam",
-            "bindings": [
-              { "role": "flow", "ref": "steam-generator-relief-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "steam-generator-relief-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "steam-generator-relief-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
-              { "role": "flow", "ref": "main-steam-safety-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
-            ],
-            "auxiliary": true
-          }
-        ]
+      "rows": 21,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 23,
+      "height": 20,
+      "nodes": [
+      {
+      "id": "atmosphere",
+      "x": 17,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "releaseIn": { "x": 17, "y": 7, "face": "left" } },
+      "text": { "x": 19, "y": 6, "width": 3.2083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "x": 8,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 8, "y": 1, "face": "left" }, "outlet": { "x": 10, "y": 1, "face": "right" } },
+      "text": { "x": 7.3125, "y": 2, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "s2",
+      "x": 9,
+      "y": 17,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 10, "y": 18, "face": "right" } },
+      "text": { "x": 6.729166666666667, "y": 19, "width": 5.541666666666667, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "sgB",
+      "x": 2,
+      "y": 5,
+      "width": 2,
+      "height": 4,
+      "ports": {
+      "driveSteamOutlet": { "x": 4, "y": 7, "face": "right" },
+      "steamOutlet": { "x": 4, "y": 8, "face": "right" },
+      "steamReliefOutlet": { "x": 4, "y": 6, "face": "right" }
+      },
+      "text": { "x": 0.9375, "y": 9, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "x": 8,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 8, "y": 7, "face": "left" }, "outlet": { "x": 10, "y": 7, "face": "right" } },
+      "text": { "x": 7.3125, "y": 8, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 9,
+      "y": 11,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 9, "y": 12, "face": "left" } },
+      "text": { "x": 10, "y": 11.666666666666666, "width": 4.875, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 9,
+      "y": 14,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 9, "y": 15, "face": "left" } },
+      "text": { "x": 10, "y": 14.666666666666666, "width": 2.5833333333333335, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "main-steam-safety-valves-b-to-atmosphere.0", "points": [[10, 1], [16, 1], [16, 7], [17, 7]], "gaps": [] },
+      { "id": "s2.edge", "points": [[10, 18], [16, 18], [16, 7], [17, 7]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 7], [6, 7], [6, 12], [9, 12]], "gaps": [] },
+      { "id": "s1.edge", "points": [[4, 8], [5.5, 8], [5.5, 15], [9, 15]], "gaps": [] },
+      { "id": "sg-b-steam-to-safety-valves-b.0", "points": [[4, 6], [6.5, 6], [6.5, 1], [8, 1]], "gaps": [] },
+      { "id": "sg-b-steam-to-relief-valve-b.0", "points": [[4, 6], [6.5, 6], [6.5, 7], [8, 7]], "gaps": [] },
+      { "id": "steam-generator-relief-valve-b-to-atmosphere.0", "points": [[10, 7], [17, 7]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "f553c2ce9085d453b4136bfbce566818c2a72a13ae8093c55cec1585a0c81a82"
+      },
+      "nodes": [
+      {
+      "id": "sgB",
+      "class": "transfer",
+      "label": "Steam Generator B",
+      "bindings": [
+      { "role": "value", "ref": "sg-b.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "sg-b.pressure", "quantity": "pressure", "unit": "MPa" },
+      { "role": "level", "ref": "sg-b.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "SG B",
+      "element": "sg-b"
+      },
+      {
+      "id": "steamGeneratorReliefValveB",
+      "class": "switch",
+      "label": "Steam Generator B Atmospheric Relief Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "steam-generator-relief-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "steam-generator-relief-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 11.233996025827466, "off": 18.723326709712442 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "steam-generator-relief-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "ARV B",
+      "element": "steam-generator-relief-valve-b"
+      },
+      {
+      "id": "atmosphere",
+      "class": "junction",
+      "label": "Atmosphere",
+      "bindings": [
+      { "role": "value", "ref": "atmosphere.release-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "value", "ref": "atmosphere.released-mass", "quantity": "mass", "unit": "kg" }
+      ],
+      "shortLabel": "ATM",
+      "element": "atmosphere"
+      },
+      {
+      "id": "mainSteamSafetyValveB",
+      "class": "switch",
+      "label": "Main Steam Safety Valves B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "main-steam-safety-valve-b.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "main-steam-safety-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "main-steam-safety-valve-b.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "MSSV B",
+      "element": "main-steam-safety-valve-b"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to TD AFW steam B",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to TD AFW steam B"],
+      "far": [{ "id": "auxFeedwaterTurbineSteamValveB", "label": "TD AFW steam B", "element": "aux-feedwater-turbine-steam-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to MSIV B",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to MSIV B"],
+      "far": [{ "id": "mainSteamIsolationValveB", "label": "MSIV B", "element": "main-steam-isolation-valve-b", "bindings": [] }]
+      }
+      },
+      {
+      "id": "s2",
+      "class": "stop",
+      "label": "from ARV ×3, MSSV ×3",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from ARV ×3, MSSV ×3"],
+      "far": [
+      { "id": "steamGeneratorReliefValveA", "label": "ARV A", "element": "steam-generator-relief-valve-a", "bindings": [] },
+      { "id": "steamGeneratorReliefValveC", "label": "ARV C", "element": "steam-generator-relief-valve-c", "bindings": [] },
+      { "id": "steamGeneratorReliefValveD", "label": "ARV D", "element": "steam-generator-relief-valve-d", "bindings": [] },
+      { "id": "mainSteamSafetyValveA", "label": "MSSV A", "element": "main-steam-safety-valve-a", "bindings": [] },
+      { "id": "mainSteamSafetyValveC", "label": "MSSV C", "element": "main-steam-safety-valve-c", "bindings": [] },
+      { "id": "mainSteamSafetyValveD", "label": "MSSV D", "element": "main-steam-safety-valve-d", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "sg-b-steam-to-relief-valve-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "steam-generator-relief-valve-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "sg-b-steam-to-safety-valves-b",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "main-steam-safety-valves-b-to-atmosphere",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "main-steam-safety-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "s0.edge",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "aux-feedwater-turbine-steam-valve-b.inlet-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s1.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sg-b.steam-outflow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "s2.edge",
+      "mediumKind": "steam",
+      "bindings": [
+      { "role": "flow", "ref": "steam-generator-relief-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "steam-generator-relief-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "steam-generator-relief-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-a.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-c.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "main-steam-safety-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "auxiliary": true
+      }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Steam valve effective position · MSSV B",
-          "quantity": "fraction",
-          "unit": "1",
-          "ref": "main-steam-safety-valve-b.effective-position",
-          "traced": true,
-          "limits": [{ "at": 0.05, "says": "alarm high" }]
-        },
-        {
-          "label": "State · MSSV B",
-          "quantity": "state",
-          "unit": "",
-          "ref": "main-steam-safety-valve-b.effective-position",
-          "turns": { "off to": 0.05, "on from": 0.95 },
-          "ordered": {
-            "ref": "main-steam-safety-valve-b.position",
-            "turns": { "off to": 0.05, "on from": 0.95 },
-            "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
-          },
-          "states": [
-            { "value": "on", "label": "OPEN", "active": true },
-            { "value": "off", "label": "SHUT" },
-            { "value": "between", "label": "part open", "active": true }
-          ]
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Steam valve effective position · MSSV B",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "main-steam-safety-valve-b.effective-position",
+      "traced": true,
+      "limits": [{ "at": 0.05, "says": "alarm high" }]
+      },
+      {
+      "label": "State · MSSV B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "main-steam-safety-valve-b.effective-position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "main-steam-safety-valve-b.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.7489330683884976, "off": 6.4935984103309865 }
+      },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ]
+      }
+      ]
+      }
     }
   },
   "parameters": {

@@ -20,7 +20,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 1,
-        "label": "Confirm all sg depress",
+        "label": "Confirm all SG depress",
         "does": [
           "All SG pressures SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR decreasing simultaneously; main steam header pressure MS-HEADER-PR decreasing; no isolatable break point evident"
         ],
@@ -85,7 +85,7 @@
             { "label": "AFW-C-CV: SG-C AFW control valve position", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
             { "label": "AFW-D-CV: SG-D AFW control valve position", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
             { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature" }
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" }
           ]
         }
       },
@@ -114,7 +114,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 3,
-        "label": "Manage rcs",
+        "label": "Manage RCS",
         "does": [
           "Maintain RCS inventory by maximizing charging CHG-FLOW and minimizing letdown LET-FLOW; verify SI SI-PUMP-A / SI-PUMP-B actuated if RCS pressure dropping below SI setpoint",
           "Pressurizer heaters PZR-HTR energized as conditions allow to slow pressure decrease"

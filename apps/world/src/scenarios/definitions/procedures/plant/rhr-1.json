@@ -367,8 +367,16 @@
             { "label": "RHR-INJ-B: RHR B Cold-Leg Injection Isolation Valve position demand", "variable": "rhr-injection-valve-b.position", "unit": "1" },
             { "label": "RHR-PUMP-A: Residual heat removal pump A run command", "variable": "rhr-pump-a.ordered-running" },
             { "label": "RHR-PUMP-B: Residual heat removal pump B run command", "variable": "rhr-pump-b.ordered-running" },
-            { "label": "RHR-SUMP-A-FLOW: RHR A sump iso to RHR A suction actual flow", "variable": "rhr-sump-suction-valve-a.capacity-limited-flow" },
-            { "label": "RHR-INJ-A-FLOW: RHR A injection iso to Cold leg A actual flow", "variable": "rhr-injection-valve-a.capacity-limited-flow" },
+            {
+              "label": "RHR-SUMP-A-FLOW: RHR A sump iso to RHR A suction actual flow",
+              "variable": "rhr-sump-suction-valve-a.capacity-limited-flow",
+              "unit": "kg/s"
+            },
+            {
+              "label": "RHR-INJ-A-FLOW: RHR A injection iso to Cold leg A actual flow",
+              "variable": "rhr-injection-valve-a.capacity-limited-flow",
+              "unit": "kg/s"
+            },
             {
               "label": "CTMT-SUMP-TEMP: Containment sump liquid mixed temperature; independent of containment atmosphere",
               "variable": "containment.sump-temperature",
@@ -493,7 +501,7 @@
                     },
                     "check-09": {
                       "of": "tools/procedure/check",
-                      "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+                      "parameters": { "label": "RHR A sump iso to RHR A suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
                       "connected": ["../../../../../../plant/rhr-sump-suction-valve-a"]
                     },
                     "check-10": {
@@ -523,7 +531,12 @@
                     },
                     "check-14": {
                       "of": "tools/procedure/check",
-                      "parameters": { "label": "RHR A injection iso to Cold leg A actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+                      "parameters": {
+                        "label": "RHR A injection iso to Cold leg A actual flow: above 0 kg/s",
+                        "variable": "capacity-limited-flow",
+                        "unit": "kg/s",
+                        "above": 0
+                      },
                       "connected": ["../../../../../../plant/rhr-injection-valve-a"]
                     }
                   }
@@ -596,7 +609,7 @@
                     },
                     "check-09": {
                       "of": "tools/procedure/check",
-                      "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+                      "parameters": { "label": "RHR B sump iso to RHR B suction actual flow: above 0 kg/s", "variable": "capacity-limited-flow", "unit": "kg/s", "above": 0 },
                       "connected": ["../../../../../../plant/rhr-sump-suction-valve-b"]
                     },
                     "check-10": {
@@ -626,7 +639,12 @@
                     },
                     "check-14": {
                       "of": "tools/procedure/check",
-                      "parameters": { "label": "RHR B injection iso to Cold leg B actual flow: above 0", "variable": "capacity-limited-flow", "above": 0 },
+                      "parameters": {
+                        "label": "RHR B injection iso to Cold leg B actual flow: above 0 kg/s",
+                        "variable": "capacity-limited-flow",
+                        "unit": "kg/s",
+                        "above": 0
+                      },
                       "connected": ["../../../../../../plant/rhr-injection-valve-b"]
                     }
                   }

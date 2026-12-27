@@ -6,7 +6,6 @@
   "properties": {
     "offers": {
       "means": "What it offers, written by the tool engines/procedure/tools/write-procedures.ts.",
-     
       "is": {
         "list": [
           { "of": "procedures/plant/e-0", "label": "E-0 Reactor Trip or Safety Injection" },
@@ -52,7 +51,5 @@
       }
     }
   },
-  "parameters": {
-    "label": { "means": "What it is called where it is shown.", "is": "Procedures" }
-  }
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Procedures" } }
 }

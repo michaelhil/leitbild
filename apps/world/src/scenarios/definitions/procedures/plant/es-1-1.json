@@ -86,7 +86,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 2,
-        "label": "Terminate si",
+        "label": "Terminate SI",
         "does": [
           "Stop SI pumps SI-PUMP-A / SI-PUMP-B — leave them in standby, NOT racked out",
           "Close SI cold-leg injection isolation valves; verify accumulator discharge valves ACCUM-1 / ACCUM-2 / ACCUM-3 / ACCUM-4 reposition based on RCS pressure (accumulators reseat when RCS pressure rises above their nominal pressure)",

@@ -7,414 +7,416 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 25,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 17,
-          "height": 24,
-          "nodes": [
-            {
-              "id": "safetyBusA",
-              "x": 0.5,
-              "y": 15.875,
-              "width": 9,
-              "height": 0.25,
-              "ports": { "inlet": { "x": 5, "y": 16, "face": "bottom" }, "outlet": { "x": 5, "y": 16, "face": "top" } },
-              "text": { "x": 9.75, "y": 15, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "componentCoolingWaterPumpA",
-              "x": 2,
-              "y": 9,
-              "width": 3,
-              "height": 2,
-              "ports": { "inlet": { "x": 4, "y": 11, "face": "bottom" }, "outlet": { "x": 4, "y": 9, "face": "top" }, "power": { "x": 3, "y": 11, "face": "bottom" } },
-              "text": { "x": 5, "y": 9, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "dieselGeneratorA",
-              "x": 8,
-              "y": 21,
-              "width": 2,
-              "height": 2,
-              "ports": { "outlet": { "x": 9, "y": 21, "face": "top" } },
-              "text": { "x": 10, "y": 20.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
-            },
-            {
-              "id": "offsiteBreakerA",
-              "x": 1,
-              "y": 18,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 2, "y": 20, "face": "bottom" }, "outlet": { "x": 2, "y": 18, "face": "top" } },
-              "text": { "x": 3, "y": 18, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "componentCoolingWaterPumpBreakerA",
-              "x": 0,
-              "y": 12,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 1, "y": 14, "face": "bottom" }, "outlet": { "x": 1, "y": 12, "face": "top" } },
-              "text": { "x": 2, "y": 12, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "dieselBreakerA",
-              "x": 8,
-              "y": 18,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 9, "y": 20, "face": "bottom" }, "outlet": { "x": 9, "y": 18, "face": "top" } },
-              "text": { "x": 10, "y": 18, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "rhrHeatExchangerA",
-              "x": 3,
-              "y": 5,
-              "width": 2,
-              "height": 2,
-              "ports": { "coldIn": { "x": 4, "y": 7, "face": "bottom" }, "coldOut": { "x": 4, "y": 5, "face": "top" } },
-              "text": { "x": 5, "y": 4.833333333333333, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "componentCoolingHeatExchangerA",
-              "x": 3,
-              "y": 1,
-              "width": 2,
-              "height": 2,
-              "ports": { "hotIn": { "x": 4, "y": 3, "face": "bottom" }, "hotOut": { "x": 4, "y": 1, "face": "top" } },
-              "text": { "x": 5, "y": 0.8333333333333334, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "componentCoolingTankA",
-              "x": 9,
-              "y": 4,
-              "width": 2,
-              "height": 4,
-              "ports": { "inlet": { "x": 10, "y": 4, "face": "top" }, "outlet": { "x": 10, "y": 8, "face": "bottom" } },
-              "text": { "x": 11, "y": 4.75, "width": 4.333333333333333, "height": 2.5, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 7,
-              "y": 12,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 8, "y": 13, "face": "bottom" } },
-              "text": { "x": 9, "y": 12.166666666666666, "width": 7.833333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            },
-            {
-              "id": "s1",
-              "x": 1,
-              "y": 21,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 2, "y": 21, "face": "top" } },
-              "text": { "x": 3, "y": 20.833333333333332, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "safety-bus-a-to-ccw-pump-a.0", "points": [[1, 16], [1, 14]], "gaps": [] },
-            { "id": "s0.edge", "points": [[8, 16], [8, 13]], "gaps": [] },
-            { "id": "ccw-pump-a-to-rhr-heat-exchanger.0", "points": [[4, 9], [4, 7]], "gaps": [] },
-            { "id": "diesel-generator-a-to-breaker-a.0", "points": [[9, 21], [9, 20]], "gaps": [] },
-            { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[2, 18], [2, 16]], "gaps": [] },
-            { "id": "ccw-pump-a-feeder-to-motor.0", "points": [[1, 12], [1, 11.5], [3, 11.5], [3, 11]], "gaps": [] },
-            { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[9, 18], [9, 16]], "gaps": [] },
-            { "id": "rhr-heat-exchanger-a-to-ccw-heat-exchanger.0", "points": [[4, 5], [4, 3]], "gaps": [] },
-            { "id": "ccw-heat-exchanger-a-to-inventory.0", "points": [[4, 1], [4, 0.5], [10, 0.5], [10, 4]], "gaps": [] },
-            { "id": "ccw-inventory-a-to-pump.0", "points": [[10, 8], [10, 11.5], [4, 11.5], [4, 11]], "gaps": [] },
-            { "id": "s1.edge", "points": [[2, 21], [2, 20]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "26112cbbe62f198bf9b967659b84cf52c157e9967b1d6fbe1ccb324d2ab28467"
-        },
-        "nodes": [
-          {
-            "id": "safetyBusA",
-            "class": "bus",
-            "label": "Safety Bus A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "safety-bus-a.energized",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                "turns": {}
-              },
-              { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
-            ],
-            "shortLabel": "Bus A",
-            "element": "safety-bus-a"
-          },
-          {
-            "id": "offsiteBreakerA",
-            "class": "switch",
-            "label": "Offsite Breaker A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "offsite-breaker-a.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "Offsite BKR A",
-            "element": "offsite-breaker-a"
-          },
-          {
-            "id": "dieselGeneratorA",
-            "class": "mover",
-            "label": "Emergency Diesel Generator A",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "diesel-generator-a.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
-                "commanded": true
-              },
-              { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
-            ],
-            "shortLabel": "EDG A",
-            "element": "diesel-generator-a"
-          },
-          {
-            "id": "dieselBreakerA",
-            "class": "switch",
-            "label": "Diesel Breaker A",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "diesel-breaker-a.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "EDG BKR A",
-            "element": "diesel-breaker-a"
-          },
-          {
-            "id": "componentCoolingWaterPumpA",
-            "class": "mover",
-            "label": "Component Cooling Water Pump A",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "component-cooling-water-pump-a.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "component-cooling-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "CCW A",
-            "element": "component-cooling-water-pump-a"
-          },
-          {
-            "id": "componentCoolingWaterPumpBreakerA",
-            "class": "switch",
-            "label": "CCW Pump A Feeder Breaker",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "component-cooling-water-pump-breaker-a.closed",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
-                "turns": {},
-                "ordered": { "ref": "component-cooling-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "CCW A feeder",
-            "element": "component-cooling-water-pump-breaker-a"
-          },
-          {
-            "id": "rhrHeatExchangerA",
-            "class": "transfer",
-            "label": "RHR Heat Exchanger A",
-            "bindings": [
-              { "role": "value", "ref": "rhr-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
-              { "role": "value", "ref": "rhr-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-              { "role": "value", "ref": "rhr-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
-            ],
-            "shortLabel": "RHR-HX A",
-            "element": "rhr-heat-exchanger-a"
-          },
-          {
-            "id": "componentCoolingHeatExchangerA",
-            "class": "transfer",
-            "label": "Component Cooling Heat Exchanger A",
-            "bindings": [
-              { "role": "value", "ref": "component-cooling-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
-              { "role": "value", "ref": "component-cooling-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-              { "role": "value", "ref": "component-cooling-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
-            ],
-            "shortLabel": "CCW-HX A",
-            "element": "component-cooling-heat-exchanger-a"
-          },
-          {
-            "id": "componentCoolingTankA",
-            "class": "store",
-            "label": "Component Cooling Water Inventory A",
-            "bindings": [
-              { "role": "value", "ref": "component-cooling-tank-a.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "component-cooling-tank-a.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "CCW A inventory",
-            "element": "component-cooling-tank-a"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to CFC A, CHG A, CS A +10 more",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to CFC A, CHG A, CS A +10 more"],
-              "far": [
-                { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
-                { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
-                { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
-                { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
-                { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
-                { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
-                { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
-                { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
-                { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
-                { "id": "rhrPumpA", "label": "RHR A", "element": "rhr-pump-a", "bindings": [] },
-                { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
-                { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] },
-                { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
-              ]
-            }
-          },
-          {
-            "id": "s1",
-            "class": "stop",
-            "label": "from UAT",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from UAT"],
-              "far": [
-                {
-                  "id": "unitAuxTransformer",
-                  "label": "UAT",
-                  "element": "unit-aux-transformer",
-                  "bindings": [
-                    {
-                      "role": "conducting",
-                      "ref": "unit-aux-transformer.energized",
-                      "quantity": "state",
-                      "unit": "",
-                      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
-                      "turns": {}
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "offsite-breaker-a-to-safety-bus-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-generator-a-to-breaker-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "diesel-breaker-a-to-safety-bus-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "safety-bus-a-to-ccw-pump-a",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-pump-a-feeder-to-motor",
-            "mediumKind": "electric-ac",
-            "bindings": [{ "role": "conducting", "ref": "component-cooling-water-pump-breaker-a.energized", "quantity": "state", "unit": "" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-inventory-a-to-pump",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-pump-a-to-rhr-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rhr-heat-exchanger-a-to-ccw-heat-exchanger",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-a.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "ccw-heat-exchanger-a-to-inventory",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-a.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-          { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 25,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 17,
+      "height": 24,
+      "nodes": [
+      {
+      "id": "safetyBusA",
+      "x": 0.5,
+      "y": 15.875,
+      "width": 9,
+      "height": 0.25,
+      "ports": { "inlet": { "x": 5, "y": 16, "face": "bottom" }, "outlet": { "x": 5, "y": 16, "face": "top" } },
+      "text": { "x": 9.75, "y": 15, "width": 2.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "componentCoolingWaterPumpA",
+      "x": 2,
+      "y": 9,
+      "width": 3,
+      "height": 2,
+      "ports": { "inlet": { "x": 4, "y": 11, "face": "bottom" }, "outlet": { "x": 4, "y": 9, "face": "top" }, "power": { "x": 3, "y": 11, "face": "bottom" } },
+      "text": { "x": 5, "y": 9, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "dieselGeneratorA",
+      "x": 8,
+      "y": 21,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 9, "y": 21, "face": "top" } },
+      "text": { "x": 10, "y": 20.666666666666668, "width": 3.1666666666666665, "height": 2.6666666666666665, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "offsiteBreakerA",
+      "x": 1,
+      "y": 18,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 2, "y": 20, "face": "bottom" }, "outlet": { "x": 2, "y": 18, "face": "top" } },
+      "text": { "x": 3, "y": 18, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "componentCoolingWaterPumpBreakerA",
+      "x": 0,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 1, "y": 14, "face": "bottom" }, "outlet": { "x": 1, "y": 12, "face": "top" } },
+      "text": { "x": 2, "y": 12, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "dieselBreakerA",
+      "x": 8,
+      "y": 18,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 20, "face": "bottom" }, "outlet": { "x": 9, "y": 18, "face": "top" } },
+      "text": { "x": 10, "y": 18, "width": 3.9583333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "rhrHeatExchangerA",
+      "x": 3,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "coldIn": { "x": 4, "y": 7, "face": "bottom" }, "coldOut": { "x": 4, "y": 5, "face": "top" } },
+      "text": { "x": 5, "y": 4.833333333333333, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "componentCoolingHeatExchangerA",
+      "x": 3,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "hotIn": { "x": 4, "y": 3, "face": "bottom" }, "hotOut": { "x": 4, "y": 1, "face": "top" } },
+      "text": { "x": 5, "y": 0.8333333333333334, "width": 3.5, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "componentCoolingTankA",
+      "x": 9,
+      "y": 4,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 10, "y": 4, "face": "top" }, "outlet": { "x": 10, "y": 8, "face": "bottom" } },
+      "text": { "x": 11, "y": 4.75, "width": 4.333333333333333, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 7,
+      "y": 12,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 13, "face": "bottom" } },
+      "text": { "x": 9, "y": 12.166666666666666, "width": 7.833333333333333, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 1,
+      "y": 21,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 2, "y": 21, "face": "top" } },
+      "text": { "x": 3, "y": 20.833333333333332, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "safety-bus-a-to-ccw-pump-a.0", "points": [[1, 16], [1, 14]], "gaps": [] },
+      { "id": "s0.edge", "points": [[8, 16], [8, 13]], "gaps": [] },
+      { "id": "ccw-pump-a-to-rhr-heat-exchanger.0", "points": [[4, 9], [4, 7]], "gaps": [] },
+      { "id": "diesel-generator-a-to-breaker-a.0", "points": [[9, 21], [9, 20]], "gaps": [] },
+      { "id": "offsite-breaker-a-to-safety-bus-a.0", "points": [[2, 18], [2, 16]], "gaps": [] },
+      { "id": "ccw-pump-a-feeder-to-motor.0", "points": [[1, 12], [1, 11.5], [3, 11.5], [3, 11]], "gaps": [] },
+      { "id": "diesel-breaker-a-to-safety-bus-a.0", "points": [[9, 18], [9, 16]], "gaps": [] },
+      { "id": "rhr-heat-exchanger-a-to-ccw-heat-exchanger.0", "points": [[4, 5], [4, 3]], "gaps": [] },
+      { "id": "ccw-heat-exchanger-a-to-inventory.0", "points": [[4, 1], [4, 0.5], [10, 0.5], [10, 4]], "gaps": [] },
+      { "id": "ccw-inventory-a-to-pump.0", "points": [[10, 8], [10, 11.5], [4, 11.5], [4, 11]], "gaps": [] },
+      { "id": "s1.edge", "points": [[2, 21], [2, 20]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "26112cbbe62f198bf9b967659b84cf52c157e9967b1d6fbe1ccb324d2ab28467"
+      },
+      "nodes": [
+      {
+      "id": "safetyBusA",
+      "class": "bus",
+      "label": "Safety Bus A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "safety-bus-a.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "safety-bus-a.voltage-kv", "quantity": "voltage", "unit": "kV" }
+      ],
+      "shortLabel": "Bus A",
+      "element": "safety-bus-a"
+      },
+      {
+      "id": "offsiteBreakerA",
+      "class": "switch",
+      "label": "Offsite Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "offsite-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "offsite-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "Offsite BKR A",
+      "element": "offsite-breaker-a"
+      },
+      {
+      "id": "dieselGeneratorA",
+      "class": "mover",
+      "label": "Emergency Diesel Generator A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "diesel-generator-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-generator-a.ordered-start", "turns": {}, "within": { "on": 12.5, "off": 2 } },
+      "commanded": true
+      },
+      { "role": "value", "ref": "diesel-generator-a.output", "quantity": "electric-power", "unit": "kW" }
+      ],
+      "shortLabel": "EDG A",
+      "element": "diesel-generator-a"
+      },
+      {
+      "id": "dieselBreakerA",
+      "class": "switch",
+      "label": "Diesel Breaker A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "diesel-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "diesel-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "EDG BKR A",
+      "element": "diesel-breaker-a"
+      },
+      {
+      "id": "componentCoolingWaterPumpA",
+      "class": "mover",
+      "label": "Component Cooling Water Pump A",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "component-cooling-water-pump-a.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "component-cooling-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CCW A",
+      "element": "component-cooling-water-pump-a"
+      },
+      {
+      "id": "componentCoolingWaterPumpBreakerA",
+      "class": "switch",
+      "label": "CCW Pump A Feeder Breaker",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "component-cooling-water-pump-breaker-a.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {},
+      "ordered": { "ref": "component-cooling-water-pump-breaker-a.ordered-closed", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CCW A feeder",
+      "element": "component-cooling-water-pump-breaker-a"
+      },
+      {
+      "id": "rhrHeatExchangerA",
+      "class": "transfer",
+      "label": "RHR Heat Exchanger A",
+      "bindings": [
+      { "role": "value", "ref": "rhr-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "rhr-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "value", "ref": "rhr-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "RHR-HX A",
+      "element": "rhr-heat-exchanger-a"
+      },
+      {
+      "id": "componentCoolingHeatExchangerA",
+      "class": "transfer",
+      "label": "Component Cooling Heat Exchanger A",
+      "bindings": [
+      { "role": "value", "ref": "component-cooling-heat-exchanger-a.heat-transfer", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "component-cooling-heat-exchanger-a.hot-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "value", "ref": "component-cooling-heat-exchanger-a.cold-outlet-temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "CCW-HX A",
+      "element": "component-cooling-heat-exchanger-a"
+      },
+      {
+      "id": "componentCoolingTankA",
+      "class": "store",
+      "label": "Component Cooling Water Inventory A",
+      "bindings": [
+      { "role": "value", "ref": "component-cooling-tank-a.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "component-cooling-tank-a.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CCW A inventory",
+      "element": "component-cooling-tank-a"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to CFC A, CHG A, CS A +10 more",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to CFC A, CHG A, CS A +10 more"],
+      "far": [
+      { "id": "containmentFanCoolersA", "label": "CFC A", "element": "containment-fan-coolers-a", "bindings": [] },
+      { "id": "chargingPump", "label": "CHG A", "element": "charging-pump", "bindings": [] },
+      { "id": "containmentSprayPumpA", "label": "CS A", "element": "containment-spray-pump-a", "bindings": [] },
+      { "id": "vitalBatteryA", "label": "DC supply A", "element": "vital-battery-a", "bindings": [] },
+      { "id": "safetyInjectionPumpA", "label": "HHSI A", "element": "safety-injection-pump-a", "bindings": [] },
+      { "id": "loadCentresA", "label": "LC A", "element": "load-centres-a", "bindings": [] },
+      { "id": "auxFeedwaterPumpMotor", "label": "MD AFW A", "element": "aux-feedwater-pump-motor", "bindings": [] },
+      { "id": "pressurizer", "label": "PZR", "element": "pressurizer", "bindings": [] },
+      { "id": "pressurizerBackupHeaterBreakerA", "label": "PZR HTR BKR A", "element": "pressurizer-backup-heater-breaker-a", "bindings": [] },
+      { "id": "rhrPumpA", "label": "RHR A", "element": "rhr-pump-a", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA1", "label": "RHR A RCS inner", "element": "rhr-shutdown-suction-valve-a1", "bindings": [] },
+      { "id": "rhrShutdownSuctionValveA2", "label": "RHR A RCS outer", "element": "rhr-shutdown-suction-valve-a2", "bindings": [] },
+      { "id": "serviceWaterPumpBreakerA", "label": "SW A feeder", "element": "service-water-pump-breaker-a", "bindings": [] }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from UAT",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from UAT"],
+      "far": [
+      {
+      "id": "unitAuxTransformer",
+      "label": "UAT",
+      "element": "unit-aux-transformer",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "unit-aux-transformer.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "offsite-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "offsite-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-generator-a-to-breaker-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-generator-a.running", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "diesel-breaker-a-to-safety-bus-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "safety-bus-a-to-ccw-pump-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-pump-a-feeder-to-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "component-cooling-water-pump-breaker-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-inventory-a-to-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-pump-a-to-rhr-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-water-pump-a.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rhr-heat-exchanger-a-to-ccw-heat-exchanger",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "rhr-heat-exchanger-a.cold-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "ccw-heat-exchanger-a-to-inventory",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "component-cooling-heat-exchanger-a.hot-side-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        { "label": "Running · CCW A", "quantity": "state", "unit": "", "ref": "component-cooling-water-pump-a.running", "turns": {}, "traced": true },
-        { "label": "Flow · CCW A", "quantity": "flow", "unit": "kg/s", "ref": "component-cooling-water-pump-a.flow", "traced": true },
-        {
-          "label": "Pump electrical demand · CCW A",
-          "quantity": "electric-power",
-          "unit": "MW",
-          "ref": "component-cooling-water-pump-a.demand",
-          "traced": true
-        },
-        {
-          "label": "State · CCW A",
-          "quantity": "state",
-          "unit": "",
-          "ref": "component-cooling-water-pump-a.running",
-          "turns": {},
-          "ordered": { "ref": "component-cooling-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-          "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
-        }
-      ] }
+      "is": {
+      "list": [
+      { "label": "Running · CCW A", "quantity": "state", "unit": "", "ref": "component-cooling-water-pump-a.running", "turns": {}, "traced": true },
+      { "label": "Flow · CCW A", "quantity": "flow", "unit": "kg/s", "ref": "component-cooling-water-pump-a.flow", "traced": true },
+      {
+      "label": "Pump electrical demand · CCW A",
+      "quantity": "electric-power",
+      "unit": "MW",
+      "ref": "component-cooling-water-pump-a.demand",
+      "traced": true
+      },
+      {
+      "label": "State · CCW A",
+      "quantity": "state",
+      "unit": "",
+      "ref": "component-cooling-water-pump-a.running",
+      "turns": {},
+      "ordered": { "ref": "component-cooling-water-pump-a.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
     }
   },
   "parameters": {

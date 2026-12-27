@@ -7,326 +7,328 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 13,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 30,
-          "height": 12,
-          "nodes": [
-            {
-              "id": "chargingPump",
-              "x": 18,
-              "y": 3,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 18, "y": 4, "face": "left" }, "outlet": { "x": 20, "y": 4, "face": "right" } },
-              "text": { "x": 17.416666666666668, "y": 5, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "chargingPumpB",
-              "x": 18,
-              "y": 8,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 18, "y": 9, "face": "left" }, "outlet": { "x": 20, "y": 9, "face": "right" } },
-              "text": { "x": 17.416666666666668, "y": 10, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "volumeControlTank",
-              "x": 13,
-              "y": 0,
-              "width": 2,
-              "height": 4,
-              "ports": { "inlet": { "x": 13, "y": 3, "face": "left" }, "outlet": { "x": 15, "y": 3, "face": "right" } },
-              "text": { "x": 13.4375, "y": 4, "width": 1.125, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            },
-            {
-              "id": "letdownValve",
-              "x": 9,
-              "y": 3,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 9, "y": 4, "face": "left" }, "outlet": { "x": 11, "y": 4, "face": "right" } },
-              "text": { "x": 8.3125, "y": 5, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
-            },
-            {
-              "id": "core",
-              "x": 22,
-              "y": 6,
-              "width": 2,
-              "height": 3,
-              "ports": { "coldLegA": { "x": 22, "y": 7, "face": "left" }, "coldLegB": { "x": 22, "y": 8, "face": "left" } },
-              "text": { "x": 24, "y": 5.166666666666667, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
-            },
-            {
-              "id": "vessel",
-              "x": 3,
-              "y": 2,
-              "width": 2,
-              "height": 4,
-              "ports": { "letdownOutlet": { "x": 5, "y": 4, "face": "right" } },
-              "text": { "x": 0.6666666666666666, "y": 6, "width": 6.666666666666667, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
-            },
-            {
-              "id": "s0",
-              "x": 14,
-              "y": 6,
-              "width": 1,
-              "height": 2,
-              "ports": { "end": { "x": 15, "y": 7, "face": "right" } },
-              "text": { "x": 12.666666666666666, "y": 8, "width": 3.6666666666666665, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
-            }
-          ],
-          "edges": [
-            { "id": "charging-pump-to-cold-leg-a.0", "points": [[20, 4], [21, 4], [21, 7], [22, 7]], "gaps": [] },
-            { "id": "charging-pump-b-to-cold-leg-b.0", "points": [[20, 9], [21, 9], [21, 8], [22, 8]], "gaps": [] },
-            { "id": "vct-to-charging-pump.0", "points": [[15, 3], [17, 3], [17, 4], [18, 4]], "gaps": [] },
-            { "id": "vct-to-charging-pump-b.0", "points": [[15, 3], [17, 3], [17, 9], [18, 9]], "gaps": [] },
-            { "id": "letdown-to-vct.0", "points": [[11, 4], [12, 4], [12, 3], [13, 3]], "gaps": [] },
-            { "id": "rcs-letdown.0", "points": [[5, 4], [9, 4]], "gaps": [] },
-            { "id": "s0.edge", "points": [[15, 7], [17, 7], [17, 4], [18, 4]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "d9f934ac4a38474df878b617e96682ca834495a1e014ef5dc8525ed0ada7987c"
-        },
-        "nodes": [
-          {
-            "id": "core",
-            "class": "source",
-            "label": "Reactor Core",
-            "bindings": [
-              {
-                "role": "stopped",
-                "ref": "core.rods-on-bottom",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
-                "turns": {},
-                "should be on after": [
-                  [
-                    { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
-                    { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
-                    { "ref": "core.rod-insertion", "is": 1 }
-                  ]
-                ]
-              },
-              { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
-              { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
-              { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
-              { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
-              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-a-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-b-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-c-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.shutdown-bank-d-steps-withdrawn",
-                "group": "1",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-a-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-b-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-c-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              },
-              {
-                "role": "position",
-                "ref": "core.control-bank-d-steps-withdrawn",
-                "group": "2",
-                "quantity": "fraction",
-                "unit": "1",
-                "share": { "none at": 228, "all at": 0 }
-              }
-            ],
-            "shortLabel": "Core",
-            "element": "core"
-          },
-          {
-            "id": "vessel",
-            "class": "store",
-            "label": "Reactor Vessel",
-            "bindings": [
-              { "role": "value", "ref": "vessel.subcooling-margin", "quantity": "temperature-difference", "unit": "degC", "shortLabel": "Subcooling" },
-              { "role": "value", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "RV",
-            "element": "vessel"
-          },
-          { "id": "volumeControlTank", "class": "store", "label": "Volume Control Tank", "bindings": [], "shortLabel": "VCT", "element": "volume-control-tank" },
-          {
-            "id": "chargingPump",
-            "class": "mover",
-            "label": "Charging Pump",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "charging-pump.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "charging-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "CHG A",
-            "element": "charging-pump"
-          },
-          {
-            "id": "chargingPumpB",
-            "class": "mover",
-            "label": "Charging Pump B",
-            "bindings": [
-              {
-                "role": "running",
-                "ref": "charging-pump-b.running",
-                "quantity": "state",
-                "unit": "",
-                "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
-                "turns": {},
-                "ordered": { "ref": "charging-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
-                "commanded": true
-              }
-            ],
-            "shortLabel": "CHG B",
-            "element": "charging-pump-b"
-          },
-          {
-            "id": "letdownValve",
-            "class": "switch",
-            "label": "Letdown Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "letdown-valve.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "letdown-valve.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "letdown-valve.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "Letdown",
-            "element": "letdown-valve"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "from BA valve",
-            "bindings": [],
-            "stop": {
-              "direction": "in",
-              "lines": ["from BA valve"],
-              "far": [{ "id": "boricAcidInjectionValve", "label": "BA valve", "element": "boric-acid-injection-valve", "bindings": [] }]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "vct-to-charging-pump",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "charging-pump-to-cold-leg-a",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "rcs-letdown",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "vessel.letdown-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "letdown-to-vct",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "letdown-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "vct-to-charging-pump-b",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "charging-pump-b-to-cold-leg-b",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s0.edge", "mediumKind": "fluid", "bindings": [], "auxiliary": true }
-        ]
+      "rows": 13,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 30,
+      "height": 12,
+      "nodes": [
+      {
+      "id": "chargingPump",
+      "x": 18,
+      "y": 3,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 18, "y": 4, "face": "left" }, "outlet": { "x": 20, "y": 4, "face": "right" } },
+      "text": { "x": 17.416666666666668, "y": 5, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "chargingPumpB",
+      "x": 18,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 18, "y": 9, "face": "left" }, "outlet": { "x": 20, "y": 9, "face": "right" } },
+      "text": { "x": 17.416666666666668, "y": 10, "width": 3.1666666666666665, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "volumeControlTank",
+      "x": 13,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 13, "y": 3, "face": "left" }, "outlet": { "x": 15, "y": 3, "face": "right" } },
+      "text": { "x": 13.4375, "y": 4, "width": 1.125, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "letdownValve",
+      "x": 9,
+      "y": 3,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 4, "face": "left" }, "outlet": { "x": 11, "y": 4, "face": "right" } },
+      "text": { "x": 8.3125, "y": 5, "width": 3.375, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "core",
+      "x": 22,
+      "y": 6,
+      "width": 2,
+      "height": 3,
+      "ports": { "coldLegA": { "x": 22, "y": 7, "face": "left" }, "coldLegB": { "x": 22, "y": 8, "face": "left" } },
+      "text": { "x": 24, "y": 5.166666666666667, "width": 5.25, "height": 4.666666666666667, "lines": 6, "side": "right" }
+      },
+      {
+      "id": "vessel",
+      "x": 3,
+      "y": 2,
+      "width": 2,
+      "height": 4,
+      "ports": { "letdownOutlet": { "x": 5, "y": 4, "face": "right" } },
+      "text": { "x": 0.6666666666666666, "y": 6, "width": 6.666666666666667, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 14,
+      "y": 6,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 15, "y": 7, "face": "right" } },
+      "text": { "x": 12.666666666666666, "y": 8, "width": 3.6666666666666665, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "charging-pump-to-cold-leg-a.0", "points": [[20, 4], [21, 4], [21, 7], [22, 7]], "gaps": [] },
+      { "id": "charging-pump-b-to-cold-leg-b.0", "points": [[20, 9], [21, 9], [21, 8], [22, 8]], "gaps": [] },
+      { "id": "vct-to-charging-pump.0", "points": [[15, 3], [17, 3], [17, 4], [18, 4]], "gaps": [] },
+      { "id": "vct-to-charging-pump-b.0", "points": [[15, 3], [17, 3], [17, 9], [18, 9]], "gaps": [] },
+      { "id": "letdown-to-vct.0", "points": [[11, 4], [12, 4], [12, 3], [13, 3]], "gaps": [] },
+      { "id": "rcs-letdown.0", "points": [[5, 4], [9, 4]], "gaps": [] },
+      { "id": "s0.edge", "points": [[15, 7], [17, 7], [17, 4], [18, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "d9f934ac4a38474df878b617e96682ca834495a1e014ef5dc8525ed0ada7987c"
+      },
+      "nodes": [
+      {
+      "id": "core",
+      "class": "source",
+      "label": "Reactor Core",
+      "bindings": [
+      {
+      "role": "stopped",
+      "ref": "core.rods-on-bottom",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "Rods on bottom", "active": true }, { "value": "off", "label": "Rods off bottom" }],
+      "turns": {},
+      "should be on after": [
+      [
+      { "ref": "reactor-trip-breaker-a.ordered-closed", "is": false },
+      { "ref": "reactor-trip-breaker-b.ordered-closed", "is": false },
+      { "ref": "core.rod-insertion", "is": 1 }
+      ]
+      ]
+      },
+      { "role": "value", "ref": "core.source-range-count-rate", "quantity": "count-rate", "unit": "cps" },
+      { "role": "value", "ref": "core.intermediate-range-current", "quantity": "current", "unit": "A", "decades": true, "while": "core.above-p6" },
+      { "role": "value", "ref": "core.power-range", "word": "PWR", "quantity": "thermal-fraction", "unit": "%", "while": "core.above-p10" },
+      { "role": "value", "ref": "core.core-exit-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-a-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-b-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-c-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.shutdown-bank-d-steps-withdrawn",
+      "group": "1",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-a-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-b-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-c-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      },
+      {
+      "role": "position",
+      "ref": "core.control-bank-d-steps-withdrawn",
+      "group": "2",
+      "quantity": "fraction",
+      "unit": "1",
+      "share": { "none at": 228, "all at": 0 }
+      }
+      ],
+      "shortLabel": "Core",
+      "element": "core"
+      },
+      {
+      "id": "vessel",
+      "class": "store",
+      "label": "Reactor Vessel",
+      "bindings": [
+      { "role": "value", "ref": "vessel.subcooling-margin", "quantity": "temperature-difference", "unit": "degC", "shortLabel": "Subcooling" },
+      { "role": "value", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "vessel.collapsed-liquid-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "RV",
+      "element": "vessel"
+      },
+      { "id": "volumeControlTank", "class": "store", "label": "Volume Control Tank", "bindings": [], "shortLabel": "VCT", "element": "volume-control-tank" },
+      {
+      "id": "chargingPump",
+      "class": "mover",
+      "label": "Charging Pump",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "charging-pump.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "charging-pump.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CHG A",
+      "element": "charging-pump"
+      },
+      {
+      "id": "chargingPumpB",
+      "class": "mover",
+      "label": "Charging Pump B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "charging-pump-b.running",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {},
+      "ordered": { "ref": "charging-pump-b.ordered-running", "turns": {}, "within": { "on": 2, "off": 2 } },
+      "commanded": true
+      }
+      ],
+      "shortLabel": "CHG B",
+      "element": "charging-pump-b"
+      },
+      {
+      "id": "letdownValve",
+      "class": "switch",
+      "label": "Letdown Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "letdown-valve.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "letdown-valve.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "letdown-valve.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "Letdown",
+      "element": "letdown-valve"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from BA valve",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from BA valve"],
+      "far": [{ "id": "boricAcidInjectionValve", "label": "BA valve", "element": "boric-acid-injection-valve", "bindings": [] }]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "vct-to-charging-pump",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "charging-pump-to-cold-leg-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "rcs-letdown",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "vessel.letdown-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "letdown-to-vct",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "letdown-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "vct-to-charging-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "charging-pump-b-to-cold-leg-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "charging-pump-b.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [], "auxiliary": true }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Tank solute concentration · VCT",
-          "quantity": "concentration",
-          "unit": "ppm",
-          "ref": "volume-control-tank.solute-concentration",
-          "traced": true
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Tank solute concentration · VCT",
+      "quantity": "concentration",
+      "unit": "ppm",
+      "ref": "volume-control-tank.solute-concentration",
+      "traced": true
+      }
+      ]
+      }
     }
   },
   "parameters": {

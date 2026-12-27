@@ -7,170 +7,172 @@
     "drawing": {
       "means": "The drawing, written by the tool views/display/tools/write-displays.ts.",
       "is": {
-        "rows": 12,
-        "layout": {
-          "family": "flow",
-          "unit": "grid",
-          "width": 17,
-          "height": 11,
-          "nodes": [
-            {
-              "id": "condenser",
-              "x": 4,
-              "y": 8,
-              "width": 2,
-              "height": 2,
-              "ports": { "condensateOutlet": { "x": 5, "y": 8, "face": "top" } },
-              "text": { "x": 6, "y": 7.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "auxFeedwaterTank",
-              "x": 0,
-              "y": 0,
-              "width": 2,
-              "height": 4,
-              "ports": { "inlet": { "x": 1, "y": 4, "face": "bottom" } },
-              "text": { "x": 2, "y": 0.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "hotwellRejectValve",
-              "x": 0,
-              "y": 5,
-              "width": 2,
-              "height": 2,
-              "ports": { "inlet": { "x": 1, "y": 7, "face": "bottom" }, "outlet": { "x": 1, "y": 5, "face": "top" } },
-              "text": { "x": 2, "y": 5, "width": 3.7083333333333335, "height": 2, "lines": 3, "side": "right" }
-            },
-            {
-              "id": "s0",
-              "x": 7,
-              "y": 5,
-              "width": 2,
-              "height": 1,
-              "ports": { "end": { "x": 8, "y": 6, "face": "bottom" } },
-              "text": { "x": 9, "y": 5.166666666666667, "width": 7.75, "height": 0.6666666666666666, "lines": 1, "side": "right" }
-            }
-          ],
-          "edges": [
-            { "id": "condenser-to-hotwell-reject-valve.0", "points": [[5, 8], [5, 7.5], [1, 7.5], [1, 7]], "gaps": [] },
-            { "id": "s0.edge", "points": [[5, 8], [5, 7.5], [8, 7.5], [8, 6]], "gaps": [] },
-            { "id": "hotwell-reject.0", "points": [[1, 5], [1, 4]], "gaps": [] }
-          ],
-          "crossings": 0,
-          "hash": "c932b4af7e9a162b77927db52ff4f30afeb140bcb3eff0c68899a29fdae6ee0e"
-        },
-        "nodes": [
-          {
-            "id": "auxFeedwaterTank",
-            "class": "store",
-            "label": "Condensate Storage Tank",
-            "bindings": [
-              { "role": "value", "ref": "aux-feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "level", "ref": "aux-feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "CST",
-            "element": "aux-feedwater-tank"
-          },
-          {
-            "id": "condenser",
-            "class": "transfer",
-            "label": "Main Condenser",
-            "bindings": [
-              { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
-              { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
-              { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
-            ],
-            "shortLabel": "Condenser",
-            "element": "condenser"
-          },
-          {
-            "id": "hotwellRejectValve",
-            "class": "switch",
-            "label": "Hotwell Reject Valve",
-            "bindings": [
-              {
-                "role": "conducting",
-                "ref": "hotwell-reject-valve.effective-position",
-                "quantity": "state",
-                "unit": "",
-                "states": [
-                  { "value": "on", "label": "OPEN", "active": true },
-                  { "value": "off", "label": "SHUT" },
-                  { "value": "between", "label": "part open", "active": true }
-                ],
-                "turns": { "off to": 0.05, "on from": 0.95 },
-                "ordered": {
-                  "ref": "hotwell-reject-valve.position",
-                  "turns": { "off to": 0.05, "on from": 0.95 },
-                  "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
-                },
-                "commanded": true
-              },
-              { "role": "position", "ref": "hotwell-reject-valve.effective-position", "quantity": "fraction", "unit": "1" }
-            ],
-            "shortLabel": "Hotwell reject",
-            "element": "hotwell-reject-valve"
-          },
-          {
-            "id": "s0",
-            "class": "stop",
-            "label": "to Cond pump A, Cond pump B",
-            "bindings": [],
-            "stop": {
-              "direction": "out",
-              "lines": ["to Cond pump A, Cond pump B"],
-              "far": [
-                { "id": "condensatePumpA", "label": "Cond pump A", "element": "condensate-pump-a", "bindings": [] },
-                { "id": "condensatePumpB", "label": "Cond pump B", "element": "condensate-pump-b", "bindings": [] }
-              ]
-            }
-          }
-        ],
-        "edges": [
-          {
-            "id": "condenser-to-hotwell-reject-valve",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          {
-            "id": "hotwell-reject",
-            "mediumKind": "fluid",
-            "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
-            "auxiliary": true
-          },
-          { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] }
-        ]
+      "rows": 12,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 17,
+      "height": 11,
+      "nodes": [
+      {
+      "id": "condenser",
+      "x": 4,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "condensateOutlet": { "x": 5, "y": 8, "face": "top" } },
+      "text": { "x": 6, "y": 7.833333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "auxFeedwaterTank",
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 1, "y": 4, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.75, "width": 4.125, "height": 2.5, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "hotwellRejectValve",
+      "x": 0,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 1, "y": 7, "face": "bottom" }, "outlet": { "x": 1, "y": 5, "face": "top" } },
+      "text": { "x": 2, "y": 5, "width": 3.7083333333333335, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 7,
+      "y": 5,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 8, "y": 6, "face": "bottom" } },
+      "text": { "x": 9, "y": 5.166666666666667, "width": 7.75, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "condenser-to-hotwell-reject-valve.0", "points": [[5, 8], [5, 7.5], [1, 7.5], [1, 7]], "gaps": [] },
+      { "id": "s0.edge", "points": [[5, 8], [5, 7.5], [8, 7.5], [8, 6]], "gaps": [] },
+      { "id": "hotwell-reject.0", "points": [[1, 5], [1, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "c932b4af7e9a162b77927db52ff4f30afeb140bcb3eff0c68899a29fdae6ee0e"
+      },
+      "nodes": [
+      {
+      "id": "auxFeedwaterTank",
+      "class": "store",
+      "label": "Condensate Storage Tank",
+      "bindings": [
+      { "role": "value", "ref": "aux-feedwater-tank.level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "level", "ref": "aux-feedwater-tank.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "CST",
+      "element": "aux-feedwater-tank"
+      },
+      {
+      "id": "condenser",
+      "class": "transfer",
+      "label": "Main Condenser",
+      "bindings": [
+      { "role": "value", "ref": "condenser.condensate-level", "word": "LVL", "quantity": "level", "unit": "%" },
+      { "role": "value", "ref": "condenser.back-pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "condenser.condensate-level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "condenser"
+      },
+      {
+      "id": "hotwellRejectValve",
+      "class": "switch",
+      "label": "Hotwell Reject Valve",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "hotwell-reject-valve.effective-position",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "hotwell-reject-valve.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "commanded": true
+      },
+      { "role": "position", "ref": "hotwell-reject-valve.effective-position", "quantity": "fraction", "unit": "1" }
+      ],
+      "shortLabel": "Hotwell reject",
+      "element": "hotwell-reject-valve"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to Cond pump A, Cond pump B",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to Cond pump A, Cond pump B"],
+      "far": [
+      { "id": "condensatePumpA", "label": "Cond pump A", "element": "condensate-pump-a", "bindings": [] },
+      { "id": "condensatePumpB", "label": "Cond pump B", "element": "condensate-pump-b", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      {
+      "id": "condenser-to-hotwell-reject-valve",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "hotwell-reject",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "hotwell-reject-valve.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [] }
+      ]
       }
     },
     "values": {
       "means": "The values it writes, written by the same tool.",
-      "is": { "list": [
-        {
-          "label": "Process valve effective position · Hotwell reject",
-          "quantity": "fraction",
-          "unit": "1",
-          "ref": "hotwell-reject-valve.effective-position",
-          "traced": true
-        },
-        {
-          "label": "State · Hotwell reject",
-          "quantity": "state",
-          "unit": "",
-          "ref": "hotwell-reject-valve.effective-position",
-          "turns": { "off to": 0.05, "on from": 0.95 },
-          "ordered": {
-            "ref": "hotwell-reject-valve.position",
-            "turns": { "off to": 0.05, "on from": 0.95 },
-            "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
-          },
-          "states": [
-            { "value": "on", "label": "OPEN", "active": true },
-            { "value": "off", "label": "SHUT" },
-            { "value": "between", "label": "part open", "active": true }
-          ]
-        }
-      ] }
+      "is": {
+      "list": [
+      {
+      "label": "Process valve effective position · Hotwell reject",
+      "quantity": "fraction",
+      "unit": "1",
+      "ref": "hotwell-reject-valve.effective-position",
+      "traced": true
+      },
+      {
+      "label": "State · Hotwell reject",
+      "quantity": "state",
+      "unit": "",
+      "ref": "hotwell-reject-valve.effective-position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "ordered": {
+      "ref": "hotwell-reject-valve.position",
+      "turns": { "off to": 0.05, "on from": 0.95 },
+      "within": { "on": 2.299573227355399, "off": 2.299573227355399 }
+      },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ]
+      }
+      ]
+      }
     }
   },
   "parameters": {

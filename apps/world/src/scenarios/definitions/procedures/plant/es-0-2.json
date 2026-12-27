@@ -30,14 +30,14 @@
         ],
         "reads": {
           "list": [
-            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature" },
-            { "label": "TE-421-HOT: RCS loop 2 hot-leg temperature" },
-            { "label": "TE-431-HOT: RCS loop 3 hot-leg temperature" },
-            { "label": "TE-441-HOT: RCS loop 4 hot-leg temperature" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature" },
-            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature" },
-            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature" },
-            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature" },
+            { "label": "TE-411-HOT: RCS loop 1 hot-leg temperature", "unit": "degC" },
+            { "label": "TE-421-HOT: RCS loop 2 hot-leg temperature", "unit": "degC" },
+            { "label": "TE-431-HOT: RCS loop 3 hot-leg temperature", "unit": "degC" },
+            { "label": "TE-441-HOT: RCS loop 4 hot-leg temperature", "unit": "degC" },
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "unit": "degC" },
+            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "unit": "degC" },
             { "label": "SUB-MARGIN: RCS subcooling margin (T_sat at PT-455 minus hot-leg temperature)", "variable": "vessel.subcooling-margin", "unit": "dK" }
           ]
         }
@@ -119,7 +119,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 3,
-        "label": "Depressurize rcs",
+        "label": "Depressurize RCS",
         "does": [
           "Depressurize RCS using pressurizer auxiliary spray (RCP-tripped configuration) OR PORV PORV-456A / PORV-456B (last resort) per Operations cooldown procedures"
         ],
@@ -137,7 +137,7 @@
         }
       },
       "contains": {
-        "depressurization-progressing-toward-cold": {
+        "depressurization-progressing-toward-cold-band": {
           "of": "tools/procedure/way",
           "parameters": {
             "number": 1,

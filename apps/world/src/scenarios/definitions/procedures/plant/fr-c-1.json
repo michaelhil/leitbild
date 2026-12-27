@@ -20,7 +20,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 1,
-        "label": "Verify icc",
+        "label": "Verify ICC",
         "does": [
           "Core-exit thermocouples CET-AVG reading saturated (CET ≥ T_sat at PT-455) OR superheated; reactor vessel level RVLS-DYN below the upper-head two-phase mixture level; subcooling margin SUB-MARGIN negative or zero"
         ],
@@ -72,7 +72,7 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 2,
-        "label": "Maximize si",
+        "label": "Maximize SI",
         "does": [
           "Verify ALL high-head SI pumps SI-PUMP-A / SI-PUMP-B running; verify charging pumps CHG-PUMP-A / CHG-PUMP-B in SI alignment",
           "Ensure accumulators armed (ACCUM-1 / ACCUM-2 / ACCUM-3 / ACCUM-4 discharge valves open, isolation valves open)",

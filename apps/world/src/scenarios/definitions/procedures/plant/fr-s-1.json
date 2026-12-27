@@ -122,7 +122,7 @@
             { "label": "CHG-PUMP-A: Charging pump A status", "variable": "charging-pump.ordered-running" },
             { "label": "CHG-PUMP-B: Charging pump B status", "variable": "charging-pump-b.ordered-running" },
             { "label": "BAT-LVL: Boric acid tank level", "variable": "boric-acid-tank.level", "unit": "%" },
-            { "label": "BORATE-FLOW: Emergency boration flow rate" },
+            { "label": "BORATE-FLOW: Emergency boration flow rate", "unit": "kg/s" },
             { "label": "AFW-PUMP-A: Motor-driven AFW pump A status", "variable": "aux-feedwater-pump-motor.ordered-running" },
             { "label": "AFW-PUMP-B: Motor-driven AFW pump B status", "variable": "aux-feedwater-pump-motor-b.ordered-running" },
             { "label": "AFW-PUMP-T: Turbine-driven AFW pump status", "variable": "aux-feedwater-pump-turbine.ordered-running" }
