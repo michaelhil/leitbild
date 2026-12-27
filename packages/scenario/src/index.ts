@@ -7,7 +7,7 @@ export { SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn
 export { SORTS, type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf } from './spec.ts'
 export {
   BECAUSE, type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo, type Line, type Link, type Refused, type RoleForm,
-  type Seen, type SessionForm, type Stands, type Use, type Visual, type WhenLeft,
+  type Seen, type SeenInside, type SessionForm, type Stands, type Use, type Visual, type WhenLeft,
   LIMITS, type Limits, type Listed, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse,
 } from './form.ts'
 export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage, type TakeAwayMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
@@ -18,6 +18,7 @@ export { definitionOver, useOver } from './whole.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, startSession } from './session.ts'
+export { type ProofKeys, type Proven, checkingKey, makeProof, proofKeys, readProof, whoIs } from './proof.ts'
 
 import { checked } from './data.ts'
 import { agent, componentName, definitionName, nameOrVariable } from './names.ts'

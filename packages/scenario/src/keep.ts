@@ -43,9 +43,9 @@ const writing = async (on: Inside, style: Style, root: string, lines?: Writing['
 }
 const grown = async (w: Writing, name: string, of: string): Promise<Base> => new Map((await grow(w.growing, name, { of })).here.map(here => [here.name, here]))
 /** What differs of names and data; null for what is not said any more. */
-const differs = (below: Named<Data>, now: Named<Data>): Named<Data> | undefined => {
+const differs = (below: Named<Data>, now: Named<Data>, saysNull = false): Named<Data> | undefined => {
   const out = Object.fromEntries([...new Set([...Object.keys(below), ...Object.keys(now)])]
-    .filter(name => !same(saidOf(below, name) ?? null, saidOf(now, name) ?? null)).map(name => [name, saidOf(now, name) ?? null]))
+    .filter(name => !same(saidOf(below, name) ?? null, saidOf(now, name) ?? null) || (saysNull && saidOf(now, name) === null && saidOf(below, name) === undefined)).map(name => [name, saidOf(now, name) ?? null]))
   return Object.keys(out).length > 0 ? out : undefined
 }
 /** Names in what is kept of a component inside are written from where they stand, so that they hold wherever it is taken in. */
@@ -71,7 +71,7 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   if (!same(here.connected, below.connected)) use.connected = here.connected
   const parameters = differs(below.parameters, here.parameters), { at: _was, ...notMoved } = here.variables
   // Where an engine has moved what is kept to is of the scenario around it, as where it is put is.
-  const variables = differs(below.variables, name === w.root && w.style === 'kept' ? notMoved : here.variables)
+  const variables = differs(below.variables, name === w.root && w.style === 'kept' ? notMoved : here.variables, true)
   if (parameters !== undefined) use.parameters = parameters
   if (variables !== undefined) use.variables = variables
   if (here.role !== undefined) {
