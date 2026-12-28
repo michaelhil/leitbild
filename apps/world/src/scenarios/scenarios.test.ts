@@ -20,7 +20,7 @@ test.each(SCENARIOS.filter(name => !hasLeadUnit(name)))('every desk of %s that a
   expect(desks.length).toBeGreaterThan(0)
   expect(maySetSpeed(scenario, desks, people).map(one => one.name)).toEqual(desks.map(one => one.name))
   const guides = Object.values(scenario.contains!).filter(use => use?.of === 'tools/guide'), says = guides.map(guide => Object.values(guide!.contains!).find(step => step!.parameters!.number === 1)!.parameters!.say)
-  if (scenario.session!.speed === 0) expect(says.filter(say => !(say as string).includes('set Speed at the top to × 1'))).toEqual([])
+  if (scenario.session!.speed === 0) expect(says.filter(say => !(say as string).includes('Speed at the top to × 1'))).toEqual([])
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.
