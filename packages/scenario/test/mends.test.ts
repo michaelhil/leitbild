@@ -258,7 +258,7 @@ test('32, 37: the program of an engine starts when its code calls for it, once, 
 })
 
 test('5, 37: what an engine gives is held to "one of" as to its sort, of a list each item; limits are for what agents say, and it may pass them', async () => {
-  const gives = (variables: object): Partial<Given> => ({ code: { ...code, lamp: () => ({ compute: (to: number, read: { engine: string }) => ({ variables: { [read.engine]: to > 0 ? variables : {} } }) }) } as never })
+  const gives = (variables: object, as = 'variables'): Partial<Given> => ({ code: { ...code, lamp: () => ({ compute: (to: number, read: { engine: string }) => (to > 0 ? { [as]: { [read.engine]: variables } } : {}) }) } as never })
   const said = [deskOf({ sees: ['.'], changes: ['.'] }), definition('a/lamp', means, { engine: { code: 'lamp', moves: [] }, variables: {
     lamps: { sort: ['text'], is: [], 'one of': ['head', 'fog'], means }, shines: { is: 'off', 'one of': ['off', 'on'], means }, heat: { is: 1, limits: [0, 10], means } } }),
   scenario('a/one', { lamp: { of: 'a/lamp' }, amb: { of: 'road/ambulance' }, hand: { of: 'a/desk' } })]
@@ -270,6 +270,12 @@ test('5, 37: what an engine gives is held to "one of" as to its sort, of a list 
     const { seen } = await look('/lamp') as unknown as { seen: { variables: object; engine: { stands?: { why: string } } } }
     expect(seen.engine.stands?.why).toBe(why as never)
     expect(seen.variables).toMatchObject(why === undefined ? variables : { lamps: [], shines: 'off' })
+    // What it writes into its lines is held to the same, and no line is written where it does not fit.
+    const log = await atDesk('a/one', said, gives(variables, 'writes'))
+    await log.session.pass(1)
+    const wrote = done(await log.look('/lamp')) as unknown as { seen: { engine: { stands?: { why: string } } }; written: readonly object[] }
+    expect(wrote.seen.engine.stands?.why).toBe(why?.replace('gave', 'writes') as never)
+    expect(wrote.written).toMatchObject(why === undefined ? [{ component: '/lamp', variables }] : [])
   }
 })
 

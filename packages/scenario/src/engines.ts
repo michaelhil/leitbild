@@ -121,16 +121,19 @@ export const letStand = (on: Inside, name: string, why: string, time = on.time):
   if (here?.engine !== undefined) on.copy.put({ ...here, engine: { ...here.engine, stands: { time, why } } })
 }
 
-/** What an engine gives is held to the sort and to `one of`, and not to limits. */
-const notOfSort = ({ definition: { variables } }: InCopy, name: string, x: Data): string | undefined => {
-  const faults = variableFaults(variables, name, x, true) ?? []
-  return faults[0] && (saidOf(variables, name) === undefined ? `at: ${faults.map(fault => fault.why).join('; ')}` : inOneText(faults.slice(0, 1)))
+/** What an engine gives, and what it writes into its lines, is held to the sort and to `one of`, and not to limits. */
+const notOfSort = ({ name, definition: { variables } }: InCopy, variable: string, x: Data, does: 'gave' | 'writes', program?: HeldProgram): string | undefined => {
+  const faults = variableFaults(variables, variable, x, true) ?? [], words = `what it ${does} of ${name} does not fit: `
+  if (faults.length === 0) return undefined
+  const not = saidOf(variables, variable) === undefined ? `at: ${faults.map(fault => fault.why).join('; ')}` : inOneText(faults.slice(0, 1))
+  program?.tells(words + not)
+  return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says, or is none of its "one of"`)
 }
 
 /** Writes what an engine gave into the copy: variables of itself and of the components it moves (27), and components it takes in and
  *  out of itself (28). Or says why it cannot be. Lines, later refusals and requests wait until everything is settled. */
 export const give = async (on: Inside, engine: string, gave: Computed): Promise<string | undefined> => {
-  const { copy } = on, near = nearIn(copy), time = copy.get(engine)!.engine!['computed to']
+  const { copy } = on, near = nearIn(copy), time = copy.get(engine)!.engine!['computed to'], program = copy.get(engine)!.runs?.program
   for (const [name, variables] of Object.entries(gave.variables ?? {})) {
     const here = copy.get(name)
     if (here === undefined || (name !== engine && near.movedBy.get(name) !== engine)) return `it gave variables of ${name}, which it does not move`
@@ -138,12 +141,8 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     for (const [variable, x] of Object.entries(asHeld(variables) as Named<Data>)) {
       if (variable !== 'at' && saidOf(here.definition.variables, variable) === undefined)
         return `it gave "${variable}" of ${name}, and the definition ${here.of} has no such variable`
-      const not = notOfSort(here, variable, x)
-      if (not !== undefined) {
-        const program = copy.get(engine)!.runs?.program, words = `what it gave of ${name} does not fit: `
-        program?.tells(words + not)
-        return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says, or is none of its "one of"`)
-      }
+      const not = notOfSort(here, variable, x, 'gave', program)
+      if (not !== undefined) return not
       if (!same(x, here.variables[variable])) (now ??= { ...here.variables })[variable] = x
     }
     if (now !== undefined) copy.put({ ...here, variables: now })
@@ -176,6 +175,7 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at'
       && saidOf(here.definition.variables, variable) === undefined)
     if (here === undefined || not !== undefined) return `it writes "${not ?? ''}" of ${name}, which is not there`
+    for (const [variable, x] of Object.entries(asHeld(variables) as Named<Data>)) { const not = notOfSort(here, variable, x, 'writes', program); if (not !== undefined) return not }
   }
   on.later.push({ engine, time, gave })
   return undefined
