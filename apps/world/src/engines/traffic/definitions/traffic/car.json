@@ -6,11 +6,12 @@
     "heading": { "sort": "number", "unit": "deg", "means": "where its front points, from true north" },
     "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives" },
     "on": { "sort": "text", "means": "the road it is on, called as the edition of the map calls it: the number of the way, a colon, and where on the way this stretch begins; not set where it is off the road" },
-    "along": { "sort": "number", "unit": "m", "means": "how far along that road it is, from the road's first point" }
+    "along": { "sort": "number", "unit": "m", "means": "how far along that road it is, from the road's first point" },
+    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" }
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#5b6472", "shows": { "heading": "heading" } },
-    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#5b6472", "steps": 0.1, "shows": { "speed": "speed", "on": "on", "along": "along" } },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#5b6472", "steps": 0.1, "shows": { "speed": "speed", "on": "on", "along": "along", "lamps": "lamps" } },
     "text": { "shows": { "speed": "speed", "heading": "heading" } }
   }
 }

@@ -34,6 +34,7 @@
     "rules-of-engagement": { "means": "Rules of engagement", "sort": "text" },
     "withdraw-when-damaged": { "means": "Withdraws when damaged", "sort": "true or false" },
     "described-by": { "means": "The shared component that shows it, by the name of its definition.", "sort": "text" },
+    "blue lights": { "means": "Whether it has blue lights: they are lit while it is on its way to a call, at one, or brings somebody away.", "sort": "true or false", "is": false },
     "lexicon": { "means": "Its own words for what it does, by what they stand for.", "sort": "data" },
     "on-step-lost": {
       "means": "The call that comes in when it is hit: its definition (\"call\"), its \"label\", \"icon\" and \"priority\", and how many of each kind of load wait there (\"loads\").",
@@ -59,6 +60,7 @@
     "way": { "sort": "data", "means": "The way it goes now, as points." },
     "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes." },
     "heading": { "sort": "number", "unit": "deg", "means": "Where it goes, from true north." },
+    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" },
     "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
     "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
     "slowed by": { "sort": "text", "means": "What on its way slows it." },
@@ -105,6 +107,7 @@
   },
   "visuals": {
     "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
     "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
   },

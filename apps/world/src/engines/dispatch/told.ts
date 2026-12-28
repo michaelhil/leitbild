@@ -9,7 +9,7 @@ import { legPosition, offWay, paceOf } from '../../plugins/fieldwork/engine/move
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
 import { nameOf, type Run } from './run.ts'
-import { lastOf } from './setup.ts'
+import { BLUE_LIGHTS, lastOf } from './setup.ts'
 
 const lonLat = ({ coordinates: [lon, lat] }: GeoJsonPoint): { readonly lon: number; readonly lat: number } => ({ lon, lat })
 const seconds = (ms: number | undefined): number | null => (ms === undefined ? null : ms / 1_000)
@@ -41,6 +41,13 @@ const planOf = ({ units, tasks }: EngineState, unit: UnitRecord): Data => ({
     return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), 'under way': state === 'active' }
   }),
 })
+const ON_A_CALL: ReadonlySet<UnitRecord['phase']> = new Set(['en-route', 'on-task', 'transporting'])
+/** The lamps that are lit: its head lamps from the moment it gets ready until it is back at its base, and its blue lights on a call. A unit
+ *  that was put somewhere and was never told anything has not left yet. How it brakes and turns the law does not work out. */
+const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
+  const away = unit.phase === 'mobilizing' || isMoving(unit) || (!unit.atBase && unit.lastAction !== undefined && unit.phase !== 'destroyed')
+  return [...(away ? ['head'] : []), ...(run.said.get(unit.id)?.[BLUE_LIGHTS] === true && ON_A_CALL.has(unit.phase) ? ['blue'] : [])]
+}
 const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
@@ -50,7 +57,7 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
   return {
     ...does, at: { ...lonLat(motion.point), ...(heading === undefined ? {} : { turn: -heading }) }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
-    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, ...(heading === undefined ? {} : { heading }),
+    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, ...(heading === undefined ? {} : { heading }), lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
     'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null,

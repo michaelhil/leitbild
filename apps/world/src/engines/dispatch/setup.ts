@@ -11,7 +11,9 @@ export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/si
 const WORDS = ['icon', 'tags', 'public', 'mobility-mode', 'speed-factor', 'speed', 'mobilize-time', 'provides', 'on-scene-time', 'carry-capacity', 'carry-classes', 'accepts', 'slots',
   'handover-time', 'detect-range', 'identify-range', 'signature-factor', 'halted-factor', 'conceal-after', 'fired-factor', 'weapon-range', 'fire-rate', 'targets', 'step-fire-time', 'deliver-rule',
   'return-after-idle', 'rules-of-engagement', 'withdraw-when-damaged', 'described-by', 'lexicon', 'on-step-lost'] as const
-const OF_ITS_OWN = new Set<string>([...WORDS, 'label', 'base', 'accepting'])
+/** Whether a unit has blue lights: nothing the law judges by, and told as its lamps (told.ts). */
+export const BLUE_LIGHTS = 'blue lights'
+const OF_ITS_OWN = new Set<string>([...WORDS, 'label', 'base', 'accepting', BLUE_LIGHTS])
 
 export type UnitSaid = {
   readonly name: string; readonly label: string; readonly type: string; readonly side?: string; readonly at: GeoJsonPoint; readonly base?: GeoJsonPoint

@@ -13,5 +13,6 @@
     "handover-time": { "means": "Time to hand over one load", "is": 120, "unit": "s", "known": { "class": "unsourced" } },
     "accepting": { "means": "Receives loads from the start", "is": true, "known": { "class": "unsourced" } }
   },
+  "visuals": { "3d": {} },
   "contains": { "crew": null }
 }

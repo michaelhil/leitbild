@@ -2,7 +2,7 @@
 // are, steps it, and gives where they are as variables. The law's own cars come and go, and with each the engine takes a component in
 // or out. How the law stands is held in here while the engine runs, and given whole before a session keeps or rests. The roads are those of
 // its area and, square by square, of wherever a vehicle comes; which squares came, and in which order, is kept with the law.
-import { type Car, TICK, traffic, type Traffic } from '@leitbild/street'
+import { type Car, SIGNALS, TICK, traffic, type Traffic } from '@leitbild/street'
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Use } from '@leitbild/scenario'
 import { areaOf, northAt, placeOf, pointOf, roadsFor, type Square } from './roads.ts'
 import { arrive, CAR_LENGTH, doneBy, isGone, tend, type Trip, tripOf } from './trips.ts'
@@ -14,6 +14,9 @@ const CAR = 'traffic/car', TRIP = 'traffic/trip', VEHICLE = 'traffic/vehicle', O
 const STANDS = 0.05
 /** m: the roads of the squares this near a vehicle are known before it drives on. */
 const AHEAD = 500
+
+/** The lamps the law has lit, by name: it gives a bit for each of SIGNALS. That the indicators blink is the view's. */
+const lampsIn = (signals: number): readonly string[] => SIGNALS.filter((_, bit) => (signals & (1 << bit)) !== 0)
 
 const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
 /** How many steps of the law lie before a time. Counted from 0, so that nothing is left over between two computings. */
@@ -47,12 +50,13 @@ export const engine: EngineCode = async started => {
   const cabTaken = (here: ReadComponent, read: Read): boolean => here.contains.some(inner => read.component(inner)?.taken === true)
   const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => read.component(name)!.ofs.includes(definition))
   /** Where it is, and on which road of the edition and how far along it: a view that draws the same edition lays it on that road. */
-  const placed = ({ id, x, y, h, v, free }: Car): Named<Data> => {
+  const placed = (car: Car): Named<Data> => {
+    const { id, x, y, h, v, free } = car
     const road = law.where(id)
-    return { ...placeOf(x, y, h, up), speed: +(free?.v ?? v).toFixed(2), on: road?.road ?? null, along: road === undefined ? null : +road.along.toFixed(1) }
+    return { ...placeOf(x, y, h, up), speed: +(free?.v ?? v).toFixed(2), on: road?.road ?? null, along: road === undefined ? null : +road.along.toFixed(1), lamps: lampsIn(law.signals(car)) }
   }
   /** Null: not set. Otherwise it would stand where it last was. */
-  const nowhere = { at: null, heading: null, speed: null, on: null, along: null }
+  const nowhere = { at: null, heading: null, speed: null, on: null, along: null, lamps: null }
 
   /** What does not fit is refused when it is changed. When the engine starts it is told by the component instead, and all others drive. */
   const unfit = (read: Read): Refusal | undefined => {

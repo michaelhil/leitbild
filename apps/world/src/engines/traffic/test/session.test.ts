@@ -74,6 +74,30 @@ test('an agent takes a vehicle and steers it by a request held open; it leaves, 
   expect(await faults()).toBeUndefined()
 }, 60_000)
 
+test('a vehicle tells which of its lamps are lit: the brake lamps while it is braked and not while it rolls out, also to who looks only then', async () => {
+  const { session, variables, inside } = await start(definitions(scenario({ van: VAN }))), cab = '/traffic/van/cab', van = () => variables('/traffic/van') as Promise<{ readonly lamps: readonly string[]; readonly speed: number }>
+  await session.request('ai ada', { component: cab, action: 'take' })
+  const steer = (sent: Named<Data>) => session.request('ai ada', { component: '/traffic/van', action: 'steer', from: cab, with: sent })
+  await steer({ wheel: 0, go: 1 }); await session.pass(3); await steer({ wheel: 0.02, go: 1 }); await session.pass(3)
+  expect((await van()).speed).toBeGreaterThan(5); expect((await van()).lamps).toEqual(['head'])
+  // foot off, away from its lane, where the law lets it roll: slower, and no brake lamp. (On its lane the law brakes one that is ordered nothing.)
+  const fast = (await van()).speed
+  await steer({ wheel: 0.02, go: 0 }); await session.pass(1.5)
+  const rolls = await van()
+  expect(rolls.speed).toBeLessThan(fast); expect(rolls.speed).toBeGreaterThan(1); expect(rolls.lamps).toEqual(['head'])
+  await steer({ wheel: 0, go: -0.6 }); await session.pass(0.5)
+  expect((await van()).speed).toBeGreaterThan(0.5); expect((await van()).lamps).toContain('brake')
+  // one who looks for the first time now, in the middle of it, is told the same
+  expect(((await session.look('ai ada', { from: cab, component: '/traffic/van' })) as unknown as { seen: { variables: Named<Data> } }).seen.variables.lamps).toEqual([...(await van()).lamps])
+  // it stands, and is ordered on backwards: the reversing lamps, whether or not it finds room behind it
+  await session.pass(9)
+  expect((await van()).speed).toBeLessThanOrEqual(0); expect((await van()).lamps).toContain('reverse')
+  // the cars of the traffic tell theirs, and never blue ones
+  const cars = await Promise.all((await inside()).filter(name => name.startsWith('car-')).map(name => variables(`/traffic/${name}`)))
+  expect(cars.length).toBeGreaterThan(5)
+  for (const { lamps } of cars) { expect(lamps).toContain('head'); expect(lamps).not.toContain('blue') }
+}, 60_000)
+
 test('a hand on the wheel that is gone leaves the vehicle ordered nothing, also while the time stands; what was ordered since holds', async () => {
   const { session, variables } = await start(definitions(scenario({ van: VAN }))), cab = '/traffic/van/cab'
   await session.request('ai ada', { component: cab, action: 'take' })

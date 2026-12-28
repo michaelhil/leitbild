@@ -19,7 +19,7 @@ const CALLED: Readonly<Record<Kind, string>> = { loader: 'wheel loader', truck: 
 const TICK = 0.1, PER = Math.round(STEPS * TICK), COUNTED = Math.round(1 / TICK)
 const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
 /** Slower than this it stands, km/h. */
-const STANDS = 0.5, RAD = Math.PI / 180
+const STANDS = 0.5, /** Faster than this it goes one way or the other, m/s. */ ROLLS = 0.05, RAD = Math.PI / 180
 /** A reading that the machine's definition calls otherwise, because one of its properties has the name. */
 const SAID_AS: Readonly<Record<string, string>> = { push: 'push now', height: 'height now' }
 /** A switch that the machine's definition calls otherwise, because one of its variables has the name. */
@@ -131,10 +131,19 @@ export const engine: EngineCode = async started => {
   /** The parameters of each machine as the engine last read them: a switch is thrown when its parameter is set to something else. */
   const seen: Partial<Record<Kind, Named<Data>>> = kept ? { loader: started.component(parts.loader.name)!.parameters, truck: started.component(parts.truck.name)!.parameters } : {}
 
+  /** Who has a driver now. It is read at each computing, and is not kept: who drove is not either. */
+  const driven: Record<Kind, boolean> = { loader: false, truck: false }
   const readings = (kind: Kind): Readonly<Record<string, number>> => quarry[kind].run.read() as Readonly<Record<string, number>>
   const leversOf = (kind: Kind): Record<string, number> => Object.fromEntries(quarry[kind].controls.map(({ signal }, i) => [signal, quarry[kind].state.levers[i] ?? 0]))
   /** The tonnes in the truck's body. */
   const body = (): number => readings('truck').load!
+  /** The lamps that are lit: only a driver lights any. The brake lamps are for a lever that brakes: its brake, or `go` against the way it
+   *  goes, and not for a machine that rolls out. */
+  const lampsOf = (kind: Kind): string[] => {
+    const { v } = quarry[kind].state, { brake = 0, go = 0 } = leversOf(kind)
+    if (!driven[kind]) return []
+    return ['head', ...(brake > 0 || go * v < 0 && Math.abs(v) > ROLLS ? ['brake'] : []), ...(v < -ROLLS ? ['reverse'] : [])]
+  }
   const ends = (kind: Kind, why = ''): void => {
     const d = doing[kind]
     if (d === undefined) return
@@ -147,7 +156,7 @@ export const engine: EngineCode = async started => {
       [sat.name]: {
         at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
         ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
-        ...leversOf(kind), full: full(kind), falls: falls[kind],
+        ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind),
       },
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
     }
@@ -163,7 +172,7 @@ export const engine: EngineCode = async started => {
     const taken = { loader: false, truck: false }
     for (const kind of KINDS) {
       const sat = parts[kind], { run, settings } = quarry[kind], here = read.component(sat.name)!
-      taken[kind] = read.component(sat.driver)?.taken === true
+      driven[kind] = taken[kind] = read.component(sat.driver)?.taken === true
       if (passes && !taken[kind] && !held[kind]) { ends(kind, ' Its driver left.'); run.steer!({ brake: 1 }); held[kind] = true }
       else if (passes && taken[kind] && held[kind]) { run.steer!({}); held[kind] = false }
       const before = seen[kind]
@@ -236,6 +245,7 @@ export const engine: EngineCode = async started => {
     if (from !== sat.driver) return no('Only its driver moves it.', `Take the role ${sat.driver} and request it from there.`)
     const now = (said: string): CarriedOut => {
       if (tried) return { done: true, told: said }
+      driven[kind] = true
       const is = toldOf1(kind)
       last = { ...last, ...is }
       return { done: true, told: said, variables: is }

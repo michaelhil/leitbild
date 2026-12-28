@@ -62,6 +62,34 @@ test('a unit is driven by hand by its crew only, and goes on by itself when the 
   expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, does: 'en-route', call: '/calls/kitchen' })
 })
 
+test('an ambulance tells its lamps: blue on its way out and not on its way back, head lamps until it is back; a unit without blue lights lights none', async () => {
+  const from = { lon: 11.38, lat: 59.13 }, { act, at, look, session } = await start(scenario({ ambulance: { of: 'dispatch/ambulance', at: from, parameters: { 'mobilize-time': 5, provides: ['care'], 'on-scene-time': 60, 'carry-classes': ['P1'] } }, truck: TRUCK, hospital: { of: 'dispatch/hospital', at: from } }, { loads: Object.fromEntries(['P1', 'P2', 'P3'].map(id => [id, { label: id, code: id }])) }))
+  await session.pass(1)
+  expect((await look('/')).faults).toBeUndefined()
+  expect((await at('/ambulance')).lamps).toEqual([])
+  for (const unit of ['/ambulance', '/truck']) expect(await act(unit, 'order', { stops: { list: [{ lon: 11.39, lat: 59.13 }] } })).toMatchObject({ done: true })
+  /** Each thing it does, with the lamps it tells then. */
+  const seen = { '/ambulance': new Map<string, string>(), '/truck': new Map<string, string>() }
+  const passes = async (seconds: number) => {
+    for (let time = 0; time < seconds; time++) {
+      await session.pass(1)
+      for (const [unit, did] of Object.entries(seen)) { const { does, lamps } = await at(unit); did.set(String(does), (lamps as string[]).join(' ')) }
+    }
+  }
+  await passes(120)
+  expect(seen['/ambulance'].get('en-route')).toBe('head blue')
+  expect((await at('/ambulance')).does).toBe('holding')
+  expect((await at('/ambulance')).lamps).toEqual(['head'])
+  expect(seen['/truck'].get('en-route')).toBe('head')
+  expect(await act('/ambulance', 'recall')).toMatchObject({ done: true })
+  await passes(120)
+  expect(seen['/ambulance'].get('returning')).toBe('head')
+  expect(await at('/ambulance')).toMatchObject({ does: 'available', lamps: [] })
+  expect([...seen['/truck'].values()].join(' ')).not.toContain('blue')
+  // a site has no lamps
+  expect((await at('/hospital')).lamps).toBeUndefined()
+})
+
 test('ice and fog where a unit is slow it down', async () => {
   const drive = async (weather: Record<string, number>) => {
     const { act, at, session } = await start(scenario({ weather: { of: 'weather/weather', parameters: weather }, truck: { ...TRUCK, contains: { weather: { of: 'weather/probe' } } }, calls: CALLS }))
