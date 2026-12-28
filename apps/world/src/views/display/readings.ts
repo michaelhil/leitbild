@@ -12,6 +12,9 @@ import { type Stands, standsOf } from '../stands.ts'
 export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }
 /** How a variable is read where it does not stand in the drawing as it is. */
 export type ReadAs = {
+  /** The variable it reads, where `ref` is a name of its own: a display that reads one variable in two ways, as how far a valve is open
+   *  and whether that is open or shut, has two readings, and the second says "ref": "valve.position in words", "of": "valve.position". */
+  readonly of?: string
   /** It is on, off or in between. */
   readonly turns?: Turns
   /** It is a share between two ends: how far a group of rods is in. */
@@ -31,10 +34,14 @@ type Binding = Drawn['nodes'][number]['bindings'][number]
 /** A value that a display writes in a row, from its property `values`. `traced`: with how it ran since the display was opened. */
 export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decades'> & ReadAs & { readonly label: string; readonly traced?: true; readonly limits?: readonly { readonly at: number; readonly says: string }[] }
 
+/** A difference of two temperatures is no temperature: it reads in kelvin, also where the definition says degrees Celsius. */
+export const inItsUnit = <T extends { readonly unit: string; readonly quantity: Binding['quantity'] }>(one: T): T => (one.quantity === 'temperature-difference' ? { ...one, unit: 'K' } : one)
 /** The rows that the property `values` of a display holds. */
-export const rowsOf = (values: Data | undefined): readonly Row[] => (values as { readonly list?: readonly Row[] } | undefined)?.list ?? []
+export const rowsOf = (values: Data | undefined): readonly Row[] => ((values as { readonly list?: readonly Row[] } | undefined)?.list ?? []).map(inItsUnit)
+/** The variable that a reading is of. */
+const sourceOf = ({ of, ref }: { readonly ref: string } & ReadAs): string => of ?? ref
 
-/** Everything a display reads, each variable once. */
+/** Everything a display reads, each reading once. */
 export const bindingsOf = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly (Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states'> & ReadAs)[] => {
   const all = [...(drawn?.nodes ?? []), ...(drawn?.edges ?? [])].flatMap(one => [...one.bindings, ...('stop' in one ? one.stop?.far.flatMap(far => far.bindings as readonly Binding[]) ?? [] : [])])
   const flags = all.flatMap(({ while: flag }) => (flag === undefined ? [] : [{ ref: flag, unit: '', quantity: 'state' as const }]))
@@ -42,7 +49,7 @@ export const bindingsOf = (drawn: Drawn | undefined, rows: readonly Row[] = []):
 }
 /** Every name of a variable that a display says, also of what is ordered. */
 export const namedBy = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly string[] =>
-  [...new Set(bindingsOf(drawn, rows).flatMap(one => [one.ref, ...(one.more === undefined ? [] : [one.more.ref]), ...(one.ordered === undefined ? [] : [one.ordered.ref]), ...(one['should be on after'] ?? []).flat().map(order => order.ref)]))]
+  [...new Set(bindingsOf(drawn, rows).flatMap(one => [sourceOf(one), ...(one.more === undefined ? [] : [one.more.ref]), ...(one.ordered === undefined ? [] : [one.ordered.ref]), ...(one['should be on after'] ?? []).flat().map(order => order.ref)]))]
 /** The component a display shows, by its full name. */
 export const shownBy = (display: Held): string => fullName(scenarioOf(display.name) ?? '/', String(display.parameters?.shown ?? '')) ?? display.name
 
@@ -79,7 +86,7 @@ const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Observatio
   return worst
 }
 
-/** What the display reads, as today's drawing code takes it. What no role sees, and what is not set, is told as not known. While the engine
+/** What the display reads, as today's drawing code takes it. What no role sees is not set, as what its engine did not set. While the engine
  *  stands the last values stay, and no line runs on. */
 export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown: string, all: ReadonlyMap<string, Held>, time: number, before: Before = nothingBefore()): readonly Observation[] => {
   const at = new Date(time * 1000).toISOString(), alarms = alarmed(all), stands = standsIn(shown, all) !== undefined
@@ -97,7 +104,7 @@ export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown
     return `CMD ${wanted === 'between' ? `${Math.round(100 * Number(order))} %` : states?.find(state => state.value === wanted)?.label ?? wanted}`
   }
   return bindingsOf(drawn, rows).map(binding => {
-    const { ref } = binding, value = drawnAs(read(ref), binding), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
+    const { ref } = binding, source = sourceOf(binding), value = drawnAs(read(source), binding), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
     const why = unfollowed(binding, value) ?? (typeof says === 'string' ? says : undefined)
     if (typeof value === 'number' && !stands) {
       const had = before.ran.get(ref) ?? [], last = had.at(-1)
@@ -105,6 +112,6 @@ export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown
       if (last === undefined || time > last.t) before.ran.set(ref, [...had.filter(point => point.t >= time - WINDOW), { t: time, v: value }])
       else if (time < last.t) before.ran.set(ref, [{ t: time, v: value }])
     }
-    return { ref, at, clock: 'simulation', value, quality: value === null ? 'bad' : 'good', priority: alarms.get(`${shown}/${ref.slice(0, ref.lastIndexOf('.'))}`) ?? 'none', ...(why === undefined ? {} : { why }) }
+    return { ref, at, clock: 'simulation', value, quality: value === null ? 'bad' : 'good', priority: alarms.get(`${shown}/${source.slice(0, source.lastIndexOf('.'))}`) ?? 'none', ...(why === undefined ? {} : { why }) }
   })
 }

@@ -28,13 +28,15 @@ export const followed = (visual: Visual, held: Held): { readonly [name: string]:
   }))
 export const specOf = (definition: Definition | undefined, name: string): Spec | undefined => definition?.variables?.[name] ?? definition?.parameters?.[name]
 
+/** The unit as a reader sees it. The scale of units calls a difference of two temperatures dK; a reader sees kelvin. */
+const UNITS: { readonly [unit: string]: string } = { count: '', '1': '', dK: 'K' }
 const written = (x: number): string => String(Number(Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(Math.abs(x) >= 10 ? 1 : 2)))
 export type LonLat = { readonly lon: number; readonly lat: number }
 export const isLonLat = (x: unknown): x is LonLat => typeof x === 'object' && x !== null && typeof (x as LonLat).lon === 'number' && typeof (x as LonLat).lat === 'number'
 /** Data as words, with its unit. What is not set is said so, and never as 0 (forms 3). */
 export const inWords = (data: Data | undefined, unit?: string): string => {
   if (data === undefined || data === null) return 'not set'
-  if (typeof data === 'number') return unit === 'deg' ? `${written(data)}°` : `${written(data)}${unit === undefined || unit === 'count' || unit === '1' ? '' : ` ${unit}`}`
+  if (typeof data === 'number') return unit === 'deg' ? `${written(data)}°` : `${written(data)} ${unit === undefined ? '' : UNITS[unit] ?? unit}`.trim()
   if (typeof data === 'boolean') return data ? 'yes' : 'no'
   if (typeof data === 'string') return data
   if (isLonLat(data)) return `${data.lat.toFixed(4)}° north, ${data.lon.toFixed(4)}° east`

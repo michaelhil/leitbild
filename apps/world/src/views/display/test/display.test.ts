@@ -3,10 +3,12 @@ import { afterAll, expect, test } from 'bun:test'
 import { type Answer, type Data, type Definition, type EngineCode, type Use } from '@leitbild/scenario'
 import { start, store } from '../../../engines/plant/test/definitions.ts'
 import { tellAlarms } from '../../../engines/alarms.ts'
+import { numberText, unitSymbol } from '../../../core/observation/model.ts'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
 import { allIn, laidOver } from '@leitbild/view'
+import { drawingOf } from '../drawing-of.ts'
 import { sectionOf } from '../messages.ts'
-import { type Drawn, type Row, bindingsOf, nothingBefore, readingsOf, rowsOf, shownBy, standsIn, turned } from '../readings.ts'
+import { type Drawn, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy, standsIn, turned } from '../readings.ts'
 import overview from '../../../scenarios/definitions/displays/plant/overview.json'
 
 const drawn = overview.properties.drawing.is as unknown as Drawn, rows = rowsOf(overview.properties.values.is as unknown as Data)
@@ -18,7 +20,7 @@ const own: Definition[] = [
 const { definitions, clear } = await store(...own)
 afterAll(clear)
 
-test('it shows live variables of the plant from one look, and what stands in alarm; what nobody sees is not known', async () => {
+test('it shows live variables of the plant from one look, and what stands in alarm; what nobody sees is not set', async () => {
   const { session, act, pass } = await start(definitions, 'tools/unit with a display', 'try-1', '/desk', { watching: () => ({ compute: (to, read) => ({ variables: tellAlarms(read, to, { '/watching/slow': 'it turns at half speed' }) }) }) })
   // One look at everything, held open: from then on it is told what differs, and nothing asks again.
   let use: Use | undefined
@@ -44,9 +46,11 @@ test('it shows live variables of the plant from one look, and what stands in ala
   const after = draws(25)
   expect(after.texts.rcpA!.lines).not.toContain('RUN')
   expect(after.drawing.devices.find(({ id }) => id === 'rcpA')).toMatchObject({ on: false, unknown: false })
-  // Seen from nowhere, everything is not known, and nothing is drawn as if it were.
-  const none = flowDrawing(sectionOf(drawn), readingsOf(drawn, rows, '/unit/plant', new Map(), 5), [], false)
+  // Seen from nowhere, nothing is set, and nothing is drawn as if it were: the drawing says so in the words of every other view.
+  const none = drawingOf(drawn, readingsOf(drawn, rows, '/unit/plant', new Map(), 5)), words = none.texts.flatMap(({ lines, title }) => [title, ...lines.map(line => line.text)])
   expect(none.devices.every(({ unknown }) => unknown)).toBe(true)
+  expect(none.texts.find(({ id }) => id === 'sgA')!.lines.map(line => line.text)).toEqual([expect.any(String), 'LVL not set', 'not set'])
+  expect([...words, ...[...none.vessels, ...none.devices, ...none.buses].map(({ title }) => title)].filter(text => text.includes('?'))).toEqual([])
   closes.abort()
 }, 30_000)
 
@@ -75,4 +79,18 @@ test('an order that is not followed is said once the part had its time, and not 
   expect(past.ran.get('pump.flow')!.map(({ v }) => v)).toEqual([0, 1, 2, 3])
   at(4, { flow: 9 }); expect(past.ran.get('pump.flow')).toEqual([{ t: 4, v: 9 }])
   expect([0.03, 0.5, 0.97].map(x => turned(x, { 'off to': 0.05, 'on from': 0.95 }))).toEqual(['off', 'between', 'on'])
+})
+
+test('one variable is read in two ways, as a number and in words, and an alarm about its component marks both', () => {
+  const share: Row = { label: 'Valve', ref: 'valve.position', unit: '%', quantity: 'level' }
+  const word: Row = { label: 'Valve, in words', ref: 'valve.position in words', of: 'valve.position', unit: '', quantity: 'state', states: [{ value: 'on', label: 'OPEN' }, { value: 'off', label: 'SHUT' }], turns: { 'off to': 1, 'on from': 99 } }
+  const all = new Map([{ name: '/plant/valve', contains: [], variables: { position: 0.4 } }, { name: '/stuck', contains: [], parameters: { about: 'plant/valve', priority: 'warning' }, variables: { standing: true } }].map(one => [one.name, one as never]))
+  expect(readingsOf(undefined, [share, word], '/plant', all, 1)).toMatchObject([{ ref: 'valve.position', value: 0.4, priority: 'warning' }, { ref: 'valve.position in words', value: 'off', priority: 'warning' }])
+  expect(namedBy(undefined, [share, word])).toEqual(['valve.position'])
+})
+
+test('a difference of two temperatures is in kelvin and nothing is taken from it, and a temperature is in degrees Celsius', () => {
+  const rows = rowsOf({ list: [{ label: 'Lead', ref: 'pool.lead', unit: 'degC', quantity: 'temperature' }, { label: 'Lead, change in an hour', ref: 'pool.change', unit: 'degC', quantity: 'temperature-difference' }] })
+  const readings = readingsOf(undefined, rows, '/plant', new Map([['/plant/pool', { name: '/plant/pool', contains: [], variables: { lead: 673.15, change: -2.5 } } as never]]), 1)
+  expect(rows.map((row, i) => `${numberText(readings[i]!.value as number, row.unit, row.quantity)} ${unitSymbol(row.unit)}`)).toEqual(['400.0 °C', '-2.5 K'])
 })
