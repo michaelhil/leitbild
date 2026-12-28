@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test'
-import { type Definition, definitionOver, type Seen } from '@leitbild/scenario'
+import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
-import { callsIn, doesOf, isBusy, saidByDispatch, unitsIn } from '../seen.ts'
+import { bestFirst, offersFrom } from '../offers.ts'
+import { callsIn, doesOf, isBusy, isFree, saidByDispatch, unitsIn } from '../seen.ts'
 import { people, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -64,4 +65,37 @@ test('the mark of a unit and of a call has a sign for all it can do, and a site 
     expect(looks.get(`${sign} ${colour}`) ?? says).toBe(says)
     looks.set(`${sign} ${colour}`, says)
   }
+})
+
+test('what the engine suggests for a call is sent as it is told, and the units that serve stand first with their time', async () => {
+  const { act, at } = await start('halden-emergency', '/instructor'), CALL = '/exercise/calls/tistedal-fall', answer = await act(CALL, 'suggest')
+  if (!answer.done) throw new Error(answer.why)
+  const offers = offersFrom(answer.tells), [first] = offers.suggested, name = (one: string) => ({ name: one })
+  expect(offers.suggested).toHaveLength(1)
+  expect(typeof offers.of.get(first!)?.seconds).toBe('number')
+  const others = [...offers.of].filter(([one, { serves }]) => serves && one !== first).map(([one]) => one)
+  expect(others.length).toBeGreaterThan(0)
+  expect(bestFirst([name('/unknown'), ...others.map(name), name(first!)], offers).at(-1)).toEqual({ name: '/unknown' })
+  expect(await act(CALL, 'send', { units: offers.suggested })).toMatchObject({ done: true })
+  expect(await at(first!)).toMatchObject({ call: CALL })
+})
+test('where the desk finds out for itself what a call needs, the units proposed for its kind are sent as they are told', async () => {
+  const { session, act, look } = await start('fire-desk', '/instructor')
+  await session.pass(300)
+  const { contains = {} } = (await look('/exercise/calls')).seen as unknown as Seen, CALL = `/exercise/calls/${Object.keys(contains)[0]!}`
+  expect(await act(CALL, 'suggest')).toMatchObject({ done: false })
+  expect(await act(CALL, 'set kind', { kind: 'car-fire' })).toMatchObject({ done: true })
+  const answer = await act(CALL, 'propose')
+  if (!answer.done) throw new Error(answer.why)
+  const { suggested } = offersFrom(answer.tells)
+  expect(suggested).toHaveLength(1)
+  expect(await act(CALL, 'send', { units: suggested })).toMatchObject({ done: true })
+})
+test('of two that serve the nearer stands first, one that does not serve last with the reason, and nothing told is nothing offered', () => {
+  const offers = offersFrom({ units: [{ name: '/b', seconds: 200 }], instead: [{ need: 'trucks', units: [{ name: '/c', seconds: 90 }, { name: '/d', why: 'no road leads there' }] }], not: [{ name: '/a', why: 'payload 300, needs 500' }] })
+  expect(bestFirst(['/a', '/x', '/d', '/b', '/c'].map(name => ({ name })), offers).map(({ name }) => name)).toEqual(['/c', '/b', '/d', '/x', '/a'])
+  expect([offers.of.get('/a'), offers.of.get('/d')]).toEqual([{ serves: false, why: 'payload 300, needs 500' }, { serves: true, why: 'no road leads there' }])
+  expect(offersFrom(undefined)).toEqual({ suggested: [], of: new Map() })
+  const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, is })
+  expect([isFree(unit({ does: 'returning', call: null, load: {} })), isFree(unit({ call: '/c' })), isFree(unit({ load: { acute: 1 } })), isFree(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
 })

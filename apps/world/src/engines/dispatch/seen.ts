@@ -45,4 +45,6 @@ export const doesOf = ({ is }: Unit, { word }: Said): string => {
 }
 /** Busy: an order to it says when. */
 export const isBusy = ({ is }: Unit): boolean => typeof is.call === 'string' || listIn(is.plan).length > 0
+/** Free, as the engine counts it when it suggests: at no call, with no load, and not lost. One that only goes to a place may be sent elsewhere at once. */
+export const isFree = ({ is }: Unit): boolean => typeof is.call !== 'string' && is.does !== 'destroyed' && !(isNamed(is.load) && Object.values(is.load).some(count => Number(count) > 0))
 export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)

@@ -315,7 +315,7 @@
           "parameters": {
             "number": 2,
             "label": "Send the first truck",
-            "say": "Choose the field kitchen on the desk, tick Truck 3 and send it; or click Truck 3 and send it from there. That the order was accepted does not mean that anything has arrived: it has to drive there and unload.",
+            "say": "Choose the field kitchen on the desk: a truck that serves is ticked already, and one press sends it. Tick Truck 3 in its place if it is another. Or click Truck 3 and then the request on the map. That the order was accepted does not mean that anything has arrived: it has to drive there and unload.",
             "show": ["../exercise/calls/field-kitchen"]
           }
         },
