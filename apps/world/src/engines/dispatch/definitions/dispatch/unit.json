@@ -60,7 +60,7 @@
     "way": { "sort": "data", "means": "The way it goes now, as points." },
     "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes." },
     "heading": { "sort": "number", "unit": "deg", "means": "Where it goes, from true north." },
-    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" },
+    "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink" },
     "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
     "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
     "slowed by": { "sort": "text", "means": "What on its way slows it." },

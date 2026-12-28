@@ -9,7 +9,7 @@
     "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" },
     "full": { "sort": "number", "means": "how full it is, from 0 to 1: its load by what its bucket holds of this stone" },
     "falls": { "sort": "number", "unit": "kg/s", "means": "stone that leaves it over the lip of its bucket now; 0 when none does" },
-    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" }
+    "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink" }
   },
   "visuals": {
     "map": { "symbol": "tractor", "colour": "#c58a00", "shows": { "label": "label" } },
