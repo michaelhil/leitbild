@@ -12,3 +12,15 @@ test('a button that asks before it does says so with dots, and has not asked yet
   const text = drawn(await import('../scenario/Confirm.svelte') as Drawable, { label: 'End this session', loses: 'Its lines are gone.', does: () => undefined })
   expect(text).toMatch(/^<button type="button"[^>]*>End this session …<\/button>$/)
 })
+
+test('the speeds are buttons, the one in force is marked, and none goes above the limit of the session', async () => {
+  const Speed = await import('../scenario/Speed.svelte') as Drawable
+  const buttons = (speed: number | undefined, limit?: number): string[] =>
+    [...drawn(Speed, { speed, limit, sets: () => undefined }).matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]*)<\/button>/g)].map(([, pressed, says]) => (pressed === 'true' ? `[${says}]` : says!))
+  expect(buttons(0)).toEqual(['[stands]', '× 1', '× 10', '× 60'])
+  expect(buttons(10)).toEqual(['stands', '× 1', '[× 10]', '× 60'])
+  // One set elsewhere has its place among them; where it is not told, none is marked.
+  expect(buttons(5)).toEqual(['stands', '× 1', '[× 5]', '× 10', '× 60'])
+  expect(buttons(undefined)).toEqual(['stands', '× 1', '× 10', '× 60'])
+  expect(buttons(1, 10)).toEqual(['stands', '[× 1]', '× 10'])
+})

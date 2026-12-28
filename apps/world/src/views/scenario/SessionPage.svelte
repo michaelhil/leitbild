@@ -22,6 +22,7 @@
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
+  import Speed from './Speed.svelte'
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
@@ -61,7 +62,6 @@
   const itStands = $derived((void told, top?.speed === 0 ? letsItPass(others, roles, role => holdersOf(role, all, watches, me)) : undefined))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
-  const speeds = $derived([...new Set([0, 1, 10, 60, top?.speed ?? 1])].filter(speed => speed <= (top?.limits?.speed ?? Infinity)).sort((a, b) => a - b))
 
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const reachFrom = (first?: string): Reach => ({
@@ -215,7 +215,7 @@
   <aside>
     <header>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
-      {#if setsSpeed}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each speeds as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
+      {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
     {#if itStands !== undefined}<p>{itStands}</p>
@@ -266,7 +266,7 @@
 <style>
   .page { display: grid; grid-template: minmax(0, 1fr) / 360px minmax(0, 1fr); height: 100dvh; } .has-across { grid-template-rows: minmax(0, 1fr) minmax(0, 45%); }
   aside { display: grid; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
   .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
