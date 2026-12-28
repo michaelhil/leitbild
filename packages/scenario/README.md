@@ -4,9 +4,10 @@
 and a session in memory that carries out all the model says of components, scenarios, engines, roles, requests and looks.
 
 The package is pure. It has no server, no page and no files, and it makes no time, no names and no chance of its own: those
-come in with the call. It imports no app and no other package (`bun run check:boundaries`). `src` has at most 4,400 lines: it was
+come in with the call. It imports no app and no other package (`bun run check:boundaries`). `src` has at most 4,600 lines: it was
 4,083 until another program could do the work of an engine, and a session kept itself to be set back to; 4,300 until a time was written
-in words here, and the standard check of an engine could hold it to a tolerance in time.
+in words here, and the standard check of an engine could hold it to a tolerance in time. It was 4,400 until the lines of a stretch gone back over
+were undone, and an engine could read the files of its program's edition.
 
 `concepts.json` holds the words of the model, its numbered statements, the names of the form and the words never to use for a
 concept. `src/guide.md` is what an AI agent is given. `test/words.test.ts` holds the comments, the names and the pages of this
