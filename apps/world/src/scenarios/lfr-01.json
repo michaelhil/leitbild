@@ -1,0 +1,95 @@
+{
+  "form": "definition/1",
+  "name": "lfr-01",
+  "means": "One LFR-01 unit on the coast, a small reactor cooled by liquid lead, at full power. This is a plant of our own, not a copy of any real or planned one. Open its display, stop two lead pumps and see what trips the reactor. It is for understanding, not for operating a plant.",
+  "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-06-01T08:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR-01" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Open the unit's display and follow the lead, the water and the steam through the plant.",
+        "Press a lead pump on the display and stop both of its pair. Read what tripped the reactor first.",
+        "When the shutdown rods are in and no cause stands, reset the trip."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "sees": ["unit", "guide/card", "moments/card"], "requests": ["unit", "guide/card", "moments/card"], "changes": ["unit/procedures", "unit/displays"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "for": ["person"] }
+    },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
+    "events": { "of": "lead-plant/events" },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": { "of": "tools/moments", "parameters": { "role": "engine-desk" } },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "display": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Open the unit's display",
+            "say": "Follow the lead on the left from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters.",
+            "show": ["../unit"]
+          }
+        },
+        "pump": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Stop one lead pump",
+            "say": "Press Lead pump 1/2 on the display, choose lead pump 1, open its Controls, press Stop and confirm. The reactor stays on. Lead now runs backwards through the stopped pump.",
+            "until": "../unit/plant/lp1.driven",
+            "is true": false
+          }
+        },
+        "load": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Ask for less load",
+            "say": "After half a minute the unit says why its output is lower than the load asked for. Press the turbine, open its Controls and ask for 40 MW: the seven pumps that run can carry that.",
+            "until": "../unit/plant/tg.load-demand",
+            "at most": 41
+          }
+        },
+        "trip": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Trip the reactor",
+            "say": "Press the reactor, open its Controls and slide Reactor trip to the right. The row of safety functions and the leading values change: now the coldest lead comes first.",
+            "until": "../unit/plant/core.trip-order",
+            "is true": true
+          }
+        },
+        "after": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "See how the lead is kept liquid",
+            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. Press the reactor: its card says which lead is coldest and how the unit stands now. The button Procedure says what to do. It takes about two hours; let the clock run fast if you like."
+          }
+        },
+        "reset": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Reset the trip",
+            "say": "The trip can be reset once its cause is gone. The shutdown rods stay in until a person draws them out: the scenario Start up again does that. This is a plant of our own, for understanding only."
+          }
+        }
+      }
+    }
+  }
+}
