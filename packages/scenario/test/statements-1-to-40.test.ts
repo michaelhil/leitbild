@@ -288,7 +288,7 @@ test('32: an engine need not be done at once', async () => {
 test('33, 37: the time runs as fast as the engines can and says how fast; one that is not done within the stated seconds stands', async () => {
   let real = 0
   const slow: EngineCode = () => ({ compute: () => { real += 0.5; return {} } })
-  const port = { now: () => real, after: () => () => {}, 'an engine has': 1 }
+  const port = { now: () => real, after: () => () => {}, 'an engine has': 1, 'an engine has to begin': 1 }
   const { to, look, session } = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'slow', moves: [] } }),
     scenario('a/one', { engine: { of: 'a/engine' } })], { code: { slow }, 'real time': port })
   await to('set', '/', { session: { speed: 10 } })
@@ -300,7 +300,7 @@ test('33, 37: the time runs as fast as the engines can and says how fast; one th
   const stuck = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'never', moves: [] } }),
     scenario('a/one', { engine: { of: 'a/engine' }, plant: { of: 'site/plant' } })],
     { code: { ...code, never }, 'real time': { now: () => 0, after: (_s, does) => { const id = setTimeout(does, 5); return () =>
-      clearTimeout(id) }, 'an engine has': 1 } })
+      clearTimeout(id) }, 'an engine has': 1, 'an engine has to begin': 1 } })
   await stuck.session.pass(2)
   expect((await stuck.seen('/engine')).engine?.stands).toEqual({ time: 0, why: 'it was not done within 1 seconds' })
   expect((await stuck.variables(PUMP)).flow).toBe(20)

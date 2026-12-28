@@ -20,6 +20,9 @@ export type RealTime = {
   after(seconds: number, does: () => void): () => void
   /** The stated number of real seconds within which an engine is done. */
   readonly 'an engine has': number
+  /** The same for its start, when its session starts or wakes too: some work out there what they need later. One that has a program is held to
+   *  the other number there too: what it waits for is that program's answer. */
+  readonly 'an engine has to begin': number
 }
 
 /** What is read of a file: from one byte up to and without another; left out: from its first, to its end. Where one is past its end it

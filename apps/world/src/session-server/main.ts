@@ -35,7 +35,7 @@ if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
 const folders = [engines, ...said.files.map(folder => resolve(folder))]
 const work = onFiles({ folders, has: SERVER_LIMITS.filesHave, held: SERVER_LIMITS.filesHeld, letGo: SERVER_LIMITS.filesLetGo, tell })
-const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell, work), lines = join(resolve(said.data), 'lines')
+const code = await engineCodeIn(engines, SERVER_LIMITS, tell, work), lines = join(resolve(said.data), 'lines')
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])

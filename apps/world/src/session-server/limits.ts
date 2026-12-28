@@ -38,6 +38,8 @@ export type ServerLimits = {
   readonly keptBytes: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
   readonly engineHas: number
+  /** The same for its start, when its session starts or wakes too: the traffic works out its roads there. One with a program has `engineHas` there. */
+  readonly engineHasToBegin: number
   /** What engines work out of their large files, in one worker for all sessions: real seconds for one answer, less than an engine has;
    *  how many things made of files are held at once; and after how many real seconds, with nobody asking, all of it is let go. */
   readonly filesHave: number
@@ -58,12 +60,12 @@ export type ServerLimits = {
  *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
  *  `startCounts`: read on a PC, at their highest: a ferry took 50 MB, a quarry 125, a fire 25, two trains 45, a situation monitor 230; a plant in a
  *  worker 200; the grid, in a worker with 6,245 components, 390; four units and the grid, 9,959 components, 800; and a town with traffic, which
- *  reads the roads of its area from a list, 620.
+ *  reads the roads of its area from a list, 620, read before its engine had a worker of its own: what the worker takes is counted beside it.
  *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
  *  left above `memory`. A program itself is larger, and is there to be run.
  *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'
  *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
 }

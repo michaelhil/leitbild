@@ -93,8 +93,8 @@ export const forOneSession = (code: Named<EngineCode>): Named<EngineCode> =>
 
 /** The code at `path`, in one worker for all engines that are started with it: they compute one after another, and its code and what it
  *  sets aside are there once. `has`: how many real seconds an engine has for a call, with what it waits for the others. `asking`: gives,
- *  for one engine, what makes of what it reads what it is given here. */
-export const codeInWorker = (path: string, has: number, asking: () => (read: Read) => Read = () => read => read): InWorker => {
+ *  for one engine, what makes of what it reads what it is given here. `toBegin`: the same as `has`, for the start of one that has no program. */
+export const codeInWorker = (path: string, has: number, asking: () => (read: Read) => Read = () => read => read, toBegin = has): InWorker => {
   let shared: ReturnType<typeof opened> | undefined, count = 0
   const code: EngineCode = async started => {
     const place = shared === undefined || shared.ended ? shared = opened() : shared, { worker } = place, id = count++
@@ -116,7 +116,8 @@ export const codeInWorker = (path: string, has: number, asking: () => (read: Rea
     const call = async (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
       if (own.over !== undefined) throw new Error(own.over)
       now = read && reads(read)
-      const waits = setTimeout(() => place.stop(`it was not done within ${has} seconds, and its worker was stopped`, id), has * 1000)
+      const most = does === 'start' && started.program === undefined ? toBegin : has
+      const waits = setTimeout(() => place.stop(`it was not done within ${most} seconds, and its worker was stopped`, id), most * 1000)
       const gave = await new Promise<Gave>((told, failed) => {
         own.tell = told
         try {
@@ -137,5 +138,5 @@ export const codeInWorker = (path: string, has: number, asking: () => (read: Rea
       end: async () => { try { if (own.over === undefined && may instanceof Array && may.includes('end')) await call('end') } finally { place.leave(id, 'it has ended') } },
     } satisfies Engine
   }
-  return Object.assign(code, { anew: () => codeInWorker(path, has, asking) })
+  return Object.assign(code, { anew: () => codeInWorker(path, has, asking, toBegin) })
 }
