@@ -8,8 +8,10 @@ import { onDisk, sooner, start } from './start.ts'
 const disk = await onDisk(), { definitions } = disk
 afterAll(disk.close)
 type Running = Awaited<ReturnType<typeof start>>
-type Alarm = { readonly of: string; readonly variables: Named<Data>; readonly parameters: Named<Data> }
+type Alarm = { readonly of: string; readonly variables: Named<Data> }
 const running = async (scenario: string): Promise<Running> => { const one = await start(sooner(definitions, scenario), scenario); await one.act('/', 'set', { session: { speed: 1 } }); return one }
+/** What a look at one alarm tells of what it is: a look at the list tells only how each is now. */
+const saysOf = async ({ look }: Running, alarm: string): Promise<unknown> => ((await look(alarm)).seen as { readonly parameters?: unknown }).parameters
 const alarmsIn = async ({ look }: Running, grid: string): Promise<Named<Alarm>> => ((await look(`${grid}/alarms`)).seen?.contains ?? {}) as unknown as Named<Alarm>
 
 test('every alarm that a grid can raise has a name of one part, and no two have the same', () => {
@@ -28,7 +30,8 @@ test('every alarm that a grid can raise has a name of one part, and no two have 
 test('each alarm is a component in the list, and is acknowledged, shelved and brought back from a role', async () => {
   const one = await running('engineering-grid'), { act, at, look, from } = one, g = '/engineering', list = `${g}/alarms`, before = await alarmsIn(one, g)
   const [first, second] = Object.keys(before).filter(name => /-(high|overload|above-emergency)$/.test(name)) as [string, string], count = Object.keys(before).length
-  expect(before[first]).toMatchObject({ of: expect.stringMatching(/^grid\/alarm#/), variables: { standing: true, acknowledged: false, times: 1, why: expect.stringMatching(/[^.]\.$/) }, parameters: { label: expect.stringContaining(': '), about: expect.stringMatching(/^\.\.\/lines\//) } })
+  expect(before[first]).toMatchObject({ of: expect.stringMatching(/^grid\/alarm#/), variables: { standing: true, acknowledged: false, times: 1, why: expect.stringMatching(/[^.]\.$/) } })
+  expect(await saysOf(one, `${list}/${first}`)).toMatchObject({ label: expect.stringContaining(': '), about: expect.stringMatching(/^\.\.\/lines\//) })
   expect(await at(list)).toMatchObject({ standing: count, 'not acknowledged': count, worst: expect.stringMatching(/^(alarm|warning)$/), first: expect.stringContaining(`${list}/`) })
   expect(await act(`${list}/${first}`, 'acknowledge', undefined, { tried: true })).toMatchObject({ done: true })
   expect(await at(`${list}/${first}`)).toMatchObject({ acknowledged: false })
@@ -56,7 +59,8 @@ test('a unit that trips is an alarm and news, the lowest frequency since then st
   const one = await running('nordic-frequency-event'), { act, at, look, pass } = one, g = '/exercise/norway', alarm = 'nve-hydro-222-tripped'
   expect((await at(`${g}/balance`))['lowest-since-loss'] ?? null).toBeNull()
   await pass(70)
-  expect((await alarmsIn(one, g))[alarm]).toMatchObject({ variables: { standing: true, acknowledged: false, since: 10 }, parameters: { priority: 'warning', then: expect.stringContaining('Reset the trip') } })
+  expect((await alarmsIn(one, g))[alarm]).toMatchObject({ variables: { standing: true, acknowledged: false, since: 10 } })
+  expect(await saysOf(one, `${g}/alarms/${alarm}`)).toMatchObject({ priority: 'warning', then: expect.stringContaining('Reset the trip') })
   const told = await at(`${g}/balance`), lowest = told['lowest-since-loss'] as number
   expect(told).toMatchObject({ news: expect.stringContaining('tripped'), 'news-at': 10, 'lost-at': 10 })
   expect(lowest).toBeGreaterThan(49.5); expect(lowest).toBeLessThan(49.8); expect(told['lowest-at'] as number).toBeGreaterThan(10)
