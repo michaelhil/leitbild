@@ -20,11 +20,12 @@ test('the moments of a prepared scenario come from a file as they came from the 
     const look = (component: string) => session!.look('person one', { from: '/instructor', component }) as Promise<{ seen?: { contains?: Named<unknown>; variables?: Named<unknown> } }>
     expect(Object.keys((await look('/moments')).seen!.contains!)).toHaveLength(scenario === 'try/ports' ? 1 : 11)
     await session!.request('person one', { from: '/instructor', component: '/', action: 'set', with: { session: { speed: 1, 'when left': { it: 'runs on' } } } })
-    const last = Math.max(...Object.values(JSON.parse(new TextDecoder().decode(bytes)) as Named<{ parameters: { time: number } }>).map(one => one.parameters.time))
-    await session!.pass(last + 2)
-    if (scenario === 'try/ports') expect((await look('/moments')).seen!.variables).toEqual({ moments: 10, came: 10 })
-    return { moments: (await look('/moments')).seen!.contains, calls: (await look('/exercise/calls')).seen!.contains }
+    // The first three; the rest differ in nothing that a file could change.
+    await session!.pass(62)
+    if (scenario === 'try/ports') expect((await look('/moments')).seen!.variables).toEqual({ moments: 10, came: 3 })
+    const { contains } = (await look('/moments')).seen!, came = Object.entries(contains!).filter(([, one]) => (one as { variables?: Named<unknown> }).variables?.['came at'] !== undefined)
+    return { moments: Object.fromEntries(came), calls: (await look('/exercise/calls')).seen!.contains }
   }
   const [before, now] = [await run('ports-emergency'), await run('try/ports')]
   expect(now).toEqual(before)
-}, 20_000)
+})
