@@ -47,15 +47,24 @@ test('a check says which variable is not set, and why where it names the variabl
   expect(await why('told')).toBe('something is open: unknown: Level (shows is not set: failed)')
   expect(await why('all')).toBe('something is open: unknown: Level A (shows is not set); unknown: Level B (shows is not set: failed)')
   expect(await why('any')).toBe('something is open: unknown: One of these (Level A, shows is not set; Level B, shows is not set: failed)')
-  // A "why" that names no text, or nothing that is there, tells no reason, and the procedure goes on.
-  for (const named of ['held', 'nothing']) {
-    expect(await act(`${look1}/told/one`, 'set', { parameters: { why: named } })).toMatchObject({ done: true })
-    expect(await why('told')).toBe('something is open: unknown: Level (shows is not set)')
-  }
   await pass(10)
   for (const name of ['plain/one', 'told/one', 'any/these/told']) expect(await at(`${look1}/${name}`)).toMatchObject({ reads: { is: 7 }, met: 'yes', 'cannot read': null, because: null })
   expect(await act(look1, 'confirm', { way: 'all' })).toMatchObject({ done: true })
   expect(await look('/')).not.toHaveProperty('faults')
+})
+
+test('a check that names a variable that is not there, or as the reason one that is no text, is refused and says which', async () => {
+  const { act, at } = await start(definitions, 'tools/try', 'try-1', '/desk', { procedure, gauge }), check = '/procedure/look/told/one'
+  const set = (parameters: Named<Data>) => act(check, 'set', { parameters }), before = await at(check)
+  expect(await set({ variable: 'show' })).toMatchObject({ done: false, why: expect.stringContaining('the check one of told: it reads "show", and /gauge has no variable of that name') })
+  expect(await set({ why: 'nothing' })).toMatchObject({ done: false, why: expect.stringContaining('the check one of told: its "why" names "nothing", and /gauge has no variable of that name') })
+  expect(await set({ why: 'held' })).toMatchObject({ done: false, why: expect.stringContaining('its "why" names "held", and /gauge has that variable not as a text') })
+  expect(await at(check)).toEqual(before)
+  // One that is there and is not set is right as it is written.
+  expect(await set({ why: null, variable: 'held' })).toMatchObject({ done: true })
+  const wrong = { ...definitions, read: async (name: string) => { const one = await definitions.read(name); return one?.name === 'tools/reading#1' ? JSON.parse(JSON.stringify(one).replaceAll('"why":"not shown because"', '"why":"not shown becaus"')) as Definition : one } }
+  const told = await start(wrong, 'tools/try', 'try-1', '/desk', { procedure, gauge }).then(({ answer }) => JSON.stringify(answer), (failed: Error) => failed.message)
+  expect(told).toContain('has no variable of that name')
 })
 
 test('the page says the variable, the reason and what the variable means, and of one that was read nothing', () => {

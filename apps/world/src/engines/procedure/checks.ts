@@ -28,10 +28,16 @@ export const openIn = (read: Read, name: string): readonly string[] => inside(re
   (one.variables.met === 'yes' ? [] : isGroup(one) && one.parameters['one is enough'] !== true ? openIn(read, one.name) : [`${one.variables.met as string}: ${one.parameters.label as string}${unreadIn(read, one)}`]))
 
 /** Why a check can never be met as it is written, or undefined. */
-export const checkFault = ({ connected, parameters }: Here): string | undefined =>
-  connected.length !== 1 ? 'it is connected with one component, the one it reads'
-    : parameters.variable === undefined ? 'it says the variable it reads'
-    : COMPARE.every(word => parameters[word] === undefined) ? `it says one of ${COMPARE.map(word => `"${word}"`).join(', ')}` : undefined
+export const checkFault = (read: Read, { connected, parameters }: Here): string | undefined => {
+  const { variable, why } = parameters as { readonly variable?: string; readonly why?: string | null }, there = connected.length === 1 ? read.component(connected[0]!) : undefined
+  const sortOf = (name: string): unknown => (there !== undefined && Object.hasOwn(there.sorts, name) ? there.sorts[name] : undefined)
+  return connected.length !== 1 ? 'it is connected with one component, the one it reads'
+    : variable === undefined ? 'it says the variable it reads'
+    : COMPARE.every(word => parameters[word] === undefined) ? `it says one of ${COMPARE.map(word => `"${word}"`).join(', ')}`
+    : there === undefined ? undefined
+    : sortOf(variable) === undefined ? `it reads "${variable}", and ${connected[0]} has no variable of that name`
+    : why !== undefined && why !== null && sortOf(why) !== 'text' ? `its "why" names "${why}", and ${connected[0]} has ${sortOf(why) === undefined ? 'no variable of that name' : 'that variable not as a text'}` : undefined
+}
 
 const isSo = (x: Data, { parameters: said }: Here): boolean =>
   (said['at least'] === undefined || (typeof x === 'number' && x >= (said['at least'] as number))) && (said['at most'] === undefined || (typeof x === 'number' && x <= (said['at most'] as number)))
@@ -41,11 +47,7 @@ const isSo = (x: Data, { parameters: said }: Here): boolean =>
 /** What a check says at a time. It began to be so at the earliest when it was first read. */
 const checked = (read: Read, check: Here, time: number, anew: boolean): Named<Data> & { readonly met: Met } => {
   const from = read.component(check.connected[0]!)?.variables ?? {}, variable = check.parameters.variable as string, x = from[variable] ?? null
-  if (x === null) {
-    // A reason is words: another sort of variable tells none.
-    const why = from[check.parameters.why as string]
-    return { reads: null, 'so since': null, met: 'unknown', 'cannot read': variable, because: typeof why === 'string' ? why : null }
-  }
+  if (x === null) return { reads: null, 'so since': null, met: 'unknown', 'cannot read': variable, because: from[check.parameters.why as string] ?? null }
   // What could not be read before is told as read now; a check that always read something says nothing of it.
   const readable = typeof check.variables['cannot read'] === 'string' ? { 'cannot read': null, because: null } : {}
   if (!isSo(x, check)) return { reads: { is: x }, 'so since': null, met: 'no', ...readable }

@@ -7,6 +7,7 @@
 
 import { type Data, type Named, saidOf } from './data.ts'
 import type { At, Line, Use } from './form.ts'
+import type { SortOf } from './spec.ts'
 
 /** Now, or when a promise is kept: the session waits. */
 export type Later<T> = T | Promise<T>
@@ -27,6 +28,9 @@ export type ReadComponent = {
   readonly properties: Named<Data>
   readonly parameters: Named<Data>
   readonly variables: Named<Data>
+  /** The sort of each variable its definition has, set or not: `variables` alone does not tell one that is not set from one that is
+   *  not there. The same data for every component of a definition. One that is for the engine alone is left out (39). */
+  readonly sorts: Named<SortOf>
   /** The full names of the components it is connected with (13). */
   readonly connected: readonly string[]
   /** The full names of the components it contains. */
@@ -158,6 +162,6 @@ export const readOf = (engine: string, components: Named<Partial<ReadComponent>>
     const given = saidOf(components, name)
     if (given === undefined) return undefined
     const ofs = given.of === undefined ? [] : [given.of.split('#')[0]!]
-    return { of: '', ofs, properties: {}, parameters: {}, variables: {}, connected: [], contains: [], actions: [], ...given }
+    return { of: '', ofs, properties: {}, parameters: {}, variables: {}, sorts: {}, connected: [], contains: [], actions: [], ...given }
   },
 })
