@@ -23,7 +23,7 @@
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, speedFrom, standing, unheard } from './shown.ts'
-  import { mayChangeAll } from './who.ts'
+  import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
@@ -57,7 +57,8 @@
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
   const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
-  const others = $derived(setsSpeed || scenario === undefined ? [] : mayChangeAll(definitions.get(scenario), roles, definitions))
+  const others = $derived(setsSpeed || scenario === undefined ? [] : maySetSpeed(definitions.get(scenario), roles, definitions))
+  const itStands = $derived((void told, top?.speed === 0 ? letsItPass(others, roles, role => holdersOf(role, all, watches, me)) : undefined))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
   const speeds = $derived([...new Set([0, 1, 10, 60, top?.speed ?? 1])].filter(speed => speed <= (top?.limits?.speed ?? Infinity)).sort((a, b) => a - b))
@@ -190,6 +191,9 @@
     heard = last?.n ?? 0
     if (isNew) { went = wentTo(last); untrack(() => { looks += 1 }) }
   })
+  // The time passes, and what was looked at last says that it stands: another let it pass.
+  let stood = 0
+  $effect(() => { const now = time; untrack(() => { if (now > stood && top?.speed === 0) looks += 1; stood = now }) })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
@@ -216,7 +220,8 @@
       {#if setsSpeed}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each speeds as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
-    {#if top !== undefined && others.length > 0}<p class="quiet">{top.speed === 0 ? 'Time stands. ' : ''}The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
+    {#if itStands !== undefined}<p>{itStands}</p>
+    {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0}<GoBack goesBackTo={top?.['goes back to']} {time} date={top?.date} {went} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}

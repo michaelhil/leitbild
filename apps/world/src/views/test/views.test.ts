@@ -264,7 +264,9 @@ test('words for the time and for a line', () => {
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })
 
 test('where no role may change "/", the speed is set from the component that offers it, by a role that may request it', () => {
-  const seeing = (may: readonly string[]) => ({ components: new Map([['/moments/speed', { name: '/moments/speed', contains: [], 'may be requested': may }], ['/unit', { name: '/unit', contains: [], 'may be requested': ['order'] }]]) }) as unknown as Watch
+  const seeing = (may: readonly string[]) => ({ components: new Map([['/moments/speed', { name: '/moments/speed', of: 'tools/moments/speed#1', contains: [], 'may be requested': may }], ['/unit', { name: '/unit', contains: [], 'may be requested': ['order'] }]]) }) as unknown as Watch
   expect(speedFrom([seeing([]), seeing(['set speed'])])).toBe('/moments/speed')
   expect(speedFrom([seeing([])])).toBeUndefined()
+  // A pump has an action of that name too, and the session is not set from it.
+  expect(speedFrom([{ components: new Map([['/pump', { name: '/pump', of: 'plant/part/centrifugal-pump#1', contains: [], 'may be requested': ['set speed'] }]]) } as unknown as Watch])).toBeUndefined()
 })
