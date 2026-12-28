@@ -186,7 +186,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(async () => { const not = await tooMany(one, scenario); return not === undefined ? beginNow(one, who, scenario) : { answer: not } })
+    const began = lastBegan.then(async () => { const not = await tooMany(one, scenario); return not === undefined ? beginNow(one, who, scenario).finally(() => takes.hasBegun(one.name)) : { answer: not } })
     lastBegan = began.catch(() => undefined)
     return began
   }
