@@ -22,6 +22,7 @@
   import type { MapGround } from './ground.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
+  import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
   import { insideFrom, insideOf } from './inside.ts'
   import Legend from './Legend.svelte'
@@ -31,7 +32,7 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -153,8 +154,9 @@
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
     learnAll(), readdress()
-    const role = answer.components.get(from)
-    if (opens && role?.of !== undefined) void client.definition(role.of).then(definition => { const at = opensFrom(role, definition) ?? opensAround(from, answer.components); if (at !== undefined) drawn?.opensAt(at) })
+    // Waited for: where the address says a component, the map goes over that after this.
+    const at = opens ? await opensAs(client, session.name, from, answer.components) : undefined
+    if (at !== undefined) drawn?.opensAt(at)
     return { done: true }
   }
   /** The list of the roles is no open look: it is looked at again when it is shown, and after a "take" that was refused. */
