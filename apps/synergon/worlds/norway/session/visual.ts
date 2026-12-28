@@ -28,11 +28,13 @@ export interface Shown { name: string; place: Place; speed: number; length: numb
 const number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put. */
 export const dataOf = (held: Held, name: string): Data | undefined => held.variables?.[name] ?? held.parameters?.[name] ?? (name === "at" ? held.at : undefined);
+/** Where a component that says a place of its own is: as its engine says it on the earth, or else counted by the look, as of one put so many metres into another. */
+export const spotIn = (held: Held): Place | undefined => { const at = dataOf(held, "at"); return at === undefined ? undefined : placeOf(at) ?? placeOf(held.where); };
 
 /** What a component's "3d" visual lets the page draw of it now; nothing where it says no body or the component is nowhere: such a one is not drawn. */
 export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undefined {
   const v = visuals?.["3d"], size = v?.size; if (!v || !Array.isArray(size) || !number(size[0]) || !(size[0] > 0)) return undefined;
-  const place = placeOf(dataOf(held, "at")); if (!place) return undefined;
+  const place = spotIn(held); if (!place) return undefined;
   const shows = (typeof v.shows === "object" && v.shows !== null ? v.shows : {}) as { readonly [name: string]: Data }, of = (name: string) => typeof shows[name] === "string" ? dataOf(held, shows[name]) : undefined;
   const length = of("length"), speed = of("speed"), label = of("label");
   return { name: held.name, place, speed: number(speed) ? speed : 0, length: number(length) && length > 0 ? length : size[0], ...(typeof label === "string" ? { label } : {}) };

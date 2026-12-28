@@ -1,6 +1,6 @@
 // Going into a session of the scenario model as a driver: the agent is let in, a session is started or the one named is gone to, a cab is taken, and
 // its vehicle is looked at once, so that the page can go to where the session says it is. No page and no picture in here.
-import { saidBy, type Held, type Line } from "./line.ts"; import { placeOf, type Place } from "./place.ts"; import { actionOf, dataOf } from "./visual.ts";
+import { saidBy, type Held, type Line } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, dataOf, spotIn } from "./visual.ts";
 
 /** Where somebody is on this page: metres on the national grid, `turn` in radians to the right of grid north. */
 export interface Spot { east: number; north: number; turn: number }
@@ -18,7 +18,7 @@ export async function join(line: Line, ask: { session?: string; scenario?: strin
     const cab = role.name; if (typeof cab !== "string" || ask.role !== undefined && cab !== ask.role || cab.lastIndexOf("/") <= 0) continue; const inIt = cab.slice(0, cab.lastIndexOf("/"));
     const took = await line.request(session, undefined, cab, "take"); if (!took.done) { tried.push(`${cab}: ${saidBy(took)}`); continue; }
     const seen = await line.send({ do: "look", session, from: cab, component: inIt }), held = seen.done && typeof seen.seen === "object" && seen.seen !== null ? seen.seen as Held : undefined;
-    const place = held && placeOf(dataOf(held, "at")), action = held?.of === undefined ? undefined : actionOf(await line.visuals(held.of));
+    const place = held && spotIn(held), action = held?.of === undefined ? undefined : actionOf(await line.visuals(held.of));
     if (held && place && action) { const label = dataOf(held, "label"); return { session, cab, vehicle: inIt, at: spotOf(place), ...(typeof label === "string" ? { label } : {}) }; }
     await line.request(session, undefined, cab, "leave"); tried.push(`${cab}: it is in nothing that hands can steer, or its vehicle is nowhere yet.`);
   }

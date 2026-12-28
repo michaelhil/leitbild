@@ -34,6 +34,9 @@ test("only what says a body and is somewhere is drawn; what the picture follows 
   // where it is now counts before where it was put; with neither it is nowhere
   expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), CAR)!.length).toBe(4.5);
   expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 }, variables: { at: { lon: 11.39, lat: 59.125 } } }), CAR)!.place.east).toBeCloseTo(national(11.39, 59.125)[0], 6);
+  // put in metres into something on the earth, it is where the look counts it; one that says no place of its own is not where that lies
+  expect(shownOf(held({ at: { pos: [5, 0, 0] }, where: { lon: 11.4, lat: 59.1, turn: 0 } }), CAR)!.place.east).toBeCloseTo(national(11.4, 59.1)[0], 6);
+  expect(shownOf(held({ where: { lon: 11.4, lat: 59.1 } }), CAR)).toBeUndefined();
   expect(shownOf(held({}), CAR)).toBeUndefined();
   // a visual for the map alone gives this page nothing to draw
   expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), { map: { symbol: "car" } })).toBeUndefined(); expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), undefined)).toBeUndefined();
