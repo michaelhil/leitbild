@@ -17,11 +17,12 @@ test('the list says its files with their SHA-256, and each is as it says', async
 })
 
 test('the roads of an area are those of its squares, as the street package reads them', async () => {
-  const { roads } = await roadsFor([LIST], HALDEN, onDisk), squares = new Files((file, from, to) => onDisk(`norway-small/${file}`, from, to))
+  const { net: { roads }, letGo } = await roadsFor([LIST], HALDEN, onDisk), squares = new Files((file, from, to) => onDisk(`norway-small/${file}`, from, to))
   const about = squaresAbout(HALDEN.middle, HALDEN.radius + 300), parcels = await Promise.all(about.map(([i, j]) => squares.parcel(i, j)))
   expect(about.length).toBeGreaterThanOrEqual(4)
   expect(parcels.reduce((sum, { roads: of }) => sum + of.length, 0)).toBeGreaterThan(500)
   expect(roads.edges.length).toBeGreaterThan(200)
+  letGo()
 })
 
 test('without a list, with a list of another form, with a file that is not there: refused, and why', async () => {
@@ -38,17 +39,17 @@ test('an area the edition has no roads in is refused, and a region the list does
 test('squares near a point further out are missing until they are taken, and taken again in their order they give the same roads', async () => {
   const known = await roadsFor([LIST], HALDEN, onDisk), far = [HALDEN.middle[0] + 2000, HALDEN.middle[1]] as const
   expect(known.missing([HALDEN.middle], 500)).toEqual([])
-  const missing = known.missing([far, far], 500), before = known.roads.edges.length
+  const missing = known.missing([far, far], 500), before = known.net.roads.edges.length
   expect(missing.length).toBeGreaterThanOrEqual(1)
   expect(new Set(missing.map(String)).size).toBe(missing.length)
   const parcels = await known.take(missing)
   expect(parcels.reduce((sum, { roads }) => sum + roads.length, 0)).toBeGreaterThan(0)
-  expect(known.roads.edges.length).toBe(before)   // the law takes them: `fill`
+  expect(known.net.roads.edges.length).toBe(before)   // the law takes them: `fill`
   expect(known.missing([far], 500)).toEqual([])
   expect(known.since).toEqual(missing)
   const again = await roadsFor([LIST], HALDEN, onDisk, known.since)
   expect(again.since).toEqual(missing)
-  expect(again.roads.edges.length).toBeGreaterThan(before)
-  expect(again.roads.fills.length).toBe(known.roads.fills.length + missing.length)
+  expect(again.net.roads.edges.length).toBeGreaterThan(before)
+  expect(again.net.roads.fills.length).toBe(known.net.roads.fills.length + missing.length)
   expect(again.missing([far], 500)).toEqual([])
 })

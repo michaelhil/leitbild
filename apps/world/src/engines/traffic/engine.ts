@@ -39,10 +39,16 @@ export const engine: EngineCode = async started => {
   const own = started.component(started.engine)!, said = saidOf(own.parameters), area = areaOf(own.parameters.area), up = northAt(area.middle)
   const { perKm, most } = LEVELS[String(own.parameters.level)]!, kept = own.variables.drive as { readonly said: string; readonly law: Data; readonly squares?: readonly Square[] } | null | undefined
   if (kept && (kept.said !== said || !Array.isArray(kept.squares))) return no('What was kept of its cars is of another level, area or seed than it has.', 'Set "drive" to null: its own cars then begin anew.')
-  const known = await roadsFor(started.files, area, started.file, kept?.squares)
-  const law = traffic({ roads: known.roads, seed: String(own.parameters.seed), cars: 0, perKm, most, ...(kept ? { kept: JSON.stringify(kept.law) } : {}) })
-  law.wake([{ x: area.middle[0], y: area.middle[1], r: area.radius, sight: 0 }])
-  let began = false
+  const placeNow = (here: ReadComponent): readonly [number, number] | undefined => pointOf((here.variables.at ?? here.where) as Data | undefined)
+  const put = started.moves.flatMap(name => { const here = started.component(name)!, point = here.ofs.includes(VEHICLE) ? placeNow(here) : undefined; return point ? [point] : [] })
+  const known = await roadsFor(started.files, area, started.file, kept?.squares, put, AHEAD)
+  const lawOn = (stood: string | undefined): Traffic => {
+    const on = traffic({ roads: known.net.roads, net: known.net, ...(known.isShared ? {} : { own: true }), seed: String(own.parameters.seed), cars: 0, perKm, most, ...(stood === undefined ? {} : { kept: stood }) })
+    on.wake([{ x: area.middle[0], y: area.middle[1], r: area.radius, sight: 0 }])
+    return on
+  }
+  let law: Traffic, began = false
+  try { law = lawOn(kept ? JSON.stringify(kept.law) : undefined) } catch (failure) { known.letGo(); throw failure }
 
   const inside = `${started.engine}/`, isInside = (name: string): boolean => name.startsWith(inside)
   /** As the law names a component: its own cars are car0, car1 and so on, and any other name begins with a sign no name of its own has. */
@@ -51,6 +57,11 @@ export const engine: EngineCode = async started => {
   /** Its own cars, by their names. What they are of is not read again at each step: it took them in itself, `unfit` holds everybody else off
    *  them, and in a worker each component that is read is waited for. */
   let ours: ReadonlySet<string> = new Set()
+  // Started again beside a session that went on, what was kept is of a while ago. Whoever the session has elsewhere since is put there anew.
+  if (kept) for (const name of started.moves) {
+    const car = law.car(idOf(name)), at = car?.unit ? pointOf(started.component(name)!.variables.at as Data | undefined) : undefined
+    if (at !== undefined && Math.hypot(at[0] - car!.x, at[1] - car!.y) > 1) law.remove(car!.id)
+  }
   const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => (ours.has(name) ? definition === CAR : read.component(name)!.ofs.includes(definition)))
   /** Where it is, and on which road of the edition and how far along it: a view that draws the same edition lays it on that road. */
   const placed = (car: Car): Named<Data> => {
@@ -98,11 +109,16 @@ export const engine: EngineCode = async started => {
   }
 
   /** Where a vehicle is: on the road, or where it is put. */
-  const pointNow = (name: string, here: ReadComponent): readonly [number, number] | undefined => { const car = law.car(idOf(name)); return car ? [car.x, car.y] : pointOf((here.variables.at ?? here.where) as Data | undefined) }
+  const pointNow = (name: string, here: ReadComponent): readonly [number, number] | undefined => { const car = law.car(idOf(name)); return car ? [car.x, car.y] : placeNow(here) }
   /** The roads near every vehicle, before anything is asked of the law: a vehicle that leaves the area finds roads there, and one put far from it too. */
-  const compute = (to: number, read: Read): Computed | Refusal | Promise<Computed | Refusal> => {
+  const compute = async (to: number, read: Read): Promise<Computed | Refusal> => {
     const missing = known.missing(isOf(read, VEHICLE).flatMap(name => { const point = pointNow(name, read.component(name)!); return point ? [point] : [] }), AHEAD)
-    return missing.length === 0 ? computeNow(to, read) : known.take(missing).then(parcels => { for (const parcel of parcels) law.fill(parcel); return computeNow(to, read) })
+    if (missing.length > 0) {
+      // More roads are this session's alone, and the net it shared stays as it is.
+      if (known.isShared) { const stood = law.kept(); await known.makeOwn(); law = lawOn(stood) }
+      for (const parcel of await known.take(missing)) law.fill(parcel)
+    }
+    return computeNow(to, read)
   }
   const computeNow = (to: number, read: Read): Computed | Refusal => {
     // What was kept is read, and not carried on: a look at the engine stays short.
@@ -152,5 +168,5 @@ export const engine: EngineCode = async started => {
       told: wheel === 0 && go === 0 ? 'It rolls out and stands, and stays yours to steer.' : 'It is steered as you order until you order otherwise. The others on the road see it, and nothing but you keeps it on the road.',
     }
   }
-  return { compute, carryOut, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data, squares: known.since.map(([i, j]) => [i, j]) } } }) }
+  return { compute, carryOut, end: known.letGo, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data, squares: known.since.map(([i, j]) => [i, j]) } } }) }
 }
