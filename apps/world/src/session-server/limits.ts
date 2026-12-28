@@ -51,9 +51,9 @@ export type ServerLimits = {
  *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
  *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
  *  left above `memory`. A program itself is larger, and is there to be run.
- *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63 without one, by Windows'
- *  own figure on a PC. It had 4 when it had begun, and 28 to 31 once it had answered.
+ *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'
+ *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 70_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
 }
