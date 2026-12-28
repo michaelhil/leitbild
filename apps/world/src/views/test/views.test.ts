@@ -254,6 +254,10 @@ test('words for the time and for a line', () => {
   // So is the speed, where nothing else was set with it.
   const sets = (session: Named<Data>, more: Partial<Line> = {}) => lineInWords({ n: 10, time: 5, component: '/', by: 'person one', action: 'set', with: { session }, answer: { done: true }, ...more })
   expect([sets({ speed: 60 }), sets({ speed: 0 })]).toEqual(['/: speed × 60, requested by person one.', '/: stands, requested by person one.'])
+  // From the component for it too; a pump's is a share of how fast it turns, and stands as it was sent.
+  const from = (component: string, sent: Named<Data>): string => lineInWords({ n: 1, time: 0, component, by: 'person one', from: '/desk', action: 'set speed', with: sent, answer: { done: true } })
+  expect([from('/moments/speed', { speed: 10 }), from('/moments/speed', { speed: 0 }), from('/pump', { to: 0.5 })]).toEqual([
+    '/moments/speed: speed × 10, requested by person one from /desk.', '/moments/speed: stands, requested by person one from /desk.', '/pump: set speed with {"to":0.5}, requested by person one from /desk.'])
   expect(sets({ speed: 60, 'keep writes': 'all' })).toContain('set with {"session"')
   expect(sets({ speed: 60 }, { tried: true })).toContain('set with {"session"')
   expect(sets({ speed: 900 }, { answer: { done: false, why: 'The time runs at most 60 times as fast as it is', instead: 'Send less.', because: 'limit' } })).toContain('Refused: The time runs')
@@ -264,7 +268,9 @@ test('words for the time and for a line', () => {
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })
 
 test('where no role may change "/", the speed is set from the component that offers it, by a role that may request it', () => {
-  const seeing = (may: readonly string[]) => ({ components: new Map([['/moments/speed', { name: '/moments/speed', contains: [], 'may be requested': may }], ['/unit', { name: '/unit', contains: [], 'may be requested': ['order'] }]]) }) as unknown as Watch
+  const seeing = (may: readonly string[]) => ({ components: new Map([['/moments/speed', { name: '/moments/speed', of: 'tools/moments/speed#1', contains: [], 'may be requested': may }], ['/unit', { name: '/unit', contains: [], 'may be requested': ['order'] }]]) }) as unknown as Watch
   expect(speedFrom([seeing([]), seeing(['set speed'])])).toBe('/moments/speed')
   expect(speedFrom([seeing([])])).toBeUndefined()
+  // A pump has an action of that name too, and the session is not set from it.
+  expect(speedFrom([{ components: new Map([['/pump', { name: '/pump', of: 'plant/part/centrifugal-pump#1', contains: [], 'may be requested': ['set speed'] }]]) } as unknown as Watch])).toBeUndefined()
 })

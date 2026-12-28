@@ -382,10 +382,42 @@ test('77: a component enters a scenario from the definitions, or as it is, with 
   expect((await variables('/town/amb')).along).toBe(6)
   done(await session.request(TWO, { component: '/town/amb/cab', action: 'leave' }))
   const out = await to('take out', '/town/amb')
-  expect(out).toMatchObject({ told: '/town/amb is taken out.', now: null, was: { name: 'amb', of: 'road/crew ambulance#1',
-    variables: { along: 6 } } })
+  expect(out).toMatchObject({ told: '/town/amb is taken out.', now: null, was: { name: 'amb' } })
+  expect((out.was as Use).of).toMatch(/^session\/try-1\/taken out \d+$/)
   await to('take in', '/town', out.was as object)
   expect((await variables('/town/amb')).along).toBe(6)
+  expect((await seen('/town/amb')).of).toBe('road/crew ambulance#1')
+})
+test('77, 98: what is taken out is kept by the session for a while: with where it was, its link and what it was connected with; nothing is of it', async () => {
+  const { to, tryTo, seen, port, session } = await atDesk()
+  await to('take in', '/', { name: 'one', of: 'road/ambulance', at: { pos: [1, 2, 0] }, parameters: { speed: 5 }, connected: ['amb'] })
+  await to('take in', '/', { name: 'two', of: 'room/indicator', link: { to: 'plant/unit/rcp-a', as: { shows: 'flow' } } })
+  const was = [await seen('/one'), await seen('/two')], outs = [await to('take out', '/one'), await to('take out', '/two')]
+  expect(outs.map(out => (out.was as Use).of)).toEqual(['session/try-1/taken out 4', 'session/try-1/taken out 5'])
+  for (const out of outs) await to('take in', '/', out.was as object)
+  expect([await seen('/one'), await seen('/two')]).toEqual(was)
+  // Several in one `set` are kept each, and one `set` takes it back.
+  const both = await to('set', '/', { contains: { one: null, two: null } })
+  expect(both.was).toMatchObject({ contains: { one: { of: 'session/try-1/taken out 8' }, two: { of: 'session/try-1/taken out 8 2' } } })
+  await to('set', '/', both.was as object)
+  expect([await seen('/one'), await seen('/two')]).toEqual(was)
+  // Tried or refused, nothing is kept.
+  const names = () => port.names('session/try-1', true), before = await names()
+  done(await tryTo('take out', '/one', undefined, { tried: true }))
+  refused(await tryTo('set', '/', { contains: { one: null, none: { parameters: { x: 1 } } } }), 'data', 'of')
+  expect([await names(), before.length]).toEqual([before, 4])
+  // It is taken in by its session alone, nothing is set to it, and no agent keeps under such a name.
+  const of = 'session/try-1/taken out 4'
+  refused(await tryTo('set', '/amb', { of }), 'name', 'kept of itself')
+  refused(await tryTo('take in', '/', { name: 'three', of: 'session/try-2/taken out 4' }), 'name', 'kept of itself')
+  refused(await tryTo('keep', '/amb', { as: 'session/try-1/taken out 40', means }), 'name', 'under such a name')
+  // After a rest it is there; once it is let go of, the refusal says so.
+  await session.rest()
+  await to('take out', '/one')
+  await to('take in', '/', { name: 'one', of, at: { pos: [9, 9, 0] } })
+  expect(await seen('/one')).toMatchObject({ at: { pos: [9, 9, 0] }, parameters: { speed: 5 } })
+  await port.takeAway(`${of}#1`)
+  refused(await tryTo('take in', '/', { name: 'four', of }), 'name', 'kept for a while')
 })
 test('78, 79: a session that is left rests, is written whole, and is the same session when an agent comes, also on another server', async () => {
   const { to, session, port, look } = await atDesk('a/logged', logged())

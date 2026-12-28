@@ -4,7 +4,7 @@
 import { type InCopy, type Wrong, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
 import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
-import { inScenario, keptTime } from './names.ts'
+import { inScenario, isOfItself } from './names.ts'
 import { type Spec, fits, withIs, withoutLimits } from './spec.ts'
 import { type Reader, type Who, type Whole, containsOver, laid } from './whole.ts'
 
@@ -90,7 +90,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       return void refuse(name, `the session holds at most ${by.limits!.components} components`, 'limit')
     if (far > (by.limits?.['far in'] ?? Infinity)) return void refuse(name, `a component is at most ${by.limits!['far in']} far in another`, 'limit')
     // What the session kept of itself is let go in time: nothing may be of it, and "/" is only set back to it (76).
-    if (keptTime(use.of!)) return void refuse(name, `${use.of} is what a session kept of itself, and only "/" of that session is set to it`, 'name')
+    if (isOfItself(use.of!)) return void refuse(name, `${use.of} is what a session kept of itself: only "/" of that session is set to it, or what was taken out is taken in again`, 'name')
     const said = use.of!, found = root ?? await whole(said)
     if (typeof found === 'string') return void refuse(name, found, 'name')
     const { definition, ofs, all } = found, says = [...uses, ...all.map((one): Text => ({ says: one as Use, kept: one.kept === true }))], own = ofs[0]!, engine = definition.engine, kept = laid(engine, use.engine)

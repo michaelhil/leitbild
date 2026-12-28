@@ -11,7 +11,7 @@ import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { chosen, toldOne } from './lines.ts'
 import type { Keep } from './messages.ts'
-import { inScenario, isIn, nameFrom, scenarioOf } from './names.ts'
+import { inScenario, isIn, isOfItself, nameFrom, scenarioOf } from './names.ts'
 import { nearIn } from './near.ts'
 import { type Rights, withNames } from './rights.ts'
 import { type Spec, sortOf } from './spec.ts'
@@ -130,6 +130,7 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     return no('role', `You keep under session/${on.name}/${who.keeps === undefined ? '' : ` or agent/${who.keeps}/`}, and under no other name.`, 'Give it such a name.')
   if (own && sent.as.split('/')[2]?.startsWith('time '))
     return no('name', `The session keeps itself under session/${on.name}/time and a number: no agent keeps under such a name.`, 'Give it another name.')
+  if (own && isOfItself(sent.as)) return no('name', 'The session keeps what is taken out under such a name: no agent does.', 'Give it another name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
   const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
     w = await writing(on, 'kept', root, log => (rights.sees(log) ? allMarked(on.undone, chosen(on, on.logs.read(log), how)) : []))
@@ -162,6 +163,9 @@ export const ofItself = async (on: Inside): Promise<Definition> => {
     session: { ...await sessionOf(on, w.of.get('/')!), 'last line': on.count },
   })
 }
+/** A component that is taken out, with all in it and what its engines carry, as a role that sees so much would send it: to be taken in again (77). */
+export const takenOut = async (on: Inside, name: string, as: string, told: NonNullable<Writing['told']>): Promise<Definition> =>
+  definitionOf({ ...await writing(on, 'sent', name), told }, as, `${name} as it was when it was taken out at ${timeInWords(on.time, on.says.date)}.`)
 /** The whole session, for when it rests (78). */
 export const atRest = async (on: Inside): Promise<Definition> => {
   const w = await writing(on, 'rests', '/', log => allMarked(on.undone, on.logs.read(log)))

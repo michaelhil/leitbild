@@ -52,12 +52,15 @@ test('39: only a variable is for the engine, and for nobody else', () => {
   for (const [list, at] of [['parameters', 'parameters.x.for'], ['properties', 'properties.x.for']] as const) expect(faults({ [list]: { x: { is: 0, means, for: ['engine'] } } })).toContain(at)
   expect(faults({ actions: { go: { means, with: { x: { sort: 'number', means, for: ['engine'] } } } } })).toContain('actions.go.with.x.for')
 })
-test('39, 98: what an engine carries goes along in what it was: taken in again it goes on from it; one that cannot give it is let go all the same', async () => {
-  const { session, to, variables } = await atDesk('a/one', [counter, scenario('a/one', { yard: { of: 'road/town', contains: { it: { of: 'a/counter' } } } })], { code: { ...code, counting } })
+test('39, 98: what an engine carries is kept with what is taken out, and told to nobody: taken in again it goes on from it; one that cannot give it is let go all the same', async () => {
+  const { session, to, variables, look, seen, port } = await atDesk('a/one', [counter, scenario('a/one', { yard: { of: 'road/town', contains: { it: { of: 'a/counter' } } } })], { code: { ...code, counting } })
   await session.pass(8)
   const out = await to('take out', '/yard')
-  expect(out.was).toMatchObject({ contains: { it: { variables: { carried: { count: 8 } } } } })
+  expect(out.was).toEqual({ name: 'yard', of: 'session/try-1/taken out 2' })
+  expect(await port.read('session/try-1/taken out 2')).toMatchObject({ contains: { it: { variables: { carried: { count: 8 } } } } })
   await to('take in', '/', out.was as object)
+  expect((await seen('/yard')).of).toBe('road/town#1')
+  expect(JSON.stringify(await look('/', { since: 0 }))).not.toContain('"count"')
   await session.pass(3)
   expect(await variables('/yard/it')).toEqual({ tens: 1 })
   // A `set` tells nothing that is for the engine alone, and says that something is left out.
@@ -66,7 +69,7 @@ test('39, 98: what an engine carries goes along in what it was: taken in again i
   await session.pass(13)
   const last = await to('take out', '/yard')
   expect(last.told).toContain('What /yard/it carried is not in what was: its code failed: not at 13.')
-  expect(JSON.stringify(last.was)).not.toContain('"count"')
+  expect(JSON.stringify([last.was, await port.read((last.was as { of: string }).of)])).not.toContain('"count"')
 })
 
 test('39, 76: set to a kept state, by whatever name, no answer, line or look tells what an engine carries, and the engine goes on from it', async () => {

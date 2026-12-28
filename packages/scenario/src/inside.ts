@@ -51,8 +51,9 @@ export type Inside = {
   /** The requests an engine said it carries out later, as it was told them: it may still refuse them (100). */
   carriedOut: { readonly n: number; readonly action: string; readonly with: Named<Data> }[]
   later: Later[]
-  /** Where the session kept itself, the earliest first: the definition, its time, and what engines had said by then they carry out later. */
-  goesBackTo: { readonly name: string; readonly time: number; readonly carriedOut: Inside['carriedOut'] }[]
+  /** Where the session kept itself, the earliest first: the definition, its time, and what engines had said by then they carry out later. `left`: the
+   *  session was set back over it since; it goes forward again to the last of these until it next keeps itself (76). */
+  goesBackTo: { readonly name: string; readonly time: number; readonly left: boolean; readonly carriedOut: Inside['carriedOut'] }[]
   /** The time at which it last kept itself, or went on: from there on the next is counted. */
   keptAt: number
   waiting: (readonly [engine: string, request: EngineRequest])[]

@@ -47,7 +47,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   const { time: _time, speed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, 'last line': _lastLine, ...rest } = says
   const goesBackTo = (rests ? await given.definitions.names(`session/${given.name}`) : []).flatMap(name => {
     const its = keptTime(name)
-    return its === undefined ? [] : [{ name, time: its.time, carriedOut: [] }]
+    return its === undefined ? [] : [{ name, time: its.time, left: its.time > time, carriedOut: [] }]
   }).sort((a, b) => a.time - b.time)
   const on: Inside = {
     given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines,

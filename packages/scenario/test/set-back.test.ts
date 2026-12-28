@@ -62,14 +62,15 @@ test('76: set back, the session is as it was at that minute, whoever has a role 
   expect(told.at(-1)).toMatchObject({ time: 60, seen: { session: { time: 60 }, contains: { amb: { variables: { along: 0 } } } } })
   expect(told.at(-1)!.written!.at(-1)).toMatchObject({ action: 'set', n: answer.n! })
   // Till the next minute it goes forward again; then the later ones are gone.
-  expect(await backTo()).toEqual([60, 180, 260])
+  expect([await backTo(), (await itself())['goes forward to']]).toEqual([[60], 260])
   await to('set', '/', { session: { speed: 3 } })
   expect((await to('set', '/', at(260))).told).toBe('Went forward again to 00:04:20. It was 00:01:00.')
+  expect([await backTo(), (await itself())['goes forward to']]).toEqual([[60, 180, 260], undefined])
   expect([(await seen(PUMP)).parameters, (await variables('/amb')).along, (await itself()).speed]).toEqual([{ capacity: 77 }, 100, 3])
   await to('set', '/', { ...at(60), session: { speed: 1 } })
   expect((await itself()).speed).toBe(1)
   await pass(60)
-  expect(await backTo()).toEqual([60, 120])
+  expect([await backTo(), (await itself())['goes forward to']]).toEqual([[60, 120], undefined])
   refused(await session.request(ONE, { from, component: '/', action: 'set', with: at(260) as never }), 'name', 'there is no definition session/try-1/time 260')
 })
 
@@ -164,16 +165,16 @@ test('58, 70: who may not change "/" cannot set it back, and who does not see it
 })
 
 test('78: after a rest it still goes back, and a session that was set back rests as what it is of', async () => {
-  const { pass, to, session, port, backTo } = await running()
+  const { pass, to, session, port, backTo, itself } = await running()
   await to('stop', PUMP); await pass(120); await to('set', '/', at(60))
   await session.rest()
   expect((await port.read('session/try-1'))!.of).toBe('site/town#1')
-  expect(await backTo()).toEqual([60, 120])
+  expect([await backTo(), (await itself())['goes forward to']]).toEqual([[60], 120])
   // A server that was stopped finds them too, and may let go of one.
   await session.rest()
   const again = await begin('session/try-1', [], { definitions: port }), one = handOf(again.session)
   await port.takeAway('session/try-1/time 60#1'); again.session.wasLetGo('session/try-1/time 60#1')
-  expect((await one.seen('/')).session!['goes back to']).toEqual([120])
+  expect((await one.seen('/')).session).toMatchObject({ 'goes forward to': 120 })
   await one.to('set', '/', at(120)); expect((await one.variables(PUMP)).running).toBe(false)
   await one.to('end', '/')
   expect(await port.names('session')).toEqual([])

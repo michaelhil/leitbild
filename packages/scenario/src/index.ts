@@ -3,7 +3,7 @@
 // The words are the model's (`concepts.json`); what an AI agent is given is `guide.md`.
 
 export { type Check, type Checked, type Data, type Fault, type Named, same } from './data.ts'
-export { SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isSessionAction, keptTime, readAgent, readComponentName,
+export { SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isOfItself, isSessionAction, keptTime, readAgent, readComponentName,
   readDefinitionName, scenarioOf } from './names.ts'
 export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf } from './spec.ts'
 export {
@@ -18,6 +18,7 @@ export { type CarriedOut, type Computed, type Engine, type EngineCode, type Engi
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
 export { type Definitions, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
+export { toldKept } from './told-kept.ts'
 export { definitionOver, isFor, useOver } from './whole.ts'
 export { no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'

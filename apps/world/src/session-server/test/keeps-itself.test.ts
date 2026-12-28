@@ -6,7 +6,7 @@ import { type Answer, type Data, type Definition, type Done, type Line, type Nam
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { happenedIn } from '../../engines/lead-plant/panels/lead-events.ts'
 import { alone, start as startPlant, store } from '../../engines/lead-plant/test/definitions.ts'
-import { type Running, one, start, temporary } from './room.ts'
+import { type Running, one, start, temporary, two } from './room.ts'
 
 let running: Running | undefined, place: Awaited<ReturnType<typeof temporary>>
 beforeEach(async () => { place = await temporary() })
@@ -59,6 +59,43 @@ test('at sixty times the speed it keeps itself once in ten real seconds, and ele
   expect(ofItself()).toHaveLength(11)
 }, 30_000)
 
+test('set back at sixty times the speed, it goes forward again for ten real seconds', async () => {
+  running = await start(place.folder)
+  const session = await begun(undefined, 60)
+  await running.pass(39)
+  const times = (await backTo(session))!, [first, last] = [times[0]!, times.at(-1)!]
+  expect(times).toHaveLength(3)
+  // It was at 2,340 seconds, which no minute kept: it keeps itself there first, and lets go of none it may be set to.
+  const later = async (): Promise<number | undefined> => (await seen(session)).session!['goes forward to'], was = Math.floor((await seen(session)).session!.time!)
+  expect(was - last).toBeGreaterThan(400)
+  expect((await setBack(session, first)).done).toBe(true)
+  expect([await backTo(session), await later()]).toEqual([[first], was])
+  await running.pass(9)
+  expect(await later()).toBe(was)
+  // Back once more, and it goes forward to where it was all the same; and from then on it has ten seconds again.
+  expect((await setBack(session, first)).done).toBe(true)
+  await running.pass(9)
+  expect(await later()).toBe(was)
+  await running.pass(2)
+  // It kept itself, and of the times it left none is among those it goes back to.
+  expect([await backTo(session), await later()]).toEqual([[first, expect.closeTo(first + 600, -2)], undefined])
+}, 30_000)
+
+test('of as many as it holds it is set back to the first of them too, and only who may set it back makes it keep itself', async () => {
+  running = await start(place.folder, { keptHeld: 3 })
+  const session = await begun()
+  await running.pass(200)
+  const before = ofItself()
+  expect(await request(session, '/', 'set', { of: `session/${session}/time 60` }, { ...running, send: (_, message) => running!.send(two, message) } as Running)).toMatchObject({ done: false })
+  expect(ofItself()).toEqual(before)
+  expect((await setBack(session, 60)).done).toBe(true)
+  expect(await backTo(session)).toEqual([60])
+  const was = (await seen(session)).session!['goes forward to']!
+  expect(was).toBeGreaterThan(198)
+  expect((await setBack(session, was)).done).toBe(true)
+  expect(await backTo(session)).toEqual([60, 120, 180, was])
+}, 30_000)
+
 test('while its time stands it does not keep itself, and one that was set back is written as what it is of', async () => {
   running = await start(place.folder)
   const session = await begun()
@@ -93,6 +130,28 @@ test('past the total of the server the oldest go first, whosever they are, and a
   expect([...ofA, ...ofB].sort()).toEqual([120, 180, 180])
   expect(await setBack(a, 60)).toMatchObject({ done: false, because: 'name' })
   expect(running.told).toEqual([])
+}, 30_000)
+
+test('what is taken out is kept too, and goes with the oldest, also while the time stands; the end of the session takes it along', async () => {
+  running = await start(place.folder)
+  const session = await begun(), outs = () => running!.definitions.names(`session/${session}`, true).filter(name => name.includes('taken out'))
+  await request(session, '/', 'set', { session: { speed: 0 } })
+  const out = await request(session, '/count', 'take out') as Done
+  expect((out.was as { of: string }).of).toStartWith(`session/${session}/taken out `)
+  expect(outs()).toHaveLength(1)
+  expect(await request(session, '/', 'take in', out.was as Named<Data>)).toMatchObject({ done: true })
+  const bytes = Bun.file(join(place.folder, 'data', 'definitions', `${outs()[0]}.json`)).size
+  await request(session, '/', 'end')
+  expect(outs()).toEqual([])
+  await running.close(); await place.clean(); place = await temporary()
+  running = await start(place.folder, { keptBytes: Math.floor(2.5 * bytes) })
+  const again = await begun()
+  await request(again, '/', 'set', { session: { speed: 0 } })
+  const all: Done[] = []
+  for (let i = 0; i < 4; i += 1) { const one = await request(again, '/count', 'take out') as Done; all.push(one); expect((await request(again, '/', 'take in', one.was as Named<Data>)).done).toBe(true) }
+  expect(running.definitions.names(`session/${again}`, true).filter(name => name.includes('taken out'))).toHaveLength(2)
+  await request(again, '/count', 'take out')
+  expect(await request(again, '/', 'take in', all[0]!.was as Named<Data>)).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('kept for a while') })
 }, 30_000)
 
 test('on disk: how much there is, and which is the oldest, is known again after a start; one that is read may be written anew under its time', async () => {
