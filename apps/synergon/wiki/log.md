@@ -5075,3 +5075,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Not a base:** their facts are two components. They differ in every size, and a component with a base may not state parts of its own.
 - **Paints:** four, as the fact `paints` and the offer `paint`; all that is painted is the one material `paint`. No page repaints a copy yet.
 - **Not built:** a practice road of its own on the component page. On the Norway page it drives as every road vehicle.
+- **The page's heap in a tipping body runs to the tail** (28 December 2026, on a branch): `worlds/norway/session/carried.ts` (`slidIn`). A truck of
+  a session says only how full it is; the page's own heap lay as a low dome in the middle of the body however far it was tipped. Now, past the
+  slope the body's card says the stone holds (`repose`), the same amount lies as a wedge against the tail and the front of the floor goes bare.
+  How much is left is still what the machine says. Stone on the ground is the engine's and is drawn as told.

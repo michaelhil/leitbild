@@ -1,12 +1,15 @@
 // Stone that a machine of a session holds, and stone that falls from it. The session says two numbers of the machine, by the names its "3d" visual
 // shows them under: `full`, from 0 to 1, and `falls`, kg a second that leave it over an edge. It says no stone: what is drawn here is this page's own
 // heap and its own fall, made from the two numbers and from what the body's card of the library says of its bucket or its tipping body. How the stone
-// really lies in the machine the engine knows and does not tell; where it lies on the ground it does tell, and ./ground.ts draws that.
+// really lies in the machine the engine knows and does not tell; where it lies on the ground it does tell, and ./ground.ts draws that. In a tipping
+// body that is tipped past the slope the card says the stone holds, the page's heap runs to the tail and the front of the floor goes bare.
 import * as THREE from "three"; import { Heap } from "../../../shared/ground.ts"; import { Falling } from "../../../packages/place/chips.ts"; import type { Lying } from "../../../packages/place/link.ts"; import { Crushed, Stone } from "../stone.ts"; import type { Vehicle } from "../vehicle.ts";
 
 /** What a card says a simulation of the body runs with. */ export type Values = Readonly<Record<string, unknown>>;
 /** m a square of the stone in a tipping body; the part of an edge's width that stone runs over; rad: tipped further than this, a body lets its stone out over its tail. */
 const CELL = .1, RUNS = .45, TIPPED = .1;
+/** How much higher than a level load of the sides' height the page's heap may lie in a tipping body: as high as its middle lies when the body is full. */
+const HEAPED = 1.25;
 /** The parts of the library's bodies that hold stone: a loader's bucket and a truck's tipping body, as their cards' joints name them. */
 const BUCKET = "C_bucket", BODY = "C_tipper_body";
 const number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x), numbers = (x: unknown): x is number[] => Array.isArray(x) && x.length > 1 && x.every(number);
@@ -38,15 +41,31 @@ function bucket(node: THREE.Object3D, v: Values): Holds | undefined {
 /** Lays a low heap into a field of `n` by `m` squares: a quarter higher than `level` in the middle and half as high in the corners, on the whole as
  *  much as a level load of that height. */
 export const heapedIn = (heights: Int32Array, n: number, m: number, level: number) => { for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { const a = (x + .5) / n * 2 - 1, b = (y + .5) / m * 2 - 1; heights[y * n + x] = Math.round(level * (1.25 - .375 * (a * a + b * b))); } };
-/** A tipping body: the stone lies in it as a low heap of this page's own, highest in the middle, that holds `full` of the body up to its sides. Where its
- *  box is on the part that tips stands on the card: as long, wide and high at the sides, its front so far ahead, its floor so high, its hinge so far behind and up. */
+/** Lays the same heap as it lies in a body that is tipped: from the tail (the first square of a row) towards the front the stone holds at most `climbs`
+ *  higher from one square to the next, which is less than nothing once the body is tipped past the slope the stone holds. What lies steeper runs
+ *  towards the tail, square by square, and none of it sideways; then it lies against the tail and the front of the floor is bare. None is higher than
+ *  `most`: what would be is on its way out and is not laid. Where nothing runs it is `heapedIn`'s heap to the unit. */
+export const slidIn = (heights: Int32Array, n: number, m: number, level: number, climbs: number, most: number) => {
+  heapedIn(heights, n, m, level); const row = new Float64Array(n);
+  for (let y = 0; y < m; y++) {
+    let runs = false; for (let x = 0; x < n; x++) { const h = row[x] = heights[y * n + x]!; if (h > most || x > 0 && h - row[x - 1]! > climbs) runs = true; } if (!runs) continue;
+    // from the front to the tail, again and again, until none lies steeper than it holds by more than a unit
+    for (let again = 0, over = Infinity; again < 4000 && over > 1; again++) { over = 0; for (let x = n - 1; x > 0; x--) { const goes = Math.min(row[x]!, (row[x]! - row[x - 1]! - climbs) / 2); if (goes > 0) { row[x] -= goes; row[x - 1] += goes; if (goes > over) over = goes; } } }
+    for (let x = 0; x < n; x++) heights[y * n + x] = Math.round(Math.min(most, row[x]!));
+  }
+};
+/** A tipping body: the stone lies in it as a low heap of this page's own, highest in the middle, that holds `full` of the body up to its sides, and
+ *  runs to the tail as the body tips past the slope the stone holds (`slidIn`). Where its box is on the part that tips stands on the card: as long,
+ *  wide and high at the sides, its front so far ahead, its floor so high, its hinge so far behind and up; and the slope the stone holds, in degrees. */
 function body(node: THREE.Object3D, v: Values): Holds | undefined {
-  const { long, wide, side, ahead, floor, hingeX, hingeZ } = v; if (!number(long) || !number(wide) || !number(side) || !number(ahead) || !number(floor) || !number(hingeX) || !number(hingeZ)) return undefined;
-  const n = Math.round(long / CELL), m = Math.round(wide / CELL), step = 1e-5, heights = new Int32Array(n * m), x0 = ahead - long + hingeX, y0 = -m * CELL / 2, z0 = floor - hingeZ, on = fieldOn(node, "body-load", n, m, CELL, step, heights, { x: x0, y: y0, z: z0 }); let seen = -1;
+  const { long, wide, side, ahead, floor, hingeX, hingeZ, repose } = v; if (!number(long) || !number(wide) || !number(side) || !number(ahead) || !number(floor) || !number(hingeX) || !number(hingeZ) || !number(repose)) return undefined;
+  const n = Math.round(long / CELL), m = Math.round(wide / CELL), step = 1e-5, heights = new Int32Array(n * m), x0 = ahead - long + hingeX, y0 = -m * CELL / 2, z0 = floor - hingeZ, on = fieldOn(node, "body-load", n, m, CELL, step, heights, { x: x0, y: y0, z: z0 }); let seen = "";
+  const holds = Math.tan(repose * Math.PI / 180), most = HEAPED * side / step;
   const half = wide * RUNS, tail = [new THREE.Vector3(x0, half, z0), new THREE.Vector3(x0, -half, z0)] as const, rim = (y: number) => [new THREE.Vector3(x0 + long * .2, y, z0 + side), new THREE.Vector3(x0 + long * .8, y, z0 + side)] as const;
   return { ...on, lay: (full) => {
-      const level = Math.round(Math.max(0, Math.min(1, full)) * side / step); if (level === seen) return false; seen = level;
-      heapedIn(heights, n, m, level); all(on.lying); return on.stone.show();
+      // to a hundredth of a radian of its tilt: the heap is laid anew some fifty times while a body rises
+      const level = Math.round(Math.max(0, Math.min(1, full)) * side / step), tip = Math.round(Math.max(0, raised(node)) * 100) / 100, now = `${level} ${tip}`; if (now === seen) return false; seen = now;
+      slidIn(heights, n, m, level, (holds - Math.tan(tip)) * CELL / step, most); all(on.lying); return on.stone.show();
     },
     // tipped, over its tail; else over the side that is the lower
     edge: () => { if (raised(node) > TIPPED) return tail; const left = rim(wide / 2), right = rim(-wide / 2); return left[0].clone().applyMatrix4(node.matrixWorld).y <= right[0].clone().applyMatrix4(node.matrixWorld).y ? left : right; } };

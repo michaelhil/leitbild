@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -210,5 +210,22 @@ test("stone in a machine: how full it is and what falls from it are read from it
   expect(heights.reduce((sum, h) => sum + h, 0) / (n * m) / level).toBeCloseTo(1, 3);
   expect(heights[12 * n + 29]! / level).toBeCloseTo(1.25, 2); expect(heights[0]! / level).toBeCloseTo(.5, 1); expect(Math.min(...heights)).toBeGreaterThan(0);
   heapedIn(heights, n, m, 0); expect(Math.max(...heights)).toBe(0);
+});
+
+test("the page's heap in a tipping body: as before until the body is tipped past the slope the stone holds, then against the tail, as much as before", () => {
+  // the library's truck: a body of 58 by 24 squares of 0.1 m, sides of 1 m, stone that holds 36 degrees; heights in hundred-thousandths of a metre
+  const n = 58, m = 24, unit = 1e-5, side = 100_000, most = 1.25 * side, climbs = (tip: number) => (Math.tan(36 * Math.PI / 180) - Math.tan(tip * Math.PI / 180)) * .1 / unit;
+  const sum = (h: Int32Array) => h.reduce((a, b) => a + b, 0), middle = (h: Int32Array) => { let at = 0; for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) at += h[y * n + x]! * (x + .5); return at / sum(h) * .1; };
+  const laid = (full: number, tip: number) => { const h = new Int32Array(n * m); slidIn(h, n, m, full * side, climbs(tip), most); return h; }, heap = (full: number) => { const h = new Int32Array(n * m); heapedIn(h, n, m, full * side); return h; };
+  // level, and on the way up while the stone still holds: the same heap to the unit
+  for (const full of [.2, .6, 1]) for (const tip of [0, 6, 12]) expect([full, tip, [...laid(full, tip)]]).toEqual([full, tip, [...heap(full)]]);
+  // tipped to 45 degrees with the body half full: hardly any is lost, the front of the floor is bare, the tail holds more, and where stone lies under the most it falls towards the front
+  const was = heap(.5), now = laid(.5, 45); expect(Math.abs(sum(now) - sum(was)) / sum(was)).toBeLessThan(.002); expect(middle(now)).toBeLessThan(middle(was) - 1);
+  for (let y = 0; y < m; y++) { expect(now[y * n + n - 1]).toBe(0); expect(now[y * n]).toBeGreaterThan(was[y * n]!); for (let x = 1; x < n; x++) if (now[y * n + x]! > 0 && now[y * n + x - 1]! < most) expect(now[y * n + x]! - now[y * n + x - 1]!).toBeLessThanOrEqual(Math.ceil(climbs(45)) + 4); }
+  // the further it is tipped, the nearer the tail; none higher than the most, and what has no room under it is not laid
+  let before = Infinity; for (const tip of [20, 28, 36, 44, 50]) { const h = laid(.8, tip), at = middle(h); expect(at).toBeLessThanOrEqual(before + 1e-9); before = at; expect(Math.max(...h)).toBeLessThanOrEqual(most); expect(Math.min(...h)).toBeGreaterThanOrEqual(0); }
+  const full = laid(1, 50); expect(sum(full)).toBeLessThan(sum(heap(1))); expect(Math.max(...full)).toBe(most);
+  // an empty body holds nothing however it stands
+  expect(Math.max(...laid(0, 45))).toBe(0);
 });
 
