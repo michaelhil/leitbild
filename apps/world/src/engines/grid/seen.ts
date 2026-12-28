@@ -15,8 +15,8 @@ export type Row = { readonly name: string; readonly label: string; readonly says
 
 /** How many alarms are open, counted as their list counts them: those that stand, and those whose cause is gone and that nobody has acknowledged. */
 export const alarmsInWords = (all: All, grid: string): string => {
-  const open = (all.get(`${grid}/alarms`)?.contains ?? []).flatMap(name => all.get(name)?.variables ?? []).filter(({ standing, acknowledged }) => standing === true || acknowledged === false)
-  const unseen = open.filter(({ acknowledged }) => acknowledged === false).length
+  const open = (all.get(`${grid}/alarms`)?.contains ?? []).map(name => all.get(name)?.variables ?? {}).filter(is => is.standing === true || is.acknowledged === false)
+  const unseen = open.filter(is => is.acknowledged === false).length
   return `Alarms: ${open.length} open${unseen > 0 ? `, ${unseen} not acknowledged` : ''}`
 }
 
