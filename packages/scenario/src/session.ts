@@ -1,8 +1,8 @@
 // A session (54 to 81): it lets messages in one after the other, lets the time run, and rests, goes on and ends.
 // It has no time of its own making: real seconds pass when `pass` says so, and its name is given.
 
-import { carriesAll, end, round } from './engines.ts'
-import { type Fault, type Named, copyOf } from './data.ts'
+import { type NotGiven, carriesAll, end, letStand, round } from './engines.ts'
+import { type Named, copyOf, inOneText } from './data.ts'
 import type { Answer, Definition, Listed, Refused, RoleForm, Use } from './form.ts'
 import type { Agent, Given, LookSent, RequestSent, Session, Started, Told } from './given.ts'
 import { type Inside, comes, whenLeft } from './inside.ts'
@@ -17,7 +17,6 @@ import { carry, carryOpen, requestsOfEngines, staysOf } from './request.ts'
 import { insideOf, startEngines } from './start.ts'
 import { type Who, whoOf } from './whole.ts'
 
-const words = (faults: readonly Fault[]): string => faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
 /** How a look with no session tells a session that rests to an agent, from the definition it was written as (87): undefined where
  *  the agent neither started it nor has a role in it. Nothing goes on for it. */
 export const listedFrom = (written: Definition, agent: Agent): Listed | undefined => {
@@ -31,7 +30,7 @@ export const listedFrom = (written: Definition, agent: Agent): Listed | undefine
     : { name: plainName(written.name).split('/')[1]!, scenario: written.of ?? '', is: 'resting', roles }
 }
 const right = (agent: Agent): string | undefined => {
-  const written = typeof agent === 'string' ? agent : agent.agent, comesFor = typeof agent === 'string' ? undefined : agent.for
+  const { agent: written, for: comesFor } = typeof agent === 'string' ? { agent } : agent
   if (readAgent(written) === undefined) return `"${written}" does not say an agent.`
   return comesFor !== undefined && !isPart(comesFor) ? `"${comesFor}" is no name of a person.` : undefined
 }
@@ -55,6 +54,8 @@ export const startSession = async (given: Given): Promise<Started> => {
     last = now.catch(() => undefined)
     return now
   }
+  /** What rests or has ended is left as it is. */
+  const whileItRuns = <T>(does: (now: Inside) => Promise<T>, other: T): Promise<T> => inTurn(async () => (on === undefined ? other : does(on)))
   /** Looks that are not held open wait for the requests their agent sent before them, and for no engine that computes (92). */
   const looks = new Set<() => void>(), requests = new Set<Who>()
   const withLooks = (now: Inside): Inside => { now.looks = () => { for (const answers of [...looks]) answers() }; return now }
@@ -70,21 +71,15 @@ export const startSession = async (given: Given): Promise<Started> => {
     written = undefined
     return again
   }
-  type Not = Awaited<ReturnType<typeof carriesAll>>
   /** The session whole, with all its engines carry (39); one that cannot give it stands in what is written. */
-  const whole = async (now: Inside, not?: Not): Promise<Definition> => {
-    for (const { engine, why } of not ?? await carriesAll(now, nearIn(now.copy).engines)) {
-      const here = now.copy.get(engine)!
-      now.copy.put({ ...here, engine: { ...here.engine!, stands: { time: now.time, why } } })
-    }
+  const whole = async (now: Inside, not?: readonly NotGiven[]): Promise<Definition> => {
+    for (const { engine, why } of not ?? await carriesAll(now, nearIn(now.copy).engines)) letStand(now, engine, why)
     return atRest(now)
   }
   /** Engines read what was requested and they have not read, and what they request then is carried out. */
   const settle = async (now: Inside): Promise<void> => { await round(now, now.time, 'once more'); await requestsOfEngines(now) }
   /** Writes what a session at rest would be, and runs on. A request that is open has no line yet: only what it did is written. */
-  const write = async (): Promise<void> => {
-    if (on === undefined || is !== 'running') return
-    const now = on
+  const write = async (now: Inside): Promise<void> => {
     await settle(now)
     await given.definitions.write(await asKept(now, () => whole(now)))
   }
@@ -94,9 +89,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     return does().finally(() => { journal.back(), now.later.length = waits })
   }
   const stands = (now: Inside): boolean => nearIn(now.copy).engines.some(engine => now.copy.get(engine)!.engine!.stands !== undefined)
-  const keepItself = async (held: number, writes: boolean): Promise<Not> => {
-    if (on === undefined || is !== 'running') return []
-    const now = on
+  const keepItself = async (now: Inside, held: number, writes: boolean): Promise<readonly NotGiven[]> => {
     await settle(now)
     const keeps = !stands(now)
     if (!keeps && !writes) return []
@@ -115,9 +108,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     for (const one of go) await given.definitions.takeAway(one.name)
     return made.not
   }
-  const rest = async (): Promise<void> => {
-    if (on === undefined || is !== 'running') return
-    const now = on
+  const rest = async (now: Inside): Promise<void> => {
     endRequests(now, 'all')
     await settle(now)
     written = await whole(now)
@@ -146,7 +137,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     const large = tooLarge(on?.limits ?? given.limits ?? {}, x)
     if (large !== undefined) return large
     const read = checkMessage(x), of = read.data
-    if (of === undefined) return no('message', `The message is not understood: ${words(read.faults)}.`,
+    if (of === undefined) return no('message', `The message is not understood: ${inOneText(read.faults)}.`,
       'Send one of the four messages, as the guide writes them.')
     // What an agent sends and is told is its own: writing into it later changes nothing here.
     const sent = copyOf(of), tells: Told | undefined = told && (answer => told(copyOf(answer)))
@@ -206,7 +197,7 @@ export const startSession = async (given: Given): Promise<Started> => {
   /** Lets go every agent that did not come from a role for as long as the role says (53). An open look counts as one that comes. */
   const letGo = (now: Inside): void => {
     for (const open of now.openLooks) comes(now, open.role, open.who.agent)
-    for (const open of now.openRequests.values()) comes(now, open.from, open.who.agent)
+    for (const open of now.openRequests.values()) comes(now, open.sent.from, open.who.agent)
     for (const role of nearIn(now.copy).roles) {
       const here = now.copy.get(role)!, letsGo = here.role!['when left']
       if (letsGo === undefined) continue
@@ -216,9 +207,9 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (stay.length < here.role!['taken by'].length) now.copy.put({ ...here, role: { ...here.role!, 'taken by': stay } })
     }
   }
-  const pass = async (seconds: number): Promise<void> => {
-    if (on === undefined || is !== 'running' || !(seconds > 0)) return
-    const now = on, port = given['real time'], began = port?.now() ?? 0, from = now.time, spent = (): number =>
+  const pass = async (now: Inside, seconds: number): Promise<void> => {
+    if (!(seconds > 0)) return
+    const port = given['real time'], began = port?.now() ?? 0, from = now.time, spent = (): number =>
       (port === undefined ? 0 : port.now() - began)
     let slow = false
     for (let still = seconds; still > 1e-9;) {
@@ -228,7 +219,7 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (to > now.time) { await round(now, to); await requestsOfEngines(now) }
       still -= real, now.real += real, now.left += real
       if (now.openLooks.size > 0 || now.openRequests.size > 0) now.left = 0
-      if (left.it !== 'runs on' && now.left >= left.after - 1e-9) { await (left.it === 'ends' ? ends(now) : rest()); return }
+      if (left.it !== 'runs on' && now.left >= left.after - 1e-9) { await (left.it === 'ends' ? ends(now) : rest(now)); return }
       letGo(now)
       // The time never runs ahead of an engine: where the seconds are used up, what was not computed is not made up (33).
       if (!slow && port !== undefined && spent() > seconds && still > 1e-9) slow = true
@@ -246,11 +237,11 @@ export const startSession = async (given: Given): Promise<Started> => {
         now.copy.get(role)!.role!['taken by'].includes(who.agent))
       return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.get('/')!.of, is: 'running', roles }
     },
-    rest: () => inTurn(rest), write: () => inTurn(write),
-    isToKeepItself: every => on !== undefined && is === 'running' && Math.floor(on.time / every) > Math.floor(on.keptAt / every) && !stands(on),
-    keepItself: (held, writes = false) => inTurn(() => keepItself(held, writes)),
+    rest: () => whileItRuns(rest, undefined), write: () => whileItRuns(write, undefined),
+    isToKeepItself: every => on !== undefined && Math.floor(on.time / every) > Math.floor(on.keptAt / every) && !stands(on),
+    keepItself: (held, writes = false) => whileItRuns(now => keepItself(now, held, writes), []),
     wasLetGo: name => { if (on !== undefined) on.goesBackTo = on.goesBackTo.filter(one => one.name !== name) },
-    pass: seconds => inTurn(() => pass(seconds)),
+    pass: seconds => whileItRuns(now => pass(now, seconds), undefined),
   }
   const faults = faultsNow(first, () => true)
   return { session, answer: copyOf<Answer>({

@@ -1,12 +1,11 @@
 // The four messages, and what is sent with the actions every component offers.
 // Who the agent is, the server says: no message carries it (83). A message that is not understood is refused whole (106).
 
-import { type Check, type Checked, type Data, type Fault, type Named, checked, dataWithNames, either, isNamed, oneOf, shape, text, under,
+import { type Check, type Checked, type Data, type Fault, type Named, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
   whole, wrong, yes } from './data.ts'
-import { BY_SESSION, NAMES, type Use, allNoneOrSeconds, forAgents, use, useAsSent } from './form.ts'
+import { NAMES, type Use, allNoneOrSeconds, forAgents, use, useAsSent } from './form.ts'
 import { SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isSessionAction,
   part } from './names.ts'
-import { action, spec } from './spec.ts'
 
 export type LookAtDefinitionsMessage = { readonly do: 'look at definitions'; readonly name?: string; readonly word?: string; readonly after?: string }
 export type StartMessage = { readonly do: 'start'; readonly scenario: string }
@@ -44,8 +43,7 @@ const takeIn = shape<TakeIn>({ ...useAsSent, name: part, component: fullComponen
     wrong(faults, here, 'take in is sent "of", a definition, or "component", a component of this session: not both and not neither')
 })
 const leave = shape<Leave>({ who: agent })
-const nothing = (name: string): Check<undefined> => (x, here, faults) => void (x === undefined
-  || (isNamed(x) && Object.keys(x).length === 0) || wrong(faults, here, `"${name}" is sent nothing`))
+const nothing = (name: string): Check<unknown> => held<unknown>(x => x === undefined || same(x, {}), `"${name}" is sent nothing`, undefined)
 /** What is sent with each action of the session: a check of `with`. */
 const sent: { readonly [A in SessionAction]: Check<unknown> } = {
   set: use, keep, 'take in': takeIn, 'take out': nothing('take out'), take: nothing('take'), end: nothing('end'),
@@ -91,16 +89,7 @@ export const checkMessage = checked(message)
 
 /** The names of the form, in one place: each row of the table with its names. Where the model reads, a name that is not in its row is refused. */
 export const FORM: Named<readonly string[]> = {
-  'a definition': NAMES.definition, 'a use': NAMES.use, 'one property, parameter, variable': spec.names, 'an action': action.names,
-  engine: NAMES.engine, 'a file': NAMES.file, limits: NAMES.limits,
-  'a session, in the answer to a look with no session': NAMES.listed, role: NAMES.role, session: NAMES.session, 'when left': NAMES.whenLeft,
-    at: NAMES.at, link: NAMES.link, 'a visual': NAMES.visual,
-  'a line': NAMES.line, 'a message': [...new Set([lookAtDefinitions, start, look, request, takeAway].flatMap(does => does.names))],
-    'an answer': NAMES.answer,
-  'sent with keep': keep.names, 'sent with take in': ['name', 'component'], 'sent with leave': leave.names,
-  'written by the session only, at a component': BY_SESSION['at a component'],
-    'written by the session only, under engine': BY_SESSION['under engine'],
-  'written by the session only, under role': BY_SESSION['under role'], 'written by the session only, under session': BY_SESSION['under session'],
-  'among the variables': ['at'],
+  ...NAMES, 'a message': [...new Set([lookAtDefinitions, start, look, request, takeAway].flatMap(does => does.names))],
+  'sent with keep': keep.names, 'sent with take in': ['name', 'component'], 'sent with leave': leave.names, 'among the variables': ['at'],
   'a name': ['/', '.', '..', '#', 'session', 'agent'], 'actions of the session': SESSION_ACTIONS,
 }

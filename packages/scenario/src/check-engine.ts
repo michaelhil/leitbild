@@ -1,12 +1,12 @@
 // The standard check of an engine (40): keep, start from what was kept, compute further, and compare with the session that went on,
 // with nothing written down. When it first computes, what others may still take in is not there (34), and it goes on. Every engine passes it before it is used. It is exported, so a test of an engine is one call.
 
-import { type Data, type Named, isNamed, saidOf } from './data.ts'
+import { type Data, type Named, isNamed, saidOf, tidy } from './data.ts'
 import type { Definitions } from './definitions.ts'
 import { type EngineCode, type Read, isRefusal } from './engine.ts'
 import type { Answer, Definition, Refused, Seen, Use } from './form.ts'
 import type { Given, Session } from './given.ts'
-import { fullName, isIn, plainName, withNoVariable } from './names.ts'
+import { fullName, inScenario, isIn, plainName, withNoVariable } from './names.ts'
 import { startSession } from './session.ts'
 
 export type EngineTried = {
@@ -50,11 +50,9 @@ const notThereYet = (code: Named<EngineCode>, tell: (fault: string) => void): Na
       if (hidden.size === 0) return engine.compute(to, read)
       const less = Object.assign(Object.create(read) as Read, { component: (name: string) => (hidden.has(name) ? undefined : read.component(name)) })
       const not = (why: string): void => tell(`${read.engine} does not leave a name for its next computing: when it first computes, ${[...hidden].join(', ')} may not be there yet. ${why}`)
-      try {
-        const gave = await engine.compute(to, less)
-        if (isRefusal(gave)) not(gave.why)
-        return gave
-      } catch (failure) { not(`Its code failed: ${String(failure)}`); throw failure }
+      const gave = await (async () => engine.compute(to, less))().catch((failure: unknown) => { not(`Its code failed: ${String(failure)}`); throw failure })
+      if (isRefusal(gave)) not(gave.why)
+      return gave
     } }
   }]))
 }
@@ -72,17 +70,13 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     [withDesk]: { form: 'definition/1', name: `${withDesk}#1`, means: 'The scenario with the desk of the check.', of: base.name,
       contains: { [DESK]: { of: desk } } },
   }
-  const port: Definitions = {
-    read: name => saidOf(more, plainName(name)) ?? definitions.read(name), write: one => definitions.write(one), takeAway: name =>
-      definitions.takeAway(name),
-    find: name => saidOf(more, plainName(name))?.name ?? definitions.find(name), names: (under, every) => definitions.names(under, every),
-  }
+  const port = Object.assign(Object.create(definitions) as Definitions, {
+    read: (name: string) => saidOf(more, plainName(name)) ?? definitions.read(name),
+    find: (name: string) => saidOf(more, plainName(name))?.name ?? definitions.find(name),
+  })
   const start = async (name: string, scenario: string, code = tried.code): Promise<Session | undefined> => {
-    const { session, answer } = await startSession({
-      definitions: port, code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}), ...(tried.programs ? { programs: tried.programs } : {}),
-        ...(tried['program files'] ? { 'program files': tried['program files'] } : {}),
-        ...(tried.step ? { step: tried.step } : {}),
-    })
+    const { files, programs, 'program files': programFiles, step } = tried
+    const { session, answer } = await startSession(tidy<Given>({ definitions: port, code, name, by: BY, scenario, files, programs, 'program files': programFiles, step }))
     if (session === undefined) faults.push(`${scenario}: ${(answer as Refused).why}`)
     return session
   }
@@ -93,14 +87,13 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
       'its speed is not set')
   }
   const all = async (session: Session): Promise<ReadonlyMap<string, Use>> => {
-    const out = new Map<string, Use>()
-    const walk = async (name: string): Promise<void> => {
-      const answer = say(await session.look(BY, { from, component: name }), `a look at ${name}`), seen = answer.done ? answer.seen as Seen : undefined
-      if (seen === undefined) return
-      out.set(name, seen as Use)
-      for (const inner of Object.keys(seen.contains ?? {})) await walk(name === '/' ? `/${inner}` : `${name}/${inner}`)
+    const out = new Map<string, Use>(), names = ['/']
+    for (let name = names.pop(); name !== undefined; name = names.pop()) {
+      const answer = say(await session.look(BY, { from, component: name }), `a look at ${name}`), at = name
+      if (!answer.done) continue
+      out.set(name, answer.seen as Use)
+      names.push(...Object.keys((answer.seen as Seen).contains ?? {}).map(inner => inScenario(at, inner)).reverse())
     }
-    await walk('/')
     return out
   }
   const first = 'check-of-engine-1', as = `session/${first}/kept`

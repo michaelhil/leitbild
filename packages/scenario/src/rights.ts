@@ -24,20 +24,18 @@ export const rightsOf = (role: InCopy | undefined): Rights => {
 export const hasTaken = (agent: string, role: InCopy | undefined): boolean => role?.role?.['taken by'].includes(agent) === true
 
 /** The names in data, each with the full name it leads to, `.variable` with it: only what is of the sort `name`. */
-export const namesIn = (specs: Named<Spec> | undefined, said: Named<Data>, scenario: string): { readonly under: string; readonly to: string }[] =>
-  Object.entries(said).flatMap(([under, x]) => {
-    const spec = saidOf(specs, under), sort = spec && sortOf(spec)
-    const all = sort === 'name' ? [x] : Array.isArray(sort) && sort[0] === 'name' && Array.isArray(x) ? x : []
-    return all.flatMap(name => { const to = typeof name === 'string' ? fullName(scenario, name) : undefined; return to === undefined ? []
-      : [{ under, to }] })
-  })
+export const namesIn = (specs: Named<Spec> | undefined, said: Named<Data>, scenario: string): { readonly under: string; readonly to: string }[] => {
+  const all: { readonly under: string; readonly to: string }[] = []
+  withNames(specs, said, (name, under) => { const to = fullName(scenario, name); if (to !== undefined) all.push({ under, to }); return name })
+  return all
+}
 /** Data with every name in it written anew. `anew` gives undefined for a name that goes. */
-export const withNames = (specs: Named<Spec> | undefined, said: Named<Data>, anew: (name: string) => string | undefined): Named<Data> =>
+export const withNames = (specs: Named<Spec> | undefined, said: Named<Data>, anew: (name: string, under: string) => string | undefined): Named<Data> =>
   Object.fromEntries(Object.entries(said).flatMap(([under, x]): [string, Data][] => {
     const spec = saidOf(specs, under), sort = spec && sortOf(spec)
-    if (sort === 'name' && typeof x === 'string') { const now = anew(x); return now === undefined ? [] : [[under, now]] }
+    if (sort === 'name' && typeof x === 'string') { const now = anew(x, under); return now === undefined ? [] : [[under, now]] }
     if (Array.isArray(sort) && sort[0] === 'name' && Array.isArray(x))
-      return [[under, x.flatMap(name => (typeof name === 'string' ? anew(name) ?? [] : [name]))]]
+      return [[under, x.flatMap(name => (typeof name === 'string' ? anew(name, under) ?? [] : [name]))]]
     return [[under, x]]
   }))
 /** Data with full names, for an engine, which reads no name from somewhere. */

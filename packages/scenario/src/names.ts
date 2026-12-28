@@ -1,6 +1,6 @@
 // A name: of a definition, of a component in a session, of an agent. The rule of names stands here once.
 
-import { type Check, wrong } from './data.ts'
+import { type Check, held } from './data.ts'
 
 const PART = /^[a-z0-9](?:[a-z0-9]|[ -](?=[a-z0-9])){0,63}$/
 /** One part of a name: 1 to 64 signs, small letters and digits, and inside it single spaces and hyphens. */
@@ -84,8 +84,8 @@ export const readAgent = (x: string): { readonly is: 'person' | 'ai' | 'engine';
   return is === 'engine' && readComponentName(name)?.full === true && !name.includes('.') ? { is, name } : undefined
 }
 
-const nameCheck = (ok: (x: string) => boolean, what: string): Check<string> => (x, here, faults) =>
-  typeof x === 'string' && ok(x) ? x : (wrong(faults, here, `${JSON.stringify(x)} is not ${what}`), '')
+const nameCheck = (ok: (x: string) => boolean, what: string): Check<string> =>
+  held(x => typeof x === 'string' && ok(x), x => `${JSON.stringify(x)} is not ${what}`, '')
 export const part = nameCheck(isPart, 'a name of one part: small letters, digits, and inside it single spaces and hyphens')
 export const definitionName = nameCheck(x => readDefinitionName(x) !== undefined,
   'the name of a definition: 1 to 4 parts joined by "/", and its number after "#"')

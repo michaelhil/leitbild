@@ -4,9 +4,9 @@
 import { namesWrongIn, wrongIn } from './check.ts'
 import { refusedFor } from './change.ts'
 import { type InCopy, copyWith, within } from './copy.ts'
-import { type Data, type Named, same, saidOf, tidy } from './data.ts'
+import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } from './data.ts'
 import { type Definition, type Line, type Refused, type RoleForm, type SessionForm, type Use, checkDefinition } from './form.ts'
-import { type Growing, grow } from './grow.ts'
+import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { chosen, toldOne } from './lines.ts'
@@ -25,14 +25,12 @@ type Writing = {
   readonly on: Inside; readonly style: Style; readonly root: string
   /** The numbered definition of each component: of what is kept, the first that is not a session's own (69). */
   readonly of: ReadonlyMap<string, string>
-  readonly growing: Growing
   /** The lines of a log that go along. */
   readonly lines?: (log: string) => readonly Line[]
   /** What is told of one component to a role that may not see all of it. */
   readonly told?: (here: InCopy, use: Use) => Use
 }
 type Base = ReadonlyMap<string, InCopy>
-type Mutable<T> = { -readonly [name in keyof T]: T[name] }
 
 const writing = async (on: Inside, style: Style, root: string, lines?: Writing['lines']): Promise<Writing> => {
   const of = new Map<string, string>()
@@ -41,10 +39,10 @@ const writing = async (on: Inside, style: Style, root: string, lines?: Writing['
     while (style === 'kept' && name.startsWith('session/')) name = (await on.reader.read(name))?.of ?? ''
     of.set(here.name, name)
   }
-  return { on, style, root, of, growing: { reader: on.reader, time: 0 }, ...(lines ? { lines } : {}) }
+  return { on, style, root, of, ...(lines ? { lines } : {}) }
 }
 const grown = async (w: Writing, name: string, of: string): Promise<Base> =>
-  new Map((await grow(w.growing, name, { of })).here.map(here => [here.name, here]))
+  new Map((await grow({ reader: w.on.reader, time: 0 }, name, { of })).here.map(here => [here.name, here]))
 /** What differs of names and data; null for what is not said any more. */
 const differs = (below: Named<Data>, now: Named<Data>, saysNull = false): Named<Data> | undefined => {
   const out = Object.fromEntries([...new Set([...Object.keys(below), ...Object.keys(now)])]
@@ -77,12 +75,9 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   if (parameters !== undefined) use.parameters = parameters
   if (variables !== undefined) use.variables = variables
   if (here.role !== undefined) {
-    const role: Mutable<RoleForm> = {}
-    for (const list of ['for', 'sees', 'requests', 'changes'] as const) if (!same(here.role[list], below.role![list])) role[list] = here.role[list]
-    if (!same(here.role['when left'], below.role!['when left'])) role['when left'] = here.role['when left'] ?? null
-    if (here.role['at most'] !== below.role!['at most']) role['at most'] = here.role['at most'] ?? null
-    if (w.style === 'rests' && here.role['taken by'].length > 0) role['taken by'] = here.role['taken by']
-    if (Object.keys(role).length > 0) use.role = role
+    const { 'taken by': takenBy, ...now } = here.role, { 'taken by': _by, ...before } = below.role!
+    const role = { ...differs(before as Named<Data>, now as Named<Data>), ...(w.style === 'rests' && takenBy.length > 0 ? { 'taken by': takenBy } : {}) }
+    if (Object.keys(role).length > 0) use.role = role as RoleForm
   }
   if (here.engine !== undefined && w.style !== 'sent')
     use.engine = { 'computed to': here.engine['computed to'], ...(w.style === 'rests' && here.engine.stands ? { stands: here.engine.stands } : {}) }
@@ -141,12 +136,11 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!), ...(own ? { 'last line': on.count } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
   })
   const { faults } = checkDefinition(written)
-  if (faults !== undefined) return no('data', `It cannot be written: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`,
+  if (faults !== undefined) return no('data', `It cannot be written: ${inOneText(faults)}.`,
     'Mend it, and keep it then.')
   const whole = await on.reader.whole(written, who)
   if (typeof whole === 'string') return no('name', `It would not start: ${whole}.`, 'Keep what it is of under a name of yours first.')
-  const { time: _time, ...growing } = w.growing
-  const again = await grow({ reader: growing.reader, who, time: on.time, brings: true, limits: on.limits }, root, { of: sent.as }, whole)
+  const again = await grow({ reader: on.reader, who, time: on.time, brings: true, limits: on.limits }, root, { of: sent.as }, whole)
   // A name that leads out of what is kept is not held against it: where it is taken in decides that (71).
   const made = copyWith(again.here), names = again.here.map(here => here.name), wrong = again.refused.length > 0 ? again.refused
     : [...wrongIn(made, names), ...namesWrongIn(made, names).filter(one => root === '/' || isIn(one.to!, root))]

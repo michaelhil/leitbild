@@ -1,15 +1,14 @@
 // Which lines do not count now (76): those the session was set back over. What was written stays as it is; the session holds from which
 // number to which, and which line did it, and says it with each line it tells.
 
+import { firstPlace } from './data.ts'
 import type { Line } from './form.ts'
 
 /** From one number to another, in their order and none over another: the lines a `set` made undone. `by`: the number of its line. */
 export type Undone = readonly { readonly first: number; readonly last: number; readonly by: number }[]
 
 export const undoneBy = (undone: Undone, n: number): number | undefined => {
-  let least = 0, most = undone.length
-  while (least < most) { const middle = (least + most) >> 1; if (undone[middle]!.last < n) least = middle + 1; else most = middle }
-  const one = undone[least]
+  const one = undone[firstPlace(undone.length, place => undone[place]!.last >= n)]
   return one !== undefined && one.first <= n ? one.by : undefined
 }
 /** As a line is told and written: with the number of the line that made it undone, and with none where it counts. */
@@ -64,11 +63,7 @@ const listed = (length: number, at: (place: number) => Line): readonly Line[] =>
 export const thatCount = (undone: Undone, lines: readonly Line[]): readonly Line[] => {
   if (undone.length === 0 || lines.length === 0) return lines
   /** The place of the first line with this number or a later one. */
-  const from = (n: number): number => {
-    let least = 0, most = lines.length
-    while (least < most) { const middle = (least + most) >> 1; if (lines[middle]!.n >= n) most = middle; else least = middle + 1 }
-    return least
-  }
+  const from = (n: number): number => firstPlace(lines.length, place => lines[place]!.n >= n)
   const parts: { readonly start: number; readonly end: number; readonly at: number }[] = []
   let start = 0, length = 0
   const add = (end: number): void => { if (end > start) parts.push({ start, end, at: length }), length += end - start }

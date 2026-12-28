@@ -2,9 +2,9 @@
 // leads (14). It is worked out once, and again when a component came, went or leads elsewhere.
 
 import type { Copy, InCopy, Wrong } from './copy.ts'
-import { type Data, type Named, saidOf } from './data.ts'
+import { type Data, type Named, once, saidOf, without } from './data.ts'
 import type { Definition } from './form.ts'
-import { fullName, inScenario, plainName, scenarioOf } from './names.ts'
+import { fullName, plainName, scenarioOf } from './names.ts'
 
 export type Near = {
   readonly movedBy: ReadonlyMap<string, string>
@@ -23,15 +23,7 @@ export type Near = {
 export const from = (here: Pick<InCopy, 'name'>, name: string): string | undefined => fullName(scenarioOf(here.name) ?? '/', name)
 export const moves = (engine: InCopy, here: InCopy): boolean => engine.engine!.moves.some(moved => here.ofs.includes(plainName(moved)))
 
-const made = new WeakMap<Copy, { readonly shape: number; readonly near: Near }>()
-export const nearIn = (copy: Copy): Near => {
-  const found = made.get(copy)
-  if (found?.shape === copy.shape) return found.near
-  const near = workOut(copy)
-  made.set(copy, { shape: copy.shape, near })
-  return near
-}
-const workOut = (copy: Copy): Near => {
+export const nearIn = once((copy: Copy): Near => {
   const movedBy = new Map<string, string>(), moved = new Map<string, string[]>(), connected = new Map<string, string[]>()
   const enginesIn = new Map<string, InCopy[]>(), engines: string[] = [], roles: string[] = [], linked: string[] = [], twice: Wrong[] = []
   const connect = (a: string, b: string): void => { const all = connected.get(a) ?? []; if (!all.includes(b)) connected.set(a, [...all, b]) }
@@ -61,9 +53,7 @@ const workOut = (copy: Copy): Near => {
     }
   }
   return { movedBy, moves: moved, connected, engines: engines.sort(), roles, linked, twice }
-}
-/** The full names of what is directly in a component. */
-export const directlyIn = (here: InCopy): string[] => here.contains.map(name => inScenario(here.name, name))
+}, copy => copy.shape)
 
 /** The component one link leads to, and undefined where none is there. */
 export const linkedTo = (copy: Copy, here: InCopy): InCopy | undefined => copy.get((here.link && from(here, here.link.to)) ?? '')
@@ -83,20 +73,14 @@ readonly name: string } | undefined => {
   }
   return { at, name: called }
 }
-const own = new WeakMap<Definition, readonly string[]>()
 /** The variables that a definition says are for the engine alone (39). */
-export const forEngine = (definition: Definition): readonly string[] => {
-  const found = own.get(definition)
-    ?? Object.entries(definition.variables ?? {}).flatMap(([name, spec]) => (spec.for === undefined ? [] : [name]))
-  own.set(definition, found)
-  return found
-}
+export const forEngine = once((definition: Definition): readonly string[] =>
+  Object.entries(definition.variables ?? {}).flatMap(([name, spec]) => (spec.for === undefined ? [] : [name])))
 /** The variables a component shows: a linked one shows those of the other as its own (14). `toEngine`: to the engine that moves it. */
 export const variablesOf = (copy: Copy, here: InCopy, toEngine = false): Named<Data> => {
   const hidden = toEngine ? [] : forEngine(here.definition)
   if (here.link === undefined && hidden.length === 0) return here.variables
-  const out: { [name: string]: Data } = { ...here.variables }
-  for (const name of hidden) delete out[name]
+  const out = without(here.variables, hidden)
   if (here.link === undefined) return out
   for (const name of Object.keys(here.definition.variables ?? {})) {
     const end = through(copy, here, 'variables', name)

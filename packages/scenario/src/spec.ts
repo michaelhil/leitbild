@@ -1,7 +1,7 @@
 // What a definition says of one property, parameter or variable, and of data sent with an action (5): the spec.
 // And the check of data against it (6), which is used wherever data enters.
 
-import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, dataWithNames, isData, isNamed, listOf, number,
+import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, checked, dataWithNames, held, isData, isNamed, isNumber, listOf, number,
   plain, same, shape, text, under, wrong } from './data.ts'
 import { isPart, nameOrVariable } from './names.ts'
 
@@ -50,7 +50,7 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
   const says = sortOf(spec), limits = spec.limits, only = spec['one of'], unit = spec.unit === undefined ? '' : ` ${spec.unit}`
   const ofSort = (s: Sort, item: unknown, at: string): void => {
     if (s === 'name') return void nameOrVariable(item, at, faults)
-    const ok = s === 'number' ? typeof item === 'number' && Number.isFinite(item) : s === 'text' ? typeof item === 'string'
+    const ok = s === 'number' ? isNumber(item) : s === 'text' ? typeof item === 'string'
       : s === 'true or false' ? typeof item === 'boolean' : isNamed(item) && isData(item)
     if (!ok) wrong(faults, at, `${show(item)} is not ${s === 'number' ? 'a number' : s === 'text' ? 'a text' : s === 'data' ? 'data with names' : s}`)
     else if (s === 'number' && limits !== undefined && ((item as number) < limits[0] || (item as number) > limits[1]))
@@ -68,21 +68,14 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
 /** For what an engine computed, when it gives it and when a session wrote it down: limits are for what agents say, and it may pass them. */
 export const withoutLimits = ({ limits: _limits, ...more }: Spec): Spec => more
 /** Data against what a definition says of it (6). */
-export const checkData = (spec: Spec, x: unknown): Checked<Data> => {
-  const faults: Fault[] = []
-  fits(spec, x, '', faults)
-  return faults.length > 0 ? { faults } : { data: x as Data }
-}
+export const checkData = (spec: Spec, x: unknown): Checked<Data> => checked((x, here, faults) => (fits(spec, x, here, faults), x as Data))(x)
 
 const limits: Check<readonly [number, number]> = (x, here, faults) => {
   const read = listOf(number)(x, here, faults)
   if (read.length !== 2 || read[0]! > read[1]!) wrong(faults, here, 'limits are [least, most]')
   return [read[0] ?? 0, read[1] ?? 0]
 }
-const forEngine: Check<readonly ['engine']> = (x, here, faults) => {
-  if (!same(x, ['engine'])) wrong(faults, here, 'is ["engine"]: a variable is for all, or for its engine alone')
-  return ['engine']
-}
+const forEngine = held<readonly ['engine']>(x => same(x, ['engine']), 'is ["engine"]: a variable is for all, or for its engine alone', ['engine'])
 // A unit is a text here: whoever writes definitions holds it to the table of units.
 const specBy = (byEngine: boolean): Shape<Spec> => shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
   known: dataWithNames, for: forEngine }, ['means'], (read, here, faults) => {

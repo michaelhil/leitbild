@@ -12,11 +12,10 @@ const flatter = (lat: number): number => 1 - 0.00669438 * Math.sin(lat * Math.PI
 export const metresOfLat = (lat: number): number => 110_574.28 / flatter(lat) ** 1.5
 /** Metres of one degree of `lon` there. At a pole there are none: it is held a little above 0, so that it can be divided by. */
 export const metresOfLon = (lat: number): number => 111_319.49 * Math.max(Math.cos(lat * Math.PI / 180), 1e-9) / Math.sqrt(flatter(lat))
-type Metres = { readonly x: number; readonly y: number; readonly z: number }
 type Earth = { readonly lon: number; readonly lat: number; readonly up: number }
 /** So far: a point of the earth, or "/" itself where nothing around says one; metres from there; how it is turned; and whether anything
  *  on the way said where. */
-export type SoFar = { readonly earth?: Earth; readonly off: Metres; readonly turn: number; readonly said: boolean }
+export type SoFar = { readonly earth?: Earth; readonly off: { readonly x: number; readonly y: number; readonly z: number }; readonly turn: number; readonly said: boolean }
 /** Where the way begins: at "/". */
 export const NOTHING_SAID: SoFar = { off: { x: 0, y: 0, z: 0 }, turn: 0, said: false }
 

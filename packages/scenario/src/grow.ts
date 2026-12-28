@@ -1,7 +1,7 @@
 // From a use to components in a copy: its definition whole, what the use says differs, and everything it contains in turn (15 to 20).
 // Data is checked here, where it enters (6). What only the copy can tell is checked in check.ts.
 
-import { type InCopy, type Wrong, takesNot } from './copy.ts'
+import { type InCopy, type Wrong, roleWith, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
 import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
 import { inScenario, isOfItself } from './names.ts'
@@ -69,15 +69,11 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   const startWith = (component: string, what: 'parameters' | 'variables', specs: Named<Spec> = {}, said: Named<Data> = {}, uses: readonly Text[] = []): Named<Data> => {
     const out = withIs(specs)
     for (const [name, x] of Object.entries(said)) {
-      const spec = saidOf(specs, name), faults: Fault[] = []
-      if (spec === undefined && !(what === 'variables' && name === 'at')) {
-        refuse(component, `it says "${name}" under ${what}, and its definition has no such name`)
-        continue
-      }
-      if (x !== null && what === 'parameters') fits(spec!, x, name, faults)
+      const isVariable = what === 'variables', kept = uses.find(({ says }) => saidOf(says.variables, name) !== undefined)?.kept
+      const faults = isVariable || saidOf(specs, name) !== undefined ? variableFaults(specs, name, x, kept) : undefined
+      if (faults === undefined) { refuse(component, `it says "${name}" under ${what}, and its definition has no such name`); continue }
       // What an engine computed is held to its sort when it gives it, and not again when a session goes on. Of several texts the first that says it counts.
-      for (const fault of what === 'parameters' ? faults : by.goesOn ? [] : variableFaults(specs, name, x, uses.find(({ says }) => saidOf(says.variables, name) !== undefined)?.kept) ?? [])
-        refuse(component, `${fault.in}: ${fault.why}`)
+      if (!isVariable || !by.goesOn) for (const fault of faults) refuse(component, `${fault.in}: ${fault.why}`)
       if (x === null && what === 'parameters') delete out[name]
       else out[name] = x
     }
@@ -124,10 +120,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
           'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
         stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
       }),
-      role: role && tidy({
-        for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [],
-        'when left': role['when left'] ?? undefined, 'at most': role['at most'] ?? undefined, 'taken by': by.goesOn ? role['taken by'] ?? [] : [],
-      }),
+      role: role && roleWith(role, by.goesOn ? role['taken by'] ?? [] : []),
     })
     here[at] = put
     return put
