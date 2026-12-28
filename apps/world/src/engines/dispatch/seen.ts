@@ -63,4 +63,16 @@ export const waitOf = ({ is, target }: Call, time: number): { readonly seconds: 
   const limit = target === undefined ? '' : late ? `, ${runs ? 'overdue' : 'late'} by ${inClock(seconds - target)}` : runs ? `, overdue in ${inClock(target - seconds)}` : ''
   return { seconds, runs, late, says: `${waited}${limit}` }
 }
+/** How things stand, in one line: the calls that are open by how far they have come, the longest wait, the units that are free and the
+ *  sites that take in. It counts what the role sees. */
+export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word }: Said, time: number): string => {
+  const open = calls.filter(({ is }) => is.does !== 'closed'), waits = open.filter(({ is }) => is.does === 'waits'), way = open.filter(({ is }) => is.does === 'units on the way').length, there = open.filter(({ is }) => is.does === 'units there').length
+  const codes = [...new Set(waits.map(({ priority }) => priority))].map(code => `${code} ${waits.filter(({ priority }) => priority === code).length}`.trim()), longest = Math.max(...open.map(call => waitOf(call, time)).flatMap(({ runs, seconds }) => (runs ? [seconds] : [])), -1)
+  const move = units.filter(({ moves }) => moves), sites = units.filter(({ moves, is }) => !moves && Array.isArray(is.accepts) && is.accepts.length > 0)
+  return [
+    ...(open.length === 0 ? [word('noCalls', 'No calls waiting')] : [`${waits.length} waiting${waits.length === 0 ? '' : ` (${codes.join(', ')})`}`, ...(way === 0 ? [] : [`${way} with units on the way`]), ...(there === 0 ? [] : [`${there} with units there`])]),
+    ...(longest < 0 ? [] : [`longest wait ${inClock(longest)}`]), ...(move.length === 0 ? [] : [`${move.filter(isFree).length} of ${move.length} ${word('units', 'Units').toLowerCase()} free`]),
+    ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is.accepting !== false).length} of ${sites.length} sites take in`]),
+  ].join(' · ')
+}
 export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)

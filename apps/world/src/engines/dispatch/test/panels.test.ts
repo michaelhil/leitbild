@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offersFrom } from '../offers.ts'
-import { callsIn, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { callsIn, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -134,4 +134,13 @@ test('a call says how long it waits until the first unit is there, and by how mu
   // The targets are those of the scenario.
   const { look } = await start('halden-emergency', '/instructor'), own = (await look('/exercise/dispatch')).seen as unknown as Seen
   expect(saidByDispatch({ all: new Map([['/d', { ...own, name: '/d', contains: [] } as unknown as Held]]) } as never).priorities.map(({ responseTargetS }) => responseTargetS)).toEqual([480, 720, undefined])
+})
+
+test('one line counts the open calls by how far they are, the longest wait, the free units and the sites that take in', () => {
+  const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, is: { does, 'came in': came, ...more } })
+  const unit = (moves: boolean, is: Named<Data>) => ({ name: '/u', label: '', moves, is })
+  const calls = [call('waits', 'P1', 100), call('waits', 'P1', 200), call('waits', 'P2', 300), call('units on the way', 'P1', 60), call('units there', 'P1', 10, { 'reached at': 50 }), call('closed', 'P1', 0, { 'closed at': 90 })]
+  const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], accepting: true }), unit(false, { accepts: ['acute'], accepting: false }), unit(false, {})]
+  expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
+  expect(countsOf([], [], said, 400)).toBe('No calls waiting')
 })

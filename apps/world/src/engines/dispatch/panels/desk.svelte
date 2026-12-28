@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
-  import { callsIn, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+  import { callsIn, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
   /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
   const given: PanelGiven = $props()
@@ -11,6 +11,7 @@
 </script>
 
 <div class="desk">
+  <p class="counts">{countsOf(all, units, said, given.time)}</p>
   <section aria-label={said.word('calls', 'Calls')}>
     <h2>{said.word('calls', 'Calls')} <span class="quiet">{open.length}</span></h2>
     <ol>
@@ -32,6 +33,7 @@
 
 <style>
   .desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; align-items: start; min-width: 0; font-size: 13px; }
+  .counts { grid-column: 1 / -1; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
   li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .late { color: var(--wrong); font-weight: 600; } span { font-variant-numeric: tabular-nums; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 </style>
