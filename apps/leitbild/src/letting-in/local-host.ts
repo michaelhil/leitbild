@@ -1,10 +1,10 @@
 // A small Host for one machine: it lets agents in, passes their messages on, and serves the page of the scenarios and the built views.
 // With it they run on the server of the sessions with nothing else beside them. From the repository's folder:
 //
-//   bun apps/leitbild/src/letting-in/make-keys.ts                   both keys, once
+//   bun apps/leitbild/src/letting-in/make-keys.ts <keys>            both keys, once, into files of a folder outside the repository
 //   (cd apps/world && bun run build:views) && (cd apps/leitbild && bun run build:scenario-page)
-//   bun apps/world/src/session-server/main.ts --data <folder> --port 4583
-//   bun apps/leitbild/src/letting-in/local-host.ts --port 4584 --to http://127.0.0.1:4583/messages
+//   bun --env-file=<keys>/sessions.env apps/world/src/session-server/main.ts --data <folder> --port 4583
+//   bun --env-file=<keys>/host.env apps/leitbild/src/letting-in/local-host.ts --port 4584 --to http://127.0.0.1:4583/messages
 //
 //   SITES_THAT_MAY_COME in the environment: sites whose pages may come and may frame these, as in switched-on.ts
 //   --map <address>   where a server has the files of the map, under /views/map/, as apps/world/src/views/map-files.ts does; left out, or
