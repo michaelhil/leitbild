@@ -547,10 +547,12 @@ test('the gas over the lead: held at 1.05 bar, pulled under the air outside wher
   within(startGas(550, 468).gasC, 500, 2)
   within(bar(startGas(550, 468), atFullPower), 1.05, 0.01)
   within(bar(runGas(atFullPower, 3_600).gas, atFullPower), 1.05, 0.01)
-  // Shut in: only as warm, and as wide, as the lead makes it.
+  // Shut in: only as warm, and as wide, as the lead makes it. That is 1.13 bar over lead of 547 °C, and would be 0.89 bar at 400 °C and 0.86 at 380.
+  // But under 0.993 bar the seals of the lid lift and draw air in, 4 mol/s for each bar, of which 78 % stay: the 590 mol that each bar holds give a
+  // factor e in 590 / 3.1 = 190 s. After 900 s, 0.133 bar x exp(-4.7) are left under the 0.993: 0.99 bar, at both temperatures.
   const shutIn = (celsius: number): number => bar(runGas({ ...allAt(celsius), supply: 0, vent: 0 }, 900).gas, allAt(celsius))
-  within(shutIn(380), 0.86, 0.02)
-  within(shutIn(400), 0.89, 0.02)
+  within(shutIn(380), 0.99, 0.01)
+  within(shutIn(400), 0.99, 0.01)
   within(shutIn(547), 1.13, 0.02)
   // With argon it stays above the air outside.
   expect(bar(runGas(allAt(380), 900).gas, allAt(380))).toBeGreaterThan(1.013)
