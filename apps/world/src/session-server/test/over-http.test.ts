@@ -86,17 +86,6 @@ test('what is too long or not understood is refused, and the answer says so', as
   expect(await running.send(one, { do: 'start', scenario: 'try/nothing' })).toMatchObject({ done: false, because: 'name' })
 })
 
-test('one agent starts no more sessions than the server says, and those of others stay', async () => {
-  await running.close()
-  running = await start(place.folder, { sessionsOfOne: 2 })
-  const session = await begun()
-  await begun()
-  expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: false, because: 'limit' })
-  expect((await running.send(two, { do: 'start', scenario: 'try/room' })).done).toBe(true)
-  await running.send(one, { do: 'request', session, component: '/', action: 'end' })
-  expect((await running.send(one, { do: 'start', scenario: 'try/room' })).done).toBe(true)
-})
-
 test('what is kept under an agent\'s name is found, started and taken away', async () => {
   const session = await begun()
   await set(session, 60)

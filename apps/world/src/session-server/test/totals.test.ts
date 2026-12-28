@@ -1,4 +1,4 @@
-// What protects the memory of this server: totals over all of it. Nobody is counted by address, as a class of thirty sits behind one. Real
+// What protects the memory of this server: totals over all of it. Nobody is counted, by address or by name. Real
 // time and the memory in use are numbers the test sets.
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import type { Answer, Done } from '@leitbild/scenario'
@@ -17,6 +17,31 @@ test('thirty people at one address each start a session in two tabs, and none is
   await begin()
   const all = await Promise.all(Array.from({ length: 60 }, (_, i) => starts(`person ${i % 30}`)))
   expect(all.filter(answer => !answer.done)).toEqual([])
+})
+
+test('one agent alone has as many sessions, looks and sockets as there is room for: three pages of forty frames go on', async () => {
+  await begin()
+  const all: Answer[] = []
+  for (let i = 0; i < 101; i += 1) all.push(await starts('a'))
+  for (let i = 0; i < 2_001; i += 1) all.push(await running.sessions.send(person('a'), { do: 'look at definitions', name: 'try/lamp' }))
+  expect(all.filter(answer => !answer.done)).toEqual([])
+  // One page's after the other's: this PC takes no more than about 200 new connections in one moment.
+  const session = (all[0] as Done).session!, sockets: Awaited<ReturnType<Running['socket']>>[] = []
+  for (let page = 0; page < 3; page += 1) sockets.push(...await Promise.all(Array.from({ length: 80 }, () => running.socket(person('a')))))
+  await running.send(person('a'), { do: 'request', session, component: '/desk', action: 'take' })
+  for (const socket of sockets) socket.send({ do: 'look', session, from: '/desk', component: '/lamp', open: true })
+  expect((await Promise.all(sockets.map(socket => socket.next()))).filter(answer => !answer.done)).toEqual([])
+})
+
+test('the server holds so many sessions in all, running and resting; one that is ended makes room for anybody', async () => {
+  await begin({ sessions: 2 })
+  const session = (await starts('a') as Done).session!
+  await running.send(person('a'), { do: 'request', session, component: '/desk', action: 'take' })
+  await running.pass(4)
+  expect((await starts('a')).done).toBe(true)
+  expect(await starts('b')).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('2 run or rest'), instead: expect.any(String) })
+  await running.send(person('a'), { do: 'request', session, component: '/', action: 'end' })
+  expect((await starts('b')).done).toBe(true)
 })
 
 test('so many sessions run at once in all; then the refusal says what to do, and what it says is so', async () => {

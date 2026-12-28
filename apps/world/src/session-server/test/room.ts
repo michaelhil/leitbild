@@ -68,7 +68,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
     definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: { ...SERVER_LIMITS, ...limits }, now: () => (clock ? performance.now() / 1000 : real), memory, tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
-  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, sockets: { ...SERVER_LIMITS, ...limits }.socketsOfOne, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
+  const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {

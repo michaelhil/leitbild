@@ -44,8 +44,6 @@ export type Sessions = {
 /** A session this server knows, running or resting. */
 type Known = {
   readonly name: string
-  /** Who started it, as the forms write an agent. */
-  readonly by: string
   /** Of one that rests: its definition as it was written, with nothing but who started it and who has which role. */
   rested?: Definition
   /** The session where it is held in memory; none where it rests on disk. */
@@ -83,8 +81,8 @@ const restedAs = ({ form, name, means, of, session, ...more }: Definition): Defi
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
   let stopping = false
-  const know = (name: string, by: string): Known => {
-    const one: Known = { name, by, busy: 0, open: new Set(), writtenAt: now(), came: now(), passedTo: now(), passing: false }
+  const know = (name: string): Known => {
+    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), came: now(), passedTo: now(), passing: false }
     known.set(name, one)
     return one
   }
@@ -94,7 +92,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     // One that cannot be read holds up no other, and no server: it stays where it is for as long as any that rests.
     try {
       const rested = restedAs((await definitions.read(full))!)
-      know(name[1]!, rested.session!['started by']!).rested = rested
+      know(name[1]!).rested = rested
     } catch (failure) { tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`) }
   }
 
@@ -143,21 +141,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined
   }
 
-  /** Of each agent: how many looks it sent since when. Requests a session counts itself. */
-  const looks = new Map<string, { since: number; many: number }>()
-  const tooManyLooks = (who: Proven): Refused | undefined => {
-    const by = written(who), last = looks.get(by), one = last !== undefined && now() - last.since < limits.looksIn ? last : { since: now(), many: 0 }
-    looks.set(by, one)
-    return (one.many += 1) <= limits.looksOfOne ? undefined
-      : no('limit', `An agent looks at most ${limits.looksOfOne} times in ${limits.looksIn} seconds.`, 'Wait a little, or hold a look open: it is told what changes, and counts as one.')
-  }
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
-    const by = written(who), found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
+    const found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
     if (definition === undefined || !isFor(definition, keeperOf(who))) return noDefinition(scenario)
-    if ([...known.values()].filter(one => one.by === by).length >= limits.sessionsOfOne)
-      return no('limit', `One agent has at most ${limits.sessionsOfOne} sessions, running and resting.`, 'Look with no "session" to find yours, and end those you do not need.')
     if (known.size >= limits.sessions) return no('limit', `This server holds no more sessions: ${limits.sessions} run or rest.`, 'Go on with one you have, end those you do not need, or tell whoever runs the server.')
-    const name = newName(), one = know(name, by), started = begin(one, who, found!)
+    const name = newName(), one = know(name), started = begin(one, who, found!)
     // No time passes in it until it is there, and nobody knows its name before.
     one.passing = true
     one.held = started.then(({ session }) => session!)
@@ -220,8 +208,6 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
     if ('open' in sent && sent.open && told === undefined) return no('message', 'What stays open is sent over a socket, and this came as one request.', 'Open a socket at the same path, or leave "open" out and send "since".')
-    const over = sent.do === 'request' ? undefined : tooManyLooks(who)
-    if (over !== undefined) return over
     if (sent.do === 'look at definitions') return lookAtDefinitions(definitions, keeperOf(who), sent, limits.listed)
     if (sent.do === 'start') return start(who, sent.scenario)
     if (!('session' in sent)) return 'action' in sent ? takeAway(who, sent.name) : own(who)
@@ -264,7 +250,6 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       }))
     },
     sweep: async () => {
-      for (const [by, { since }] of looks) if (now() - since >= limits.looksIn) looks.delete(by)
       const last = new Map<string, number>()
       for (const full of definitions.names('session', true)) {
         const name = full.split('/')[1]!.split('#')[0]!

@@ -9,8 +9,7 @@ export const SESSION_LIMITS = {
 
 /** What the server holds itself to, outside any session. */
 export type ServerLimits = {
-  /** How many sessions one agent may have started that run or rest, and how many the server holds of all agents. */
-  readonly sessionsOfOne: number
+  /** How many sessions the server holds, running and resting. */
   readonly sessions: number
   /** How many sessions may run at once. */
   readonly running: number
@@ -25,18 +24,13 @@ export type ServerLimits = {
   readonly engineHas: number
   /** How many definitions one answer lists. */
   readonly listed: number
-  /** How many looks of one agent are answered in so many real seconds, at sessions and definitions together; a start counts as one. A look
-   *  that stays open is one, however much it is told. And how many sockets one agent may have open. */
-  readonly looksOfOne: number
-  readonly looksIn: number
-  readonly socketsOfOne: number
-  /** How many signs may wait to be sent to one agent. One that falls further behind is cut off, and is told everything anew when it comes back. */
+  /** How many signs may wait to be sent on one socket. One that falls further behind is cut off, and is told everything anew when it comes back. */
   readonly behind: number
 }
-/** Nobody is counted by address: a class of thirty sits behind one. What is counted for one agent stops a program that runs wild, and is far above
- *  what two of the heaviest pages do (38 sockets, 420 looks as they open). `memory`: the unit has 2 GB. The largest session, four units of a power
+/** Only totals over the whole server. Nobody is counted, by address or by name: a class of thirty sits behind one address, a name costs nothing to
+ *  get anew, and one page may hold 40 frames. How many sockets there may be is the Host's to say: every page comes through it. `memory`: the unit has 2 GB. The largest session, four units of a power
  *  plant and the grid, begins with about 300 MB and takes about 650 at ten times the speed; so one started just below fits in too. Many
  *  begun slowly and then all sped up do not: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessionsOfOne: 100, sessions: 5_000, running: 300, memory: 1_400_000_000, runsOnAlone: 600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 2_000, looksIn: 10, socketsOfOne: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_400_000_000, runsOnAlone: 600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, behind: 16_000_000,
 }

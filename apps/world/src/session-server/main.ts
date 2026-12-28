@@ -40,7 +40,7 @@ const sessions = await holdSessions({
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, sockets: SERVER_LIMITS.socketsOfOne, tell, map: mapFilesIn(mapRootFromEnv()) })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: SERVER_LIMITS.behind, tell, map: mapFilesIn(mapRootFromEnv()) })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.
