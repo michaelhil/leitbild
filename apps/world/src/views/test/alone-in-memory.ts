@@ -11,6 +11,7 @@ export const aloneOn = (session: Session, definitions: Awaited<ReturnType<typeof
     send: async (message: Message) => {
       if (message.do === 'look at definitions') return { done: true, seen: (await definitions.read(message.name!))! }
       if (message.do === 'request') { const { do: _, session: __, ...asked } = message as RequestMessage; return session.request(person, asked) }
+      if (message.do === 'look') { const { do: _, session: __, ...asked } = message as LookMessage; return session.look(person, asked as Parameters<typeof session.look>[1]) }
       throw new Error(`not needed here: ${message.do}`)
     },
     open: (message, told) => {
