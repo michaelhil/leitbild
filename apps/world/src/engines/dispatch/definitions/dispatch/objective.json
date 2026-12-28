@@ -9,6 +9,9 @@
     "tags": { "means": "Tags", "is": ["objective"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
   },
-  "visuals": { "3d": {} },
+  "visuals": {
+    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#1f6f8b", "goal": "stop" },
+    "3d": {}
+  },
   "contains": { "crew": null }
 }

@@ -6,6 +6,13 @@
 //   symbol, colour   of the plain mark; each may stand under `shows` instead, and then follows a variable.
 //   shows   for the plain mark also `label`, `heading` in degrees from true north, and `line`: data as {"points": [{"at": {"lon", "lat"}}]},
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
+//   pointing   it is sent by pointing: while it is chosen, a mark or a place that is pressed on the map is offered as where it goes (scenario/pointing.ts):
+//           {"action": "order", "goal": "stop", "component": "to", "places": "stops", "hint": "To send {this}, press …", "ways": [{"says": "Send {this} to {there}"}, …]}
+//           `action` its own action; `goal` a word that is also the `goal` of what it can be sent to; `component` what the action takes the
+//           name of that under; `places` what it takes points under, as {"list": [{"lon", "lat"}]}, and left out it goes to no mere place.
+//           A way is offered while one of the data that its `if` names is set, and none that its `unless` names; `with` is sent along, and
+//           `from` sends along data of its own: {"drops": "call"} what it says as "call".
+//   goal    this is one that others can be sent to.
 //
 // A component with a line and no place on the earth is drawn as its line alone. One with neither is told to its drawing with the places
 // of those it is connected with. A drawing for thousands exports `drawAll` in place of `draw`, and is told all of them at once.

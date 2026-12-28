@@ -29,6 +29,8 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .many .mark:not(:hover, :focus-visible, .pointed) { width: 12px; height: 12px; border-width: 1px; } .many .mark:not(:hover, :focus-visible, .pointed) > * { display: none; }
 .many .mark:hover, .many .mark:focus-visible, .many .mark.pointed { z-index: 1; }
 .mark.pointed { outline: 3px solid #e0a100; outline-offset: 3px; }
+/* The place that was pressed. */
+.spot { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid #17202a; border-radius: 50%; background: #e0a100; pointer-events: none; }
 .mark:is([data-name='beside'], [data-name='left'], [data-name='below']) { z-index: 1; } .mark.away { display: none; }
 .mark[data-name='beside'] span { bottom: auto; left: 36px; } .mark.small[data-name='beside'] span { left: 18px; }
 .mark[data-name='left'] span { bottom: auto; right: 36px; } .mark.small[data-name='left'] span { right: 18px; }

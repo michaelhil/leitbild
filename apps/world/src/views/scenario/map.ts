@@ -1,5 +1,5 @@
 // The map of the page. What a component gets on it is said in its visual `map` (109), as drawing.ts writes it.
-import { createBaseMap } from '@shared/map'
+import { Marker, createBaseMap } from '@shared/map'
 import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
 import type { LonLat } from '../visuals.ts'
 import { type ToLay, createAsides } from './asides.ts'
@@ -19,21 +19,26 @@ export type ScenarioMap = {
   show(all: readonly Shown[], pointed: ReadonlySet<string>): void
   /** Opens as the visual of a role says (111). */
   opensAt(opens: LonLat & { readonly up?: number }): void
+  /** Marks the place that was pressed, or none. */
+  spot(at: LonLat | undefined): void
   /** What lies in the middle of the map now. */
   middle(): LonLat
   /** Does it once the map is drawn for the first time. */
   whenDrawn(does: () => void): void
   end(): void
 }
-export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
+export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; /** A place was pressed, where no mark is. */ readonly pressed?: (at: LonLat) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
   const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
   const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
   const together = new Map<DrawingOfAll, { readonly drawing: ReturnType<DrawingOfAll>; readonly told: readonly Shown[]; readonly pointed: ReadonlySet<string> }>()
   const asides = createAsides(map)
-  let opened = false, isStyled = false
+  let opened = false, isStyled = false, spot: Marker | undefined
   const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
   map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
   map.on('error', ({ error }) => given.wrong(`The map is not whole: ${error.message}`))
+  const rounded = ({ lng, lat }: { readonly lng: number; readonly lat: number }): LonLat => ({ lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 })
+  // The marks lie in the map, so a press on one comes here too.
+  map.on('click', ({ originalEvent: { target }, lngLat }) => { if (!(target instanceof Element && target.closest('button') !== null)) given.pressed?.(rounded(lngLat)) })
   const opensAt: ScenarioMap['opensAt'] = ({ lon, lat, up }) => {
     opened = true
     map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
@@ -49,7 +54,13 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   }
   map.on('moveend', crowd)
   return {
-    opensAt, whenDrawn: does => { map.once('load', does) }, middle: () => { const { lng, lat } = map.getCenter(); return { lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 } },
+    opensAt, whenDrawn: does => { map.once('load', does) }, middle: () => rounded(map.getCenter()),
+    spot: at => {
+      spot?.remove(), spot = undefined
+      if (at === undefined) return
+      const element = document.createElement('div')
+      element.className = 'spot', spot = new Marker({ element }).setLngLat([at.lon, at.lat]).addTo(map)
+    },
     show: (shows, pointed) => {
       const parts = new Map<DrawingOfAll, Shown[]>([...together.keys()].map(code => [code, []])), all: Shown[] = []
       for (const shown of shows) {
@@ -82,6 +93,6 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
     },
-    end: () => { asides.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
+    end: () => { spot?.remove(); asides.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
   }
 }

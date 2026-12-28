@@ -78,7 +78,7 @@
     "close": { "means": "Close it. Its units are free again.", "with": { "why": { "sort": "text", "means": "Why, in a few words." } } }
   },
   "visuals": {
-    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#b3421f" },
+    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#b3421f", "goal": "stop" },
     "text": { "shows": { "label": "label", "does": "does", "priority": "priority", "needs": "needs" } },
     "panel": { "code": "call", "shows": { "label": "label", "does": "does" } }
   }

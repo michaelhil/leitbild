@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { type Definition, definitionOver, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
+import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { callsIn, doesOf, isBusy, saidByDispatch, unitsIn } from '../seen.ts'
 import { people, start } from './tried.ts'
@@ -33,4 +34,22 @@ test('the panels find calls and units in what a desk sees, the most urgent call 
 test('only what says a place becomes a mark', () => {
   expect(marksIn({ list: [{ lon: 1, lat: 2, label: 'a' }, { label: 'nowhere' }] })).toEqual([{ lon: 1, lat: 2, label: 'a' }])
   expect(marksIn(undefined)).toEqual([])
+})
+
+test('a unit is sent by pointing on the map at a call, a site or a place, and what is sent is done; a site is sent nowhere', async () => {
+  const { act, look } = await start('halden-emergency', '/instructor'), AMB = '/exercise/ambulance/amb-4', CALL = '/exercise/calls/tistedal-fall'
+  const held = async (name: string): Promise<Held> => { const { contains: _, ...own } = (await look(name)).seen as unknown as Seen; return { ...own, name, contains: [] } }
+  const senderIn = async (name: string) => { const its = await held(name); return senderOf(its, whole(its.of!), () => true) }
+  const isGoal = async (name: string) => { const its = await held(name); return isGoalOf((await senderIn(AMB))!, its, whole(its.of!)) }
+  expect(await Promise.all([CALL, '/exercise/halden-clinic', '/exercise/remmen-triage', '/exercise/ambulance/amb-1'].map(isGoal))).toEqual([true, true, true, false])
+  expect(await senderIn('/exercise/halden-clinic')).toBeUndefined()
+  const [free, ...more] = waysTo((await senderIn(AMB))!, { name: CALL })
+  expect([free!.sent, more]).toEqual([{ to: [CALL] }, []])
+  expect(await act(AMB, 'order', free!.sent)).toMatchObject({ done: true })
+  // Now it is busy: behind what it does, or now, and the call it drops is named.
+  const at = { lon: 11.39, lat: 59.13 }, [after, now, ...others] = waysTo((await senderIn(AMB))!, { at })
+  expect([after!.sent, now!.sent, others]).toEqual([{ stops: { list: [at] }, when: 'after' }, { stops: { list: [at] }, when: 'now', drops: CALL }, []])
+  expect(await act(AMB, 'order', after!.sent)).toMatchObject({ done: true })
+  expect(await act(AMB, 'order', now!.sent)).toMatchObject({ done: true })
+  expect((await held(AMB)).variables?.call).toBeUndefined()
 })

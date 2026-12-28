@@ -107,7 +107,22 @@
     }
   },
   "visuals": {
-    "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
+    "map": {
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" },
+      "colour": "#1f6f8b",
+      "pointing": {
+        "action": "order",
+        "goal": "stop",
+        "component": "to",
+        "places": "stops",
+        "hint": "To send {this}, press a call, a site or a place on the map.",
+        "ways": [
+          { "says": "Send {this} to {there}", "unless": ["call", "plan"] },
+          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" } },
+          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" } }
+        ]
+      }
+    },
     "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
     "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
