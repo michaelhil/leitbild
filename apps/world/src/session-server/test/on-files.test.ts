@@ -58,7 +58,7 @@ beforeEach(async () => {
   for (const code of ['road', 'road apart']) { await place.write(`engines/${code}/engine.ts`, ENGINE); await place.write(`engines/${code}/from-files.ts`, FROM_FILES) }
   await place.write('engines/road apart/in-a-worker.md', 'It works long.')
   await place.write('engines/road alone/engine.ts', ENGINE.replace("'./from-files.ts'", "'../road/from-files.ts'"))
-  for (const each of [...road('road', 'road'), ...road('apart', 'road apart'), ...road('alone', 'road alone'), ...road('nowhere', 'road', 'no town')]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
+  for (const each of [...road('road', 'road'), ...road('road apart', 'road apart'), ...road('alone', 'road alone'), ...road('nowhere', 'road', 'no town')]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
 })
 afterEach(async () => { await running?.close(); running = undefined; await place.clean() })
 
@@ -80,7 +80,7 @@ test('the map is made once for all sessions, whose engines have a worker of thei
   expect((await first.look()).variables).toMatchObject({ length: 30, made: 1, asked: 1 })
   expect((await second.look()).variables).toMatchObject({ length: 30, made: 1, asked: 2 })
   // Another code has a from-files.ts of its own, which counts for itself.
-  const apart = await begun('try/apart room')
+  const apart = await begun('try/road apart room')
   expect((await apart.look()).variables).toMatchObject({ length: 30, made: 1, asked: 1 })
   expect(await apart.to('far town')).toMatchObject({ done: true })
   expect((await apart.look()).variables).toMatchObject({ length: 100, made: 1, asked: 2 })
@@ -91,7 +91,7 @@ test('the map is made once for all sessions, whose engines have a worker of thei
 
 test('a town that is not there is refused in the same request, with those there are, and nothing changes', async () => {
   await begin()
-  for (const scenario of ['try/road room', 'try/apart room']) {
+  for (const scenario of ['try/road room', 'try/road apart room']) {
     const { to, look } = await begun(scenario)
     expect(await to('no town')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('there is no no town'), instead: expect.stringContaining('far town') })
     expect((await look()).variables.length).toBe(30)
@@ -143,7 +143,8 @@ test('it holds so many and no more, lets the one go that was not asked for longe
   try {
     expect(await Promise.all([towns(), towns(), other(), towns()])).toEqual([
       { length: 30, made: 1, asked: 1 }, { length: 30, made: 1, asked: 2 }, { length: 31, made: 2, asked: 3 }, { length: 30, made: 3, asked: 4 }])
-    await expect(asks('maps/towns.json', OTHER)).rejects.toThrow('with another checksum')
+    // Not with `rejects`: here the test goes on from a message of this worker, and while bun waits in `rejects` no other of it comes.
+    expect(await asks('maps/towns.json', OTHER).catch((failure: Error) => failure.message)).toContain('with another checksum')
     expect(work.runs).toBe(true)
     while (work.runs) await Bun.sleep(20)
     expect(await towns()).toEqual({ length: 30, made: 1, asked: 1 })
