@@ -36,6 +36,8 @@ export type ServerLimits = {
   readonly filesHave: number
   readonly filesHeld: number
   readonly filesLetGo: number
+  /** How many bytes a file that comes with a program may have for an engine to read it. It lies in the memory of the server, whole. */
+  readonly programFileBytes: number
   /** How many definitions one answer lists. */
   readonly listed: number
   /** How many signs may wait to be sent on one socket. One that falls further behind is cut off, and is told everything anew when it comes back. */
@@ -45,7 +47,9 @@ export type ServerLimits = {
  *  get anew, and one page may hold 40 frames. How many sockets there may be is the Host's to say: every page comes through it.
  *  `memory`: for a server with 4 GB, of which the unit takes 1.5. The largest session is four units of a power plant and the grid. On a PC the
  *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
+ *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
+ *  left above `memory`. A program itself is larger, and is there to be run.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, listed: 200, behind: 16_000_000,
 }

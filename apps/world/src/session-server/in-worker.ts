@@ -18,7 +18,10 @@ export type Whose = { readonly id: number }
 /** `asked`: what it asks of its files (`on-files.ts`). */
 export type Asked = { readonly what: 'component'; readonly name: string } | { readonly what: 'file'; readonly name: string; readonly from: number | undefined; readonly to: number | undefined }
   | { readonly what: 'program'; readonly which: string | undefined; readonly sent: readonly string[] | undefined } | { readonly what: 'send'; readonly bytes: Uint8Array }
-  | { readonly what: 'next' } | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
+  | { readonly what: 'next' } | { readonly what: 'program file'; readonly name: string } | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
+/** What it asks of its program, which it may also when it is not called. */
+type OfProgram = Extract<Asked, { readonly what: 'program' | 'send' | 'next' | 'program file' }>
+const isOfProgram = (asked: Asked): asked is OfProgram => ['program', 'send', 'next', 'program file'].includes(asked.what)
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
 /** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
@@ -39,12 +42,13 @@ const ofItsFiles = async (read: Read & ByServer, asked: Named<Data>): Promise<ob
   return ask(asked)
 }
 /** Every call gives the same program, which this side holds: the worker asks for each word of it here. */
-const ofItsProgram = async (read: Read, asked: Extract<Asked, { readonly what: 'program' | 'send' | 'next' }>): Promise<unknown> => {
+const ofItsProgram = async (read: Read, asked: OfProgram): Promise<unknown> => {
+  if (asked.what === 'program file') return read.program!.read(asked.name)
   if (asked.what === 'program') { await read.program!(asked.which, asked.sent); return undefined }
   const program = await read.program!()
   return asked.what === 'send' ? program.send(asked.bytes) : program.next()
 }
-const answerTo = async (read: Read, asked: Exclude<Asked, { readonly what: 'program' | 'send' | 'next' }>, last: Map<string, ReadComponent>): Promise<Gave> => {
+const answerTo = async (read: Read, asked: Exclude<Asked, OfProgram>, last: Map<string, ReadComponent>): Promise<Gave> => {
   try {
     return { gave: asked.what === 'component' ? sentOf(read, asked.name, last) : asked.what === 'file' ? await read.file(asked.name, asked.from, asked.to)
       : asked.what === 'of its files' ? await ofItsFiles(read, asked.asked) : asked.what === 'written' ? [...read.written] : read.requested }
@@ -99,7 +103,7 @@ export const codeInWorker = (path: string, has: number, asking: () => (read: Rea
     place.engines.set(id, own)
     port1.on('message', async (asked: Asked) => {
       // Its program it may use when it ends too, when it reads nothing any more.
-      port1.postMessage(asked.what === 'program' || asked.what === 'send' || asked.what === 'next'
+      port1.postMessage(isOfProgram(asked)
         ? await ofItsProgram(started, asked).then((gave): Gave => ({ gave }), (failure: Error): Gave => ({ failed: failure.message }))
         : now === undefined ? { failed: 'it reads only while it is called' } : await answerTo(now, asked, last))
       Atomics.store(flag, 0, 1)

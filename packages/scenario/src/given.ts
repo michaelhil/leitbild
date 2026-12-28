@@ -40,6 +40,8 @@ export type Given = {
   /** Starts a program that a definition names under `engine`, held to its checksum and, of a list, to that of each file; `which` of them
    *  is run. It fails in the words the engine then stands with. Left out: the server has none. */
   readonly programs?: (program: FileForm, which: string | undefined, sent: readonly string[]) => Promise<ProgramRuns>
+  /** Reads a file that the list of a program says, held to its checksum as the list is to its own. Left out: the server has none. */
+  readonly 'program files'?: (program: FileForm, name: string) => Promise<Uint8Array>
   /** What only whoever runs the server is told: why an engine failed whose work a program does. */
   readonly tells?: (words: string) => void
   /** The name of the session: one part. The server gives it (55). */

@@ -22,10 +22,11 @@ export type HeldProgram = {
   readonly isWaitedFor: () => boolean
   readonly end: () => Promise<void>
 }
-export const holdProgram = (named: FileForm, { programs: starts, tells, name }: Pick<Given, 'programs' | 'tells' | 'name'>): HeldProgram => {
+export const holdProgram = (named: FileForm, { programs: starts, 'program files': reads, tells, name }: Pick<Given, 'programs' | 'program files' | 'tells' | 'name'>): HeldProgram => {
   let runs: ReturnType<NonNullable<Given['programs']>> | undefined, over: string | undefined, not: string | undefined, hasEnded = false, waits = 0, told = 0
+  const none = `This server has no program "${named.file}".`
   const begin: NonNullable<Given['programs']> = async (...one) => {
-    if (starts === undefined) throw new Error(not = `This server has no program "${named.file}".`)
+    if (starts === undefined) throw new Error(not = none)
     const own = await starts(...one).catch((failure: unknown) => { throw new Error(not = failure instanceof Error ? failure.message : String(failure)) })
     void own.ended.then(how => { if (!hasEnded) over = `Its program ended by itself, ${how}.` })
     return own
@@ -39,7 +40,7 @@ export const holdProgram = (named: FileForm, { programs: starts, tells, name }: 
       if (hasEnded) throw new Error('Its engine has ended, and so has its program.')
       const own = await (runs ??= begin(named, which, sent))
       return { file: named.file, send: own.send, next: async () => { waits += 1; try { return await own.next() } finally { waits -= 1 } } }
-    }, { file: named.file }),
+    }, { file: named.file, read: async (file: string) => { if (reads === undefined) throw new Error(none); return reads(named, file) } }),
     // One that is just being started is waited for: nothing of it stays behind.
     end: async () => { hasEnded = true; await (await runs?.catch(() => undefined))?.end() },
   }

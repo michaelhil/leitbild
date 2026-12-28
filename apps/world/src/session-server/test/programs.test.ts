@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { copyFile, link } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Answer, Definition, Done, Named } from '@leitbild/scenario'
+import { inList, inStatus, programsIn } from '../programs.ts'
 import { type Running, one, start, temporary } from './room.ts'
 
 const RUN = process.platform === 'win32' ? 'run.exe' : 'run', LIST = 'try/adder-1/edition.json'
@@ -54,6 +55,13 @@ export const engine = async read => {
     end: () => program.send(text.encode('bye\\n')),
   }
 }`
+/** It starts no program: it reads the files its parameter names, with a "," between, and says what each came to. */
+const READER = `export const engine = async read => {
+  const said = [], names = read.component(read.engine).parameters.which
+  for (const name of names.split(',')) said.push(await read.program.read(name).then(bytes => new TextDecoder().decode(bytes), failure => failure.message))
+  if (names === 'throws') await read.program.read(names)
+  return { compute: (to, now) => ({ variables: { [now.engine]: { said } } }) }
+}`
 const sha256 = async (path: string): Promise<string> => new Bun.CryptoHasher('sha256').update(await Bun.file(path).bytes()).digest('hex')
 
 let place: Awaited<ReturnType<typeof temporary>>, running: Running | undefined, programs: string, checksum: string
@@ -83,6 +91,29 @@ const define = async (code: string, program: object = { file: LIST, checksum, li
     definition('try/two adders', { session: { 'when left': { it: 'rests', after: 2 } }, contains: { a: { of: 'try/adder', parameters: { ...more } }, b: { of: 'try/adder' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
   ]
   for (const each of all) await place.write(`said/${each.name}.json`, JSON.stringify(each))
+}
+/** A session with a reader of these files, and what it said of each; or why it stands. `more`: what the list says besides. */
+const readBy = async (code: string, names: readonly string[], { more = {}, program = {}, folder = programs, limits = {} }: { readonly more?: Named<string>; readonly program?: object; readonly folder?: string; readonly limits?: object } = {}): Promise<readonly string[] | string | undefined> => {
+  await running?.close()
+  await place.write('engines/reader/engine.ts', READER)
+  await place.write('engines/reader apart/engine.ts', READER)
+  await place.write('engines/reader apart/in-a-worker.md', 'So that it is tried there too.')
+  const at = join(programs, 'try/reader-1/edition.json'), list = 'try/reader-1/edition.json'
+  const words = JSON.stringify(['It is shut.']), hash = (text: string): string => new Bun.CryptoHasher('sha256').update(text).digest('hex')
+  await place.write('programs/try/reader-1/refusals.json', words)
+  await place.write('programs/try/reader-1/names/graph.json', '{}')
+  await place.write('programs/try/reader-1/changed.json', 'after')
+  await place.write('programs/try/reader-1/unsaid.json', 'nobody says it')
+  await place.write('programs/try/other.json', words)
+  await place.write(`programs/${list}`, JSON.stringify({ files: { 'refusals.json': hash(words), 'names/graph.json': hash('{}'), 'changed.json': hash('before'), 'gone.json': hash('gone'), '../other.json': hash(words), ...more } }))
+  const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'm', ...more })
+  for (const each of [definition('try/reader', { engine: { code, moves: [], program: { file: list, checksum: `sha256:${await sha256(at)}`, list: true, ...program } }, parameters: { which: { is: names.join(','), means: 'the files it reads' } },
+    variables: { said: { sort: ['text'], means: 'what each came to' } } }), definition('try/one reader', { contains: { a: { of: 'try/reader' }, desk: { of: 'try/desk' } } })]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
+  running = await start(place.folder, limits, undefined, false, undefined, folder)
+  const { session } = await running.send(one, { do: 'start', scenario: 'try/one reader' }) as Done
+  await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+  const { seen } = await running.send(one, { do: 'look', session: session!, from: '/desk', component: '/a' }) as unknown as { seen: { variables: { said?: string[] }; engine: { stands?: { why: string } } } }
+  return seen.engine.stands?.why ?? seen.variables.said
 }
 type Adder = { readonly variables: { readonly sum: number; readonly id: number }; readonly engine: { readonly stands?: { readonly why: string } } }
 const begun = async (folder: string | undefined = programs) => {
@@ -278,19 +309,78 @@ test.each(['adder', 'adder apart'])('with the code "%s" what a program says is t
   }
 }, 30_000)
 
-test('its memory counts under the mark: with it in use up to there, no session starts', async () => {
-  await define('adder')
-  await begun()
-  await running!.close()
-  running = await start(place.folder, { memory: 15e6 }, undefined, false, undefined, programs)
-  expect((await running.send(one, { do: 'start', scenario: 'try/two adders' })).done).toBe(true)
-  expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+test.each(['reader', 'reader apart'])('with the code "%s" an engine reads the files that come with its program, with none running, and only those the list says, as it says them', async code => {
+  const of = 'of the program "try/reader-1/edition.json"', hash = (text: string): string => `sha256:${new Bun.CryptoHasher('sha256').update(text).digest('hex')}`
+  expect(await readBy(code, ['refusals.json', 'names/graph.json', 'changed.json', 'gone.json', 'unsaid.json', '../other.json', '/etc/hosts', 'C:\\hosts', 'names\\..\\refusals.json'])).toEqual(['["It is shut."]', '{}',
+    `The file "changed.json" ${of} on this server is not the one its list says: it has the checksum ${hash('after')}, and ${hash('before')} is said.`,
+    `This server has no file "gone.json" ${of}.`, `The list ${of} says no file "unsaid.json".`,
+    ...['../other.json', '/etc/hosts', 'C:\\hosts', 'names\\..\\refusals.json'].map(name => `"${name}" leads out of the folder ${of}, or may.`)])
+  expect(await running!.held.memory()).toBe(0)
+  // What is changed under the same server is not given any more, and no list with a name that leads out is one to start from.
+  const named = { file: 'try/reader-1/edition.json', checksum: `sha256:${await sha256(join(programs, 'try/reader-1/edition.json'))}`, list: true } as const
+  expect((await running!.held.read(named, 'refusals.json')).length).toBe(15)
+  await place.write('programs/try/reader-1/refusals.json', '["It is open."]')
+  await expect(running!.held.read(named, 'refusals.json')).rejects.toThrow('is not the one its list says')
+  await expect(running!.held.start(named, 'refusals.json', [])).rejects.toThrow(`"../other.json" leads out of the folder ${of}, or may.`)
+  // One it does not see to makes it stand, as whatever its code throws; the words are for whoever runs the server.
+  expect(await readBy(code, ['throws'])).toBe('its code failed, and whoever runs the server is told why')
+  expect(running!.told.at(-1)).toContain(`its code failed: The list ${of} says no file "throws".`)
 }, 30_000)
+
+test('a file that comes with a program is not read where the program is not there, is another or is one file, nor where it is too large', async () => {
+  expect(await readBy('reader', ['refusals.json'], { folder: join(place.folder, 'nowhere') })).toEqual(['This server has no program "try/reader-1/edition.json".'])
+  expect((await readBy('reader', ['refusals.json'], { program: { checksum: 'sha256:77ab03' } }))![0]).toStartWith('The program "try/reader-1/edition.json" on this server is not the one the definition names: it has the checksum sha256:')
+  expect(await readBy('reader', ['refusals.json'], { program: { list: undefined } })).toEqual(['The program "try/reader-1/edition.json" is one file, and has no "refusals.json".'])
+  expect(await readBy('reader', ['refusals.json', 'names/graph.json'], { limits: { programFileBytes: 14 } })).toEqual(['The file "refusals.json" of the program "try/reader-1/edition.json" has 15 bytes, and an engine reads one of at most 14.', '{}'])
+  expect(await readBy('reader', ['refusals.json'], { limits: { programFileBytes: 15 } })).toEqual(['["It is shut."]'])
+}, 30_000)
+
+test('its memory counts under the mark: what the server has in use without it is under it, and with it no session starts', async () => {
+  await define('adder')
+  // How large a program is, and how fast it grows to that, is the system's: the mark is set by what was read once both have answered.
+  const mark = 1e12
+  let server = 0
+  running = await start(place.folder, { memory: mark }, undefined, false, () => server, programs)
+  const { session } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Done, starts = (): Promise<Answer> => running!.send(one, { do: 'start', scenario: 'try/room' })
+  await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+  await running.pass(1)
+  const both = await running.held.memory()
+  expect(both).toBeGreaterThan(0)
+  server = mark - 2 * both
+  expect((await starts()).done).toBe(true)
+  server = mark - both / 2
+  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+  await running.send(one, { do: 'request', session: session!, component: '/', from: '/desk', action: 'end' })
+  expect((await starts()).done).toBe(true)
+}, 30_000)
+
+test('of a program of which the system does not say its memory the last that was read counts, and whoever runs the server is told once', async () => {
+  let says = true
+  const told: string[] = [], held = programsIn(programs, words => void told.push(words), 0, async ids => new Map(says ? ids.map(id => [id, 7_000_000]) : []))
+  const begin = () => held.start({ file: LIST, checksum, list: true }, RUN, ['lines.ts'])
+  expect(await held.memory()).toBe(0)
+  const first = await begin()
+  expect(await held.memory()).toBe(7_000_000)
+  says = false
+  const second = await begin()
+  for (let i = 0; i < 2; i += 1) expect(await held.memory()).toBe(7_000_000)
+  expect(told).toEqual([expect.stringMatching(/ counts with the 7000000 bytes that were read last$/), expect.stringMatching(/ counts with nothing, for nothing was read of it before$/)])
+  await Promise.all([first.end(), second.end()])
+  expect(await held.memory()).toBe(0)
+}, 30_000)
+
+test('what each system says of the memory of a process is read, one that has ended has none, and what is not said is not taken for none', () => {
+  expect(['Name:\trun\nState:\tS (sleeping)\nVmHWM:\t   50000 kB\nVmRSS:\t   40960 kB\nThreads:\t3\n', 'Name:\trun\nState:\tZ (zombie)\nThreads:\t1\n', 'Name:\trun\nState:\tR (running)\n', ''].map(inStatus))
+    .toEqual([40960 * 1024, 0, undefined, undefined])
+  expect([...inList('"run.exe","4711","Console","1","81.234 K"\r\n"a, b.exe","12","Services","0","1,024 K"\r\n"c.exe","13","Services","0","N/A"\r\n', true)]).toEqual([[4711, 81234 * 1024], [12, 1024 * 1024]])
+  expect([...inList('    1  12000\n 4711 40960\n', false)]).toEqual([[1, 12000 * 1024], [4711, 40960 * 1024]])
+  expect([inList('', true).size, inList('ERROR: Access denied\r\n', true).size, inList('', false).size]).toEqual([0, 0, 0])
+})
 
 test('when the server ends hard, its programs end with it', async () => {
   // Windows ends them, whatever they do. Elsewhere their input ends, and the service of the server ends one that goes on all the same.
   await place.write('server.ts', `import { programsIn } from ${JSON.stringify(join(import.meta.dir, '../programs.ts'))}
-const program = await programsIn(${JSON.stringify(programs)}, () => {}).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
+const program = await programsIn(${JSON.stringify(programs)}, () => {}, 0).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
 await program.send(new TextEncoder().encode('add 1\\n'))
 process.stdout.write(await program.next())
 setInterval(() => {}, 1000)`)
