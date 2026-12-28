@@ -10,7 +10,7 @@ import {
   anchorAt, type Body, type BodyState, fromGrid, type GroundFile, hauling, type Layout, loading, lonLat, mercator, national, type Place,
   sheet, type Stand, STEPS, toGrid, type Values, type YardState,
 } from '@leitbild/workplace'
-import { outlines } from './outline.ts'
+import { along, outlines } from './outline.ts'
 
 /** A place as the design site's tool writes it (apps/synergon/tools/place-for-engine.ts): its scene, its ground with the hard floor,
  *  and the values each machine's laws are run with, by its component. */
@@ -67,6 +67,9 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
   const loader = loading.machine(loading.given(v as unknown as Values), yard, state, () => {})
   // the truck's own origin lies behind the middle of its body
   const off = body.ahead - body.long / 2, truck = hauling.join(values(TRUCK), yard, { x: t.x - off * Math.cos(t.yaw), y: t.y - off * Math.sin(t.yaw), yaw: t.yaw }, () => loader.boxes!())
+  // What stands in the stone's way: the hull of the loader without its boom and its bucket, which dig, as its values have it; and the truck's
+  // cab and frame, without its body, which tips, as the laws make them where the place's file puts it, before anything kept is laid back.
+  const truckHull = truck.run.boxes!().slice(0, 2).flatMap(({ x, y, a, b, lo, hi }) => { const middle = (x - truck.state.x) * Math.cos(truck.state.yaw) + (y - truck.state.y) * Math.sin(truck.state.yaw); return [middle - a, middle + a, b, lo, hi] })
   const { long, cell, floor: under } = yard.ground
   /** The ground's heights as they differ from how the place began, and back: most of it lies as it lay, and so what is kept is short. */
   const began = yard.ground.heights.slice()
@@ -83,9 +86,14 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
     steps = was.steps
   }
 
-  // The hull of the loader without its boom and its bucket, which dig; and the truck's cab and frame, without its body, which tips.
-  const hull = ((v.hullRear as readonly number[]).length + (v.hullFront as readonly number[]).length) / 5
-  const inTheWay = outlines(yard.ground, layout.corner, () => [...loader.boxes!().slice(0, hull), ...truck.run.boxes!().slice(0, 2)])
+  // A machine moves over the ground in small steps: to a twentieth of a metre, half a square, and to a two-hundredth of a radian,
+  // some 3 cm at its far end. In between its outline stays as it is, and so it follows from where the machine stands and from nothing else.
+  const place = (metres: number): number => Math.round(metres * 20) / 20, turned = (angle: number): number => Math.round(angle * 200) / 200
+  const inTheWay = outlines(yard.ground, layout.corner, [
+    // The loader is taken as it stands level: on its tyres it trembles without end, by less than a square, and would never stand still.
+    { pose: () => [place(state.x), place(state.y), turned(state.yaw), turned(state.bend)], boxes: ([x, y, yaw, bend]) => [...along(v.hullRear as readonly number[], x!, y!, yaw!), ...along(v.hullFront as readonly number[], x!, y!, yaw! + bend!)] },
+    { pose: () => [place(truck.state.x), place(truck.state.y), turned(truck.state.yaw)], boxes: ([x, y, yaw]) => along(truckHull, x!, y!, yaw!) },
+  ])
   const slide = yard.ground.slide.bind(yard.ground)
   yard.ground.slide = () => inTheWay.around(slide)
   /** Stone that comes down in this step on a machine, and not in the truck's body, comes down beside it. */
