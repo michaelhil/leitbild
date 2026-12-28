@@ -27,7 +27,7 @@ test('the parts of World\'s test files on GitHub: every file in exactly one, and
   expect(Math.max(...work) - Math.min(...work)).toBeLessThanOrEqual(Math.max(...world.map(job => job.seconds)))
   expect(partOf(world, 1, 1)).toHaveLength(world.length)
   const workflow = await Bun.file(join(root, '.github/workflows/ci.yml')).text()
-  expect(workflow).toContain('bun run test --each --part ${{ matrix.part }}/${{ strategy.job-total }} apps/world\n')
+  expect(workflow).toContain('bun run test --run-on --each --part ${{ matrix.part }}/${{ strategy.job-total }} apps/world\n')
 })
 
 test('every package with a check of its types is checked, and every page bundle built', async () => {
