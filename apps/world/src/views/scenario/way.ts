@@ -29,7 +29,7 @@ export const wayOn = ({ map, styled }: Ground, is: 'known' | 'not worked out' = 
         if (areas.length > 0) {
           map.addSource(inside, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: areas } } })
           // Under all ways, so that none is hidden by it.
-          map.addLayer({ id: inside, type: 'fill', source: inside, paint: { 'fill-color': colour, 'fill-opacity': 0.16 } }, map.getStyle().layers.find(({ id: other }) => other.startsWith('way-') && !other.endsWith('-inside'))?.id)
+          map.addLayer({ id: inside, type: 'fill', source: inside, paint: { 'fill-color': colour, 'fill-opacity': 0.16 } }, map.getLayersOrder().find(other => other.startsWith('way-') && !other.endsWith('-inside')))
         }
         map.addSource(id, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines.filter(points => points.length > 1).map(points => points.map(({ at }) => [at.lon, at.lat])) } } })
         map.addLayer({ id, type: 'line', source: id, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colour, ...(is === 'known' ? { 'line-width': 2, 'line-dasharray': [2, 2] } : { 'line-width': 1.5, 'line-dasharray': [0.5, 3] }) } })
