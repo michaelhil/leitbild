@@ -285,6 +285,19 @@ test('a body lies with its middle ahead of its place, and is tilted as its engin
   expect(way.at(1.5)).toEqual({ ...at, pitch: 3, roll: 0 })
 })
 
+test('what tells that it is up is drawn so far above the ground, level, and rises evenly between two places told', () => {
+  const flies = { form: 'definition/1', name: 'flies', means: 'It flies.', visuals: { '3d': { size: [10, 2, 3] } } } as unknown as Definition, at = { lon: 11.39, lat: 59.125, turn: 0 }, view = createShown(0)
+  const hears = (time: number, up: number): void => view.hear(new Map([['/f', { name: '/f', of: 'flies', contains: [], variables: { at: { ...at, up } } }]]) as never, new Map([['flies', flies]]), time, time)
+  const heights = (now: number) => { const all = cornersOf(view.at(now), at).filter((_, i) => i % 6 === 2); return [Math.min(...all), Math.max(...all)].map(z => Math.round(z * 100) / 100) }
+  hears(0, 0)
+  expect(view.at(0)[0]!.place).toEqual(at); expect(heights(0)).toEqual([0.02, 3])
+  hears(1, 150)
+  expect(heights(1)).toEqual([150.02, 153])
+  const way = createWay()
+  way.hear(1, at), way.hear(2, { ...at, up: 10 }), way.hear(3, at)
+  expect([1, 1.5, 2, 2.5].map(time => way.at(time)!.up ?? 0)).toEqual([0, 5, 10, 5])
+})
+
 /** A session with ten units, which stands as it starts, and the definitions of all that is in it, as they come to a page. */
 const withUnits = async (name: string) => {
   const { session } = await startSession({ definitions: toDispatch(), code: ofDispatch, name, by: 'person one', scenario: 'halden-emergency' })

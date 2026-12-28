@@ -5,8 +5,8 @@
 // on past the last place it was told: when nothing comes, what is drawn stands. What it draws is told to nobody: no request holds it.
 
 /** Where something is and how it is turned, as a look tells `at`: degrees, `turn` to the left from north. `pitch` its nose down and `roll` its
- *  left up, where its engine tells them; not set: it lies flat. */
-export type Place = { readonly lon: number; readonly lat: number; readonly turn: number; readonly pitch?: number; readonly roll?: number }
+ *  left up, where its engine tells them; not set: it lies flat. `up`: metres above the ground there; not set: it is on it. */
+export type Place = { readonly lon: number; readonly lat: number; readonly turn: number; readonly up?: number; readonly pitch?: number; readonly roll?: number }
 type Told = { readonly time: number; readonly place: Place }
 
 /** m/s: what would have been faster than this from one place told to the next was put there, and did not drive. */
@@ -37,7 +37,7 @@ export const createWay = () => {
       if (before === undefined) return told[0]?.place
       if (after === undefined || metres(before.place, after.place) > FASTEST * (after.time - before.time) + 1) return before.place
       const share = (time - before.time) / (after.time - before.time), a = before.place, b = after.place
-      return { lon: mix(a.lon, b.lon, share), lat: mix(a.lat, b.lat, share), turn: turned(a.turn, b.turn, share),
+      return { lon: mix(a.lon, b.lon, share), lat: mix(a.lat, b.lat, share), turn: turned(a.turn, b.turn, share), ...(a.up === undefined && b.up === undefined ? {} : { up: mix(a.up ?? 0, b.up ?? 0, share) }),
         ...(a.pitch === undefined && b.pitch === undefined ? {} : { pitch: turned(a.pitch ?? 0, b.pitch ?? 0, share) }), ...(a.roll === undefined && b.roll === undefined ? {} : { roll: turned(a.roll ?? 0, b.roll ?? 0, share) }) }
     },
   }

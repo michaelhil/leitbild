@@ -48,11 +48,11 @@ const tilted = ({ pitch = 0, roll = 0 }: Drawn['place'], along: number, across: 
 /** All bodies as one list of corners, three for each triangle, in metres from `from`; behind what `out` has already. */
 export const cornersOf = (all: readonly Drawn[], from: LonLat, out: number[] = []): number[] => {
   for (const one of all) {
-    const [east, north] = metresFrom(from, one.place), angle = one.place.turn * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle)
+    const [east, north] = metresFrom(from, one.place), angle = one.place.turn * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle), over = one.place.up ?? 0
     for (const { back, front, right, left, low, high, colour } of boxesOf(one, Math.hypot(east, north) < NEAR)) {
       const flat = [[back, right], [front, right], [front, left], [back, left]] as const
       // Its front is to the north at a turn of 0: `along` it is north, and to its left is west.
-      const corners = [low, high].flatMap(z => flat.map(([k, l]) => { const [along, across, up] = tilted(one.place, k, l, z); return [east - sin * along - cos * across, north + cos * along - sin * across, up] as const }))
+      const corners = [low, high].flatMap(z => flat.map(([k, l]) => { const [along, across, up] = tilted(one.place, k, l, z); return [east - sin * along - cos * across, north + cos * along - sin * across, over + up] as const }))
       for (const { corners: [a, b, c, d], light } of SIDES) for (const k of [a, b, c, a, c, d]) out.push(...corners[k]!, colour[0] * light, colour[1] * light, colour[2] * light)
     }
   }

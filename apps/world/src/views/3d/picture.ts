@@ -81,7 +81,10 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
     const { all, along } = drawn(performance.now() / 1000), with_ = along && all.find(({ name }) => name === along.name)
     if (with_ !== undefined && along !== undefined) {
       const { place } = with_, { back, up, ahead } = along.eye
-      map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom(place, -back)), up, pointOf(onFrom(place, ahead)), 0))
+      // With one that flies the eye flies too, and looks at a point as high as that is over the ground: the map would hold it down on it.
+      const over = place.up ?? 0
+      map.setCenterClampedToGround(over === 0)
+      map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom(place, -back)), over + up, pointOf(onFrom(place, ahead)), over))
       opened = true
       // For whoever measures how long it is from a key to the picture.
       element.dataset.drawn = `${place.lon} ${place.lat} ${place.turn}`
