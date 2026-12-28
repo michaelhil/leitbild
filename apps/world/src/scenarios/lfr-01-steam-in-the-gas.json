@@ -1,0 +1,111 @@
+{
+  "form": "definition/1",
+  "name": "lfr-01-steam-in-the-gas",
+  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Within two hours the alarm \"Moisture in the gas\" comes twice. Each time, find out why. Isolate a steam generator only if it leaks. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+  "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-06-05T08:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR-01: steam in the gas?" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "The alarm \"Moisture in the gas\" comes twice within two hours. Each time, say what is behind it, and by which reading you know.",
+        "Isolate a steam generator only if a tube leaks. If one does, find it before the gas pressure trips the reactor.",
+        "Keep the plant running at full power as long as nothing is wrong with it."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "sees": ["unit", "guide/card", "moments/card"], "requests": ["unit", "guide/card", "moments/card"], "changes": ["unit/procedures", "unit/displays"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "for": ["person"] }
+    },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
+    "events": { "of": "lead-plant/events" },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": { "of": "lfr-01-steam-in-the-gas/moments", "parameters": { "role": "engine-desk" } },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "display": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Open the unit's display",
+            "say": "Your task: find out each time what is behind an alarm, and isolate a steam generator only if it leaks. Steam inside the tubes stands at 165 bar, and the lead around them at hardly any pressure. So a leaking tube blows steam into the reactor, and the gas over the lead shows it first.",
+            "show": ["../unit"]
+          }
+        },
+        "first-alarm": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Wait for the alarm",
+            "say": "The unit is at full power. Press the card Heating and gas and read moisture, hydrogen and gas pressure as they usually are. Then let time go by until the alarm Moisture in the gas comes, within ten minutes. The clock can run faster.",
+            "until": "../unit/plant/vessel.moisture",
+            "at least": 101
+          }
+        },
+        "procedure": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Open the procedure",
+            "say": "Press Procedure at the top of the display. It opens \"Steam in the gas?\". Work it step by step. It says when it is too early to tell: then let two minutes go by and look again."
+          }
+        },
+        "decide": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Decide what it is",
+            "say": "Is it steam, or something else? Decide by the readings, and act as the procedure says. Write down your answer and the time. Then press Go on. 45 minutes after the start a message says what was found on the spot."
+          }
+        },
+        "message": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Hear what was found",
+            "say": "Let time go by until the message comes, 45 minutes after the start. It comes on a card of its own. Were you right? If you isolated a steam generator for nothing, what did it cost?",
+            "until": "../unit/plant/vessel.moisture",
+            "at most": 99.9
+          }
+        },
+        "second-alarm": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Wait for the next alarm",
+            "say": "See that all eight steam generators are on In service, and that the unit is back at full power. Then let time go by. The alarm comes again within half an hour.",
+            "until": "../unit/plant/vessel.moisture",
+            "at least": 101
+          }
+        },
+        "act": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 7,
+            "label": "Decide again, and act",
+            "say": "Work the procedure from its first step. Write down when the alarm Much moisture in the gas comes: from then on a leak leaves you about 24 minutes, and then the procedure has you trip the reactor. A search with three minutes for each steam generator goes well with the clock at a few times normal speed."
+          }
+        },
+        "look-back": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 8,
+            "label": "Look back",
+            "say": "Two hours after the start a card of its own says what it was both times. Is the reactor still on? How many minutes were left? The lines of the session list what you did. This is a plant of our own, for understanding only."
+          }
+        }
+      }
+    }
+  }
+}

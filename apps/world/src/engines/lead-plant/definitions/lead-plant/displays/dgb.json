@@ -1,0 +1,167 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/dgb",
+  "of": "tools/display",
+  "means": "Diesel generator B: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 9,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 11,
+      "height": 8,
+      "nodes": [
+      {
+      "id": "BUSB",
+      "x": 0.5,
+      "y": 3.875,
+      "width": 7,
+      "height": 0.25,
+      "ports": { "outlet": { "x": 4, "y": 4, "face": "top" }, "reserve": { "x": 4, "y": 4, "face": "bottom" }, "supply": { "x": 4, "y": 4, "face": "bottom" } },
+      "text": { "x": 7.75, "y": 3.3333333333333335, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "BATB",
+      "x": 3,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "supply": { "x": 4, "y": 2, "face": "bottom" } },
+      "text": { "x": 5, "y": 0.3333333333333333, "width": 3.9583333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "DGB",
+      "x": 0,
+      "y": 6,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 1, "y": 6, "face": "top" } },
+      "text": { "x": 2, "y": 6, "width": 2.9166666666666665, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 6,
+      "y": 6,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 7, "y": 6, "face": "top" } },
+      "text": { "x": 8, "y": 5.833333333333333, "width": 2.7916666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "BUSB-BATB.0", "points": [[4, 4], [4, 2]], "gaps": [] },
+      { "id": "DGB-BUSB.0", "points": [[1, 6], [1, 4]], "gaps": [] },
+      { "id": "s0.edge", "points": [[7, 6], [7, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "2fbac31e915fc93b9cf86944fcb635e768fddcd3f6f3515db945b2b738b90061"
+      },
+      "nodes": [
+      {
+      "id": "BUSB",
+      "class": "bus",
+      "label": "Unit bus B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "busb.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Bus B",
+      "element": "busb"
+      },
+      {
+      "id": "DGB",
+      "class": "mover",
+      "label": "Diesel generator B",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "dgb.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      },
+      { "role": "value", "ref": "dgb.power", "quantity": "electric-power", "unit": "kW" }
+      ],
+      "shortLabel": "Diesel B",
+      "element": "dgb"
+      },
+      {
+      "id": "BATB",
+      "class": "source",
+      "label": "Battery B",
+      "bindings": [{ "role": "value", "word": "LEFT", "ref": "batb.charge", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Battery B",
+      "element": "batb"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Grid",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Grid"],
+      "far": [
+      {
+      "id": "GRID",
+      "label": "Grid",
+      "element": "grid",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "grid.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "DGB-BUSB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "BUSB-BATB",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "busb.energized", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Stands though its bus has no power · Diesel B", "quantity": "state", "unit": "", "ref": "dgb.stands", "turns": {}, "traced": true },
+      { "label": "Output · Diesel B", "quantity": "electric-power", "unit": "kW", "ref": "dgb.power", "traced": true },
+      {
+      "label": "State · Diesel B",
+      "quantity": "state",
+      "unit": "",
+      "ref": "dgb.speed",
+      "turns": { "off to": 0, "on from": 0 },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Diesel generator B" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

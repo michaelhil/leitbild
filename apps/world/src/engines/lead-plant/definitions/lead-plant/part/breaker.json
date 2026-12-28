@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/breaker",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: breaker. Its readings are told as its meters show them.",
+  "variables": { "closed": { "means": "Closed.", "sort": "true or false" } },
+  "visuals": { "text": { "shows": { "label": "label", "closed": "closed" } } }
+}

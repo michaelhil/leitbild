@@ -1,0 +1,334 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/grid",
+  "of": "tools/display",
+  "means": "Grid connection: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 18,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 19,
+      "height": 17,
+      "nodes": [
+      {
+      "id": "BUSA",
+      "x": 2.5,
+      "y": 4.875,
+      "width": 6,
+      "height": 0.25,
+      "ports": {
+      "outlet": { "x": 5.5, "y": 5, "face": "top" },
+      "reserve": { "x": 5.5, "y": 5, "face": "bottom" },
+      "supply": { "x": 5.5, "y": 5, "face": "bottom" }
+      },
+      "text": { "x": 0.5, "y": 4.333333333333333, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "left" }
+      },
+      {
+      "id": "BUSB",
+      "x": 9.5,
+      "y": 3.875,
+      "width": 6,
+      "height": 0.25,
+      "ports": {
+      "outlet": { "x": 12.5, "y": 4, "face": "top" },
+      "reserve": { "x": 12.5, "y": 4, "face": "bottom" },
+      "supply": { "x": 12.5, "y": 4, "face": "bottom" }
+      },
+      "text": { "x": 15.75, "y": 3.3333333333333335, "width": 1.75, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "GRID",
+      "x": 7.5,
+      "y": 9.875,
+      "width": 8,
+      "height": 0.25,
+      "ports": { "outlet": { "x": 11.5, "y": 10, "face": "bottom" }, "toBuses": { "x": 11.5, "y": 10, "face": "top" } },
+      "text": { "x": 15.75, "y": 9, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "BATA",
+      "x": 5,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "supply": { "x": 6, "y": 2, "face": "bottom" } },
+      "text": { "x": 7, "y": 0.3333333333333333, "width": 3.9583333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "BATB",
+      "x": 12,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "supply": { "x": 13, "y": 2, "face": "bottom" } },
+      "text": { "x": 14, "y": 0.3333333333333333, "width": 3.9583333333333335, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "GCB",
+      "x": 8,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 9, "y": 14, "face": "bottom" }, "outlet": { "x": 9, "y": 12, "face": "top" } },
+      "text": { "x": 10, "y": 12.333333333333334, "width": 4.875, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "TG",
+      "x": 8,
+      "y": 15,
+      "width": 2,
+      "height": 2,
+      "ports": { "power": { "x": 9, "y": 15, "face": "top" } },
+      "text": { "x": 10, "y": 15, "width": 3.125, "height": 2, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 2,
+      "y": 7,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 3, "y": 7, "face": "top" } },
+      "text": { "x": 4, "y": 6.833333333333333, "width": 3.5416666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "s1",
+      "x": 9,
+      "y": 7,
+      "width": 2,
+      "height": 1,
+      "ports": { "end": { "x": 10, "y": 7, "face": "top" } },
+      "text": { "x": 11, "y": 6.833333333333333, "width": 3.5, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "BUSA-BATA.0", "points": [[6, 5], [6, 2]], "gaps": [] },
+      { "id": "BUSB-BATB.0", "points": [[13, 4], [13, 2]], "gaps": [] },
+      { "id": "GRID-BUSA.0", "points": [[8, 10], [8, 5]], "gaps": [] },
+      { "id": "GRID-BUSB.0", "points": [[15, 10], [15, 4]], "gaps": [] },
+      { "id": "GCB-GRID.0", "points": [[9, 12], [9, 10]], "gaps": [] },
+      { "id": "TG-GCB.0", "points": [[9, 15], [9, 14]], "gaps": [] },
+      { "id": "s0.edge", "points": [[3, 7], [3, 5]], "gaps": [] },
+      { "id": "s1.edge", "points": [[10, 7], [10, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "dd186adea1ceeae0778cee5b706e69066ea7e27f393d1eced1798a150e77c49e"
+      },
+      "nodes": [
+      {
+      "id": "TG",
+      "class": "sink",
+      "label": "Turbine-generator",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "tg.on-line",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "tg.electric-power", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Turbine",
+      "element": "tg"
+      },
+      {
+      "id": "GCB",
+      "class": "switch",
+      "label": "Generator breaker",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "gcb.closed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "CLOSED", "active": true }, { "value": "off", "label": "OPEN" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Generator breaker",
+      "element": "gcb"
+      },
+      {
+      "id": "GRID",
+      "class": "bus",
+      "label": "Grid connection",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "grid.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "grid.net-power", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Grid",
+      "element": "grid"
+      },
+      {
+      "id": "BUSA",
+      "class": "bus",
+      "label": "Unit bus A",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "busa.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Bus A",
+      "element": "busa"
+      },
+      {
+      "id": "BUSB",
+      "class": "bus",
+      "label": "Unit bus B",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "busb.energized",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }],
+      "turns": {}
+      }
+      ],
+      "shortLabel": "Bus B",
+      "element": "busb"
+      },
+      {
+      "id": "BATA",
+      "class": "source",
+      "label": "Battery A",
+      "bindings": [{ "role": "value", "word": "LEFT", "ref": "bata.charge", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Battery A",
+      "element": "bata"
+      },
+      {
+      "id": "BATB",
+      "class": "source",
+      "label": "Battery B",
+      "bindings": [{ "role": "value", "word": "LEFT", "ref": "batb.charge", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Battery B",
+      "element": "batb"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Diesel A",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Diesel A"],
+      "far": [
+      {
+      "id": "DGA",
+      "label": "Diesel A",
+      "element": "dga",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "dga.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ]
+      }
+      ]
+      }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "from Diesel B",
+      "bindings": [],
+      "stop": {
+      "direction": "in",
+      "lines": ["from Diesel B"],
+      "far": [
+      {
+      "id": "DGB",
+      "label": "Diesel B",
+      "element": "dgb",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "dgb.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ]
+      }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "TG-GCB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "GCB-GRID",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "gcb.closed", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      {
+      "id": "GRID-BUSA",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "grid.energized", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      {
+      "id": "GRID-BUSB",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "grid.energized", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      {
+      "id": "BUSA-BATA",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "busa.energized", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      {
+      "id": "BUSB-BATB",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "busb.energized", "quantity": "state", "unit": "", "turns": {} }]
+      },
+      { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [] },
+      { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Grid available · Grid", "quantity": "state", "unit": "", "ref": "grid.energized", "turns": {}, "traced": true },
+      { "label": "To the grid, minus from it · Grid", "quantity": "electric-power", "unit": "MW", "ref": "grid.net-power", "traced": true },
+      { "label": "Power from the grid · Grid", "quantity": "electric-power", "unit": "kW", "ref": "grid.import-power", "traced": true },
+      {
+      "label": "State · Grid",
+      "quantity": "state",
+      "unit": "",
+      "ref": "grid.energized",
+      "turns": {},
+      "states": [{ "value": "on", "label": "LIVE", "active": true }, { "value": "off", "label": "DEAD" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Grid connection" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

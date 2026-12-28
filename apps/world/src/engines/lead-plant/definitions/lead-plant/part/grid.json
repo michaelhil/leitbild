@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/grid",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: grid. Its readings are told as its meters show them.",
+  "variables": {
+    "energized": { "means": "Grid available.", "sort": "true or false" },
+    "net-power": { "means": "To the grid, minus from it.", "sort": "number", "unit": "MW" },
+    "import-power": { "means": "Power from the grid.", "sort": "number", "unit": "kW" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "energized": "energized", "net-power": "net-power", "import-power": "import-power" } } }
+}

@@ -1,0 +1,26 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/relief-tank",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: relief tank. Its readings are told as its meters show them.",
+  "variables": {
+    "disc-one-burst": { "means": "First disc burst.", "sort": "true or false" },
+    "disc-two-burst": { "means": "Second disc burst.", "sort": "true or false" },
+    "temperature": { "means": "Water temperature.", "sort": "number", "unit": "K" },
+    "level": { "means": "Water level.", "sort": "number", "unit": "%" },
+    "pressure": { "means": "Tank pressure.", "sort": "number", "unit": "Pa" }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "disc-one-burst": "disc-one-burst",
+        "disc-two-burst": "disc-two-burst",
+        "temperature": "temperature",
+        "level": "level",
+        "pressure": "pressure"
+      }
+    },
+    "3d": { "body": "lead-relief-system", "size": [3.2, 2, 3.7] }
+  }
+}

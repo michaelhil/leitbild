@@ -1,0 +1,352 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/hdr",
+  "of": "tools/display",
+  "means": "Main steam header: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 17,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 30,
+      "height": 16,
+      "nodes": [
+      {
+      "id": "HDR",
+      "x": 9.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 13,
+      "ports": {
+      "inletA": { "x": 10, "y": 7, "face": "left" },
+      "inletB": { "x": 10, "y": 7, "face": "left" },
+      "inletC": { "x": 10, "y": 7, "face": "left" },
+      "inletD": { "x": 10, "y": 7, "face": "left" },
+      "outlet": { "x": 10, "y": 7, "face": "right" }
+      },
+      "text": { "x": 8.375, "y": 13.75, "width": 3.25, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "COND",
+      "x": 23,
+      "y": 3,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamInlet": { "x": 23, "y": 4, "face": "left" } },
+      "text": { "x": 25, "y": 2.8333333333333335, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "BYP",
+      "x": 13,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 6, "face": "left" }, "outlet": { "x": 15, "y": 6, "face": "right" } },
+      "text": { "x": 12.5625, "y": 7, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TCV",
+      "x": 13,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 2, "face": "left" }, "outlet": { "x": 15, "y": 2, "face": "right" } },
+      "text": { "x": 12.083333333333334, "y": 3, "width": 3.8333333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TOP",
+      "x": 13,
+      "y": 9,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamInlet": { "x": 13, "y": 10, "face": "left" } },
+      "text": { "x": 15, "y": 9.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "TG",
+      "x": 19,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "exhaust": { "x": 21, "y": 2, "face": "right" }, "steamInlet": { "x": 19, "y": 2, "face": "left" } },
+      "text": { "x": 18.4375, "y": 3, "width": 3.125, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "SGA",
+      "x": 1,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamOutlet": { "x": 3, "y": 1, "face": "right" } },
+      "text": { "x": 0.5, "y": 2, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SVA",
+      "x": 5,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 1, "face": "left" }, "outlet": { "x": 7, "y": 1, "face": "right" } },
+      "text": { "x": 4.5625, "y": 2, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGB",
+      "x": 1,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamOutlet": { "x": 3, "y": 5, "face": "right" } },
+      "text": { "x": 0.5, "y": 6, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SVB",
+      "x": 5,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 5, "face": "left" }, "outlet": { "x": 7, "y": 5, "face": "right" } },
+      "text": { "x": 4.5625, "y": 6, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGC",
+      "x": 1,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamOutlet": { "x": 3, "y": 9, "face": "right" } },
+      "text": { "x": 0.5, "y": 10, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SVC",
+      "x": 5,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 9, "face": "left" }, "outlet": { "x": 7, "y": 9, "face": "right" } },
+      "text": { "x": 4.5625, "y": 10, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGD",
+      "x": 1,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamOutlet": { "x": 3, "y": 13, "face": "right" } },
+      "text": { "x": 0.5, "y": 14, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SVD",
+      "x": 5,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 13, "face": "left" }, "outlet": { "x": 7, "y": 13, "face": "right" } },
+      "text": { "x": 4.5625, "y": 14, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "HDR-BYP.0", "points": [[10, 6], [13, 6]], "gaps": [] },
+      { "id": "HDR-TCV.0", "points": [[10, 2], [13, 2]], "gaps": [] },
+      { "id": "HDR-TOP.0", "points": [[10, 10], [13, 10]], "gaps": [] },
+      { "id": "BYP-COND.0", "points": [[15, 6], [22, 6], [22, 4], [23, 4]], "gaps": [] },
+      { "id": "TCV-TG.0", "points": [[15, 2], [19, 2]], "gaps": [] },
+      { "id": "TG-COND.0", "points": [[21, 2], [22, 2], [22, 4], [23, 4]], "gaps": [] },
+      { "id": "SGA-SVA.0", "points": [[3, 1], [5, 1]], "gaps": [] },
+      { "id": "SVA-HDR.0", "points": [[7, 1], [10, 1]], "gaps": [] },
+      { "id": "SGB-SVB.0", "points": [[3, 5], [5, 5]], "gaps": [] },
+      { "id": "SVB-HDR.0", "points": [[7, 5], [10, 5]], "gaps": [] },
+      { "id": "SGC-SVC.0", "points": [[3, 9], [5, 9]], "gaps": [] },
+      { "id": "SVC-HDR.0", "points": [[7, 9], [10, 9]], "gaps": [] },
+      { "id": "SGD-SVD.0", "points": [[3, 13], [5, 13]], "gaps": [] },
+      { "id": "SVD-HDR.0", "points": [[7, 13], [10, 13]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "010c682df157b73e6c1e86c6f78d81eac55ee7205c6be8c907919c1e885b8c81"
+      },
+      "nodes": [
+      {
+      "id": "SGA",
+      "class": "transfer",
+      "label": "Steam generators 1 and 2",
+      "bindings": [
+      { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 1+2",
+      "element": "sga"
+      },
+      {
+      "id": "SVA",
+      "class": "switch",
+      "label": "Steam isolation valves 1 and 2",
+      "bindings": [{ "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Steam 1+2",
+      "element": "sva"
+      },
+      {
+      "id": "SGB",
+      "class": "transfer",
+      "label": "Steam generators 3 and 4",
+      "bindings": [
+      { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 3+4",
+      "element": "sgb"
+      },
+      {
+      "id": "SVB",
+      "class": "switch",
+      "label": "Steam isolation valves 3 and 4",
+      "bindings": [{ "role": "position", "ref": "svb.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Steam 3+4",
+      "element": "svb"
+      },
+      {
+      "id": "SGC",
+      "class": "transfer",
+      "label": "Steam generators 5 and 6",
+      "bindings": [
+      { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 5+6",
+      "element": "sgc"
+      },
+      {
+      "id": "SVC",
+      "class": "switch",
+      "label": "Steam isolation valves 5 and 6",
+      "bindings": [{ "role": "position", "ref": "svc.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Steam 5+6",
+      "element": "svc"
+      },
+      {
+      "id": "SGD",
+      "class": "transfer",
+      "label": "Steam generators 7 and 8",
+      "bindings": [
+      { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 7+8",
+      "element": "sgd"
+      },
+      {
+      "id": "SVD",
+      "class": "switch",
+      "label": "Steam isolation valves 7 and 8",
+      "bindings": [{ "role": "position", "ref": "svd.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Steam 7+8",
+      "element": "svd"
+      },
+      {
+      "id": "HDR",
+      "class": "junction",
+      "label": "Main steam header",
+      "bindings": [{ "role": "value", "ref": "hdr.pressure", "quantity": "pressure", "unit": "MPa" }],
+      "shortLabel": "Main steam",
+      "element": "hdr"
+      },
+      {
+      "id": "TCV",
+      "class": "switch",
+      "label": "Turbine control valves",
+      "bindings": [{ "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Turbine valves",
+      "element": "tcv"
+      },
+      {
+      "id": "BYP",
+      "class": "switch",
+      "label": "Turbine bypass valves",
+      "bindings": [{ "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Bypass",
+      "element": "byp"
+      },
+      {
+      "id": "TG",
+      "class": "sink",
+      "label": "Turbine-generator",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "tg.on-line",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "tg.electric-power", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Turbine",
+      "element": "tg"
+      },
+      {
+      "id": "COND",
+      "class": "transfer",
+      "label": "Condenser",
+      "bindings": [
+      { "role": "value", "ref": "cond.pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "cond.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "cond"
+      },
+      {
+      "id": "TOP",
+      "class": "transfer",
+      "label": "Top heater",
+      "bindings": [{ "role": "value", "ref": "top.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Top heater",
+      "element": "top"
+      }
+      ],
+      "edges": [
+      { "id": "SGA-SVA", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sga.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SVA-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SGB-SVB", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sgb.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SVB-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "svb.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SGC-SVC", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sgc.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SVC-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "svc.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SGD-SVD", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sgd.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SVD-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "svd.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-TCV", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tcv.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TCV-TG", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tcv.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TG-COND", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tg.exhaust-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-BYP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "BYP-COND", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-TOP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Steam pressure · Main steam",
+      "quantity": "pressure",
+      "unit": "MPa",
+      "ref": "hdr.pressure",
+      "traced": true,
+      "limits": [{ "at": 15.5, "says": "alarm low" }, { "at": 17.5, "says": "alarm high" }]
+      },
+      { "label": "Steam temperature · Main steam", "quantity": "temperature", "unit": "degC", "ref": "hdr.temperature" },
+      { "label": "Steam flow · Main steam", "quantity": "flow", "unit": "kg/s", "ref": "hdr.flow" }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Main steam header" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

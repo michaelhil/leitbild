@@ -6,7 +6,7 @@
     "roads from": { "means": "Where the roads are from.", "is": "© OpenStreetMap contributors, under the Open Database License (ODbL) 1.0" },
     "leaves out": {
       "means": "What this traffic does not know of.",
-      "is": [ "People on foot", "Vehicles that another engine moves", "Roadworks, weather and light", "The roads further than 300 metres beyond its area: a vehicle steered there drives free" ]
+      "is": [ "People on foot", "Vehicles that another engine moves", "Roadworks, weather and light", "Its own cars beyond its area: a vehicle that drives out finds the roads there, as far as the edition of the map has them, and meets only what else was put there" ]
     }
   },
   "engine": {
@@ -20,7 +20,7 @@
   "parameters": {
     "level": { "means": "How many cars of its own there are. Read when the engine starts.", "is": "normal", "one of": [ "light", "normal", "busy" ] },
     "area": {
-      "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). The edition of the map among its files has to have roads there. Read when the engine starts.",
+      "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). The edition of the map among its files has to have roads there. Beyond it the engine takes the roads of every square of one kilometre a vehicle comes within 500 metres of, and keeps them while it runs. Read when the engine starts.",
       "sort": "data"
     },
     "seed": { "means": "Any text: the same text gives the same traffic, and another text other traffic. Read when the engine starts.", "is": "roads" }

@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/pool",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: pool. Its readings are told as its meters show them.",
+  "variables": { "temperature": { "means": "Lead temperature.", "sort": "number", "unit": "K" }, "level": { "means": "Lead level.", "sort": "number", "unit": "%" } },
+  "visuals": { "text": { "shows": { "label": "label", "temperature": "temperature", "level": "level" } } }
+}

@@ -1,0 +1,91 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/dmp",
+  "of": "tools/display",
+  "means": "Air dampers: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 6,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 7,
+      "height": 5,
+      "nodes": [
+      {
+      "id": "DMP",
+      "x": 0,
+      "y": 3,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 1, "y": 3, "face": "top" } },
+      "text": { "x": 2, "y": 3.3333333333333335, "width": 3.25, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "RVAC",
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 1, "y": 2, "face": "bottom" } },
+      "text": { "x": 2, "y": 0.25, "width": 4.5, "height": 1.5, "lines": 2, "side": "right" }
+      }
+      ],
+      "edges": [{ "id": "DMP-RVAC.0", "points": [[1, 3], [1, 2]], "gaps": [] }],
+      "crossings": 0,
+      "hash": "347c4daa69c66cb88a1c73e13f5cd6a0ed7b869dde5ac803c9c12051f609c125"
+      },
+      "nodes": [
+      {
+      "id": "DMP",
+      "class": "switch",
+      "label": "Air dampers",
+      "bindings": [
+      { "role": "position", "ref": "dmp.position", "quantity": "fraction", "unit": "%" },
+      { "role": "available", "ref": "air.temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "Air dampers",
+      "element": "dmp"
+      },
+      {
+      "id": "RVAC",
+      "class": "transfer",
+      "label": "Air cooling of the vessel",
+      "bindings": [
+      { "role": "value", "ref": "rvac.heat", "quantity": "thermal-power", "unit": "kW" },
+      { "role": "available", "ref": "stack.temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "Vessel air cooling",
+      "element": "rvac"
+      }
+      ],
+      "edges": [{ "id": "DMP-RVAC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "dmp.flow", "quantity": "flow", "unit": "kg/s" }] }]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Position · Air dampers", "quantity": "fraction", "unit": "%", "ref": "dmp.position" },
+      { "label": "Dampers stuck · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.stuck", "turns": {}, "traced": true },
+      { "label": "Only to be wound by hand · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.by-hand", "turns": {}, "traced": true },
+      { "label": "Temperature · Air", "quantity": "temperature", "unit": "degC", "ref": "air.temperature" },
+      { "label": "Air flow · Air dampers", "quantity": "flow", "unit": "kg/s", "ref": "dmp.flow" },
+      {
+      "label": "Hours until the batteries are empty and the springs open the dampers; 0: they a…",
+      "quantity": "count",
+      "unit": "1",
+      "ref": "dmp.hours-to-springs"
+      },
+      { "label": "Heat is about to open them · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.link-melts", "turns": {}, "traced": true }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Air dampers" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}
