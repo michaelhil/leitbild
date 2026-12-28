@@ -74,8 +74,11 @@ export const doesOf = ({ is }: Unit, { word }: Said): string => {
 }
 /** Busy: an order to it says when. */
 export const isBusy = ({ is }: Unit): boolean => typeof is.call === 'string' || listIn(is.plan).length > 0
-/** Free, as the engine counts it when it suggests: at no call, with no load, and not lost. One that only goes to a place may be sent elsewhere at once. */
-export const isFree = ({ is }: Unit): boolean => typeof is.call !== 'string' && is.does !== 'destroyed' && !(isNamed(is.load) && Object.values(is.load).some(count => Number(count) > 0))
+/** Free, as its row says it and the sign on the map: it does nothing, and nobody holds it. */
+export const isFree = ({ is }: Unit): boolean => (is.does ?? 'available') === 'available' && is.stopped !== true && is['by hand'] !== true
+/** Whether it can be sent to a call at once, as the engine counts it when it suggests: at no call, with no load, and not lost. One that only goes to a
+ *  place, or back, is not free and leaves that at once. */
+export const goesAtOnce = ({ is }: Unit): boolean => typeof is.call !== 'string' && is.does !== 'destroyed' && !(isNamed(is.load) && Object.values(is.load).some(count => Number(count) > 0))
 /** 252 as "4:12", and from an hour on "1:04:12". */
 export const inClock = (seconds: number): string => {
   const all = Math.max(0, Math.floor(seconds)), two = (x: number): string => String(x).padStart(2, '0'), minutes = Math.floor(all / 60) % 60, hours = Math.floor(all / 3600)

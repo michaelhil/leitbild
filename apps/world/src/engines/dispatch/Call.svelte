@@ -3,7 +3,7 @@
   import type { PanelGiven } from '../../views/panel.ts'
   import DeliverTo from './DeliverTo.svelte'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
-  import { besideTheClock, type Call, carriesOf, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
+  import { besideTheClock, type Call, carriesOf, doesOf, goesAtOnce, inMinutes, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What the
    *  engine tells it would send is chosen until a hand chooses otherwise: one press sends it. */
@@ -11,8 +11,8 @@
   const is = $derived(call.is), needs = $derived(listIn<{ what: string; count: number; sent: number; there: number; done: number }>(is.needs)), names = (x: unknown): readonly string[] => (Array.isArray(x) ? x.map(String) : [])
   const sendable = $derived(units.filter(unit => unit.moves && unit.is.does !== 'destroyed' && unit.is.call !== call.name))
   let byHand = $state.raw<readonly string[]>(), told = $state(''), why = $state(''), isSending = $state(false), sentLast = $state.raw<readonly string[]>([])
-  const offers = $derived(offersFrom(is['would send'])), suggested = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && isFree(unit)).map(({ name }) => name)), chosen = $derived(byHand ?? suggested)
-  const busy = $derived(sendable.find(unit => chosen.includes(unit.name) && !isFree(unit))), closed = $derived(is.does === 'closed')
+  const offers = $derived(offersFrom(is['would send'])), suggested = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && goesAtOnce(unit)).map(({ name }) => name)), chosen = $derived(byHand ?? suggested)
+  const busy = $derived(sendable.find(unit => chosen.includes(unit.name) && !goesAtOnce(unit))), closed = $derived(is.does === 'closed')
   const may = (action: string): boolean => given.may(call.name, action)
   const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await given.request(call.name, action, sent); told = answer.done ? answer.told ?? '' : ''; sentLast = []; return answer }
   /** Of the units sent here last, those whose order can still be taken back. */
