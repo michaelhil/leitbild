@@ -16,7 +16,9 @@
     "slag": { "means": "Loose slag in the lead.", "sort": "number", "unit": "kg" },
     "dosers-automatic": { "means": "Oxygen dosers automatic.", "sort": "true or false" },
     "doser-demand": { "means": "Oxygen dosing asked for.", "sort": "number", "unit": "%" },
-    "hydrogen": { "means": "Hydrogen through the lead.", "sort": "true or false" }
+    "hydrogen": { "means": "Hydrogen through the lead.", "sort": "true or false" },
+    "minutes-to-seal": { "means": "Minutes until the seal is tight; 0: nobody is at it.", "sort": "number", "unit": "min" },
+    "minutes-to-sensor": { "means": "Minutes until the oxygen sensor is changed; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
   "actions": {
     "set dosers automatic": {
@@ -24,7 +26,9 @@
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
     "set doser demand": { "means": "Oxygen dosing asked for, between 0 and 100 %.", "with": { "to": { "means": "Oxygen dosing asked for.", "sort": "number", "unit": "%" } } },
-    "set hydrogen": { "means": "Hydrogen through the lead: \"On\" or \"Off\".", "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["On", "Off"] } } }
+    "set hydrogen": { "means": "Hydrogen through the lead: \"On\" or \"Off\".", "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["On", "Off"] } } },
+    "press mend seal": { "means": "Have the seal found that lets air in, and mended: press the button." },
+    "press change sensor": { "means": "Have the oxygen sensor changed that the other three disagree with: press the button." }
   },
   "visuals": {
     "text": {
@@ -42,7 +46,9 @@
         "slag": "slag",
         "dosers-automatic": "dosers-automatic",
         "doser-demand": "doser-demand",
-        "hydrogen": "hydrogen"
+        "hydrogen": "hydrogen",
+        "minutes-to-seal": "minutes-to-seal",
+        "minutes-to-sensor": "minutes-to-sensor"
       }
     },
     "3d": { "body": "lead-oxygen-station", "size": [0.4, 0.4, 4.4] }

@@ -4,17 +4,19 @@ import { factsNow, factsOfStart, isShutDown, isStarting, leadState, partWasTooHo
 import { afterTripProcedures, gasProcedure, gasProcedureAlarms, inletProcedure, inletProcedureAlarms, leadStates, outletProcedure, outletProcedureAlarms } from '../plant/after-trip.ts'
 import { createPerformance, createProtection, createRamps, createValueTable, type CompiledPlant, type PlantInstance, type PlantRuntime, type VariablePath } from '../plant-kit.ts'
 import { stepMs } from '../plant/graph.ts'
+import { repairs } from '../plant/repairs.ts'
 import { lfrRuntimeId } from './constants.ts'
 import { metersOf } from './meters.ts'
-import type { Read } from './orders.ts'
+import { eventOrders, type Read } from './orders.ts'
 import { stateLayout, type Orders } from './physics/contract.ts'
 import { readPlant, stepPlant } from './physics/plant.ts'
 import { startState } from './physics/state.ts'
+import { doneIn } from './physics/work.ts'
 import { anotherVersion, operationsKept, sheetLinesKept, type Operation, type SheetLine, type UnitHalt, type UnitSave } from './saves.ts'
 import { plantVersion } from './version.ts'
 
 /** Pushbuttons: pressed for one step, in which the rules see them, and then released. */
-const pushbuttons = ['PROT.manualTrip', 'TG.trip', 'DGA.start', 'DGB.start'] as ReadonlyArray<string> as ReadonlyArray<VariablePath>
+const pushbuttons = ['PROT.manualTrip', 'TG.trip', 'DGA.start', 'DGB.start', ...repairs.map(({ order }) => order)] as ReadonlyArray<string> as ReadonlyArray<VariablePath>
 
 export interface LfrUnit {
   /** The unit itself, for its rules. */
@@ -57,7 +59,13 @@ export const createLfrUnit = (config: { readonly plant: CompiledPlant; readonly 
   const step = (): void => {
     for (const path of pushbuttons) table.write(path, false)
     table.applyQueuedCommands()
+    const { work } = physics
     physics = stepPlant(physics, orders, stepMs / 1_000)
+    // People who were out are done: what they mended is right again, as when an instructor takes it back.
+    for (const id of doneIn(work, physics.work)) {
+      const { back } = repairs.find(repair => repair.id === id)!
+      if (back !== undefined) for (const { path, value } of eventOrders(orders, back, '')) table.write(path, value)
+    }
     const { stoppedAt } = physics.primary.rods
     if (stoppedAt > 0) table.write('CORE.rodDemand' as VariablePath, Math.round(1_000 * stoppedAt) / 10)
     show()

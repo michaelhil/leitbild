@@ -24,6 +24,7 @@
     "safety-valve-stuck": { "means": "Safety valve does not shut.", "sort": "true or false" },
     "isolate": { "means": "Isolate.", "sort": "true or false" },
     "missing-steam": { "means": "Water lost between feedwater and steam.", "sort": "number", "unit": "kg/s" },
+    "unexplained-loss": { "means": "Water lost that no valve of its own explains.", "sort": "number", "unit": "kg/s" },
     "tube-break": { "means": "Broken tube found.", "sort": "true or false" }
   },
   "actions": {
@@ -63,6 +64,7 @@
         "safety-valve-stuck": "safety-valve-stuck",
         "isolate": "isolate",
         "water lost between feedwater and steam": "missing-steam",
+        "water lost that no valve of its own explains": "unexplained-loss",
         "tube-break": "tube-break",
         "off": "isolated"
       },

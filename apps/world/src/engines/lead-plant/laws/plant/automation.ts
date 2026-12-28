@@ -2,7 +2,7 @@ import type { Condition } from '../plant-kit.ts'
 import { afterTripProcedures, celsius, feeding, heatersAgainstAir, leadStateList, leadStates, partTooHot } from './after-trip.ts'
 import { all, any, is, not, reads } from './conditions.ts'
 import { pairs, units, unitsOf } from './graph.ts'
-import { valueOf } from './values.ts'
+import { missingSteamKgPerS, valueOf } from './values.ts'
 
 // Every alarm and trip of the unit, in one list: the calculation has no trip of its own. The list is judged after each
 // step of 0.1 s, so the first cause is right to a step.
@@ -10,6 +10,8 @@ import { valueOf } from './values.ts'
 /** The gas over the lead is read in pascals, so that a display writes it in kPa: a hundredth of a bar counts there. */
 const pa = (name: 'coverGasLowMpa' | 'coverGasVentMpa' | 'coverGasHighMpa' | 'coverGasTripMpa'): number => Math.round(valueOf(name) * 1e6)
 const writes = (id: string, path: string, value = true) => ({ type: 'writeSignal', id, signal: { path }, value })
+/** How long people need for a piece of work that the desk orders (repairs.ts), as an alarm says it. */
+const takes = (name: 'argonSupplyMendedMin' | 'argonBottlesChangedMin' | 'sealMendedMin' | 'seaIntakeClearedMin'): string => `It takes about ${valueOf(name)} minutes`
 
 /** A cause that sends the shutdown rods in. It stays until a person resets the trip. */
 const reactorTrip = (id: string, title: string, message: string, delayS: number, condition: Condition) => ({
@@ -34,6 +36,10 @@ const noHeat = is('COLD.hoursReckoned')
 /** The trip stands, or is reset and the rods are still in: the lead cools, and wants the same care. */
 const shutDown = is('CORE.shutDown'), notShutDown = reads('CORE.shutDown', '==', false)
 const pumpsSlow = units.map(unit => is(`LP${unit}.slow`))
+/** The hot pool, in per cent of its gauge: fast lead pumps draw it down, and the steam generators take their lead from it. */
+const levelLow = valueOf('leadLevelLowPercent'), levelVeryLow = valueOf('leadLevelVeryLowPercent')
+/** What the lead pumps have to do when the hot pool is low: the same words in each alarm of it. */
+const slowPumps = 'leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher'
 /** So many of one kind have one cause. */
 export const manyFrom = 3
 /** Every place whose lead is watched for freezing, with the words that name it. */
@@ -120,6 +126,7 @@ export const followsFrom: ReadonlyMap<string, ReadonlyArray<string>> = new Map<s
   ['alarm-relief-tank-warm', ['alarm-relief-tank-hot']], ['alarm-feedwater-cold', ['alarm-feedwater-freezing']],
   ['alarm-safety-valve', units.map(unit => `alarm-safety-stuck-${unit}`)],
   ['alarm-outlet-a-silent', ['alarm-outlet-silent']], ['alarm-outlet-b-silent', ['alarm-outlet-silent']],
+  ['alarm-level-low', ['alarm-lead-between-walls', 'alarm-level-very-low']], ['alarm-level-very-low', ['alarm-lead-between-walls']], ['alarm-gas-low', ['alarm-lead-between-walls']],
 ])
 
 /** Alarms that hand over to another one while what they say goes on: gone back, they are not over as long as that one stands. */
@@ -168,12 +175,16 @@ export const lfrAutomation = {
     reactorTrip('spread', 'Part of the core gets too little lead', `Lead leaves one assembly more than ${valueOf('spreadTripK')} °C above the mean.`, 5, reads('CORE.outletSpread', '>', valueOf('spreadTripK'))),
     // Only if the turbine went first: after a reactor trip it always follows.
     // Without its turbine the plant runs back to half load and stays on, but only while the condenser can take the steam.
+    // Fast pumps hold the hot pool 73 cm under the cold one. The trip slows them, and the hot pool stands higher at once. A tight plant never reads less than 67 %.
+    reactorTrip('level', 'Lead level too low', `The hot pool stands below ${levelVeryLow} % of its gauge: little lead is left over the tubes of the steam generators.`, 2, reads('HOT.level', '<', levelVeryLow)),
     reactorTrip('vacuum', 'Condenser vacuum lost', 'The turbine has tripped and the bypass is shut: the steam has no way out.', 0, all(atPower, reads('COND.pressure', '>', valueOf('condenserTripPa')), reads('CORE.tripOrder', '==', false))),
 
     // Feedwater that does not come back as steam names the unit. In quick changes the two differ in any unit, so the gas has to say it too.
+    // A unit can lose steam for another reason that its own switches show: its safety valve stands open, or its feedwater valve does not
+    // follow. With a tube broken elsewhere the gas would name such a unit too, so its loss does not count while another unit is sought (steam.ts).
     ...units.map(unit => ({
       id: `tube-broken-${unit}`, label: `Steam generator ${unit} isolated: a tube is broken`, ruleClass: 'protection', delayMs: 1_000,
-      condition: all(reads(`SG${unit}.missingSteam`, '>', valueOf('steamFlowKgPerS') / 80), reads('VESSEL.coverGasPressure', '>', pa('coverGasHighMpa'))), 
+      condition: all(reads(`SG${unit}.unexplainedLoss`, '>', missingSteamKgPerS), reads('VESSEL.coverGasPressure', '>', pa('coverGasHighMpa'))),
       // Both switches go with it, so that nobody reads "run" on a pump that stands, or "in service" on a unit that is shut off.
       effects: [writes('break-order', `SG${unit}.tubeBreak`), writes('pump-stops', `LP${unit}.run`, false), writes('isolates', `SG${unit}.isolate`)],
     })),
@@ -254,6 +265,10 @@ export const lfrAutomation = {
     alarm('bottom-silent', 'lead', 'medium', 'Pool bottom: no reading', 'The thermometer at the bottom of the pool gives no reading. On automatic, regulating rods that go by it stand still, and the feedwater follows the load but no longer the lead. Let both go by the core inlet, on the card of the reactor. If that gives no reading either, leave the load as it is.', 2, not(is('COLD.measuredAtBottom'))),
     alarm('spread', 'lead', 'high', 'One part of the core too hot', `Its lead leaves more than ${valueOf('spreadAlarmK')} °C above the mean: something, most likely slag, keeps lead from it. At power, put the lead pumps by hand at full speed, on the card of any lead pump, and lower the load. Do not pull rods. If "Hottest over mean", in the detail of the reactor, goes on rising, all this only gains minutes: trip the reactor. A trip slows the pumps: after it, put those that run by hand at full speed again. Hydrogen, on the card Lead chemistry, clears slag in days.`, 10, partTooHot),
     alarm('cladding-hot', 'lead', 'high', 'Fuel cladding hot', `The hottest cladding is above ${celsius('claddingAlarmC')}, its limit for long operation. At power, start any lead pump that stands, put all of them by hand at full speed, and lower the load; trip the reactor if it goes on rising. ${procedureSays}`, 2, reads('CORE.claddingTemperature', '>', valueOf('claddingAlarmC'))),
+    // A vessel that leaks. The detector between the walls tells it first; the levels of a tight plant move by the lead pumps alone, and never so far.
+    alarm('lead-between-walls', 'lead', 'high', 'Lead between the vessel\'s walls', `The detector at the lowest point of the guard vessel stands in lead: the vessel leaks, and no hand can mend it. Trip the reactor, and ${slowPumps}. Both pools fall until the lead outside the wall stands as high as they do, after about an hour. The guard vessel is close enough to leave the tubes of the steam generators under lead then, as long as the lead pumps run slowly or stand. The gas over the lead gets the room the lead leaves: the argon supply opens, and for about half an hour the gas pressure stands below its alarm all the same.`, 2, is('COLD.leadBetweenWalls')),
+    alarm('level-low', 'lead', 'medium', 'Lead level low', `The hot pool stands below ${levelLow} % of its gauge. A tight vessel never reads so little, whatever its lead pumps do: look whether lead stands between the vessel's walls. If the reactor is on, trip it, and ${slowPumps}. Below ${levelVeryLow} % the reactor trips by itself.`, 5, reads('HOT.level', '<', levelLow)),
+    alarm('level-very-low', 'lead', 'high', 'Lead level very low', `The hot pool stands below ${levelVeryLow} % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: ${slowPumps}, or stop them. With tubes that stand dry this calculation goes on as if they were covered: below 48 % it no longer shows what a real plant would do.`, 2, reads('HOT.level', '<', levelVeryLow)),
 
     ...units.map(unit => alarm(`tube-broken-${unit}`, 'gas', 'high', `SG ${unit} tube broken`, `The unit is isolated by itself: feedwater, steam and lead pump ${unit}. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.`, 0, is(`SG${unit}.tubeBreak`))),
     alarm('gas-low', 'gas', 'medium', 'Gas pressure low', 'Below the pressure outside, air gets in at the seals, and its oxygen goes into the lead. Bring back the argon supply, or cool more slowly.', 5, reads('VESSEL.coverGasPressure', '<', pa('coverGasLowMpa'))),
@@ -265,13 +280,13 @@ export const lfrAutomation = {
     alarm('relief-tank-hot', 'steam', 'high', 'Relief tank near boiling', 'It soon condenses no more steam. Isolate the leaking steam generator now.', 1, reads('RT.temperature', '>', valueOf('reliefTankLimitC'))),
     alarm('dampers', 'lead', 'medium', 'Air dampers stuck', 'They are not where they were asked to be. Shut, they let the air take little heat from the vessel: after a trip only feedwater then cools the lead.', 65, is('DMP.stuck')),
     alarm('heaters-lost', 'lead', 'medium', 'Half the lead heaters lost', 'The rods on bus A get no current. At power nothing needs them. After a trip the other half can hold the lead for months, while bus B has power and the air dampers are shut.', 2, is('VESSEL.heatersLost')),
-    alarm('argon-lost', 'gas', 'medium', 'Argon supply lost', 'Nothing holds up the gas pressure when the lead cools. At power there is time; after a trip air may get in within hours. Bring the supply back, on the card Heating and gas.', 5, is('VESSEL.argonLost')),
-    alarm('air-in-gas', 'gas', 'medium', 'Air gets into the gas', 'Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead: within hours it can be too much. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it.', 5, reads('VESSEL.nitrogen', '>', valueOf('airInGasAlarmPpm'))),
-    alarm('argon-store', 'gas', 'medium', 'Little argon left', 'When it is used up, nothing tops up the gas over the lead. The bottles cannot be changed from here.', 5, reads('VESSEL.argonStore', '<', 100)),
+    alarm('argon-lost', 'gas', 'medium', 'Argon supply lost', `Nothing holds up the gas pressure when the lead cools. At power there is time; after a trip air may get in within hours. Have the supply mended, on the card Heating and gas. ${takes('argonSupplyMendedMin')}.`, 5, is('VESSEL.argonLost')),
+    alarm('air-in-gas', 'gas', 'medium', 'Air gets into the gas', `Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead: within hours it can be too much. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it: have it found and mended, on the card Lead chemistry. ${takes('sealMendedMin')}, and air gets in until then.`, 5, reads('VESSEL.nitrogen', '>', valueOf('airInGasAlarmPpm'))),
+    alarm('argon-store', 'gas', 'medium', 'Little argon left', `When it is used up, nothing tops up the gas over the lead. Have the bottles changed, on the card Heating and gas. ${takes('argonBottlesChangedMin')}.`, 5, reads('VESSEL.argonStore', '<', 100)),
 
     alarm('oxygen-low', 'gas', 'medium', 'Too little oxygen in the lead', 'The skin that keeps lead off the steel is no longer sure to hold. Dose oxygen. There are days, not minutes.', 60, reads('OX.oxygen', '<', valueOf('oxygenLowPercent') / 100)),
     alarm('oxygen-high', 'gas', 'high', 'Too much oxygen in the lead', 'Lead oxide falls out where the lead is coldest, and slag can block the core. Find where air gets in, stop dosing, and send hydrogen through the lead.', 60, reads('OX.oxygen', '>', valueOf('oxygenHighPercent') / 100)),
-    alarm('oxygen-sensors', 'gas', 'medium', 'Oxygen sensors disagree', 'One is off by a factor of three. If three agree, believe them and change the fourth. Two against two: two places in the lead may truly differ.', 60, is('OX.sensorsApart')),
+    alarm('oxygen-sensors', 'gas', 'medium', 'Oxygen sensors disagree', 'One is off by a factor of three. If three agree, believe them and have the fourth changed, on the card Lead chemistry. Two against two: two places in the lead may truly differ.', 60, is('OX.sensorsApart')),
     alarm('slag', 'gas', 'high', 'Slag in the lead', 'Lead oxide has fallen out. The core can catch it: watch the hottest assembly and the flow resistance on the card of the reactor. Send hydrogen through the lead and keep the lead warm.', 60, reads('OX.slag', '>', 1)),
 
     // The load asked for follows at 5 % a minute, and the lead with it: only what stays behind for half a minute is worth a word.
@@ -285,13 +300,13 @@ export const lfrAutomation = {
     // ends up tells it. Water back at once would meet a reactor that has gone down by its own warmth, so the text asks for the trip first.
     alarm('little-heat', 'steam', 'medium', 'Steam generators take too little heat', `The lead in the cold pool, before the core, is above ${celsius('poolHotAtPowerC')}: the steam generators have taken too little heat. Trip the reactor, then find out why: feedwater by hand, or steam generators isolated.`, 60,
       all(notShutDown, not(noWater), reads('COLD.temperature', '>', valueOf('poolHotAtPowerC'))), any(shutDown, noWater, reads('COLD.temperature', '<', valueOf('poolHotAtPowerC') - 10))),
-    alarm('header-low', 'steam', 'medium', 'Steam pressure low', 'At this pressure the top heater cannot hold the feedwater hot at full load.', 5, reads('HDR.pressure', '<', valueOf('headerLowMpa'))),
+    alarm('header-low', 'steam', 'medium', 'Steam pressure low', 'At this pressure the top heater cannot hold the feedwater hot at full load. No control here sets the steam pressure: the turbine valves and the bypass hold it by themselves. Watch the feedwater, on the card of the top heater.', 5, reads('HDR.pressure', '<', valueOf('headerLowMpa'))),
     // Every turbine trip lifts the pressure for three seconds; only longer than that is worth an alarm.
     alarm('header-high', 'steam', 'high', 'Steam pressure high', 'The steam pressure nears the safety valves. Check the bypass.', 5, reads('HDR.pressure', '>', valueOf('headerHighMpa'))),
     alarm('safety-valve', 'steam', 'high', 'Safety valve open', 'A steam generator blows steam through its safety valve.', 0, any(...units.map(unit => is(`SG${unit}.safetyValveOpen`)))),
-    alarm('feedwater-cold', 'steam', 'medium', 'Feedwater getting cold', 'Feedwater leaves the top heater below its limit. Check its steam.', 2, reads('TOP.outletTemperature', '<', valueOf('coldFeedwaterAlarmC'))),
+    alarm('feedwater-cold', 'steam', 'medium', 'Feedwater getting cold', 'Feedwater leaves the top heater below its limit. Its card shows whether heating steam still flows. If none does, no control here brings it back. At full load no lead freezes on the tubes then; with less load the feedwater gets colder. An alarm of its own says when tubes get cold.', 2, reads('TOP.outletTemperature', '<', valueOf('coldFeedwaterAlarmC'))),
     alarm('feedwater-freezing', 'steam', 'high', 'Feedwater colder than freezing lead', 'It reaches the steam generators now. Cut it, on the card of the feed pumps.', 1, all(reads('FWH.temperature', '<', valueOf('coldFeedwaterUrgentC')), reads('FWH.flow', '>', 0.1))),
-    ...(['A', 'B'] as const).map(pump => alarm(`sea-pump-${pump.toLowerCase()}`, 'steam', 'medium', `Sea pump ${pump} stopped`, 'With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip.', 0, is(`SP.${pump.toLowerCase()}Stands`))),
+    ...(['A', 'B'] as const).map(pump => alarm(`sea-pump-${pump.toLowerCase()}`, 'steam', 'medium', `Sea pump ${pump} stopped`, `With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. ${takes('seaIntakeClearedMin')}.`, 0, is(`SP.${pump.toLowerCase()}Stands`))),
     alarm('vacuum', 'steam', 'medium', 'Condenser vacuum poor', 'The condenser pressure rises. Check the sea water.', 5, reads('COND.pressure', '>', valueOf('condenserHighPa'))),
     alarm('deaerator-level', 'steam', 'medium', 'Deaerator level low', 'The feedwater pumps draw from this tank. At 10 % they stop.', 5, reads('DEA.level', '<', 25)),
     alarm('condensate-level', 'steam', 'medium', 'Condensate level low', 'The plant loses water, and nothing fills it up here. Find where: a safety valve that stays open?', 5, reads('COND.level', '<', 30)),

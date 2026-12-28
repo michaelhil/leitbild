@@ -512,6 +512,24 @@ test('left alone for ten days after a trip, the lead heaters keep all lead liqui
   expect(side.worstKw()).toBeLessThan(5)
 }, 60_000)
 
+test('a vessel that leaks: 91 kg/s at first as reckoned, both pools fall by 2 cm a minute, the lead outside the wall keeps its heat in the account, and a tight vessel loses nothing', () => {
+  const side = leadSide(atPower)
+  side.orders['COLD.vesselLeaks'] = true
+  side.run(60)
+  // A head of 6.33 m gives 11.1 m/s; through 0.6 × 13 cm² that is 8.7 l/s of lead at 468 °C, 91 kg/s.
+  within(side.state().lead.gapKg / 60, 91, 2)
+  const hot = side.read('HOT.level'), cold = side.read('COLD.level'), storeKjPerK = circuitKjPerK(side.state().lead)
+  side.run(300)
+  // 8.7 l/s from 26 m² of pool: 2.0 cm a minute, 1 % of a gauge.
+  within((hot - side.read('HOT.level')) / 5, 1, 0.1); within((cold - side.read('COLD.level')) / 5, 1, 0.1)
+  expect(side.read('COLD.leadBetweenWalls')).toBe(1); expect(side.read('COLD.gapLevel')).toBeGreaterThan(0.2)
+  // What all lead holds for each kelvin stays the same, and the account closes as in a tight vessel.
+  within(circuitKjPerK(side.state().lead), storeKjPerK, 1e-6); expect(side.worstKw()).toBeLessThan(0.01)
+  within(side.read('CORE.thermalPower'), 140, 1.4)
+  const tight = leadSide(atPower).run(360)
+  expect([tight.state().lead.gapKg, tight.read('COLD.gapLevel'), tight.read('COLD.leadBetweenWalls')]).toEqual([0, 0, 0])
+})
+
 // The gas over the lead and the relief tank. Reckoned by hand on 25 December, before the run, for 31 m³ under a lid whose underside follows the lead
 // (own sums): 500 °C and 506 mol at full power, where one mol more is 207 Pa.
 

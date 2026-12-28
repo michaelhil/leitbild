@@ -25,7 +25,7 @@
       "means": "Where its limits come from, and why, as far as it is of no one step.",
       "is": [
         "Where each number in LFR01-INLET comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what each controller goes by in which reading each controller follows.",
-        "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at 100, 50 and 30 % load, with one lead pump stopped, and with a turbine trip in the middle of it (lfr-1-inlet.test.ts).",
+        "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at 100, 50 and 30 % load, with one lead pump stopped, and with a turbine trip in the middle of it (lfr-1-inlet-procedure.test.ts).",
         "No person has worked through this procedure yet, inside or outside the project.",
         "**The one that looks perfect is the wrong one:** A person expects 420 °C at the core inlet. The feedwater does too: it holds the reading in use near 420 °C, whatever that reading is worth. Seen at full load, with the core inlet reading too low and in use:",
         "1: core inlet, wrong 419 °C; bottom of the pool, right 420 °C; cold pool 421 °C.",
@@ -332,14 +332,14 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 5,
-        "label": "Tell which thermometer is wrong",
+        "label": "Have the wrong thermometer changed",
         "does": [
-          "Tell the person in charge which thermometer is wrong or gives no reading. There is no control for it here.",
+          "Press \"Have the inlet or pool thermometer changed\", under \"All controls\". The people change the one that is wrong or gives no reading.",
           "Leave the switch on the right one until the other is changed."
         ],
-        "cautions": ["The thermometer is changed out in the plant. In an exercise a message can say when that is done."],
+        "cautions": ["The thermometer is changed out in the plant. That takes about 20 minutes, and its button says how many are left."],
         "because": [
-          "Changing a thermometer is work out in the plant, so there is no control for it here. In an exercise a message says when it is done, if it is done at all. The run ends before that: once the plant goes by the right one, nothing is urgent any more. A new thermometer shows the right temperature at once, and the switch may then stay on either.",
+          "Changing a thermometer is work out in the plant: the desk sends people, and they need about 20 minutes (our own choice). The order is taken only while the two thermometers differ by more than 5 °C or one gives no reading: what nobody can read, nobody is sent for. Once the plant goes by the right one, nothing is urgent any more. A new thermometer shows the right temperature at once, and the switch may then stay on either.",
           "**The pace is our own:** 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
           "**Before a start.** If the one in use reads more than 20 °C too high, the core outlet stops short of the 540 °C at which a start ends. Seen with 30 °C: it stays at 535 °C for as long as one waits. So LFR01-START asks in its first step that the two agree."
         ]

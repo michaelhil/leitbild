@@ -21,6 +21,9 @@
     "slag-loosens": {
       "means": "Slag drifts to the core. Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew."
     },
+    "vessel-leaks": {
+      "means": "The vessel leaks. Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew."
+    },
     "outlet-a-low": {
       "means": "Outlet thermometer A reads low. Of the two at the core outlet it shows 1 °C less with every minute, 30 °C at most. Rods that follow it make the lead too hot, by half of that."
     },

@@ -105,7 +105,8 @@ const air = ({ plant, runtime }: Pick<PlantInstance, 'plant' | 'runtime'>, read:
 /** Why a trip cannot be taken back any more; undefined while it can. */
 export const staysShut = (read: Read): string | undefined => {
   const broken = units.filter(unit => read(`SG${unit}.tubeBreak`) === 1)
-  return broken.length > 0 ? `a tube of steam generator ${named(broken)} is broken` : read('RT.discOneBurst') === 1 || read('RT.discTwoBurst') === 1 ? 'a bursting disc is open and cannot be shut' : undefined
+  return broken.length > 0 ? `a tube of steam generator ${named(broken)} is broken` : read('RT.discOneBurst') === 1 || read('RT.discTwoBurst') === 1 ? 'a bursting disc is open and cannot be shut'
+    : read('COLD.leadBetweenWalls') === 1 ? 'lead stands between the walls of the vessel, which leaks' : undefined
 }
 const trip = (read: Read): Fact => {
   const stays = staysShut(read)

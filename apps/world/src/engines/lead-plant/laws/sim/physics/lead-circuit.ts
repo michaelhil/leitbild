@@ -8,6 +8,7 @@ import { eight, leadHeatCapacity, leadHeatKw, type Eight } from './contract.ts'
 // First its flow: nine streams and two free levels, solved together, each free to turn round. Then its heat: every
 // volume is mixed, holds its lead and the steel in it, and is solved in the order the lead meets it.
 // The lead inside the generators belongs to the steam side. Left out: finer layers in the pools.
+// Last, a vessel that leaks: lead that runs out through a crack and stands between the vessel and its guard vessel.
 
 /** Of lead at this temperature, kg/m³ (lead handbook, table 2.19.1). */
 export const leadDensity = (celsius: number): number => 11_441 - lighterPerK * (celsius + 273.15)
@@ -25,6 +26,8 @@ export const circuitSchema = z.object({
   hotC: z.number(), legC: eightNumbers, coldC: z.number(), bottomC: z.number(),
   /** The lead above the pump outlets. It takes and gives what the levels ask for; the rest of the cold pool stays as it is. */
   upperKg: z.number().positive(), upperC: z.number(),
+  /** Lead that has run out through a crack of the vessel and stands between it and the guard vessel. It is as warm as the standing lead behind the wall, and its heat is counted with that. */
+  gapKg: z.number().nonnegative(),
 }).strict()
 export type Circuit = z.infer<typeof circuitSchema>
 
@@ -176,11 +179,12 @@ const steel = { hot: 20_000, leg: 750, cold: 10_000, upper: 18_500, bottom: 11_5
 const holds = { leg: legKg * leadHeatCapacity + steel.leg, bottom: bottomKg * leadHeatCapacity + steel.bottom }
 const hotHolds = (kg: number): number => kg * leadHeatCapacity + steel.hot
 const coldHolds = startColdKg * leadHeatCapacity + steel.cold
+/** The standing lead, with the lead outside the wall that is as warm as it. */
 const upperHolds = (kg: number): number => kg * leadHeatCapacity + steel.upper
 
 /** Heat of all volumes but the core, counted from 0 °C, kJ, and what they hold for each kelvin. */
-export const circuitKj = (circuit: Circuit): number => hotHolds(circuit.hotKg) * circuit.hotC + coldHolds * circuit.coldC + upperHolds(circuit.upperKg) * circuit.upperC + holds.bottom * circuit.bottomC + holds.leg * circuit.legC.reduce((sum, one) => sum + one, 0)
-export const circuitKjPerK = (circuit: Circuit): number => hotHolds(circuit.hotKg) + coldHolds + upperHolds(circuit.upperKg) + holds.bottom + 8 * holds.leg
+export const circuitKj = (circuit: Circuit): number => hotHolds(circuit.hotKg) * circuit.hotC + coldHolds * circuit.coldC + upperHolds(circuit.upperKg + circuit.gapKg) * circuit.upperC + holds.bottom * circuit.bottomC + holds.leg * circuit.legC.reduce((sum, one) => sum + one, 0)
+export const circuitKjPerK = (circuit: Circuit): number => hotHolds(circuit.hotKg) + coldHolds + upperHolds(circuit.upperKg + circuit.gapKg) + holds.bottom + 8 * holds.leg
 
 /** What warms the standing lead, own reckoning, kW/K: the core barrel, and the shell of each generator, whose lead is as warm as this mixture of hot pool and leg. */
 const barrelToUpper = 7.1, shellToUpper = 33 / 8, shellHotShare = 0.59
@@ -207,7 +211,7 @@ export const carryHeat = (circuit: Circuit, task: HeatTask, seconds: number): Ci
   /** A mixed volume: its heat before, what comes in, and what leaves with its new temperature. */
   const mixed = (heldKj: number, inKw: number, outKgPerS: number, holdsAfter: number): number => (heldKj + seconds * inKw) / (holdsAfter + seconds * outKgPerS * leadHeatCapacity)
   const allLegs = legs.reduce((sum, flow) => sum + flow, 0), backwards = legs.reduce((sum, flow) => sum + Math.max(0, -flow), 0)
-  const rises = allLegs - core, hotKg = circuit.hotKg - seconds * rises, upperKg = circuit.upperKg + seconds * rises
+  const rises = allLegs - core, hotKg = circuit.hotKg - seconds * rises, upperKg = circuit.upperKg + seconds * rises, { gapKg } = circuit
 
   const barrelKw = barrelToUpper * (circuit.hotC - circuit.upperC)
   const generatorsKw = circuit.legC.map(celsius => shellToUpper * (shellHotShare * circuit.hotC + (1 - shellHotShare) * celsius - circuit.upperC)), allGeneratorsKw = generatorsKw.reduce((sum, kw) => sum + kw, 0)
@@ -231,16 +235,46 @@ export const carryHeat = (circuit: Circuit, task: HeatTask, seconds: number): Ci
     bottomC = bottom(leadHeatKw(core, task.throughCore(hotC)))
     coldC = cold(leadHeatKw(core, bottomC), 0)
   }
-  let upperC = mixed(upperHolds(circuit.upperKg) * circuit.upperC, upperKw + leadHeatKw(Math.max(0, rises), coldC) - sinksKw, 0, upperHolds(upperKg))
+  let upperC = mixed(upperHolds(circuit.upperKg + gapKg) * circuit.upperC, upperKw + leadHeatKw(Math.max(0, rises), coldC) - sinksKw, 0, upperHolds(upperKg + gapKg))
   const leftTheRingC = coldC
   if (coldC > upperC) {
-    const holdsUp = upperHolds(upperKg), kj = (coldC - upperC) * coldHolds * holdsUp / (coldHolds + holdsUp) * seconds / (overturnS + seconds)
+    const holdsUp = upperHolds(upperKg + gapKg), kj = (coldC - upperC) * coldHolds * holdsUp / (coldHolds + holdsUp) * seconds / (overturnS + seconds)
     coldC -= kj / coldHolds; upperC += kj / holdsUp
   }
   return {
     ...circuit, hotKg, upperKg, hotC, coldC, upperC, bottomC,
     legC: legC.map((celsius, index) => legs[index]! >= 0 ? celsius : mixed(holds.leg * celsius, throughShellKw[index]! + leadHeatKw(legs[index]!, leftTheRingC) + task.pumpKw[index]! - task.enteringKw[index]!, 0, holds.leg)),
   }
+}
+
+// --- A vessel that leaks
+
+/**
+ * A crack at the lowest ring of the vessel's wall lets lead out into the space between the vessel and its guard vessel: first into the
+ * room under the bottom, then into a ring round the wall. It runs by the head of the cold pool, which stands at that wall, over the lead
+ * outside, either way, and ends when both stand alike. Reckoned by hand before it was run, with the lead as at full power and the pumps
+ * slow or stopped, so that pools and ring end alike, at z above the middle of the core:
+ *   The pools stood at 3.90 and 4.63 m, 4.27 m in the mean, with 26 m² together: 26 × (4.27 - z) = 1.5 + 2.94 × (z + 1.7), so z = 3.61 m,
+ *   and 3 cm less once the lead has cooled to 400 °C. Outside stand 17 m³ then, 178 t of 1,330 t.
+ *   The hot pool reads 54 % and the cold pool 23 %, and 12 cm of lead are left over the tubes of the steam generators (3.46 m).
+ *   With the pumps at full speed the cold pool stays 0.73 m over the hot one, which ends at 3.21 m: 25 cm of the tubes stand dry.
+ *   At first a head of 6.33 m gives 11.1 m/s, through 0.6 × 13 cm² that is 8.7 l/s or 91 kg/s: both pools fall by 2.0 cm a minute, 1 % of
+ *   a gauge. The room under the bottom is full after 3 minutes. Then the root of the head falls evenly, to nothing after 64 minutes more.
+ * The lead outside is taken to be as warm as the standing lead behind the wall, and its heat is counted with it (upperHolds). Left out:
+ * the gas of that space, which the lead pushes out; lead that freezes there; and that lead outside the wall carries heat to the guard
+ * vessel better than radiation does, so that the air takes more: the law of the air path knows one wall.
+ */
+const crackM3PerSRootM = valueOf('crackFlowShare') * valueOf('vesselCrackCm2') / 1e4 * Math.sqrt(2 * gravity)
+/** The lead outside the wall, m³: the room in the vessel that it has left to the gas. */
+export const gapM3 = ({ gapKg, upperC }: Circuit): number => gapKg / leadDensity(upperC)
+/** How high it stands over the lowest point of the vessel, m: not at all while the room under the bottom fills. */
+export const gapLevelM = (circuit: Circuit): number => Math.max(0, gapM3(circuit) - valueOf('guardGapBottomM3')) / valueOf('guardGapM2')
+/** The lead after it has run through the crack for a step. Never more than what levels the two: a crack does not pump. Back comes only what stands over the crack. */
+export const throughCrack = (circuit: Circuit, seconds: number): Circuit => {
+  const density = leadDensity(circuit.upperC), outsideM = gapLevelM(circuit), headM = coldLevel(circuit) + valueOf('vesselBottomM') - outsideM
+  const levelsKg = Math.abs(headM) * density / (1 / coldM2 + 1 / valueOf('guardGapM2'))
+  const kg = Math.max(-outsideM * valueOf('guardGapM2') * density, Math.sign(headM) * Math.min(levelsKg, seconds * density * crackM3PerSRootM * Math.sqrt(Math.abs(headM))))
+  return { ...circuit, upperKg: circuit.upperKg - kg, gapKg: circuit.gapKg + kg }
 }
 
 /** What goes on warming and cooling the lead while it settles, kW. */
@@ -252,6 +286,7 @@ const settlesMinutes = 100
  * moves it: the hot pool gets some 20 K hotter than the bottom, and the coldest lead falls that much farther below the mean.
  * In steps of a minute: too coarse for the first of them, and what the lead comes to does not hang on those. Where so coarse a step
  * finds no flow, the lead is taken as far as it was followed: a figure for a page may be off, but does not end the unit.
+ * A vessel that leaks is taken as it stands now: its levels go on falling, and where the lead comes to hangs little on them.
  */
 export const settled = (circuit: Circuit, lasting: Lasting, frozenPa: ReadonlyArray<number>, coreLossTimes: number): Circuit => {
   const speeds = circuit.asked.map((asked, index) => circuit.driven[index]! ? asked : 0), stepS = 60
@@ -295,6 +330,6 @@ export const startCircuit = (inletC: number, airKw: number): Circuit => {
   return {
     speeds: units.map(() => 1), asked: units.map(() => 1), driven: units.map(() => true),
     coreKgPerS: valueOf('leadFlowKgPerS'), legKgPerS: units.map(() => ratedKgPerS), hotKg: valueOf('hotPoolMassKg'), coldKg: startColdKg, upperKg: startUpperKg,
-    hotC, legC: units.map(() => legC), coldC, bottomC: inletC, upperC,
+    hotC, legC: units.map(() => legC), coldC, bottomC: inletC, upperC, gapKg: 0,
   }
 }

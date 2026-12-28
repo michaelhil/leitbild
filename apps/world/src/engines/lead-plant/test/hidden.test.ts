@@ -4,9 +4,10 @@
 import { afterAll, expect, test } from 'bun:test'
 import type { Data, Named } from '@leitbild/scenario'
 import { compileLfr } from '../laws/definition.ts'
-import { lfrEvents, type LfrEventId } from '../laws/model.ts'
+import { lfrControls, lfrEvents, type LfrEventId } from '../laws/model.ts'
+import { repairs } from '../laws/plant/repairs.ts'
 import { eventOrders } from '../laws/sim/orders.ts'
-import { kebab, localOf } from '../words.ts'
+import { actionOf, kebab, localOf } from '../words.ts'
 import { exercise, start, store } from './definitions.ts'
 
 const { definitions, clear } = await store(exercise)
@@ -84,6 +85,17 @@ test('two seconds and a minute later the crew reads what the plant does, and nev
     }
   }
 }, 120_000)
+
+test('an order that would send people out is answered alike before and just after its fault is let happen: the answer tells nothing that the plant does not show', async () => {
+  for (const { id, order, back } of repairs.filter(one => one.back !== undefined)) {
+    const { crew, instructor, pass } = await begin(), part = `/unit/plant/${order.slice(0, order.indexOf('.')).toLowerCase()}`, action = actionOf(lfrControls.find(({ path }) => path === order)!)
+    await pass(2)
+    const before = await crew.act(part, action, undefined, true)
+    expect(before, id).toMatchObject({ done: false, because: 'engine' })
+    expect(await instructor.act('/events', lfrEvents.find(event => 'back' in event && event.back === back)!.id), id).toMatchObject({ done: true })
+    expect(await crew.act(part, action, undefined, true), id).toMatchObject({ done: false, because: 'engine', why: (before as { readonly why: string }).why })
+  }
+}, 60_000)
 
 test('of the eight steam generators the one that leaks reads as the other seven, from the first minute until the alarm that calls for a search and ten minutes on', async () => {
   const { crew, instructor, pass } = await begin()

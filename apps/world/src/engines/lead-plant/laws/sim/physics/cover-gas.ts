@@ -57,9 +57,10 @@ const lanceMolPerS = 0.124, lanceHydrogen = 0.03
 const hydrogenShare = 0.01, usualHydrogenPpm = 5
 
 const allMol = ({ argonMol, steamMol, hydrogenMol, nitrogenMol }: CoverGas): number => argonMol + steamMol + hydrogenMol + nitrogenMol
-const pressurePa = (gas: CoverGas, meanLeadC: number): number =>
-  allMol(gas) * gasConstant * (gas.gasC + kelvin) / (valueOf('coverGasM3') - lostM3PerK * (meanLeadC - valueOf('fullPowerMeanLeadC')))
-export const gasMpa = (gas: CoverGas, meanLeadC: number): number => pressurePa(gas, meanLeadC) / 1e6
+/** `leftM3` is the room that lead has left to the gas by running out of a vessel that leaks: none in a tight one. */
+const pressurePa = (gas: CoverGas, meanLeadC: number, leftM3: number): number =>
+  allMol(gas) * gasConstant * (gas.gasC + kelvin) / (valueOf('coverGasM3') - lostM3PerK * (meanLeadC - valueOf('fullPowerMeanLeadC')) + leftM3)
+export const gasMpa = (gas: CoverGas, meanLeadC: number, leftM3 = 0): number => pressurePa(gas, meanLeadC, leftM3) / 1e6
 
 // Discs, pipes and tank.
 const discsPa = [valueOf('discOneMpa') * 1e6, valueOf('discTwoMpa') * 1e6] as const
@@ -86,6 +87,8 @@ export const startGas = (hotC: number, coldC: number): CoverGas => {
 
 export interface GasTask {
   readonly hotC: number; readonly coldC: number; readonly meanLeadC: number
+  /** The room that lead has left to the gas by running out of a vessel that leaks, m³. A tight vessel gives none. */
+  readonly leftM3?: number
   /** Steam from broken tubes. */
   readonly steamKgPerS: number
   readonly argonLost: boolean
@@ -100,11 +103,11 @@ export interface GasTask {
 }
 
 /** The discs open and the gas runs to the tank: quick, so in small steps. */
-const relieve = (gas: CoverGas, meanLeadC: number, seconds: number): CoverGas => {
+const relieve = (gas: CoverGas, meanLeadC: number, leftM3: number, seconds: number): CoverGas => {
   const parts = 5, s = seconds / parts
   let now = gas
   for (let part = 0; part < parts; part++) {
-    const { argonMol, steamMol, hydrogenMol, nitrogenMol, gasC, tank } = now, all = allMol(now), pa = pressurePa(now, meanLeadC), inTankPa = tankPa(tank), open = now.discsBurst.filter(Boolean).length
+    const { argonMol, steamMol, hydrogenMol, nitrogenMol, gasC, tank } = now, all = allMol(now), pa = pressurePa(now, meanLeadC, leftM3), inTankPa = tankPa(tank), open = now.discsBurst.filter(Boolean).length
     const kgPerMol = (argonMol * argonG + steamMol * steamG + hydrogenMol * 2 + nitrogenMol * nitrogenG) / all / 1_000
     // Never more than what would level the two pressures: a pipe does not pump.
     const levels = (overPa: number, molPerPa: number): number => 0.5 * Math.max(0, overPa) * molPerPa
@@ -136,7 +139,7 @@ const emptied = (tank: CoverGas['tank'], { blownKgPerS, blownKw }: GasTask, seco
 }
 
 export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGas => {
-  const pa = pressurePa(from, task.meanLeadC), all = allMol(from)
+  const leftM3 = task.leftM3 ?? 0, pa = pressurePa(from, task.meanLeadC, leftM3), all = allMol(from)
   const between = (low: number, high: number): number => Math.min(1, Math.max(0, (pa - low) / (high - low)))
   const supply = task.argonLost || from.storeKg <= 0 ? 0 : task.supply ?? 1 - between(supplyFullPa, supplyFromPa), vent = task.vent ?? between(ventFromPa, ventFullPa)
   const supplyMolPerS = supply * valueOf('argonSupplyGPerS') / argonG, ventMolPerS = vent * valueOf('argonVentGPerS') / argonG
@@ -151,9 +154,9 @@ export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGa
     storeKg: Math.max(0, from.storeKg - (supplyMolPerS + (task.argonLost ? 0 : sealsMolPerS)) * seconds * argonG / 1_000), airKg: from.airKg + airMolPerS * seconds * airG / 1_000,
     supplyGPerS: supplyMolPerS * argonG, ventGPerS: ventMolPerS * argonG,
   }
-  const mixedPa = pressurePa(mixed, task.meanLeadC), discsBurst = mixed.discsBurst.map((burst, disc) => burst || mixedPa > discsPa[disc]!)
-  const vented = discsBurst.includes(true) ? relieve({ ...mixed, discsBurst }, task.meanLeadC, seconds) : mixed, gas = { ...vented, tank: cooled(emptied(vented.tank, task, seconds), seconds) }
-  endWhereItBreaks(gas, task.meanLeadC)
+  const mixedPa = pressurePa(mixed, task.meanLeadC, leftM3), discsBurst = mixed.discsBurst.map((burst, disc) => burst || mixedPa > discsPa[disc]!)
+  const vented = discsBurst.includes(true) ? relieve({ ...mixed, discsBurst }, task.meanLeadC, leftM3, seconds) : mixed, gas = { ...vented, tank: cooled(emptied(vented.tank, task, seconds), seconds) }
+  endWhereItBreaks(gas, task.meanLeadC, leftM3)
   const mol = allMol(gas), follows = seconds / (valueOf('gasMonitorLagS') + seconds)
   return {
     ...gas,
@@ -163,8 +166,8 @@ export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGa
   }
 }
 
-const endWhereItBreaks = (gas: CoverGas, meanLeadC: number): void => {
-  const mpa = gasMpa(gas, meanLeadC)
+const endWhereItBreaks = (gas: CoverGas, meanLeadC: number, leftM3: number): void => {
+  const mpa = gasMpa(gas, meanLeadC, leftM3)
   if (mpa > 0.25) throw new Error(`The gas over the lead has reached ${(mpa * 10).toFixed(1)} bar. The seals of the lid are not known to hold that, and the calculation ends here`)
   if (mpa < 0.08) throw new Error(`The gas over the lead has fallen to ${(mpa * 10).toFixed(2)} bar, and the calculation ends here: it does not follow a gas space under vacuum`)
   if (gas.tank.waterC > 95) throw new Error('The water of the relief tank is about to boil: it no longer condenses the steam, and the calculation ends here')

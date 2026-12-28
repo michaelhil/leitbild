@@ -3,7 +3,7 @@
 // now, in the words it tells itself. Pure: the panel reads the page through it and requests what it names.
 import type { Data, Named } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type SwitchControl } from '../laws/model.ts'
+import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type PressControl, type SwitchControl } from '../laws/model.ts'
 import { actionOf, SURE } from '../words.ts'
 
 export { SURE }
@@ -16,11 +16,14 @@ const offer = <Control extends LfrControl>(control: Control): Offered<Control> =
 const trips = lfrControls.filter(control => control.form === 'press' && control.trips)
 const pumps = lfrControls.filter((control): control is SwitchControl => control.form === 'switch' && /^LP\d\.run$/u.test(control.path))
 const generators = lfrControls.filter((control): control is SwitchControl => control.form === 'switch' && control.path.endsWith('.isolate'))
-/** Every control of the unit once, in the groups of its panel: what trips it, the eight lead pumps, the eight steam generators, and
- *  all the others in the order of the plant's list. */
+/** What sends people out into the plant, with the reading of the minutes they still need. */
+type Sends = PressControl & { readonly left: string }
+const people = lfrControls.filter((control): control is Sends => control.form === 'press' && control.left !== undefined)
+/** Every control of the unit once, in the groups of its panel: what trips it, the eight lead pumps, the eight steam generators, the
+ *  people who are sent out, and all the others in the order of the plant's list. */
 export const GROUPS = {
-  trips: trips.map(offer), pumps: pumps.map(offer), generators: generators.map(offer),
-  others: lfrControls.filter(control => ![...trips, ...pumps, ...generators].includes(control)).map(offer),
+  trips: trips.map(offer), pumps: pumps.map(offer), generators: generators.map(offer), people: people.map(offer),
+  others: lfrControls.filter(control => ![...trips, ...pumps, ...generators, ...people].includes(control)).map(offer),
 } as const
 export const offered: readonly Offered[] = Object.values(GROUPS).flat()
 
@@ -29,6 +32,12 @@ export const offered: readonly Offered[] = Object.values(GROUPS).flat()
 export const orderedIn = (parts: Parts): Readonly<Record<string, boolean | number>> =>
   Object.fromEntries(lfrControls.flatMap(control => (control.form === 'press' ? [] : [control.path, ...(control.form === 'number' ? (control.setBy ?? []).map(({ path }) => path) : [])]))
     .flatMap(path => { const now = readIn(parts, path); return typeof now === 'boolean' || typeof now === 'number' ? [[path, now] as const] : [] }))
+
+/** What a piece of work out in the plant says of itself: how long the people still need, or that nobody is at it. */
+export const workWords = ({ left }: Sends, parts: Parts): string => {
+  const minutes = numberIn(readIn(parts, left))
+  return minutes === undefined ? NO_READING : minutes > 0 ? `People are at it, about ${minutes} min left` : 'Nobody is at it'
+}
 
 export const oneDecimal = (value: number): number => Math.round(value * 10) / 10
 /** The word a switch stands in now. Undefined: it is not seen. */

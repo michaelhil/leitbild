@@ -305,17 +305,17 @@
       "of": "tools/procedure/step",
       "parameters": {
         "number": 5,
-        "label": "Tell which thermometer is wrong",
+        "label": "Have the wrong thermometer changed",
         "does": [
-          "Tell the person in charge which thermometer is wrong or gives no reading. There is no control for it here.",
+          "Press \"Have an outlet thermometer changed\", under \"All controls\". The people change the one that is wrong or gives no reading.",
           "Leave the regulating rods on the right one until the other is changed."
         ],
         "cautions": [
-          "The thermometer is changed out in the plant. In an exercise a message can say when that is done.",
+          "The thermometer is changed out in the plant. That takes about 20 minutes, and its button says how many are left.",
           "With one thermometer left, the reactor trip by the core outlet rests on it alone."
         ],
         "because": [
-          "Changing a thermometer is work out in the plant, so there is no control for it here. In an exercise a message says when it is done, if it is done at all. The run ends before that: once the rods follow the right one, nothing is urgent any more. A new thermometer shows the right temperature at once. The regulating rods may then stay on either.",
+          "Changing a thermometer is work out in the plant: the desk sends people, and they need about 20 minutes (our own choice). The order is taken only while the two thermometers differ by more than 5 °C or one gives no reading: what nobody can read, nobody is sent for. Once the rods follow the right one, nothing is urgent any more. A new thermometer shows the right temperature at once. The regulating rods may then stay on either.",
           "**The pace is our own:** 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
           "**While B climbs, the display can say \"RX TRIP\" with some minutes beside it.** The protection goes by the higher of the two, and the minutes are what is left if the reading went on as it goes. Here it stops at 30 °C too much, 10 below the trip.",
           "**A wrong choice shows at once in the procedure, and nowhere else.** The steps test the chosen thermometer against the assemblies, so a wrong one gets a red mark. No new alarm comes: the lead goes to 565 or 535 °C and stays there."

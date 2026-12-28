@@ -38,7 +38,7 @@ const pressed: ReadonlySet<string> = new Set(lfrControls.filter(control => contr
 const LABELS: { readonly [kind: string]: { readonly [reading: string]: string } } = {
   lfrSteamGenerator: {
     leadOutletTemperature: 'Lead leaving it', feedHeldShut: 'Feedwater valve held shut by cold lead', valveStuck: 'Feedwater valve does not follow',
-    stuckBehindSecond: 'Feedwater valve stuck with the second one shut', waterForSteam: 'Water leaves it instead of steam', missingSteam: 'Water lost between feedwater and steam',
+    stuckBehindSecond: 'Feedwater valve stuck with the second one shut', waterForSteam: 'Water leaves it instead of steam', missingSteam: 'Water lost between feedwater and steam', unexplainedLoss: 'Water lost that no valve of its own explains',
   },
   lfrSteamGeneratorPair: { leadOutletTemperature: 'Coldest lead leaving them' },
   lfrValve: { position: 'Feedwater valves open', flow: 'Feedwater flow' },
@@ -65,7 +65,7 @@ const wordOf = (kind: string, said: Described): Word => {
   const local = localOf(said.path), { unit } = said, differs = said.quantity === 'temperatureDelta' || DIFFERENCES.has(local), warm = unit === 'degC' && !differs
   return {
     name: kebab(local), said, label: LABELS[kind]?.[local] ?? said.label,
-    ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : unit === 'count' && local.startsWith('hoursTo') ? { unit: 'h' } : UNITS[unit] ?? { unit }),
+    ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : unit === 'count' && local.startsWith('hoursTo') ? { unit: 'h' } : unit === 'count' && local.startsWith('minutesTo') ? { unit: 'min' } : UNITS[unit] ?? { unit }),
     // Adding zero turns the zero with a minus into a plain one.
     tell: x => (typeof x === 'number' ? (warm ? +(x + TEMPERATURE).toFixed(2) : x + 0) : x),
   }

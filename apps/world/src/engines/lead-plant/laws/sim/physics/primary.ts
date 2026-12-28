@@ -6,7 +6,7 @@ import { hoursToWalls, mostHours } from './between-walls.ts'
 import { gasMpa, gasSchema, sealsGPerS, startGas, stepGas, tankPa } from './cover-gas.ts'
 import { eight, inletInUse, leadHeatCapacity, leadHeatKw, type FromLead, type FromSteam, type HeatBook, type Orders, type Readings } from './contract.ts'
 import { coreLeadKj, coreLeadKjPerK, coreSchema, decayKw, fuelKj, fullInletC, hottestCladdingC, hottestWarmerK, reactorKw, startCore, stepCore } from './core.ts'
-import { carryHeat, circuitKj, circuitKjPerK, circuitSchema, drivePerS, leadPlaces, levelsM, pumpKw, settled, startCircuit, stepCircuit, type Circuit, type PumpTask } from './lead-circuit.ts'
+import { carryHeat, circuitKj, circuitKjPerK, circuitSchema, drivePerS, gapLevelM, gapM3, leadPlaces, levelsM, pumpKw, settled, startCircuit, stepCircuit, throughCrack, type Circuit, type PumpTask } from './lead-circuit.ts'
 import { heatersKj, heatersSchema, heatersTakeKw, startHeaters, switchHeaters, warmHeaters } from './lead-heaters.ts'
 import { coreLossTimes, hottestKgPerS } from './core-slag.ts'
 import { goalG, mostG, oxygenInOxide, oxygenSchema, sensorsApart, sensorsPercent, shownPercent, startOxygen, stepOxygen } from './lead-oxygen.ts'
@@ -165,18 +165,20 @@ export const heatPrimary = (state: PrimaryState, orders: Orders, given: FromLead
   const enteringKw = eight(index => leadHeatKw(given.through[index]!.kgPerS, given.through[index]!.enteringC))
   const heaters = warmHeaters(state.heaters, seconds)
   let core = state.core
-  const lead = carryHeat(state.lead, {
+  const carried = carryHeat(state.lead, {
     enteringKw, leavingKw: back.leavingKw, pumpKw: given.leadPumpKw, airKw, ringHeaterKw: heaters.ring.givesKw, bottomHeaterKw: heaters.bottom.givesKw,
     throughCore: enteringC => {
       core = stepCore(state.core, { rodPcm: pcm, kgPerS: coreKgPerS, enteringC, hottestKgPerS: hottestKgPerS(coreSlagKg(state.oxygen), coreKgPerS, hottestWarmerK(state.core)) }, seconds)
       return coreKgPerS >= 0 ? core.average.leadC.at(-1)! : core.average.leadC[0]!
     },
   }, seconds)
+  // A vessel that leaks loses lead to the space outside its wall, where its heat is still counted: the account of the step stays as it is.
+  const lead = orders('COLD.vesselLeaks') === true ? throughCrack(carried, seconds) : carried
   endWhereLeadFreezes(lead)
   const outletOffC = driftPair(state.outletOffC, orders('CORE.outletAReadsLow') === true, orders('CORE.outletBReadsHigh') === true, seconds), inletOffC = driftPair(state.inletOffC, orders('CORE.inletReadsLow') === true, orders('COLD.bottomReadsHigh') === true, seconds)
   const shown = showC(state), hold = (one: 0 | 1 | 2 | 3): Held => holdReading(state.held[one], orders(silentPaths[one]) === true, shown[one], seconds), held: PrimaryState['held'] = [hold(0), hold(1), hold(2), hold(3)]
   const moved = { ...state, core, rods, lead, heaters, outletOffC, inletOffC, held, gas: state.gas, oxygen: state.oxygen, coldestSurfaceC: Math.min(back.coldestTubeC, coldest(lead).celsius), damper, followingC: state.followingC }, meanC = meanLeadC(moved)
-  const gas = stepGas(state.gas, { hotC: lead.hotC, coldC: lead.upperC, meanLeadC: meanC, steamKgPerS: back.leakKgPerS, blownKgPerS: back.blownKgPerS, blownKw: back.blownKw, argonLost: orders('VESSEL.argonLost') === true, airLeak: orders('OX.airLeak') === true, hydrogen: orders('OX.hydrogen') === true, moistureDrifts: orders('VESSEL.moistureDrifts') === true, ...(orders('VESSEL.argonValveSticks') === true ? { supply: 1 } : {}) }, seconds)
+  const gas = stepGas(state.gas, { hotC: lead.hotC, coldC: lead.upperC, meanLeadC: meanC, leftM3: gapM3(lead), steamKgPerS: back.leakKgPerS, blownKgPerS: back.blownKgPerS, blownKw: back.blownKw, argonLost: orders('VESSEL.argonLost') === true, airLeak: orders('OX.airLeak') === true, hydrogen: orders('OX.hydrogen') === true, moistureDrifts: orders('VESSEL.moistureDrifts') === true, ...(orders('VESSEL.argonValveSticks') === true ? { supply: 1 } : {}) }, seconds)
   const oxygen = stepOxygen(state.oxygen, {
     automatic: orders('OX.dosersAutomatic') === true, asked: shareOf(orders('OX.doserDemand')), hydrogen: orders('OX.hydrogen') === true, driftMv: orders('OX.sensorDrifts') === true ? driftMv : 0,
     airGPerS: oxygenOfAir * 1_000 * (gas.airKg - state.gas.airKg) / seconds,
@@ -229,9 +231,10 @@ export const readPrimary = (state: PrimaryState, orders: Orders): Readings => {
     'CORE.leadFlow': lead.coreKgPerS, 'CORE.rodPosition': 25 * sum(rods.regulating),
     'CORE.wideRange': 100 * core.neutrons, 'CORE.startupRate': Math.min(5, Math.max(-1, startupRate(core))), 'CORE.rodsStopped': rods.stoppedAt > 0, 'CORE.rodsStillFor': rods.stillS, 'CORE.outletChangePerHour': changePerHour(state.followingOutletC, outletC), 'CORE.tripStands': orders('CORE.tripOrder') === true, 'CORE.rodsOnA': orders('CORE.rodsAutomatic') === true && orders('CORE.rodsFollowB') !== true, 'CORE.rodsOnB': orders('CORE.rodsAutomatic') === true && orders('CORE.rodsFollowB') === true, 'CORE.rodsOnHold': orders('CORE.rodsAutomatic') === true && !rods.shutDown && rodsOnHold(state, orders), 'CORE.rodsIn': gravityIn && springIn, 'RODS.bankAInsertion': 100 * insertion(rods.gravity), 'RODS.heavyRodsIn': gravityIn, 'RODS.bankBInsertion': 100 * insertion(rods.spring), 'RODS.lightRodsIn': springIn,
     'HOT.temperature': lead.hotC, 'HOT.level': hotGauge + 100 * levels.hot / gaugeM, 'COLD.temperature': lead.coldC, 'COLD.level': coldGauge + 100 * levels.cold / gaugeM,
+    'COLD.leadBetweenWalls': lead.gapKg > valueOf('leadInGapKg'), 'COLD.gapLevel': gapLevelM(lead),
     'COLD.bottomTemperature': bottom, 'COLD.standingTemperature': lead.upperC, 'COLD.coldestLead': coldest(lead).celsius, 'COLD.hottestLead': hottestHeld(lead), 'COLD.heatToWater': state.toWaterKw, 'COLD.heatSum': state.heatSumKw, 'COLD.hoursToCold': state.walls.toColdH, 'COLD.hoursToHot': state.walls.toHotH, 'COLD.hoursToColdHeld': state.walls.heldToColdH, 'COLD.hoursToHotHeld': state.walls.heldToHotH, 'COLD.hoursReckoned': state.walls.restsOn !== '', 'COLD.nearHot': state.walls.toHotH < valueOf('limitNearH'), 'COLD.nearCold': state.walls.toColdH < valueOf('limitNearH'), 'COLD.changePerHour': changePerHour(state.followingC, meanLeadC(state)),
     'AIR.temperature': valueOf('outsideAirC'), 'DMP.position': 100 * state.damper, 'DMP.stuck': state.dampersStand, 'DMP.byHand': !state.dampersPowered, 'DMP.linkMelts': state.walls.restsOn !== '' && lead.coldC > valueOf('hotStandbyAlarmC') && Number(orders('DMP.positionDemand')) < 100, 'DMP.hoursToSprings': state.dampersPowered ? state.walls.toSpringsH : 0, 'DMP.flow': air.airKgPerS, 'RVAC.heat': air.heatKw, 'RVAC.vesselTemperature': air.wallC + (lead.upperC - lead.coldC) / 2, 'STACK.temperature': air.leavingC,
-    'VESSEL.heaterPower': sum(heatersTakeKw(heaters)), 'VESSEL.ringHeat': heaters.ring.givesKw, 'VESSEL.bottomHeat': heaters.bottom.givesKw, 'VESSEL.coverGasPressure': 1e6 * gasMpa(gas, meanLeadC(state)), 'VESSEL.gasTemperature': gas.gasC,
+    'VESSEL.heaterPower': sum(heatersTakeKw(heaters)), 'VESSEL.ringHeat': heaters.ring.givesKw, 'VESSEL.bottomHeat': heaters.bottom.givesKw, 'VESSEL.coverGasPressure': 1e6 * gasMpa(gas, meanLeadC(state), gapM3(lead)), 'VESSEL.gasTemperature': gas.gasC,
     'VESSEL.moisture': gas.moisturePpm + gas.moistureOffPpm, 'VESSEL.hydrogen': gas.hydrogenPpm, 'VESSEL.nitrogen': gas.nitrogenPpm, 'VESSEL.argonSupply': 100 * gas.supplyGPerS / valueOf('argonSupplyGPerS'), 'VESSEL.argonVent': 100 * gas.ventGPerS / valueOf('argonVentGPerS'), 'VESSEL.argonStore': gas.storeKg,
     'OX.oxygen': shownPercent(oxygen) / 100, 'OX.shareOfLimit': shownPercent(oxygen) / 100 * goalG / mostG(state.coldestSurfaceC), 'OX.sensorsApart': sensorsApart(oxygen), 'OX.dosersOn': oxygen.dosersOn,
     'OX.oxideLeft': oxygen.bedsG / 1_000 / oxygenInOxide, 'OX.slag': oxygen.slagG / 1_000 / oxygenInOxide, ...Object.fromEntries(sensorsPercent(oxygen).map((percent, index) => [`OX.sensor${index + 1}`, percent / 100])),

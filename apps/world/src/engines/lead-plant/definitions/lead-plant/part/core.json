@@ -50,7 +50,9 @@
     "rods-automatic": { "means": "Regulating rods automatic.", "sort": "true or false" },
     "rods-follow-b": { "means": "Regulating rods follow thermometer B.", "sort": "true or false" },
     "inlet-from-bottom": { "means": "Core inlet taken from the bottom of the pool.", "sort": "true or false" },
-    "rod-demand": { "means": "Regulating rods asked for.", "sort": "number", "unit": "%" }
+    "rod-demand": { "means": "Regulating rods asked for.", "sort": "number", "unit": "%" },
+    "minutes-to-outlet-thermometer": { "means": "Minutes until the thermometer at the core outlet is changed; 0: nobody is at it.", "sort": "number", "unit": "min" },
+    "minutes-to-inlet-thermometer": { "means": "Minutes until the thermometer before the core is changed; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
   "actions": {
     "set rods automatic": {
@@ -76,7 +78,9 @@
     "set flow demand": {
       "means": "Speed asked for, all lead pumps by hand, between 0 and 100 %. Sets all eight at once.",
       "with": { "to": { "means": "Speed asked for, all lead pumps by hand.", "sort": "number", "unit": "%" } }
-    }
+    },
+    "press change outlet thermometer": { "means": "Have the thermometer at the core outlet changed that reads wrong or not at all: press the button." },
+    "press change inlet thermometer": { "means": "Have the thermometer at the core inlet or at the bottom of the pool changed that reads wrong or not at all: press the button." }
   },
   "visuals": {
     "text": {
@@ -129,6 +133,8 @@
         "rods-follow-b": "rods-follow-b",
         "inlet-from-bottom": "inlet-from-bottom",
         "rod-demand": "rod-demand",
+        "minutes-to-outlet-thermometer": "minutes-to-outlet-thermometer",
+        "minutes-to-inlet-thermometer": "minutes-to-inlet-thermometer",
         "off": "shut-down"
       },
       "off": { "when": [true], "says": "Shut down" }

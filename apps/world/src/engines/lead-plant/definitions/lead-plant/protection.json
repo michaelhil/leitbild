@@ -56,6 +56,10 @@
         "about": "../plant/core"
       }
     },
+    "trip-level": {
+      "of": "lead-plant/trip",
+      "parameters": { "alarm": "trip-level", "label": "Lead level too low", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/hot" }
+    },
     "trip-vacuum": {
       "of": "lead-plant/trip",
       "parameters": { "alarm": "trip-vacuum", "label": "Condenser vacuum lost", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/cond" }

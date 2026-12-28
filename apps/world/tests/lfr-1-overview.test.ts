@@ -99,8 +99,8 @@ test('no part or reading of the unit is named by a code', () => {
 test('the few words beside each alarm are whole words, or a letter that names one of two', () => {
   const declaration = observationShapes.declarations.output.parse(ask('declarations', { objectIds: [objectId] })).declarations[0]!
   if (!('annunciation' in declaration)) throw new Error('nothing declared')
-  const known = new Set(('A B ALM ALARM APART ARGON AT BEHIND BOTTOM BREAK BURST BY COLD DEAD DISC FEED HAND HEAT HEATERS HEAVY HELD HI HI-HI HOT IN INLET LEAD LIGHT LO LO-LO LOST MEASURED NEAR NOT OF ONE OPEN OPENED ORDER OUTLET '
-    + 'RODS RUN RX SAFETY SECOND SENSORS SHORT SHUT SLOW STANDS STEAM STOPPED STUCK T TRIP TRIPPED TUBE TWO VALVE WATER FOR or & ·').split(' '))
+  const known = new Set(('A B ALM ALARM APART ARGON AT BEHIND BETWEEN BOTTOM BREAK BURST BY COLD DEAD DISC FEED HAND HEAT HEATERS HEAVY HELD HI HI-HI HOT IN INLET LEAD LIGHT LO LO-LO LOST MEASURED NEAR NOT OF ONE OPEN OPENED ORDER OUTLET '
+    + 'RODS RUN RX SAFETY SECOND SENSORS SHORT SHUT SLOW STANDS STEAM STOPPED STUCK T TRIP TRIPPED TUBE TWO VALVE WALLS WATER FOR or & ·').split(' '))
   const tags = declaration.annunciation!.alerts.map(({ tag }) => tag)
   expect(tags.length).toBeGreaterThan(100); expect(tags.filter(tag => tag === undefined || tag.split(' ').some(word => !known.has(word)))).toEqual([])
 })

@@ -24,7 +24,7 @@ interface Control {
   readonly at: ReadonlyArray<string>
 }
 /** Pressed once; the plant lets it go by itself. */
-export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean }
+export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean; /** It sends people out into the plant: the reading of the minutes they still need. */ readonly left?: string }
 /** Stays as it is put, with the word for each of its two positions. */
 export interface SwitchControl extends Control { readonly form: 'switch'; readonly on: string; readonly off: string; /** Where the second word reads first, as A before B. */ readonly offFirst?: true }
 /** A number asked for, between the limits its signal declares (tests/lfr-1-plugin.test.ts holds them equal). */
@@ -74,6 +74,15 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'OX.hydrogen', label: 'Hydrogen through the lead', at: ['OX'], form: 'switch', on: 'On', off: 'Off' },
   { path: 'DGA.start', label: 'Start diesel A', at: ['DGA'], form: 'press', trips: false },
   { path: 'DGB.start', label: 'Start diesel B', at: ['DGB'], form: 'press', trips: false },
+  // People sent out into the plant (plant/repairs.ts): each takes its time, and the part says how many minutes are left. A faceplate's button has one line for these words.
+  { path: 'VESSEL.mendArgonSupply', label: 'Have the argon supply mended', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToArgonSupply' },
+  { path: 'VESSEL.changeBottles', label: 'Have the argon bottles changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToBottles' },
+  { path: 'VESSEL.changeMoistureMeter', label: 'Have the moisture meter changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToMoistureMeter' },
+  { path: 'OX.mendSeal', label: 'Have the leaking seal mended', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSeal' },
+  { path: 'OX.changeSensor', label: 'Have the wrong oxygen sensor changed', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSensor' },
+  { path: 'COND.clearIntake', label: 'Have the sea water intake cleared', at: ['COND', 'SP'], form: 'press', trips: false, left: 'COND.minutesToIntake' },
+  { path: 'CORE.changeOutletThermometer', label: 'Have an outlet thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToOutletThermometer' },
+  { path: 'CORE.changeInletThermometer', label: 'Have the inlet or pool thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToInletThermometer' },
 ]
 /** What shows the reset of a standing trip: the parts the trip stopped. */
 export const lfrResetAt: ReadonlyArray<string> = ['CORE', 'TG']
@@ -105,6 +114,7 @@ export const lfrEvents = [
   { id: 'lead-pump-stops', label: 'One lead pump stops', what: 'The first lead pump that runs loses its motor. The crew can start it again.', group: 'lead' },
   { id: 'all-lead-pumps-stop', label: 'All lead pumps stop', what: 'Lead then flows only by its own warmth. The crew can start them again.', group: 'lead' },
   { id: 'slag-loosens', label: 'Slag drifts to the core', what: 'Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew.', group: 'lead' },
+  { id: 'vessel-leaks', label: 'The vessel leaks', what: 'Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew.', group: 'lead' },
   { id: 'outlet-a-low', label: 'Outlet thermometer A reads low', what: 'Of the two at the core outlet it shows 1 °C less with every minute, 30 °C at most. Rods that follow it make the lead too hot, by half of that.', group: 'lead', back: 'outlet-thermometer-changed' },
   { id: 'outlet-b-high', label: 'Outlet thermometer B reads high', what: 'Of the two at the core outlet it shows 1 °C more with every minute, 30 °C at most. Rods that follow A do not mind.', group: 'lead', back: 'outlet-thermometer-changed' },
   { id: 'outlet-thermometer-changed', label: 'Outlet thermometer changed', what: 'Both at the core outlet show what is there again.' },

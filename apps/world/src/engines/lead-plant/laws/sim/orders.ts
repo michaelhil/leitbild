@@ -1,6 +1,7 @@
 import { aPerson, lfrControls, type LfrControl, type LfrEventId } from '../model.ts'
 import { evaluateCondition, type PlantInstance, type ProcessVariableValue, type Rule, type VariablePath } from '../plant-kit.ts'
 import { units } from '../plant/graph.ts'
+import { repairOf } from '../plant/repairs.ts'
 import { valueOf } from '../plant/values.ts'
 import { staysShut } from '../list.ts'
 import type { LfrUnit } from './unit.ts'
@@ -58,8 +59,15 @@ export const controlOrders = (read: Read, path: string, value: ProcessVariableVa
 }
 type OrdersOf = { readonly [Form in LfrControl['form']]: (read: Read, control: Extract<LfrControl, { form: Form }>, value: ProcessVariableValue | undefined) => ReadonlyArray<Order> }
 const ordersOf: OrdersOf = {
-  press: (_read, { path, label }, value) => {
+  press: (read, { path, label }, value) => {
     if (value !== undefined) throw new Error(`${label} is a pushbutton and takes no value`)
+    const repair = repairOf(path)
+    if (repair !== undefined) {
+      // Pressed and not yet taken in, people are as good as on their way.
+      const left = read(path) === true ? valueOf(repair.minutes) : Number(read(repair.left))
+      if (left > 0) throw new Error(`People are at it already, about ${left} min left`)
+      if (!repair.shows(read)) throw new Error(repair.notNeeded(read))
+    }
     return [order(path, true)]
   },
   switch: (read, { path, label, on, off }, value) => {
@@ -116,7 +124,7 @@ const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-st
   'heaters-lost': order('VESSEL.heatersLost', true), 'heaters-back': order('VESSEL.heatersLost', false),
   'tube-breaks': order('SG1.tubeBroken', true),
   'air-gets-in': order('OX.airLeak', true), 'air-stops': order('OX.airLeak', false),
-  'slag-loosens': order('CORE.slagLoosens', true),
+  'slag-loosens': order('CORE.slagLoosens', true), 'vessel-leaks': order('COLD.vesselLeaks', true),
   'oxygen-sensor-off': order('OX.sensorDrifts', true), 'oxygen-sensor-changed': order('OX.sensorDrifts', false),
   'argon-lost': order('VESSEL.argonLost', true), 'argon-back': order('VESSEL.argonLost', false),
   'argon-valve-sticks': order('VESSEL.argonValveSticks', true), 'argon-valve-free': order('VESSEL.argonValveSticks', false),

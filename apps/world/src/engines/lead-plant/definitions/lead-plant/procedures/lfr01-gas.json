@@ -27,7 +27,7 @@
       "means": "Where its limits come from, and why, as far as it is of no one step.",
       "is": [
         "Where each number in LFR01-GAS comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what goes on in the gas in the gas over the lead.",
-        "\"Seen\" marks a figure from a run of the model at full power on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone, with a leak in steam generator 8, a meter that drifts and an argon valve that sticks (lfr-1-faults.test.ts).",
+        "\"Seen\" marks a figure from a run of the model at full power on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone, with a leak in steam generator 8, a meter that drifts and an argon valve that sticks (lfr-1-tube-leaks.test.ts).",
         "No person has worked through this procedure yet, inside or outside the project. An AI agent has, in the browser, on 25 December 2026. It was not told the answers, but it knew that one alarm would come from the meter and one from a tube. It named both rightly, and what misled it was mended."
       ]
     }
@@ -164,7 +164,7 @@
         "cautions": ["The moisture falls slowly, by about a quarter in 20 minutes. Its alarms stand for hours."],
         "otherwise": ["1. IF the moisture rises again, THEN another tube leaks. Do Step 3 with the seven others."],
         "because": [
-          "The leak has then let in some grams to some hundred grams of steam. The gas dryer takes it out slowly. With seven steam generators the unit gives about 50 MW (seen), at 87 % of the reactor's power. \"Load asked for\" stays as it is. The feedwater and the lead of all steam generators follow that number, and the correction by the output is at most 5 %. So a lower number takes more away: with 49 MW asked for, the output falls to about 42 (seen, lfr-1-faults.test.ts)."
+          "The leak has then let in some grams to some hundred grams of steam. The gas dryer takes it out slowly. With seven steam generators the unit gives about 50 MW (seen), at 87 % of the reactor's power. \"Load asked for\" stays as it is. The feedwater and the lead of all steam generators follow that number, and the correction by the output is at most 5 %. So a lower number takes more away: with 49 MW asked for, the output falls to about 42 (seen, lfr-1-tube-leaks.test.ts)."
         ],
         "reads": {
           "list": [
@@ -192,10 +192,10 @@
         "label": "Have the moisture meter changed",
         "does": [
           "Put every steam generator on \"In service\".",
-          "Tell the person in charge that the moisture meter is off. There is no control for it here.",
+          "Press \"Have the moisture meter changed\", under \"All controls\".",
           "After the change, is moisture back at about 20 ppm?"
         ],
-        "cautions": ["The meter is changed out in the plant. You are told when that is done."],
+        "cautions": ["The meter is changed out in the plant. That takes about 20 minutes, and its button says how many are left."],
         "otherwise": [
           "1. Until the meter is changed, read the hydrogen every 5 minutes.",
           "2. IF hydrogen goes above 10 ppm and was not sent through the lead, THEN a tube leaks as well."
@@ -237,7 +237,7 @@
         ],
         "because": [
           "At 80 % open the vent is six minutes away from the unit's own trip at 130 kPa. The bursting disc opens at 151 kPa, and one that has opened cannot be shut again.",
-          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-faults.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
+          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
           "Trip by hand alone: highest gas pressure 151 kPa; bursting disc opens within 10 minutes.",
           "Trip by hand and all eight isolated: highest gas pressure 111 kPa; bursting disc stays shut.",
           "Tripping stops the heat, not the leak: the feedwater goes on, and so does the steam through the hole.",
@@ -284,7 +284,7 @@
         ],
         "because": [
           "At 80 % open the vent is six minutes away from the unit's own trip at 130 kPa. The bursting disc opens at 151 kPa, and one that has opened cannot be shut again.",
-          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-faults.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
+          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
           "Trip by hand alone: highest gas pressure 151 kPa; bursting disc opens within 10 minutes.",
           "Trip by hand and all eight isolated: highest gas pressure 111 kPa; bursting disc stays shut.",
           "Tripping stops the heat, not the leak: the feedwater goes on, and so does the steam through the hole.",

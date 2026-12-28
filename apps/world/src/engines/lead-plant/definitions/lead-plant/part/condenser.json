@@ -6,10 +6,20 @@
   "variables": {
     "pressure": { "means": "Condenser pressure.", "sort": "number", "unit": "Pa" },
     "level": { "means": "Condensate level.", "sort": "number", "unit": "%" },
-    "heat-to-sea": { "means": "Heat to the sea.", "sort": "number", "unit": "MW" }
+    "heat-to-sea": { "means": "Heat to the sea.", "sort": "number", "unit": "MW" },
+    "minutes-to-intake": { "means": "Minutes until the sea water intake is clear; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
+  "actions": { "press clear intake": { "means": "Have the sea water intake cleared: press the button." } },
   "visuals": {
-    "text": { "shows": { "label": "label", "condenser pressure": "pressure", "condensate level": "level", "heat-to-sea": "heat-to-sea" } },
+    "text": {
+      "shows": {
+        "label": "label",
+        "condenser pressure": "pressure",
+        "condensate level": "level",
+        "heat-to-sea": "heat-to-sea",
+        "minutes-to-intake": "minutes-to-intake"
+      }
+    },
     "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }
 }
