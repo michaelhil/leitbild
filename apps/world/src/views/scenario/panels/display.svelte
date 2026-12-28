@@ -2,7 +2,7 @@
   import type { PanelGiven } from '../../panel.ts'
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
   import { timeInWords } from '../../visuals.ts'
-  import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy } from '../../display/readings.ts'
+  import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
   import { partOfIn } from '../shown.ts'
 
@@ -34,7 +34,7 @@
 <svelte:window onmessage={hear} />
 <header><h2>{unit}{unit === '' ? '' : ': '}{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
-<div class="both" class:old={broken !== undefined}>
+<div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
   {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
   {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}

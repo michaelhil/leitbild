@@ -8,7 +8,7 @@
   const now = $derived(new Map(readings.map(reading => [reading.ref, reading]))), SIZE = { width: 120, height: 28 }, HOLDS = 60_000
   const inWords = (row: Row): string => {
     const reading = now.get(row.ref), value = reading?.value ?? null
-    if (value === null) return 'not known'
+    if (value === null) return 'not set'
     if (typeof value === 'number') return `${numberText(value, row.unit, row.quantity, row.decades === true)} ${unitSymbol(row.unit)}`.trim()
     return `${row.states?.find(state => state.value === String(value))?.label ?? (value === 'on' ? 'yes' : value === 'off' ? 'no' : String(value))}${reading?.why === undefined ? '' : `: ${reading.why}`}`
   }

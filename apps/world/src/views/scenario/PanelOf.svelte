@@ -2,14 +2,17 @@
   import type { Answer } from '@leitbild/scenario'
   import { saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { followed } from '../visuals.ts'
+  import { standsOf } from '../stands.ts'
+  import { asSentence, followed, timeInWords } from '../visuals.ts'
   import { panelOf } from './found.ts'
-  import { type Panel, calledIn } from './shown.ts'
+  import { type Panel, calledIn, definitionOf, restsOn } from './shown.ts'
 
   /** The panel of one component, by the code its visual names, and what was refused there last. Without the code: what it means (110). */
   const { panel, reach, named = false }: { readonly panel: Panel; readonly reach: Reach; readonly named?: boolean } = $props()
   const held = $derived(panel.held), definition = $derived(panel.definition), visual = $derived(panel.visual)
   const loads = $derived(panelOf(visual)?.())
+  const stands = $derived(standsOf(restsOn(panel, reach.all, reach.definitions), reach.all))
+  const called = (name: string): string => { const its = reach.all.get(name); return its === undefined ? name : calledIn(its, definitionOf(its, reach.definitions)) }
   let said = $state.raw<Answer>()
   const request: Reach['request'] = async (component, action, sent) => said = await reach.request(component, action, sent)
   const hold: Reach['hold'] = (component, action, sent, told) => reach.hold(component, action, sent, answer => { said = answer; told?.(answer) })
@@ -17,6 +20,7 @@
 
 <section aria-label="Panel of {held.name}">
   {#if named}<h2 title={held.name}>{calledIn(held, definition)}</h2>{/if}
+  {#each stands as { engine, time, why } (engine)}<p class="wrong" role="status">{called(engine)} stands since {timeInWords(time, reach.date)}: {asSentence(why)} What is shown of it is of then.</p>{/each}
   {#if loads === undefined}<p>{definition.means}</p><p class="quiet">This page has no panel “{visual.code}”.</p>
   {:else}
     {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} broken={reach.broken} may={reach.may} choose={reach.choose} {request} {hold} {held} {definition} {visual} follows={followed(visual, held)} />

@@ -2,6 +2,7 @@
 //
 //   of what is on the ground:
 //   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
+//     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`
 //     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first
 //     colour  its paint
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
@@ -14,19 +15,19 @@ import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { followed, visualOf } from '../visuals.ts'
 
-export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string }
+export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string; /** The shared component whose body it is, by its name; not set: none, and the box is all there is. */ readonly of?: string }
 export type Eye = { readonly back: number; readonly up: number; readonly ahead: number }
 /** How the view goes along with a component whose role says nothing of it. */
 export const EYE: Eye = { back: 14, up: 6, ahead: 12 }
 
 export const visual3d = (definition: Definition | undefined): Visual | undefined => visualOf(definition, '3d')
 const isLength = (x: unknown): x is number => typeof x === 'number' && x > 0
-/** The body of a component. Undefined: its visual gives none, and the view shows what the component means (110). */
+/** The body of a component. Undefined: its visual gives no size, and the view shows what the component means (110). */
 export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined => {
   if (visual === undefined || !Array.isArray(visual.size)) return undefined
   const [long, wide, high] = visual.size as readonly unknown[], { length } = followed(visual, held)
   if (!isLength(long) || !isLength(wide) || !isLength(high)) return undefined
-  return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472' }
+  return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472', ...(typeof visual.body === 'string' ? { of: visual.body } : {}) }
 }
 /** The moment a place told at `time` is of. */
 export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)

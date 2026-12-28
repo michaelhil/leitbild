@@ -2,15 +2,20 @@
 // is a component of tools/alarm, a list of them one of tools/alarms; the definition of the engine names both under `moves`.
 //
 //   compute:   variables: { ...own, ...tellAlarms(read, to, { '/unit/alarms/pressure-low': pressure < 12.8 ? `${pressure} MPa` : undefined }) }
+//              or, beside the cause, what the engine says of its order: { why: '12.1 MPa', 'came first': false, 'follows from': '/unit/alarms/pump-trip' }
 //   carryOut:  return carryOutAlarm(request, read) ?? …the engine's own actions
 //
 // tools/alarm says an action and no engine carries it out of itself: whichever engine moves the alarm does, by carryOutAlarm.
-// When an alarm is raised is the engine's: it owns the cause. Nothing here knows a cause.
+// When an alarm is raised is the engine's: it owns the cause. So is which one came first and which follows from which: nothing here knows
+// a cause, and nothing here concludes from the time that one alarm follows from another.
 import type { CarriedOut, Named, Data, Read, Refusal, Requested } from '@leitbild/scenario'
 
 export const ALARM = 'tools/alarm', ALARMS = 'tools/alarms'
-/** Why an alarm stands, in words with its numbers; undefined where its cause is not there. */
-export type Causes = { readonly [alarm: string]: string | undefined }
+/** Why an alarm stands, in words with its numbers, and what its engine says of its order among the others. What is left out changes
+ *  nothing; null under `follows from` is that it stands by itself. */
+export type Cause = { readonly why: string; readonly 'came first'?: boolean; readonly 'follows from'?: string | null }
+/** The cause of each alarm; undefined where it is not there. */
+export type Causes = { readonly [alarm: string]: string | Cause | undefined }
 type Told = { readonly [name: string]: Named<Data> }
 const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency']
 
@@ -29,15 +34,25 @@ const listed = (read: Read, told: Told): Told => Object.fromEntries(moved(read, 
   }]
 }))
 
+/** What of its order is told anew. An alarm that is raised begins without what was said of it before. One that goes did not come first any
+ *  more; which it followed from stays said, so that it is not news when only its cause has gone. */
+const orderOf = (had: Named<Data>, cause: Cause | undefined, raised: boolean): Named<Data> => {
+  const first = cause === undefined ? (had['came first'] === true ? false : undefined) : cause['came first'] ?? (raised ? null : undefined)
+  const from = cause === undefined ? undefined : cause['follows from'] ?? (raised || cause['follows from'] === null ? null : undefined)
+  return Object.fromEntries(([['came first', first], ['follows from', from]] as const).filter(([name, x]) => x !== undefined && x !== (had[name] ?? null))) as Named<Data>
+}
+
 /** The variables of the alarms and their lists at this time. An alarm that is not named under `causes` is left as it is. */
 export const tellAlarms = (read: Read, time: number, causes: Causes): Told => {
   const told: { [name: string]: Named<Data> } = {}
-  for (const [name, why] of Object.entries(causes)) {
+  for (const [name, said] of Object.entries(causes)) {
     const alarm = read.component(name)
     if (alarm === undefined) throw new Error(`there is no alarm ${name}`)
-    const { standing, times } = alarm.variables
-    if (why !== undefined && standing !== true) told[name] = { standing: true, acknowledged: false, why, since: time, 'gone at': null, times: (times as number) + 1, 'acknowledged from': null }
-    if (why === undefined && standing === true) told[name] = { standing: false, 'gone at': time }
+    const { standing, times } = alarm.variables, cause = typeof said === 'string' ? { why: said } : said, stood = standing === true
+    if (cause === undefined && !stood) continue
+    const now = cause === undefined ? { standing: false, 'gone at': time } : stood ? {} : { standing: true, acknowledged: false, why: cause.why, since: time, 'gone at': null, times: (times as number) + 1, 'acknowledged from': null }
+    const all = { ...now, ...orderOf(alarm.variables, cause, !stood) }
+    if (Object.keys(all).length > 0) told[name] = all
   }
   return { ...told, ...listed(read, told) }
 }
