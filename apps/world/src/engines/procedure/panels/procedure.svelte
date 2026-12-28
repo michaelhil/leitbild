@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Data } from '@leitbild/scenario'
-  import type { Held } from '../../../views/held.ts'
+  import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { inside as within, namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords, timeInWords } from '../../../views/visuals.ts'

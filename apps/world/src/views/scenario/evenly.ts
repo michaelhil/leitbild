@@ -1,6 +1,6 @@
 // A hand moves faster than there is any use in telling: of what it does within `ms` only the last is sent.
 import type { Data, Named } from '@leitbild/scenario'
-import type { HeldRequest } from '../client.ts'
+import type { HeldRequest } from '@leitbild/view'
 
 export const evenly = (held: HeldRequest, ms = 80): HeldRequest => {
   let next: Named<Data> | undefined, waits: ReturnType<typeof setTimeout> | undefined

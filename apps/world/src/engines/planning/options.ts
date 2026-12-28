@@ -7,12 +7,21 @@ import type { Inputs, Option, Row } from './solver.ts'
 /** What of an option only the engine reads: what the solver holds of it, and the schedule it was worked out from. */
 export type Whole = { readonly key: string; readonly held: Named<Data>; readonly inputs: Inputs }
 /** A task in an option, by its full name, with hours as they are said. */
-export type Told = { readonly task: string; readonly starts: string; readonly finishes: string; readonly by: readonly string[]; readonly spare: number }
+export type Told = { readonly task: string; readonly starts: string; readonly finishes: string; readonly by: readonly string[]; readonly spare: number
+  /** By how much it is finished after the hour it aims at. */
+  readonly 'hours late'?: number
+  readonly hours: readonly { readonly by: string; readonly from: string; readonly to: string; readonly bought: boolean }[] }
 
 const byHour = (a: { readonly starts: string }, b: { readonly starts: string }): number => Date.parse(a.starts) - Date.parse(b.starts)
 const lastOf = (rows: readonly { readonly finishes: string }[]): string | undefined => rows.map(row => row.finishes).sort((a, b) => Date.parse(b) - Date.parse(a))[0]
-export const toldOf = ({ nameOf, say }: Said, rows: readonly Row[]): readonly Told[] =>
-  [...rows].sort(byHour).map(row => ({ task: nameOf(row.task), starts: say(row.starts), finishes: say(row.finishes), by: row.by.map(nameOf), spare: row.spare }))
+export const toldOf = ({ inputs, nameOf, say }: Said, rows: readonly Row[]): readonly Told[] => {
+  const aims = new Map(inputs.jobs.map(job => [job.key, job.target?.finishBy]))
+  return [...rows].sort(byHour).map(row => {
+    const aim = aims.get(row.task), late = aim === undefined ? 0 : hoursBetween(aim, row.finishes)
+    return { task: nameOf(row.task), starts: say(row.starts), finishes: say(row.finishes), by: row.by.map(nameOf), spare: row.spare, ...(late > 0 ? { 'hours late': late } : {}),
+      hours: row.hours.map(one => ({ by: nameOf(one.by), from: say(one.from), to: say(one.to), bought: one.bought })) }
+  })
+}
 
 export const optionsIn = (read: Read): readonly string[] => read.moves.filter(name => read.component(name)!.ofs.includes('planning/option'))
 export const wholeOf = (read: Read, option: string): Whole => {
@@ -37,7 +46,7 @@ export const shownIn = (read: Read, rows: readonly Told[]): Variables => {
     const one = read.component(name)!
     if (!one.ofs.includes('planning/task')) continue
     const row = by.get(name)
-    into[name] = { starts: row?.starts ?? null, finishes: row?.finishes ?? null, by: row?.by ?? [], spare: row?.spare ?? null }
+    into[name] = { starts: row?.starts ?? null, finishes: row?.finishes ?? null, by: row?.by ?? [], spare: row?.spare ?? null, 'hours late': row?.['hours late'] ?? null }
     if (row !== undefined) for (const item of one.parameters.on as readonly string[]) {
       if (one.parameters.does === 'takes out') out.set(item, [...(out.get(item) ?? []), row.starts])
       if (one.parameters.does === 'tests and puts back') back.set(item, [...(back.get(item) ?? []), row.finishes])

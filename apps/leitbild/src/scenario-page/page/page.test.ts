@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { readAddress, viewAddress, writeAddress } from './address.ts'
 import { type Messages, createMessages, end, mineIn, take, takeAway } from './messages.ts'
-import { rolesIn, rolesOf, scenariosFrom, whenLeftInWords, whomInWords } from './scenarios.ts'
+import { forAnother, rolesIn, rolesOf, scenariosFrom, whenLeftInWords, whomInWords } from './scenarios.ts'
 
 const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: `It is ${name}.`, ...more })
 const written: readonly Definition[] = [
@@ -64,9 +64,15 @@ test('a link is opened by another person: the role is taken, and only whoever st
   const { role = '', session: name = '' } = readAddress('?session=try-1&role=/van/cab&view=map')
   const roles = await rolesOf(two, await two.list({ do: 'look', session: name }))
   expect(roles.map(each => each.name)).toEqual(['/desk', '/own', '/van/cab'])
-  expect(roles.find(each => each.name === role)).toMatchObject({ take: true, means: 'It is try/chair.', 'at most': 1 })
+  expect(roles.find(each => each.name === role)).toMatchObject({ take: true, full: false, means: 'It is try/chair.', 'at most': 1 })
   expect(await take(two, name, role)).toMatchObject({ done: true })
   expect(await take(one, name, role)).toMatchObject({ done: false, because: 'role' })
+  // To another it is full now; to the one who has it, it is not; and one for whoever started is not full, but not for this person.
+  const seen = async (messages: Messages) => Object.fromEntries((await rolesOf(messages, await messages.list({ do: 'look', session: name }))).map(each => [each.name, [each.take, each.full]]))
+  expect([await seen(one), await seen(two)]).toEqual([{ '/desk': [true, false], '/own': [true, false], '/van/cab': [false, true] }, { '/desk': [true, false], '/own': [false, false], '/van/cab': [true, false] }])
+  // A link asks nobody into a role that is full, also where the one who has it is whoever makes the link.
+  const linked = async (messages: Messages) => forAnother(await rolesOf(messages, await messages.list({ do: 'look', session: name })), (await mine(messages)).roles).map(each => each.name)
+  expect([await linked(one), await linked(two)]).toEqual([['/desk', '/own'], ['/desk', '/own']])
   expect((await mine(two)).roles).toEqual(['/van/cab'])
   expect(await end(two, await mine(two))).toMatchObject({ done: false, because: 'role' })
   expect(await end(one, await mine(one), true)).toMatchObject({ done: true })

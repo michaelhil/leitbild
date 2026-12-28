@@ -1,0 +1,36 @@
+// The roads of an edition of the map, as the engine reads them: by the list, square by square, and refused with the reason where something is missing.
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { Files } from '@leitbild/street/map'
+import { areaOf, editionOf, roadsFor, squaresAbout } from '../roads.ts'
+
+const folder = join(import.meta.dir, '../roads'), LIST = 'norway-small/edition.json'
+/** A file beside the engine, whole or a part of it, as the session gives it. */
+const onDisk = async (name: string, from?: number, to?: number): Promise<Uint8Array> => new Uint8Array(await Bun.file(join(folder, name)).slice(from, to).arrayBuffer())
+const HALDEN = areaOf({ lon: 11.39, lat: 59.125, radius: 600 })
+const text = (x: object): Uint8Array => new TextEncoder().encode(JSON.stringify(x))
+
+test('the list says its files with their SHA-256, and each is as it says', async () => {
+  const { files } = JSON.parse(new TextDecoder().decode(await onDisk(LIST))) as { readonly files: { readonly [name: string]: string } }
+  expect(Object.keys(files)).toEqual(['25_131.facts'])
+  for (const [name, checksum] of Object.entries(files)) expect(new Bun.CryptoHasher('sha256').update(await onDisk(`norway-small/${name}`)).digest('hex')).toBe(checksum)
+})
+
+test('the roads of an area are those of its squares, as the street package reads them', async () => {
+  const roads = await roadsFor([LIST], HALDEN, onDisk), squares = new Files((file, from, to) => onDisk(`norway-small/${file}`, from, to))
+  const about = squaresAbout(HALDEN.middle, HALDEN.radius + 300), parcels = await Promise.all(about.map(([i, j]) => squares.parcel(i, j)))
+  expect(about.length).toBeGreaterThanOrEqual(4)
+  expect(parcels.reduce((sum, { roads: of }) => sum + of.length, 0)).toBeGreaterThan(500)
+  expect(roads.edges.length).toBeGreaterThan(200)
+})
+
+test('without a list, with a list of another form, with a file that is not there: refused, and why', async () => {
+  expect(editionOf(['norway-small/roads.json'], onDisk)).rejects.toThrow('none of its files is the list')
+  expect(editionOf(['e/edition.json'], async () => text({ form: 4, files: {} }))).rejects.toThrow('is of form 4')
+  const gone = async (name: string): Promise<Uint8Array> => (name === LIST ? onDisk(name) : Promise.reject(new Error(`its definition names no file "${name}"`)))
+  expect(roadsFor([LIST], HALDEN, gone)).rejects.toThrow('names no file "norway-small/25_131.facts"')
+})
+
+test('an area the edition has no roads in is refused, and a region the list does not say has none', async () => {
+  expect(roadsFor([LIST], areaOf({ lon: 5, lat: 60, radius: 500 }), onDisk)).rejects.toThrow('has no road within 800 metres')
+})

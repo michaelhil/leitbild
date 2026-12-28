@@ -15,5 +15,5 @@
     "out from": { "means": "When it is taken out of service.", "sort": "text" },
     "back at": { "means": "When it is back in service.", "sort": "text" }
   },
-  "visuals": { "text": { "shows": { "out from": "out from", "back at": "back at" } } }
+  "visuals": { "text": { "shows": { "label": "label", "out from": "out from", "back at": "back at" } } }
 }

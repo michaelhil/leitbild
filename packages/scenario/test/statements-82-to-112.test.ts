@@ -1,7 +1,7 @@
 // The model, statement by statement: 82 to 112, agent, action and view. The number of a statement begins the title of its test.
 // Those that a server or a view carries out are not here: the README says where they are.
 import { expect, test } from 'bun:test'
-import { type Answer, type Data, type Done, type Listed, type Named, type SeenInside, checkAnswer, checkDefinition } from '../src/index.ts'
+import { type Answer, type Data, type Done, type EngineCode, type Listed, type Named, type SeenInside, checkAnswer, checkDefinition } from '../src/index.ts'
 import { ADA, ONE, PUMP, TWO, atDesk, begin, code, definition, done, from, refused, scenario } from './town.ts'
 
 const means = 'm'
@@ -118,7 +118,7 @@ test('92: of two open looks one ends without the other; one ends when the role i
   await session.look(ONE, { from, component: '/street', open: true }, c.told)
   await to('set', from, { role: { sees: ['.'], for: ['person'] } })
   await session.request(ONE, { component: from, action: 'leave' })
-  refused(c.all.at(-1)!, 'role', 'You have not taken')
+  refused(c.all.at(-1)!, 'role', 'You left /instructor')
 })
 test('92: an open look above the limit comes in several, each but the last with "cut", and tells all', async () => {
   const many = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`amb-${i}`, { of: 'road/ambulance' }]))
@@ -278,4 +278,26 @@ test('112: a file that an engine and a view both read has one checksum wherever 
   done((await begin('a/two', more('sha256:1'))).answer)
   refused((await begin('a/two', more('sha256:2'))).answer, 'data', 'ground.bin')
   refused(await (await atDesk('a/one', more('sha256:2'))).tryTo('take in', '/', { name: 'g', of: 'a/ground' }), 'data', 'ground.bin')
+})
+
+test('29, 112: a list says the files of its folder: an engine reads each of them, or a part, and no definition names one by itself', async () => {
+  const list = { file: 'map/7/list.json', checksum: 'sha256:1', list: true }, inside = { file: 'map/7/a.facts', checksum: 'sha256:2' }, given: unknown[] = []
+  const reads: EngineCode = async read => { const first = await read.file('map/7/a.facts', 1, 3); await read.file('map/7/list.json'); return { compute: async (_to, now) => {
+    if (now.computedTo > 0) await now.file('map/8/a.facts')
+    return { variables: { [now.engine]: { first: first[0]! } } } } } }
+  const engine = (...files: object[]): object => definition('a/engine', means, { engine: { code: 'reads', moves: [], files }, variables: { first: { is: 0, means } } })
+  const visual = (file: object): object => definition('a/ground', means, { visuals: { '3d': file } })
+  const all = scenario('a/one', { engine: { of: 'a/engine' }, ground: { of: 'a/ground' } })
+  const files = (file: object, part?: object): Uint8Array => { given.push([file, part]); return new Uint8Array([5, 6]) }
+  const { look, session } = await atDesk('a/one', [engine(list), visual(list), all], { code: { reads }, files })
+  expect(given).toEqual([[list, { from: 1, to: 3, listed: 'a.facts' }], [list, {}]])
+  expect(await look('/engine')).toMatchObject({ seen: { variables: { first: 5 } } })
+  await session.pass(2)
+  expect(await look('/engine')).toMatchObject({ seen: { engine: { stands: { why: 'its code failed: its definition names no file "map/8/a.facts"' } } } })
+  // Whoever gives another number of bytes than was read for is not believed.
+  expect(await (await atDesk('a/one', [engine(list), visual(list), all], { code: { reads }, files: () => new Uint8Array(9) })).look('/engine')).toMatchObject({ seen: { engine: { stands: { why: expect.stringContaining('was not given from 1 to 3') } } } })
+  refused((await begin('a/one', [engine(list), visual(inside), all], { code: { reads }, files })).answer, 'data', 'by itself')
+  for (const wrong of [engine(list, inside), engine(list, { ...inside, file: 'map/7/more/list.json', list: true }), engine({ ...list, file: 'list.json' }), visual({ ...list, file: 'list.json' }), visual({ list: true, code: 'x' })])
+    expect(checkDefinition(wrong).faults).toBeDefined()
+  expect(checkDefinition(engine(list, { file: 'map/8/a.facts', checksum: 'x' })).faults).toBeUndefined()
 })

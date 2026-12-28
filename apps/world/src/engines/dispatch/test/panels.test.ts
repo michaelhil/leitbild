@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { type Definition, definitionOver, type Seen } from '@leitbild/scenario'
-import type { Held } from '../../../views/held.ts'
+import type { Held } from '@leitbild/view'
 import { marksIn } from '../drawings/marks.ts'
 import { callsIn, doesOf, isBusy, saidByDispatch, unitsIn } from '../seen.ts'
 import { people, start } from './tried.ts'

@@ -3,15 +3,15 @@
 import { leadsNowhere } from './check.ts'
 import { type InCopy, type Wrong } from './copy.ts'
 import { type Data, type Named, tidy } from './data.ts'
-import type { Answer, AnswerFault, Done, Line, Seen, SessionForm, Use } from './form.ts'
+import { type Answer, type AnswerFault, type Done, type Line, type Seen, type SessionForm, type Use, checkVariableAt } from './form.ts'
 import type { LookSent } from './given.ts'
 import { type Inside, whenLeft } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
 import { linesTold } from './lines.ts'
-import { inScenario, lastPart, nameFrom, plainName, scenarioOf } from './names.ts'
+import { inScenario, lastPart, nameFrom, plainName, readAgent, scenarioOf } from './names.ts'
 import { from, nearIn, through, variablesOf } from './near.ts'
 import { type Rights, hasTaken, places, rightsOf, seenNames, seenRole, toldTo } from './rights.ts'
-import { isScenario, notFor } from './take.ts'
+import { hasRoom, isScenario, notFor } from './take.ts'
 import { asText } from './text.ts'
 import { whereOf } from './where.ts'
 
@@ -21,6 +21,14 @@ export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
   time: on.time, speed: on.speed, date: on.says.date, 'when left': whenLeft(on), 'keep writes': on.says['keep writes'] ?? 'none',
   limits: Object.keys(on.limits).length > 0 ? on.limits : undefined, 'started by': on.startedBy, 'runs at': on.runsAt, 'first line': on.firstLine,
 })
+/** Those who have a role, persons and AIs, and from whom nothing came from it for so many real seconds; an open look comes all the time. */
+const awayFrom = (on: Inside, { name, role }: InCopy): readonly string[] | undefined => {
+  const away = role!['taken by'].filter(agent => readAgent(agent)?.is !== 'engine' && on.real - (on.lastFrom.get(`${name}\n${agent}`) ?? 0) >= AWAY - 1e-9)
+  return away.length > 0 ? away : undefined
+}
+const AWAY = 30
+/** Whether its variable `at` is a place on the earth: then `where` would say the same again. */
+const saysWhere = ({ variables: { at } }: InCopy): boolean => at !== undefined && 'lon' in (checkVariableAt(at).data ?? {})
 /** A component as a role sees it, without what it contains: no name of what the role may not see (48). */
 const seenOf = (on: Inside, here: InCopy, rights: Rights): Seen => {
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
@@ -36,9 +44,9 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights): Seen => {
       ? connected : undefined,
     parameters: seenNames(here.definition.parameters, here.parameters, scenario, sees),
       variables: seenNames(here.definition.variables, variablesOf(copy, here), scenario, sees),
-    role: here.role && seenRole(here.role, scenario, sees), session: here.name === '/' ? sessionNow(on) : undefined,
+    role: here.role && seenRole(tidy({ ...here.role, away: awayFrom(on, here) }), scenario, sees), session: here.name === '/' ? sessionNow(on) : undefined,
     engine: here.engine && tidy({ 'computed to': here.engine['computed to'], stands: here.engine.stands }),
-    'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: whereOf(copy, here.name),
+    'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: saysWhere(here) ? undefined : whereOf(copy, here.name),
     'may be requested': rights.requests(here.name) ? Object.keys(here.definition.actions ?? {}).filter(carries) : [],
     'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
       ...(isRole ? ['leave'] : []), here.name === '/' ? 'end' : 'take out'],
@@ -82,7 +90,7 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
     const here = on.copy.get(name)!, forWhom = here.role!.for
     return { name, of: here.of, role: tidy<Named<Data>>({ for: forWhom.length > 0 ? forWhom : ['whoever started'],
       'at most': here.role!['at most'], 'when left': here.role!['when left'] }),
-      ...(notFor(on, here, agent) === undefined ? { 'may be changed': ['take'] } : {}) }
+      ...(notFor(on, here, agent) === undefined && hasRoom(here.role!, agent) ? { 'may be changed': ['take'] } : {}) }
   }))
   const found = roleFor(on, agent, sent.from)
   if ('done' in found) return found

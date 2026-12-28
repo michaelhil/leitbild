@@ -8,7 +8,6 @@
     "part of": { "means": "The system of the plant it tells of.", "sort": "text" }
   },
   "variables": {
-    "came first": { "means": "Whether it stands and came first of those that do the same, so that the others may follow from it.", "sort": "true or false" },
     "shelved until": { "means": "Until when it is put away. Not set: it is not.", "sort": "number", "unit": "s" },
     "can be reset": { "means": "Whether it can be reset now: it stays until somebody does, and what raised it is gone.", "sort": "true or false" }
   },

@@ -1,6 +1,6 @@
 // In what order the panels stand beside the map: what leads this agent and what it has to do with now first, and many panels of one
 // sort folded into one place. Pure.
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
 import { type Definitions, type Panel, calledIn, definitionOf, namesFrom, partOfIn, takenInAt } from './shown.ts'
 
 /** More panels of one sort than these are folded. */

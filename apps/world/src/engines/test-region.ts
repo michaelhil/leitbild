@@ -1,6 +1,6 @@
 // What the tests of the three engines here share: a small region with parts that have power, a frequency and a status, the code
 // that moves them, and the definitions as they lie on disk.
-import { type Data, type Definitions, type EngineCode, type Named, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Data, type Definitions, type EngineCode, type Given, type Named, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { engine as guide } from './guide/engine.ts'
 import { engine as log } from './log/engine.ts'
 import { engine as moment } from './moment/engine.ts'
@@ -37,16 +37,16 @@ const parts: readonly Said[] = [
 ]
 /** Starts a session of a scenario that contains `contains`, a region and three roles. A person has taken "/learner" where
  *  somebody is led; an AI has taken "/assistant". */
-export const start = async (contains: Said, { more = [], led = true, says = {}, code = {} }: { more?: readonly Said[]; led?: boolean; says?: Said; code?: Named<EngineCode> } = {}) => {
+export const start = async (contains: Said, { more = [], led = true, says = {}, code = {}, files }: { more?: readonly Said[]; led?: boolean; says?: Said; code?: Named<EngineCode>; files?: Given['files'] } = {}) => {
   const scenario = define('try/scenario', 'A scenario for a test.', {
     session: { 'when left': { it: 'runs on' }, ...says },
     contains: { region: { of: 'try/region' }, desk: { of: 'tools/desk' }, learner: { of: 'try/desk' }, assistant: { of: 'try/desk' }, ...contains },
   })
-  return begin(definitionsInMemory([...onDisk, ...parts, ...more, scenario]), 'try/scenario', led, code)
+  return begin(definitionsInMemory([...onDisk, ...parts, ...more, scenario]), 'try/scenario', led, code, files)
 }
 /** Starts a session of a scenario that lies among the definitions: also of one that was kept. */
-export const begin = async (definitions: Definitions, scenario: string, led = true, code: Named<EngineCode> = {}) => {
-  const { answer, session } = await startSession({ definitions, code: { region, guide, log, moment, ...code }, name: 'try-1', by: 'person one', scenario })
+export const begin = async (definitions: Definitions, scenario: string, led = true, code: Named<EngineCode> = {}, files?: Given['files']) => {
+  const { answer, session } = await startSession({ definitions, code: { region, guide, log, moment, ...code }, name: 'try-1', by: 'person one', scenario, ...(files && { files }) })
   if (session === undefined) throw new Error('why' in answer ? answer.why : 'it did not start')
   await session.request('ai ada', { component: '/assistant', action: 'take' })
   if (led) await session.request('person one', { component: '/learner', action: 'take' })

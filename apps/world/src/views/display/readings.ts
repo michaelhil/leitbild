@@ -5,7 +5,8 @@
 import { type Data, fullName, scenarioOf } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
+import { type Stands, standsOf } from '../stands.ts'
 
 /** How a number or true and false is said as on, off or in between: off up to the one, on from the other. With neither, it is true or false. */
 export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }
@@ -45,6 +46,9 @@ export const namedBy = (drawn: Drawn | undefined, rows: readonly Row[] = []): re
 /** The component a display shows, by its full name. */
 export const shownBy = (display: Held): string => fullName(scenarioOf(display.name) ?? '/', String(display.parameters?.shown ?? '')) ?? display.name
 
+/** The engine of what a display shows, while it stands: every view of a display says it and draws the display pale. */
+export const standsIn = (shown: string, all: ReadonlyMap<string, Held>): Stands | undefined => standsOf([shown], all)[0]
+
 export const turned = (x: Data, turns: Turns): 'on' | 'off' | 'between' | null => {
   if (typeof x === 'boolean') return x ? 'on' : 'off'
   if (typeof x !== 'number') return null
@@ -75,9 +79,10 @@ const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Observatio
   return worst
 }
 
-/** What the display reads, as today's drawing code takes it. What no role sees, and what is not set, is told as not known. */
+/** What the display reads, as today's drawing code takes it. What no role sees, and what is not set, is told as not known. While the engine
+ *  stands the last values stay, and no line runs on. */
 export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown: string, all: ReadonlyMap<string, Held>, time: number, before: Before = nothingBefore()): readonly Observation[] => {
-  const at = new Date(time * 1000).toISOString(), alarms = alarmed(all)
+  const at = new Date(time * 1000).toISOString(), alarms = alarmed(all), stands = standsIn(shown, all) !== undefined
   const read = (ref: string): Data => { const dot = ref.lastIndexOf('.'); return all.get(`${shown}/${ref.slice(0, dot)}`)?.variables?.[ref.slice(dot + 1)] ?? null }
   /** The order that the part does not follow, in the words of its drawing. */
   const unfollowed = ({ ref, states, ordered, 'should be on after': lists }: Pick<Binding, 'ref' | 'states'> & ReadAs, now: Observation['value']): string | undefined => {
@@ -94,7 +99,7 @@ export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown
   return bindingsOf(drawn, rows).map(binding => {
     const { ref } = binding, value = drawnAs(read(ref), binding), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
     const why = unfollowed(binding, value) ?? (typeof says === 'string' ? says : undefined)
-    if (typeof value === 'number') {
+    if (typeof value === 'number' && !stands) {
       const had = before.ran.get(ref) ?? [], last = had.at(-1)
       // Of time that went back nothing is held: it ran another way.
       if (last === undefined || time > last.t) before.ran.set(ref, [...had.filter(point => point.t >= time - WINDOW), { t: time, v: value }])

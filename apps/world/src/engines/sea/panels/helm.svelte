@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import type { HeldRequest } from '../../../views/client.ts'
+  import type { HeldRequest } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
 
   /**
@@ -36,10 +36,10 @@
   <div role="group" aria-label={name}>
     <span>{name}</span>
     <button type="button" aria-label={less} onclick={() => order(name, stepped(name, step, -1))}>−{step}</button>
-    <input type="number" step="any" aria-label="{name} ordered" min={least(name)} max={most(name)} value={hand?.name === name ? hand.at : now(name)} onchange={event => order(name, event.currentTarget.valueAsNumber)} />
+    <input type="number" step="any" aria-label="{name} ordered" placeholder="not set" min={least(name)} max={most(name)} value={hand?.name === name ? hand.at : now(name)} onchange={event => order(name, event.currentTarget.valueAsNumber)} />
     <button type="button" aria-label={more} onclick={() => order(name, stepped(name, step, 1))}>+{step}</button>
     <span class="quiet">{says[name]?.unit ?? ''}</span>
-    <input type="range" aria-label="{name}, held" min={least(name)} max={most(name)} step={name === 'course' ? 1 : 0.5} value={hand?.name === name ? hand.at : now(name) ?? 0}
+    <input type="range" aria-label="{name}, held" aria-valuetext={hand?.name === name || now(name) !== undefined ? undefined : 'not set'} min={least(name)} max={most(name)} step={name === 'course' ? 1 : 0.5} value={hand?.name === name ? hand.at : now(name) ?? 0}
       oninput={event => steers(name, event.currentTarget.valueAsNumber)} onchange={letsGo} />
   </div>
 {/each}

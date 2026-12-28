@@ -9,6 +9,8 @@
     "link": {"sort": "text", "means": "the address of the original"},
     "about": {"sort": "text", "means": "what it is about, by the word of its source"},
     "severity": {"sort": "text", "one of": ["info", "minor", "moderate", "severe", "extreme"], "means": "how severe its source says it is"},
+    "time": {"sort": "text", "means": "the day and hour it is of, by which the reports are ordered: the hour a forecast is for, else when it was measured, given out, or holds from. Not set where its source says none"},
+    "event": {"sort": "text", "means": "the event it belongs to, by the word of its source: reports of one feed with the same are of one event"},
     "measured at": {"sort": "text", "means": "the day and hour when it was measured or seen"},
     "published at": {"sort": "text", "means": "the day and hour when its source gave it out"},
     "changed at": {"sort": "text", "means": "the day and hour when its source last changed it"},

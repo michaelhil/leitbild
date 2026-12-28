@@ -45,7 +45,9 @@ export type Inputs = {
 
 /** What stands in the way of a schedule, or what whoever plans should know. `stops`: with it nothing can be worked out. */
 export type Problem = { readonly about: readonly string[]; readonly why: string; readonly stops: boolean }
-export type Row = { readonly task: string; readonly starts: string; readonly finishes: string; readonly by: readonly string[]; readonly spare: number }
+/** `hours`: whom it is done with from when to when, and whether those hours were bought. */
+export type Row = { readonly task: string; readonly starts: string; readonly finishes: string; readonly by: readonly string[]; readonly spare: number
+  readonly hours: readonly { readonly by: string; readonly from: string; readonly to: string; readonly bought: boolean }[] }
 /** One way through the schedule, as the solver tells it. `held` is the solver's own: the engine only gives it back. */
 export type Option = {
   readonly key: string; readonly label: string; readonly is: 'fits' | 'cannot be done' | 'not found' | 'not worked out'; readonly says: string; readonly notes: readonly string[]
@@ -63,6 +65,8 @@ export type Question = 'why it starts then' | 'what sets the finish' | 'why it c
 /** An option timed anew with the same order and the same crews, and what it then breaks. */
 export type Retimed = { readonly rows: readonly Row[]; readonly breaks: readonly string[] }
 export type Solver = {
+  /** When each crew and tool is at work while the schedule lasts, with nothing bought. */
+  atWork(inputs: Inputs): readonly { readonly by: string; readonly hours: readonly Period[] }[]
   /** Fails where a schedule is not in its form, and says why. */
   check(inputs: Inputs): readonly Problem[]
   workOut(asked: Asked): Promise<Worked>

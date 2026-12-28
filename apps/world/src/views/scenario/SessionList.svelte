@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Answer } from '@leitbild/scenario'
-  import { type Client, mineIn, saidBy } from '../client.ts'
+  import { type Client, mineIn, saidBy } from '@leitbild/view'
 
   /** With no session in the address: the sessions of this agent, what it kept, and a scenario to start. */
   const { client, scenario, goes }: { readonly client: Client; readonly scenario: string; readonly goes: (session: string) => void } = $props()

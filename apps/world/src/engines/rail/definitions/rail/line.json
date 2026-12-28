@@ -1,14 +1,23 @@
 {
   "form": "definition/1",
   "name": "rail/line",
-  "means": "A railway line with its signals, sections, points and level crossings, and the trains that run on it by its signals: those in the same scenario. The tracks are real; the signals stand where our rule puts them, not where they stand in reality. It runs with the trains it began with.",
-  "engine": {"code": "rail", "moves": ["rail/train", "rail/group", "rail/signal", "rail/section", "rail/points", "rail/crossing", "rail/train at the desk"]},
+  "means": "A railway line with its signals, sections, points and level crossings, and the trains that run on it by its signals: those in the same scenario. It is one of the lines that are ready, or a trip between any two stations of Norway. The tracks are real; the signals stand where our rule puts them, not where they stand in reality. It runs with the trains it began with. What stands on it is taken in when it first computes, in the groups signals, sections, points, crossings and trains, each under the name the line has for it, the same every time: a signal as signals/skjeberg-s1, a train as trains/ with the name of its component.",
+  "engine": {
+    "code": "rail", "moves": ["rail/train", "rail/group", "rail/signal", "rail/section", "rail/points", "rail/crossing", "rail/train at the desk", "rail/track ahead"],
+    "files": [
+      {"file": "rail/norway-railway-20261008-whole/rails.json", "checksum": "sha256:bc0fcf6a3e9963389fa35697ecd9c7667d7cb6a6612562f32a83e4ace68e47d7"},
+      {"file": "rail/norway-railway-20261008-whole/rail-heights.json", "checksum": "sha256:f64160068e52c83c408fb89b65f17854cb6db48bd4d167ffa779d8a5632114da"}
+    ]
+  },
   "parameters": {
     "label": {"is": "Railway line", "means": "what it is called where it is shown"},
-    "line": {"sort": "text", "means": "which of the lines that are ready it is: sarpsborg-halden; needed"}
+    "line": {"sort": "text", "means": "one of the lines that are ready, with passing tracks, for trains that meet: sarpsborg-halden. Say this, or \"from\" and \"to\""},
+    "from": {"sort": "text", "means": "in place of \"line\": the station where a trip begins, by its name on the map, as Oslo S. The line is then the tracks a train takes from there to the station under \"to\", found in the map of Norway's railway, and every train on it runs down, from the first station towards the last. Its stations go by their names in small letters without spaces and accents: oslo-s, ski, as, moss; the variable \"layout\" has them all, with the tracks a train may begin on"},
+    "to": {"sort": "text", "means": "the station where the trip ends, as Halden"}
   },
   "variables": {
     "layout": {"sort": "data", "means": "how the line is built, for a diagram: its stations, halts, tracks, points, sections, signals and level crossings, and every route from a signal to the next. The last part of the name of a component in \"signals\", \"sections\", \"points\" and \"crossings\" is its id here. It never changes"},
+    "tracks": {"sort": "data", "means": "how the tracks lie on the earth, for a map: under \"lines\" each track with its \"points\", each \"at\" a lon and lat, and for each station a line of one point with its \"name\". It never changes"},
     "routes": {"sort": "data", "means": "under \"list\", every route that is set: the signals it leads \"from\" and \"to\", by their ids, and what it \"is\": setting, while points move and barriers go down; set; passed, with a train on it; or leaving, taken back and locked \"until\" that time of the session"},
     "alarms": {"sort": "data", "means": "under \"list\", what is wrong now: \"text\", \"severity\" (warning or critical) and \"since\" when, in the time of the session"},
     "incidents": {"sort": "number", "means": "how many times a train passed a signal at stop, was braked by force or ran into something"},
@@ -16,6 +25,7 @@
     "run": {"sort": "data", "means": "all that the engine needs to go on from here, given when the session is kept or rests; only the engine reads it", "for": ["engine"]}
   },
   "visuals": {
+    "map": {"code": "tracks", "colour": "#3b4252", "shows": {"line": "tracks", "label": "label"}},
     "text": {"shows": {"label": "label", "incidents": "incidents", "last incident": "last incident"}}
   },
   "contains": {"dispatcher": {"of": "rail/dispatcher"}}

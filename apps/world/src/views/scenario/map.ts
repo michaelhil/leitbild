@@ -11,6 +11,8 @@ const zoomFrom = (up: number, lat: number, height: number): number => Math.log2(
 
 /** More marks than these in sight, and they are drawn as dots with no names, so that they do not cover each other. */
 const MANY = 60
+/** From how high the map is seen over a component that an address says, in metres. */
+export const NEAR = 4000
 
 export type ScenarioMap = {
   /** Draws these components, and takes away those that are not among them. */
@@ -19,6 +21,8 @@ export type ScenarioMap = {
   opensAt(opens: LonLat & { readonly up?: number }): void
   /** What lies in the middle of the map now. */
   middle(): LonLat
+  /** Does it once the map is drawn for the first time. */
+  whenDrawn(does: () => void): void
   end(): void
 }
 export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
@@ -45,7 +49,7 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   }
   map.on('moveend', crowd)
   return {
-    opensAt, middle: () => { const { lng, lat } = map.getCenter(); return { lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 } },
+    opensAt, whenDrawn: does => { map.once('load', does) }, middle: () => { const { lng, lat } = map.getCenter(); return { lon: Math.round(lng * 1e6) / 1e6, lat: Math.round(lat * 1e6) / 1e6 } },
     show: (shows, pointed) => {
       const parts = new Map<DrawingOfAll, Shown[]>([...together.keys()].map(code => [code, []])), all: Shown[] = []
       for (const shown of shows) {

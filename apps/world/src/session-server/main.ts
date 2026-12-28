@@ -14,6 +14,7 @@ import { definitionsOnDisk } from '../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn, filesIn } from './engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
 import { logLinesOnDisk } from './log-lines.ts'
+import { onFiles } from './on-files.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
 import { mapFilesIn } from '../views/map-files.ts'
@@ -30,12 +31,14 @@ if (said.data === undefined || !Number.isInteger(port)) throw new Error('say --d
 if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with no key no proof can be checked')
 
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
-const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell), lines = join(resolve(said.data), 'lines')
+const folders = [engines, ...said.files.map(folder => resolve(folder))]
+const work = onFiles({ folders, has: SERVER_LIMITS.filesHave, held: SERVER_LIMITS.filesHeld, letGo: SERVER_LIMITS.filesLetGo, tell })
+const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell, work), lines = join(resolve(said.data), 'lines')
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
 const sessions = await holdSessions({
-  definitions, code, files: filesIn([engines, ...said.files.map(folder => resolve(folder))]), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
+  definitions, code, files: filesIn(folders), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
   now: () => Math.round(performance.now()) / 1000, memory: () => process.memoryUsage().rss, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
@@ -52,6 +55,7 @@ const stop = async (): Promise<void> => {
   void server.stop()
   await sessions.stop()
   await server.stop(true)
+  work.end()
   process.exit(0)
 }
 process.once('SIGINT', () => void stop())

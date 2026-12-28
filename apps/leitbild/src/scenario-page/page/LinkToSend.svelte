@@ -3,16 +3,17 @@
   import CopyText from './CopyText.svelte'
   import type { Role } from './scenarios.ts'
 
-  /** A link for another person: this session, a role and this view. With no role that person chooses one. */
-  const { session, view, roles }: { readonly session: string; readonly view: string; readonly roles: readonly Role[] } = $props()
-  let role = $state('')
+  /** A link for another person: this session, a role and this view. With no role that person chooses one. `roles`: those with room for them. */
+  const { session, view, roles, looks }: { readonly session: string; readonly view: string; readonly roles: readonly Role[]; readonly looks: () => Promise<unknown> } = $props()
+  let picked = $state('')
+  const role = $derived(roles.some(({ name }) => name === picked) ? picked : '')
   const link = $derived(new URL(writeAddress({ session, ...(role === '' ? {} : { role }), view }), location.href).href)
 </script>
 
-<details>
+<details ontoggle={event => { if (event.currentTarget.open) void looks() }}>
   <summary>Link for another person</summary>
   <div>
-    <label>Role <select bind:value={role}><option value="">they choose</option>{#each roles as each (each.name)}<option>{each.name}</option>{/each}</select></label>
+    <label>Role <select value={role} onchange={event => { picked = event.currentTarget.value }}><option value="">they choose</option>{#each roles as each (each.name)}<option value={each.name}>{each.name}</option>{/each}</select></label>
     <CopyText label="Link" text={link} />
   </div>
 </details>

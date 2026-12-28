@@ -8,12 +8,10 @@ import type { Definition, Done, Spec } from '@leitbild/scenario'
 import { TileType } from 'pmtiles'
 import { drawAll } from '../../engines/grid/drawings/grid-network.ts'
 import { REAL, type Running, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
-import { type Watch, createClient } from '../client.ts'
+import { type Held, type Watch, createClient, overTheNet } from '@leitbild/view'
 import type { Ground, Shown } from '../drawing.ts'
-import type { Held } from '../held.ts'
 import { writePmtilesArchive } from '../../map/pmtiles-writer.ts'
 import { mapFilesIn } from '../map-files.ts'
-import { overTheNet } from '../over-the-net.ts'
 import { type ToRequest, sentFrom, takesBack } from '../scenario/changes.ts'
 import { groundAt } from '../scenario/ground.ts'
 import { onMap } from '../scenario/shown.ts'
@@ -69,7 +67,8 @@ test('of a form only what is otherwise is sent, and what was emptied is not set 
 test('the ground is the real map where the server has it, and a plain one that is said to be plain where it has not', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'no-map-')), files = mapFilesIn(folder), ask = async (address: string) => files(new Request(address)), at = 'http://127.0.0.1/views/map/style.json'
   expect((await ask(at)).status).toBe(404)
-  const plain = await groundAt(at, ask)
+  const plain = await groundAt(at, ask), dark = await groundAt(at, ask, true)
+  expect([plain.isDark, dark.isDark, dark.style === plain.style, dark.plain === plain.plain]).toEqual([undefined, true, false, true])
   expect(plain.plain).toContain('plain')
   expect(JSON.parse(decodeURIComponent(plain.style.slice(plain.style.indexOf(',') + 1)))).toMatchObject({ version: 8, sources: {} })
   // Where there is a map, its style names the tiles and the letters where this server has them, and the older address is not its own.

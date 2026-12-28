@@ -13,7 +13,7 @@ beforeEach(async () => { place = await temporary(), running = await start(place.
 afterEach(async () => { await running.close(); await place.clean() })
 
 test('the ferry with every engine in a worker sails as with none, kept and gone on with too', async () => {
-  const here = await engineCodeIn(join(REAL, 'engines'), 10, () => {}), definitions = await definitionsOnDisk(join(place.folder, 'ferries'), definitionsBeside(REAL, here))
+  const here = await engineCodeIn(join(REAL, 'engines'), 10, () => {}, running.work), definitions = await definitionsOnDisk(join(place.folder, 'ferries'), definitionsBeside(REAL, here))
   const there: Named<EngineCode> = Object.fromEntries(Object.keys(here).map(name => [name, codeInWorker(pathToFileURL(join(REAL, 'engines', name, 'engine.ts')).href, 10)]))
   const sail = async (code: Named<EngineCode>, name: string): Promise<unknown> => {
     const by = 'person one', { session, answer } = await startSession({ definitions, code, name, by, scenario: 'horten-moss-ferry' })
@@ -134,13 +134,13 @@ test('it reads all that it reads here, and what is the same data stays the same'
 export const engine = () => ({ compute: async (to, read) => {
   const one = read.component('/x'), was = last
   last = one
-  return { variables: { '/x': { all: [read.date, [...read.files], new TextDecoder().decode(await read.file('a')), read.written.length, read.requested.length, read.component('/none') === undefined],
+  return { variables: { '/x': { all: [read.date, [...read.files], new TextDecoder().decode(await read.file('a')), new TextDecoder().decode(await read.file('a', 1, 3)), read.written.length, read.requested.length, read.component('/none') === undefined],
     same: [was?.parameters === one.parameters, was?.variables === one.variables], twice: read.component('/x') === one, bright: one.parameters.bright } } }
 } })`)
   const parameters = { bright: 1 }, more = { date: '2026-01-01T00:00:00Z', files: { a: new TextEncoder().encode('of a') } }
   const read = (n: number, said = parameters): ReturnType<typeof readOf> => readOf('/e', { '/x': { parameters: said, variables: { n } } }, more)
   const engine = await codeInWorker(pathToFileURL(join(place.folder, 'reads.ts')).href, 5)(read(0)) as Engine
-  const all = [more.date, ['a'], 'of a', 0, 0, true]
+  const all = [more.date, ['a'], 'of a', 'f ', 0, 0, true]
   expect(await engine.compute(1, read(1))).toEqual({ variables: { '/x': { all, same: [false, false], twice: true, bright: 1 } } })
   expect(await engine.compute(2, read(2))).toEqual({ variables: { '/x': { all, same: [true, false], twice: true, bright: 1 } } })
   expect(await engine.compute(3, read(3, { bright: 2 }))).toEqual({ variables: { '/x': { all, same: [false, false], twice: true, bright: 2 } } })

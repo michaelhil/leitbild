@@ -4,7 +4,7 @@
   import { readAddress, viewAddress, writeAddress } from './address.ts'
   import LinkToSend from './LinkToSend.svelte'
   import { type Messages, mineIn, saidBy, take } from './messages.ts'
-  import { type RoleHere, labelOf, rolesOf, whomInWords } from './scenarios.ts'
+  import { type RoleHere, forAnother, labelOf, rolesOf, whomInWords } from './scenarios.ts'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
   const { messages, session, wants, view, named }: {
@@ -13,7 +13,7 @@
     readonly wants: string | undefined
     readonly view: string; readonly named: (name: string) => void
   } = $props()
-  let roles = $state.raw<readonly RoleHere[]>([]), frame = $state<string>(), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
+  let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
 
   const show = async (role: string): Promise<void> => {
     const address = viewAddress(view, session, role)
@@ -21,18 +21,25 @@
     frame = address
     history.replaceState(null, '', writeAddress({ session, role, view }))
   }
+  /** The list is no open look: who may take what is looked at again after a refused "take", and when a link is made. */
+  const look = async () => {
+    const [answer, own] = await Promise.all([messages.list({ do: 'look', session }), messages.list({ do: 'look' })])
+    looked = true
+    if (!answer.done) return { answer }
+    const has = mineIn(own).sessions.find(each => each.name === session)
+    roles = await rolesOf(messages, answer), mine = has?.roles ?? []
+    return { answer, has }
+  }
   const takes = async (role: string): Promise<void> => {
     busy = true
     said = await take(messages, session, role)
     busy = false
-    if (said.done) await show(role)
+    if (said.done) return show(role)
+    await look()
   }
   const begin = async (): Promise<void> => {
-    const answer = await messages.list({ do: 'look', session })
-    looked = true
+    const { answer, has } = await look()
     if (!answer.done) { wrong = saidBy(answer); return }
-    roles = await rolesOf(messages, answer)
-    const has = mineIn(await messages.list({ do: 'look' })).sessions.find(each => each.name === session)
     if (has !== undefined) void messages.definition(has.scenario).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
     if (wants !== undefined && has?.roles.includes(wants) !== true) return takes(wants)
     const role = wants ?? has?.roles[0]
@@ -51,7 +58,7 @@
   <div class="shown">
     <div class="bar">
       {#if said?.done}<p role="status">{saidBy(said)} <button type="button" onclick={() => { said = undefined }}>Close</button></p>{/if}
-      <LinkToSend {session} {view} {roles} />
+      <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
     </div>
     <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>
   </div>
@@ -65,7 +72,7 @@
       <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
       <ul>{#each roles as role (role.name)}
         <li><div><b>{role.name}</b> <span class="quiet">for {whomInWords(role)}</span><p>{role.means}</p></div>
-          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{/if}</li>
+          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{:else if role.full}<span class="quiet">full</span>{/if}</li>
       {/each}</ul>
     {:else if wrong === undefined}<p>This session has no role for you.</p>{/if}
   </main>
