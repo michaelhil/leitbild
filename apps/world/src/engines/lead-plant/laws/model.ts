@@ -24,7 +24,7 @@ interface Control {
   readonly at: ReadonlyArray<string>
 }
 /** Pressed once; the plant lets it go by itself. */
-export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean }
+export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean; /** It sends people out into the plant: the reading of the minutes they still need. */ readonly left?: string }
 /** Stays as it is put, with the word for each of its two positions. */
 export interface SwitchControl extends Control { readonly form: 'switch'; readonly on: string; readonly off: string; /** Where the second word reads first, as A before B. */ readonly offFirst?: true }
 /** A number asked for, between the limits its signal declares (tests/lfr-1-plugin.test.ts holds them equal). */
@@ -74,6 +74,15 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'OX.hydrogen', label: 'Hydrogen through the lead', at: ['OX'], form: 'switch', on: 'On', off: 'Off' },
   { path: 'DGA.start', label: 'Start diesel A', at: ['DGA'], form: 'press', trips: false },
   { path: 'DGB.start', label: 'Start diesel B', at: ['DGB'], form: 'press', trips: false },
+  // People sent out into the plant (plant/repairs.ts): each takes its time, and the part says how many minutes are left. A faceplate's button has one line for these words.
+  { path: 'VESSEL.mendArgonSupply', label: 'Have the argon supply mended', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToArgonSupply' },
+  { path: 'VESSEL.changeBottles', label: 'Have the argon bottles changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToBottles' },
+  { path: 'VESSEL.changeMoistureMeter', label: 'Have the moisture meter changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToMoistureMeter' },
+  { path: 'OX.mendSeal', label: 'Have the leaking seal mended', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSeal' },
+  { path: 'OX.changeSensor', label: 'Have the wrong oxygen sensor changed', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSensor' },
+  { path: 'COND.clearIntake', label: 'Have the sea water intake cleared', at: ['COND', 'SP'], form: 'press', trips: false, left: 'COND.minutesToIntake' },
+  { path: 'CORE.changeOutletThermometer', label: 'Have an outlet thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToOutletThermometer' },
+  { path: 'CORE.changeInletThermometer', label: 'Have the inlet or pool thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToInletThermometer' },
 ]
 /** What shows the reset of a standing trip: the parts the trip stopped. */
 export const lfrResetAt: ReadonlyArray<string> = ['CORE', 'TG']

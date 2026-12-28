@@ -1,12 +1,15 @@
 import { pairs, units, unitsOf } from '../../plant/graph.ts'
+import { repairs } from '../../plant/repairs.ts'
 import { valueOf } from '../../plant/values.ts'
 import type { HeatBook, Orders, Readings } from './contract.ts'
 import { flowPrimary, giveLead, heatPrimary, readPrimary } from './primary.ts'
 import type { PhysicsState } from './state.ts'
 import { busesOf, frozenPaOf, readSteam, stepSteam } from './steam.ts'
+import { doneIn, readWork, stepWork } from './work.ts'
 
 // The unit's calculation: the order of its two halves in a step, and the readings that are only sums of theirs: the
-// pairs a drawing shows, and what each line carries.
+// pairs a drawing shows, and what each line carries. Beside the two halves it counts the time of the people who were
+// sent out into the plant (work.ts).
 
 /** Orders as the unit starts: everything runs, every controller is automatic, nothing is asked of the protection. */
 export const startingOrders: Readonly<Record<string, number | boolean>> = {
@@ -15,6 +18,7 @@ export const startingOrders: Readonly<Record<string, number | boolean>> = {
   'DMP.positionDemand': 100, 'VESSEL.heatersAutomatic': true, 'VESSEL.heaterDemand': 100, 'VESSEL.argonLost': false, 'VESSEL.argonValveSticks': false, 'VESSEL.moistureDrifts': false, 'VESSEL.heatersLost': false, 'DMP.openedByHeat': false, 'DMP.openedBySprings': false, 'DMP.setByPerson': false, 'DMP.fallenShut': false, 'GRID.lost': false,
   'OX.dosersAutomatic': true, 'OX.doserDemand': 0, 'OX.hydrogen': false, 'OX.airLeak': false, 'CORE.slagLoosens': false, 'CORE.outletAReadsLow': false, 'CORE.outletBReadsHigh': false, 'CORE.inletReadsLow': false, 'COLD.bottomReadsHigh': false, 'CORE.outletASilent': false, 'CORE.outletBSilent': false, 'CORE.inletSilent': false, 'COLD.bottomSilent': false, 'OX.sensorDrifts': false, 'DGA.start': false, 'DGB.start': false, 'DGA.fails': false, 'DGB.fails': false,
   'PROT.manualTrip': false, 'CORE.tripOrder': false,
+  ...Object.fromEntries(repairs.map(({ order }) => [order, false])),
   ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100]])),
 }
 
@@ -24,7 +28,10 @@ export const stepBooked = (state: PhysicsState, orders: Orders, seconds: number)
   const given = giveLead(flowing)
   const steam = stepSteam(state.steam, orders, given, seconds)
   const primary = heatPrimary(flowing, orders, given, steam.back, seconds)
-  return { state: { primary: primary.state, steam: steam.state }, books: { primary: primary.book, steam: steam.book } }
+  const work = stepWork(state.work, orders, seconds)
+  // Full bottles are connected: that is all the work on them does. The argon has no part in the heat account.
+  const withBottles = doneIn(state.work, work).includes('argonBottles') ? { ...primary.state, gas: { ...primary.state.gas, storeKg: valueOf('argonStoreKg') } } : primary.state
+  return { state: { primary: withBottles, steam: steam.state, work }, books: { primary: primary.book, steam: steam.book } }
 }
 export const stepPlant = (state: PhysicsState, orders: Orders, seconds: number): PhysicsState => stepBooked(state, orders, seconds).state
 
@@ -65,7 +72,7 @@ const powerOfCables = Object.entries(cableLive).map(([cable, from]) => ({ path: 
 const leadLeaving = units.map(unit => `SG${unit}.leadOutletTemperature`)
 
 export const readPlant = (state: PhysicsState, orders: Orders): Readings => {
-  const read: Record<string, number | boolean> = Object.assign(readPrimary(state.primary, orders), readSteam(state.steam, orders))
+  const read: Record<string, number | boolean> = Object.assign(readPrimary(state.primary, orders), readSteam(state.steam, orders), readWork(state.work))
   for (const { path, how, of } of pairReadings) {
     const first = read[of[0]] as number, second = read[of[1]] as number
     read[path] = how === 'sum' ? first + second : how === 'mean' ? (first + second) / 2 : how === 'least' ? Math.min(first, second) : Math.max(first, second)

@@ -4,13 +4,13 @@
   import type { PanelGiven } from '../../../views/panel.ts'
   import { calledIn } from '../../../views/scenario/shown.ts'
   import { visualOf } from '../../../views/visuals.ts'
-  import { askedOf, GROUPS, hoursKept, limitsWords, numbered, orderedIn, protectionIn, setByController, setWords, standsIn, switched, unitNow, wordOf, type Offered, type Said } from './lead-controls.ts'
+  import { askedOf, GROUPS, hoursKept, limitsWords, numbered, orderedIn, protectionIn, setByController, setWords, standsIn, switched, unitNow, wordOf, workWords, type Offered, type Said } from './lead-controls.ts'
   import { around, becameOf, NO_READING, partsIn, standsWords, type Became } from './lead-read.ts'
   import { SURE } from './lead-controls.ts'
 
   /**
    * What a person does on a lead-cooled unit, beside how the unit stands now: what trips it and the reset, the eight lead pumps, and
-   * under "All controls" every other switch and number of the plant with the eight steam generators. `held` is the unit. Each control
+   * under "All controls" every other switch and number of the plant, the people who can be sent out, and the eight steam generators. `held` is the unit. Each control
    * is an action of its part; a switch is sent in one of its two words, a number as a number. Why something was refused the page says
    * under the panel. All that comes and goes stands in boxes of a fixed height, so that no button moves under a finger.
    * While the unit's engine stands the panel says so and shows nothing else: what it held would be read as if it lived.
@@ -141,6 +141,13 @@
           <div class="buttons"><button type="button" disabled={!able(one)} onclick={() => push(one)}>{control.label}</button></div>
         {/if}
       {/each}
+      <h3>Send people</h3>
+      <!-- Work out in the plant takes its time. Each button always says how its work stands, so none grows or moves. -->
+      <div class="buttons">
+        {#each GROUPS.people as one (one.control.path)}
+          <button type="button" disabled={!able(one)} onclick={() => push(one)}>{one.control.label} <small>{workWords(one.control, parts)}</small></button>
+        {/each}
+      </div>
       <h3>Steam generators</h3>
       {@render eight(GROUPS.generators)}
     </details>

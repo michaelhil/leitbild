@@ -97,7 +97,7 @@ test('a unit begins at full power and runs; every control of the plant is an act
     if (!offered.has(part)) offered.set(part, (await look(part)).seen['may be requested']!)
     expect(offered.get(part), control.path).toContain(actionOf(control))
   }
-  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([44, 44])
+  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([52, 52])
 }, 30_000)
 
 test('an order shows at once and acts when time passes; one that is only tried leaves nothing; a refusal is the plant\'s own sentence', async () => {

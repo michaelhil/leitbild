@@ -1,6 +1,7 @@
 import { aPerson, lfrControls, type LfrControl, type LfrEventId } from '../model.ts'
 import { evaluateCondition, type PlantInstance, type ProcessVariableValue, type Rule, type VariablePath } from '../plant-kit.ts'
 import { units } from '../plant/graph.ts'
+import { repairOf } from '../plant/repairs.ts'
 import { valueOf } from '../plant/values.ts'
 import { staysShut } from '../list.ts'
 import type { LfrUnit } from './unit.ts'
@@ -58,8 +59,15 @@ export const controlOrders = (read: Read, path: string, value: ProcessVariableVa
 }
 type OrdersOf = { readonly [Form in LfrControl['form']]: (read: Read, control: Extract<LfrControl, { form: Form }>, value: ProcessVariableValue | undefined) => ReadonlyArray<Order> }
 const ordersOf: OrdersOf = {
-  press: (_read, { path, label }, value) => {
+  press: (read, { path, label }, value) => {
     if (value !== undefined) throw new Error(`${label} is a pushbutton and takes no value`)
+    const repair = repairOf(path)
+    if (repair !== undefined) {
+      // Pressed and not yet taken in, people are as good as on their way.
+      const left = read(path) === true ? valueOf(repair.minutes) : Number(read(repair.left))
+      if (left > 0) throw new Error(`People are at it already, about ${left} min left`)
+      if (!repair.shows(read)) throw new Error(repair.notNeeded(read))
+    }
     return [order(path, true)]
   },
   switch: (read, { path, label, on, off }, value) => {

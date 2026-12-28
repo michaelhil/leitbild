@@ -40,6 +40,8 @@ const state = (path: string, label: string) => reading(path, label, 'boolean', '
 const order = (path: string, label: string) => variable({ path, label, kind: 'control', discipline: 'control', writable: true, publish: 'telemetry', actuation: 'command', quantity: 'boolean', unit: 'boolean' })
 /** What an instructor lets go wrong. No search shows it and no reading gives it, to a person or an AI agent: a crew finds it by what it does. */
 const fault = (path: string, label: string) => variable({ path, label, kind: 'control', discipline: 'control', writable: true, publish: 'telemetry', actuation: 'faultInjection', quantity: 'boolean', unit: 'boolean' })
+/** People sent out to a part (repairs.ts): the order that sends them, pressed once, and the minutes they still need. */
+const sent = (path: string, label: string, left: string, until: string) => [order(path, label), reading(left, `Minutes until ${until}; 0: nobody is at it`, 'count', 'count', 'control')]
 /** A number a person or a controller asks for. */
 const demand = (path: string, label: string, quantity: ProcessQuantity, unit: ProcessUnit, range: { readonly min: number; readonly max: number }, measurand?: RatioMeasurand, discipline: Discipline = 'control') =>
   variable({ path, label, kind: 'control', discipline, writable: true, publish: 'telemetry', actuation: 'command', quantity, unit, limits: { hardRange: range }, ...(measurand === undefined ? {} : { measurand }) })
@@ -111,6 +113,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     fault('slagLoosens', 'Slag drifts to the core'), fault('outletAReadsLow', 'Outlet thermometer A reads low'), fault('outletBReadsHigh', 'Outlet thermometer B reads high'),
     fault('inletReadsLow', 'Core inlet thermometer reads low'),
     fault('outletASilent', 'Outlet thermometer A gives no reading'), fault('outletBSilent', 'Outlet thermometer B gives no reading'), fault('inletSilent', 'Core inlet thermometer gives no reading'),
+    ...sent('changeOutletThermometer', 'Have the thermometer at the core outlet changed that reads wrong or not at all', 'minutesToOutletThermometer', 'the thermometer at the core outlet is changed'),
+    ...sent('changeInletThermometer', 'Have the thermometer at the core inlet or at the bottom of the pool changed that reads wrong or not at all', 'minutesToInletThermometer', 'the thermometer before the core is changed'),
   ], {
     meaningfulWhile: [
       { flag: 'measuredAtA', variables: ['outletA', 'outletAOff'] }, { flag: 'measuredAtB', variables: ['outletB', 'outletBOff'] },
@@ -197,7 +201,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['electricPower'], energy: [{ role: 'sink', circuit: 'steam', rate: 'electricPower' }], aspects: [aspect('running', { variable: 'onLine', reading: 'true' })] }),
   kind('lfrCondenser', 'Condenser', { steamInlet: into('steam', 'steam'), condensateOutlet: outOf('steam'), seaInlet: into('sea'), seaOutlet: outOf('sea') }, [
     pressure('pressure', 'Condenser pressure', 'Pa', kept), share('level', 'Condensate level', 'level'), reading('heatToSea', 'Heat to the sea', 'power', 'MW', 'thermal', { limits: bothWays(valueOf('thermalPowerMw')) }),
-    fault('seaWaterLost', 'Sea water lost'),
+    fault('seaWaterLost', 'Sea water lost'), ...sent('clearIntake', 'Have the sea water intake cleared', 'minutesToIntake', 'the sea water intake is clear'),
   ], { keyValues: ['pressure'], energy: [{ role: 'transfer', from: 'steam', to: 'sea' }], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
   kind('lfrPumps', 'Pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic')], { aspects: [runs] }),
   kind('lfrSeaPumps', 'Sea pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('aStands', 'Sea pump A stands'), state('bStands', 'Sea pump B stands')], { aspects: [runs] }),
@@ -231,6 +235,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     reading('moisture', 'Moisture in the gas', 'concentration', 'ppm', 'hydraulic', kept), reading('hydrogen', 'Hydrogen in the gas', 'concentration', 'ppm', 'hydraulic', kept), reading('nitrogen', 'Nitrogen in the gas, from air', 'concentration', 'ppm', 'hydraulic'),
     share('argonSupply', 'Argon supply open', 'position'), share('argonVent', 'Gas vent open', 'position'), reading('argonStore', 'Argon left in the bottles', 'mass', 'kg', 'hydraulic'),
     fault('argonLost', 'Argon supply lost'), fault('argonValveSticks', 'Argon valve sticks open'), fault('moistureDrifts', 'Moisture meter drifts'), fault('heatersLost', 'Heaters on bus A lost'),
+    ...sent('mendArgonSupply', 'Have the argon supply mended', 'minutesToArgonSupply', 'the argon supply is mended'), ...sent('changeBottles', 'Have the argon bottles changed', 'minutesToBottles', 'full argon bottles are connected'),
+    ...sent('changeMoistureMeter', 'Have the moisture meter changed', 'minutesToMoistureMeter', 'the moisture meter is changed'),
   ], { keyValues: ['heaterPower', 'coverGasPressure'] }),
   // Shares of the goal, which may be far over 1: grams in more than a thousand tonnes say nothing to anybody.
   kind('lfrLeadOxygen', 'Oxygen in the lead', { leadInlet: into('lead'), leadOutlet: outOf('lead') }, [
@@ -238,6 +244,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     state('dosersOn', 'Oxygen dosers on'), reading('oxideLeft', 'Lead oxide left in the dosers', 'mass', 'kg', 'hydraulic'), reading('slag', 'Loose slag in the lead', 'mass', 'kg', 'hydraulic'),
     order('dosersAutomatic', 'Oxygen dosers automatic'), demand('doserDemand', 'Oxygen dosing asked for', 'ratio', 'percent', { min: 0, max: 100 }, 'load'), order('hydrogen', 'Hydrogen through the lead'),
     fault('airLeak', 'Air gets into the lead'), fault('sensorDrifts', 'Oxygen sensor 1 is off'),
+    ...sent('mendSeal', 'Have the seal found that lets air in, and mended', 'minutesToSeal', 'the seal is tight'), ...sent('changeSensor', 'Have the oxygen sensor changed that the other three disagree with', 'minutesToSensor', 'the oxygen sensor is changed'),
   ], { keyValues: [] }),
   kind('lfrReliefTank', 'Relief tank', { inlet: into('gas') }, [
     state('discOneBurst', 'First disc burst'), state('discTwoBurst', 'Second disc burst'), temperature('temperature', 'Water temperature', 300), share('level', 'Water level', 'level'), pressure('pressure', 'Tank pressure', 'Pa'),
