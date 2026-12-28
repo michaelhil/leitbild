@@ -3,7 +3,7 @@
   "name": "two-trains-one-track",
   "means": "A single railway track in Østfold, with passing tracks at three stations. Train 8101 stands at Skjeberg and goes south, driven by a person. Train 8104 is held at Halden with a door fault, ready in 0 to 6 minutes, and will come north on the same track. The dispatcher chooses where they meet, Ingedal or Berg, before anybody knows when 8104 is ready. A third train follows from Sarpsborg. The tracks are real and from OpenStreetMap; the trains are invented, and signals are placed by our rule, not as in reality.",
   "at": { "lon": 11.25, "lat": 59.2, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-09-03T12:00:00.000Z" },
+  "session": { "time": 0, "speed": 1, "date": "2026-09-03T12:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Two trains, one track · Sarpsborg to Halden" },
     "objectives": {
@@ -54,7 +54,7 @@
             "number": 1,
             "label": "Direct the trains",
             "show": ["../line/signals/skjeberg-s1", "../line/signals/ingedal-a"],
-            "say": "One of you takes the role /line/dispatcher: the diagram of the line opens. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
+            "say": "Time passes from the start: to find each other first, set Speed at the top to stands. One of you takes the role /line/dispatcher: the diagram of the line opens. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
           }
         },
         "driver": {

@@ -384,7 +384,7 @@
           "parameters": {
             "time": 3180,
             "label": "The exercise ends",
-            "say": "The exercise ends: no more calls come. What was written down holds how each fire went. Whoever leads the exercise can set the speed to stands."
+            "say": "The exercise ends: no more calls come. What was written down holds how each fire went. You can set Speed at the top to stands."
           }
         }
       }
@@ -398,7 +398,7 @@
           "parameters": {
             "number": 1,
             "label": "Six calls in under an hour",
-            "say": "The first call comes in after four minutes. Click a call on the map or under “What you see”: on its card you ask the caller, and choose what sort of incident it is. Units are sent from there, or each from its own card. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere. You set the speed yourself, at the top."
+            "say": "The first call comes in after four minutes. Click a call on the map or under “What you see”: on its card you ask the caller, and choose what sort of incident it is. Units are sent from there, or each from its own card. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         }
       }
