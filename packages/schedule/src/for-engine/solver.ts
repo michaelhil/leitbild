@@ -68,8 +68,9 @@ const toldOf = (inputs: PlanInputs, option: Option) => {
 /** How many seconds a search may still take to answer once its own are over; then its program is ended. */
 export const MARGIN = 3
 
-export const solverForEngine = () => {
-  const pool = createSolverPool({ deadlineMarginMs: MARGIN * 1000 }), solver = createRealSolver(pool), by = { kind: 'service' } as const, never = new AbortController().signal
+/** `began`: told the process of every program it starts, one after the other: at most one runs. */
+export const solverForEngine = (began: (process: number) => void = () => {}) => {
+  const pool = createSolverPool({ deadlineMarginMs: MARGIN * 1000, began }), solver = createRealSolver(pool), by = { kind: 'service' } as const, never = new AbortController().signal
   /** The engine gives a new number for no change: it hands over earlier options only where the schedule is as it was. */
   const REVISION = 1
   return {
