@@ -80,3 +80,20 @@ test('kept while the loader digs and the truck tips, and opened again, it goes o
   expect(one.stone().bucket).toBeGreaterThan(5)
   expect(total(one)).toBeCloseTo(before, 9)
 })
+
+test('a place on the earth says how far it is above the ground as the ground lies now: nought on the floor and on the heap alike', () => {
+  const q = openQuarry(file, standsOf(file.scene))
+  // both machines stand on the floor; to a few centimetres, since the floor is not even under their wheels
+  for (const kind of ['loader', 'truck'] as const) expect(Math.abs(q.onEarth(q[kind].run.place!()).up)).toBeLessThan(0.05)
+  for (let step = 0; step < 2 * STEPS; step++) q.step()
+  for (const kind of ['loader', 'truck'] as const) expect(Math.abs(q.onEarth(q[kind].run.place!()).up)).toBeLessThan(0.05)
+  // on top of the heap, where more than a metre of stone lies: what stands on the stone is at nought, not a metre up
+  let top: { x: number; y: number } | undefined
+  for (let x = 10; x <= 40 && !top; x += 0.5) for (let y = 10; y <= 40 && !top; y += 0.5) if (q.loose(x, y) > 1) top = { x, y }
+  expect(top).toBeDefined()
+  const on = q.yard.high(top!.x, top!.y)
+  expect(q.onEarth({ ...top!, z: on, yaw: 0 }).up).toBe(0)
+  expect(q.onEarth({ ...top!, z: on + 2.5, yaw: 0 }).up).toBe(2.5)
+  // never metres above the sea, which the place lies at more than a hundred of
+  expect(q.earth.up).toBeGreaterThan(100)
+})

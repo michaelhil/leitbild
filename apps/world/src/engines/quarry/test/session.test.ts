@@ -16,7 +16,7 @@ const WORLD = join(import.meta.dir, '../../..'), data = await mkdtemp(join(tmpdi
 afterAll(() => rm(data, { recursive: true, force: true }))
 const definitions = await definitionsOnDisk(data, [join(WORLD, 'scenarios'), ...['guide', 'moment', 'quarry'].map(name => join(WORLD, 'engines', name, 'definitions'))])
 const code: Named<EngineCode> = { guide, quarry }, files = filesIn([join(WORLD, 'engines')])
-type Place = { readonly lon: number; readonly lat: number; readonly turn: number }
+type Place = { readonly lon: number; readonly lat: number; readonly up: number; readonly turn: number }
 const between = (a: Pick<Place, 'lon' | 'lat'>, b: Pick<Place, 'lon' | 'lat'>): number => metresBetween([a.lon, a.lat], [b.lon, b.lat])
 /** A point of the place, in its own metres east and north, on the earth. */
 const ANCHOR = anchorAt(11.4740999, 59.0042432)
@@ -59,6 +59,8 @@ const withHands = (session: Session) => {
   const drive = async (machine: string, to: Pick<Place, 'lon' | 'lat'>, near: number, go = 0.5): Promise<void> => {
     for (let second = 0; second < 120; second++) {
       const now = await seen(`/${machine}`), at = now.at as Place
+      // it stands on the ground, as the ground lies under it now
+      expect(Math.abs(at.up)).toBeLessThan(0.15)
       if (between(at, to) <= near) break
       const way = Math.atan2(-(to.lon - at.lon) * Math.cos(at.lat * Math.PI / 180), to.lat - at.lat) * 180 / Math.PI
       const off = ((way - at.turn - ((now.bend as number | undefined) ?? 0)) % 360 + 540) % 360 - 180

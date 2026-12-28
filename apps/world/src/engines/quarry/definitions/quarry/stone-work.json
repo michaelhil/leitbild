@@ -13,6 +13,6 @@
   },
   "visuals": {
     "text": { "shows": { "does": "does", "for": "does for", "came to": "came to" } },
-    "3d": { "buttons": { "dig": "Dig", "empty": "Empty" }, "shows": { "said": "came to" } }
+    "3d": { "shows": { "said": "came to" } }
   }
 }

@@ -104,10 +104,11 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
     fills(load: number): void { truck.body.fill(Math.round(load / tonne)) },
     /** How much loose stone lies at a point of the place, m. */
     loose: (x: number, y: number): number => yard.loose(x, y),
-    /** A point of the place on the earth: `turn` in degrees counter-clockwise from north, `up` in metres above the sea. */
+    /** A point of the place on the earth: `turn` in degrees counter-clockwise from north, `up` in metres above the ground there as it lies now,
+     *  loose stone and all: what stands on the ground tells 0, on the floor and on a heap alike. */
     onEarth({ x, y, z, yaw }: Pick<Place, 'x' | 'y' | 'z' | 'yaw'>): { lon: number; lat: number; up: number; turn: number } {
       const [lon, lat] = lonLat(...mercator(...toGrid(anchor, x, y)))
-      return { lon: +lon.toFixed(9), lat: +lat.toFixed(9), up: +((earth.up ?? 0) + z).toFixed(3), turn: +((((yaw / RAD - 90) % 360) + 360) % 360).toFixed(3) % 360 }
+      return { lon: +lon.toFixed(9), lat: +lat.toFixed(9), up: +(z - yard.high(x, y)).toFixed(3) + 0, turn: +((((yaw / RAD - 90) % 360) + 360) % 360).toFixed(3) % 360 }
     },
     /** All that decides how it goes on, as data. */
     keep: (): Data => asData({
