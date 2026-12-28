@@ -5,7 +5,7 @@ import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from 
 import { same, tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused, Use } from './form.ts'
-import { grow } from './grow.ts'
+import { type Grown, grow } from './grow.ts'
 import { type Inside, comes } from './inside.ts'
 import { takenOut } from './keep.ts'
 import { AROUND, mayNot, no } from './limits.ts'
@@ -25,10 +25,8 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (component !== undefined) return moveIn(doing, here, full, component, Object.keys(use))
   if (use.of === undefined) return no('data', `${full} is not there, and what was sent says no "of".`, 'Say which definition it is of.')
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
-  // What this session took out is the component it was, and is not of what was kept: that is let go of in time.
-  const { of, ...more } = use, isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
-  if (isOut && out === undefined) return no('name', `there is no definition ${of}: what was taken out is kept for a while, and no longer.`, 'Take it in from its definition.')
-  const grown = out === undefined ? await grow(growing(doing), full, use) : await grow({ ...growing(doing), from: out }, full, more)
+  const grown = await grownAgain(doing, full, use)
+  if ('done' in grown) return grown
   const root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
   const not = takesNot(here, root.ofs)
@@ -95,16 +93,27 @@ export const takeOut = async (doing: Doing, here: InCopy): Promise<Refused | Did
   const taken = within(on.copy, here.name).find(one => one.role?.['taken by'].length)
   if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`,
     'Let whoever has it leave first.')
-  const told = await withCarried(on, here.name), as = `session/${on.name}/taken out ${on.count + 1}${doing.out.length === 0 ? '' : ` ${doing.out.length + 1}`}`
+  const { was, told } = await keepsOut(doing, here)
+  dropFrom(on.copy, here.name)
+  return { now: null, was: { name: lastPart(here.name), ...was }, ...(told === '' ? {} : { told }) }
+}
+/** The session keeps what a component is that goes, with what its engines carry: "was" says the name it is kept under. */
+export const keepsOut = async (doing: Doing, here: InCopy): Promise<{ readonly was: Use; readonly told: string }> => {
+  const { on } = doing, told = await withCarried(on, here.name), as = `session/${on.name}/taken out ${on.count + 1}${doing.out.length === 0 ? '' : ` ${doing.out.length + 1}`}`
   doing.out.push(await takenOut(on, here.name, as, (one, use) => wasTold(doing, one, use, true)))
   // A definition says no link and no connections of its own: they stand beside the name.
   const beside = wasTold(doing, here, tidy<Use>({ at: here.at, link: here.link, connected: here.connected.length > 0 ? here.connected : undefined }))
-  dropFrom(on.copy, here.name)
-  return { now: null, was: { name: lastPart(here.name), ...beside, of: as }, ...(told === '' ? {} : { told }) }
+  return { was: { ...beside, of: as }, told }
+}
+/** What was sent, grown. What this session took out is the component it was, and is not of what was kept: that is let go of in time. */
+export const grownAgain = async (doing: Doing, full: string, use: Use): Promise<Grown | Refused> => {
+  const { of, ...more } = use, isOut = full !== '/' && keptOut(of!) === doing.on.name, out = isOut ? await doing.on.reader.read(of!) : undefined
+  if (isOut && out === undefined) return no('name', `there is no definition ${of}: what was taken out is kept for a while, and no longer.`, 'Take it in from its definition.')
+  return grow(out === undefined ? growing(doing) : { ...growing(doing), from: out }, full, out === undefined ? use : more)
 }
 
 /** What the engines in a component carry goes along in what it was (39). One that cannot give it holds nothing up: that is told. */
-export const withCarried = async (on: Inside, name: string): Promise<string> => {
+const withCarried = async (on: Inside, name: string): Promise<string> => {
   const engines = within(on.copy, name).filter(one => one.engine !== undefined), not = [...engines.flatMap(({ name: engine, engine: own }) =>
     (own!.stands === undefined ? [] : [{ engine, why: `it stands: ${own!.stands.why}` }])), ...await carriesAll(on, engines.map(one => one.name))]
   return not.map(({ engine, why }) => `What ${engine} carried is not in what was: ${why.replace(/\.$/, '')}.`).join(' ')

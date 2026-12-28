@@ -90,12 +90,6 @@ const useOf = async (w: Writing, name: string, above: Base): Promise<Use> => {
   if (Object.keys(contains).length > 0) use.contains = contains
   return w.told === undefined ? use : w.told(here, use)
 }
-/** A component as it is now, as a use that `set` and `take in` take. */
-export const useNow = async (on: Inside, name: string, told: NonNullable<Writing['told']>): Promise<Use> => {
-  const w = { ...await writing(on, 'sent', name), told }
-  return { of: w.of.get(name)!, ...await useOf(w, name, await grown(w, name, w.of.get(name)!)) }
-}
-
 /** What differs, as a definition: a definition says everything of a parameter together, so each that differs is said whole (5). */
 const definitionOf = async (w: Writing, name: string, means: string): Promise<Definition> => {
   const of = w.of.get(w.root)!, base = await grown(w, w.root, of), use = await useOf(w, w.root, base), here = w.on.copy.get(w.root)!.definition
