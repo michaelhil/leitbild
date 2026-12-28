@@ -64,7 +64,7 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
       speed: is.speedKmh, 'speed allowed': is.limitKmh, handle: is.notch, brake: Math.min(1, is.brake), 'by hand': is.driver === 'hand',
       kilometre: is.km, station: !here || station === undefined ? null : net.stop(station).label,
       // The moment it is of goes by the run's own clock, which stands still with the session: whoever looks knows from the look whether it runs.
-      sight: here ? sightView(railway, shape, id, false) as unknown as Data : null, on: here ? lies.track : null, along: here ? rounded(lies.m, 1) : null,
+      sight: here ? { ...sightView(railway, shape, id, false), own: id } as unknown as Data : null, on: here ? lies.track : null, along: here ? rounded(lies.m, 1) : null,
       'train stop': stop.state, 'held to': stop.shows, 'creeps at': stop.creepKmh, 'past a stop': stop.past, vigilance: is.awake,
       'may turn': is.turn !== null && is.turn.leftS === null, 'turned at': x.turnsUntil === undefined ? null : time(x.turnsUntil),
       'main signal': lamps.main, 'distant signal': lamps.distant,

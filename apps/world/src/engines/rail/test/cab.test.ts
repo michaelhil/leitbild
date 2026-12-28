@@ -48,7 +48,9 @@ test('the track ahead is told by a component of its own in the train: the tracks
     expect(told.floors.length).toBeGreaterThan(0)
     // Every track and mast that sight names is one the stretch told, and so is the track the train says it is on.
     expect(line.own[TRAIN]!.on).toBe('vest-3a')
-    const seen = sight(line), own = seen.bodies.find(({ id }) => id === 'train-1')!
+    // Which body is its own it says by that body's id: no train in sight is told by the name of its component.
+    const seen = sight(line), own = seen.bodies.find(({ id }) => id === (seen as unknown as { own: string }).own)!
+    expect(JSON.stringify(seen)).not.toContain('/train-')
     expect(line.own[TRAIN]!.along as number).toBeCloseTo(own.way[0]![1] + own.front, 0)
     const [lon, lat] = told.tracks['vest-3a']!.at.slice(-3), at = line.own[TRAIN]!.at as { lon: number; lat: number }
     // It stands before the signal at the end of its track: its place is within its own length of where that track ends.
