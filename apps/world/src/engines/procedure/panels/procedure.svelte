@@ -17,6 +17,7 @@
   const steps = $derived(inside(held)), now = $derived(all.get(namesFrom(held, follows.step)[0] ?? '')), lines = $derived((now?.parameters?.does ?? []) as readonly string[])
   const done = $derived((now?.variables?.done ?? []) as readonly number[]), ways = $derived(now === undefined ? [] : inside(now))
   const otherwise = $derived((now?.parameters?.otherwise ?? []) as readonly string[]), always = $derived((follows.always ?? []) as readonly string[])
+  const because = $derived((now?.parameters?.because ?? []) as readonly string[]), limits = $derived((follows.because ?? []) as readonly string[])
   type Look = { readonly label: string; readonly variable?: string; readonly unit?: string }
   const looks = $derived(((now?.parameters?.reads as { readonly list?: readonly Look[] } | undefined)?.list ?? [])), about = $derived(namesFrom(held, follows.about)[0])
   const seen = ({ variable, unit }: Look): string => {
@@ -47,6 +48,10 @@
   {#each inside(check) as one (one.name)}{@render checked(one, deep + 1)}{/each}
 {/snippet}
 
+{#snippet reasons(title: string, paragraphs: readonly string[])}
+  {#if paragraphs.length > 0}<details><summary>{title}</summary><div class="reasons">{#each paragraphs as paragraph, i (i)}<p>{paragraph}</p>{/each}</div></details>{/if}
+{/snippet}
+
 <header><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if now === undefined}
   <p>{follows.progress === 'at its end' ? `It is at its end.${follows['goes on in'] ? ` Go on in: ${String(follows['goes on in'])}.` : ''}` : follows.progress === 'stopped' ? `It was stopped. ${String(follows.why ?? '')}` : follows.applies}</p>
@@ -60,6 +65,7 @@
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
   {#if otherwise.length > 0}<details><summary>If something is not so</summary><ul>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
+  {#key now.name}{@render reasons('Why', because)}{/key}
   {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
     <section aria-label={said(way, 'label')}>
@@ -76,6 +82,7 @@
   {/if}
 {/if}
 {#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
+{@render reasons('Where its limits come from', limits)}
 {#if steps.some(step => typeof step.variables?.['over at'] === 'number')}
   <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date, time)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
 {/if}
@@ -84,6 +91,6 @@
 <style>
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } select { max-width: 100%; }
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
-  .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
+  .reasons { display: grid; gap: 6px; padding-top: 4px; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 2px 8px 2px 0; text-align: left; font-weight: 400; vertical-align: top; }
 </style>

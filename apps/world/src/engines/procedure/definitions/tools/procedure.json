@@ -9,6 +9,7 @@
     "source": { "is": "", "means": "where its text comes from, and under what terms" },
     "applies": { "is": "", "means": "what it was written for, and what it is not for" },
     "always": { "sort": ["text"], "is": [], "means": "what holds in every step of it" },
+    "because": { "sort": ["text"], "is": [], "means": "where its limits come from, and why, as far as it is of no one step, a paragraph each" },
     "about": { "sort": "name", "means": "what it is for: the component whose parts its steps read; not set where its steps say nothing of it" }
   },
   "variables": {
@@ -26,6 +27,6 @@
   },
   "visuals": {
     "text": { "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in" } },
-    "panel": { "code": "procedure", "opens": "by itself", "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in", "why": "why", "applies": "applies", "always": "always", "about": "about", "source": "source" } }
+    "panel": { "code": "procedure", "opens": "by itself", "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in", "why": "why", "applies": "applies", "always": "always", "because": "because", "about": "about", "source": "source" } }
   }
 }
