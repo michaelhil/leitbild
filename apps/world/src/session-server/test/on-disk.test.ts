@@ -77,3 +77,35 @@ test('a file is given only with the checksum that names it (112)', async () => {
   expect(await said({ file: 'sea/ground.csv', checksum: 'sha256:00' })).toContain('another checksum')
   expect(await said({ file: '../said/try/lamp.json', checksum })).toContain('leads out')
 })
+
+test('a part of a file is given once the whole is held to its checksum, and a list says the files of its folder (29, 112)', async () => {
+  const hash = (words: string): string => new Bun.CryptoHasher('sha256').update(words).digest('hex'), text = (bytes: Uint8Array): string => new TextDecoder().decode(bytes)
+  const file = filesIn([join(place.folder, 'files')]), said = async (...sent: Parameters<typeof file>): Promise<string> => { try { return text(await file(...sent)) } catch (failure) { return String(failure) } }
+  await place.write('files/map/a.facts', '0123456789')
+  const named = { file: 'map/a.facts', checksum: `sha256:${hash('0123456789')}` }
+  expect(await Promise.all([said(named, { from: 2, to: 5 }), said(named, { from: 8 }), said(named, { to: 0 }), said(named, {})])).toEqual(['234', '89', '', '0123456789'])
+  // A part carries nothing else along when it is sent to a worker.
+  expect((await file(named, { from: 2, to: 5 })).buffer.byteLength).toBe(3)
+  expect(await said(named, { from: 8, to: 11 })).toContain('has 10 bytes, and none from 8 to 11')
+  expect(await said({ ...named, checksum: 'sha256:00' }, { from: 2, to: 5 })).toContain('another checksum')
+
+  const list = async (name: string, files: object): Promise<{ file: string; checksum: string; list: true }> => {
+    const words = JSON.stringify({ edition: 7, files })
+    await place.write(`files/${name}`, words)
+    return { file: name, checksum: `sha256:${hash(words)}`, list: true }
+  }
+  await place.write('files/map/b.facts', 'other')
+  const good = await list('map/list.json', { 'a.facts': hash('0123456789'), 'b.facts': hash('as it was') })
+  expect(await said(good, { listed: 'a.facts', from: 1, to: 3 })).toBe('12')
+  expect(await said(good, {})).toContain('"edition":7')
+  expect(await said(good, { listed: 'b.facts' })).toContain('"map/b.facts" is there with another checksum')
+  expect(await said(good, { listed: 'c.facts' })).toContain('says no file "c.facts"')
+  expect(await said(good, { listed: '../sea/ground.csv' })).toContain('says no file')
+  // It is read as a list also where only the list itself is asked for: what is missing is found then.
+  expect(await said(await list('map/2.json', { 'none.facts': hash('') }), {})).toContain('"none.facts", and it is not there')
+  expect(await said(await list('map/3.json', { '../sea/ground.csv': hash('deep') }), {})).toContain('leads out')
+  expect(await said(await list('map/4.json', { 'a.facts': 'sha256:1' }), {})).toContain('64 small hex digits')
+  // What was held to its checksum is held to it again once it is another file.
+  await place.write('files/map/a.facts', '0123456789 and more')
+  expect(await said(named, { from: 2, to: 5 })).toContain('another checksum')
+})

@@ -4,7 +4,7 @@
 
 import { randomBytes } from 'node:crypto'
 import {
-  type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Later, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
+  type Answer, type Data, type Definition, type Definitions, type EngineCode, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
   type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
@@ -15,7 +15,7 @@ import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.t
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
   readonly code: Named<EngineCode>
-  readonly files: (file: FileForm) => Later<Uint8Array>
+  readonly files: NonNullable<Given['files']>
   /** Where the lines of the logs of a session lie while it runs. */
   readonly logs: (session: string) => LogLines
   readonly sessionLimits: Limits
