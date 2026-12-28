@@ -254,6 +254,10 @@ test('words for the time and for a line', () => {
   // So is the speed, where nothing else was set with it.
   const sets = (session: Named<Data>, more: Partial<Line> = {}) => lineInWords({ n: 10, time: 5, component: '/', by: 'person one', action: 'set', with: { session }, answer: { done: true }, ...more })
   expect([sets({ speed: 60 }), sets({ speed: 0 })]).toEqual(['/: speed × 60, requested by person one.', '/: stands, requested by person one.'])
+  // From the component for it too; a pump's is a share of how fast it turns, and stands as it was sent.
+  const from = (component: string, sent: Named<Data>): string => lineInWords({ n: 1, time: 0, component, by: 'person one', from: '/desk', action: 'set speed', with: sent, answer: { done: true } })
+  expect([from('/moments/speed', { speed: 10 }), from('/moments/speed', { speed: 0 }), from('/pump', { to: 0.5 })]).toEqual([
+    '/moments/speed: speed × 10, requested by person one from /desk.', '/moments/speed: stands, requested by person one from /desk.', '/pump: set speed with {"to":0.5}, requested by person one from /desk.'])
   expect(sets({ speed: 60, 'keep writes': 'all' })).toContain('set with {"session"')
   expect(sets({ speed: 60 }, { tried: true })).toContain('set with {"session"')
   expect(sets({ speed: 900 }, { answer: { done: false, why: 'The time runs at most 60 times as fast as it is', instead: 'Send less.', because: 'limit' } })).toContain('Refused: The time runs')

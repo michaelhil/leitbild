@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type Definitions, type EngineCode, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
+  type Refused, type RequestMessage, type Seen, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import { forOneSession } from './in-worker.ts'
@@ -213,7 +213,9 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
         one.open.add(until)
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
-      const answer = await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
+      const session = await heldOf(one, who)
+      if (isBack(sent)) await keepWhereItIs(one, session, who, sent.from)
+      const answer = await session.send(toPackage(who), sent, told, until)
       // From then on the later times stay for `keptApart` real seconds: at any speed a person has those to go forward again (76).
       if (answer.done && isBack(sent)) one.keptAt = now()
       return answer
@@ -272,13 +274,20 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     finally { one.isWriting = false }
   }
   /** One keeps itself, to be set back to, and is written with it where that would be due before it can keep itself again. */
-  const keep = async (one: Known, session: Session, writes: boolean): Promise<void> => {
+  const keep = async (one: Known, session: Session, writes: boolean, held = limits.keptHeld): Promise<void> => {
     one.keptAt = now()
     if (writes) one.writtenAt = now(), one.isWriting = true
     try {
-      for (const { engine, why } of await session.keepItself(limits.keptHeld, writes)) tell(`the session ${one.name} did not keep itself this time: ${engine} cannot give what it carries: ${why}`)
+      for (const { engine, why } of await session.keepItself(held, writes)) tell(`the session ${one.name} did not keep itself this time: ${engine} cannot give what it carries: ${why}`)
     } catch (failure) { tell(`the session ${one.name} runs, and could not keep itself: ${String(failure)}`) }
     finally { one.isWriting = false }
+  }
+  /** Before it is set back it keeps itself, so that it goes forward again to where it was; one more than it holds, so that none it may be set
+   *  to is let go. Not where it has left times already: it goes forward to these. And only for a role that may set it back. */
+  const keepWhereItIs = async (one: Known, session: Session, who: Proven, from: string | undefined): Promise<void> => {
+    const seen = from === undefined ? undefined : await session.send(toPackage(who), { do: 'look', session: one.name, from, component: '/' }), its = seen?.done ? seen.seen as Seen : undefined
+    if (its?.session === undefined || its['may be changed']?.includes('set') !== true || its.session['goes forward to'] !== undefined) return
+    if ((its.session['goes back to']?.at(-1) ?? -1) < Math.floor(its.session.time ?? 0)) await keep(one, session, false, limits.keptHeld + 1)
   }
   /** Real time passes in one session. Engines slower than the time make it run slower, and hold up no other session. */
   const passIn = async (one: Known, isWritten: boolean, turn: { isTaken: boolean }): Promise<void> => {

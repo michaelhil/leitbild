@@ -3,12 +3,12 @@
   import { type Answer, type Definition, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, otherViews, wentTo } from '../visuals.ts'
+  import { lineInWords, otherViews } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
-  import { LOOKS_AGAIN, hearsEarlier } from './back.ts'
+  import { type Goes, LOOKS_AGAIN, readsGoes } from './back.ts'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
@@ -155,7 +155,8 @@
     // A role that does not see the whole is told the speed only when it looks again.
     looks += 1
   }
-  const setBack = async (to: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); await list() }
+  /** That it was done the sentence beside the buttons says, to everyone: it is not said twice. */
+  const setBack = async (to: number): Promise<void> => { if (change === undefined) return; const answer = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); said = answer.done ? undefined : answer; await list() }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
@@ -179,17 +180,14 @@
   })
   $effect(() => { drawn?.show(shown, pointed) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
-  /** Counts the looks at "/": one more when an earlier time is told, and once a minute. And the time the session went back to. */
-  let looks = $state(0), went = $state.raw<{ readonly to: number; readonly was: number }>()
-  const earlier = hearsEarlier()
-  $effect(() => { const was = earlier(watches.length === 0 ? undefined : time); if (was !== undefined) { went = { to: time, was }; untrack(() => { looks += 1 }) } })
-  /** Who sees "/" is told the line that did it, which says it of going forward again too; from one that was there when the page was opened nothing is said. */
-  let heard: number | undefined
+  /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
+  let looks = $state(0), ways = $state.raw<Goes>()
+  const reads = readsGoes()
   $effect(() => {
-    if (watches.length === 0) return
-    const last = lines.find(line => wentTo(line) !== undefined), isNew = heard !== undefined && last !== undefined && last.n > heard
-    heard = last?.n ?? 0
-    if (isNew) { went = wentTo(last); untrack(() => { looks += 1 }) }
+    void told
+    const now = reads({ isTold: watches.length > 0, time, session: top, lines, real: Date.now() / 1000 })
+    ways = now
+    if (now.isNew) untrack(() => { looks += 1 })
   })
   // The time passes, and what was looked at last says that it stands: another let it pass.
   let stood = 0
@@ -223,7 +221,7 @@
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
-    {#if watches.length > 0}<GoBack goesBackTo={top?.['goes back to']} {time} date={top?.date} {went} does={change?.may.includes('set') ? setBack : undefined} />{/if}
+    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}

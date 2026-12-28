@@ -50,9 +50,10 @@ export const wentTo = ({ component, action, with: sent, answer, tried, time }: L
   const to = answer.now?.session?.time
   return to === undefined ? undefined : { to, was: answer.was?.session?.time ?? time }
 }
-/** Of a line by which nothing but the speed was set: that speed. */
+/** Of a line by which nothing but the speed of the session was set, at "/" or from the component for it: that speed. */
 const speedSet = ({ component, action, with: sent = {}, answer, tried }: Line): number | undefined => {
   const session = sent.session as { readonly speed?: unknown } | null | undefined
+  if (action === 'set speed' && answer?.done === true && !tried && Object.keys(sent).join() === 'speed' && typeof sent.speed === 'number') return sent.speed
   return component === '/' && action === 'set' && answer?.done === true && !tried && Object.keys(sent).join() === 'session' && Object.keys(session ?? {}).join() === 'speed' && typeof session?.speed === 'number' ? session.speed : undefined
 }
 /** One line as words (62, 67). What an agent sent stands as data; that the session was set back, or its speed set, is said as such (76). `now`: the time it

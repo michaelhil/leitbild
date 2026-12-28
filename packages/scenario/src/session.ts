@@ -109,9 +109,9 @@ export const startSession = async (given: Given): Promise<Started> => {
     if (made.rests !== undefined) await given.definitions.write(made.rests)
     if (made.itself === undefined) return made.not
     const time = Math.floor(now.time), name = await given.definitions.write(made.itself)
-    const before = now.goesBackTo.filter(one => one.time < time), stay = held > 1 ? before.slice(1 - held) : []
+    const before = now.goesBackTo.filter(one => !one.left && one.time < time), stay = held > 1 ? before.slice(1 - held) : []
     const go = now.goesBackTo.filter(one => !stay.includes(one))
-    now.goesBackTo = [...stay, { name, time, carriedOut: [...now.carriedOut] }]
+    now.goesBackTo = [...stay, { name, time, left: false, carriedOut: [...now.carriedOut] }]
     for (const one of go) await given.definitions.takeAway(one.name)
     return made.not
   }

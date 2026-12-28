@@ -6,7 +6,7 @@ import { type Answer, type Data, type Definition, type Done, type Line, type Nam
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { happenedIn } from '../../engines/lead-plant/panels/lead-events.ts'
 import { alone, start as startPlant, store } from '../../engines/lead-plant/test/definitions.ts'
-import { type Running, one, start, temporary } from './room.ts'
+import { type Running, one, start, temporary, two } from './room.ts'
 
 let running: Running | undefined, place: Awaited<ReturnType<typeof temporary>>
 beforeEach(async () => { place = await temporary() })
@@ -64,13 +64,36 @@ test('set back at sixty times the speed, it goes forward again for ten real seco
   const session = await begun(undefined, 60)
   await running.pass(39)
   const times = (await backTo(session))!, [first, last] = [times[0]!, times.at(-1)!]
-  // It would keep itself in the next moment, and lets go of the later times then.
   expect(times).toHaveLength(3)
+  // It was at 2,340 seconds, which no minute kept: it keeps itself there first, and lets go of none it may be set to.
+  const later = async (): Promise<number | undefined> => (await seen(session)).session!['goes forward to'], was = Math.floor((await seen(session)).session!.time!)
+  expect(was - last).toBeGreaterThan(400)
+  expect((await setBack(session, first)).done).toBe(true)
+  expect([await backTo(session), await later()]).toEqual([[first], was])
+  await running.pass(9)
+  expect(await later()).toBe(was)
+  // Back once more, and it goes forward to where it was all the same; and from then on it has ten seconds again.
   expect((await setBack(session, first)).done).toBe(true)
   await running.pass(9)
-  expect((await backTo(session))!.at(-1)).toBe(last)
+  expect(await later()).toBe(was)
   await running.pass(2)
-  expect(await backTo(session)).toEqual([first, expect.closeTo(first + 600, -2)])
+  // It kept itself, and of the times it left none is among those it goes back to.
+  expect([await backTo(session), await later()]).toEqual([[first, expect.closeTo(first + 600, -2)], undefined])
+}, 30_000)
+
+test('of as many as it holds it is set back to the first of them too, and only who may set it back makes it keep itself', async () => {
+  running = await start(place.folder, { keptHeld: 3 })
+  const session = await begun()
+  await running.pass(200)
+  const before = ofItself()
+  expect(await request(session, '/', 'set', { of: `session/${session}/time 60` }, { ...running, send: (_, message) => running!.send(two, message) } as Running)).toMatchObject({ done: false })
+  expect(ofItself()).toEqual(before)
+  expect((await setBack(session, 60)).done).toBe(true)
+  expect(await backTo(session)).toEqual([60])
+  const was = (await seen(session)).session!['goes forward to']!
+  expect(was).toBeGreaterThan(198)
+  expect((await setBack(session, was)).done).toBe(true)
+  expect(await backTo(session)).toEqual([60, 120, 180, was])
 }, 30_000)
 
 test('while its time stands it does not keep itself, and one that was set back is written as what it is of', async () => {

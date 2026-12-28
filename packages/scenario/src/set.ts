@@ -182,7 +182,7 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
 export const startedAgain = (on: Inside, of: string, till: number): void => {
   const back = on.goesBackTo.find(one => plainName(one.name) === plainName(of))
   endRequests(on, 'all', till)
-  on.heard = [], on.keptAt = on.time
+  on.heard = [], on.keptAt = on.time, on.goesBackTo = on.goesBackTo.map(one => ({ ...one, left: one.time > on.time }))
   if (back !== undefined) on.carriedOut = [...back.carriedOut]
 }
 /** Whether the lines that came with the scenario this session was started from are those of the scenario it is set to: then it is that one
