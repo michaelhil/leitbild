@@ -101,14 +101,16 @@ test('what changed is said with labels, and the words of an engine and of the se
   expect(inLabels({ ...answer, told: 'It goes.' }, '/unit-1', 'order', all, definitions)).toMatchObject({ told: 'It goes.' })
   expect(inLabels(answer, '/unit-1', 'set', all, definitions)).toBe(answer)
 })
-test('a map opens over a component where it is, over all of what it contains where it has no place, and of a role as that opens', () => {
+test('a map opens over a component where it is, over all of what it contains or lies between where it has no place, and of a role as that opens', () => {
   const held = (name: string, more: object = {}): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held]
-  const all = new Map([held('/net'), held('/net/a', { where: { lon: 10, lat: 60 } }), held('/net/b', { where: { lon: 12, lat: 60 }, variables: { at: { lon: 11, lat: 62 } } }), held('/none'), held('/desk', { of: 'try/desk#1', role: { for: ['person'] } })])
+  const all = new Map([held('/net', { contains: ['/net/a', '/net/b'] }), held('/net/a', { where: { lon: 10, lat: 60 } }), held('/net/b', { where: { lon: 12, lat: 60 }, variables: { at: { lon: 11, lat: 62 } } }), held('/none'), held('/line', { connected: ['net/a', 'net/b'] }), held('/desk', { of: 'try/desk#1', role: { for: ['person'] } })])
   const definitions = new Map<string, Definition>([['try/desk#1', { form: 'definition/1', name: 'try/desk#1', means: 'A desk.', visuals: { map: { opens: { lon: 5, lat: 58, up: 900 } } } }]]), opens = (name: string) => opensOver(all.get(name)!, all, definitions, 4000)
   // Where its engine says it is counts, and not where it was put.
   expect(opens('/net/b')).toEqual({ lon: 11, lat: 62, up: 4000 })
   expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
   expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
+  // Over a line as over what it lies between.
+  expect(opens('/line')).toEqual(opens('/net'))
   expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
 })
 test('what an engine moves on the earth says its place in "at" alone, and no part of the map loses it', () => {
