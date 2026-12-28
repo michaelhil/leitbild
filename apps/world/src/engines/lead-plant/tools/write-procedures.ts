@@ -105,6 +105,13 @@ const ON_A_SESSIONS_PAGE: readonly (readonly [string, string])[] = [
 const found = new Set<string>()
 /** A line of a page as the page of a session says it: links as their words, nothing in bold, and the places of the old plant's page as above. */
 export const plain = (text: string): string => ON_A_SESSIONS_PAGE.reduce((said, [there, here]) => { if (!said.includes(there)) return said; found.add(there); return said.replaceAll(there, here) }, asWritten(text))
+/** A paragraph of a section as a reason. A title keeps its stars, and the panel sets it apart: that of the section, where it is said, and
+ *  else a sentence in bold that the paragraph begins with. Words in bold that the sentence goes on from are no title. */
+export const reasonOf = (text: string, title?: string): string => {
+  const said = plain(text), bold = /^\*\*([^*]+[.:?!])\*\*\s/.exec(text)?.[1], first = bold === undefined ? undefined : plain(bold)
+  if (title !== undefined) return `**${plain(title)}:** ${said}`
+  return first !== undefined && said.startsWith(`${first} `) ? `**${first}**${said.slice(first.length)}` : said
+}
 const idOf = (id: string): string => id.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 /** A procedure by its number and title: so the unit names the one that fits, and so a way says the one it goes on in. */
 export const labelOf = ({ procedureId, title }: Pick<ParsedProcedure, 'procedureId' | 'title'>): string => `${procedureId} ${title}`
@@ -177,7 +184,7 @@ const stepOf = (pages: readonly Page[], page: ParsedProcedure, step: ProcedureSt
   // Why: what the page says itself, then each section its basis names. Where it names several, each begins with its title.
   const named = step.blocks.filter(({ kind }) => kind === BASIS).flatMap(({ text }) => basisOf(pages, here, text))
   for (const { limits, name } of named) counted.named.add(`${limits.path}#${name}`)
-  const because = [...lines(WHY), ...named.flatMap(({ section }) => section.said.map((one, i) => plain(named.length > 1 && i === 0 ? `${section.title}: ${one}` : one)))]
+  const because = [...lines(WHY), ...named.flatMap(({ section }) => section.said.map((one, i) => reasonOf(one, named.length > 1 && i === 0 ? section.title : undefined)))]
   counted.steps++
   step.branches.forEach((branch, i) => {
     const decided = step.decisions?.find(({ branchIndex }) => branchIndex === i)
@@ -228,8 +235,8 @@ const definitionOf = (pages: readonly Page[], { path, read: page, limits }: Page
   // The steps first: they say which sections of the page of limits are theirs. What is of no one step is the procedure's own.
   const steps = page.steps.map((step, i) => [step.id, stepOf(pages, page, step, i, counted)] as const)
   const theirs = new Set(page.steps.flatMap(step => step.blocks.filter(({ kind }) => kind === BASIS).flatMap(({ text }) => basisOf(pages, `${page.procedureId} ${step.id}`, text))).filter(named => named.limits === limits).map(({ name }) => name))
-  const own = [...limits.sections].filter(([name]) => !theirs.has(name)).flatMap(([, { title, said: lines }]) => lines.map((one, i) => (i === 0 ? `${title}: ${one}` : one)))
-  const because = [...limits.opening, ...own].map(plain)
+  const own = [...limits.sections].filter(([name]) => !theirs.has(name)).flatMap(([, { title, said: lines }]) => lines.map((one, i) => reasonOf(one, i === 0 ? title : undefined)))
+  const because = [...limits.opening.map(one => reasonOf(one)), ...own]
   return {
     form, name: `${SHELF}/${idOf(page.procedureId)}`, of: 'tools/procedure',
     means: `A procedure of the lead-cooled plant, ${page.procedureId}${page.category === undefined ? '' : ` (${page.category})`}: for ${page.appliesTo}.`,

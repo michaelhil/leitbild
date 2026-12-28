@@ -124,7 +124,7 @@
         ],
         "because": [
           "The air needs no power. The dampers stand open in an ordinary run. Shut, they let through only about a sixth of the heat. 95 % allows for a reading that is a little off; below about 20 % the dampers begin to matter.",
-          "With the dampers stuck shut and no lead pump, the time is short. The air then takes 140 to 220 kW, far less than the fuel gives. Seen, with both faults at once:",
+          "**With the dampers stuck shut and no lead pump, the time is short.** The air then takes 140 to 220 kW, far less than the fuel gives. Seen, with both faults at once:",
           "30 minutes: cold pool 484 °C; hottest cladding 531 °C.",
           "1.5 hours: cold pool 508 °C; hottest cladding 550 °C.",
           "3 hours: cold pool 535 °C; hottest cladding 573 °C.",

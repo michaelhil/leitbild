@@ -35,7 +35,7 @@ test.skipIf(unread !== undefined)(`the written files are what the tool writes fr
 
 test.skipIf(unread !== undefined)(`every basis a step names stands under it as its reason, and what no step names stands with the procedure${unread === undefined ? '' : ` (not checked: ${unread})`}`, async () => {
   const pages = await pagesIn(wiki!), lower = (text: string): string => plain(text).toLowerCase()
-  const stands = (among: readonly string[], one: string): boolean => among.some(text => text.toLowerCase().endsWith(lower(one)))
+  const stands = (among: readonly string[], one: string): boolean => among.some(text => text.replaceAll('**', '').toLowerCase().endsWith(lower(one)))
   let lines = 0, links = 0, sections = 0
   for (const { read: page, limits } of pages) {
     const made = all.find(one => one.name === `${SHELF}/${page.procedureId.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)!, named = new Set<string>()
