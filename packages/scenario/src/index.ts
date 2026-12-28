@@ -18,6 +18,7 @@ export { type CarriedOut, type Computed, type Engine, type EngineCode, type Engi
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
 export { type Definitions, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
+export { toldKept } from './told-kept.ts'
 export { definitionOver, isFor, useOver } from './whole.ts'
 export { no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'

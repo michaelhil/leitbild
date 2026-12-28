@@ -36,6 +36,23 @@ test('an agent sees the definitions for all, its own, and those that are for it 
   expect(await names('one', { name: 'session/abc/d' })).toBe('name')
 })
 
+test('a look at what one kept leaves out what is for an engine alone, however far in, and says so; a start has it all the same (39)', async () => {
+  const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, ...more }))
+  await say('try/unit', { variables: { flow: { is: 0, means: 'm' }, carried: { sort: 'data', for: ['engine'], means: 'm' } } })
+  await say('try/hall', { contains: { unit: { of: 'try/unit' } } }); await say('try/site', { contains: { hall: { of: 'try/hall' } } })
+  const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')]), carried = { all: 'x'.repeat(1000) }, inside = { variables: { flow: 3, carried } }
+  await definitions.write(kept('agent/one/site', { of: 'try/site#1', contains: { hall: { contains: { unit: inside, more: { of: 'try/unit#1', ...inside }, gone: null } } } }))
+  await definitions.write(kept('agent/one/unit', { of: 'try/unit#1', variables: { flow: { is: 3, means: 'm' }, carried: { sort: 'data', for: ['engine'], means: 'm', is: carried } } }))
+  await definitions.write(kept('agent/one/again', { of: 'agent/one/site#1', contains: { hall: { contains: { unit: { variables: { carried } } } } } }))
+  const seen = async (name: string) => await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name }, 9) as { seen: Definition; told?: string }
+  const [site, unit, again, lamp] = [await seen('agent/one/site'), await seen('agent/one/unit'), await seen('agent/one/again'), await seen('try/lamp')]
+  expect(JSON.stringify([site, unit, again])).not.toContain('xxx')
+  expect(site.seen.contains).toEqual({ hall: { contains: { unit: { variables: { flow: 3 } }, more: { of: 'try/unit#1', variables: { flow: 3 } }, gone: null } } })
+  expect(unit.seen.variables).toEqual({ flow: { is: 3, means: 'm' }, carried: { sort: 'data', for: ['engine'], means: 'm' } })
+  expect([site.told, unit.told, again.told, lamp.told]).toEqual([...Array(3).fill('What is for an engine alone is left out.'), undefined])
+  expect(JSON.stringify(await definitions.read('agent/one/site'))).toContain('xxx')
+})
+
 test('every list says what a definition means, and what the whole one says of a session (86)', async () => {
   const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, ...more }))
   await say('crossing', { session: { time: 60, speed: 2 } }); await say('crossing/night', { of: 'crossing', session: { speed: 4 } })

@@ -1,6 +1,6 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
-import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 
 /** The definitions under a name that the agent may see, each read. */
@@ -28,7 +28,10 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
   const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
-    return one !== undefined && isFor(one, keeper) ? { done: true, seen: one } : noDefinition(name!)
+    if (one === undefined || !isFor(one, keeper)) return noDefinition(name!)
+    // What was kept holds what engines carried: a start and a `take in` have it, and no look tells it (39).
+    const seen = one.kept ? await toldKept(definitions, one) : one
+    return { done: true, seen, ...(same(seen, one) ? {} : { told: 'What is for an engine alone is left out.' }) }
   }
   const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
   const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => {
