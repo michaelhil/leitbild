@@ -78,7 +78,7 @@
           "exercise/fires/reports",
           "moments/card"
         ],
-        "requests": ["exercise/calls", "exercise/channel", "exercise/dispatch"]
+        "requests": ["exercise/calls", "exercise/channel"]
       }
     },
     "instructor": {
