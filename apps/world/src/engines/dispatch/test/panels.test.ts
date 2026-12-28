@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -131,6 +131,9 @@ test('a call says how long it waits until the first unit is there, and by how mu
   expect(says({ 'reached at': 400 }, 9000, 480)).toEqual(['first unit there after 5:00', false])
   expect(says({ 'reached at': 700, 'closed at': 900 }, 9000, 480)).toEqual(['first unit there after 10:00, late by 2:00', true])
   expect(says({ 'closed at': 200 }, 9000, 480)).toEqual(['closed after 1:40 with no unit there', false])
+  // What the clock says is not said beside it once more.
+  const beside = (is: Named<Data>) => { const one = call(is, 480); return besideTheClock(one, waitOf(one, 352).says) }
+  expect([beside({ does: 'waits' }), beside({ does: 'units on the way' }), beside({ does: 'units there', 'reached at': 300 }), beside({ does: 'closed', 'closed at': 300 }), beside({ does: 'closed', 'reached at': 200, 'closed at': 300 })]).toEqual(['', 'units on the way', 'units there', '', 'closed'])
   expect([inClock(59.9), inClock(3852)]).toEqual(['0:59', '1:04:12'])
   // The targets are those of the scenario.
   const { look } = await start('halden-emergency', '/instructor'), own = (await look('/exercise/dispatch')).seen as unknown as Seen

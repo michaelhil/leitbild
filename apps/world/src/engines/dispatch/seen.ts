@@ -71,6 +71,8 @@ export const waitOf = ({ is, target }: Call, time: number): { readonly seconds: 
   const limit = target === undefined ? '' : late ? `, ${runs ? 'overdue' : 'late'} by ${inClock(seconds - target)}` : runs ? `, overdue in ${inClock(target - seconds)}` : ''
   return { seconds, runs, late, says: `${waited}${limit}` }
 }
+/** How far a call has come, where the clock beside it does not say that already: one that waits "waits 4:12", and says it once. */
+export const besideTheClock = ({ is }: Call, says: string): string => { const does = String(is.does ?? ''); return says.startsWith(`${does} `) ? '' : does }
 /** How things stand, in one line: the calls that are open by how far they have come, the longest wait, the units that are free and the
  *  sites that take in. It counts what the role sees. */
 export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word }: Said, time: number): string => {

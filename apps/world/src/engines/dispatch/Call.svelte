@@ -2,7 +2,7 @@
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../views/panel.ts'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
-  import { type Call, carriesOf, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
+  import { besideTheClock, type Call, carriesOf, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What the
    *  engine tells it would send is chosen until a hand chooses otherwise: one press sends it. */
@@ -25,7 +25,7 @@
 
 <section aria-label={call.label}>
   <h2>{call.label} <span class="quiet">{call.priority}</span></h2>
-  <p>{is.does}, came in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}; <span class:late={wait.late}>{wait.says}</span>{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
+  <p>{#if besideTheClock(call, wait.says)}{besideTheClock(call, wait.says)}, came{:else}Came{/if} in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}; <span class:late={wait.late}>{wait.says}</span>{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
   {#each names(is.alerts) as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
   {#if is['told advice']}<p class="advice">Advice: {is['told advice']}</p>{/if}
   {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}

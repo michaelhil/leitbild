@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
-  import { callsIn, carriesOf, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+  import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
   /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
   const given: PanelGiven = $props()
@@ -15,7 +15,7 @@
   <section aria-label={said.word('calls', 'Calls')}>
     <h2>{said.word('calls', 'Calls')} <span class="quiet">{open.length}</span></h2>
     <ol>
-      {#each open as one (one.name)}{@const wait = waitOf(one, given.time)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> <span class="quiet">{one.is.does}</span> <span class={wait.late ? 'late' : 'quiet'}>{wait.says}</span></button></li>
+      {#each open as one (one.name)}{@const wait = waitOf(one, given.time)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> {#if besideTheClock(one, wait.says)}<span class="quiet">{besideTheClock(one, wait.says)}</span> {/if}<span class={wait.late ? 'late' : 'quiet'}>{wait.says}</span></button></li>
       {:else}<li class="quiet">{said.word('noCalls', 'No calls waiting')}</li>{/each}
     </ol>
     {#if closed.length > 0}<details><summary>Closed: {closed.length}</summary><ol>{#each closed as one (one.name)}<li><button type="button" onclick={() => { chosen = one.name }}>{one.label}</button></li>{/each}</ol></details>{/if}
