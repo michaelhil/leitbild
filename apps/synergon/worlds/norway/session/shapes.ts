@@ -3,18 +3,20 @@
 // library has not, or that names none, is a box of its size in its colour: so the model's own view draws it too. Nothing is decided here: each stands
 // where its engine said, between the two words the picture lies between.
 import * as THREE from "three"; import type { Stepper } from "@leitbild/street"; import { under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { World } from "../world.ts";
-import { onStone } from "./ground.ts"; import type { Place } from "./place.ts"; import { differs, jointed, posed, type Joints, type Says, type Shown } from "./visual.ts";
+import { Carried, type Values } from "./carried.ts"; import { onStone } from "./ground.ts"; import type { Place } from "./place.ts"; import { differs, jointed, posed, type Joints, type Says, type Shown } from "./visual.ts";
 
 /** So many bodies of the library at once; one more is a box. Each is a whole model, not a copy as the plain cars are. */ export const MOST = 12;
 
 /** `low`: m above the sea at the point `ahead` metres ahead of its place: at its place where its engine told how it is tilted, and under the
  *  middle of its size where the page laid it on its own ground. */
 interface Stand extends Place { low?: number; ahead: number; pitch: number; roll: number; ms: number; says: Says }
-interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; /** m ahead of its place: the middle of its size. */ middle: number; was: Stand; now: Stand; /** Which of its joints goes by which name, once its card has come. */ joints?: Joints; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number } }
+interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; /** m ahead of its place: the middle of its size. */ middle: number; was: Stand; now: Stand; /** Which of its joints goes by which name, once its card has come. */ joints?: Joints; /** The stone it holds and lets fall, where its card says a bucket or a tipping body. */ carried?: Carried; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number } }
 const TURN = 2 * Math.PI;
-const cards = new Map<string, Promise<Joints>>();
-/** Which joint of a body of the library goes by which reading, as its card says; none where the card says none or does not come. */
-export const jointsOf = (asset: string): Promise<Joints> => { let c = cards.get(asset); if (!c) cards.set(asset, c = fetch(`/components/${encodeURIComponent(asset)}.json`).then((r) => r.json() as Promise<{ simulation?: { joints?: Joints } }>).then((card) => card.simulation?.joints ?? {}, () => ({}))); return c; };
+interface Card { joints: Joints; values?: Values }
+const cards = new Map<string, Promise<Card>>();
+/** What the card of a body of the library says of its simulation: which joint goes by which reading, and the values it runs with; no joints where the card says none or does not come. */
+export const cardOf = (asset: string): Promise<Card> => { let c = cards.get(asset); if (!c) cards.set(asset, c = fetch(`/components/${encodeURIComponent(asset)}.json`).then((r) => r.json() as Promise<{ simulation?: { joints?: Joints; values?: Values } }>).then((card) => ({ joints: card.simulation?.joints ?? {}, ...(card.simulation?.values ? { values: card.simulation.values } : {}) }), () => ({ joints: {} }))); return c; };
+/** m above the ground under a machine: a point that lies within another one's length and width has that one's floor under it, not the ground. */ const DECK = 1.4;
 
 export class Shapes {
   private readonly all = new Map<string, One>(); private readonly group = new THREE.Group(); private many = 0;
@@ -45,11 +47,11 @@ export class Shapes {
     void (asset === undefined ? vehicle() : vehicle(asset, false)).then((v) => {
       if (asset !== undefined) this.has.set(asset, !!v); if (!v || this.all.get(s.name) !== one) { this.many--; v?.gone(); return; }
       if (one.box) { this.forget(one.box); delete one.box; } world.compile(v.root); one.body = v; this.group.add(v.root);
-      if (asset !== undefined) void jointsOf(asset).then((joints) => { if (this.all.get(s.name) === one) one.joints = joints; });
+      if (asset !== undefined) void cardOf(asset).then(({ joints, values }) => { if (this.all.get(s.name) !== one) return; one.joints = joints; const c = Carried.of(v, values, this.group); if (c) { one.carried = c; world.compile(v.root); } });
     }, () => { this.many--; });
   }
   private forget(box: THREE.Mesh) { box.removeFromParent(); box.geometry.dispose(); (box.material as THREE.Material).dispose(); }
-  private drop(o: One) { if (o.body) { o.body.gone(); this.many--; } if (o.box) this.forget(o.box); }
+  private drop(o: One) { o.carried?.gone(); delete o.carried; if (o.body) { o.body.gone(); this.many--; } if (o.box) this.forget(o.box); }
   /** One picture of them, `part` of the way from the word before to the last. */
   show(world: World, part: number, dt: number) {
     if (this.all.size && !this.group.parent) world.scene.add(this.group);
@@ -63,9 +65,19 @@ export class Shapes {
         const v = o.body; v.root.visible = true; v.put([x, y, z], yaw, pitch, roll);
         // its joints as its engine says them; else its wheels as its speed turns them
         if (jointed(o.joints, b.says)) v.pose(posed(o.joints, a.says, b.says, part)); else v.move(dt, ms, 0, new Set(b.ms < a.ms - .02 ? ["brake"] : []));
+        // the stone in it, as full as its engine says, and what falls from it: down to another one's floor where it stands under the edge, else to the ground and the loose stone on it
+        if (o.carried?.show(on(a.says.full ?? b.says.full ?? 0, b.says.full ?? 0), b.says.falls ?? 0, dt, (px, pz) => this.under(world, o, px, pz))) world.moved = true;
       } else if (o.box) { o.box.visible = true; o.box.position.set(x, y, z); o.box.rotation.set(roll, yaw, pitch, "YZX"); }
       if (dt > 0 && (Math.abs(ms) > 0 || !!o.joints && differs(o.joints, a.says, b.says))) world.moved = true;
     }
+  }
+  /** How high it is under a point of the scene, m above the sea, for what falls from `from`, or from one that is not drawn here. */
+  under(world: World, from: One | undefined, x: number, z: number): number | undefined {
+    for (const o of this.all.values()) {
+      if (o === from || !o.drawn) continue; const [mx, mz] = world.country.into(o.now.east + Math.cos(o.now.yaw) * o.middle, o.now.north + Math.sin(o.now.yaw) * o.middle), far = Math.hypot(x - mx, z - mz);
+      if (far < o.size[1] / 2 || far < o.size[0] / 2 && Math.abs((x - mx) * Math.sin(o.now.yaw) + (z - mz) * Math.cos(o.now.yaw)) < o.size[1] / 2) return o.drawn.low + DECK;
+    }
+    return world.lies?.(x, z) ?? world.country.height(x, z);
   }
   clear() { for (const o of this.all.values()) this.drop(o); this.all.clear(); this.group.removeFromParent(); }
 }

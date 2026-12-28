@@ -5043,3 +5043,13 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   numbers for a moved and turned machine with parts two deep.
 - **Noticed:** the session counts a degree of longitude on a ball, a quarter of a hundredth short of the grid's metre at 59 degrees north.
 
+## 2026-12-28 · The Norway page draws the stone a session's machine holds, and counts a degree as the earth has it
+
+- **Stone in a bucket, in a truck's body and falling** (the model's keeper ruled: two numbers of the machine, no components). A session's wheel
+  loader and tipper truck say `full` and `falls`; the page (`worlds/norway/session/carried.ts`, used by `shapes.ts` and `way.ts`) draws its own
+  heap in the bucket or the body and its own fall from the lowest edge. The bucket's heap is the loader page's own (`shared/ground.ts`), the
+  drawn stone and the falling stones are those of the page's worked places (`worlds/norway/stone.ts`, `packages/place/chips.ts`); none of these
+  files is changed. Where the part is on the body stands on the body's card (`simulation.values`), read from `/components/…`.
+- **A degree in metres** (same keeper): the session now counts on the shape of the earth that `lon` and `lat` are measured on, not on a ball.
+  The page's copy of that sum (`allIn` in `worlds/norway/session/line.ts`) follows, held to the session's three cases.
+

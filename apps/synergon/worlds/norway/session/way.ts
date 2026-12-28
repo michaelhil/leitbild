@@ -14,7 +14,7 @@
 // The height under the wheels: where the engine says which road of the map a vehicle is on and how far along, and the page draws the edition of the
 // map the engine reads, the wheels stand on that road as the page draws it (a bridge's deck, a tunnel's floor). Where the page draws another edition
 // it says so, and every vehicle stands on the ground at its place: the page then decides nothing about a road it cannot know to be the same.
-import type { Row, Stepper } from "@leitbild/street"; import type { Control } from "../../../shared/simulation.ts"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { jointsOf, Shapes } from "./shapes.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
+import type { Row, Stepper } from "@leitbild/street"; import type { Control } from "../../../shared/simulation.ts"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { Carried } from "./carried.ts"; import { cardOf, Shapes } from "./shapes.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
 import { createMoment } from "./between.ts"; import { Laid, onStone } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import { Sayings } from "./sayings.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, handsOf, isBody, jointed, momentOf, offeredOf, posed, roadsOf, shownOf, type Joints, type On, type Shown } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most. */ const MOST = 40, ON = 3;
@@ -38,7 +38,7 @@ export class InSession implements Way {
   readonly title = "Drive (session)"; readonly road = false; readonly widest = { way: ["← 995 m"] }; at: Spot;
   /** The page's own drive, for its table of keys and readings alone: it never begins. */ private readonly like = new Drive(); get controls(): readonly Control[] { return [...this.like.controls, ...this.buttons.map((b): Control => ({ signal: b.signal, label: b.label, ends: ["", b.label], from: 0, by: [[], [b.key]], simple: true }))]; } get readings() { return this.like.readings; }
   /** Under which names the action takes the two hands; the actions the components in the vehicle offer, and what they say; which joint of its body goes by which name. */
-  private names = { wheel: "wheel", go: "go" }; private buttons: Button[] = []; private readonly sayings = new Sayings(); private joints?: Joints;
+  private names = { wheel: "wheel", go: "go" }; private buttons: Button[] = []; private readonly sayings = new Sayings(); private joints?: Joints; /** The stone its own machine holds and lets fall, where its card says a bucket or a tipping body. */ private carried?: Carried;
   /** The loose stone of the session's ground, where it has one. */ private readonly ground = new Laid();
   private readonly chase = new Chase(false); private readonly cars = new Cars(); private readonly shapes = new Shapes(); private car?: Vehicle; /** The body the page's own vehicle is drawn with: what its visual names, or the page's usual one. */ private drawnAs?: string; private coming?: Promise<Vehicle | undefined>; private begun = 0;
   /** The look held open; the visuals of each definition as far as they are known; the words that wait to be drawn, and how the last one drawn out stood. */
@@ -85,12 +85,13 @@ export class InSession implements Way {
     // the body its visual names, as the library has it; where it names none, or the library has none of that name, the page's usual one
     const body = this.heard[0]!.me!.body, named = body === undefined ? undefined : await vehicle(body, false); if (mine !== this.begun) return named?.gone();
     const as = named ? body! : "usual"; if (body !== undefined && !named) this.tell(`This page's library has no body "${body}": it draws its usual vehicle.`);
-    if (named) { const joints = await jointsOf(body!); if (mine !== this.begun) return named.gone(); this.joints = joints; }
-    if (!this.car || this.drawnAs !== as) { const car = named ?? await (this.coming ??= vehicle()); if (mine !== this.begun) return; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } this.car?.gone(); world.compile(car.root); this.car = car; this.drawnAs = as; if (!named) this.coming = undefined; } else named?.gone();
+    const card = named ? await cardOf(body!) : undefined; if (named) { if (mine !== this.begun) return named.gone(); this.joints = card!.joints; }
+    if (!this.car || this.drawnAs !== as) { const car = named ?? await (this.coming ??= vehicle()); if (mine !== this.begun) return; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } this.carried?.gone(); this.carried = undefined; this.car?.gone(); this.car = car; this.drawnAs = as; if (!named) this.coming = undefined; } else named?.gone();
+    this.carried ??= named ? Carried.of(this.car, card!.values, world.scene) : undefined; world.compile(this.car.root);
     const p = this.pose(world, this.heard[0]!); this.at = spotOf(p); world.scene.add(this.car.root);
   }
   /** Somebody walks or flies on: the hands are off, and the cab is left for another. */
-  leave() { this.begun++; this.off(); this.watch?.close(); this.watch = undefined; this.car?.root.removeFromParent(); this.cars.clear(); this.shapes.clear(); this.ground.clear(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
+  leave() { this.begun++; this.off(); this.watch?.close(); this.watch = undefined; this.carried?.gone(); this.carried = undefined; this.car?.root.removeFromParent(); this.cars.clear(); this.shapes.clear(); this.ground.clear(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
 
   /** The visuals of a definition, once they have come: nothing while they are asked for, null where it has none. */
   private readonly visualsOf = (of: string) => this.visuals.has(of) ? this.visuals.get(of) ?? null : undefined;
@@ -147,6 +148,8 @@ export class InSession implements Way {
     if (b !== a && Math.abs(q.ms) > .5 && step > 0) this.wheel = Math.atan(car.wheelbase * (turned(p.yaw, q.yaw, 1) - p.yaw) / step / q.ms);
     // its joints as its engine says them; else its wheels as its speed and its turning move them
     if (b.me && jointed(this.joints, b.me.says)) car.pose(posed(this.joints, a.me?.says, b.me.says, f)); else car.move(dt, ms, this.wheel, new Set(b !== a && Math.abs(q.ms) < Math.abs(p.ms) - .02 ? ["brake"] : ms < -.05 ? ["reverse"] : []));
+    // the stone in its bucket or its body, as full as its engine says, and what falls from it
+    if (b.me && this.carried?.show(on(a.me?.says.full ?? b.me.says.full ?? 0, b.me.says.full ?? 0), b.me.says.falls ?? 0, dt, (px, pz) => this.shapes.under(world, undefined, px, pz))) world.moved = true;
     return { ...this.chase.step(world, dt, car, yaw, { ...h, at: {} }, Math.abs(ms)), note: this.t < this.noteUntil ? this.note : "", without: BY_ITSELF, says: { speed: `${Math.round(Math.abs(q.ms) * 3.6)} km/h`, way: "–" } };
   }
   private tell(text: string, seconds = 4) { this.note = text; this.noteUntil = this.t + seconds; }

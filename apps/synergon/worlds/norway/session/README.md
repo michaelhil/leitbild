@@ -102,8 +102,14 @@ whole edition as soon as the server of the sessions is given that folder.
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
 - **In a train the page only looks.** Its doors, the people who wait and the sound follow what the sight says; the desk screens in the cab are not
   told by the session yet.
-- **The stone in a bucket, on a truck's body and in the air is not drawn.** The session does not tell it yet. The heap and everything that lies
-  on the ground is drawn as told, so stone leaves the heap when it is dug and appears on the ground when it has landed.
+- **The stone in a bucket, in a truck's body and in the air is the page's own picture** (`carried.ts`). A machine says how full it is (`full`,
+  0 to 1) and how much falls from it (`falls`, kg a second), by the names its "3d" visual shows them under; it says no stone. The page lays its
+  own heap into the bucket (as steep as stone lies at the bucket's tilt, as on the loader's own page) or the tipping body (a low heap, highest in
+  the middle), where the body's card of the library says that part is, and lets its own stones fall from the lowest edge while `falls` is above 0.
+  A body whose card says neither part is drawn without. How the load really lies in a truck is not told, so every viewer sees the same amount
+  and not the same heap; what lies on the ground is drawn as told, for everybody alike.
+- **Stone that falls ends on the ground, on the loose stone there, or 1.4 m up where another machine stands under it.** The page does not know
+  the other machine's shape: over a truck the stones stop at about the height of its floor.
 - **The ground is as new as the last answer, the machines a little older.** A part of the ground is laid as soon as it is told; a machine is
   drawn a tenth of a second behind, between two answers. Where a bucket cuts into the heap the two can be a hand's breadth apart for a moment.
 - **A look held open at everything is told a quarry's ground with the rest**: about 30 to 80 thousand signs a second while stone moves. The page

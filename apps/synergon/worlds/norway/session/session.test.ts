@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -172,26 +172,43 @@ test("where what is inside is: worked out from the look's own place and each pla
     table: { at: { pos: [4, 2, 0], turn: 90 }, contains: { cup: { at: { pos: [1, 0, .8] } } } }, loose: { contains: { thing: {} } } } };
   const all = allIn("/", use), where = (name: string) => all.get(name)!.where;
   expect(where("/")).toBeUndefined(); expect(where("/work")).toEqual({ lon: 11.4741, lat: 59.0042, up: 109.1, turn: 0 });
-  expect(where("/work/loader")).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
-  expect(where("/work/loader/boom")).toEqual({ lon: 11.474435299, lat: 59.004244162, up: 111.9, turn: 127.5 });
-  expect(where("/work/loader/boom/bucket")).toEqual({ lon: 11.474397488, lat: 59.004266586, up: 111, turn: 142.5 });
-  expect(where("/work/parked")).toEqual({ lon: 11.474309326, lat: 59.004137118, up: 109.5, turn: 30 }); expect(where("/work/parked/seat")).toEqual({ lon: 11.474313391, lat: 59.004142476, up: 111.5, turn: 30 });
+  expect(where("/work/loader")).toEqual({ lon: 11.474456718, lat: 59.004229175, up: 110.3, turn: 127.5 });
+  expect(where("/work/loader/boom")).toEqual({ lon: 11.474434473, lat: 59.004244132, up: 111.9, turn: 127.5 });
+  expect(where("/work/loader/boom/bucket")).toEqual({ lon: 11.474396755, lat: 59.004266541, up: 111, turn: 142.5 });
+  expect(where("/work/parked")).toEqual({ lon: 11.474308811, lat: 59.004137161, up: 109.5, turn: 30 }); expect(where("/work/parked/seat")).toEqual({ lon: 11.474312865, lat: 59.004142515, up: 111.5, turn: 30 });
   // one whose engine says a place on the earth is there by that, and is told no `where`; what is in it is counted from there
-  expect(where("/work/truck")).toBeUndefined(); expect(where("/work/truck/body")).toEqual({ lon: 11.474808949, lat: 59.004612662, up: 111.3, turn: 250 });
+  expect(where("/work/truck")).toBeUndefined(); expect(where("/work/truck/body")).toEqual({ lon: 11.474808927, lat: 59.004612653, up: 111.3, turn: 250 });
   // nothing around says a place on the earth: metres from "/"; and nothing says where at all: no `where`
   expect(where("/table")).toEqual({ pos: [4, 2, 0], turn: 90 }); expect(where("/table/cup")).toEqual({ pos: [4, 3, .8], turn: 90 }); expect(where("/loose/thing")).toBeUndefined();
+  // a degree is as many metres as the earth has there (WGS 84), not as a ball has: the session's three cases, a scenario not turned and a thing put so many metres east and north in it
+  for (const [lon, lat, east, north, toLon, toLat] of [[10, 59, 50, 50, 10.000869939, 59.000448853], [10.6535, 59.4323, -120, 200, 10.651385582, 59.434095290], [25.7, 71.1, 1000, -350, 25.727649637, 71.096863114]] as const)
+    expect(allIn("/", { contains: { s: { at: { lon, lat }, contains: { thing: { at: { pos: [east, north, 0] } } } } } }).get("/s/thing")!.where).toEqual({ lon: toLon, lat: toLat, up: 0, turn: 0 });
   // a look at the machine alone begins with the `where` the look tells of it: its parts come to the same places, within what its rounding and
   // the earth's bend leave over some metres (2 cm), and the look's own `where` stays as told
-  const alone = allIn("/work/loader", { ...use.contains!.work!.contains!.loader!, where: { lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 } });
-  expect(alone.get("/work/loader")!.where).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
+  const alone = allIn("/work/loader", { ...use.contains!.work!.contains!.loader!, where: { lon: 11.474456718, lat: 59.004229175, up: 110.3, turn: 127.5 } });
+  expect(alone.get("/work/loader")!.where).toEqual({ lon: 11.474456718, lat: 59.004229175, up: 110.3, turn: 127.5 });
   for (const name of ["/work/loader/boom", "/work/loader/boom/bucket"]) { const a = placeOf(alone.get(name)!.where)!, b = placeOf(where(name))!; expect(Math.hypot(a.east - b.east, a.north - b.north)).toBeLessThan(.02); expect(a.yaw).toBeCloseTo(b.yaw, 9); expect((alone.get(name)!.where as { up: number }).up).toBeCloseTo((where(name) as { up: number }).up, 9); }
   // a moved machine tells only itself: laid over what was held, its parts are somewhere else at once
   const moved = allIn("/", laidOver(use, { contains: { work: { contains: { loader: { variables: { at: { pos: [21.5, 3.25, 1.2], turn: 127.5 } } } } } } }));
   const was = placeOf(where("/work/loader/boom/bucket"))!, now = placeOf(moved.get("/work/loader/boom/bucket")!.where)!; const went = Math.hypot(now.east - was.east, now.north - was.north);
-  // a metre of the session: it counts a degree of longitude on a ball, which at 59 degrees north is a quarter of a hundredth short of the grid's
-  expect(went).toBeGreaterThan(.995); expect(went).toBeLessThan(1.005);
+  // a metre of the session is one on the earth as `lon` and `lat` are measured; the page's grid is under a thousandth off that here
+  expect(went).toBeGreaterThan(.999); expect(went).toBeLessThan(1.001);
   expect(moved.get("/work/parked/seat")!.where).toEqual(where("/work/parked/seat"));
   // and what is drawn reads it: a part with a body is put where the sum says
-  expect(shownOf(all.get("/work/parked")!, CAR)!.place.east).toBeCloseTo(national(11.474309326, 59.004137118)[0], 6);
+  expect(shownOf(all.get("/work/parked")!, CAR)!.place.east).toBeCloseTo(national(11.474308811, 59.004137161)[0], 6);
+});
+
+test("stone in a machine: how full it is and what falls from it are read from its visual, and the heap in a tipping body holds as much as a level load", () => {
+  // the two numbers come as every number a "3d" visual shows does, by the picture's names
+  const machine: Visuals = { "3d": { body: "machine/tipper-truck", size: [8.71, 2.55, 3.13], shows: { speed: "ahead", full: "full", falls: "falls" } } };
+  const says = shownOf({ name: "/truck", contains: [], of: "quarry/tipper-truck", variables: { at: { lon: 11.4748, lat: 59.0046, up: 0, turn: 250 }, ahead: 0, full: .62, falls: 840 } }, machine)!.says;
+  expect(says.full).toBe(.62); expect(says.falls).toBe(840);
+  // one that says neither is drawn with no stone and no fall
+  expect(shownOf({ name: "/car", contains: [], variables: { at: { lon: 11.4748, lat: 59.0046 }, speed: 3 } }, CAR)!.says.full).toBeUndefined();
+  // the page's own heap in a body of 58 by 24 squares, level at 0.62 m (in hundred-thousandths of a metre): as much as lies level, a quarter higher in the middle, half as high in the corners
+  const n = 58, m = 24, level = 62_000, heights = new Int32Array(n * m); heapedIn(heights, n, m, level);
+  expect(heights.reduce((sum, h) => sum + h, 0) / (n * m) / level).toBeCloseTo(1, 3);
+  expect(heights[12 * n + 29]! / level).toBeCloseTo(1.25, 2); expect(heights[0]! / level).toBeCloseTo(.5, 1); expect(Math.min(...heights)).toBeGreaterThan(0);
+  heapedIn(heights, n, m, 0); expect(Math.max(...heights)).toBe(0);
 });
 

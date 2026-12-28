@@ -33,7 +33,10 @@ export function laidOver(before: Use | undefined, said: Use): Use {
   if (said.contains) { const all: Record<string, Use | null> = { ...before?.contains }; for (const [name, use] of Object.entries(said.contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name] ?? undefined, use); now.contains = all; }
   return now as Use;
 }
-/** Metres of one degree of latitude, as the session counts. */ const DEGREE = 111_319.49;
+/** The shape of the earth `lon` and `lat` are measured on (WGS 84), as the session counts: flatter than a ball, and more so towards the poles. */
+const flatter = (lat: number) => 1 - 0.00669438 * Math.sin(lat * Math.PI / 180) ** 2;
+/** Metres of one degree of `lat` there, and of one of `lon`. At a pole there are none of the second: it is held a little above 0. */
+const metresOfLat = (lat: number) => 110_574.28 / flatter(lat) ** 1.5, metresOfLon = (lat: number) => 111_319.49 * Math.max(Math.cos(lat * Math.PI / 180), 1e-9) / Math.sqrt(flatter(lat));
 /** Where something is: on the earth, or in metres from what is around it; `turn` in degrees to the left. */
 type At = { readonly lon: number; readonly lat: number; readonly up?: number; readonly turn?: number } | { readonly pos: readonly [number, number, number]; readonly turn?: number };
 /** So far on the way in: a point of the earth, or "/" where nothing around says one; metres from there; how it is turned; whether anything said where. */
@@ -54,7 +57,7 @@ const further = (so: SoFar, at: At | undefined): SoFar => {
 /** As a look would tell it: in degrees where it is on the earth or in something that is, else in metres from "/". */
 const told = ({ earth, off, turn }: SoFar): Data => {
   const turned = exact(((turn % 360) + 360) % 360); if (!earth) return { pos: [exact(off[0]), exact(off[1]), exact(off[2])], turn: turned };
-  return { lon: exact(earth.lon + off[0] / (DEGREE * Math.max(Math.cos(earth.lat * Math.PI / 180), 1e-9))), lat: exact(earth.lat + off[1] / DEGREE), up: exact(earth.up + off[2]), turn: turned };
+  return { lon: exact(earth.lon + off[0] / metresOfLon(earth.lat)), lat: exact(earth.lat + off[1] / metresOfLat(earth.lat)), up: exact(earth.up + off[2]), turn: turned };
 };
 /** Every component in what is held, by its full name, the one looked at first. The look says `where` of that one alone; of each one inside it is
  *  worked out here, as the session does it: from the place around it and where its engine has moved it to (its variable `at`), else where it is put.
