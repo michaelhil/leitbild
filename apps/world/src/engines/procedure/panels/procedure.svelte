@@ -66,7 +66,7 @@
   {#if lines.length > 0}
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
-  {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
+  {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul class:numbered={otherwise.every(line => /^\d+\. /.test(line))}>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
   {#key now.name}{@render reasons('Why', because)}{/key}
   {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
@@ -93,6 +93,8 @@
 <style>
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } select { max-width: 100%; }
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
+  /* Its lines begin with a number of their own. */
+  .numbered { list-style: none; padding-left: 0; }
   h4 { font-size: 13px; margin: 6px 0 0; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 2px 8px 2px 0; text-align: left; font-weight: 400; vertical-align: top; }
 </style>

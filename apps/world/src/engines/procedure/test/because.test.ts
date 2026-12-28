@@ -18,8 +18,8 @@ plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ },
 const OF_ALL = ['The limits are our own choice.', 'Steam holds in every step.'], OF_ONE = ['Each bus feeds half of the pumps.', 'With both dead the air cooling needs no power.'], WAY = 'One bus is enough for the next step.'
 const own: Definition[] = [
   { form: 'definition/1', name: 'tools/buses', of: 'tools/procedure', means: 'Look at the buses.', parameters: { label: { means: 'What it is called.', is: 'Buses' }, because: { means: 'Where its limits come from.', is: OF_ALL } }, contains: {
-    power: { of: 'tools/procedure/step', parameters: { number: 1, label: 'Check that both buses have power', does: ['Both buses: POWERED.'], because: OF_ONE }, contains: { on: { of: 'tools/procedure/way', parameters: { label: 'Go on', because: WAY } } } },
-    close: { of: 'tools/procedure/step', parameters: { number: 2, label: 'Close it' } } } },
+    power: { of: 'tools/procedure/step', parameters: { number: 1, label: 'Check that both buses have power', does: ['Both buses: POWERED.'], because: OF_ONE, otherwise: ['1. IF a bus is dead, THEN close it.', '2. Go on.'] }, contains: { on: { of: 'tools/procedure/way', parameters: { label: 'Go on', because: WAY } } } },
+    close: { of: 'tools/procedure/step', parameters: { number: 2, label: 'Close it', otherwise: ['Wait.'] } } } },
   { form: 'definition/1', name: 'tools/try', means: 'A procedure, a desk and an AI that only sees.', contains: {
     desk: { of: 'people/desk' }, reader: { of: 'people/desk', role: { for: ['ai'], sees: ['procedure'], requests: [], changes: [] } }, procedure: { of: 'tools/buses' } } },
 ]
@@ -60,9 +60,11 @@ test('the panel shows both reasons closed, that of the step before its ways, and
   expect(first).toMatch(new RegExp(`<p[^>]*>${WAY}</p>`))
   const places = ['Both buses: POWERED.', '<summary>Why<', WAY, 'Where its limits come from'].map(one => first.indexOf(one))
   expect(places).toEqual([...places].sort((a, b) => a - b))
+  // A line with a number of its own has no bullet before it.
+  expect(first).toMatch(/<ul class="[^"]*numbered[^"]*"><li>1\. IF/)
   // A step without a reason has nothing to open.
   await act('/procedure/power', 'confirm', { way: 'on', why: 'to see' })
-  expect(await drawn()).toContain('Close it'); expect(await drawn()).not.toContain('<summary>Why<')
+  expect(await drawn()).toContain('Close it'); expect(await drawn()).toMatch(/<ul(?![^>]*numbered)[^>]*><li>Wait\./); expect(await drawn()).not.toContain('<summary>Why<')
 })
 
 test('a title at the beginning of a reason stands apart from its text; a text is cut by its height on the page, and not for a few lines', () => {
