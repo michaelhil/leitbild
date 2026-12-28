@@ -28,6 +28,8 @@ test('the card of a call and of a unit show what was done by what is so now, and
   const sent = await drawn('call', CALL)
   expect(sent).toContain('On the way: A4')
   expect(await drawn('unit', AMB)).toContain('Last order: send')
+  const desk = await drawn('desk', DISPATCH)
+  expect(desk).toContain('How it went so far'); expect(desk).toMatch(/1 call: 0 reached in time, 1 still waits/)
   expect(await act(CALL, 'close', {})).toMatchObject({ done: true })
   const closed = await drawn('call', CALL)
   expect(closed).not.toContain('On the way: ')

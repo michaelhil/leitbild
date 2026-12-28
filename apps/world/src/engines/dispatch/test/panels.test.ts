@@ -7,6 +7,7 @@ import { followed, visualOf } from '../../../views/visuals.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
+import { outcomeInWords, outcomesOf } from '../outcomes.ts'
 import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
@@ -254,4 +255,13 @@ test('a unit says what it can bring, as its definition names it, and what is on 
   expect((await seenIn('halden-emergency', ['/exercise/ambulance/amb-4']))[0]![1]).toMatch(/^carries up to \d+$/)
   const said = saidByDispatch({ all: new Map([['/d', { name: '/d', contains: [], parameters: { priorities: { list: [] }, loads: { acute: { label: 'Acute' } } } }]]) } as never)
   expect(carriesOf({ name: '/u', label: 'U', moves: true, brings: '', is: { load: { acute: 1 }, 'carry-capacity': 2 } }, said)).toBe('1 acute on board, carries up to 2')
+})
+test('how it went is counted for each priority: in time, late, still waiting, and closed with nobody there', async () => {
+  const call = (name: string, rank: number, target: number | undefined, is: Named<Data>): Call => ({ name, label: name, rank, priority: `P${rank + 1}`, ownTarget: false, ...(target === undefined ? {} : { target }), is })
+  const calls = [call('/e', 1, undefined, { 'came in': 0, 'reached at': 900 }), call('/a', 0, 480, { 'came in': 60, 'reached at': 300 }), call('/b', 0, 480, { 'came in': 0, 'reached at': 600 }), call('/c', 0, 480, { 'came in': 100 }), call('/d', 0, 480, { 'came in': 900 }), call('/f', 0, 240, { 'came in': 0, 'closed at': 50 })]
+  const { each, all } = outcomesOf(calls, 1_000)
+  expect(each).toEqual([{ priority: 'P1', calls: 5, inTime: 1, late: 1, waits: 2, overdue: 1, missed: 1, timed: true, average: 420, longest: 600 }, { priority: 'P2', calls: 1, inTime: 1, late: 0, waits: 0, overdue: 0, missed: 0, timed: false, average: 900, longest: 900 }])
+  expect([all.calls, all.inTime + all.late + all.waits + all.missed]).toEqual([6, 6])
+  expect(each.map(outcomeInWords)).toEqual(['5 calls: 1 reached in time, 1 late, 2 still wait (1 overdue), 1 closed with no unit there; first unit there after 7:00 on average, 10:00 at most', '1 call: 1 reached; first unit there after 15:00'])
+  expect(outcomeInWords(outcomesOf([], 0).all)).toBe('0 calls: 0 reached')
 })
