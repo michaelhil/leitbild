@@ -36,6 +36,9 @@ export type Reach = {
   hold(component: string, action: string, sent: Named<Data>, told?: (answer: Answer) => void): HeldRequest
   /** Shows the card of a component. */
   choose(component: string): void
+  /** Whether a component was opened on this page before: its card, or by a panel that said so with `opens`. The page keeps it, and nobody else is told. */
+  isOpened(component: string): boolean
+  opens(component: string): void
 }
 export type PanelGiven = Reach & {
   readonly held: Held

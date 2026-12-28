@@ -32,7 +32,7 @@ export const reachAlone = (client: Client, session: string, { watches, definitio
       return role === undefined ? { done: false, because: 'role', why: isScreen ? 'Nobody can work a panel on a screen.' : `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent)
     },
     hold: (component, action, sent, told = () => undefined) => its.hold(from(component, action) ?? '', component, action, sent, told),
-    // There is no card here.
-    choose: () => undefined,
+    // There is no card here, and what is opened in the panel the page keeps (PanelAlone.svelte).
+    choose: () => undefined, isOpened: () => false, opens: () => undefined,
   }
 }

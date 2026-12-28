@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -160,6 +160,11 @@ test('one line counts the open calls by how far they are, the longest wait, the 
   const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], accepting: true }), unit(false, { accepts: ['acute'], accepting: false }), unit(false, {})]
   expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
   expect(countsOf([], [], said, 400)).toBe('No calls waiting')
+})
+
+test('a call is new until it was opened here or somebody was sent to it', () => {
+  const call = (does: string): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', is: { does } }), no = () => false, yes = (name: string) => name === '/c'
+  expect([isNew(call('waits'), no), isNew(call('waits'), yes), isNew(call('units on the way'), no), isNew(call('closed'), no)]).toEqual([true, false, false, false])
 })
 
 test('the list says of a unit how soon it is there, or why it does not come into question, as the engine told it', async () => {
