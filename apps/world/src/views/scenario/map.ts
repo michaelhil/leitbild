@@ -2,6 +2,7 @@
 import { createBaseMap } from '@shared/map'
 import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
 import type { LonLat } from '../visuals.ts'
+import { type ToLay, createAsides } from './asides.ts'
 import { drawingOf, drawingOfAll } from './found.ts'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
@@ -24,6 +25,7 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
   const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
   const together = new Map<DrawingOfAll, { readonly drawing: ReturnType<DrawingOfAll>; readonly told: readonly Shown[]; readonly pointed: ReadonlySet<string> }>()
+  const asides = createAsides(map)
   let opened = false, isStyled = false
   const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
   map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
@@ -34,10 +36,12 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   }
   /** Come nearer, and there are few enough in sight to be drawn whole again. */
   const crowd = (): void => {
-    const bounds = drawn.size > MANY ? map.getBounds() : undefined
-    let inSight = 0
-    if (bounds !== undefined) for (const { shown: { at } } of drawn.values()) if (at !== undefined && bounds.contains([at.lon, at.lat])) inSight += 1
-    given.element.classList.toggle('many', inSight > MANY)
+    const bounds = drawn.size > MANY ? map.getBounds() : undefined, all: readonly ToLay[] = [...drawn.values()]
+    const inSight = bounds === undefined ? all : all.filter(({ shown: { at } }) => at !== undefined && bounds.contains([at.lon, at.lat])), isMany = inSight.length > MANY
+    given.element.classList.toggle('many', isMany)
+    // Dots have no names, and lie where they are.
+    if (isMany) for (const { drawing } of all) drawing.aside?.(undefined)
+    asides.lay(isMany ? [] : inSight)
   }
   map.on('moveend', crowd)
   return {
@@ -74,6 +78,6 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
     },
-    end: () => { for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
+    end: () => { asides.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
   }
 }

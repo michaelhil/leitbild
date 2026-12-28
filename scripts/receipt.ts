@@ -18,7 +18,11 @@ export interface Run {
   readonly notRun: ReadonlyArray<string>
   /** What cannot run on this kind of machine (Windows), by name. */
   readonly leftOut?: ReadonlyArray<string>
+  /** The frozen plant's test files this run left out (frozen.ts), and the earlier run that stands for them. */
+  readonly unchanged?: Unchanged
 }
+/** Test files a whole check did not run, because nothing they stand on has changed since the run of `at` on `code` ran and passed them. */
+export interface Unchanged { readonly files: ReadonlyArray<string>; readonly why: string; readonly at: string; readonly code: string; readonly receipt: string }
 export interface Receipt { readonly tree: string; readonly knowledge: string; readonly runs: ReadonlyArray<Run> }
 
 export const bunHere = `${Bun.version}+${Bun.revision} ${process.platform}-${process.arch}`
@@ -26,8 +30,9 @@ export const bunHere = `${Bun.version}+${Bun.revision} ${process.platform}-${pro
  *  without the apps that have a check of their own (own-check.ts): a change there leaves the receipt standing. */
 export const receiptFile = async (codeRoot: string, code: string, knowledge: string): Promise<{ readonly path: string; readonly tree: string }> => {
   const tree = await leitbildTree(codeRoot, await git(codeRoot, 'rev-parse', '--verify', `${code}^{commit}`))
-  return { tree, path: join(await git(codeRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'leitbild-checks', `${tree}-${knowledge}.json`) }
+  return { tree, path: join(await receiptFolder(codeRoot), `${tree}-${knowledge}.json`) }
 }
+export const receiptFolder = async (codeRoot: string): Promise<string> => join(await git(codeRoot, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'leitbild-checks')
 /** What GitHub's workflow answers, or null when it cannot be asked: a release then stands on this machine's receipt alone. */
 const askGithub = async (root: string, path: string): Promise<any> => {
   try {
@@ -84,6 +89,8 @@ export const requireReceipt = async (codeRoot: string, code: string, knowledge: 
   if (last.result === 'failed') console.warn(`RELEASED ALTHOUGH THESE FAILED (--force-check, ${last.at}): ${failedJobs(last).join(', ')}. Say why in the log.`)
   console.log(`The whole check passed on exactly these files at ${last.at}: ${last.tests.pass} tests in ${Math.round(last.seconds / 60)} minutes`)
   if (last.leftOut !== undefined) console.log(`Left out of it on this machine: ${last.leftOut.length} (named in the receipt)`)
+  // A release never looks more checked than it was.
+  if (last.unchanged !== undefined) console.log(`Left out of it, ${last.unchanged.files.length} test files (named in the receipt): ${last.unchanged.why}`)
   // Passing after a failure on the same files means a check that does not always say the same: the person who releases sees it.
   const before = receipt!.runs.slice(0, -1).filter(run => run.result === 'failed').flatMap(run => run.jobs.filter(job => !job.ok).map(job => `${job.name} (${run.at})`))
   if (before.length > 0) console.warn(`On the same files these failed in an earlier run: ${before.join(', ')}`)

@@ -670,20 +670,60 @@
       }
       ],
       "edges": [
-      { "id": "inverter-a-to-delta-t-channel-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-delta-t-channel-c", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-steamGeneratorReliefValveA-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-steamGeneratorReliefValveC-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-auxFeedwaterValveA-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-auxFeedwaterValveC-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-auxFeedwaterTurbineSteamValveC-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-a-to-delta-t-channel-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-delta-t-channel-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-delta-t-channel-c",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-delta-t-channel-c.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-steamGeneratorReliefValveA-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-steam-generator-relief-valve-a-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-steamGeneratorReliefValveC-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-steam-generator-relief-valve-c-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-auxFeedwaterValveA-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-aux-feedwater-valve-a-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-auxFeedwaterValveC-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-aux-feedwater-valve-c-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-auxFeedwaterTurbineSteamValveC-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-aux-feedwater-turbine-steam-valve-c-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "safety-bus-a-to-integrated-charger-a",
       "mediumKind": "electric-ac",
       "bindings": [{ "role": "conducting", "ref": "safety-bus-a.energized", "quantity": "state", "unit": "" }],
       "auxiliary": true
       },
-      { "id": "inverter-a-to-discretionary-load-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-a-to-discretionary-load-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-discretionary-load-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "turbine-generator-to-unit-aux-transformer",
       "mediumKind": "electric-ac",
@@ -720,8 +760,18 @@
       "bindings": [{ "role": "conducting", "ref": "diesel-breaker-a.ordered-closed", "quantity": "state", "unit": "" }],
       "auxiliary": true
       },
-      { "id": "battery-a-to-inverter-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
-      { "id": "inverter-a-to-controls-load-a", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "battery-a-to-inverter-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "battery-a-to-inverter-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
+      {
+      "id": "inverter-a-to-controls-load-a",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-a-to-controls-load-a.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       { "id": "s0.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
       { "id": "s1.edge", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true }
       ]

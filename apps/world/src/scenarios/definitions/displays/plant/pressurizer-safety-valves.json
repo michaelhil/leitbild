@@ -160,11 +160,26 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-safety-valves-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-      { "id": "pressurizer-relief-header-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+      {
+      "id": "pressurizer-safety-valves-to-tank",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-safety-valves-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "pressurizer-relief-header-to-tank",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-relief-header-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       { "id": "pressurizer>pressurizer.safetyValves:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
       { "id": "s0.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-      { "id": "s1.edge", "mediumKind": "steam", "bindings": [], "auxiliary": true }
+      {
+      "id": "s1.edge",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-relief-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
       ]
       }
     },
@@ -219,6 +234,14 @@
       "ref": "pressurizer.relief-valve-flowing",
       "turns": {},
       "states": [{ "value": "on", "label": "PORV flow", "active": true }, { "value": "off", "label": "PORV no flow" }]
+      },
+      {
+      "label": "Pressurizer PORV tailpipe temperature · PZR → Relief header",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "pressurizer-relief-to-tank.temperature",
+      "traced": true,
+      "limits": [{ "at": 70, "says": "alarm high" }]
       },
       {
       "label": "Pressurizer level deviation from program",

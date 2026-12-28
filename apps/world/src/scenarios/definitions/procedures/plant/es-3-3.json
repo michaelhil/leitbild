@@ -29,10 +29,10 @@
           "list": [
             { "label": "STEAM-DUMP: Condenser steam dump availability (auto-permissive flag)" },
             { "label": "AEJ-RAD: Condenser air-ejector radiation monitor" },
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" }
           ]
         }
       },
@@ -89,10 +89,10 @@
         ],
         "reads": {
           "list": [
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" }
           ]
         }
       },

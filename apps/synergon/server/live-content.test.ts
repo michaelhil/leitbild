@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { spawn, spawnSync } from "bun";
 import { loadEditions } from "./room-library.ts";
 import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
-import { newRoom, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
+import { newRoom, openScene, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
+import { standingScenes } from "../scenes/standing.ts";
 import { createRoomApi } from "./room-api.ts";
 import { placeCommon } from "./scene-answers.ts";
 import { LiveReader } from "./test-support.ts";
@@ -976,6 +977,15 @@ describe("simulation.start and simulation.stop", () => {
     expect(committed.publicSites).not.toContain(fieldwork.origin);
     for (const e of committed.demo!) expect(committed.apps.find(a => a.id === e.app)?.items.find(i => i.id === e.item)?.views.some(v => v.id === e.view)).toBe(true);
     expect(committed.demo!.filter(e => e.screen === "S_mon_screen").map(e => [e.part, e.app, e.view])).toEqual([["station-a", "fieldwork", "camera:EX-04"], ["station-b", "fieldwork", "camera:GC-02"]]);
+  });
+  test("LFR-01 started in its control room goes on the middle desk, the supervisor's and the first wall display, and on no other screen", () => {
+    const room = standingScenes(lib.catalog).find(s => s.label === "LFR-01, control room")!;
+    const context: ContentCtx = { content: { apps: loadLiveApps({ public: true }), mode: "public", self: SELF }, seen: new Map() };
+    const r = roomCommand(openScene(room.id, room.label, room.assets), lib.catalog, { id: "simulation.start", args: { app: "leitbild", item: "lfr-01" } }, 0, context).result as { assigned: { part: string; screen: string; view: string }[] };
+    expect(r.assigned.map(a => [a.part, a.screen, a.view]).sort()).toEqual([
+      ["console-supervisor", "S_screen_2", "unit-lfr-unit"], ["console-supervisor", "S_screen_3", "dashboard"],
+      ["console-units-3-4", "S_screen_1", "map"], ["console-units-3-4", "S_screen_2", "unit-lfr-unit"], ["console-units-3-4", "S_screen_3", "procedures-lfr-unit"],
+      ["display-1", "S_screen", "unit-lfr-unit"]]);
   });
   test("settings refuse a malformed layout", () => {
     const bad = (demo: unknown) => () => checkLiveApps({ format: "live-surfaces/1", apps: [], publicSites: [], otherSite: "https://other.example", demo }, true);

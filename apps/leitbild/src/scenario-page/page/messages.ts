@@ -69,5 +69,7 @@ export const mineIn = (answer: Answer): { readonly sessions: readonly Listed[]; 
   const all = answer.done && Array.isArray(answer.seen) ? answer.seen as readonly (Listed | Kept)[] : []
   return { sessions: all.filter(each => 'is' in each), kept: all.filter(each => 'means' in each) }
 }
+/** What was refused and what to do instead: with a full stop between them, where the reason has none. */
+export const refusedBy = ({ why = '', instead = '' }: { readonly why?: string; readonly instead?: string }): string => `${why}${/[.!?…][”"')]?$/.test(why) ? '' : '.'} ${instead}`
 /** What an answer says to whoever reads. */
-export const saidBy = (answer: Answer): string => (answer.done ? answer.told ?? 'Done.' : `${answer.why} ${answer.instead}`)
+export const saidBy = (answer: Answer): string => (answer.done ? answer.told ?? 'Done.' : refusedBy(answer))

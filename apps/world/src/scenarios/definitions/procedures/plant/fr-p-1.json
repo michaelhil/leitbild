@@ -31,10 +31,10 @@
         "reads": {
           "list": [
             { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "unit": "degC" },
-            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "unit": "degC" }
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "variable": "rcs-cold-leg-a.temperature", "unit": "K" },
+            { "label": "TE-421-COLD: RCS loop 2 cold-leg temperature", "variable": "rcs-cold-leg-b.temperature", "unit": "K" },
+            { "label": "TE-431-COLD: RCS loop 3 cold-leg temperature", "variable": "rcs-cold-leg-c.temperature", "unit": "K" },
+            { "label": "TE-441-COLD: RCS loop 4 cold-leg temperature", "variable": "rcs-cold-leg-d.temperature", "unit": "K" }
           ]
         }
       },

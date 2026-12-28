@@ -67,13 +67,13 @@
         ],
         "reads": {
           "list": [
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" },
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" },
             { "label": "SI-PUMP-A: High-head SI pump A status", "variable": "safety-injection-pump-a.ordered-running" },
             { "label": "SI-PUMP-B: High-head SI pump B status", "variable": "safety-injection-pump-b.ordered-running" },
-            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "unit": "degC" }
+            { "label": "TE-411-COLD: RCS loop 1 cold-leg temperature", "variable": "rcs-cold-leg-a.temperature", "unit": "K" }
           ]
         }
       },

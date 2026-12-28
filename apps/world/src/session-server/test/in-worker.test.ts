@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { type Answer, type Done, type EngineCode, type Engine, type Named, type Session, readOf, startSession } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn } from '../engine-code.ts'
-import { codeInWorker } from '../in-worker.ts'
+import { codeInWorker, forOneSession } from '../in-worker.ts'
 import { REAL, type Running, one, start, temporary, two } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -77,6 +77,56 @@ test('a look at its session is answered at once with the last finished time, and
   expect(await set).toMatchObject({ done: true })
   expect(after.time!).toBeGreaterThan(before)
   await passed
+})
+
+/** An engine that says how many of its code were started in its worker, and hangs when it is told to. */
+const COUNTING = `let made = 0
+export const engine = started => {
+  if (started.engine === '/none') return { done: false, why: 'it does not want to' }
+  const mine = ++made
+  return {
+    compute: (to, read) => { while (read.component('/x').parameters.hangs) {} return { variables: { '/x': { mine, made, engine: read.engine, bright: read.component('/x').parameters.bright } } } },
+    ...(started.engine === '/a' ? { end: () => {} } : {}),
+  }
+}`
+const reads = (engine: string, more = {}): ReturnType<typeof readOf> => readOf(engine, { '/x': { parameters: { bright: engine, ...more }, variables: {} } }, {})
+const gives = (engine: string, mine: number, made: number) => ({ variables: { '/x': { mine, made, engine, bright: engine } } })
+
+test('the engines of one session with the same code share a worker, each reads its own, and those of another session have another', async () => {
+  await place.write('counting.ts', COUNTING)
+  const all = { counting: codeInWorker(pathToFileURL(join(place.folder, 'counting.ts')).href, 5) }, { counting } = forOneSession(all), { counting: other } = forOneSession(all)
+  const names = ['/a', '/b', '/c', '/d'], engines = await Promise.all(names.map(async name => await counting!(reads(name)) as Engine))
+  expect(await counting!(reads('/none'))).toMatchObject({ done: false, why: 'it does not want to' })
+  // They were started at once, so the worker does not say which of them it started first: each has a number of its own.
+  const first = await Promise.all(engines.map((engine, i) => engine.compute(1, reads(names[i]!)))) as unknown as readonly { readonly variables: { readonly '/x': { readonly mine: number } } }[]
+  const mine = first.map(gave => gave.variables['/x'].mine)
+  expect([...mine].sort()).toEqual([1, 2, 3, 4])
+  expect(first as unknown).toEqual(names.map((name, i) => gives(name, mine[i]!, 4)))
+  const apart = await other!(reads('/a')) as Engine
+  expect(await apart.compute(1, reads('/a'))).toEqual(gives('/a', 1, 1))
+  // Two of them end, one with something to end and one with nothing: the others go on in the same worker.
+  await engines[0]!.end!(); await engines[1]!.end!()
+  expect(await engines[2]!.compute(2, reads('/c'))).toEqual(gives('/c', mine[2]!, 4))
+  await expect((async () => engines[0]!.compute(2, reads('/a')))()).rejects.toThrow('it has ended')
+  await Promise.all([engines[2]!, engines[3]!, apart].map(engine => engine.end!()))
+  // The last one took the worker with it; what is started after that has a new one.
+  const again = await counting!(reads('/a')) as Engine
+  expect(await again.compute(1, reads('/a'))).toEqual(gives('/a', 1, 1))
+  await again.end!()
+})
+
+test('one that never ends takes the others in its worker with it, each is told why, and another session goes on', async () => {
+  await place.write('counting.ts', COUNTING)
+  const all = { counting: codeInWorker(pathToFileURL(join(place.folder, 'counting.ts')).href, 1) }, { counting } = forOneSession(all), { counting: other } = forOneSession(all)
+  const [first, second, apart] = [await counting!(reads('/a')) as Engine, await counting!(reads('/b')) as Engine, await other!(reads('/c')) as Engine]
+  const said = (engine: Engine, name: string, more = {}): Promise<unknown> => (async () => engine.compute(1, reads(name, more)))().catch((failure: Error) => failure.message)
+  expect(await Promise.all([said(first, '/a', { hangs: true }), said(second, '/b')])).toEqual([
+    'it was not done within 1 seconds, and its worker was stopped', 'an engine that shares its worker held it up: it was not done within 1 seconds, and its worker was stopped',
+  ])
+  expect(await said(apart, '/c')).toEqual(gives('/c', 1, 1))
+  const again = await counting!(reads('/b')) as Engine
+  expect(await said(again, '/b')).toEqual(gives('/b', 1, 1))
+  await Promise.all([first, second, apart, again].map(engine => engine.end!()))
 })
 
 test('it reads all that it reads here, and what is the same data stays the same', async () => {

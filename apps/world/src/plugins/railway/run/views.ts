@@ -81,11 +81,13 @@ export const dispatcherView = (known: Known, holder?: string): DispatcherView =>
       const x = state.trains[id]!, at = known.entered[id], inside = at === undefined || x.stands !== 'here' ? undefined : net.section(at.section)
       // A station on whose track the train is known to be is not expected any more: it is there.
       const there = inside?.kind === 'track' ? inside.station : undefined
+      // Its run ends at the last station or halt of its timetable: it is expected no farther.
+      const ends = train.settings.timetable.at(-1)?.station, endKm = ends === undefined ? undefined : net.stop(ends).km, sign = x.direction === 'down' ? 1 : -1
       return {
         id, label: train.label, direction: x.direction, here: x.stands === 'here', section: x.stands === 'here' ? at?.section ?? null : null,
         driver: known.seats[id]?.name ?? (x.driver === 'automatic' ? 'automatic' : 'nobody yet'), held: x.held,
         stands: x.stuck !== undefined ? 'stuck' : x.stop.past !== undefined ? 'past a signal at stop' : null,
-        forecast: forecast(known, x, train.settings).filter(f => f.station !== there),
+        forecast: forecast(known, x, train.settings).filter(f => f.station !== there && (endKm === undefined || (net.stop(f.station).km - endKm) * sign <= 0)),
       }
     }),
     messages: messagesFor(known, DISPATCHER), alarms: alarmsOf(r, label),

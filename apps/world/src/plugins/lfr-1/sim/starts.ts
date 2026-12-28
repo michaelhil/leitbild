@@ -5,6 +5,7 @@ import { compileLfr } from '../definition.ts'
 import type { LfrStart } from '../model.ts'
 import { unitSaveSchema, type UnitSave } from './saves.ts'
 import { createLfrUnit, type LfrUnit } from './unit.ts'
+import { plantVersion } from './version.ts'
 
 // Where a unit can start. Full power is worked out as it starts. The third day is the plant's own state, 72 hours after a
 // person tripped it at full power with everything on automatic: the plant ran those hours once, and its save lies beside
@@ -16,7 +17,7 @@ export const makeStarts = 'bun run scripts/lfr-1/make-starts.ts'
 /** The kept state as a unit of this name saves it; refused in words where it is of another version of the plant. */
 export const keptStart = (text: string, id: string): UnitSave => {
   const read = unitSaveSchema.safeParse(JSON.parse(text))
-  if (!read.success || read.data.modelDigest !== compileLfr(id).modelDigest) throw new Error(`The kept state of the third day is of another version of LFR-01. Make it anew: ${makeStarts}`)
+  if (!read.success || read.data.plantVersion !== plantVersion(compileLfr(id))) throw new Error(`The kept state of the third day is of another version of LFR-01. Make it anew: ${makeStarts}`)
   return { ...read.data, plantId: id }
 }
 let thirdDay: string | undefined

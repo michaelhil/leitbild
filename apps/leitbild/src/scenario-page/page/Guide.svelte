@@ -1,6 +1,7 @@
 <script lang="ts">
   import { marked } from 'marked'
   import CopyText from './CopyText.svelte'
+  import { refusedBy } from './messages.ts'
 
   /** The guide as every AI is given it, and the way to let an AI in: it comes for this person, with a proof of its own (84). */
   const { guide, lettingIn }: { readonly guide: string; readonly lettingIn: string } = $props()
@@ -11,7 +12,7 @@
     const said = await fetch(`${lettingIn}/ai`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
       .then(back => back.json(), () => undefined) as { readonly done?: boolean; readonly name?: string; readonly proof?: string; readonly why?: string; readonly instead?: string } | undefined
     if (said?.done === true) wrong = undefined, task = `Read ${new URL(guide, location.href).href} whole, with curl. There you are the agent "ai ${said.name}". Your proof, for one day: ${said.proof}`
-    else task = undefined, wrong = said === undefined ? 'The server did not answer.' : `${said.why} ${said.instead}`
+    else task = undefined, wrong = said === undefined ? 'The server did not answer.' : refusedBy(said)
   }
 </script>
 

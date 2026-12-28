@@ -22,7 +22,8 @@
 {:else}
   <p class="quiet">{open.length} open, {unseen} not acknowledged</p>
   {#if unseen > 1 && acknowledgeable.length > 0}<div><button type="button" onclick={() => { for (const list of acknowledgeable) void request(list.name, 'acknowledge all') }}>Acknowledge all</button></div>{/if}
-  <ul>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <ul tabindex="0" aria-label="Open alarms">
     {#each open as { alarm, unit } (alarm.name)}
       {@const about = namesFrom(alarm, alarm.parameters?.about)[0]}
       <li class:asks={asks(alarm)}>
@@ -40,6 +41,6 @@
 {/if}
 
 <style>
-  h2 { font-size: 16px; } p { margin: 0; overflow-wrap: anywhere; } ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; } span { font-variant-numeric: tabular-nums; }
+  h2 { font-size: 16px; } p { margin: 0; overflow-wrap: anywhere; } ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 40vh; overflow: auto; } span { font-variant-numeric: tabular-nums; }
   li { padding-left: 8px; border-left: 2px solid transparent; } .asks { border-left-color: currentColor; }
 </style>

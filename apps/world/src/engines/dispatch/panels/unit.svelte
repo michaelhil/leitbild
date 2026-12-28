@@ -50,6 +50,6 @@
 {/if}
 
 <style>
-  .unit { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ol { margin: 0; } ol { padding-left: 18px; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; } button, select { min-height: 32px; } .alert { color: var(--wrong); font-weight: 600; }
+  .unit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ol { margin: 0; } ol { padding-left: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; } button, select { min-height: 32px; } select { max-width: 100%; } .alert { color: var(--wrong); font-weight: 600; }
 </style>

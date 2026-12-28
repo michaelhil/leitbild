@@ -188,9 +188,24 @@
       }
       ],
       "edges": [
-      { "id": "pressurizer-relief-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-      { "id": "pressurizer-safety-valves-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
-      { "id": "pressurizer-relief-header-to-tank", "mediumKind": "steam", "bindings": [], "auxiliary": true },
+      {
+      "id": "pressurizer-relief-to-tank",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-relief-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "pressurizer-safety-valves-to-tank",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-safety-valves-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
+      {
+      "id": "pressurizer-relief-header-to-tank",
+      "mediumKind": "steam",
+      "bindings": [{ "role": "flow", "ref": "pressurizer-relief-header-to-tank.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      },
       { "id": "pressurizer>pressurizer.blockValve:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
       { "id": "pressurizer.blockValve>pressurizer.reliefValve:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true },
       { "id": "pressurizer>pressurizer.safetyValves:primaryRelief", "mediumKind": "steam", "bindings": [], "auxiliary": true }

@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of an asset and of the platform, C-01 to C-141, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-25
+updated: 2026-12-27
 tags: [checks, quality, method, viewer]
 ---
 
@@ -59,9 +59,18 @@ that day's; today's are on [Rig B's model card](../70-results/rig-b-model-card.m
   pages share has changed (the page's own files, `shared/`, the cards' generator, the library's reader, one of the three checks), and without a copy of the live
   release. The run says which. Measured on 25 December 2026 on the PC, with the three alone: 182 s in place of 754 s.
   The row's name ends in "(changed and three unlike)".
-- `--walks` is those three rows on every component. It is run once after each release, with `--run-on`, by whoever released, when nothing else needs the computer;
+- `--walks` is those three rows on every component (and, since 27 December 2026, every asset's model checks, below). It is run once after each release, with `--run-on`, by whoever released, when nothing else needs the computer;
   the deploy prints the command, and GitHub does not run it. What fails goes on the list with the component's name, and stands in the main checkout's
   `work/walks.json`, from which every release says it again, or that the walks were not run. Until then a fault in a component this release did not touch can be live. A partial run, like `--worlds`.
+- **The further assets' model checks take less before a release, by the same rule** (27 December 2026, the owner's yes). The rows `asset <id>`, 131 of them, were
+  1,554 s of a whole run's 5,220 s of work, though a release changes few components. A whole run now takes those of every component with a changed file of its
+  own (as above) and of the three unlike ones (`tools/walked.ts`, `modelChecked`). It takes all of them when anything else has changed that a model check may
+  read: whatever is neither one component's own nor the worlds, the wiki, `deploy/`, a text for readers, a test file, or a file of `server/` or `tools/` that no
+  model check can load (found from the imports of `tools/check.ts`, `tools/edition.ts` and `generator/build.ts`). A folder nobody has named yet counts as read by all.
+  The run says which it left out and why, its receipt names them (`leftOut`), and the release says it again. `--walks` now holds every asset's model checks as
+  well, so all of them run after the release; `work/walks.json` says how many it held. `bun tools/walked.ts` tells what a whole run of the folder would take and
+  leave out, and runs nothing. On the last three releases checked on the PC: all 131 once (the check's own tools had changed), 3 of 131 twice
+  (92 and 101 s of work in place of 2,105 and 1,846 s). GitHub's run after a push takes every asset as before.
 - **The Norway page's row** (`worlds/norway/check-page.ts`, 19 December 2026) opens the page as a release holds it, without the internet; from `dist/` with that release's own server and files round it (20 December 2026), built alone with this worktree's vehicle. Without a
   map it must say so. With a small map kept in the repository (nine squares and their heights, 0.5 MB, `worlds/norway/fixtures`) it must build
   the place, drive the van when W is held, and give the same picture after a lost graphics context, pixel for pixel.

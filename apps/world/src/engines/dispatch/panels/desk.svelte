@@ -33,6 +33,6 @@
 
 <style>
   .desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; align-items: start; min-width: 0; font-size: 13px; }
-  section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } ol, ul { display: grid; gap: 4px; max-height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
-  li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
+  section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 </style>

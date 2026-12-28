@@ -448,10 +448,26 @@
       }
       ],
       "edges": [
-      { "id": "feedwater-tank-to-main-feedwater-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "feedwater-tank-to-main-feedwater-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "main-feedwater-pump-a-to-header", "mediumKind": "fluid", "bindings": [] },
-      { "id": "main-feedwater-pump-b-to-header", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "feedwater-tank-to-main-feedwater-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-tank-to-main-feedwater-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "feedwater-tank-to-main-feedwater-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "feedwater-tank-to-main-feedwater-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "main-feedwater-pump-a-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "main-feedwater-pump-a-to-header.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "main-feedwater-pump-b-to-header",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "main-feedwater-pump-b-to-header.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "feedwater-header-to-control-valve-a",
       "mediumKind": "fluid",
@@ -492,10 +508,26 @@
       "mediumKind": "fluid",
       "bindings": [{ "role": "flow", "ref": "feedwater-control-valve-d.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }]
       },
-      { "id": "condenser-to-condensate-pump-a", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-a-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condenser-to-condensate-pump-b", "mediumKind": "fluid", "bindings": [] },
-      { "id": "condensate-pump-b-to-feedwater-tank", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "condenser-to-condensate-pump-a",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-a.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-a-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-a-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condenser-to-condensate-pump-b",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condenser-to-condensate-pump-b.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
+      {
+      "id": "condensate-pump-b-to-feedwater-tank",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "condensate-pump-b-to-feedwater-tank.flow", "quantity": "flow", "unit": "kg/s" }]
+      },
       {
       "id": "s0.edge",
       "mediumKind": "fluid",

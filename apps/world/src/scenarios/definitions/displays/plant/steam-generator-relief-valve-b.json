@@ -313,7 +313,12 @@
       }
       ],
       "edges": [
-      { "id": "inverter-b-to-steamGeneratorReliefValveB-motor", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "inverter-b-to-steamGeneratorReliefValveB-motor",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "inverter-b-to-steam-generator-relief-valve-b-motor.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "sg-b-steam-to-relief-valve-b",
       "mediumKind": "steam",
@@ -326,7 +331,12 @@
       "bindings": [{ "role": "flow", "ref": "steam-generator-relief-valve-b.capacity-limited-flow", "quantity": "flow", "unit": "kg/s" }],
       "auxiliary": true
       },
-      { "id": "battery-b-to-inverter-b", "mediumKind": "electric-ac", "bindings": [], "auxiliary": true },
+      {
+      "id": "battery-b-to-inverter-b",
+      "mediumKind": "electric-ac",
+      "bindings": [{ "role": "conducting", "ref": "battery-b-to-inverter-b.energized", "quantity": "state", "unit": "" }],
+      "auxiliary": true
+      },
       {
       "id": "sg-b-steam-to-safety-valves-b",
       "mediumKind": "steam",

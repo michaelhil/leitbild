@@ -31,10 +31,10 @@
             { "label": "SG-B-PR: SG-B steam pressure", "variable": "sg-b.pressure", "unit": "MPa" },
             { "label": "SG-C-PR: SG-C steam pressure", "variable": "sg-c.pressure", "unit": "MPa" },
             { "label": "SG-D-PR: SG-D steam pressure", "variable": "sg-d.pressure", "unit": "MPa" },
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" }
           ]
         }
       },
@@ -75,10 +75,10 @@
         ],
         "reads": {
           "list": [
-            { "label": "ARV-A: SG-A atmospheric relief valve position" },
-            { "label": "ARV-B: SG-B atmospheric relief valve position" },
-            { "label": "ARV-C: SG-C atmospheric relief valve position" },
-            { "label": "ARV-D: SG-D atmospheric relief valve position" }
+            { "label": "ARV-A: SG-A atmospheric relief valve position", "variable": "steam-generator-relief-valve-a.effective-position", "unit": "1" },
+            { "label": "ARV-B: SG-B atmospheric relief valve position", "variable": "steam-generator-relief-valve-b.effective-position", "unit": "1" },
+            { "label": "ARV-C: SG-C atmospheric relief valve position", "variable": "steam-generator-relief-valve-c.effective-position", "unit": "1" },
+            { "label": "ARV-D: SG-D atmospheric relief valve position", "variable": "steam-generator-relief-valve-d.effective-position", "unit": "1" }
           ]
         }
       },

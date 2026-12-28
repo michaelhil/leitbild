@@ -76,7 +76,7 @@
     "guide": {
       "id": "guide:lfr-01-which-reading-is-right",
       "title": "Find the reading that is right",
-      "description": "Eight steps, about half an hour: two thermometers come to differ twice within two hours of the plant. Find out each time which one is wrong, and act.",
+      "description": "Eight steps, about half an hour of your own time: two thermometers come to differ twice within two hours of the plant's time. Find out each time which one is wrong, and act.",
       "entry": {
         "kind": "clock",
         "beforeSeconds": 120

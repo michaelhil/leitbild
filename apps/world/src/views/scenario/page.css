@@ -25,6 +25,11 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .many .mark:not(:hover, :focus-visible, .pointed) { width: 12px; height: 12px; border-width: 1px; } .many .mark:not(:hover, :focus-visible, .pointed) > * { display: none; }
 .many .mark:hover, .many .mark:focus-visible, .many .mark.pointed { z-index: 1; }
 .mark.pointed { outline: 3px solid #e0a100; outline-offset: 3px; }
+.mark:is([data-name='beside'], [data-name='below']) { z-index: 1; } .mark.away { display: none; }
+.mark[data-name='beside'] span { bottom: auto; left: 36px; } .mark.small[data-name='beside'] span { left: 18px; }
+.mark[data-name='below'] span { bottom: auto; top: 36px; } .mark.small[data-name='below'] span { top: 18px; }
+.mark[data-name='none']:not(:hover, :focus-visible) span { display: none; } .mark[data-name='none']:is(:hover, :focus-visible) { z-index: 2; }
+.mark.count { z-index: 1; font-size: 12px; font-weight: 700; }
 /* What several parts of the page and the panels use. */
 .rows { display: grid; gap: 2px; }
 .rows > div { display: flex; justify-content: space-between; gap: 12px; }

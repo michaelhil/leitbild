@@ -84,11 +84,17 @@ export const opensAround = (role: string, components: ReadonlyMap<string, Held>)
   return { lon: at.lon, lat: at.lat, up: far.length === 0 ? ALONE : Math.min(HIGHEST, Math.max(LOWEST, 10 * Math.min(...far))) }
 }
 
+/** Whether a role, or what it is in, is connected with a component (13), as a desk is with the net it speaks on: as far as any role of
+ *  this agent sees it, for a role need not see itself. */
+const isConnected = (from: string, component: string, watches: readonly Watch[]): boolean => watches.some(({ components }) => {
+  const says = (at: string, to: (name: string) => boolean): boolean => (components.get(at)?.connected ?? []).some(name => to(fullName(scenarioOf(at) ?? '/', name) ?? ''))
+  return says(component, name => name !== '/' && isIn(from, name)) || [...components.keys()].some(name => name !== '/' && isIn(from, name) && says(name, to => to === component))
+})
 /** The role to request an action from: of two that may, `first`, whose panel it is requested in; else the one in the component itself,
- *  as a bridge is, else the one taken last. */
+ *  as a bridge is; else one connected with it; else the one taken last. */
 export const roleFor = (watches: readonly Watch[], component: string, action: string, first?: string): string | undefined => {
   const may = [...watches].reverse().filter(({ components }) => { const held = components.get(component); return held?.['may be requested']?.includes(action) === true || held?.['may be changed']?.includes(action) === true })
-  return (may.find(({ from }) => from === first) ?? may.find(({ from }) => isIn(from, component)) ?? may[0])?.from
+  return (may.find(({ from }) => from === first) ?? may.find(({ from }) => isIn(from, component)) ?? (may.length > 1 ? may.find(({ from }) => isConnected(from, component, watches)) : undefined) ?? may[0])?.from
 }
 /** The actions of its own that may be requested of a component. */
 export const requestable = (watches: readonly Watch[], component: string): readonly string[] => [...new Set(watches.flatMap(({ components }) => components.get(component)?.['may be requested'] ?? []))]

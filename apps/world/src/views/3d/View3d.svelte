@@ -2,6 +2,7 @@
   import { type Answer, type Definition, type RoleForm, type SessionForm, scenarioOf } from '@leitbild/scenario'
   import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '../client.ts'
   import { addressOf } from '../scenario/address.ts'
+  import type { MapGround } from '../scenario/ground.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
   import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
@@ -11,7 +12,7 @@
   import { EYE, type Eye, eyeOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
-  const { client, session, from: asked, map: style }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; readonly map: string } = $props()
+  const { client, session, from: asked, ground }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; readonly ground: MapGround } = $props()
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
@@ -79,7 +80,7 @@
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
-    const made = createPicture({ element: place, style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }) })
+    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }) })
     picture = made
     return () => { picture = undefined; made.end() }
   })
@@ -130,6 +131,7 @@
     {/if}
     {#if roles.length > 0}<details open={watches.length === 0}><summary>Roles</summary><Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} /></details>{/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+    {#if ground.plain !== undefined}<p class="quiet">{ground.plain}</p>{/if}
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
   </aside>
   {#if handsFrom !== undefined}

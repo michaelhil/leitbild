@@ -2,10 +2,16 @@
 // where nobody answers there, the page has no such part.
 import type { Refused } from '@leitbild/scenario'
 
-/** One AI, as it is told to the person it comes for. */
-export type AskedIn = { readonly name: string; readonly session: string; readonly role: string; readonly is: 'listening' | 'thinking' | 'dozing' | 'out'; readonly why?: string }
+/** One AI, as it is told to the person it comes for. `not running`: the program that ran it ended, and it still has its role; that is
+ *  told to everybody in the session. */
+export type AskedIn = { readonly name: string; readonly session: string; readonly role: string; readonly is: 'listening' | 'thinking' | 'dozing' | 'not running' | 'out'; readonly why?: string }
+/** The name to ask an AI in with again: its full name holds that of its person after it (84). Undefined: it comes for another person. */
+export const askedAs = (name: string, me: string | undefined): string | undefined => {
+  const its = me === undefined ? undefined : ` for ${me.replace(/^person /, '')}`
+  return its !== undefined && name.endsWith(its) ? name.slice(0, -its.length) : undefined
+}
 export type AIs = {
-  /** Those of this person in a session; undefined: nobody here asks AIs in. */
+  /** Those of this person in a session, and those of others that do not run and still have a role; undefined: nobody answers. */
   in(session: string): Promise<readonly AskedIn[] | undefined>
   askIn(asked: { readonly session: string; readonly role: string; readonly name: string; readonly task?: string }): Promise<{ readonly done: true } | Refused>
   sendOut(session: string, name: string): Promise<{ readonly done: true } | Refused>

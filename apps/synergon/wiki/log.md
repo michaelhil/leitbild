@@ -4947,3 +4947,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Leitbild's lead-cooled plant can be put on a screen.** LFR-01 is live on leitbild.app since today and stands on its list of scenes, so `server/live-apps.json` names it as the eighth item of Leitbild, with the four views that site gives it: dashboard, LFR-01 overview, LFR-01 procedures and map. Written by hand from Leitbild's own list (`apps/world/src/scenes/live-surfaces.generated.json`), view by view.
 - **Seen:** `bun run live-apps check` against the live sites: both pages may be framed by Synergon. On leitbild.app the addresses of the views "unit-lfr-unit" and "procedures-lfr-unit" open the plant's display and its procedures. Not seen: LFR-01 on a screen of a room on synergon.mightwork.ai, which needs this release.
 - **The component pages** of the lead plant no longer say that LFR-01 is not open to visitors (eleven records of `packages/components`, changed with Leitbild's release).
+## 2026-12-27 · The whole check runs fewer model checks before a release
+
+- **The model checks of the further assets take what a release changes and three unlike components,** and every component after the release (`bun run check --walks --run-on`, which now holds them). The owner's yes of 27 December 2026 to leaving them out, by the rule the walks have had since 24 December. Anything else a model check may read, changed, still takes all 131. The receipt names what was left out, and the release says it and what is owed. → [checks](40-method/checks.md)
+
+## 2026-12-27 · LFR-01's control room can show the plant
+
+- **The screens of the six-unit control room can be lit.** With LFR-01 on the list (the entry above), the list's layout now covers that room: *Simulation › Start new › LFR-01* puts the unit, as unit 3, on the middle desk, the supervisor's desk and the first wall display; every other screen stays dark ([live screen content](50-implementation/live-screen-content.md#simulations)). The room still opens dark: nothing runs in Leitbild until someone starts it. A test starts LFR-01 on the real room.
+- **The desks no longer say "dark: only unit 3 runs".** That was true only while a simulation ran, and no public visitor had one (`scenes/standing.ts`).

@@ -51,7 +51,7 @@ export const lfrBuildingOf = (id: string): { readonly component: string; readonl
 export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'PROT.manualTrip', label: 'Reactor trip', at: ['CORE'], form: 'press', trips: true },
   { path: 'TG.trip', label: 'Turbine trip', at: ['TG'], form: 'press', trips: true },
-  { path: 'TG.loadDemand', label: 'Load asked for', at: ['TG'], form: 'number', min: 5, max: 60, step: 0.1, unit: 'MW', full: 57.8, note: 'Full load is 57.8 MW at the generator: asked for more, the unit gives full load. The least is 5 MW.', whyNotLess: 'The least load is 5 MW, or no water would cool the reactor: to stop the unit, go to 5 MW, then trip the reactor by hand', setBy: [{ path: 'TG.loadSetByTrip', who: 'by the last reactor trip' }, { path: 'TG.loadSetByPerson', who: aPerson }] },
+  { path: 'TG.loadDemand', label: 'Load asked for', at: ['TG'], form: 'number', min: 5, max: 57.8, step: 0.1, unit: 'MW', full: 57.8, note: 'Full load is 57.8 MW at the generator. The least is 5 MW.', whyNotLess: 'The least load is 5 MW, or no water would cool the reactor: to stop the unit, go to 5 MW, then trip the reactor by hand', setBy: [{ path: 'TG.loadSetByTrip', who: 'by the last reactor trip' }, { path: 'TG.loadSetByPerson', who: aPerson }] },
   { path: 'CORE.rodsAutomatic', label: 'Regulating rods', at: ['CORE'], ...byHand },
   { path: 'CORE.rodsFollowB', label: 'Regulating rods follow', at: ['CORE'], form: 'switch', on: 'Thermometer B', off: 'Thermometer A', offFirst: true },
   { path: 'CORE.inletFromBottom', label: 'Core inlet taken from', at: ['CORE'], form: 'switch', on: 'Bottom of the pool', off: 'Core inlet', offFirst: true },

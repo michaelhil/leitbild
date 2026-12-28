@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { aisAt } from '../scenario/ais.ts'
+import { aisAt, askedAs } from '../scenario/ais.ts'
 
 test('AIs are asked in and sent out at their own address; where nobody answers there, the page is told so', async () => {
   const sent: unknown[] = [], one = { name: 'ada for one', session: 'ferry-1', role: '/lookout', is: 'listening' }
@@ -18,4 +18,10 @@ test('AIs are asked in and sent out at their own address; where nobody answers t
     expect(await none.in('ferry-1')).toBeUndefined()
     expect(await none.askIn({ session: 'ferry-1', role: '/lookout', name: 'ada' })).toMatchObject({ done: false, because: 'server' })
   }
+})
+
+test('an AI that does not run any more is asked in again under its own part of the name, by its own person alone', async () => {
+  const left = { name: 'ada for one', session: 'ferry-1', role: '/lookout', is: 'not running', why: 'the program that ran it ended' } as const
+  expect(await aisAt('/ais', async () => Response.json({ done: true, ais: [left] })).in('ferry-1')).toEqual([left])
+  expect([askedAs(left.name, 'person one'), askedAs(left.name, 'person two'), askedAs(left.name, undefined)]).toEqual(['ada', undefined, undefined])
 })

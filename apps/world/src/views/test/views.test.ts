@@ -10,7 +10,7 @@ import { createTextView } from '../text-view.ts'
 import { addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { lineInWords, timeInWords } from '../visuals.ts'
+import { inWords, lineInWords, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -342,3 +342,5 @@ test('words for the time and for a line', () => {
   expect([timeInWords(3725), timeInWords(60, '2026-06-15T08:00:00Z'), timeInWords(0, '2027-01-12T00:30:00+01:00')]).toEqual(['01:02:05', '08:01:00', '00:30:00'])
   expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
 })
+
+test('a share has no unit in words', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW')]).toEqual(['0.5', '3', '2 MW']) })

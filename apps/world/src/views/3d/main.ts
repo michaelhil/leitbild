@@ -5,6 +5,7 @@ import { mount } from 'svelte'
 import { createClient } from '../client.ts'
 import { ofThisProgram, overTheNet } from '../over-the-net.ts'
 import { addressOf, readAddress } from '../scenario/address.ts'
+import { groundAt } from '../scenario/ground.ts'
 import '../scenario/page.css'
 import SessionList from '../scenario/SessionList.svelte'
 import View3d from './View3d.svelte'
@@ -16,4 +17,4 @@ const letIn = await fetch(lettingIn, { method: 'POST' }).then(back => back.json(
 if (letIn?.done !== true) { target.textContent = letIn?.why ?? 'Nobody here lets you in now. Load the page again later.'; throw new Error('not let in') }
 const client = createClient({ transport: overTheNet(new URL(messages, location.href).href), ...ofThisProgram }), { session, roles, scenario } = readAddress(location.search)
 if (session === undefined) mount(SessionList, { target, props: { client, scenario, goes: (name: string) => { location.search = addressOf(name) } } })
-else mount(View3d, { target, props: { client, session: client.session(session), from: roles, map } })
+else mount(View3d, { target, props: { client, session: client.session(session), from: roles, ground: await groundAt(map) } })
