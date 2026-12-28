@@ -39,6 +39,7 @@ const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly ass
     assumed: [
       'The machines and the stone go by the laws of the design site\'s wheel loader and tipper truck, unchanged: engine, gears, tyres, oil, arms and body, and stone that slides to its own slope.',
       `The stone is run with the values the place's file gives for the wheel loader: it rests at ${repose} degrees, stands ${more} degrees steeper before it lets go, and weighs ${density} kg a cubic metre, loose.`,
+      'A machine is in the stone\'s way: stone piles up against it and does not slide in under it, and what comes down on it falls beside it. Stone it has driven onto lies still until it has gone.',
       'dig and empty are done by hands with no skill, on the levers and switches a driver has: a bucket comes out as full as they fill it, and what falls beside the truck lies on the ground.',
       'With no driver a machine is held by its brake.',
     ],

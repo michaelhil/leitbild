@@ -1,7 +1,8 @@
 // The quarry as the laws run it (@leitbild/workplace): one wheel loader and one tipper truck in one ground. The laws' own opening
 // (`openPlace`) begins a place and cannot go on with one that was kept, so this file opens it the same way, piece for piece, and
 // takes back what was kept; test/place.test.ts holds the two openings equal, step for step. Nothing here moves a machine or a stone:
-// that is the laws'. This file says where the place lies on the earth, what all of its stone weighs, and what there is to keep.
+// that is the laws'. One thing the laws do not know is put to them from here: that a machine is in the stone's way (outline.ts). This
+// file says where the place lies on the earth, what all of its stone weighs, and what there is to keep.
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 import type { Data } from '@leitbild/scenario'
 import type { Earth, Scene } from '@shared/components'
@@ -9,6 +10,7 @@ import {
   anchorAt, type Body, type BodyState, fromGrid, type GroundFile, hauling, type Layout, loading, lonLat, mercator, national, type Place,
   sheet, type Stand, STEPS, toGrid, type Values, type YardState,
 } from '@leitbild/workplace'
+import { outlines } from './outline.ts'
 
 /** A place as the design site's tool writes it (apps/synergon/tools/place-for-engine.ts): its scene, its ground with the hard floor,
  *  and the values each machine's laws are run with, by its component. */
@@ -81,6 +83,20 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
     steps = was.steps
   }
 
+  // The hull of the loader without its boom and its bucket, which dig; and the truck's cab and frame, without its body, which tips.
+  const hull = ((v.hullRear as readonly number[]).length + (v.hullFront as readonly number[]).length) / 5
+  const inTheWay = outlines(yard.ground, layout.corner, () => [...loader.boxes!().slice(0, hull), ...truck.run.boxes!().slice(0, 2)])
+  const slide = yard.ground.slide.bind(yard.ground)
+  yard.ground.slide = () => inTheWay.around(slide)
+  /** Stone that comes down in this step on a machine, and not in the truck's body, comes down beside it. */
+  const offMachines = (): void => {
+    for (const parcel of yard.state.air) {
+      if (parcel.due > yard.state.slides + 1 || truck.body.under({ ...truck.run.place!(), tip: truck.state.tip }, parcel.x, parcel.y) !== undefined) continue
+      const beside = inTheWay.beside(parcel.x, parcel.y)
+      if (beside !== undefined) [parcel.x, parcel.y] = beside
+    }
+  }
+
   const anchor = anchorAt(earth.lon, earth.lat), tonne = yard.ground.volume * v.density / 1000
   /** Which squares of the ground are the heap's: stone that lies there is in the heap, as the laws count what is poured. */
   const heaps = new Uint8Array(under.length)
@@ -96,8 +112,8 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
     loader: { run: loader, state, controls: loading.controls, settings: loading.simulation.settings },
     truck: { run: truck.run, state: truck.state, body: truck.body as Body, controls: hauling.controls, settings: hauling.simulation.settings },
     get steps(): number { return steps },
-    /** On by a sixtieth of a second: each machine, always in this order, and then the ground, once. */
-    step(): void { const held = state.bucket; loader.go(1 / STEPS); if (state.bucket < held) poured += held - state.bucket; truck.run.go(1 / STEPS); yard.step(); steps++ },
+    /** On by a sixtieth of a second: each machine, always in this order, and then the ground, once, with the machines in its way. */
+    step(): void { const held = state.bucket; loader.go(1 / STEPS); if (state.bucket < held) poured += held - state.bucket; truck.run.go(1 / STEPS); inTheWay.moved(); offMachines(); yard.step(); steps++ },
     /** Stone that has left over an edge since the place was opened, t: out of the bucket over its lip, and out of the truck's body over its
      *  tail, its sides or a shut tailgate. The bucket's is counted here, step by step, as what it holds less; the body's the laws count. */
     left: (): { readonly bucket: number; readonly body: number } => ({ bucket: poured * tonne, body: (truck.body.state.tipped + truck.body.state.spilt) * tonne }),
