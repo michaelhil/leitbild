@@ -24,6 +24,14 @@
         "Never put the regulating rods back to 0%. Once the lead is hot, the feedwater does not expect it. Trip the reactor instead.",
         "Core outlet: A and B differ. IF this alarm comes, THEN go by the reading \"By the assemblies\"."
       ]
+    },
+    "because": {
+      "means": "Where its limits come from, and why, as far as it is of no one step.",
+      "is": [
+        "Where each number in LFR01-START comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure, except where a published figure is named. The numbers stand in plant values; how the unit is started, and what is simpler here than in a real plant, stands in starting up again.",
+        "\"Seen\" marks a figure from a run of the model on 25 December 2026, from the third day after a trip. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone, with a look each minute: 30 MW after six hours, no trip, no alarm (lfr-1.long.ts).",
+        "An AI agent that had not seen the unit before worked through it at the screen on 25 December 2026, once by the steps and once carelessly. What it stumbled over has been changed since. No person has worked through it yet, inside or outside the project."
+      ]
     }
   },
   "contains": {
@@ -53,6 +61,18 @@
           "5. IF one has to stay isolated, THEN go on without it. Step 12 then asks for a higher load.",
           "6. IF two or more have to stay isolated, THEN do not start. Tell the person in charge, and go to LFR01-TRIP.",
           "7. IF anything else is not so, THEN go to LFR01-TRIP. It brings the unit there."
+        ],
+        "because": [
+          "The start begins where LFR01-TRIP ends: lead at 390 to 410 °C, trip reset. The unit refuses to draw the shutdown rods with lead below 380 °C anywhere, because colder lead makes the reactor livelier and leaves less room to freezing. Open air dampers cost some heat, at most 0.65 MW, and make sure that a trip in the middle of the start finds its cooling without a hand.",
+          "Core inlet and bottom of the pool must agree. Once the rods are automatic they go by one of the two. If that one reads 30 °C too high, the core outlet stays at 535 °C, below the 540 at which a start ends (seen: ten hours, and no end). Which one is wrong the cold pool tells. Step 9 puts the rods on thermometer A at the core outlet, if the assemblies agree with it. If A is wrong, have it changed first: with the rods on B this procedure does not go on.",
+          "All eight steam generators should be in service. While the lead is held on the third day no feedwater flows. So nothing but its card and the box \"The unit now\" shows that one is isolated. The start was worked by its rules with some of them isolated (seen, 26 December 2026). None tripped and no alarm came, and the core outlet was at 540 °C after 5 hours and 48 minutes each time. But the generator gives less than is asked for:",
+          "None: step 11, asks for 12 to 18 mw 14.0 MW; 30 mw asked for 29.4 MW; 34 mw asked for 34.0 MW; full load asked for 57.5 MW.",
+          "One (3): step 11, asks for 12 to 18 mw 13.5 MW; 30 mw asked for 26.7 MW; 34 mw asked for 30.2 MW; full load asked for 49.6 MW.",
+          "Two (3 and 4, or 5 and 8): step 11, asks for 12 to 18 mw 12.5 MW; 30 mw asked for 22.3 MW; 34 mw asked for 25.3 MW; full load asked for not tried.",
+          "Four (1 to 4): step 11, asks for 12 to 18 mw 7.2 MW; 30 mw asked for 14.3 MW; 34 mw asked for not tried; full load asked for 26.7 MW.",
+          "The last column was seen with 60 MW asked for. Since 27 December 2026 no more than full load, 57.8 MW, can be asked for. With none isolated that gives the same; the rows with steam generators isolated were not run again with 57.8 MW, and can come out a little lower.",
+          "So with one isolated Step 12 asks for 34 MW. With two the generator did not reach the 28 MW at which Step 12 ends, neither with 30 nor with 34 MW asked for. With four it did not reach the 12 MW of Step 11 within an hour. That a unit with two or more isolated is not started is our own choice: the plant would allow it.",
+          "Who permits a start is not asked here. In a real plant somebody has to, after the cause of the trip is understood."
         ],
         "reads": {
           "list": [
@@ -238,6 +258,10 @@
           "2. IF \"Draw out\" is refused, THEN read why. It stands beside the switch.",
           "3. IF the count is 100 a second or more, THEN trip the reactor. Something else than the rods adds neutrons."
         ],
+        "because": [
+          "1.4 m at 2 mm/s, one bank after the other: 23 minutes and 20 seconds (seen). 2 mm/s is what two sodium-cooled fast reactors publish. The regulating rods stay in meanwhile and hold the reactor about 600 pcm below critical. That is less than one bank alone gives, so nobody should call this state \"shut down\".",
+          "The count rises from 7 to 50 a second (seen). 100 leaves room for warmer or colder lead. The unit refuses to draw while the trip stands, the regulating rods are automatic or not in, or lead is below 380 °C."
+        ],
         "reads": {
           "list": [
             { "label": "Gravity bank inserted", "variable": "rods.bank-a-insertion", "unit": "%" },
@@ -294,6 +318,17 @@
         "otherwise": [
           "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
           "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "because": [
+          "A source in the core gives neutrons all the time. The nearer the reactor is to critical, the more each of them brings, and the longer it takes until the count stands still. So the count tells how far it is, long before anything is warm.",
+          "0 %: below critical 600 pcm; low-range count, 2 minutes after the rods stand 50 a second.",
+          "30 %: below critical 420 pcm; low-range count, 2 minutes after the rods stand 71.",
+          "40 %: below critical 235 pcm; low-range count, 2 minutes after the rods stand 127.",
+          "45 %: below critical 120 pcm; low-range count, 2 minutes after the rods stand 237.",
+          "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
+          "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
+          "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
+          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [
@@ -356,6 +391,17 @@
           "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
           "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
         ],
+        "because": [
+          "A source in the core gives neutrons all the time. The nearer the reactor is to critical, the more each of them brings, and the longer it takes until the count stands still. So the count tells how far it is, long before anything is warm.",
+          "0 %: below critical 600 pcm; low-range count, 2 minutes after the rods stand 50 a second.",
+          "30 %: below critical 420 pcm; low-range count, 2 minutes after the rods stand 71.",
+          "40 %: below critical 235 pcm; low-range count, 2 minutes after the rods stand 127.",
+          "45 %: below critical 120 pcm; low-range count, 2 minutes after the rods stand 237.",
+          "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
+          "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
+          "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
+          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+        ],
         "reads": {
           "list": [
             { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
@@ -417,6 +463,17 @@
           "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
           "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
         ],
+        "because": [
+          "A source in the core gives neutrons all the time. The nearer the reactor is to critical, the more each of them brings, and the longer it takes until the count stands still. So the count tells how far it is, long before anything is warm.",
+          "0 %: below critical 600 pcm; low-range count, 2 minutes after the rods stand 50 a second.",
+          "30 %: below critical 420 pcm; low-range count, 2 minutes after the rods stand 71.",
+          "40 %: below critical 235 pcm; low-range count, 2 minutes after the rods stand 127.",
+          "45 %: below critical 120 pcm; low-range count, 2 minutes after the rods stand 237.",
+          "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
+          "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
+          "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
+          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+        ],
         "reads": {
           "list": [
             { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
@@ -477,6 +534,17 @@
         "otherwise": [
           "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
           "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "because": [
+          "A source in the core gives neutrons all the time. The nearer the reactor is to critical, the more each of them brings, and the longer it takes until the count stands still. So the count tells how far it is, long before anything is warm.",
+          "0 %: below critical 600 pcm; low-range count, 2 minutes after the rods stand 50 a second.",
+          "30 %: below critical 420 pcm; low-range count, 2 minutes after the rods stand 71.",
+          "40 %: below critical 235 pcm; low-range count, 2 minutes after the rods stand 127.",
+          "45 %: below critical 120 pcm; low-range count, 2 minutes after the rods stand 237.",
+          "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
+          "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
+          "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
+          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [
@@ -540,6 +608,10 @@
           "2. IF the rate is below 0.1 after that, THEN ask for 1% more. Wait 3 minutes again.",
           "3. IF it is below 0.1 at 55% too, THEN trip the reactor. The reactor is not as it was reckoned."
         ],
+        "because": [
+          "With all lead at 400 °C the reactor is critical at 50.0 % (calculated, and held by a test). 20 °C of lead move that by 1.4 %. At 49 % the rate falls to 0.04 within three minutes, at 50 % to 0.07, at 51 % it stays near 0.12 (seen). So 0.1 after three minutes with the rods still tells one from the other.",
+          "55 % is 5 % beyond the reckoned place. A reactor that is not critical there is not the one that was reckoned."
+        ],
         "reads": {
           "list": [
             { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
@@ -593,6 +665,14 @@
         ],
         "cautions": ["The low-range count stops at 1000000 a second. From there on the wide range alone shows the rise."],
         "otherwise": ["1. IF the rate is above 0.5 with the rods still, THEN ask for 1% less.", "2. IF the wide range is below 0.3%, THEN wait and look again."],
+        "because": [
+          "2 %: start-up rate 0.2 powers of ten a minute.",
+          "3 %: start-up rate 0.3.",
+          "5 %: start-up rate 0.7: the rods stop.",
+          "The procedure asks for no more than 0.5 with the rods still, and for no more than 0.2 from 0.3 % power on. The box \"The unit now\" says so when the rate is above that, as long as the rods are by hand.",
+          "With the rods at 53 %, 1 % power was reached 22 minutes later (seen). 0.7 stops the rods where they are, with an alarm, our own setting. They stand until another place is asked for. With the rods still the rate stays above 0.5 for more than ten minutes (seen), so waiting does not help. 2 % less brings it to about 0.3. 1.3 trips the reactor: that is a period of 20 seconds, and three sodium-cooled fast reactors publish exactly this. Both count only below a tenth of full power. Above it the fuel and the lead get warm at once, and slow the rise by themselves.",
+          "By hand no more than 55 % can be asked for until the lead is hot. Whoever asks for it at once is stopped by the alarm, and with no further hand the power goes up to about 30 % and settles near 18 %, without a trip (seen). The lead then warms far too fast for a while, and another alarm says so."
+        ],
         "reads": {
           "list": [
             { "label": "Neutron power, wide range", "variable": "core.wide-range", "unit": "%" },
@@ -644,6 +724,12 @@
           "3. IF the rods follow B AND \"Core outlet, by the assemblies\" agrees with A, THEN put \"Regulating rods follow\" on \"Thermometer A\".",
           "4. IF the lead warms by more than 60°C an hour with the rods on automatic, THEN wait 10 minutes and look again."
         ],
+        "because": [
+          "1 % power warms the lead by some 4 °C on its way through the core, because the pumps run slowly. So power that goes from nothing to 2 or 3 % within minutes warms the lead leaving the core faster than 60 °C an hour, and an alarm says so.",
+          "With the rise at its full pace power goes from 1 to 2 % in one minute. The procedure therefore slows it at 0.3 %, by putting the rods back to where the reactor was critical. Seen: 39 °C an hour at most, and no alarm even when the rods were put back two minutes late. Put back only at 1 %, one minute late already brought the alarm. It does no harm by itself: on automatic the rods take the excess away within minutes.",
+          "Who forgets to level off and leaves the rods by hand has 15 % power and lead that warms by 430 °C an hour some seven minutes after 1 % (seen). The alarm comes at the beginning of that. On automatic the rods brought it back within ten minutes. The model does not count what such a warming does to the steel; in a real plant somebody would have to look at that before the start goes on.",
+          "Below 1 % the switch is refused: the outlet then says nothing yet about the power."
+        ],
         "reads": {
           "list": [
             { "label": "Regulating rods automatic, on thermometer A", "variable": "core.rods-on-a" },
@@ -693,6 +779,11 @@
           "2. IF the coldest lead falls below 380°C, THEN trip the reactor.",
           "3. IF the hottest cladding reaches 600°C, THEN trip the reactor."
         ],
+        "because": [
+          "The lead that leaves the core goes up by 30 °C an hour, the same limit as for cooling after a trip. For lead no published figure was found. A study of a sodium plant with a pool gives about 20 °C an hour, and a plant with loops published up to 56 °C.",
+          "The start ends at 540 °C, 10 °C below the temperature at power: 4 hours and a half after automatic (seen). Until then the feedwater holds the cold pool, from 400 °C at the beginning to 420 °C at the end, never takes more than 35 % of full feedwater, and follows no load. Seen: coldest lead 397 °C, hottest cladding 558 °C at the end of the warming, 568 °C with 15 MW and 572 °C with 30 MW.",
+          "Until then the reactor also trips above 45 % power. With the lead pumps at 30 % of their flow, 30 % of the power already warm the lead by its full 130 °C."
+        ],
         "reads": {
           "list": [
             { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
@@ -739,6 +830,9 @@
           "Core outlet, higher — 545 TO 555°C."
         ],
         "otherwise": ["1. IF the turbine is on its way up, THEN wait.", "2. IF it still stands after half an hour, THEN read the alarms of water and steam."],
+        "because": [
+          "At the end of the start the turbine takes the steam by itself. It gave more than 12 MW ten minutes later, and 15 MW after 24 minutes (seen). 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
+        ],
         "reads": {
           "list": [
             { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },
@@ -791,6 +885,9 @@
           "Coldest lead anywhere — AT LEAST 400°C."
         ],
         "otherwise": ["1. IF the load is still rising, THEN wait and look again.", "2. IF an alarm stands, THEN read what it asks for in the box \"The unit now\"."],
+        "because": [
+          "The load goes up by 5 % of full load a minute, so 15 MW more take about five minutes (seen). The lead needs longer: the cold pool dips to 416 °C and comes back within the hour (seen)."
+        ],
         "reads": {
           "list": [
             { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },

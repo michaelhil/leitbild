@@ -14,7 +14,14 @@
       "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/no-power.md."
     },
     "about": { "means": "The plant it is for.", "is": "../plant" },
-    "always": { "means": "What holds in every step of it.", "is": ["Power is back. IF bus A or bus B has power, THEN go to Step 4 now."] }
+    "always": { "means": "What holds in every step of it.", "is": ["Power is back. IF bus A or bus B has power, THEN go to Step 4 now."] },
+    "because": {
+      "means": "Where its limits come from, and why, as far as it is of no one step.",
+      "is": [
+        "Where each number in LFR01-NOPOWER comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values.",
+        "No person outside the project has worked through this procedure yet."
+      ]
+    }
   },
   "contains": {
     "set-dampers": {
@@ -44,6 +51,16 @@
           "5. Wait until the dampers stand where you asked. By hand the full way takes 10 minutes.",
           "6. Read the hours again one minute later. IF all four limits are met then, THEN go on.",
           "7. IF the dampers do not move at all, THEN they are stuck. Tell the person in charge how many hours are left."
+        ],
+        "because": [
+          "Dampers: What the air takes from lead of 400 °C, with air of 15 °C outside, reckoned from the law of the air path:",
+          "Heat to the air: 100 % 563 kW; 60 % 512; 40 % 467; 20 % 386; 10 % 309; 5 % 246; 0 % 99.",
+          "The decay heat, reckoned by the same rule as in the plant:",
+          "Decay heat: 1 760 kW; 2 611; 3 533; 4 481; 5 442; 7 387.",
+          "Where the two agree, the lead stays as warm as it is: near 74 % after three days, 46 % after four, 32 % after five. 100 kW too much or too little move all lead by about 1.3 °C an hour. So nothing here is urgent, and a wrong setting shows only after hours.",
+          "By motor the dampers take a minute for the full way, by hand ten.",
+          "Cold and hot lead: 380 °C is the unit's alarm for cold lead, 53 °C above freezing. 480 °C is its alarm for lead that is too hot after a trip. Two alarms come hours earlier. \"Lead near cold limit\" comes when \"Hot or frozen\" reckons less than 8 hours to 380 °C, and \"Lead near hot limit\" when it reckons less than 8 hours to 480 °C. When the cold pool reaches 480 °C, a link melts and the air dampers open by themselves. The alarm \"Heat opened dampers\" says so. The alarm \"Lead too hot after the trip\" stands until all lead outside the hot pool is below 480 °C again. Nobody can hold them shut while the pool is that hot; colder, a person can wind them back. The hottest lead is there about an hour earlier (seen).",
+          "Both limits are for the worst place, not for the mean. The coldest lead lies at the bottom of the pool or behind a steam generator. The difference to the mean is a few degrees once no water flows."
         ],
         "reads": {
           "list": [
@@ -106,6 +123,10 @@
         ],
         "cautions": ["A diesel that does not start says so only by its alarm and by its speed of 0 on its display."],
         "otherwise": ["1. Go to Step 4."],
+        "because": [
+          "The dampers come before the diesels in this procedure: they hold the lead whether a diesel starts or not. A diesel takes its bus 10 seconds after its start (electrical supply). 15 seconds leave some margin. One press each is enough: a diesel that does not start then has a fault, and more presses do not mend it.",
+          "In the first two days after a trip this procedure does not fit. Decay heat is then larger than the 563 kW that the air can take from lead of 400 °C (tables below), and the lead warms whatever the dampers do. They belong fully open."
+        ],
         "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
       },
       "contains": {
@@ -144,6 +165,10 @@
           "The springs open the dampers once, when both batteries are empty. Batteries last four hours. \"Hot or frozen\" says how long they still last, and when they are empty."
         ],
         "otherwise": ["1. Go back to Step 1."],
+        "because": [
+          "\"Hot or frozen\" reckons with everything left as it is and with decay heat that goes on falling. It takes all lead as one lump. Half of the hours it gives, and never more than 8, leave time for an error of that reckoning and for a damper that sticks. 16 hours in Step 1 are twice those 8. Power can come back while nobody looks, so the buses are looked at every half hour in between. In runs to the limit the limit came a little later than \"Hot or frozen\" had said, also when it was read in the first minutes after the lead pumps stop.",
+          "The batteries last four hours. When both are empty, the springs open the dampers once, whatever was asked before. So the setting has to be made again then. \"Hot or frozen\" reckons with this. It says when the springs will open them, and its hours are those with open dampers from then on. After the dampers are wound back the hours are other ones. While a battery lasts, \"Hot or frozen\" can therefore warn of the wrong limit. In a run with the dampers shut and wound shut again, it said \"too cold in about 35 hours\", and the lead was too hot after 15.7 hours. So \"Hot or frozen\" and its list give both: the hours with the springs, and where the lead goes if a person winds the dampers back. For that run they say 13.9 hours."
+        ],
         "reads": {
           "list": [
             {
@@ -201,6 +226,12 @@
         "otherwise": [
           "1. IF the dampers do not follow, THEN go on. Heaters and feedwater hold the lead with open dampers too.",
           "2. IF the coldest lead is below 380°C, THEN wait. The heaters warm all lead by some 5°C an hour."
+        ],
+        "because": [
+          "A bus with power feeds its lead pumps, its feedwater pump and its heaters again. On automatic the feedwater holds the lead at 400 °C. In the first minute the empty steam generators fill again, and take some 3 MW from the lead for a moment. The heaters come on below 390 °C, and go off again at 395 °C. The dampers stay where a person left them. Heaters and feedwater can hold the lead with any setting on the third day.",
+          "With open dampers the heaters warm the lead that the outside air cools, and an alarm says so: \"Lead heated with open dampers\". So the last step shuts them. Shut, the feedwater alone takes the decay heat. It waits until the cold pool is at 400 °C again. Seen after two days without power: with the dampers shut at 395 °C, the lead warmed by 5 °C an hour, and the first water flowed 56 minutes later.",
+          "All six heater rods warm lead of 400 °C with open dampers by 5 °C an hour, without any decay heat (lead heaters). Decay heat comes on top.",
+          "Seen in one run of ten hours without power, dampers at 40 %, then power back: the heaters came on at once and went off within five minutes. An hour later all lead outside the hot pool stood between 399 and 401 °C, with the dampers left at 40 % and with the dampers shut. The feedwater then took about 400 kW with the dampers shut."
         ],
         "reads": {
           "list": [

@@ -17,6 +17,14 @@
     "always": {
       "means": "What holds in every step of it.",
       "is": ["Lead near freezing. IF lead anywhere goes below 350°C, OR a tube goes below 335°C, THEN go to Step 6 now. Do not wait there. Lead freezes at 327°C."]
+    },
+    "because": {
+      "means": "Where its limits come from, and why, as far as it is of no one step.",
+      "is": [
+        "Where each number in LFR01-PUMPS comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values.",
+        "\"Seen\" marks a figure from one run of the model: all eight lead pumps stopped at full power on 24 December 2026, with nothing else wrong unless a line says so. It says how the model behaved once. It is not a limit.",
+        "No person outside the project has worked through this procedure yet."
+      ]
     }
   },
   "contains": {
@@ -27,6 +35,7 @@
         "label": "Check that the reactor is shut down",
         "does": ["Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
         "otherwise": ["1. Trip the reactor by hand: \"Reactor trip\".", "2. Go to LFR01-TRIP, Step 1."],
+        "because": ["Two slow pumps trip the reactor by themselves, within a few seconds. The limits are those of the trip procedure."],
         "reads": {
           "list": [{ "label": "All shutdown rods in", "variable": "core.rods-in" }, { "label": "Neutron power", "variable": "core.neutron-power", "unit": "%" }]
         }
@@ -64,6 +73,16 @@
         "otherwise": [
           "1. IF it is less than 2 minutes after the pumps stopped, THEN wait and look again.",
           "2. IF a limit is still passed, THEN go on without delay and tell the person in charge. Starting the pumps is the remedy."
+        ],
+        "because": [
+          "600 °C at the cladding and 590 °C at the outlet are the unit's alarm and trip. Hot lead is lighter than cold lead, so it goes on moving through the core without a pump. Seen:",
+          "At full power, before: lead through the core 7,377 kg/s; hottest cladding 576 °C; lead leaving the core 550 °C; cold pool 420 °C.",
+          "30 seconds: lead through the core 796 kg/s; hottest cladding 600 °C, the highest; lead leaving the core 568 °C; cold pool 427 °C.",
+          "2 minutes: lead through the core 713 kg/s; hottest cladding 516 °C; lead leaving the core 522 °C; cold pool 425 °C.",
+          "10 minutes: lead through the core 335 kg/s; hottest cladding 493 °C; lead leaving the core 483 °C; cold pool 458 °C.",
+          "1 hour: lead through the core 265 kg/s; hottest cladding 531 °C; lead leaving the core 525 °C; cold pool 487 °C.",
+          "6 hours: lead through the core 232 kg/s; hottest cladding 554 °C; lead leaving the core 550 °C; cold pool 522 °C.",
+          "The mean of all lead is highest after about half a day, at about 540 °C, and then falls (air cooling). So with open dampers there is time to find out why the pumps stopped. The pumps are still the remedy: the steel lasts longer when it is cooler."
         ],
         "reads": {
           "list": [
@@ -103,6 +122,17 @@
           "1. Set \"Air dampers open\" to 100%.",
           "2. IF the dampers do not follow, THEN go on without delay. Without a lead pump the cladding passes 600°C after about 5 hours."
         ],
+        "because": [
+          "The air needs no power. The dampers stand open in an ordinary run. Shut, they let through only about a sixth of the heat. 95 % allows for a reading that is a little off; below about 20 % the dampers begin to matter.",
+          "With the dampers stuck shut and no lead pump, the time is short. The air then takes 140 to 220 kW, far less than the fuel gives. Seen, with both faults at once:",
+          "30 minutes: cold pool 484 °C; hottest cladding 531 °C.",
+          "1.5 hours: cold pool 508 °C; hottest cladding 550 °C.",
+          "3 hours: cold pool 535 °C; hottest cladding 573 °C.",
+          "About 5 hours: cold pool 566 °C; hottest cladding 600 °C, the alarm.",
+          "9 hours: cold pool 613 °C; hottest cladding 644 °C.",
+          "15 hours: cold pool 670 °C; hottest cladding 698 °C.",
+          "One lead pump with feedwater ends this. After 15.7 hours, at 690 °C in the hot pool, the calculation stops, and the unit says why."
+        ],
         "reads": { "list": [{ "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" }] }
       },
       "contains": {
@@ -133,6 +163,7 @@
           "3. IF both buses stay dead, THEN stay at this step. Look at Step 2 every 15 minutes.",
           "4. IF both buses stay dead and the trip was two days or more ago, THEN go to LFR01-NOPOWER."
         ],
+        "because": ["Each bus feeds four lead pumps and one sea pump. A diesel takes its bus after 10 seconds by itself. If it does not, a press starts it."],
         "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
       },
       "contains": {
@@ -180,6 +211,10 @@
           "1. IF a start is refused, THEN read why. The lead behind that steam generator is below 350°C.",
           "2. Leave that pump off until its lead is warmer. Then try again.",
           "3. IF no pump can be started, THEN stay at this step. Look at Step 2 and Step 3 every 15 minutes."
+        ],
+        "because": [
+          "A pump is not started into lead below 350 °C, because lead that is nearly frozen can block it. A few pumps alone cool their own lead further than the rest: seen with one pump of eight, that pump's lead leaves at 386 to 397 °C and its coldest tube is at 375 °C. That is allowed, and it holds. All eight share the work better.",
+          "The pump beside a broken tube stops by itself and stays off, so that it does not draw steam into the core."
         ],
         "reads": {
           "list": [
@@ -278,6 +313,10 @@
           "2. IF you have just isolated one, THEN wait 3 minutes. Its tubes first get up to 10°C colder, then warmer.",
           "3. IF the coldest lead still falls, THEN put \"Feedwater\" by hand and set \"Feedwater asked for\" lower, or to 0%.",
           "4. Stay at this step until the coldest lead rises."
+        ],
+        "because": [
+          "The planned course is 30 °C an hour, and at 45 °C the unit warns. Seen, with the pumps started again after ten minutes: feedwater of 3.6 kg/s within a minute, the lead still warming for four minutes, then cooling by 28 to 30 °C an hour, and never faster. So the procedure waits five minutes before it looks at the limits. While no water flows, the automatic feedwater waits with its course. It does not try to catch up.",
+          "380, 350 and 335 °C are those of the trip procedure."
         ],
         "reads": {
           "list": [

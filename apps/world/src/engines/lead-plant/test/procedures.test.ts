@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { type Data, type Definition, type Named, type Use, startSession } from '@leitbild/scenario'
 import { allIn, type Held, laidOver } from '@leitbild/view'
 import { engine as procedure } from '../../procedure/engine.ts'
-import { definitionsOf, faultsOf, FOLDER, PAGES, pagesIn, SHELF, wikiFolder, written } from '../tools/write-procedures.ts'
+import { definitionsOf, faultsOf, FOLDER, limitsPath, PAGES, pagesIn, plain, SHELF, wikiFolder, written } from '../tools/write-procedures.ts'
 import { code, files, store } from './definitions.ts'
 
 /** One unit with the shelf of its procedures in it, and a desk that sees and requests everything. */
@@ -25,12 +25,44 @@ const offers = ((await onDisk(SHELF)).properties!.offers!.is as unknown as { rea
 const all = await Promise.all([SHELF, ...offers.map(({ of }) => of)].map(onDisk))
 const STOPS = ': stop here'
 
-const wiki = wikiFolder(), unread = wiki === undefined ? 'LEITBILD_KNOWLEDGE_REPOSITORY does not say where the wiki lies' : PAGES.some(path => !existsSync(join(wiki, path))) ? `${wiki} has not all seven pages` : undefined
+const wiki = wikiFolder(), unread = wiki === undefined ? 'LEITBILD_KNOWLEDGE_REPOSITORY does not say where the wiki lies' : PAGES.some(path => !existsSync(join(wiki, path)) || !existsSync(join(wiki, limitsPath(path)))) ? `${wiki} has not all seven pages, each with its page of limits` : undefined
 test.skipIf(unread !== undefined)(`the written files are what the tool writes from the pages of the wiki${unread === undefined ? '' : ` (not checked: ${unread})`}`, async () => {
   const { definitions: made, counted } = definitionsOf(await pagesIn(wiki!))
   for (const one of made) expect(await Bun.file(join(FOLDER, `${one.name}.json`)).text()).toBe(written(one))
   expect(readdirSync(join(FOLDER, SHELF)).sort()).toEqual(made.slice(0, -1).map(one => `${last(one.name)}.json`).sort())
   expect([made.length - 1, counted.steps, counted.ways, counted.stops.length, counted.others, counted.read.size, counted.judged]).toEqual([7, 48, 139, 8, 19, 98, 0])
+})
+
+test.skipIf(unread !== undefined)(`every basis a step names stands under it as its reason, and what no step names stands with the procedure${unread === undefined ? '' : ` (not checked: ${unread})`}`, async () => {
+  const pages = await pagesIn(wiki!), lower = (text: string): string => plain(text).toLowerCase()
+  const stands = (among: readonly string[], one: string): boolean => among.some(text => text.toLowerCase().endsWith(lower(one)))
+  let lines = 0, links = 0, sections = 0
+  for (const { read: page, limits } of pages) {
+    const made = all.find(one => one.name === `${SHELF}/${page.procedureId.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)!, named = new Set<string>()
+    for (const step of page.steps) {
+      const because = (made.contains![step.id]!.parameters?.because ?? []) as readonly string[], here = `${page.procedureId} ${step.id}`
+      for (const { kind, text } of step.blocks) if (kind === 'basis') {
+        lines++
+        for (const [, file = '', name = ''] of text.matchAll(/\]\(([^)#]*)#([^)]*)\)/g)) {
+          links++
+          const from = pages.find(other => other.limits.path.endsWith(`/${file}`))?.limits, section = from?.sections.get(name)
+          expect(section, `${here}: ${file}#${name}`).toBeDefined()
+          if (from === limits) named.add(name)
+          expect(section!.said.length, `${here}: ${file}#${name} says something`).toBeGreaterThan(0)
+          for (const one of section!.said) expect(stands(because, one), `${here}: "${one.slice(0, 60)}" of ${file}#${name}`).toBe(true)
+        }
+      }
+      // A step with no basis has no reason of the page of limits, and none is made up for it.
+      if (!step.blocks.some(({ kind }) => kind === 'basis' || kind === 'because')) expect(because, here).toEqual([])
+    }
+    // What the page of limits says before its sections, and every section no step of this procedure names, each under its title.
+    const own = (made.parameters!.because as { readonly is: readonly string[] }).is, rest = [...limits.sections].filter(([name]) => !named.has(name))
+    for (const one of limits.opening) expect(stands(own, one), `${page.procedureId}: "${one.slice(0, 60)}"`).toBe(true)
+    for (const [, { title, said }] of rest) said.forEach((one, i) => expect(stands(own, i === 0 ? `${title}: ${one}` : one), `${page.procedureId}: "${title}"`).toBe(true))
+    expect(own.length, page.procedureId).toBe(limits.opening.length + rest.reduce((sum, [, { said }]) => sum + said.length, 0))
+    sections += limits.sections.size
+  }
+  expect([lines, links, sections]).toEqual([48, 49, 48])
 })
 
 test('seven procedures with 48 steps and 139 ways; every reading is a variable of a part, in its unit, and a temperature\'s limit is in kelvin', async () => {
