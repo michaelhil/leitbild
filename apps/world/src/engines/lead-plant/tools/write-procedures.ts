@@ -1,5 +1,6 @@
 // Writes the procedures of the lead-cooled plant as definitions, from their pages in the wiki: every step with its lines, its ways on,
-// the limits of the page as checks of the plant's own readings, and what is to be looked at. And the shelf of a unit that offers them.
+// the limits of the page as checks of the plant's own readings, what is to be looked at, and why: the section of the procedure's page
+// of limits that the step names as its basis. And the shelf of a unit that offers them.
 // Run it by hand after a page was changed, and commit what it wrote. Where the wiki lies is said as its argument or, as the tool of the
 // water plant reads it, in LEITBILD_KNOWLEDGE_REPOSITORY:
 //   bun apps/world/src/engines/lead-plant/tools/write-procedures.ts <the folder of the wiki>
@@ -23,8 +24,44 @@ export const FOLDER = join(import.meta.dir, '../definitions'), SHELF = 'lead-pla
 export const PAGES: readonly string[] = procedureSources.find(({ sourceId }) => sourceId === lfrProcedureSourceId)!.documentPaths!
 /** Where the wiki lies, or undefined where nobody said it. */
 export const wikiFolder = (argument?: string): string | undefined => argument ?? process.env.LEITBILD_KNOWLEDGE_REPOSITORY
-export type Page = { readonly path: string; readonly read: ParsedProcedure }
-export const pagesIn = (wiki: string): Promise<readonly Page[]> => Promise.all(PAGES.map(async path => ({ path, read: parseProcedure(await Bun.file(join(wiki, path)).text()) })))
+/** A section of a page of limits: its title and what it says, a paragraph each. A row of a table is a paragraph, and so is an item of a list. */
+export type Section = { readonly title: string; readonly said: readonly string[] }
+/** The page of limits beside a procedure's page: what it says before its first section, and its sections by the name a link finds them by. */
+export type Limits = { readonly path: string; readonly opening: readonly string[]; readonly sections: ReadonlyMap<string, Section> }
+export type Page = { readonly path: string; readonly read: ParsedProcedure; readonly limits: Limits }
+/** Where a procedure's page says its limits come from: the page beside it. */
+export const limitsPath = (path: string): string => path.replace(/\.md$/, '-limits.md')
+/** The name a link finds a section by: its title in small letters, with a hyphen for all that is no letter or digit. */
+export const anchorOf = (title: string): string => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const cellsOf = (row: string): readonly string[] => row.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim())
+/** A table as lines: each row says its first cell, and every other cell under the word at the head of its column. */
+const rowsSaid = (rows: readonly string[]): readonly string[] => {
+  const [head = [], , ...body] = rows.map(cellsOf)
+  return body.map(([first = '', ...others]) => `${first}: ${others.map((cell, i) => `${(head[i + 1] ?? '').toLowerCase()} ${cell}`).join('; ')}.`)
+}
+export const limitsOf = (path: string, text: string): Limits => {
+  const opening: string[] = [], sections = new Map<string, Section>()
+  let said = opening
+  for (const block of text.replaceAll('\r', '').split(/\n\s*\n/).map(one => one.trim()).filter(one => one !== '')) {
+    const lines = block.split('\n')
+    if (block.startsWith('# ')) continue
+    if (block.startsWith('## ')) {
+      const title = lines[0]!.slice(3).trim(), name = anchorOf(title)
+      if (sections.has(name)) throw new Error(`${path}: two sections are found by "${name}"`)
+      said = []; sections.set(name, { title, said }); lines.shift()
+      if (lines.length === 0) continue
+    }
+    if (lines.every(line => line.startsWith('|'))) said.push(...rowsSaid(lines))
+    else if (lines.every(line => /^[-*] /.test(line))) said.push(...lines.map(line => line.slice(2)))
+    else if (lines.some(line => /^(#|```|>|\||[-*] |\d+\. )/.test(line))) throw new Error(`${path}: "${lines[0]}" is neither a paragraph, a table nor a list, and nothing says how it reads as a reason`)
+    else said.push(lines.join(' '))
+  }
+  return { path, opening, sections }
+}
+export const pagesIn = (wiki: string): Promise<readonly Page[]> => Promise.all(PAGES.map(async path => {
+  const beside = limitsPath(path)
+  return { path, read: parseProcedure(await Bun.file(join(wiki, path)).text()), limits: limitsOf(beside, await Bun.file(join(wiki, beside)).text()) }
+}))
 
 const { graph } = compileLfr('unit'), words = wordsOf(graph), parts = new Map(graph.components.map(part => [String(part.id), part]))
 const form = 'definition/1' as const, asWritten = plainer([])
@@ -53,9 +90,18 @@ const ON_A_SESSIONS_PAGE: readonly (readonly [string, string])[] = [
   ['"By the assemblies" is their mean.', '"Core outlet lead, by the assemblies" is their mean.'],
   ['AND "By the assemblies" agrees', 'AND "Core outlet, by the assemblies" agrees'],
   ['"Core outlet, higher" and its margin to the reactor trip go by the higher of A and B', 'The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B'],
+  // The pages of limits, whose sections stand under the steps as their reasons. "The page" there is the old plant's page "Hot or frozen".
+  [' comes when the page reckons less than 8 hours', ' comes when "Hot or frozen" reckons less than 8 hours'],
+  ['The page reckons with everything left as it is', '"Hot or frozen" reckons with everything left as it is'],
+  ['The page reckons with this.', '"Hot or frozen" reckons with this.'],
+  ['the page can therefore warn of the wrong limit', '"Hot or frozen" can therefore warn of the wrong limit'],
+  ['So the page and the list give both', 'So "Hot or frozen" and its list give both'],
+  ['a little later than the page had said', 'a little later than "Hot or frozen" had said'],
+  ['So the page sends the reader to LFR01-GAS', 'So the procedure sends the reader to LFR01-GAS'],
 ]
 const found = new Set<string>()
-const plain = (text: string): string => ON_A_SESSIONS_PAGE.reduce((said, [there, here]) => { if (!said.includes(there)) return said; found.add(there); return said.replaceAll(there, here) }, asWritten(text))
+/** A line of a page as the page of a session says it: links as their words, nothing in bold, and the places of the old plant's page as above. */
+export const plain = (text: string): string => ON_A_SESSIONS_PAGE.reduce((said, [there, here]) => { if (!said.includes(there)) return said; found.add(there); return said.replaceAll(there, here) }, asWritten(text))
 const idOf = (id: string): string => id.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 /** A procedure by its number and title: so the unit names the one that fits, and so a way says the one it goes on in. */
 export const labelOf = ({ procedureId, title }: Pick<ParsedProcedure, 'procedureId' | 'title'>): string => `${procedureId} ${title}`
@@ -87,7 +133,7 @@ const judged = (needs: Needs): boolean => 'judge' in needs || (!('tag' in needs)
 /** All of what has to be so, each once. */
 const flat = (needs: Needs): readonly Needs[] => 'all' in needs ? [...new Map(needs.all.flatMap(flat).map(one => [JSON.stringify(one), one])).values()] : 'any' in needs && needs.any.length === 1 ? flat(needs.any[0]!) : [needs]
 
-export type Counted = { steps: number; ways: number; checked: number; checks: number; judged: number; others: number; stops: string[]; read: Set<string>; leftOut: string[] }
+export type Counted = { steps: number; ways: number; checked: number; checks: number; judged: number; others: number; stops: string[]; read: Set<string>; named: Set<string>; leftOut: string[] }
 /** The checks for what has to be so. `up`: the way out of where they stand to the unit. */
 const checksFor = (page: ParsedProcedure, all: readonly Needs[], up: string, counted: Counted): { readonly [name: string]: Use } => Object.fromEntries(all.map((one, i): [string, Use] => {
   const name = `${i + 1}`.padStart(2, '0')
@@ -101,21 +147,34 @@ const checksFor = (page: ParsedProcedure, all: readonly Needs[], up: string, cou
   return [`checks-${name}`, { of: 'tools/procedure/checks', parameters: { label: any ? 'One of these' : 'All of these', ...(any ? { 'one is enough': true } : {}) }, contains: checksFor(page, (any ? one.any : flat(one)).flatMap(more => ('all' in more && more.all.length === 1 ? flat(more) : [more])), `../${up}`, counted) }]
 }))
 
-/** The lines of a page by where they stand in a step. A line that says where the limits are reasoned stays in the wiki. */
+/** The lines of a page by where they stand in a step. A line that names the basis of a step is a link to a section of a page of limits:
+ *  the step's reason is what that section says (the keeper's ruling 25), and a line of the page that says why, with it. */
 const DOES = { check: '', expected: '', action: '', decision: '', when: 'When this is so: ', until: 'Until this is so: ', concurrent: 'At the same time: ', text: '' } as const
-const FIRST = { within: 'Time: ', caution: '', note: '', against: '', because: '' } as const
+const FIRST = { within: 'Time: ', caution: '', note: '', against: '' } as const
+const WHY = { because: '' } as const
 const OTHERWISE = { rno: '', unknown: 'Where it is not known: ' } as const
-const IN_THE_WIKI = 'basis'
+const BASIS = 'basis', LINK = /\[[^\]]*\]\(([^)#]*)#([^)]*)\)/g
+/** The sections a line of basis names, each on the page of limits its link leads to. A link that leads to no section stops the tool. */
+const basisOf = (pages: readonly Page[], here: string, text: string): readonly { readonly limits: Limits; readonly name: string; readonly section: Section }[] => {
+  const links = [...text.matchAll(LINK)]
+  if (links.length === 0 || text.replace(LINK, '').replace(/[\s,.]|and/g, '') !== '') throw new Error(`${here}: the basis "${text}" is more or less than links to sections of a page of limits`)
+  return links.map(([, file = '', name = '']) => {
+    const limits = pages.find(({ limits }) => limits.path.endsWith(`/${file}`))?.limits, section = limits?.sections.get(name)
+    if (limits === undefined || section === undefined) throw new Error(`${here}: its basis leads to ${file}#${name}, and there is no such section`)
+    return { limits, name, section }
+  })
+}
 /** A way that the page ends with "stop here": the frame has no such end, so the procedure is at its end by it, and its label says which. */
 const STOP = 'stop here'
 
 const stepOf = (pages: readonly Page[], page: ParsedProcedure, step: ProcedureStep, at: number, counted: Counted): Use => {
   const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map(line => `${which[kind]!}${plain(line)}`) : []))
   const ways: { [name: string]: Use } = {}, here = `${page.procedureId} ${step.id}`
-  for (const { kind } of step.blocks) {
-    if (kind === IN_THE_WIKI) counted.leftOut.push(`${here}: the line that names where its limits are reasoned`)
-    else if (!(kind in DOES || kind in FIRST || kind in OTHERWISE)) throw new Error(`${here}: a line of the kind "${kind}" has no place in a step`)
-  }
+  for (const { kind } of step.blocks) if (kind !== BASIS && !(kind in DOES || kind in FIRST || kind in WHY || kind in OTHERWISE)) throw new Error(`${here}: a line of the kind "${kind}" has no place in a step`)
+  // Why: what the page says itself, then each section its basis names. Where it names several, each begins with its title.
+  const named = step.blocks.filter(({ kind }) => kind === BASIS).flatMap(({ text }) => basisOf(pages, here, text))
+  for (const { limits, name } of named) counted.named.add(`${limits.path}#${name}`)
+  const because = [...lines(WHY), ...named.flatMap(({ section }) => section.said.map((one, i) => plain(named.length > 1 && i === 0 ? `${section.title}: ${one}` : one)))]
   counted.steps++
   step.branches.forEach((branch, i) => {
     const decided = step.decisions?.find(({ branchIndex }) => branchIndex === i)
@@ -148,7 +207,7 @@ const stepOf = (pages: readonly Page[], page: ParsedProcedure, step: ProcedureSt
   const reads = [...new Set(step.tagIds)].map(tag => { counted.read.add(tag); return readingOf(page, tag) }).map(({ label, part, word }) => ({ label, variable: `${part}.${word.name}`, ...(unitOf(word) === undefined ? {} : { unit: unitOf(word)! }) }))
   return {
     of: 'tools/procedure/step',
-    parameters: { number: at + 1, label: plain(step.title), ...(does.length === 0 ? {} : { does }), ...(cautions.length === 0 ? {} : { cautions }), ...(otherwise.length === 0 ? {} : { otherwise }), ...(reads.length === 0 ? {} : { reads: { list: reads } }) },
+    parameters: { number: at + 1, label: plain(step.title), ...(does.length === 0 ? {} : { does }), ...(cautions.length === 0 ? {} : { cautions }), ...(otherwise.length === 0 ? {} : { otherwise }), ...(because.length === 0 ? {} : { because }), ...(reads.length === 0 ? {} : { reads: { list: reads } }) },
     ...(step.branches.length === 0 ? {} : { contains: ways }),
   }
 }
@@ -156,13 +215,18 @@ const stepOf = (pages: readonly Page[], page: ParsedProcedure, step: ProcedureSt
 /** What a page says before its first step, paragraph by paragraph: the one in bold says what the procedure is not for, and the one that
  *  begins with these words says where the controls were on the page of the old plant, which the frame has not. */
 const ON_THE_OLD_PAGE = /^Names in quotation marks /
-const definitionOf = (pages: readonly Page[], { path, read: page }: Page, counted: Counted): Definition => {
+const definitionOf = (pages: readonly Page[], { path, read: page, limits }: Page, counted: Counted): Definition => {
   const is = (means: string, value: Data) => ({ means, is: value }), said = page.description.split(/\n\s*\n/).map(one => one.trim()).filter(one => one !== '' && !one.startsWith('#'))
   const notFor = said.filter(one => one.startsWith('**')), about = said.filter(one => !one.startsWith('**') && !ON_THE_OLD_PAGE.test(one))
   if (notFor.length !== 1 || page.appliesTo === undefined) throw new Error(`${page.procedureId}: the page says in "applies-to" what it is for, and in one paragraph in bold what it is not for`)
   if (said.some(one => ON_THE_OLD_PAGE.test(one))) counted.leftOut.push(`${page.procedureId}: the paragraph that says where the controls stand on the page of the old plant`)
   if ((page.foldout?.tagIds.length ?? 0) > 0) counted.leftOut.push(`${page.procedureId}: the readings beside what holds in every step (${page.foldout!.tagIds.length}); its words are there`)
   const always = (page.foldout?.text ?? '').split('\n').map(line => plain(line.replace(/^- /, ''))).filter(line => line !== '')
+  // The steps first: they say which sections of the page of limits are theirs. What is of no one step is the procedure's own.
+  const steps = page.steps.map((step, i) => [step.id, stepOf(pages, page, step, i, counted)] as const)
+  const theirs = new Set(page.steps.flatMap(step => step.blocks.filter(({ kind }) => kind === BASIS).flatMap(({ text }) => basisOf(pages, `${page.procedureId} ${step.id}`, text))).filter(named => named.limits === limits).map(({ name }) => name))
+  const own = [...limits.sections].filter(([name]) => !theirs.has(name)).flatMap(([, { title, said: lines }]) => lines.map((one, i) => (i === 0 ? `${title}: ${one}` : one)))
+  const because = [...limits.opening, ...own].map(plain)
   return {
     form, name: `${SHELF}/${idOf(page.procedureId)}`, of: 'tools/procedure',
     means: `A procedure of the lead-cooled plant, ${page.procedureId}${page.category === undefined ? '' : ` (${page.category})`}: for ${page.appliesTo}.`,
@@ -172,14 +236,15 @@ const definitionOf = (pages: readonly Page[], { path, read: page }: Page, counte
       source: is('Where its text comes from, and under what terms.', `Written for the wiki of this site, where it is the page ${path}.`),
       about: is('The plant it is for.', '../plant'),
       ...(always.length === 0 ? {} : { always: is('What holds in every step of it.', always) }),
+      ...(because.length === 0 ? {} : { because: is('Where its limits come from, and why, as far as it is of no one step.', because) }),
     },
-    contains: Object.fromEntries(page.steps.map((step, i) => [step.id, stepOf(pages, page, step, i, counted)])),
+    contains: Object.fromEntries(steps),
   }
 }
 
 /** The definitions of the pages, the shelf last, and what was counted on the way. */
 export const definitionsOf = (pages: readonly Page[]): { readonly definitions: readonly Definition[]; readonly counted: Counted } => {
-  const counted: Counted = { steps: 0, ways: 0, checked: 0, checks: 0, judged: 0, others: 0, stops: [], read: new Set(), leftOut: [] }
+  const counted: Counted = { steps: 0, ways: 0, checked: 0, checks: 0, judged: 0, others: 0, stops: [], read: new Set(), named: new Set(), leftOut: [] }
   found.clear()
   const made = pages.map(page => definitionOf(pages, page, counted))
   const gone = ON_A_SESSIONS_PAGE.filter(([there]) => !found.has(there))
@@ -208,5 +273,6 @@ if (import.meta.main) {
   console.log(`Ways that the page ends with "${STOP}", and that are an end here (${counted.stops.length}):\n  ${counted.stops.join('\n  ')}`)
   const leftOut = new Map<string, number>()
   for (const one of counted.leftOut) { const what = one.slice(one.indexOf(': ') + 2).replace(/ \(\d+\)/, ''); leftOut.set(what, (leftOut.get(what) ?? 0) + 1) }
+  console.log(`Reasons: ${counted.named.size} sections of the pages of limits stand under the steps that name them; the rest and each page's opening words stand with its procedure`)
   console.log(`Left in the wiki:\n  ${[...leftOut].map(([what, times]) => `${times} × ${what}`).join('\n  ')}`)
 }

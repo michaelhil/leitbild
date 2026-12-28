@@ -21,6 +21,15 @@
         "Steam in the gas. Read the moisture twice, 1 minute apart. Steam still comes in IF the moisture rises AND hydrogen is above 10 ppm.",
         "A small leak goes on after the trip. IF steam still comes in AND no alarm \"tube broken\" stands, THEN go to LFR01-GAS, Step 6."
       ]
+    },
+    "because": {
+      "means": "Where its limits come from, and why, as far as it is of no one step.",
+      "is": [
+        "Where each number in LFR01-TRIP comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what the unit itself judges by them in safety functions. The box \"The unit now\" judges by the same limits.",
+        "\"Seen\" marks a figure from one run of the model: a trip by hand from full power on 24 December 2026, with nothing else wrong. It says how the model behaved once. It is not a limit.",
+        "No person outside the project has worked through this procedure yet.",
+        "Steam in the gas: A small leak in a tube goes on after the trip as long as its steam generator gets water, and opens the bursting disc within ten minutes. So the sign is moisture that still rises, with more than 10 ppm of hydrogen. High moisture alone is none: after a leak that was found and isolated it stays above 1,000 ppm for hours. A meter that is off shows no hydrogen. LFR01-GAS isolates all eight. A tube that breaks right through needs no hand: the unit isolates that steam generator by itself, and the alarm \"tube broken\" names it."
+      ]
     }
   },
   "contains": {
@@ -34,6 +43,9 @@
           "1. IF it is less than 10 seconds after the trip, THEN wait and look again.",
           "2. Trip the reactor by hand: \"Reactor trip\".",
           "3. IF a bank stays out or the power stays above the limit, THEN tell the person in charge."
+        ],
+        "because": [
+          "Both banks were in after 5 seconds, and neutron power was below 5 % after 10 seconds (seen). One bank alone is meant to shut the reactor down, so with one bank out and the power below 5 % the procedure goes on. 5 % is a judgement: above it the reactor still makes power, whatever the rods report."
         ],
         "reads": {
           "list": [{ "label": "All shutdown rods in", "variable": "core.rods-in" }, { "label": "Neutron power", "variable": "core.neutron-power", "unit": "%" }]
@@ -71,6 +83,9 @@
           "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
           "2. IF both buses stay dead, THEN go on. The lead then moves by its own warmth, and the air takes the heat.",
           "3. IF both buses stay dead and the trip was two days or more ago, THEN go to LFR01-NOPOWER."
+        ],
+        "because": [
+          "Each bus feeds half of the pumps, heaters and controls. Without a bus its pumps cannot be started. With both dead, lead still moves through the core by its own warmth, and the air cooling needs no power."
         ],
         "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
       },
@@ -115,6 +130,9 @@
           "3. IF two or more other pumps stand, THEN start none here. Go to LFR01-PUMPS.",
           "4. IF one other pump stands and its bus has power, THEN start it: put \"Lead pump\" with its number on \"Run\".",
           "5. Bus A feeds pumps 1, 3, 5 and 7. Bus B feeds pumps 2, 4, 6 and 8. Without its bus a pump stays off."
+        ],
+        "because": [
+          "All eight slow down to about 90 turns a minute after a trip (seen after 30 seconds). A few pumps alone cool their own lead further than the rest: with one pump of eight and feedwater by hand, that pump's lead went down to 392 °C (seen). If two or more stand, LFR01-PUMPS says how to get them back. The pump beside a broken tube stops by itself and stays off, so that it does not draw steam into the core. A pump does not start into lead that is nearly frozen; the refusal names the limit."
         ],
         "reads": {
           "list": [
@@ -208,6 +226,12 @@
           "3. IF the coldest lead still falls, THEN put \"Feedwater\" by hand and set \"Feedwater asked for\" lower, or to 0%.",
           "4. IF the cold pool is below 380°C too, THEN put \"Lead heaters\" on \"Automatic\" and set \"Air dampers open\" to 0%.",
           "5. Stay at this step until the coldest lead rises."
+        ],
+        "because": [
+          "Lead freezes at 327 °C. The unit warns at 380 °C and calls for action at 350 °C. A tube is colder than the lead that leaves it, so tubes have their own limit, 335 °C. All lead together may cool by 30 °C in an hour; at 45 °C the unit warns. Seen in four hours: coldest lead 390 °C, coldest tube 383 °C, fastest cooling 35 °C an hour, about fourteen minutes after the trip.",
+          "A feedwater valve that does not follow comes first: only one steam generator is too cold then, and less water for the other seven does not help it. A steam generator that is put on \"Isolated\" gets colder once more, because the water left in it boils away at falling pressure. Seen, isolated half a minute to seven minutes after the trip: up to 8 °C colder than when it was isolated, coldest after half a minute. All three limits were met again after one to two minutes. So the procedure waits three. Isolated only ten minutes after the trip, its tubes had frozen. They thawed by themselves within half an hour, because its lead pump went on bringing hot lead.",
+          "Else less feedwater is the first remedy, because feedwater takes most of the heat. The heaters are weak and help only the pool.",
+          "\"Change of all lead in an hour\" goes by the last five minutes, so it is slow to show what was just done. \"The unit now\" says how much more heat the lead loses than it gets at this moment. The two had opposite signs for two and a half to seven minutes in all, in each of 15 trips (seen)."
         ],
         "reads": {
           "list": [
@@ -354,6 +378,21 @@
           "12. IF it does not cool by then, THEN set \"Air dampers open\" to 100% and tell the person in charge.",
           "13. IF no feedwater can be had, THEN set \"Air dampers open\" to 100% and go on. The lead can then warm for 12 hours."
         ],
+        "because": [
+          "Feedwater above 0.1 kg/s counts as flowing. For up to 7 seconds after a trip none flows. Seen: 4 to 6 kg/s in the first minute after the trip, 2.4 kg/s after an hour, 0.5 kg/s after four hours. At 480 °C in the cold pool the unit warns and opens the air dampers by itself.",
+          "The lead can be hot when the reactor trips: at 5 MW, or when the steam generators take too little heat. Then the pool stays above 480 °C although the feedwater does all it can, and the alarm \"Cold pool too hot after the trip\" comes 11 seconds after the trip (seen). Step 5 lets the reader go on as soon as the lead cools. How long it lasts stands below.",
+          "Why a steam generator is isolated decides whether it goes back. A broken tube, a stuck feedwater valve and a stuck safety valve have alarms that name it. A small leak has none: only the search in LFR01-GAS finds it. Its signs last: with all eight isolated the alarm \"Moisture in the gas\" still stood after two hours. After four it was gone, and hydrogen was at 18 ppm (seen). So the procedure sends the reader to LFR01-GAS, which puts back one at a time and watches the moisture.",
+          "The water does not come at once. A steam generator that was isolated has no steam pressure. It first fills from the steam line, through a narrow line, and its water waits for that. Its card and \"The unit now\" say so. Seen in 21 cases: 158 to 312 seconds after all eight had been isolated, the longest with only one put back four hours after the trip. With others in service it was up to 367 seconds.",
+          "All steam generators isolated. Then nothing but the outside air takes heat, and the lead warms for up to 12 hours, to about 540 °C. Step 5 puts back every steam generator that can go back. The table was seen before the unit tripped by itself when feedwater is lost, so its lead was hotter than it would be today. Seen, with all eight isolated at full power, the reactor tripped 22 minutes later and the first one put back 2 minutes after that:",
+          "One: water flows after 3 min 23 s; coldest lead anywhere in 2 hours 397 °C, and falling.",
+          "Four, 5 minutes apart: water flows after 3 min 23 s; coldest lead anywhere in 2 hours 424 °C.",
+          "Four, 2 minutes apart: water flows after 3 min 12 s; coldest lead anywhere in 2 hours 424 °C.",
+          "All eight at once: water flows after 2 min 25 s; coldest lead anywhere in 2 hours 483 °C, as cold as the pool.",
+          "The automatic gives them the same water together, for about 30 °C an hour. The more of them share it, the less cold the lead behind any one gets. One or two alone are enough too, tried for 12 hours: the automatic takes water away as the lead behind them gets cooler, and nothing fell below 382 °C. So Step 5 does not send anybody back to Step 4. With the reactor tripped 3 minutes after the last water, the hot lead was still mixing, and it began to cool 12 minutes after the water came. That is the longest seen, and the step allows 15.",
+          "The lead heaters come on below 390 °C in the cold pool and go off at 395 °C. While they are on no feedwater is needed, and open dampers work against them. This happens when power comes back after days without it.",
+          "In the first minutes the lead warms although all is well, because heat still comes out of the fuel. In trips worked out so far that was at most 29 °C an hour while the lead pumps ran on. After all of them had stood for four minutes, 51 °C an hour was seen.",
+          "After time without water the number says less. It is a mean of five minutes, and it counts the minutes without water. Seen: all eight isolated at full power, so that the reactor tripped after 8 seconds, and put back after 5 minutes. The number rose to 83 °C an hour. It fell below 1 °C an hour only 12 and a half minutes after the loss, when water had flowed for almost 4 minutes. At full power with feedwater by hand at 30 % it rose to 347 °C an hour, with no trip."
+        ],
         "reads": {
           "list": [
             { "label": "Feedwater flow", "variable": "fwh.flow", "unit": "kg/s" },
@@ -410,6 +449,9 @@
           "2. IF one assembly stays more than 20°C above the mean, THEN put \"Hydrogen through the lead\" on \"On\". It works over days.",
           "3. Leave the pumps at full speed. At low speed that part of the core gets hot again."
         ],
+        "because": [
+          "Lead leaves every assembly at nearly the same temperature. One that is more than 20 °C above the mean has lost about a third of its lead, most likely behind slag. 600 °C at the cladding and 590 °C at the outlet are the unit's alarm and trip. Slow pumps let a blocked part get hot again within about twenty minutes, so the pumps then stay fast."
+        ],
         "reads": {
           "list": [
             { "label": "Hottest assembly above the mean outlet", "variable": "core.outlet-spread", "unit": "dK" },
@@ -465,6 +507,19 @@
           "4. IF the cold pool is below 390°C and cools on, THEN put \"Feedwater\" on \"Automatic\" or take less by hand.",
           "5. IF no feedwater flows and it cools on, THEN set \"Air dampers open\" to 0%. Open them again when the cold pool is above 400°C, or the lead gets too hot within a day."
         ],
+        "because": [
+          "400 °C is about where the feedwater, on automatic, holds the lead: 73 °C above freezing, and cool enough for the steel. 390 to 410 °C is 10 °C to either side of it.",
+          "The automatic cools the lead by about 30 °C an hour, however hot it was, and ends by itself. The pool then dips to between 393 and 395 °C and comes back. From the fifth to the twelfth hour it stood at 398.8 to 399.3 °C in every one of these runs (seen), with no hand on anything:",
+          "By hand at full power, an ordinary trip: cold pool at the trip, and at most 421, 462 °C; pool below 480 °c after never above it; hottest lead below 480 °c after 4 min; pool at 410 °c after 1 h 41 min; step 7 met after 2 h 20 min.",
+          "No water for 5 minutes at full power: cold pool at the trip, and at most 482, 484 °C; pool below 480 °c after 4 min; hottest lead below 480 °c after 6 min; pool at 410 °c after 2 h 9 min; step 7 met after 2 h 48 min.",
+          "By hand at 5 MW: cold pool at the trip, and at most 495, 507 °C; pool below 480 °c after 53 min; hottest lead below 480 °c after 1 h 12 min; pool at 410 °c after 3 h 13 min; step 7 met after 3 h 51 min.",
+          "From hot lead: cold pool at the trip, and at most 493 °C; pool below 480 °c after 19 min; hottest lead below 480 °c after 37 min; pool at 410 °c after 2 h 39 min; step 7 met after 3 h 17 min.",
+          "From hot lead: cold pool at the trip, and at most 501 °C; pool below 480 °c after 36 min; hottest lead below 480 °c after 54 min; pool at 410 °c after 2 h 56 min; step 7 met after 3 h 33 min.",
+          "From hot lead: cold pool at the trip, and at most 527 °C; pool below 480 °c after 1 h 27 min; hottest lead below 480 °c after 1 h 45 min; pool at 410 °c after 3 h 46 min; step 7 met after 4 h 23 min.",
+          "From hot lead: cold pool at the trip, and at most 533 °C; pool below 480 °c after 1 h 40 min; hottest lead below 480 °c after 1 h 57 min; pool at 410 °c after 3 h 59 min; step 7 met after 4 h 35 min.",
+          "The times count from the moment the steam generators could take water. \"From hot lead\" means: all eight were isolated at 5 MW for 20 minutes to 12 hours, then the reactor was tripped and they were put back.",
+          "How long to wait. 30 °C an hour is 2 minutes for each degree. The pool does not stop at 410 °C but goes on to about 394, so the reckoning goes to 390 °C. Tried in eleven trips, among them six of the table, each begun 10, 15, 20, 25 and 40 minutes after the steam generators could take water. One wait was enough, or a second one of 10 to 14 minutes. Reckoned to 410 °C the wait ends almost 40 minutes too early, and the reader goes round two to six times. While the reader waits, the alarms watch for lead that is too cold, too hot or cools too fast, and the foldout for lead near freezing."
+        ],
         "reads": {
           "list": [
             { "label": "Lead in the cold pool", "variable": "cold.temperature", "unit": "K" },
@@ -517,6 +572,9 @@
           "1. Read why the reset is refused. It stands beside the button.",
           "2. IF a tube is broken or a bursting disc is open, THEN the reset stays refused.",
           "3. IF the cause cannot be put right, THEN leave the trip standing and hold the lead as it is."
+        ],
+        "because": [
+          "The unit refuses a reset while the first cause still stands, and says which; it does so too while a bank of shutdown rods is not in. A steam generator that is isolated, with its valve still stuck, and stuck air dampers do not bar it (tried). After a broken tube or an open bursting disc it refuses every reset: neither can be put right while the unit is filled with hot lead. The rods stay in until a person draws them out, see starting up again."
         ],
         "reads": { "list": [{ "label": "Reactor trip stands", "variable": "core.trip-stands" }] }
       },
