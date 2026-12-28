@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "lfr-01-which-reading-is-right",
-  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Two thermometers measure the lead that leaves the core, and the control rods follow one of them. Within two hours the two come to differ twice. Each time, find out which one is right. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Two thermometers measure the lead that leaves the core, and the control rods follow one of them. Within two hours the two come to differ twice. Each time, find out which one is right. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant. Time stands at the start. You set the speed yourself, at the top.",
   "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-06-05T08:00:00.000Z" },
   "parameters": {
@@ -19,7 +19,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
-      "role": { "sees": ["unit", "guide/card", "moments/card"], "requests": ["unit", "guide/card", "moments/card"], "changes": ["unit/procedures", "unit/displays"] }
+      "role": { "sees": ["unit", "guide/card", "moments/card", "moments/speed"], "requests": ["unit", "guide/card", "moments/card", "moments/speed"], "changes": ["unit/procedures", "unit/displays"] }
     },
     "instructor": {
       "of": "people/desk",
@@ -29,7 +29,7 @@
     "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
     "events": { "of": "lead-plant/events" },
     "engine-desk": { "of": "tools/desk" },
-    "moments": { "of": "lfr-01-which-reading-is-right/moments", "parameters": { "role": "engine-desk" } },
+    "moments": { "of": "lfr-01-which-reading-is-right/moments", "parameters": { "role": "engine-desk" }, "contains": { "speed": { "of": "tools/moments/speed" } } },
     "guide": {
       "of": "tools/guide",
       "parameters": { "role": "engine-desk", "leads": "desk" },

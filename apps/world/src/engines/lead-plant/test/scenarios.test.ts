@@ -61,12 +61,14 @@ const saidOf = (use: Use): Named<Data> => use.parameters ?? {}
 /** The steps of a scenario's guide as they are written, in the order of their numbers. */
 const stepsOf = (written: Definition): readonly (readonly [string, Named<Data>])[] =>
   Object.keys(inside(written, 'guide').contains ?? {}).map(name => [name, saidOf(inside(inside(written, 'guide'), name))] as const).sort(([, a], [, b]) => Number(a.number) - Number(b.number))
+/** What a desk lets the time pass from: it stands in every scenario's moments, also where the moments themselves lie in a file. */
+const SETS_SPEED = 'tools/moments/speed'
 /** The file a scenario's moments lie in, as the definition of its moments names it. Undefined: they stand in the scenario. */
 const fileOf = async (written: Definition): Promise<FileForm | undefined> => (await definitions.read(String(inside(written, 'moments').of)))?.engine?.files?.[0]
-/** The moments of a scenario by name, wherever they are written. */
+/** The moments of a scenario by name, wherever they are written. What sets the speed stands beside them and is none. */
 const momentsOf = async (written: Definition): Promise<readonly (readonly [string, Named<Data>])[]> => {
   const file = await fileOf(written), all = file === undefined ? inside(written, 'moments').contains ?? {} : await Bun.file(join(ENGINES, file.file)).json() as Named<Use | null>
-  return Object.entries(all).flatMap(([name, moment]) => (moment ? [[name, saidOf(moment)] as const] : []))
+  return Object.entries(all).flatMap(([name, moment]) => (moment && moment.of !== SETS_SPEED ? [[name, saidOf(moment)] as const] : []))
 }
 /** Every definition an agent is given when it looks at the definitions of what it may start and request: the scenario, what is filed under its
  *  name, and every definition that one of them names, down to the last part. The list of what can happen to any lead-cooled unit is left
@@ -186,10 +188,10 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
       expect({ name, event: event !== undefined || action === undefined, tells: tells.filter(word => name.includes(word) || String(label).toLowerCase().includes(word)) }).toEqual({ name, event: true, tells: [] })
     }
     expect(file).toEqual({ file: `lead-plant/exercises/${scenario}/moments.json`, checksum: `sha256:${createHash('sha256').update(await Bun.file(join(ENGINES, file.file)).bytes()).digest('hex')}` })
-    expect(inside(written, 'moments')).toEqual({ of: `${scenario}/moments`, parameters: { role: 'engine-desk' } })
-    // Before one has come, whoever leads is told how many there are, and no more.
+    expect(inside(written, 'moments')).toEqual({ of: `${scenario}/moments`, parameters: { role: 'engine-desk' }, contains: { speed: { of: SETS_SPEED } } })
+    // Before one has come, whoever leads is told how many there are, and no more: the card and the speed are no moments.
     expect((await instructor.look('/moments')).seen).toMatchObject({ variables: { moments: said.moments.length, came: 0 }, contains: { card: {} } })
-    expect(Object.keys((await instructor.look('/moments')).seen.contains ?? {})).toEqual(['card'])
+    expect(Object.keys((await instructor.look('/moments')).seen.contains ?? {})).toEqual(['card', 'speed'])
   }
   // Every step that waits for the plant waits for a reading that a part of the unit tells: a number where it compares, yes or no where it asks.
   for (const [step, { until, 'is true': yes }] of stepsOf(written)) {
@@ -199,7 +201,7 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   }
 
   // What the desk sees, and what it does not: neither what can happen, nor who lets it happen, nor a step or a moment before its time.
-  expect(((await session.look(AI, { from: '/desk' })) as unknown as { seen: { name: string }[] }).seen.map(({ name }) => name)).toEqual(['/unit', '/guide/card', '/moments/card'])
+  expect(((await session.look(AI, { from: '/desk' })) as unknown as { seen: { name: string }[] }).seen.map(({ name }) => name)).toEqual(['/unit', '/guide/card', '/moments/card', '/moments/speed'])
   const hidden = ['/events', '/instructor', '/engine-desk', '/moments', '/guide', ...said.steps.map(name => `/guide/${name}`), ...(file === undefined ? said.moments.map(([name]) => `/moments/${name}`) : [])]
   for (const name of hidden) expect({ name, ...await desk.look(name) }).toMatchObject({ name, done: false, because: 'role' })
   // One that lies in a file is not there before it comes, and the desk is not told so.
@@ -218,6 +220,11 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   expect(await instructor.look('/')).toMatchObject({ done: true })
   expect((await instructor.look('/')).faults).toBeUndefined()
   expect(await desk.act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: false, because: 'role' })
+  // Time stands at the start, and the desk lets it pass from the speed that stands with the moments: it needs no leader for that.
+  for (const speed of [10, 0]) {
+    expect(await desk.act('/moments/speed', 'set speed', { speed })).toMatchObject({ done: true })
+    expect(await desk.look('/')).toMatchObject({ seen: { session: { speed } } })
+  }
   expect(await desk.act('/unit', 'keep', { as: `session/${session.name}/before`, means: 'Before.' })).toMatchObject({ done: false, because: 'role' })
   expect(await desk.act('/unit', 'set', { of: 'lead-plant/unit' })).toMatchObject({ done: false, because: 'role' })
   expect(await desk.act('/unit/plant/core', 'take out')).toMatchObject({ done: false, because: 'role' })
