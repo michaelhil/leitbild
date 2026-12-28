@@ -2,7 +2,7 @@
 import { afterAll, expect, test } from 'bun:test'
 import { type Compared, type Outage, type Screened, besideEachOther, doesInWords, loadingInWords, lostInWords, remedyInWords, remedyOf, sentFor, sentToTry, sumsInWords } from '../outages.ts'
 import { stagesOf } from '../stages.ts'
-import { alarmsAlone, balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
+import { alarmsAlone, alarmsInWords, balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
 import { type Held, given, gridSeen, wordsOf } from './seen-by.ts'
 import { onDisk, sooner, start } from './start.ts'
 
@@ -131,6 +131,14 @@ test('a stage of load shedding that has acted is served again and then made read
   const drawn = (may: boolean) => wordsOf('Stages', { given: { ...seen(all), may: () => may } })
   expect(await drawn(true)).toContain('Serve it again')
   expect(await drawn(false)).not.toContain('Serve it again')
+})
+
+test('the part of the alarms counts what its list counts: also one whose cause is gone, until somebody has acknowledged it', () => {
+  const alarm = (name: string, standing: boolean, acknowledged: boolean): [string, Held] => [`/g/alarms/${name}`, { name: `/g/alarms/${name}`, contains: [], variables: { standing, acknowledged } } as Held]
+  const told = (...alarms: [string, Held][]): string => alarmsInWords(new Map([['/g/alarms', { name: '/g/alarms', contains: alarms.map(([name]) => name) } as Held], ...alarms]), '/g')
+  expect(told(alarm('a', true, false), alarm('b', false, false), alarm('c', true, true), alarm('d', false, true))).toBe('Alarms: 3 open, 2 not acknowledged')
+  expect(told(alarm('c', true, true))).toBe('Alarms: 1 open')
+  expect(told()).toBe('Alarms: 0 open')
 })
 
 test('the alarms of the grid stand in the list of every engine, without those of the units beside it, and the map goes to what one is about', async () => {

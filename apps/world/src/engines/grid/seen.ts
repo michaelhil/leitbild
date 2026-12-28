@@ -13,6 +13,13 @@ type All = PanelGiven['all']
 /** One component in a list: what it is called, and what is to be read of it there. */
 export type Row = { readonly name: string; readonly label: string; readonly says: string; readonly wrong: boolean }
 
+/** How many alarms are open, counted as their list counts them: those that stand, and those whose cause is gone and that nobody has acknowledged. */
+export const alarmsInWords = (all: All, grid: string): string => {
+  const open = (all.get(`${grid}/alarms`)?.contains ?? []).flatMap(name => all.get(name)?.variables ?? []).filter(({ standing, acknowledged }) => standing === true || acknowledged === false)
+  const unseen = open.filter(({ acknowledged }) => acknowledged === false).length
+  return `Alarms: ${open.length} open${unseen > 0 ? `, ${unseen} not acknowledged` : ''}`
+}
+
 const numberIn = (held: Held | undefined, name: string): number => { const x = held?.variables?.[name]; return typeof x === 'number' ? x : 0 }
 const inSort = (all: All, grid: string, sort: string): readonly Held[] => all.get(`${grid}/${sort}`)?.contains.flatMap(name => all.get(name) ?? []) ?? []
 export const labelOf = (all: All, name: string): string => { const called = all.get(name)?.variables?.called; return typeof called === 'string' ? called : name.slice(name.lastIndexOf('/') + 1) }
