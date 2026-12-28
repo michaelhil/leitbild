@@ -4,20 +4,28 @@ import { definitionsInMemory, type Data, type Definition, type Engine, isRefusal
 import prepared from '../../../scenarios/two-trains-one-track.json' with { type: 'json' }
 import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
 import { engine } from '../engine.ts'
+import { files as country } from './country.ts'
 
 const folder = Bun.fileURLToPath(new URL('../definitions/rail/', import.meta.url))
 /** In the order in which one names another. */
-const NAMES = ['cab', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line']
+const NAMES = ['cab', 'seat', 'track ahead', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line']
 export const files = (await Array.fromAsync(new Bun.Glob('*.json').scan({ cwd: folder }))).sort()
 export const written = await Promise.all(NAMES.map(async (name): Promise<Definition> => await Bun.file(`${folder}${name}.json`).json()))
 const { desk: people, line, 'train-8101': south, 'train-8104': north, 'train-8103': third } = prepared.contains
 /** The prepared scenario without its guide and its log, with the time running. */
 export const scenario = { ...prepared, session: { ...prepared.session, speed: 1 }, contains: { desk: people, line, 'train-8101': south, 'train-8104': north, 'train-8103': third } } as unknown as Definition & { contains: Named<Use> }
+/** A trip in the made-up country, with one train that drives itself. `train`: what it says beside that. */
+export const tripScenario = (train: Named<Data> = {}, name = 'vest-to-ost') => ({ ...scenario, name, contains: {
+  desk: people, line: { of: 'rail/line', parameters: { label: 'Vest to Øst', from: 'Vest', to: 'Øst' } },
+  'train-1': { of: 'rail/train', parameters: { label: '1', direction: 'down', from: 'vest-3a', ...train } },
+} }) as unknown as Definition & { contains: Named<Use> }
+/** The country's files as a session is given them: by their names, whatever checksum the definition says. */
+export const given = (all: Named<Uint8Array> = country) => ({ file }: { readonly file: string }): Uint8Array => all[file] ?? (() => { throw new Error(`there is no file "${file}"`) })()
 export const definitions = (scenarios: readonly Definition[] = [scenario]) => definitionsInMemory([desk, ...written, ...scenarios])
 
 /** The scenario as a session, with person one at /desk. */
 export const start = async (from = definitions(), requested = scenario.name, name = 'try-1') => {
-  const { answer, session } = await startSession({ definitions: from, code: { rail: engine }, name, by: 'person one', scenario: requested })
+  const { answer, session } = await startSession({ definitions: from, code: { rail: engine }, files: given(), name, by: 'person one', scenario: requested })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   await session.request('person one', { component: '/desk', action: 'take' })
   const look = async (component: string, role = '/desk', by = 'person one') => await session.look(by, { from: role, component }) as { done: boolean; seen?: Use & { variables: Named<Data> }; faults?: unknown }
@@ -33,7 +41,7 @@ export const signal = (id: string): string => `/line/signals/${id}`
 
 type Own = { [component: string]: { [name: string]: Data } }
 /** The engine alone: a line and trains as the definitions say them, with a cab in each train and the dispatcher's desk. */
-export const alone = (trains: Named<Named<Data>>, given: { readonly variables?: Own; readonly from?: number; readonly built?: readonly string[]; readonly line?: Named<Data> } = {}) => {
+export const alone = (trains: Named<Named<Data>>, given: { readonly variables?: Own; readonly from?: number; readonly built?: readonly string[]; readonly line?: Named<Data>; readonly files?: Named<Uint8Array> } = {}) => {
   const is = Object.fromEntries(Object.entries(written.find(one => one.name === 'rail/train')!.parameters!).flatMap(([name, spec]) => (spec.is === undefined ? [] : [[name, spec.is]])))
   const taken = new Set<string>(), own: Own = structuredClone(given.variables ?? {}), names = Object.keys(trains).map(name => `/${name}`)
   let time = given.from ?? 0, runs: Engine | undefined, built = [...given.built ?? []]
@@ -42,11 +50,11 @@ export const alone = (trains: Named<Named<Data>>, given: { readonly variables?: 
       '/line': { ofs: ['rail/line'], parameters: { line: 'sarpsborg-halden', ...given.line }, variables: own['/line'] ?? {}, contains: ['/line/dispatcher'] }, '/line/dispatcher': { taken: taken.has('/line/dispatcher') },
       ...Object.fromEntries(built.map(name => [name, { variables: own[name] ?? {} }])),
     }
-    for (const name of names) { all[name] = { ofs: ['rail/train'], parameters: { ...is, ...trains[name.slice(1)] }, variables: own[name] ?? {}, contains: [`${name}/cab`] }; all[`${name}/cab`] = { taken: taken.has(`${name}/cab`) } }
-    return readOf('/line', all, { moves: [...names, ...built], computedTo: time })
+    for (const name of names) { all[name] = { ofs: ['rail/train'], parameters: { ...is, ...trains[name.slice(1)] }, variables: own[name] ?? {}, contains: [`${name}/cab`, `${name}/seat`, `${name}/track`] }; all[`${name}/track`] = { ofs: ['rail/track ahead'] }; all[`${name}/cab`] = { ofs: ['rail/cab'], taken: taken.has(`${name}/cab`) }; all[`${name}/seat`] = { ofs: ['rail/seat'], taken: taken.has(`${name}/seat`) } }
+    return readOf('/line', all, { moves: [...names, ...built], computedTo: time, ...(given.files ? { files: given.files } : {}) })
   }
   const engineNow = async (): Promise<Engine> => {
-    if (runs === undefined) { const gave = await engine(now()); if (isRefusal(gave)) throw new Error(gave.why); runs = gave }
+    if (runs === undefined) { const gave = await engine(now()); if (isRefusal(gave)) throw new Error(`${gave.why} | ${gave.instead ?? ''}`); runs = gave }
     return runs
   }
   /** What the engine gave, laid over what was there, as a file holds it. The session does this for every engine. */

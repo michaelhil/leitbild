@@ -79,3 +79,15 @@ test('a session that rests goes on where it was', async () => {
   await again.pass(5)
   expect((await again.look('/')).faults).toBeUndefined()
 })
+
+test('a guide points at signals, which are there only once the line has computed; a signal the line has not refuses the start', async () => {
+  const { start: whole, definitions: all } = await import('../../../scenarios/test/run-through.ts'), { ENGINES } = await import('../../../scenarios/test/engines.ts')
+  const { at } = await whole('two-trains-one-track', ENGINES)
+  expect((await at('/guide/card')).show).toEqual(['/line/signals/skjeberg-s1', '/line/signals/ingedal-a'])
+  const { startSession } = await import('@leitbild/scenario'), said = await all.read('two-trains-one-track') as unknown as { contains: { guide: { contains: { dispatcher: { parameters: { show: string[] } } } } } }
+  const wrong = structuredClone(said)
+  wrong.contains.guide.contains.dispatcher.parameters.show = ['../line/signals/nowhere']
+  const { answer, session } = await startSession({ definitions: { ...all, read: async name => (name === 'two-trains-one-track' ? wrong : await all.read(name)) } as typeof all, code: ENGINES, name: 'two', by: 'person one', scenario: 'two-trains-one-track' })
+  expect(session).toBeUndefined()
+  expect(answer).toMatchObject({ done: false, faults: [{ component: '/guide/dispatcher', why: expect.stringContaining('/line/signals/nowhere') }] })
+}, 30_000)
