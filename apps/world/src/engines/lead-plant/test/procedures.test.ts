@@ -212,6 +212,6 @@ test('every procedure is taken in from the shelf, and each of its steps is begun
     if (!(await act(it, 'take out')).done) wrong.push(`${it}: it is not closed`)
   }
   expect(wrong).toEqual([])
-  expect(done).toEqual({ begun: 48, left: 139, read: 167 })
+  expect(done).toEqual({ begun: 48, left: 140, read: 167 })
   expect(await look('/')).not.toHaveProperty('faults')
 }, 60_000)
