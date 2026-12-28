@@ -17,7 +17,7 @@ import { isIn, scenarioOf } from './names.ts'
 import { forEngine, nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
 import { type Rights, fullNames, seenNames } from './rights.ts'
-import { fitting, namesWrong, setOne } from './set.ts'
+import { fitting, namesWrong, setOne, startedAgain } from './set.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
 import { pointFrom } from './where.ts'
@@ -95,7 +95,11 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
       : only(no('role', `The role ${rights.role} may not request ${action} of ${name}.`, TELL))
   if (!rights.changes(name)) return only(no('role', `The role ${rights.role} may not change ${name}.`, TELL))
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
-  if (action === 'set') return only(await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use)))
+  if (action === 'set') {
+    const { of } = sent.with as Use, till = on.time
+    return only(await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
+      name === '/' && of !== undefined ? () => startedAgain(on, of, till) : undefined))
+  }
   if (action === 'take out') return only(await changed(doing, name, tried, () => takeOut(doing, on.copy.get(name)!)))
   const what = sent.with as unknown as TakeIn, full = name === '/' ? `/${what.name}` : `${name}/${what.name}`
   return only(await changed(doing, full, tried, () => takeIn(doing, on.copy.get(name)!, what), what.component === undefined ? undefined
@@ -110,7 +114,7 @@ const changed = async (doing: Doing, name: string, tried: boolean, does: () => P
   let did: Did | undefined
   const logs = nearIn(on.copy).engines
   const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x; return undefined }, {
-    tried, sees: rights.sees,
+    tried, sees: rights.sees, wasSo: () => doing.wasSo === true,
     // A log that went takes its lines along.
     settled: () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) },
   })

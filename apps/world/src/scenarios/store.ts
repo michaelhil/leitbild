@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { type Definition, type Definitions, type Named, checkDefinition, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { type Definition, type Definitions, type Named, checkDefinition, keptTime, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 
 /** The port, and what whoever holds sessions needs beside it. */
 export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
@@ -20,10 +20,14 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   names(under: string, every?: true): readonly string[]
   /** When a kept definition was written, in milliseconds since 1970. */
   writtenAt(name: string): Promise<number>
+  /** What sessions kept of themselves and has to go, so that all of it together has at most so many bytes: the oldest first. */
+  above(bytes: number): readonly string[]
   /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
   clear(seconds: number): Promise<void>
 }
 type Last = { readonly number: number; readonly digest?: string }
+/** What a session kept of itself: its bytes, when it was written, and the definitions it names, once they were read. */
+type OfItself = { readonly bytes: number; readonly at: number; names?: readonly string[] }
 type Where = 'definitions' | 'held'
 
 const byPeople = (name: string): boolean => !/^(session|agent)(\/|$)/.test(name)
@@ -58,10 +62,11 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   const fileOf = (where: Where, full: string): string => join(data, where, `${full}.json`)
 
   /** Written beside its place and then put there: a server that fails here leaves the one before whole. */
-  const put = async (file: string, x: unknown): Promise<void> => {
+  const put = async (file: string, x: unknown): Promise<number> => {
     await mkdir(dirname(file), { recursive: true })
-    await Bun.write(`${file}.new`, JSON.stringify(x))
+    const bytes = await Bun.write(`${file}.new`, JSON.stringify(x))
     await rename(`${file}.new`, file)
+    return bytes
   }
   for (const where of ['definitions', 'held'] as const) {
     await mkdir(join(data, where), { recursive: true })
@@ -72,6 +77,11 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       else kept.set(name.name, [...(kept.get(name.name) ?? []), name.number].sort((a, b) => a - b))
     }
   }
+
+  /** In the order in which they were written. */
+  const ofItself = new Map<string, OfItself>()
+  for (const [full, { size, mtimeMs }] of (await Promise.all([...kept].flatMap(([name, numbers]) => (keptTime(name) === undefined ? [] : numbers.map(number => `${name}#${number}`)))
+    .map(async full => [full, await stat(fileOf('definitions', full))] as const))).sort(([, a], [, b]) => a.mtimeMs - b.mtimeMs)) ofItself.set(full, { bytes: size, at: mtimeMs })
 
   // A definition gets the next number when it is written again (8). A file of people's also gets the next number when
   // a definition it is of, or that it contains, was written again: else one number would mean two things, and what was kept
@@ -127,7 +137,8 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       if (byPeople(name)) throw new Error(`${name} is a definition for all: people write it, and no session (10)`)
       const there = kept.get(name) ?? [], number = Math.max(last.get(name)?.number ?? 0, there.at(-1) ?? 0) + 1, full = `${name}#${number}`
       await hold(namesIn(definition))
-      await put(fileOf('definitions', full), { ...definition, name: full })
+      const bytes = await put(fileOf('definitions', full), { ...definition, name: full })
+      if (keptTime(name) !== undefined) ofItself.set(full, { bytes, at: Date.now(), names: [...new Set(namesIn(definition))] })
       // A session at rest is one session: when it is written again, nothing names how it rested before.
       kept.set(name, isSession(name) ? [number] : [...there, number])
       if (isSession(name)) for (const earlier of there) await rm(fileOf('definitions', `${name}#${earlier}`), { force: true })
@@ -147,6 +158,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
           held.add(full)
         }
         if (left.length > 0) kept.set(each.name, left); else kept.delete(each.name)
+        ofItself.delete(full)
         await rm(fileOf('definitions', full), { force: true })
       }
       // Only the whole session takes along what it kept for itself (80): one of its rests, by its number, does not.
@@ -156,11 +168,19 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))
       return asked !== undefined && number !== undefined && isNow(asked.name, number) ? `${asked.name}#${number}` : undefined
     },
-    writtenAt: async name => (await stat(fileOf('definitions', name))).mtimeMs,
+    writtenAt: async name => ofItself.get(name)?.at ?? (await stat(fileOf('definitions', name))).mtimeMs,
+    above: bytes => {
+      let over = [...ofItself.values()].reduce((sum, one) => sum + one.bytes, 0) - bytes
+      const go: string[] = []
+      for (const [name, one] of ofItself) { if (over <= 0) break; go.push(name), over -= one.bytes }
+      return go
+    },
     clear: seconds => inTurn(async () => {
       const named = new Set<string>()
       const follow = async (where: Where, full: string): Promise<void> => {
-        for (const name of namesIn(await readFrom(where, full))) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
+        const its = ofItself.get(full), names = its?.names ?? [...new Set(namesIn(await readFrom(where, full)))]
+        if (its !== undefined) its.names = names
+        for (const name of names) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
       }
       if (held.size > 0) for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
       for (const full of [...held]) {

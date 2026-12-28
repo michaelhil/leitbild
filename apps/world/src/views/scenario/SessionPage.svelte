@@ -8,11 +8,13 @@
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
+  import { LOOKS_AGAIN, hearsEarlier } from './back.ts'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
+  import GoBack from './GoBack.svelte'
   import type { MapGround } from './ground.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
@@ -146,6 +148,7 @@
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { session: { speed } }) }
+  const setBack = async (to: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); await list() }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
@@ -169,9 +172,15 @@
   })
   $effect(() => { drawn?.show(shown, pointed) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
+  /** Counts the looks at "/": one more when an earlier time is told, and once a minute. And the time the session went back to. */
+  let looks = $state(0), went = $state<number>()
+  const earlier = hearsEarlier()
+  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) { went = time; untrack(() => { looks += 1 }) } })
+  $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
+    void looks
     void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(async looks => {
       // A role that does not see the whole is not told what it is of: the list of this agent's own sessions says it.
       const its = looks.length === 0 || looks.some(({ seen }) => seen?.of !== undefined) ? undefined : mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.scenario
@@ -195,6 +204,7 @@
     </header>
     {#if top !== undefined && others.length > 0}<p class="quiet">{top.speed === 0 ? 'Time stands. ' : ''}The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
+    {#if watches.length > 0}<GoBack goesBackTo={top?.['goes back to']} {time} date={top?.date} {went} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}

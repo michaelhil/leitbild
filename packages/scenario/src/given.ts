@@ -76,6 +76,13 @@ export type Session = {
   /** The session is written as if it rested now, over what was written before, and runs on: what is open stays open. After the
    *  server stopped with no rest, the session is started under its own name and goes on from there. */
   write(): Promise<void>
+  /** Whether so many seconds of its time have begun anew since it last kept itself or went on. While an engine stands it does not. */
+  isToKeepItself(every: number): boolean
+  /** The session keeps itself, to be set back to (76): the later ones go, and then the oldest above `held`. `writes`: and it is written,
+   *  as `write` does it; the engines give what they carry once for both. An engine that does not give it is told, and nothing is kept. */
+  keepItself(held: number, writes?: boolean): Promise<readonly { readonly engine: string; readonly why: string }[]>
+  /** Whoever holds the definitions let go of this one, which the session had kept of itself. */
+  wasLetGo(name: string): void
   /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
    *  it, and when it has ended. It lets nothing go on. */
   listed(agent: Agent): Listed | undefined

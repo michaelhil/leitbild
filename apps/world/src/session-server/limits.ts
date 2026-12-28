@@ -22,6 +22,12 @@ export type ServerLimits = {
   readonly restsFor: number
   /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
   readonly writtenEvery: number
+  /** A session keeps itself, to be set back to: once in so many seconds of its time, at most once in so many real seconds, and so many are held.
+   *  The bytes all of them together, of all sessions, have on the disk: past it the oldest are let go, whosever they are, and no session is refused. */
+  readonly keptEvery: number
+  readonly keptApart: number
+  readonly keptHeld: number
+  readonly keptBytes: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
   readonly engineHas: number
   /** What engines work out of their large files, in one worker for all sessions: real seconds for one answer, less than an engine has;
@@ -40,5 +46,5 @@ export type ServerLimits = {
  *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, behind: 16_000_000,
 }

@@ -18,6 +18,12 @@ export const readDefinitionName = (x: string): { readonly name: string; readonly
   return number === undefined ? { name } : { name, number: Number(number) }
 }
 
+/** A session keeps itself under its own name and the time in whole seconds: `session/try-1/time 240`. Which session that is, and which time. */
+export const keptTime = (name: string): { readonly session: string; readonly time: number } | undefined => {
+  const [, session, time] = /^session\/([^/]+)\/time (\d+)(?:#\d+)?$/.exec(name) ?? []
+  return session === undefined ? undefined : { session, time: Number(time) }
+}
+
 /** The name of a component as it is written: full with "/" first, or read from the scenario of the component that says it (11).
  *  `up` counts the ".." before the first part; `variable` is what follows the dot in `name.variable`. */
 export type ComponentName = { readonly full: boolean; readonly up: number; readonly parts: readonly string[]; readonly variable?: string }

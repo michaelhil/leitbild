@@ -20,6 +20,7 @@ const TAKE = 'Look at the session with no "from" to see its roles, and request "
 export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
   time: on.time, speed: on.speed, date: on.says.date, 'when left': whenLeft(on), 'keep writes': on.says['keep writes'] ?? 'none',
   limits: Object.keys(on.limits).length > 0 ? on.limits : undefined, 'started by': on.startedBy, 'runs at': on.runsAt, 'first line': on.firstLine,
+  'goes back to': on.goesBackTo.length > 0 ? on.goesBackTo.map(({ time }) => time) : undefined,
 })
 /** Those who have a role, persons and AIs, and from whom nothing came from it for so many real seconds; an open look comes all the time. */
 const awayFrom = (on: Inside, { name, role }: InCopy): readonly string[] | undefined => {
@@ -55,10 +56,10 @@ const inside = (on: Inside, here: InCopy, sees: Rights['sees']): Named<Use> => O
   const one = on.copy.get(inScenario(here.name, name))!, variables = seenNames(one.definition.variables, variablesOf(on.copy, one), here.name, sees)
   return [name, tidy<Use>({ of: one.of, at: one.at, variables: Object.keys(variables).length > 0 ? variables : undefined })]
 }))
-/** The same, from every role: one that does not see "/" is told its name and its time, and not who started the session (58). */
+/** The same, from every role: one that does not see "/" is told its name and its time, and not who started the session or what it goes back to (58). */
 export const seenFrom = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean): Seen => {
   if (here.name !== '/' || rights.sees('/')) return seenOf(on, here, rights, isLookedAt)
-  const { 'started by': _by, ...session } = sessionNow(on)
+  const { 'started by': _by, 'goes back to': _to, ...session } = sessionNow(on)
   return { name: '/', session }
 }
 /** What is wrong in the session, as a look at "/" and a start tell it (38, 89). */
