@@ -146,6 +146,14 @@ export interface PluginRuntimeStateStore {
   readonly save: (state: unknown) => Promise<void>
 }
 
+/**
+ * A runtime's answer at connect to a state it saved as another version of itself, and cannot run on from. It is an
+ * answer, not a fault: World takes it as a now that no longer fits, so the scene begins again and says why
+ * (core/scenes/registry.ts). `reason` is for the log.
+ */
+export const savedStateRefusal = (reason: string): Error => Object.assign(new Error(reason), { code: 'saved_state_refused' })
+export const isSavedStateRefusal = (error: unknown): error is Error => error instanceof Error && (error as Error & { code?: unknown }).code === 'saved_state_refused'
+
 export type SimulationCapabilityKind = 'command' | 'query'
 
 /** Canonical callable surface contributed by a World plugin Runtime. The same
