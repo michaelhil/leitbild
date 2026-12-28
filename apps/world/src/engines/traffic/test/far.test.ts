@@ -6,7 +6,7 @@ import { checkEngine, type Use } from '@leitbild/scenario'
 import { fromUtm } from '@leitbild/street'
 import { Files, ZONE } from '@leitbild/street/map'
 import { areaOf, squaresAbout } from '../roads.ts'
-import { AREA, code, definitions, files, metres, scenario, start, VAN } from './definitions.ts'
+import { AREA, code, definitions, files, metres, scenario, start, VAN, written } from './definitions.ts'
 
 const folder = join(import.meta.dir, '../roads/norway-small')
 const squares = new Files(async (file, from, to) => new Uint8Array(await Bun.file(join(folder, file)).slice(from, to).arrayBuffer()))
@@ -62,3 +62,19 @@ test('steered beyond the area it goes by the roads there', async () => {
 test('kept with roads taken since the start and on its way, and started from what was kept, it equals a run never kept', async () => {
   expect(await checkEngine({ definitions: both(), code, files, scenario: 'halden roads', 'kept at': 380, further: 60 })).toEqual([])
 }, 120_000)
+
+test('a scenario says the body of a vehicle as a parameter, which its picture follows; a vehicle with a body drives and is steered as any', async () => {
+  const vehicle = written.find(one => one.name === 'traffic/vehicle') as { readonly parameters: { readonly body: object }; readonly visuals: { readonly '3d': { readonly shows: { readonly body: string } } } }
+  expect(vehicle.visuals['3d'].shows.body).toBe('body'); expect(vehicle.parameters.body).toMatchObject({ sort: 'text' })
+  const truck: Use = { of: 'traffic/vehicle', at: { lon: 11.388, lat: 59.1235, turn: 0 }, parameters: { label: 'Tipper truck', length: 8.71, body: 'machine/tipper-truck' } }
+  const { answer, session, variables, look } = await start(definitions(scenario({ van: VAN, truck })))
+  expect(answer).not.toHaveProperty('faults')
+  await session.pass(5)
+  expect((await look('/traffic/truck'))!.parameters).toMatchObject({ body: 'machine/tipper-truck', length: 8.71 })
+  expect((await look('/traffic/van'))!.parameters).not.toHaveProperty('body')
+  expect(await variables('/traffic/truck')).toMatchObject({ does: 'drives', on: expect.stringMatching(/^\d+:\d+$/) })
+  await session.request('person two', { component: '/traffic/truck/cab', action: 'take' })
+  expect(await session.request('person two', { from: '/traffic/truck/cab', component: '/traffic/truck', action: 'steer', with: { wheel: 0, go: 0.4 } })).toMatchObject({ done: true })
+  await session.pass(2)
+  expect(await variables('/traffic/truck')).toMatchObject({ does: 'steered' })
+}, 60_000)
