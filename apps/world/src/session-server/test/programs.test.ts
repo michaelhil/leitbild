@@ -119,8 +119,9 @@ const readBy = async (code: string, names: readonly string[], { more = {}, progr
   return seen.engine.stands?.why ?? seen.variables.said
 }
 type Adder = { readonly variables: { readonly sum: number; readonly id: number }; readonly engine: { readonly stands?: { readonly why: string } } }
-const begun = async (folder: string | undefined = programs) => {
-  running = await start(place.folder, { engineHas: 2 }, undefined, false, undefined, folder)
+/** `engineHas`: so long that no load on the machine makes an engine stand; where the limit itself is looked at a test says less. */
+const begun = async (folder: string | undefined = programs, engineHas = 25) => {
+  running = await start(place.folder, { engineHas }, undefined, false, undefined, folder)
   const { session } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Done
   await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
   return {
@@ -227,9 +228,9 @@ test('one that reads before it sends does its work here, and in a worker waits u
   expect((await here.look('/a')).engine.stands).toBeUndefined()
   await running!.close()
   await define('adder apart', undefined, { reads: 'early' })
-  const apart = await begun()
+  const apart = await begun(undefined, 5)
   await running!.pass(1)
-  expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
+  expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 5 seconds.')
 }, 30_000)
 
 test('where the program is not there, or not the one that is named, nothing starts, in its words; in a session that goes on the engine stands and says so, and the rest goes on', async () => {
@@ -258,7 +259,7 @@ test('where the program is not there, or not the one that is named, nothing star
     await define(code)
     const { session } = await begun()
     await running!.close()
-    running = await start(place.folder, { engineHas: 2 }, undefined, false, undefined, join(place.folder, 'nowhere'))
+    running = await start(place.folder, {}, undefined, false, undefined, join(place.folder, 'nowhere'))
     const seen = async (component: string) => (await running!.send(one, { do: 'look', session, from: '/desk', component }) as unknown as { seen: Adder & { variables: { counted: number } } }).seen
     await seen('/a')
     await running.pass(1)
@@ -326,10 +327,11 @@ test.each(['adder', 'adder apart'])('with the code "%s" one that says nothing ma
   const { look, request } = await begun()
   await running!.pass(1)
   const b = await look('/b')
-  // An engine has 2 seconds here, and a call in a worker 3.
+  // It never answers, however long it is waited for.
   await request('/b', 'set', { parameters: { says: 'nothing' } })
+  running!.giveUpAfter(1)
   await running!.pass(1)
-  expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
+  expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 25 seconds.')
   expect(isThere(b.variables.id)).toBe(false)
 }, 30_000)
 
