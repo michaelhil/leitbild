@@ -520,7 +520,7 @@ test('three, four or five steam generators isolated at once at full power: the u
       expect(read('COLD.temperature')).toBeLessThan(valueOf('poolHotAtPowerC'))
       expect(units.filter(unit => is(`SG${unit}.safetyValveOpen`))).toEqual([]); expect([is('TG.tripped'), is('TG.onLine')]).toEqual([false, true])
       // 17 seconds after the order they read "Isolated", and no other does.
-      if (second >= 30) expect(units.filter(unit => is(`SG${unit}.isolated`))).toEqual(isolated)
+      if (second >= 30) expect<number[]>(units.filter(unit => is(`SG${unit}.isolated`))).toEqual(isolated)
     })
     within(read('CORE.neutronPower'), 100 * share, 2); within(read('CORE.outletTemperature'), 550, 1)
     within(read('COLD.temperature'), (isolated.length * 549 + (8 - isolated.length) * 420) / 8, 3)
