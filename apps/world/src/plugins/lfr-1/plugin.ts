@@ -1,12 +1,16 @@
+// The laws of this plant (its model, its rules and what computes it) lie with the engine that computes them, in
+// engines/lead-plant/laws, and this old page reads them from there. It is the one named exception to "no old code imports the move's
+// folders" (AGENTS.md): the plant has one set of laws, and what is added to them for the new page need not wait for the day the old page
+// is removed (the move's decision 117, with the owner's yes of 28 December 2026). It ends on the removal day, with this folder.
 import { join } from 'node:path'
 import { z } from 'zod'
 import { geoPointFromLonLat, objectIdSchema, type PluginId } from '../../core/model/index.ts'
 import type { WorldPlugin } from '../../core/plugins/protocol.ts'
 import { lfrObservationIds } from './capabilities.ts'
-import { compileLfr } from './definition.ts'
-import { lfrCategoryId, lfrEventId, lfrEvents, lfrPluginId, lfrStarts, startingProjection } from './model.ts'
-import { plantRecordingProfiles, recordedPlantVariables } from './plant-kit.ts'
-import { lfrAdapterId } from './sim/constants.ts'
+import { compileLfr } from '../../engines/lead-plant/laws/definition.ts'
+import { lfrCategoryId, lfrEventId, lfrEvents, lfrPluginId, lfrStarts, startingProjection } from '../../engines/lead-plant/laws/model.ts'
+import { plantRecordingProfiles, recordedPlantVariables } from '../../engines/lead-plant/laws/plant-kit.ts'
+import { lfrAdapterId } from '../../engines/lead-plant/laws/sim/constants.ts'
 import { lfrPluginView } from './ui-plugin.ts'
 
 const startSchema = z.enum(lfrStarts).describe('Where it starts: at full power, or on the third day after a trip, with the lead held warm')

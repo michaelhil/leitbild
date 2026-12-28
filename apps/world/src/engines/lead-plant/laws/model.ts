@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { OperationalObject } from '../../core/model/index.ts'
+import type { OperationalObject } from '../../../core/model/index.ts'
 
 // What an LFR-01 unit's object carries, and the names the page and the server share. The page loads this file, so it
 // imports nothing of the plant's runtime.

@@ -1,11 +1,11 @@
 // What a unit tells of itself as a whole: how it stands, its mode and safety functions, what tripped it, what to look at first, the
-// procedure that fits. Every word of it is the plant's own (plugins/lfr-1/projection.ts, list.ts and plant/automation.ts); this file only
+// procedure that fits. Every word of it is the plant's own (laws/projection.ts, list.ts and plant/automation.ts); this file only
 // lays it into variables of the unit.
 import type { Data, Named } from '@leitbild/scenario'
-import { lfrPluginId, lfrStatusLabel, startingProjection, type LfrProjection } from '../../plugins/lfr-1/model.ts'
-import { operatingMode } from '../../plugins/lfr-1/plant-kit.ts'
-import { projectUnit } from '../../plugins/lfr-1/projection.ts'
-import type { LfrUnit } from '../../plugins/lfr-1/sim/unit.ts'
+import { lfrPluginId, lfrStatusLabel, startingProjection, type LfrProjection } from './laws/model.ts'
+import { operatingMode } from './laws/plant-kit.ts'
+import { projectUnit } from './laws/projection.ts'
+import type { LfrUnit } from './laws/sim/unit.ts'
 import { evaluateSafetyFunctions } from '../../plugins/process-plant/safety-functions.ts'
 
 const EPOCH = '1970-01-01T00:00:00.000Z' as never

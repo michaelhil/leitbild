@@ -1,12 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { IsoTimestamp, SceneId } from '../../src/core/model/index.ts'
-import { compileLfr } from '../../src/plugins/lfr-1/definition.ts'
-import type { VariablePath } from '../../src/plugins/lfr-1/plant-kit.ts'
-import { thirdDayFile } from '../../src/plugins/lfr-1/sim/starts.ts'
-import { createLfrUnit } from '../../src/plugins/lfr-1/sim/unit.ts'
+import { compileLfr } from '../../src/engines/lead-plant/laws/definition.ts'
+import type { VariablePath } from '../../src/engines/lead-plant/laws/plant-kit.ts'
+import { thirdDayFile } from '../../src/engines/lead-plant/laws/sim/starts.ts'
+import { createLfrUnit } from '../../src/engines/lead-plant/laws/sim/unit.ts'
 
-// Makes the state LFR-01 starts from on the third day (src/plugins/lfr-1/sim/starts.ts), by running the plant itself:
+// Makes the state LFR-01 starts from on the third day (src/engines/lead-plant/laws/sim/starts.ts), by running the plant itself:
 // tripped by hand at full power, then 72 hours with everything on automatic. Run it after any change to the plant's
 // calculation, graph or rules: bun run scripts/lfr-1/make-starts.ts
 

@@ -1,5 +1,5 @@
-import type { OperationalObject } from '../../core/model/index.ts'
-import type { PluginProcedureContribution } from '../../core/plugins/protocol.ts'
+import type { OperationalObject } from '../../../core/model/index.ts'
+import type { PluginProcedureContribution } from '../../../core/plugins/protocol.ts'
 import { lfrPluginId, lfrProjectionOf } from './model.ts'
 
 // What Leitbild's procedures need of an LFR-01 unit. The page and the server share this file, so it imports nothing of

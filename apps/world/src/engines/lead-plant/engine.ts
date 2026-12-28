@@ -1,18 +1,18 @@
 // The lead-cooled plant behind the engine's face. What it computes, what it allows and every sentence it says is the plant's own code
-// (plugins/lfr-1: plant/, sim/, list.ts), which this file only calls: it runs the unit up to a time, tells its readings as variables of
+// (laws/: plant/, sim/, list.ts), which this file only calls: it runs the unit up to a time, tells its readings as variables of
 // its parts as the meters show them, and passes on what is ordered of them.
 //
 // The unit holds its numbers itself while it runs. Between two computings nothing is changed in it: an order waits in the variable
 // "ordered" until time next passes, so an order that is only tried, or that is refused elsewhere, leaves no trace in here.
 import type { CarriedOut, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Variables } from '@leitbild/scenario'
-import { compileLfr } from '../../plugins/lfr-1/definition.ts'
-import { validatePlantWrite, type VariablePath } from '../../plugins/lfr-1/plant-kit.ts'
-import { stepMs, units } from '../../plugins/lfr-1/plant/graph.ts'
-import { controlOrders, eventOrders, tripReset } from '../../plugins/lfr-1/sim/orders.ts'
-import { unitSaveSchema } from '../../plugins/lfr-1/sim/saves.ts'
-import { keptStart } from '../../plugins/lfr-1/sim/starts.ts'
-import { createLfrUnit, type LfrUnit } from '../../plugins/lfr-1/sim/unit.ts'
-import { plantVersion } from '../../plugins/lfr-1/sim/version.ts'
+import { compileLfr } from './laws/definition.ts'
+import { validatePlantWrite, type VariablePath } from './laws/plant-kit.ts'
+import { stepMs, units } from './laws/plant/graph.ts'
+import { controlOrders, eventOrders, tripReset } from './laws/sim/orders.ts'
+import { unitSaveSchema } from './laws/sim/saves.ts'
+import { keptStart } from './laws/sim/starts.ts'
+import { createLfrUnit, type LfrUnit } from './laws/sim/unit.ts'
+import { plantVersion } from './laws/sim/version.ts'
 import { ALARMS as LISTS, tellAlarms } from '../alarms.ts'
 import { ALARM, alarmsOf, PROTECTION, type Answered } from './alarms.ts'
 import { wholeOf } from './whole.ts'

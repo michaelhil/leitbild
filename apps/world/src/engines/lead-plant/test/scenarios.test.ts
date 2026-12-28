@@ -10,7 +10,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { type Data, type Definition, type FileForm, type Line, type Named, type Use, namesIn } from '@leitbild/scenario'
-import { lfrEvents } from '../../../plugins/lfr-1/model.ts'
+import { lfrEvents } from '../laws/model.ts'
 import { lookAtDefinitions } from '../../../session-server/look-at-definitions.ts'
 import { start, store } from './definitions.ts'
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { evaluateCondition } from '../src/plugins/lfr-1/plant-kit.ts'
+import { evaluateCondition } from '../src/engines/lead-plant/laws/plant-kit.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 
 // No steam generator takes the reactor's heat. Above a tenth of its power it trips, five seconds after the last feedwater, whatever keeps

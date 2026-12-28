@@ -1,5 +1,5 @@
 // Writes the displays of the lead-cooled unit as definitions, from the displays of today: the layout as today's composer makes it of the
-// plant's own picture (plugins/lfr-1/places.ts and screen.ts), and each value from a variable of the plant's components. One of the whole
+// plant's own picture (laws/places.ts and screen.ts), and each value from a variable of the plant's components. One of the whole
 // unit for each way it leads (at power, shut down, in a start, with the lead hot), one for each part, and the shelf of a unit that
 // offers them. Run it by hand, after the plant, its picture or a display of today was changed. It runs the plant for some minutes of
 // its own time and takes a few seconds:
@@ -19,14 +19,14 @@ import type { ComposeScene } from '../../../features/displays/compose/resolve.ts
 import { compileVignette } from '../../../features/displays/compose/view.ts'
 import { FLOW_TEXT, textWidth } from '../../../features/displays/topology/text.ts'
 import { createObservationCache, createObservationPort } from '../../../features/displays/observation/port.ts'
-import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
-import { type LfrEventId, type LfrStart, lfrHotLeadPaths, lfrLeadPaths, lfrPluginId, lfrShutdownLeadPaths, lfrStartLeadPaths, startingProjection } from '../../../plugins/lfr-1/model.ts'
-import { recordedPlantVariables } from '../../../plugins/lfr-1/plant-kit.ts'
+import { compileLfr } from '../laws/definition.ts'
+import { type LfrEventId, type LfrStart, lfrHotLeadPaths, lfrLeadPaths, lfrPluginId, lfrShutdownLeadPaths, lfrStartLeadPaths, startingProjection } from '../laws/model.ts'
+import { recordedPlantVariables } from '../laws/plant-kit.ts'
 import { lfrPlugin } from '../../../plugins/lfr-1/plugin.ts'
 import { answerLfrQuery } from '../../../plugins/lfr-1/queries.ts'
-import { shownAs } from '../../../plugins/lfr-1/screen.ts'
-import { controlOrders, eventOrders } from '../../../plugins/lfr-1/sim/orders.ts'
-import { startUnit } from '../../../plugins/lfr-1/sim/starts.ts'
+import { shownAs } from '../laws/screen.ts'
+import { controlOrders, eventOrders } from '../laws/sim/orders.ts'
+import { startUnit } from '../laws/sim/starts.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import type { Drawn, ReadAs, Row, Turns } from '../../../views/display/readings.ts'
@@ -66,7 +66,7 @@ const asked = (start: LfrStart): ComposeScene => {
   return { objects: [object], plugins: [plugin], port, clock: undefined, connections: [] }
 }
 
-/** The ways the unit leads, each a display of the whole unit: the plant's own lists (plugins/lfr-1/model.ts), of which a display of
+/** The ways the unit leads, each a display of the whole unit: the plant's own lists (laws/model.ts), of which a display of
  *  today shows the first eight. In a start the third place goes from the count to the hottest cladding: here both stand. */
 const WAYS: readonly { readonly name: string; readonly label: string; readonly means: string; readonly leads: readonly string[]; readonly start?: LfrStart }[] = [
   { name: 'overview', label: 'Overview at power', means: 'The whole unit as one drawing, with what it is judged by first at power.', leads: lfrLeadPaths.slice(0, LEAD_ROWS), start: 'full-power' },
@@ -341,7 +341,7 @@ const BY = 'engines/lead-plant/tools/write-displays.ts'
 const made = async () => {
   const all = await todaysDisplays(), bind = binder(), given = asked('full-power')
   const declared = await declaredRefs(given, told.map(({ path }) => `${ID}#${path}`))
-  /** A part that the picture draws inside another (plugins/lfr-1/screen.ts: the pools, the rods and the protection in the reactor, the
+  /** A part that the picture draws inside another (laws/screen.ts: the pools, the rods and the protection in the reactor, the
    *  two steam generators of a pair in the pair, the air in its dampers, the stack in the air cooling) has no box of its own. Its box
    *  reads one of its readings and writes nothing of it, so that an alarm about the part marks the box, as today. */
   const inside = new Map<string, readonly Binding[]>()

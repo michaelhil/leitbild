@@ -6,32 +6,33 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { IsoTimestamp, SceneId } from '../src/core/model/index.ts'
 import { guideDefinitionSchema } from '../src/core/guides/model.ts'
-import { lfrControls, lfrEvents, lfrProjectionSchema, lfrStatusLabel, startingProjection, toLookAt, unitNowHeading, type LfrEventId } from '../src/plugins/lfr-1/model.ts'
+import { lfrControls, lfrEvents, lfrProjectionSchema, lfrStatusLabel, startingProjection, toLookAt, unitNowHeading, type LfrEventId } from '../src/engines/lead-plant/laws/model.ts'
 import { lfrCapabilities } from '../src/plugins/lfr-1/capabilities.ts'
-import { controlOrders, eventOrders, tripReset } from '../src/plugins/lfr-1/sim/orders.ts'
-import { shownAs } from '../src/plugins/lfr-1/screen.ts'
-import { factsNow, firstThing, leadState, type Fact } from '../src/plugins/lfr-1/list.ts'
-import { alarmsAtTrip, coldestLead, coldPlaces, steamGeneratorsNow, unitAlerts } from '../src/plugins/lfr-1/projection.ts'
-import { compileLfr } from '../src/plugins/lfr-1/definition.ts'
-import { evaluateCondition, type Condition, type PlantInstance, type VariablePath } from '../src/plugins/lfr-1/plant-kit.ts'
-import { leadStates, leadStateList } from '../src/plugins/lfr-1/plant/after-trip.ts'
-import { lfrProcedures, lfrProcedureSourceId, procedureToOpen } from '../src/plugins/lfr-1/procedures.ts'
+import { controlOrders, eventOrders, tripReset } from '../src/engines/lead-plant/laws/sim/orders.ts'
+import { shownAs } from '../src/engines/lead-plant/laws/screen.ts'
+import { factsNow, firstThing, leadState, type Fact } from '../src/engines/lead-plant/laws/list.ts'
+import { alarmsAtTrip, coldestLead, coldPlaces, steamGeneratorsNow, unitAlerts } from '../src/engines/lead-plant/laws/projection.ts'
+import { compileLfr } from '../src/engines/lead-plant/laws/definition.ts'
+import { evaluateCondition, type Condition, type PlantInstance, type VariablePath } from '../src/engines/lead-plant/laws/plant-kit.ts'
+import { leadStates, leadStateList } from '../src/engines/lead-plant/laws/plant/after-trip.ts'
+import { lfrProcedures, lfrProcedureSourceId, procedureToOpen } from '../src/engines/lead-plant/laws/procedures.ts'
 import { procedureSources } from '../src/procedure-sources.ts'
 import { answerLfrQuery } from '../src/plugins/lfr-1/queries.ts'
-import { createLfrUnit } from '../src/plugins/lfr-1/sim/unit.ts'
-import { valueOf } from '../src/plugins/lfr-1/plant/values.ts'
-import { shareForLoad } from '../src/plugins/lfr-1/sim/physics/contract.ts'
+import { createLfrUnit } from '../src/engines/lead-plant/laws/sim/unit.ts'
+import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
+import { shareForLoad } from '../src/engines/lead-plant/laws/sim/physics/contract.ts'
 import { discoverScenes } from '../src/scenes/definitions.ts'
-import { units } from '../src/plugins/lfr-1/plant/graph.ts'
+import { units } from '../src/engines/lead-plant/laws/plant/graph.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 import { wronglySaid } from './fixtures/lfr-1-said.ts'
 import { onceAndTicking, playInWorld, runScene } from './fixtures/lfr-1-scene.ts'
 
-const pluginDirectory = join(import.meta.dir, '../src/plugins/lfr-1')
+// The plant's files lie in two folders until the removal day: its laws with the engine that computes them, the old page with the plugin.
+const pluginDirectories = [join(import.meta.dir, '../src/engines/lead-plant/laws'), join(import.meta.dir, '../src/plugins/lfr-1')]
 
 test('only the two kit files import from the process-plant plugin, one for each side, and nothing imports from LD-01', async () => {
   const importing: string[] = []
-  for await (const file of new Bun.Glob('**/*.{ts,svelte}').scan(pluginDirectory)) {
+  for (const pluginDirectory of pluginDirectories) for await (const file of new Bun.Glob('**/*.{ts,svelte}').scan(pluginDirectory)) {
     if (/['"][^'"\n]*(?:process-plant|ld01)\//u.test(await readFile(join(pluginDirectory, file), 'utf8'))) importing.push(file)
   }
   expect(importing.map(file => file.replaceAll('\\', '/')).sort()).toEqual(['plant-kit.ts', 'ui/window-kit.ts'])
@@ -286,8 +287,8 @@ test('after a trip the unit names its mode, judges its safety functions, leads w
 
 test('every procedure that the unit names has a page that its display can open', async () => {
   // "Steam in the gas?" was named, written and tested, and yet its button opened nothing: its page was not in the list of those offered.
-  const folder = join(import.meta.dir, '../src/plugins/lfr-1'), named = new Set<string>()
-  for await (const file of new Bun.Glob('**/*.{ts,svelte}').scan(folder)) for (const [id] of (await readFile(join(folder, file), 'utf8')).matchAll(/LFR01-[A-Z]+/gu)) named.add(id)
+  const named = new Set<string>()
+  for (const folder of pluginDirectories) for await (const file of new Bun.Glob('**/*.{ts,svelte}').scan(folder)) for (const [id] of (await readFile(join(folder, file), 'utf8')).matchAll(/LFR01-[A-Z]+/gu)) named.add(id)
   const pages = procedureSources.find(({ sourceId }) => sourceId === lfrProcedureSourceId)!.documentPaths!
   const offered = pages.map(page => `LFR01-${page.split('/').at(-1)!.replace('.md', '').replaceAll('-', '').toUpperCase()}`)
   expect([...named].sort()).toEqual(['LFR01-GAS', 'LFR01-INLET', 'LFR01-NOPOWER', 'LFR01-OUTLET', 'LFR01-PUMPS', 'LFR01-START', 'LFR01-TRIP'])

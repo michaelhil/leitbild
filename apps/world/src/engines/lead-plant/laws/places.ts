@@ -1,4 +1,4 @@
-import type { TopologyPlaces } from '../../core/observation/topology.ts'
+import type { TopologyPlaces } from '../../../core/observation/topology.ts'
 import { pairs, units, unitsOf } from './plant/graph.ts'
 
 // Where the picture of the whole unit stands, on the drawing's grid of 62 by 38. From left to right: the reactor with

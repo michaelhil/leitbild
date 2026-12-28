@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isoTimestampSchema } from '../../../core/model/index.ts'
+import { isoTimestampSchema } from '../../../../core/model/index.ts'
 import { pathSchema, protectionSnapshotSchema, valueSchema } from '../plant-kit.ts'
 import { stateLayout } from './physics/contract.ts'
 import { physicsStateSchema } from './physics/state.ts'

@@ -2,7 +2,7 @@ import type { SceneId } from '../../../core/model/index.ts'
 import { invokeSceneCapability } from '../../../ui/scene-client.ts'
 import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
 import { activeWorkspaceId } from '../../../ui/workspace-context.ts'
-import { lfrEventId, lfrEventsLogId } from '../model.ts'
+import { lfrEventId, lfrEventsLogId } from '../../../engines/lead-plant/laws/model.ts'
 
 export interface Answer { readonly text: string; readonly refused: boolean }
 

@@ -1,5 +1,5 @@
-import type { LfrEventId } from '../../src/plugins/lfr-1/model.ts'
-import { eventOrders } from '../../src/plugins/lfr-1/sim/orders.ts'
+import type { LfrEventId } from '../../src/engines/lead-plant/laws/model.ts'
+import { eventOrders } from '../../src/engines/lead-plant/laws/sim/orders.ts'
 import { operate } from './lfr-1-operate.ts'
 
 type Unit = ReturnType<typeof operate>

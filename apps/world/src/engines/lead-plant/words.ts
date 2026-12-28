@@ -2,8 +2,8 @@
 // plant's own model says its parts, their numbers and its controls; this file only gives them words, by one rule, so the definitions
 // (tools/write-parts.ts) and the engine always say the same.
 import type { Data } from '@leitbild/scenario'
-import { lfrControls, lfrEvents, type LfrControl } from '../../plugins/lfr-1/model.ts'
-import type { CompiledPlant } from '../../plugins/lfr-1/plant-kit.ts'
+import { lfrControls, lfrEvents, type LfrControl } from './laws/model.ts'
+import type { CompiledPlant } from './laws/plant-kit.ts'
 
 export type Part = CompiledPlant['graph']['components'][number]
 type Described = Part['variables'][number]

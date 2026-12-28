@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { unitNowHeading, type LfrProjection } from '../model.ts'
+  import { unitNowHeading, type LfrProjection } from '../../../engines/lead-plant/laws/model.ts'
 
   // The list "The unit now" in the reactor's card. What there is to look at stands open: a safety function that is not
   // fulfilled opens this card, and the reason is one of these lines. Only what is as it should be is folded. The card

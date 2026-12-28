@@ -1,9 +1,9 @@
-import { factsNow, leadState, partWasTooHot, type Fact } from '../../src/plugins/lfr-1/list.ts'
-import { evaluateCondition, type Condition, type PlantInstance, type VariablePath } from '../../src/plugins/lfr-1/plant-kit.ts'
-import { units } from '../../src/plugins/lfr-1/plant/graph.ts'
-import { valueOf } from '../../src/plugins/lfr-1/plant/values.ts'
-import { coldestLead, coldPlaces } from '../../src/plugins/lfr-1/projection.ts'
-import type { UnitSave } from '../../src/plugins/lfr-1/sim/saves.ts'
+import { factsNow, leadState, partWasTooHot, type Fact } from '../../src/engines/lead-plant/laws/list.ts'
+import { evaluateCondition, type Condition, type PlantInstance, type VariablePath } from '../../src/engines/lead-plant/laws/plant-kit.ts'
+import { units } from '../../src/engines/lead-plant/laws/plant/graph.ts'
+import { valueOf } from '../../src/engines/lead-plant/laws/plant/values.ts'
+import { coldestLead, coldPlaces } from '../../src/engines/lead-plant/laws/projection.ts'
+import type { UnitSave } from '../../src/engines/lead-plant/laws/sim/saves.ts'
 
 // Everything a shut-down unit says in words, sentence by sentence, held against the plant's own numbers at that second.
 // A sentence nobody has written a check for counts as wrong, so that no new one slips in unread. Only the alarms about gas

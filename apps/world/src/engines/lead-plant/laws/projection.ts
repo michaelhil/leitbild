@@ -1,4 +1,4 @@
-import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
+import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
 import { fillsWords, lfrControls, lfrHotLeadPaths, lfrLeadPaths, lfrPluginDataSchema, lfrShutdownLeadPaths, lfrStartLeadPaths, type LfrProjection } from './model.ts'
 import { counts, firstThing, isShutDown, isStarting, startGoesOn, type Ask } from './list.ts'
 import { evaluateCondition, formatQuantity, plantAlerts, signalQuality, type PlantInstance, type VariablePath } from './plant-kit.ts'

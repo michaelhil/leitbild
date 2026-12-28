@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test'
-import type { ProcessVariableValue } from '../src/plugins/lfr-1/plant-kit.ts'
-import { units } from '../src/plugins/lfr-1/plant/graph.ts'
-import { valueOf } from '../src/plugins/lfr-1/plant/values.ts'
-import type { HeatBook } from '../src/plugins/lfr-1/sim/physics/contract.ts'
-import { stepDecay } from '../src/plugins/lfr-1/sim/physics/decay-heat.ts'
-import { readPlant, startingOrders, stepBooked, stepPlant } from '../src/plugins/lfr-1/sim/physics/plant.ts'
-import { startState } from '../src/plugins/lfr-1/sim/physics/state.ts'
+import type { ProcessVariableValue } from '../src/engines/lead-plant/laws/plant-kit.ts'
+import { units } from '../src/engines/lead-plant/laws/plant/graph.ts'
+import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
+import type { HeatBook } from '../src/engines/lead-plant/laws/sim/physics/contract.ts'
+import { stepDecay } from '../src/engines/lead-plant/laws/sim/physics/decay-heat.ts'
+import { readPlant, startingOrders, stepBooked, stepPlant } from '../src/engines/lead-plant/laws/sim/physics/plant.ts'
+import { startState } from '../src/engines/lead-plant/laws/sim/physics/state.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 
 // LFR-01 over hours of its own time, each run with its own reckoning beside it.

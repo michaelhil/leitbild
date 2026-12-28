@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { eventOrders } from '../src/plugins/lfr-1/sim/orders.ts'
+import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 
 // One of the two thermometers at the core outlet goes wrong, and the regulating rods follow one of them. The numbers and

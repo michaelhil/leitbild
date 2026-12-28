@@ -2,7 +2,7 @@
   import { X } from 'lucide-svelte'
   import { openComponentWindow } from '../../../ui/component-window.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { valueOf } from '../plant/values.ts'
+  import { valueOf } from '../../../engines/lead-plant/laws/plant/values.ts'
 
   // What this plant is, for a person who knows a water-cooled one: what is missing here on purpose and why, and what
   // the model does not calculate. The wiki holds the whole (world/plugins/lfr-1).

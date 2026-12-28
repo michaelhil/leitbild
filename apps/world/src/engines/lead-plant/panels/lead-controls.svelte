@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Data, Named } from '@leitbild/scenario'
-  import type { NumberControl, SwitchControl } from '../../../plugins/lfr-1/model.ts'
+  import type { NumberControl, SwitchControl } from '../laws/model.ts'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { calledIn } from '../../../views/scenario/shown.ts'
   import { visualOf } from '../../../views/visuals.ts'

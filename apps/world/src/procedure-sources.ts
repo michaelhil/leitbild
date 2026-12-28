@@ -7,7 +7,7 @@ import { processPlantProcedureSourceId } from './plugins/process-plant/model.ts'
 import { join, resolve } from 'node:path'
 import { loadKnowledge, knowledgeSnapshotPath } from '@leitbild/knowledge'
 import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './plugins/process-plant/procedure-applicability.ts'
-import { assertLfrProcedureTarget, lfrProcedureSourceId } from './plugins/lfr-1/procedures.ts'
+import { assertLfrProcedureTarget, lfrProcedureSourceId } from './engines/lead-plant/laws/procedures.ts'
 import { resolveLd01UnitArtifact } from './plugins/process-plant/engine/artifact.ts'
 
 /** Product-owned procedure catalogs. The generic World procedure engine does not choose content. */
