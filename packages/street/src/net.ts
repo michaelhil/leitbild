@@ -5,6 +5,8 @@ import { routerOf, type Router } from "./routes.ts";
 import { GRIP, type Conditions } from "./traffic.ts";
 import { addZones, zonesIn, type Zones } from "./zones.ts";
 
+/** While drives are on it, its roads take no more parcels (`addRoads`): a drive without a net on the same roads could `fill`, and would change the
+ *  roads under the others. Nothing checks that. */
 export interface Net { readonly roads: Roads; readonly lanes: Lanes; readonly zones: Zones; readonly router: Router }
 /** A net with nothing in it yet. `grow` takes the next parcel of the roads in, and says whether there was one: a big place takes seconds, and
  *  whoever makes it can do something else between two parcels. */

@@ -24,7 +24,7 @@ export interface Answer { key?: string; thing?: string; word?: string; refused?:
 export type Row = [id: string, at: At, readings: number[]];
 export interface Out { rows: Row[]; born: string[]; ended: string[]; facts: Fact[]; answers: Answer[] }
 export interface Word { label: string; /** Its values and what they are. */ with: Readonly<Record<string, string>> }
-export interface Begin { roads: Roads; seed: string; cars: number; /** With `wake`: cars a km of lane on the smallest road, and never more than so many (`TrafficSetup`). */ perKm?: number; most?: number; conditions?: Conditions; /** Made before, for many drives (`TrafficSetup.net`). */ net?: Net; things: readonly Played[]; /** How it stood (`Stepper.kept`): it goes on from there. */ kept?: Uint8Array }
+export interface Begin { roads: Roads; seed: string; cars: number; /** With `wake`: cars a km of lane on the smallest road, and never more than so many (`TrafficSetup`). */ perKm?: number; most?: number; conditions?: Conditions; /** Made before, for many drives (`TrafficSetup.net`), or for this one alone. */ net?: Net; own?: true; things: readonly Played[]; /** How it stood (`Stepper.kept`): it goes on from there. */ kept?: Uint8Array }
 export interface Stepper {
   step(inputs: readonly Input[], others: readonly Box[]): Out;
   /** A thing it plays was put somewhere (there it stands until it is told to go), or taken away; why it cannot be, if so. */ edited(thing: Played | { id: string; removed: true }): string | undefined;
