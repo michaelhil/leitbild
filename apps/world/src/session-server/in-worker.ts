@@ -12,7 +12,7 @@ export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries'
 export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested'>
 /** Which of the engines in the worker a message is of. */
 export type Whose = { readonly id: number }
-export type Asked = { readonly what: 'component' | 'file' | 'written' | 'requested'; readonly name: string }
+export type Asked = { readonly what: 'component' | 'file' | 'written' | 'requested'; readonly name: string; readonly from?: number; readonly to?: number }
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
 /** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
@@ -27,8 +27,8 @@ const sentOf = (read: Read, name: string, last: Map<string, ReadComponent>): Par
   const { variables, parameters, ...more } = one
   return { ...more, ...(was?.variables === variables ? {} : { variables }), ...(was?.parameters === parameters ? {} : { parameters }) }
 }
-const answerTo = async (read: Read, { what, name }: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
-  try { return { gave: what === 'component' ? sentOf(read, name, last) : what === 'file' ? await read.file(name) : what === 'written' ? [...read.written] : read.requested } }
+const answerTo = async (read: Read, { what, name, from, to }: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
+  try { return { gave: what === 'component' ? sentOf(read, name, last) : what === 'file' ? await read.file(name, from, to) : what === 'written' ? [...read.written] : read.requested } }
   catch (failure) { return { failed: failure instanceof Error ? failure.message : String(failure) } }
 }
 

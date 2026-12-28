@@ -1,10 +1,11 @@
 // The session calls the engines (32 to 39): it starts them, lets them compute as the time runs, and writes what they give into the copy.
 
-import { wrongIn } from './check.ts'
+import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
-import { type Data, type Fault, type Named, asHeld, same, saidOf } from './data.ts'
+import { type Data, type Fault, type Named, asHeld, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
-import { checkVariableAt } from './form.ts'
+import { checkVariableAt, inList } from './form.ts'
+import type { PartOfFile } from './given.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
@@ -50,11 +51,13 @@ export const readFor = (on: Inside, engine: string): Read => {
       read.set(name, one)
       return one
     },
-    file: async file => {
-      const named = own.engine!.files.find(one => one.file === file)
+    file: async (file, from, to) => {
+      const { files } = own.engine!, named = files.find(one => one.file === file) ?? files.find(one => inList(one, file) !== undefined)
       if (named === undefined) throw new Error(`its definition names no file "${file}"`)
       if (on.given.files === undefined) throw new Error(`no way was given to read its file "${file}"`)
-      return on.given.files(named)
+      const gave = await on.given.files(named, tidy<PartOfFile>({ from, to, listed: inList(named, file) }))
+      if (to !== undefined && gave.length !== to - (from ?? 0)) throw new Error(`its file "${file}" was not given from ${from ?? 0} to ${to}`)
+      return gave
     },
     get written() { return on.logs.read(engine) },
     get requested() {
@@ -141,7 +144,7 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
   // What is near is worked out once, with everything that one answer takes in.
   if (roots.length > 0) {
     putIn(copy, fresh, roots)
-    const wrong = wrongIn(copy, fresh.map(here => here.name))[0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
+    const names = fresh.map(here => here.name), wrong = [...wrongIn(copy, names), ...namesWrongIn(copy, names)][0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
     if (wrong !== undefined) return `what it takes in does not fit: ${wrong.component}: ${wrong.why}`
     if (not !== undefined) return `it takes in "${lastPart(not)}", which it does not move`
     for (const { name, engine } of fresh) if (engine !== undefined) await startEngine(on, name)

@@ -2,6 +2,7 @@
 
 import { type Copy, type InCopy, type Wrong } from './copy.ts'
 import { type Named, same, saidOf } from './data.ts'
+import { type FileForm, inList } from './form.ts'
 import { isIn, scenarioOf, withNoVariable } from './names.ts'
 import { from, linkedTo, moves, nearIn, through } from './near.ts'
 import { type Rights, namesIn, places } from './rights.ts'
@@ -72,36 +73,50 @@ const linkWrong = (copy: Copy, here: InCopy): string | undefined => {
   }
   return passes === 0 ? `its link passes nothing: it and ${there.name} have no name in common, and "as" says none` : undefined
 }
-/** One file has one checksum, wherever an engine and a visual name it (112). */
+/** One file has one checksum, wherever an engine and a visual name it (112). One in the folder of a list is named by the list alone. */
 const filesWrong = (copy: Copy): Wrong[] => {
-  const read = new Map<string, { readonly checksum: string; readonly by: string }>(), wrong: Wrong[] = [], met = new Set<object>()
+  const read = new Map<string, FileForm & { readonly by: string }>(), wrong: Wrong[] = [], met = new Set<object>()
   const engines = nearIn(copy).engines.map(name => copy.get(name)!)
-  for (const engine of engines) for (const { file, checksum } of engine.engine!.files) {
+  for (const engine of engines) for (const { file, checksum, list } of engine.engine!.files) {
     const other = read.get(file)
     if (other !== undefined && other.checksum !== checksum)
       wrong.push({ component: engine.name, why: `its file ${file} has the checksum ${checksum}, and for ${other.by} it has ${other.checksum}` })
-    else read.set(file, { checksum, by: engine.of })
+    else read.set(file, { file, checksum, ...(list && { list }), by: engine.of })
   }
+  const lists = [...read.values()].filter(one => one.list), byItself = (component: string, file: string): void => {
+    for (const list of lists) if (inList(list, file) !== undefined)
+      wrong.push({ component, why: `it names the file ${file} by itself, and that lies in the folder of the list ${list.file}, which ${list.by} reads` })
+  }
+  for (const engine of lists.length > 0 ? engines : []) for (const { file } of engine.engine!.files) byItself(engine.name, file)
   if (read.size > 0) for (const here of copy.all()) {
     if (met.has(here.definition)) continue
     met.add(here.definition)
     for (const visual of Object.values(here.definition.visuals ?? {})) {
-      const other = typeof visual.file === 'string' ? read.get(visual.file) : undefined
+      if (typeof visual.file !== 'string') continue
+      const other = read.get(visual.file)
+      byItself(here.name, visual.file)
       if (other !== undefined && other.checksum !== visual.checksum)
-        wrong.push({ component: here.name, why: `its visual names the file ${visual.file as string} with the checksum ${visual.checksum as string}, and the engine ${other.by} reads it with ${other.checksum}` })
+        wrong.push({ component: here.name, why: `its visual names the file ${visual.file} with the checksum ${visual.checksum as string}, and the engine ${other.by} reads it with ${other.checksum}` })
     }
   }
   return wrong
 }
-/** What does not start, is not kept and is refused. `names`: the components that are new or changed. `only`: what is kept is this
- *  component, and a name that leads out of it is not held against it, since where it is taken in decides that (71). */
-export const wrongIn = (copy: Copy, names: Iterable<string>, only?: string): Wrong[] => {
+/** The names in the parameters of these components that lead nowhere (11). It is looked at once the engines have computed what a start
+ *  or a change brought: they may take in what is named. One that leads into an engine that stands is told, and refuses nothing (37). */
+export const namesWrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => [...names].flatMap(name => {
+  const here = copy.get(name)
+  return here === undefined ? [] : namesNowhere(copy, here).filter(one => {
+    for (let at = scenarioOf(one.to!); at !== undefined; at = scenarioOf(at)) if (copy.get(at)?.engine?.stands !== undefined) return copy.has(one.to!)
+    return true
+  })
+})
+/** What does not start, is not kept and is refused, but for names in parameters. `names`: the components that are new or changed. */
+export const wrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => {
   const near = nearIn(copy), wrong: Wrong[] = [...near.twice, ...filesWrong(copy)]
   for (const name of near.linked) { const why = linkWrong(copy, copy.get(name)!); if (why !== undefined) wrong.push({ component: name, why }) }
   for (const name of names) {
     const here = copy.get(name)
     if (here === undefined) continue
-    wrong.push(...namesNowhere(copy, here).filter(one => only === undefined || isIn(one.to!, only)))
     const sees = places(here, 'sees')
     for (const list of ['requests', 'changes'] as const) for (const place of here.role?.[list] ?? []) {
       const to = from(here, place)
