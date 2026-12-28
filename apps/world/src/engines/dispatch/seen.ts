@@ -1,10 +1,13 @@
 // What the panels of the dispatch read of the components a role sees. No page and no session in it.
 import type { Data, Named } from '@leitbild/scenario'
 import type { PanelGiven } from '../../views/panel.ts'
+import { inWords, specOf, visualOf } from '../../views/visuals.ts'
 
 type Seen = Pick<PanelGiven, 'all' | 'definitions'>
 export type Found = { readonly name: string; readonly label: string; readonly is: Named<Data> }
-export type Unit = Found & { readonly moves: boolean }
+export type Unit = Found & { readonly moves: boolean
+  /** What it can bring, in words, as its definition names it: "payload 1500 kg". Empty: its definition names nothing. */
+  readonly brings: string }
 export type Call = Found & { readonly rank: number; readonly priority: string
   /** So many seconds after it came in a unit is to be there. Not set: its priority says none. */
   readonly target?: number }
@@ -32,7 +35,12 @@ export const saidByDispatch = ({ all }: Seen) => {
   }
 }
 export type Said = ReturnType<typeof saidByDispatch>
-export const unitsIn = (seen: Seen): readonly Unit[] => offering(seen, 'recall').map(one => ({ ...one, moves: one.is['mobility-mode'] !== undefined })).sort((a, b) => (a.label < b.label ? -1 : 1))
+/** The visual `panel` of a unit's definition may name, under `carries`, those of its parameters that say what it can bring: "carries": ["payload"]. */
+const bringsOf = ({ all, definitions }: Seen, { name, is }: Found): string => {
+  const definition = definitions.get(all.get(name)?.of ?? ''), carries = visualOf(definition, 'panel')?.carries
+  return (Array.isArray(carries) ? carries.map(String) : []).flatMap(one => (is[one] === undefined ? [] : [`${one} ${inWords(is[one], specOf(definition, one)?.unit)}`])).join(', ')
+}
+export const unitsIn = (seen: Seen): readonly Unit[] => offering(seen, 'recall').map(one => ({ ...one, moves: one.is['mobility-mode'] !== undefined, brings: bringsOf(seen, one) })).sort((a, b) => (a.label < b.label ? -1 : 1))
 /** The calls, the most urgent first and of those the one that came first. */
 export const callsIn = (seen: Seen, { priorities }: Said): readonly Call[] => offering(seen, 'suggest').map(one => {
   const at = priorities.findIndex(({ id }) => id === one.is.priority), rank = at < 0 ? Math.max(0, priorities.length - 1) : at
@@ -74,5 +82,10 @@ export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word 
     ...(longest < 0 ? [] : [`longest wait ${inClock(longest)}`]), ...(move.length === 0 ? [] : [`${move.filter(isFree).length} of ${move.length} ${word('units', 'Units').toLowerCase()} free`]),
     ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is.accepting !== false).length} of ${sites.length} sites take in`]),
   ].join(' · ')
+}
+/** What it can bring and what it has on it: "payload 1500 kg", "1 acute on board, carries up to 2". */
+export const carriesOf = ({ is, brings }: Unit, { carried }: Said): string => {
+  const has = carried(is.load), most = is['carry-capacity']
+  return [...(brings === '' ? [] : [brings]), ...(has === '' ? [] : [`${has} on board`]), ...(typeof most === 'number' ? [`carries up to ${most}`] : [])].join(', ')
 }
 export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)

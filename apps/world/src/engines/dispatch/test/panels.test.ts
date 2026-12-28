@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { callsIn, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -96,7 +96,7 @@ test('of two that serve the nearer stands first, one that does not serve last wi
   expect(bestFirst(['/a', '/x', '/d', '/b', '/c'].map(name => ({ name })), offers).map(({ name }) => name)).toEqual(['/c', '/b', '/d', '/x', '/a'])
   expect([offers.of.get('/a'), offers.of.get('/d')]).toEqual([{ serves: false, why: 'payload 300, needs 500' }, { serves: true, why: 'no road leads there' }])
   expect(offersFrom(undefined)).toEqual({ suggested: [], of: new Map() })
-  const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, is })
+  const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
   expect([isFree(unit({ does: 'returning', call: null, load: {} })), isFree(unit({ call: '/c' })), isFree(unit({ load: { acute: 1 } })), isFree(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
 })
 
@@ -138,7 +138,7 @@ test('a call says how long it waits until the first unit is there, and by how mu
 
 test('one line counts the open calls by how far they are, the longest wait, the free units and the sites that take in', () => {
   const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, is: { does, 'came in': came, ...more } })
-  const unit = (moves: boolean, is: Named<Data>) => ({ name: '/u', label: '', moves, is })
+  const unit = (moves: boolean, is: Named<Data>) => ({ name: '/u', label: '', moves, brings: '', is })
   const calls = [call('waits', 'P1', 100), call('waits', 'P1', 200), call('waits', 'P2', 300), call('units on the way', 'P1', 60), call('units there', 'P1', 10, { 'reached at': 50 }), call('closed', 'P1', 0, { 'closed at': 90 })]
   const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], accepting: true }), unit(false, { accepts: ['acute'], accepting: false }), unit(false, {})]
   expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
@@ -154,4 +154,21 @@ test('the list says of a unit how soon it is there, or why it does not come into
   expect(light).toMatch(/^, does not come into question: payload .*300.*1,?000/)
   expect(light).not.toContain('Truck 1')
   expect([offerInWords(undefined, 'A'), offerInWords({ serves: true, why: 'No road leads there' }, 'A')]).toEqual(['', ', No road leads there'])
+})
+
+test('a unit says what it can bring, as its definition names it, and what is on board', async () => {
+  const seenIn = async (scenario: string, names: readonly string[]) => {
+    const { look } = await start(scenario, '/instructor'), all = new Map<string, Held>(), definitions = new Map<string, Definition>()
+    for (const name of names) {
+      const { contains: _, ...own } = (await look(name)).seen as unknown as Seen
+      all.set(name, { ...own, name, contains: [] })
+      definitions.set(own.of!, whole(own.of!))
+    }
+    const given = { all, definitions }, said = saidByDispatch(given)
+    return unitsIn(given).map(unit => [unit.label, carriesOf(unit, said)])
+  }
+  expect(await seenIn('supply-run', ['/exercise/truck-1', '/exercise/truck-4'])).toEqual([['Truck 1', 'payload 300 kg'], ['Truck 4', 'payload 1500 kg']])
+  expect((await seenIn('halden-emergency', ['/exercise/ambulance/amb-4']))[0]![1]).toMatch(/^carries up to \d+$/)
+  const said = saidByDispatch({ all: new Map([['/d', { name: '/d', contains: [], parameters: { priorities: { list: [] }, loads: { acute: { label: 'Acute' } } } }]]) } as never)
+  expect(carriesOf({ name: '/u', label: 'U', moves: true, brings: '', is: { load: { acute: 1 }, 'carry-capacity': 2 } }, said)).toBe('1 acute on board, carries up to 2')
 })

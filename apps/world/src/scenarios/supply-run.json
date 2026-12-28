@@ -81,6 +81,7 @@
           "parameters": {
             "time": 120,
             "label": "A 1,000 kg truck joins at the depot",
+            "say": "Truck 2 stands ready at Brekke depot. It can carry 1,000 kg, enough for an urgent bulk request.",
             "component": "../exercise",
             "action": "take in",
             "with": {
@@ -122,6 +123,8 @@
           "parameters": {
             "time": 180,
             "label": "The lighter truck is upgraded to 600 kg",
+            "say": "Truck 1 can carry 600 kg from now on, and serves a routine request too.",
+            "show": ["../exercise/truck-1"],
             "component": "../exercise/truck-1",
             "action": "set",
             "with": { "parameters": { "payload": 600 } }
@@ -132,6 +135,7 @@
           "parameters": {
             "time": 330,
             "label": "A hired 700 kg truck joins at Brekke depot",
+            "say": "Truck 5 stands ready at Brekke depot. It is hired and can carry 700 kg.",
             "component": "../exercise",
             "action": "take in",
             "with": {
@@ -307,7 +311,7 @@
           "parameters": {
             "number": 1,
             "label": "Find the depots and the requests",
-            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. You set the speed yourself, at the top."
+            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does and what it can carry: its payload. You set the speed yourself, at the top."
           }
         },
         "dispatch": {
@@ -335,7 +339,7 @@
           "parameters": {
             "number": 4,
             "label": "Plan more than one stop",
-            "say": "Give a truck that is busy its next request already. Truck 1 can carry more after three minutes, and more requests and trucks come. What a truck can carry now stands under “All its data” of the truck: read it before you send it."
+            "say": "Give a truck that is busy its next request already. Truck 1 can carry more after three minutes, and more requests and trucks come. What a truck can carry now stands beside its name on the desk: read it before you send it."
           }
         },
         "outcomes": {

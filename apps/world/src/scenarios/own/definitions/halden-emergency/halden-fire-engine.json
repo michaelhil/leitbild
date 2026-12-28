@@ -11,5 +11,6 @@
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 },
     "water": { "means": "Water.", "unit": "l", "limits": [0, 10000], "is": 3000 }
   },
+  "visuals": { "panel": { "code": "unit", "shows": { "label": "label", "does": "does" }, "carries": ["water"] } },
   "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } }, "weather": { "of": "halden-emergency/road-weather" } }
 }

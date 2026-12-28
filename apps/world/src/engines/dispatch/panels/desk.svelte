@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
-  import { callsIn, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+  import { callsIn, carriesOf, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
   /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
   const given: PanelGiven = $props()
@@ -25,7 +25,7 @@
     <h2>{said.word('units', 'Units')}</h2>
     <ul>
       {#each units.filter(unit => unit.moves) as unit (unit.name)}
-        <li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span></button></li>
+        <li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{#if carriesOf(unit, said)} <span>{carriesOf(unit, said)}</span>{/if}</button></li>
       {:else}<li class="quiet">This role sees no unit.</li>{/each}
     </ul>
   </section>
