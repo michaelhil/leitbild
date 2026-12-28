@@ -4,6 +4,7 @@ import type { ObjectId } from '../src/core/model/index.ts'
 import { readingWords } from '../src/plugins/process-plant/observation/reading-words.ts'
 import { discoverScenes } from '../src/scenes/definitions.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
+import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { keptStart, thirdDayFile } from '../src/engines/lead-plant/laws/sim/starts.ts'
 import { feedbackPcm, type Channel } from '../src/engines/lead-plant/laws/sim/physics/core.ts'
 import { leadSignals } from '../src/engines/lead-plant/laws/projection.ts'
@@ -158,6 +159,30 @@ test('from 1 % power on automatic: what the start says is so at each second, and
   // Feedwater by hand holds nothing, and the list no longer says that it does.
   unit.order('FP.feedAutomatic', false); unit.run(1); unit.order('FP.feedDemand', 0); unit.run(60, look)
   expect([...wrong]).toEqual([]); expect(unit.list().find(({ text }) => text.startsWith('The feedwater'))).toEqual({ text: 'The feedwater is by hand, at 0 %. It does not follow the lead.', good: false })
+}, 240_000)
+
+// Row 213. A tube that leaks does not ask how much power the reactor makes: its steam comes from the water in the tubes. So the signs come as at power: the
+// alarm at 100 ppm of moisture within a quarter of an hour, hydrogen past 10 ppm within half an hour, the moisture rising all the while. The start's own
+// procedure stays the one at hand, and its page says in what holds in every step that these two signs end the start and lead to LFR01-GAS, Step 6.
+test('a tube leaks while the lead warms in a start: moisture and hydrogen say so as at power, and the start\'s procedure leads on to the one for steam in the gas', () => {
+  const unit = thirdDay()
+  unit.reset(); unit.run(2); unit.order('CORE.rodsAutomatic', false); unit.run(1); unit.order('RODS.draw', true); unit.run(1_402)
+  unit.order('CORE.rodDemand', 51); unit.run(660); unit.order('CORE.rodDemand', 53)
+  for (const [until, then] of [[0.3, 51], [1, undefined]] as const) {
+    for (let minute = 0; minute < 60 && unit.read('CORE.wideRange') < until; minute++) unit.run(60)
+    if (then !== undefined) unit.order('CORE.rodDemand', then)
+  }
+  unit.order('CORE.rodsAutomatic', true); unit.run(1_200)
+  expect(unit.procedure()).toBe('LFR01-START'); expect(unit.alarms()).toEqual([])
+  for (const { path, value } of eventOrders(path => unit.is(path), 'tube-leaks', 'x')) unit.order(path, value)
+  unit.run(300); expect(unit.alarms()).toEqual([])
+  const early = unit.read('VESSEL.moisture'); unit.run(600)
+  expect(unit.alarms()).toContain('Moisture in the gas'); expect(unit.read('VESSEL.moisture')).toBeGreaterThan(early)
+  const later = unit.read('VESSEL.moisture'); unit.run(900)
+  expect(unit.read('VESSEL.moisture')).toBeGreaterThan(later); expect(unit.read('VESSEL.hydrogen')).toBeGreaterThan(10)
+  expect(unit.read('CORE.tripOrder')).toBe(0); expect(unit.procedure()).toBe('LFR01-START')
+  const page = readFileSync(new URL('../src/engines/lead-plant/definitions/lead-plant/procedures/lfr01-start.json', import.meta.url), 'utf8')
+  expect(page).toContain('A tube leaks in the start. IF steam comes in, THEN the start ends here: go to LFR01-GAS, Step 6.')
 }, 240_000)
 
 test('the lead is hot, but the load is still the one the trip set: the procedure stays at hand until a person asks for a load', () => {

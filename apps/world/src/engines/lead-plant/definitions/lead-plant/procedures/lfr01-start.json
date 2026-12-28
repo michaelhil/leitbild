@@ -22,7 +22,9 @@
         "Rods stopped, too fast. IF this alarm comes, THEN draw them no further. Ask for 2% less than they are withdrawn. IF the neutrons rise even then, with the rods still, THEN go on with Step 8.",
         "Core outlet warms too fast. IF this alarm comes, THEN put \"Regulating rods\" on \"Automatic\". IF that is refused, THEN ask for 2% less than the rods are withdrawn.",
         "Never put the regulating rods back to 0%. Once the lead is hot, the feedwater does not expect it. Trip the reactor instead.",
-        "Core outlet: A and B differ. IF this alarm comes, THEN go by the reading \"By the assemblies\"."
+        "Core outlet: A and B differ. IF this alarm comes, THEN go by the reading \"By the assemblies\".",
+        "Steam in the gas. IF the alarm \"Moisture in the gas\" comes, THEN read the moisture twice, 1 minute apart. Steam comes in IF the moisture rises AND hydrogen is above 10 ppm.",
+        "A tube leaks in the start. IF steam comes in, THEN the start ends here: go to LFR01-GAS, Step 6. It trips the reactor and isolates all eight steam generators."
       ]
     },
     "because": {
