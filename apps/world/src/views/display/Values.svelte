@@ -19,7 +19,8 @@
 <table><tbody>
   {#each rows as row (row.ref)}
     {@const line = row.traced === true ? lineOf(row) : null}
-    <tr><th scope="row">{row.label}</th><td class:asks={(now.get(row.ref)?.priority ?? 'none') !== 'none'}>{inWords(row)}</td><td title={limitsOf(row)}>{#if line !== null}<svg width={SIZE.width} height={SIZE.height} role="img" aria-label="{row.label}, the last ten minutes"><path d={line.path} /></svg>{:else}<span class="quiet">{limitsOf(row)}</span>{/if}</td></tr>
+    {@const limits = limitsOf(row)}
+    <tr><th scope="row">{row.label}</th><td colspan={line === null && limits === '' ? 2 : 1} class:asks={(now.get(row.ref)?.priority ?? 'none') !== 'none'}>{inWords(row)}</td>{#if line !== null || limits !== ''}<td title={limits}>{#if line !== null}<svg width={SIZE.width} height={SIZE.height} role="img" aria-label="{row.label}, the last ten minutes"><path d={line.path} /></svg>{:else}<span class="quiet">{limits}</span>{/if}</td>{/if}</tr>
   {/each}
 </tbody></table>
 
