@@ -1,7 +1,7 @@
 // What the panel of a schedule shows, from what a desk sees in a session in memory: tasks over time, the options and what is late.
 import { expect, test } from 'bun:test'
 import { type Definition, type Seen, definitionOver } from '@leitbild/scenario'
-import type { Held } from '../../../views/held.ts'
+import type { Held } from '@leitbild/view'
 import { axisOf, onLines } from '../chart.ts'
 import { chartOf, goalsIn, optionsOf, pickedIn } from '../seen.ts'
 import { begin, definitions as written } from './tried.ts'

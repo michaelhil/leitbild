@@ -1,7 +1,7 @@
 // What the panel of a schedule reads of the components a role sees: the tasks of the option that is shown, in a line for each crew or
 // for each item, the options and the goals. No page and no session in it, and nothing is worked out but where it stands.
 import { type Data, type Named, fullName, isIn as liesIn, scenarioOf } from '@leitbild/scenario'
-import type { Held } from '../../views/held.ts'
+import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../views/panel.ts'
 import { type Axis, type Frame, type Span, axisOf, inHours, isIn, onLines, sayer, spanOf } from './chart.ts'
 
