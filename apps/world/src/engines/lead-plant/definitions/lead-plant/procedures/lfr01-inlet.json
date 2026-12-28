@@ -25,7 +25,7 @@
       "means": "Where its limits come from, and why, as far as it is of no one step.",
       "is": [
         "Where each number in LFR01-INLET comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what each controller goes by in which reading each controller follows.",
-        "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at 100, 50 and 30 % load, with one lead pump stopped, and with a turbine trip in the middle of it (lfr-1-inlet.test.ts).",
+        "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at 100, 50 and 30 % load, with one lead pump stopped, and with a turbine trip in the middle of it (lfr-1-inlet-procedure.test.ts).",
         "No person has worked through this procedure yet, inside or outside the project.",
         "The one that looks perfect is the wrong one: A person expects 420 °C at the core inlet. The feedwater does too: it holds the reading in use near 420 °C, whatever that reading is worth. Seen at full load, with the core inlet reading too low and in use:",
         "1: core inlet, wrong 419 °C; bottom of the pool, right 420 °C; cold pool 421 °C.",
