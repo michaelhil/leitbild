@@ -6,6 +6,10 @@
 //
 // The same forms as the model's own client for views (apps/world/src/views/{client,held,over-the-net}.ts). This page lies on another site and may not
 // import it, so what the page needs of it stands here once more; a change to the messages has to be made in both.
+//
+// A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
+// same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
+// read that package.
 
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data };
 type Named<T> = { readonly [name: string]: T };
@@ -29,10 +33,38 @@ export function laidOver(before: Use | undefined, said: Use): Use {
   if (said.contains) { const all: Record<string, Use | null> = { ...before?.contains }; for (const [name, use] of Object.entries(said.contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name] ?? undefined, use); now.contains = all; }
   return now as Use;
 }
-/** Every component in what is held, by its full name. */
-export function allIn(name: string, use: Use, all = new Map<string, Held>()): Map<string, Held> {
-  const { contains = {}, ...own } = use; all.set(name, { ...own, name, contains: Object.keys(contains).map((inner) => inside(name, inner)) });
-  for (const [inner, its] of Object.entries(contains)) if (its !== null) allIn(inside(name, inner), its, all);
+/** Metres of one degree of latitude, as the session counts. */ const DEGREE = 111_319.49;
+/** Where something is: on the earth, or in metres from what is around it; `turn` in degrees to the left. */
+type At = { readonly lon: number; readonly lat: number; readonly up?: number; readonly turn?: number } | { readonly pos: readonly [number, number, number]; readonly turn?: number };
+/** So far on the way in: a point of the earth, or "/" where nothing around says one; metres from there; how it is turned; whether anything said where. */
+export interface SoFar { readonly earth?: { readonly lon: number; readonly lat: number; readonly up: number }; readonly off: readonly [number, number, number]; readonly turn: number; readonly said: boolean }
+const NOTHING_SAID: SoFar = { off: [0, 0, 0], turn: 0, said: false }, exact = (x: number) => Math.round(x * 1e9) / 1e9 + 0, number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+/** A place as a look tells one; nothing for anything else. */
+const atIn = (x: Data | undefined): At | undefined => {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return undefined; const { lon, lat, up, turn, pos } = x as Named<Data>, more = { ...(number(turn) ? { turn } : {}) };
+  if (number(lon) && number(lat)) return { lon, lat, ...(number(up) ? { up } : {}), ...more };
+  return Array.isArray(pos) && pos.length === 3 && pos.every(number) ? { pos: pos as unknown as [number, number, number], ...more } : undefined;
+};
+/** One component further in: `at` as it says it itself, counted from what is around it. A place on the earth is never counted from anything. */
+const further = (so: SoFar, at: At | undefined): SoFar => {
+  if (!at) return so; const turn = at.turn ?? 0; if (!("pos" in at)) return { earth: { lon: at.lon, lat: at.lat, up: at.up ?? 0 }, off: NOTHING_SAID.off, turn, said: true };
+  const [x, y, z] = at.pos, a = so.turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  return { ...so, off: [so.off[0] + x * cos - y * sin, so.off[1] + x * sin + y * cos, so.off[2] + z], turn: so.turn + turn, said: true };
+};
+/** As a look would tell it: in degrees where it is on the earth or in something that is, else in metres from "/". */
+const told = ({ earth, off, turn }: SoFar): Data => {
+  const turned = exact(((turn % 360) + 360) % 360); if (!earth) return { pos: [exact(off[0]), exact(off[1]), exact(off[2])], turn: turned };
+  return { lon: exact(earth.lon + off[0] / (DEGREE * Math.max(Math.cos(earth.lat * Math.PI / 180), 1e-9))), lat: exact(earth.lat + off[1] / DEGREE), up: exact(earth.up + off[2]), turn: turned };
+};
+/** Every component in what is held, by its full name, the one looked at first. The look says `where` of that one alone; of each one inside it is
+ *  worked out here, as the session does it: from the place around it and where its engine has moved it to (its variable `at`), else where it is put.
+ *  One whose variable `at` is a place on the earth says where it is by that, and gets no `where`. The sum is carried down as it is, not as it is
+ *  told, so that nothing is rounded twice. */
+export function allIn(name: string, use: Use, all = new Map<string, Held>(), around?: SoFar): Map<string, Held> {
+  const { contains = {}, ...own } = use, moved = atIn(use.variables?.at), onEarth = !!moved && "lon" in moved;
+  const so = around === undefined ? further(NOTHING_SAID, onEarth ? moved : atIn(use.where)) : further(around, moved ?? atIn(use.at));
+  all.set(name, { ...own, ...(around !== undefined && so.said && !onEarth ? { where: told(so) } : {}), name, contains: Object.keys(contains).map((inner) => inside(name, inner)) });
+  for (const [inner, its] of Object.entries(contains)) if (its !== null) allIn(inside(name, inner), its, all, so);
   return all;
 }
 

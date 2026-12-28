@@ -161,3 +161,37 @@ test("what a component in a machine offers: each action the look says may be req
   expect(offeredOf(work, acts)).toEqual(["dig", "empty"]);
   expect(offeredOf({ ...work, "may be requested": [] }, acts)).toEqual([]); expect(offeredOf({ name: "/x", contains: [] }, acts)).toEqual([]); expect(offeredOf(undefined, acts)).toEqual([]); expect(offeredOf(work, undefined)).toEqual([]);
 });
+
+test("where what is inside is: worked out from the look's own place and each place on the way, as the session's own sum has it", () => {
+  // the numbers are the session's own for this scenario (`further`, `atOf` and `told` of packages/scenario/src/where.ts, run once on it): a machine
+  // moved and turned by its engine with parts two deep, one that stands as put, one whose engine says a place on the earth, and things in metres
+  const use: Use = { contains: { work: { at: { lon: 11.4741, lat: 59.0042, up: 109.1 }, contains: {
+    loader: { at: { pos: [12, -7, .4], turn: 30 }, variables: { at: { pos: [20.5, 3.25, 1.2], turn: 127.5 } }, contains: { boom: { at: { pos: [2.1, 0, 1.6] }, contains: { bucket: { at: { pos: [3.3, .2, -.9], turn: 15 } } } } } },
+    parked: { at: { pos: [12, -7, .4], turn: 30 }, contains: { seat: { at: { pos: [.5, .4, 2] } } } },
+    truck: { at: { pos: [1, 1, 0] }, variables: { at: { lon: 11.4748, lat: 59.0046, up: 110.2, turn: 250 } }, contains: { body: { at: { pos: [-1.5, 0, 1.1], turn: 0 } } } } } },
+    table: { at: { pos: [4, 2, 0], turn: 90 }, contains: { cup: { at: { pos: [1, 0, .8] } } } }, loose: { contains: { thing: {} } } } };
+  const all = allIn("/", use), where = (name: string) => all.get(name)!.where;
+  expect(where("/")).toBeUndefined(); expect(where("/work")).toEqual({ lon: 11.4741, lat: 59.0042, up: 109.1, turn: 0 });
+  expect(where("/work/loader")).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
+  expect(where("/work/loader/boom")).toEqual({ lon: 11.474435299, lat: 59.004244162, up: 111.9, turn: 127.5 });
+  expect(where("/work/loader/boom/bucket")).toEqual({ lon: 11.474397488, lat: 59.004266586, up: 111, turn: 142.5 });
+  expect(where("/work/parked")).toEqual({ lon: 11.474309326, lat: 59.004137118, up: 109.5, turn: 30 }); expect(where("/work/parked/seat")).toEqual({ lon: 11.474313391, lat: 59.004142476, up: 111.5, turn: 30 });
+  // one whose engine says a place on the earth is there by that, and is told no `where`; what is in it is counted from there
+  expect(where("/work/truck")).toBeUndefined(); expect(where("/work/truck/body")).toEqual({ lon: 11.474808949, lat: 59.004612662, up: 111.3, turn: 250 });
+  // nothing around says a place on the earth: metres from "/"; and nothing says where at all: no `where`
+  expect(where("/table")).toEqual({ pos: [4, 2, 0], turn: 90 }); expect(where("/table/cup")).toEqual({ pos: [4, 3, .8], turn: 90 }); expect(where("/loose/thing")).toBeUndefined();
+  // a look at the machine alone begins with the `where` the look tells of it: its parts come to the same places, within what its rounding and
+  // the earth's bend leave over some metres (2 cm), and the look's own `where` stays as told
+  const alone = allIn("/work/loader", { ...use.contains!.work!.contains!.loader!, where: { lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 } });
+  expect(alone.get("/work/loader")!.where).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
+  for (const name of ["/work/loader/boom", "/work/loader/boom/bucket"]) { const a = placeOf(alone.get(name)!.where)!, b = placeOf(where(name))!; expect(Math.hypot(a.east - b.east, a.north - b.north)).toBeLessThan(.02); expect(a.yaw).toBeCloseTo(b.yaw, 9); expect((alone.get(name)!.where as { up: number }).up).toBeCloseTo((where(name) as { up: number }).up, 9); }
+  // a moved machine tells only itself: laid over what was held, its parts are somewhere else at once
+  const moved = allIn("/", laidOver(use, { contains: { work: { contains: { loader: { variables: { at: { pos: [21.5, 3.25, 1.2], turn: 127.5 } } } } } } }));
+  const was = placeOf(where("/work/loader/boom/bucket"))!, now = placeOf(moved.get("/work/loader/boom/bucket")!.where)!; const went = Math.hypot(now.east - was.east, now.north - was.north);
+  // a metre of the session: it counts a degree of longitude on a ball, which at 59 degrees north is a quarter of a hundredth short of the grid's
+  expect(went).toBeGreaterThan(.995); expect(went).toBeLessThan(1.005);
+  expect(moved.get("/work/parked/seat")!.where).toEqual(where("/work/parked/seat"));
+  // and what is drawn reads it: a part with a body is put where the sum says
+  expect(shownOf(all.get("/work/parked")!, CAR)!.place.east).toBeCloseTo(national(11.474309326, 59.004137118)[0], 6);
+});
+

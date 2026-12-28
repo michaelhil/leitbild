@@ -5042,3 +5042,12 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   with each machine in turn and back up.
 - **Still so:** stone in a bucket, on a truck's body and in the air is not told and not drawn.
 
+## 2026-12-28 · The Norway page works out where what is inside a component is
+
+- **A look of a session now says `where` only of the component looked at** (the ruling of the model's keeper; a moved machine with a hundred
+  parts is told as one component). The page's own holding of a look (`allIn` in `worlds/norway/session/line.ts`) works out where each one inside
+  is: from the place around it and where its engine has moved it to, else where it is put. It is the same sum as the session's own
+  (`packages/scenario/src/where.ts`), written here once more because this site does not read that package; a test holds it to the session's
+  numbers for a moved and turned machine with parts two deep.
+- **Noticed:** the session counts a degree of longitude on a ball, a quarter of a hundredth short of the grid's metre at 59 degrees north.
+

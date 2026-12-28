@@ -106,8 +106,12 @@ whole edition as soon as the server of the sessions is given that folder.
   on the ground is drawn as told, so stone leaves the heap when it is dug and appears on the ground when it has landed.
 - **The ground is as new as the last answer, the machines a little older.** A part of the ground is laid as soon as it is told; a machine is
   drawn a tenth of a second behind, between two answers. Where a bucket cuts into the heap the two can be a hand's breadth apart for a moment.
-- **A look held open at everything is told a quarry's ground with the rest**: about 30 to 80 thousand signs a second while stone moves, and as
-  much again for the hundred parts of a machine that moves, which the page does not read. The page does not ask for less yet.
+- **A look held open at everything is told a quarry's ground with the rest**: about 30 to 80 thousand signs a second while stone moves. The page
+  does not ask for less yet. A machine that moves is told as one component: a look says `where` only of the component looked at, and the page
+  works out where each one inside is (`allIn` in `line.ts`), by the same sum as the session.
+- **A metre counted by the session is not quite a metre of the page's grid.** The session counts a degree of longitude on a ball; at 59 degrees
+  north that is a quarter of a hundredth short. What is put some metres inside a machine is a centimetre off at most; what an engine tells in
+  degrees (a machine, a part of the ground) is where it says.
 - **Of a machine's levers the page holds two**, the ones its visual gives the hands: a quarry's driver goes and turns the simple way, and digs and
   empties by two keys. The other levers and the switches are on the driver's panel, another view.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
