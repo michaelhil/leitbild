@@ -47,10 +47,10 @@ test('the server holds so many sessions in all, running and resting; one that is
 test('so many sessions run at once in all; then the refusal says what to do, and what it says is so', async () => {
   await begin({ running: 2 })
   const session = (await starts('a') as Done).session!
-  // Sent at once, one of the two has the last place.
+  // Sent at once, one of the two has the last place: whichever comes first, and over HTTP nobody says which.
   const both = await Promise.all([starts('b'), starts('c')])
-  expect(both[0]!.done).toBe(true)
-  expect(both[1]).toEqual(FULL as Answer)
+  expect(both.filter(answer => answer.done)).toHaveLength(1)
+  expect(both.filter(answer => !answer.done) as Answer[]).toEqual([FULL as Answer])
   // One that runs is open to everybody all the while.
   expect((await running.send(person('c'), { do: 'look', session })).done).toBe(true)
   await running.pass(4)
