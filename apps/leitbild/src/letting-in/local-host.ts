@@ -17,7 +17,7 @@ import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { forPagesElsewhere, framedBy, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, createPassOn } from './pass-on.ts'
-import { MAP, createPassMap } from './switched-on.ts'
+import { createPassMap, isOfTheMap } from './switched-on.ts'
 
 const { values: said } = parseArgs({ options: { port: { type: 'string' }, to: { type: 'string' }, map: { type: 'string' } } })
 const port = Number(said.port)
@@ -37,7 +37,7 @@ const server = Bun.serve({
     if (pathname === MESSAGES) return passes(request, server)
     const letIn = await (pathname === '/letting-in' ? letsIn(request, server) : lettingIn(request))
     if (letIn !== undefined) return letIn
-    const back = await (pathname.startsWith(MAP) ? passMap?.(request) : scenarioPage(request)) ?? none()
+    const back = await (isOfTheMap(pathname) ? passMap?.(request) : scenarioPage(request)) ?? none()
     back.headers.set('content-security-policy', framedBy(sites))
     return back
   },

@@ -13,7 +13,7 @@ import { makeKeys } from './make-keys.ts'
 import { type SwitchedOn, switchOn, switchedOnBy } from './switched-on.ts'
 
 const { signing } = await makeKeys(), keys = await proofKeys(signing), folder = await mkdtemp(join(tmpdir(), 'switched-on-'))
-await Promise.all(Object.entries({ 'llms.txt': 'the manual', 'ui/index.html': 'the old page', 'page/index.html': 'the new page', 'views/scenario/index.html': 'a view' }).map(([path, text]) => Bun.write(join(folder, path), text)))
+await Promise.all(Object.entries({ 'llms.txt': 'the manual', 'ui/index.html': 'the old page', 'page/index.html': 'the new page', 'views/scenario/index.html': 'a view', 'views/map/index.html': 'the map alone' }).map(([path, text]) => Bun.write(join(folder, path), text)))
 const packed = Bun.gzipSync('a tile'), came: { at: string; cookie: string | null; who?: unknown; body?: string }[] = []
 /** It stands in for both: the server of the sessions with its map, and the program that runs the AIs. */
 const behind = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: async request => {
@@ -77,7 +77,7 @@ test('with the keys alone nobody asks an AI in: /ais is an address that does not
 })
 
 test('let in, a visitor asks for messages and for AIs with a proof in place of the cookie, and for the map with neither', async () => {
-  const on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] } })), back = await fetch(`${on}/letting-in`, { method: 'POST' }), { name } = await back.json() as { name: string }
+  const on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] }, page: join(folder, 'page'), views: join(folder, 'views') })), back = await fetch(`${on}/letting-in`, { method: 'POST' }), { name } = await back.json() as { name: string }
   const cookie = back.headers.get('set-cookie')!.split(';')[0]!, who = { name, sort: 'person' }, body = '{"session":"one","name":"ada"}'
   came.length = 0
   expect(await asked(`${on}/messages`, { method: 'POST', body: '{"do":"look"}', headers: { cookie, 'content-type': 'application/json' } })).toEqual([200, '{"done":true}'])
@@ -87,6 +87,8 @@ test('let in, a visitor asks for messages and for AIs with a proof in place of t
   expect((await asked(`${on}/ais`))[0]).toBe(401)
   expect((await asked(`${on}/ais`, { headers: { cookie, origin: 'http://other.test' } }))[0]).toBe(401)
   expect((await asked(`${on}/ais`, { method: 'PUT', body, headers: { cookie } }))[0]).toBe(405)
+  // The view named map is a page like the others; only the files under its address are the map's.
+  expect(await asked(`${on}/views/map/?session=one&role=/desk`)).toEqual([200, 'the map alone'])
   // The page unpacks the tile itself: it is not unpacked on its way, nor said to be packed when it is not.
   const tile = await fetch(`${on}/views/map/tiles/current/1/1/1.mvt?build=2`, { headers: { cookie } }), plain = await fetch(`${on}/views/map/style.json`, { headers: { 'accept-encoding': 'identity' } })
   expect([await tile.text(), tile.headers.get('etag'), await plain.text(), plain.headers.get('content-encoding')]).toEqual(['a tile', '"one"', 'a tile', null])

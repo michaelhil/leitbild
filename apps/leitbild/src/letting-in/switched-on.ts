@@ -8,7 +8,7 @@
 //   ASK_THE_ASSISTANT        yes: a person may talk with the assistant outside a session, which costs the same. Else /conversations is not there
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
-//   /letting-in, /letting-in/ai, /messages, /ais, /conversations, /scenarios/, /views/, and of these /views/map/ is the server of the sessions' own
+//   /letting-in, /letting-in/ai, /messages, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
 
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
@@ -18,8 +18,10 @@ import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
 
-/** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). No view is named so. */
+/** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). */
 export const MAP = `${VIEWS}map/`
+/** A file of the map. The address without a file is the view named map, which is built like every other. */
+export const isOfTheMap = (pathname: string): boolean => pathname.startsWith(MAP) && pathname !== MAP
 /** What the map is asked with. No cookie goes along: a map is the same for everybody. */
 const MAP_ASKED_WITH = ['accept-encoding', 'if-none-match', 'if-modified-since', 'range']
 
@@ -54,7 +56,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], page, views
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
   const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist') })
   const forThePages = async (request: Request, pathname: string): Promise<Response> => {
-    const back = await (pathname.startsWith(MAP) ? passMap(request) : files(request)) ?? none()
+    const back = await (isOfTheMap(pathname) ? passMap(request) : files(request)) ?? none()
     back.headers.set('content-security-policy', framedBy(sites))
     return back
   }
