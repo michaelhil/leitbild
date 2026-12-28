@@ -10,7 +10,7 @@ import { byName, carryLater, computeOnce, end, give, gone, running, started, sta
 import type { Growing } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
-import { nearIn } from './near.ts'
+import { forEngine, nearIn } from './near.ts'
 import { type Rights, type Sees, seenUse, toldTo } from './rights.ts'
 import type { Who } from './whole.ts'
 import type { Over } from './undone.ts'
@@ -98,12 +98,16 @@ const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !
 /** Who requests a change, from a role with these rights. `leftOut`: something of what was is not told, since the role may not see it.
  *  `wasSo`: the session is set back to what it kept of itself (76). */
 export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true; wasSo?: true
+  /** It is a `set`: what is for an engine alone (39) is set, and told in no answer and in no line. */
+  readonly sets?: boolean
   /** What a `set` of "/" to a definition goes back over (76). */
   over?: Over }
 /** What a component was, as the role that changes it is told (48). */
 export const wasTold = (doing: Doing, here: InCopy, was: Use): Use => {
-  const told = seenUse(here, was, doing.rights.sees)
-  if (!same(told, was)) doing.leftOut = true
+  const all = Object.entries(was.variables ?? {}), hidden = doing.sets ? forEngine(here.definition) : [], open = all.filter(([name]) => !hidden.includes(name))
+  const { variables: _all, ...rest } = was, less: Use = open.length === all.length ? was : open.length === 0 ? rest : { ...rest, variables: Object.fromEntries(open) }
+  const told = seenUse(here, less, doing.rights.sees)
+  if (!same(told, less) || all.some(([name, x]) => x !== null && hidden.includes(name))) doing.leftOut = true
   return told
 }
 export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string

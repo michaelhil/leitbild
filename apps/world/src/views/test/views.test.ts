@@ -251,6 +251,8 @@ test('words for the time and for a line', () => {
   expect(lineInWords(to(500, 240), date, 500)).toBe('/: went forward again to 07:08:20, requested by person one from /instructor.')
   expect(lineInWords({ ...to(240, 500), tried: true }, date)).toContain('set with {"of"')
   expect(lineInWords({ ...goes, with: { of: 'site/town' }, answer: { done: true, now: { of: 'site/town#1' }, was: { of: 'site/town#1' } } })).toBe('/: started again, requested by person one from /instructor.')
+  expect(lineInWords({ ...goes, with: { of: 'session/ab/mine' }, answer: { done: true, now: { of: 'session/ab/mine#1', session: { time: 240 } }, was: { of: 'site/town#1', session: { time: 500 } } } }, date, 240))
+    .toBe('/: set to session/ab/mine#1, at 07:04:00, requested by person one from /instructor.')
 })
 
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })

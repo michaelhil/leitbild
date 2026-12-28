@@ -358,7 +358,8 @@ test('76: to set "of" of "/" starts the session again: roles are still taken if 
   await session.pass(5)
   await to('set', '/', { session: { speed: 2 } })
   const answer = await to('set', '/', { of: 'session/try-1/at five' })
-  expect([answer.time, (answer.was as Use).session]).toMatchObject([5, { time: 10, speed: 2 }])
+  // What was is told by its name and time, and not whole.
+  expect([answer.time, answer.now, answer.was]).toEqual([5, { of: 'session/try-1/at five#1', session: { time: 5, speed: 1 } }, { of: 'site/town#1', session: { time: 10, speed: 2 } }])
   expect((await look('/', { since: 0 })).written).toHaveLength(5)
   expect((await seen('/room/operator')).role?.['taken by']).toEqual([TWO])
   const other = await to('set', '/', { of: 'site/region' })

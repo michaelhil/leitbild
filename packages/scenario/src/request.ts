@@ -94,7 +94,7 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   if (found === undefined) return only(no('message', `"${action}" is requested from a role.`, 'Say "from" too.'))
   const { rights, role } = found, not = notSeen(on, rights, name)
   if (not !== undefined) return only(not)
-  const here = on.copy.get(name)!, doing: Doing = { on, who, rights }
+  const here = on.copy.get(name)!, doing: Doing = { on, who, rights, sets: action === 'set' }
   if (action !== 'set' && action !== 'keep' && action !== 'take in' && action !== 'take out')
     return rights.requests(name) ? ownAction(on, here, sent, rights)
       : only(no('role', `The role ${rights.role} may not request ${action} of ${name}.`, TELL))

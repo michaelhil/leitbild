@@ -26,12 +26,13 @@ export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, str
   return changes && Object.keys(sent).length === 0 ? { wrong: 'Nothing in it is otherwise than now.' } : { sent }
 }
 
-/** The request that takes a change back (98), if there is one: what was is sent as it is. */
+/** The request that takes a change back (98), if there is one: what was is sent as it is. Of a session that was set to another state the
+ *  answer says only the name and the time of what was, and that brings nothing back. */
 export const takesBack = ({ component, action, sent }: ToRequest, answer: Answer): ToRequest | undefined => {
   if (!answer.done) return undefined
   if (action === 'take in') return typeof sent?.name === 'string' ? { component: `${component === '/' ? '' : component}/${sent.name}`, action: 'take out' } : undefined
   const was = answer.was as (Use & Named<Data>) | null | undefined
   if (was === null || was === undefined) return undefined
   if (action === 'take out') return { component: scenarioOf(component) ?? '/', action: 'take in', sent: was }
-  return action === 'set' ? { component, action, sent: was } : undefined
+  return action === 'set' && !(component === '/' && sent?.of !== undefined) ? { component, action, sent: was } : undefined
 }

@@ -58,7 +58,8 @@ export const lineInWords = (line: Line, date?: string, now?: number): string => 
   const what = Object.keys(sent).length > 0 ? ` with ${JSON.stringify(sent)}` : '', who = [by, from === undefined ? undefined : `from ${from}`].filter(word => word !== undefined).join(' ')
   const isDone = answer?.done === true && line.tried === undefined
   const again = isDone && line.component === '/' && action === 'set' && Object.keys(sent).join() === 'of' && scenarioOf(answer.now?.of) !== undefined && scenarioOf(answer.now?.of) === scenarioOf(answer.was?.of)
-  const went = wentTo(line), does = went !== undefined ? `went ${went.to > went.was ? 'forward again' : 'back'} to ${timeInWords(went.to, date, now)}` : again ? 'started again' : `${action}${what}`
+  const setTo = isDone && line.component === '/' && action === 'set' && Object.keys(sent).join() === 'of' ? answer.now : undefined
+  const went = wentTo(line), does = went !== undefined ? `went ${went.to > went.was ? 'forward again' : 'back'} to ${timeInWords(went.to, date, now)}` : again ? 'started again' : setTo?.of !== undefined && setTo.session?.time !== undefined ? `set to ${setTo.of}, at ${timeInWords(setTo.session.time, date, now)}` : `${action}${what}`
   const how = answer === undefined ? '' : answer.done ? (line.tried ? ' It was tried: it would be done.' : '') : ` ${line.tried ? 'It was tried. ' : ''}Refused: ${asSentence(answer.why)}`
   return `${line.component}: ${does}${who === '' ? '' : `, requested by ${who}`}.${how}`
 }

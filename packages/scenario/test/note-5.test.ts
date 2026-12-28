@@ -60,13 +60,48 @@ test('39, 98: what an engine carries goes along in what it was: taken in again i
   await to('take in', '/', out.was as object)
   await session.pass(3)
   expect(await variables('/yard/it')).toEqual({ tens: 1 })
+  // A `set` tells nothing that is for the engine alone, and says that something is left out.
   const set = await to('set', '/yard/it', { of: 'a/counter' })
-  expect(set.was).toMatchObject({ variables: { carried: { count: 11 } } })
-  await to('set', '/yard/it', set.was as object)
-  await session.pass(2)
+  expect([JSON.stringify(set).includes('"count"'), set.told!.includes('left out of what was')]).toEqual([false, true])
+  await session.pass(13)
   const last = await to('take out', '/yard')
   expect(last.told).toContain('What /yard/it carried is not in what was: its code failed: not at 13.')
   expect(JSON.stringify(last.was)).not.toContain('"count"')
+})
+
+test('39, 76: set to a kept state, by whatever name, no answer, line or look tells what an engine carries, and the engine goes on from it', async () => {
+  const much = 'x'.repeat(50_000), large: EngineCode = read => {
+    let count = (read.component(read.engine)!.variables.carried as Named<Data> | null | undefined)?.count as number | undefined ?? 0
+    return { compute: (to, on) => { count += to - on.computedTo; return { variables: { [on.engine]: { count, carried: null } } } }, carryOut: () => ({ done: true }),
+      carries: on => ({ [on.engine]: { carried: { count, much } } }) }
+  }
+  const { session, port, to, tryTo, look, variables } = await atDesk('a/one', [definition('a/large', means, { engine: { code: 'large', moves: [] },
+    variables: { count: { is: 0, means }, carried: { sort: 'data', for: ['engine'], means } } }), scenario('a/one', { it: { of: 'a/large' } })], { code: { ...code, large } })
+  const told: Answer[] = []
+  told.push(await session.look(ONE, { from, component: '/', open: true }, one => told.push(one)))
+  await session.pass(60)
+  expect(await session.keepItself(5)).toEqual([])
+  await to('keep', '/', { as: 'session/try-1/mine', means })
+  for (const name of ['session/try-1/mine', 'session/try-1/time 60']) expect(JSON.stringify(await port.read(name)).length).toBeGreaterThan(50_000)
+  for (const [of, count, says] of [
+    ['session/try-1/mine', 60, 'Set to session/try-1/mine#1, at 00:01:00. It was 00:01:07.'], ['session/try-1/time 60', 60, 'Went back to 00:01:00. It was 00:01:07.'],
+    ['a/one', 0, 'Set to a/one#1, at 00:00:00. It was 00:01:07.'],
+  ] as const) {
+    await session.pass(7)
+    const tried = done(await tryTo('set', '/', { of }, { tried: true })), before = (await look('/')).time!
+    expect((await variables('/it')).count).toBe(67)
+    const answer = await to('set', '/', { of }), all = await look('/', { since: 0 }), line = all.written!.find(({ n }) => n === answer.n)!
+    expect([before, answer.told, Object.keys(answer.was as object).sort()]).toEqual([67, says, of.includes('time') ? ['session'] : ['of', 'session']])
+    told.push(tried, answer, all)
+    expect([tried, answer, line].map(one => JSON.stringify(one).length < 500)).toEqual([true, true, true])
+    await session.pass(1)
+    expect((await variables('/it')).count).toBe(count + 1)
+    // Back to where the next one begins.
+    if (count === 60) await to('set', '/', { of: 'session/try-1/mine' })
+    else break
+  }
+  told.push(await tryTo('set', '/', { of: 'session/try-1/none' }), await tryTo('set', '/it', { of: 'a/large', parameters: { none: 1 } }), await to('set', '/it', { of: 'a/large' }), await look('/', { since: 0 }))
+  expect(JSON.stringify(told)).not.toContain('xxxx')
 })
 
 test('29: an engine reads the day, the names of its files and what is connected with itself; what is as it was is the same data', async () => {
