@@ -87,9 +87,9 @@
   /** The component that is chosen, where it is sent by pointing on the map, and what was pressed there since. */
   const sender = $derived((void told, senderOf(card, definitionOf(card, definitions), action => reach.may(card?.name ?? '', action))))
   let pressed = $state.raw<Onto>()
-  const goal = $derived.by(() => { if (sender === undefined || pressed === undefined || !('name' in pressed)) return undefined; const to = all.get(pressed.name); return to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions)) ? to : undefined })
+  const aim = $derived.by(() => { if (sender === undefined || pressed === undefined || !('name' in pressed)) return undefined; const to = all.get(pressed.name); return to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions)) ? to : undefined })
   /** What is gone or over meanwhile is offered no more. */
-  const onto = $derived(sender === undefined || pressed === undefined || ('name' in pressed && goal === undefined) ? undefined : pressed)
+  const onto = $derived(sender === undefined || pressed === undefined || ('name' in pressed && aim === undefined) ? undefined : pressed)
   /** A mark was pressed: it is chosen, or what is chosen can be sent to it. */
   const press = (name: string): void => {
     const to = all.get(name)
@@ -204,7 +204,7 @@
     })
     return () => { over = true, near = []; for (const each of open) each.close() }
   })
-  $effect(() => { drawn?.show(shown, goal === undefined ? pointed : new Set([...pointed, goal.name])) })
+  $effect(() => { drawn?.show(shown, aim === undefined ? pointed : new Set([...pointed, aim.name])) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
@@ -223,8 +223,8 @@
   // The speed is set right after the time was reached: a look that comes between the two still says the one before, so one more follows.
   $effect(() => { if (!isOtherGoal(goal)) return; untrack(() => { looks += 1 }); const once = setTimeout(() => { looks += 1 }, 1_000); return () => clearTimeout(once) })
   // As fast as the engines compute is told by a look, and may be another on the way.
-  const goes = $derived(goal !== undefined && top?.speed !== 0)
-  $effect(() => { if (!goes) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
+  const going = $derived(goal !== undefined && top?.speed !== 0)
+  $effect(() => { if (!going) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
@@ -293,8 +293,8 @@
     {/if}
   </aside>
   <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
-    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={goal === undefined ? 'this place' : calledIn(goal, definitionOf(goal, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
-      shows={goal === undefined ? undefined : () => { chosen = goal.name }} closes={() => { pressed = undefined }} />{/key}{/if}
+    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
+      shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={legendOf(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
