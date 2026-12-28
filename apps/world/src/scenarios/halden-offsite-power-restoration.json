@@ -20,7 +20,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-4/displays", "exercise/halden-4/procedures", "exercise/halden-four-unit", "guide/card", "moments/card"], "changes": ["exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/displays", "exercise/halden-4/procedures"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-4/displays", "exercise/halden-4/procedures", "exercise/halden-four-unit", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/displays", "exercise/halden-4/procedures"] }
     },
     "instructor": {
       "of": "people/desk",
@@ -79,6 +79,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "switchyard-busbar-fault": {
           "of": "tools/moment",
           "parameters": {
@@ -140,7 +141,7 @@
           "parameters": {
             "time": 0,
             "label": "A fault is scheduled at +2 minutes",
-            "say": "In two minutes a fault cuts the switchyard off. Until then, follow the frequency in the panel of the grid. To come there sooner, set a higher speed: from the role /instructor.",
+            "say": "In two minutes a fault cuts the switchyard off. Until then, follow the frequency in the panel of the grid. To come there sooner, set a higher Speed at the top.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         }
@@ -155,7 +156,7 @@
           "parameters": {
             "number": 1,
             "label": "Find Unit 1",
-            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. What you look at changes nothing for others. The speed is set from the role /instructor: where you are alone, take that role as well.",
+            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. What you look at changes nothing for others. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../exercise/halden-1"]
           }
         },

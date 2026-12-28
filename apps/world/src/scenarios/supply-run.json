@@ -307,7 +307,7 @@
           "parameters": {
             "number": 1,
             "label": "Find the depots and the requests",
-            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. You set the speed yourself, at the top."
+            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
         "dispatch": {

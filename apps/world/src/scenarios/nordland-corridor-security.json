@@ -20,7 +20,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] }
     },
     "instructor": {
       "of": "people/desk",
@@ -42,6 +42,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "sjona-tie-left-closed": {
           "of": "tools/moment",
           "parameters": {
@@ -82,7 +83,7 @@
           "parameters": {
             "number": 1,
             "label": "Read the corridor",
-            "say": "On the card of /exercise/norway, screen outages tells which loss hits the grid hardest. Look at the lines of Nordland and at the alarms. The line from Svartisen to Rana trips ten minutes after the start. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "On the card of /exercise/norway, screen outages tells which loss hits the grid hardest. Look at the lines of Nordland and at the alarms. The line from Svartisen to Rana trips ten minutes after the start. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
         "copy": {

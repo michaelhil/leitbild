@@ -5,11 +5,22 @@ import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
 import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
 import { unitFaults } from './tools/units.ts'
+import { maySetSpeed } from '../views/scenario/who.ts'
 
 test('there are twenty-two scenarios, and every number in a definition is in a unit of the table', () => {
   expect(SCENARIOS).toHaveLength(22)
   const units = read([COMMON]).words.units
   expect([...people.values()].flatMap(one => unitFaults(units, one).map(fault => `${one.name}: ${fault.in}: ${fault.why}`))).toEqual([])
+})
+
+const DESKS = ['people/desk', 'dispatch/desk', 'sea/desk']
+test.each(SCENARIOS.filter(name => !hasLeadUnit(name)))('every desk of %s that a person sits at sets the speed, and where time stands at the start its guide says how to let it pass', name => {
+  const scenario = people.get(name)!, desks = Object.entries(scenario.contains!).flatMap(([desk, use]) =>
+    (DESKS.includes(use?.of ?? '') && (use!.role?.for ?? ['person']).includes('person') ? [{ name: `/${desk}`, of: use!.of!, for: 'person' }] : []))
+  expect(desks.length).toBeGreaterThan(0)
+  expect(maySetSpeed(scenario, desks, people).map(one => one.name)).toEqual(desks.map(one => one.name))
+  const guides = Object.values(scenario.contains!).filter(use => use?.of === 'tools/guide'), says = guides.map(guide => Object.values(guide!.contains!).find(step => step!.parameters!.number === 1)!.parameters!.say)
+  if (scenario.session!.speed === 0) expect(says.filter(say => !(say as string).includes('Speed at the top to × 1'))).toEqual([])
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.

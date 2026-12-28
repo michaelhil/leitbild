@@ -185,3 +185,63 @@ test('a role that sees neither the whole session nor what is to come lets the ti
   }
   expect(await ask('/moments/speed', 'set speed', { speed: -1 })).toMatchObject({ done: false })
 })
+
+const speed = { of: 'tools/moments/speed' }
+/** A session with the speed beside a moment that is far off, standing, and what is asked of the speed in it. */
+const standing = async (date?: string) => {
+  const one = await start(moments({ speed, later: at(5_000, { say: 'It comes.' }) }), { says: { speed: 0, ...(date && { date }) } })
+  return { ...one, ask: (action: string, sent: Said) => one.act('/moments/speed', action, sent as never), goal: async () => (await one.at('/moments/speed'))['goes on to'] ?? null }
+}
+test('it goes on to a time as fast as it may, stands within a second of it, and goes on from there by so much more', async () => {
+  const { session, look, ask, goal } = await standing('2026-06-04T08:00:00.000Z')
+  expect(await ask('go on to', { time: 90.5 })).toMatchObject({ done: true, told: expect.stringContaining('08:01:30'), now: { variables: { 'goes on to': 90.5 } } })
+  expect(await look('/')).toMatchObject({ seen: { session: { speed: 60 } } })
+  await session.pass(1)
+  expect([await look('/'), await goal()]).toMatchObject([{ time: expect.closeTo(60, 6) }, 90.5])
+  await session.pass(5)
+  expect([await look('/'), await goal()]).toMatchObject([{ time: 91, seen: { session: { speed: 0 } } }, null])
+  expect(await ask('go on to', { by: 20, speed: 4 })).toMatchObject({ done: true, now: { variables: { 'goes on to': 111 } } })
+  expect(await look('/')).toMatchObject({ seen: { session: { speed: 4 } } })
+  await session.pass(10)
+  expect([await look('/'), await goal()]).toMatchObject([{ time: 111, seen: { session: { speed: 0 } } }, null])
+})
+
+test('it no longer goes on to a time once the speed is set, here or of the session itself; what was set before that changes nothing', async () => {
+  const { session, look, act, ask, goal } = await standing()
+  await act('/', 'set', { session: { speed: 2 } })
+  await ask('go on to', { time: 100 })
+  await session.pass(1)
+  expect(await goal()).toBe(100)
+  expect(await ask('set speed', { speed: 1 })).toMatchObject({ done: true, now: { variables: { 'goes on to': null } } })
+  await session.pass(60)
+  expect(await look('/')).toMatchObject({ time: expect.closeTo(120, 6), seen: { session: { speed: 1 } } })
+  await ask('go on to', { time: 300 })
+  await session.pass(1)
+  await act('/', 'set', { session: { speed: 1 } })
+  await session.pass(1)
+  expect(await goal()).toBe(null)
+  await session.pass(200)
+  expect(await look('/')).toMatchObject({ time: expect.closeTo(381, 6), seen: { session: { speed: 1 } } })
+})
+
+test('it goes on to its time after a rest, and in a session started from what was kept', async () => {
+  const { session, look, act, ask, goal, definitions } = await standing()
+  await ask('go on to', { time: 150 })
+  await session.pass(1)
+  expect(await act('/', 'keep', { as: 'agent/one/on its way', means: 'On its way.' })).toMatchObject({ done: true })
+  await session.rest()
+  expect(session.is).toBe('resting')
+  expect(await goal()).toBe(150)
+  const again = await begin(definitions, 'agent/one/on its way')
+  expect((await again.at('/moments/speed'))['goes on to']).toBe(150)
+  for (const one of [session, again.session]) await one.pass(10)
+  for (const seen of [await look('/'), await again.look('/')]) expect(seen).toMatchObject({ time: 150, seen: { session: { speed: 0 } } })
+})
+
+test('a time that is not ahead is refused in a sentence, and so are both a time and how much, and neither', async () => {
+  const { session, look, ask, goal } = await standing()
+  await ask('go on to', { time: 60 }); await session.pass(5)
+  expect(await ask('go on to', { time: 30 })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('it is 00:01:00 now, and 00:00:30 is not ahead') })
+  for (const sent of [{ time: 60 }, { by: 0 }, {}, { time: 90, by: 30 }]) expect(await ask('go on to', sent)).toMatchObject({ done: false, because: 'engine' })
+  expect([await look('/'), await goal()]).toMatchObject([{ time: 60, seen: { session: { speed: 0 } } }, null])
+})

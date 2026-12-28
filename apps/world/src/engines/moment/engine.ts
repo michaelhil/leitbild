@@ -6,6 +6,7 @@
 import { type Data, type EngineCode, type EngineRequest, type Named, type Use, same } from '@leitbild/scenario'
 import { type InFile, inFiles } from './in-files.ts'
 import { NO_ROLE, fromRole, halfSaid, requestIn, roleOf } from './requesting.ts'
+import { goesOn, speedSet } from './speed.ts'
 
 const MOMENT = 'tools/moment'
 /** One that comes now. `file`: it is not a component yet. */
@@ -71,15 +72,13 @@ export const engine: EngineCode = async started => {
         label: told.flatMap(said => said.label ?? []).join(', '), say: told.map(said => said.say).join(' '),
         show: [...new Set(told.flatMap(said => said.show as readonly string[]))], 'told at': to,
       }
-      const asks = fromRole(read, role, requests)
+      const goes = goesOn(to, read, role), asks = fromRole(read, role, [...requests, ...goes.requests])
       // What it may not read by itself it may read from its role.
-      return { variables, takesIn, requests: nowhere !== undefined && asks.length === 0 && !read.roles.includes(role) ? [{ component: role, action: 'take' }] : asks }
+      return { variables: { ...variables, ...goes.variables }, takesIn, requests: nowhere !== undefined && asks.length === 0 && !read.roles.includes(role) ? [{ component: role, action: 'take' }] : asks }
     },
-    // `set speed`: whoever takes part may let the time pass, and yet sees neither the whole session nor what is to come. It is requested from the engine's own role.
-    carryOut: ({ with: { speed } }, read) => {
+    carryOut: (request, read) => {
       const role = roleOf(read)
-      if (role === undefined) return NO_ROLE
-      return { done: true, told: speed === 0 ? 'The time is to stand.' : `The time is to pass ${speed} times as fast as it is.`, requests: fromRole(read, role, [{ from: role, component: '/', action: 'set', with: { session: { speed: speed! } } }]) }
+      return role === undefined ? NO_ROLE : speedSet(request, read, role)
     },
   }
 }

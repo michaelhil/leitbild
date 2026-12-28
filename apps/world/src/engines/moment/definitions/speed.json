@@ -1,11 +1,22 @@
 {
   "form": "definition/1",
   "name": "tools/moments/speed",
-  "means": "Lets the time of the session pass, faster or slower, or stand. A role that sees this and not the moments, nor the whole session, sets the speed from here and sees nothing of what is to come.",
+  "means": "Lets the time of the session pass, faster or slower, or stand, or go on to a time and stand there. A role that sees this and not the moments, nor the whole session, sets the speed from here and sees nothing of what is to come.",
+  "variables": {
+    "goes on to": { "sort": "number", "unit": "s", "means": "the time of the session it goes on to and then stands at; not set: to none" }
+  },
   "actions": {
     "set speed": {
-      "means": "let the time pass so many times as fast as it is; 0, and it stands",
+      "means": "let the time pass so many times as fast as it is; 0, and it stands; where it was going on to a time, it no longer does",
       "with": { "speed": { "sort": "number", "limits": [0, 1000], "means": "how many times as fast" } }
+    },
+    "go on to": {
+      "means": "let the time pass up to a time and then stand: at that time, or less than a second after it. Send \"time\" or \"by\". Nothing is left out on the way: where the engines cannot keep up with the speed, it goes on as fast as they compute, and the session says at what it runs",
+      "with": {
+        "time": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "the time of the session to go on to" },
+        "by": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "how much time is to pass from now, in place of a time" },
+        "speed": { "is": 60, "limits": [1, 1000], "means": "how many times as fast at most; a session that allows less is sent less" }
+      }
     }
   }
 }
