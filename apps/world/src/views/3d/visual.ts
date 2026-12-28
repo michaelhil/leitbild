@@ -4,7 +4,8 @@
 //   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
 //     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`.
 //             `body` under `shows` takes its place where it is set: what differs in a use is a parameter that `shows` names
-//     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first
+//     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first.
+//             Without a body it is drawn as a car where it is of a car's size, and else as a plain box
 //     middle  how many metres ahead of its place the middle of `size` lies. Left out: 0
 //     heading under `shows`: how it is turned, to the right from north, where its place does not say it
 //     pitch, roll under `shows`: by how many degrees its nose points down and its left is up. Left out: it lies flat on the ground
@@ -57,6 +58,9 @@ export const onCard = (visual: Visual | undefined, held: Held, definition: Defin
     return said === undefined ? [] : [{ name, words: said }]
   })
 }
+/** m: what names no body and is longer, wider or higher than this is no car, and is drawn as a plain box. The design site's page has the same rule. */
+const CAR = { long: 7, wide: 2.1, high: 2 }
+export const isPlainBox = ({ of, long, wide, high }: Pick<Body, 'of' | 'long' | 'wide' | 'high'>): boolean => of === undefined && (long > CAR.long || wide > CAR.wide || high > CAR.high)
 /** The moment a place told at `time` is of. */
 export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)
 /** The same, from so much farther away as the component is longer than a car or a van: else the eye would be inside a ship. */

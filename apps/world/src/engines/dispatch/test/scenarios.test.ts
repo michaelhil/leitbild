@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import { definitionOver, type Definition } from '@leitbild/scenario'
 import { geoPointFromLonLat, routeDistanceMeters } from '../../../core/model/index.ts'
+import { isPlainBox } from '../../../views/3d/visual.ts'
 import { hasUnits, inTwoCases, people, runsThrough, SCENARIOS, usesOf } from '../../../scenarios/test/run-through.ts'
 
 const WITH_UNITS = SCENARIOS.filter(hasUnits)
@@ -39,11 +40,22 @@ test.each(Object.entries(SPOTS))('every unit of %s begins on a road, turned alon
 test('a unit that no shared component shows is no car by its size: a view may draw a thing of that size as one', () => {
   const units = [...people.keys()].map(whole).filter(one => one.parameters?.['mobility-mode'] !== undefined), without = units.filter(({ parameters }) => parameters!['described-by']?.is === undefined)
   expect(without.map(({ name }) => name)).toEqual(expect.arrayContaining(['dispatch/air-ambulance', 'dispatch/helicopter', 'dispatch/recce', 'dispatch/tank', 'fire-desk/part-time-water-tanker']))
-  const isCar = ([long, wide, high]: readonly number[]): boolean => long! <= 7 && wide! <= 2.1 && high! <= 2
   // A site shows nothing in 3D, and so has no size.
   const sizes = without.flatMap(({ name, visuals }) => (visuals?.['3d']?.size === undefined ? [] : [{ name, size: visuals['3d'].size as readonly number[] }]))
   expect(sizes.length).toBeGreaterThan(5)
-  expect(sizes.filter(({ size }) => isCar(size))).toEqual([])
+  expect(sizes.filter(({ size: [long, wide, high] }) => !isPlainBox({ long: long!, wide: wide!, high: high! }))).toEqual([])
+})
+/** Every dispatch definition that a scenario uses, or takes in later, and that goes nowhere: sites, calls, groups and all that lies between. */
+const noUnits = (name: string): Definition[] => {
+  const isOfDispatch = (one: string): boolean => one.startsWith('dispatch/') || (people.get(one)?.of !== undefined && isOfDispatch(people.get(one)!.of!))
+  const ofs = usesOf(people.get(name)!).flatMap(([, { of, parameters: said }]) => [of, said?.action === 'take in' ? (said.with as { readonly of?: string }).of : undefined])
+  return [...new Set(ofs)].flatMap(of => (of !== undefined && isOfDispatch(of) && whole(of).parameters?.['mobility-mode']?.is === undefined ? [whole(of)] : []))
+}
+test('nothing that is no unit is drawn in 3D: it tells no size, no body and no heading there', () => {
+  const all = [...new Map(WITH_UNITS.flatMap(noUnits).map(one => [one.name, one])).values()]
+  expect(all.map(({ name }) => name)).toEqual(expect.arrayContaining(['dispatch/calls', 'dispatch/clinic', 'dispatch/depot', 'dispatch/hospital', 'dispatch/objective', 'dispatch/triage-post', 'halden-emergency/medical']))
+  const drawn = all.filter(({ visuals }) => { const { size, body, shows } = visuals?.['3d'] ?? {}; return size !== undefined || body !== undefined || ['size', 'length', 'body', 'heading'].some(what => Object.hasOwn((shows ?? {}) as object, what)) })
+  expect(drawn.map(({ name }) => name)).toEqual([])
 })
 /** The two long exercises: the one session of each is run in two cases, cut at this second of it. */
 const LONG = { 'halden-emergency': 600, 'ports-emergency': 1_200 }

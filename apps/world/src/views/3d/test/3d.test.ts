@@ -10,7 +10,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, onCard, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -296,6 +296,18 @@ test('what tells that it is up is drawn so far above the ground, level, and rise
   const way = createWay()
   way.hear(1, at), way.hear(2, { ...at, up: 10 }), way.hear(3, at)
   expect([1, 1.5, 2, 2.5].map(time => way.at(time)!.up ?? 0)).toEqual([0, 5, 10, 5])
+})
+
+test('what has no body and is no car by its size is a plain box of its size and colour, with no cabin and no lamps', () => {
+  const at = { lon: 11.39, lat: 59.125, turn: 0 }, sized = (long: number, wide: number, high: number, of?: string) => ({ long, wide, high, colour: '#ff0000', ...(of === undefined ? {} : { of }) })
+  /** Its corners, six numbers each. */
+  const drawn = (body: ReturnType<typeof sized>) => { const all = cornersOf([{ name: 'a', body, place: at }], at); return Array.from({ length: all.length / 6 }, (_, i) => all.slice(i * 6, i * 6 + 6)) }
+  const box = drawn(sized(11, 2.2, 3.5)), reach = [0, 1, 2].map(k => [Math.min(...box.map(one => one[k]!)), Math.max(...box.map(one => one[k]!))].map(x => Math.round(x * 100) / 100))
+  // Five sides of two triangles, and every one in its paint.
+  expect(box).toHaveLength(30); expect(reach).toEqual([[-1.1, 1.1], [-5.5, 5.5], [0.02, 3.5]])
+  expect(box.filter(([, , , red, green, blue]) => red! < 0.5 || green !== 0 || blue !== 0)).toEqual([])
+  expect([sized(4.5, 1.8, 1.5), sized(7, 2.1, 2), sized(7.1, 1.8, 1.5), sized(4.5, 2.2, 1.5), sized(4.5, 1.8, 2.1), sized(8.7, 2.55, 3.1, 'machine/tipper-truck')].map(isPlainBox)).toEqual([false, false, true, true, true, false])
+  expect(drawn(sized(4.5, 1.8, 1.5)).length).toBeGreaterThan(30)
 })
 
 /** A session with ten units, which stands as it starts, and the definitions of all that is in it, as they come to a page. */

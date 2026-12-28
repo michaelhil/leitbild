@@ -1,6 +1,7 @@
-// The bodies as triangles: a hull and a cabin of flat sides, lamps in front and behind, and lines on the ground where the map has none.
+// The bodies as triangles: a hull and a cabin of flat sides, lamps in front and behind, or a plain box; and lines on the ground where the map has none.
 // Metres from a point on the ground: x to the east, y to the north, z up. Each corner is six numbers: where it is, and its colour.
 import type { Drawn } from './shown.ts'
+import { isPlainBox } from './visual.ts'
 
 export type LonLat = { readonly lon: number; readonly lat: number }
 type Colour = readonly [number, number, number]
@@ -25,9 +26,10 @@ const SIDES = [
 type Box = { readonly back: number; readonly front: number; readonly right: number; readonly left: number; readonly low: number; readonly high: number; readonly colour: Colour }
 /** m: from farther off nobody sees its lamps. */
 const NEAR = 200
-const boxesOf = ({ body: { long, wide, high, colour, middle = 0 } }: Drawn, isNear: boolean): readonly Box[] => {
+const boxesOf = ({ body }: Drawn, isNear: boolean): readonly Box[] => {
+  const { long, wide, high, colour, middle = 0 } = body
   const a = long / 2, b = wide / 2, waist = high * 0.58, paint = colourOf(colour), lamp = { low: high * 0.36, high: high * 0.5 }
-  const all: readonly Box[] = [
+  const all: readonly Box[] = isPlainBox(body) ? [{ back: -a, front: a, right: -b, left: b, low: 0.02, high, colour: paint }] : [
     { back: -a, front: a, right: -b, left: b, low: 0.02, high: 0.05, colour: SHADE },
     { back: -a, front: a, right: -b, left: b, low: high * 0.17, high: waist, colour: paint },
     { back: -a * 0.82, front: a * 0.32, right: -b * 0.86, left: b * 0.86, low: waist, high: high * 0.96, colour: GLASS },
