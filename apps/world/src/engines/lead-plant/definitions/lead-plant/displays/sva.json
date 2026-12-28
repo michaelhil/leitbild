@@ -117,7 +117,22 @@
       "id": "SVA",
       "class": "switch",
       "label": "Steam isolation valves 1 and 2",
-      "bindings": [{ "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sva.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "sva.position"
+      },
+      { "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 1+2",
       "element": "sva"
       },
@@ -133,7 +148,22 @@
       "id": "TCV",
       "class": "switch",
       "label": "Turbine control valves",
-      "bindings": [{ "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "tcv.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "tcv.position"
+      },
+      { "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Turbine valves",
       "element": "tcv"
       },
@@ -141,7 +171,22 @@
       "id": "BYP",
       "class": "switch",
       "label": "Turbine bypass valves",
-      "bindings": [{ "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "byp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "byp.position"
+      },
+      { "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Bypass",
       "element": "byp"
       },
@@ -200,7 +245,20 @@
       "is": {
       "list": [
       { "label": "Position · Steam 1+2", "quantity": "fraction", "unit": "%", "ref": "sva.position" },
-      { "label": "Flow · Steam 1+2", "quantity": "flow", "unit": "kg/s", "ref": "sva.flow" }
+      { "label": "Flow · Steam 1+2", "quantity": "flow", "unit": "kg/s", "ref": "sva.flow" },
+      {
+      "label": "State · Steam 1+2",
+      "quantity": "state",
+      "unit": "",
+      "ref": "sva.position in words",
+      "turns": { "off to": 5, "on from": 95 },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "variable": "sva.position"
+      }
       ]
       }
     }

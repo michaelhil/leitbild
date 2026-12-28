@@ -132,7 +132,20 @@
       }
       ],
       "edges": [
-      { "id": "DGB-BUSB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "DGB-BUSB",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dgb.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dgb.power"
+      }
+      ]
+      },
       {
       "id": "BUSB-BATB",
       "mediumKind": "electric-ac",
@@ -148,6 +161,7 @@
       "list": [
       { "label": "Stands though its bus has no power · Diesel B", "quantity": "state", "unit": "", "ref": "dgb.stands", "turns": {}, "traced": true },
       { "label": "Output · Diesel B", "quantity": "electric-power", "unit": "kW", "ref": "dgb.power", "traced": true },
+      { "label": "Speed · Diesel B", "quantity": "rotational-speed", "unit": "rpm", "ref": "dgb.speed as a number", "variable": "dgb.speed" },
       {
       "label": "State · Diesel B",
       "quantity": "state",

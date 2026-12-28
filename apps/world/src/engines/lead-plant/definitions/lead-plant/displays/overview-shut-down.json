@@ -580,7 +580,22 @@
       "id": "FVA",
       "class": "switch",
       "label": "Feedwater valves 1 and 2",
-      "bindings": [{ "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fva.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fva.position"
+      },
+      { "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 1+2",
       "element": "fva"
       },
@@ -588,7 +603,22 @@
       "id": "SVA",
       "class": "switch",
       "label": "Steam isolation valves 1 and 2",
-      "bindings": [{ "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sva.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "sva.position"
+      },
+      { "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 1+2",
       "element": "sva"
       },
@@ -608,7 +638,22 @@
       "id": "FVB",
       "class": "switch",
       "label": "Feedwater valves 3 and 4",
-      "bindings": [{ "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvb.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvb.position"
+      },
+      { "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 3+4",
       "element": "fvb"
       },
@@ -616,7 +661,22 @@
       "id": "SVB",
       "class": "switch",
       "label": "Steam isolation valves 3 and 4",
-      "bindings": [{ "role": "position", "ref": "svb.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "svb.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "svb.position"
+      },
+      { "role": "position", "ref": "svb.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 3+4",
       "element": "svb"
       },
@@ -636,7 +696,22 @@
       "id": "FVC",
       "class": "switch",
       "label": "Feedwater valves 5 and 6",
-      "bindings": [{ "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvc.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvc.position"
+      },
+      { "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 5+6",
       "element": "fvc"
       },
@@ -644,7 +719,22 @@
       "id": "SVC",
       "class": "switch",
       "label": "Steam isolation valves 5 and 6",
-      "bindings": [{ "role": "position", "ref": "svc.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "svc.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "svc.position"
+      },
+      { "role": "position", "ref": "svc.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 5+6",
       "element": "svc"
       },
@@ -664,7 +754,22 @@
       "id": "FVD",
       "class": "switch",
       "label": "Feedwater valves 7 and 8",
-      "bindings": [{ "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvd.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvd.position"
+      },
+      { "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 7+8",
       "element": "fvd"
       },
@@ -672,7 +777,22 @@
       "id": "SVD",
       "class": "switch",
       "label": "Steam isolation valves 7 and 8",
-      "bindings": [{ "role": "position", "ref": "svd.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "svd.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "svd.position"
+      },
+      { "role": "position", "ref": "svd.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 7+8",
       "element": "svd"
       },
@@ -840,7 +960,22 @@
       "id": "TCV",
       "class": "switch",
       "label": "Turbine control valves",
-      "bindings": [{ "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "tcv.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "tcv.position"
+      },
+      { "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Turbine valves",
       "element": "tcv"
       },
@@ -848,7 +983,22 @@
       "id": "BYP",
       "class": "switch",
       "label": "Turbine bypass valves",
-      "bindings": [{ "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "byp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "byp.position"
+      },
+      { "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Bypass",
       "element": "byp"
       },
@@ -977,6 +1127,19 @@
       "class": "switch",
       "label": "Air dampers",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dmp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "dmp.position"
+      },
       { "role": "position", "ref": "dmp.position", "quantity": "fraction", "unit": "%" },
       { "role": "available", "ref": "air.temperature", "quantity": "temperature", "unit": "degC" }
       ],
@@ -1210,7 +1373,20 @@
       { "id": "VESSEL-HOT", "mediumKind": "fluid", "bindings": [] },
       { "id": "HOT-RT", "mediumKind": "fluid", "bindings": [] },
       { "id": "DMP-RVAC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "dmp.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "TG-GCB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "TG-GCB",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "tg.electric-power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "tg.electric-power"
+      }
+      ]
+      },
       {
       "id": "GCB-GRID",
       "mediumKind": "electric-ac",
@@ -1226,8 +1402,34 @@
       "mediumKind": "electric-ac",
       "bindings": [{ "role": "conducting", "ref": "grid.energized", "quantity": "state", "unit": "", "turns": {} }]
       },
-      { "id": "DGA-BUSA", "mediumKind": "electric-ac", "bindings": [] },
-      { "id": "DGB-BUSB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "DGA-BUSA",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dga.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dga.power"
+      }
+      ]
+      },
+      {
+      "id": "DGB-BUSB",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dgb.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dgb.power"
+      }
+      ]
+      },
       {
       "id": "BUSA-BATA",
       "mediumKind": "electric-ac",

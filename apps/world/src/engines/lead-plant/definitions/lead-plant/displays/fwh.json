@@ -177,7 +177,22 @@
       "id": "FVA",
       "class": "switch",
       "label": "Feedwater valves 1 and 2",
-      "bindings": [{ "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fva.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fva.position"
+      },
+      { "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 1+2",
       "element": "fva"
       },
@@ -197,7 +212,22 @@
       "id": "FVB",
       "class": "switch",
       "label": "Feedwater valves 3 and 4",
-      "bindings": [{ "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvb.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvb.position"
+      },
+      { "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 3+4",
       "element": "fvb"
       },
@@ -217,7 +247,22 @@
       "id": "FVC",
       "class": "switch",
       "label": "Feedwater valves 5 and 6",
-      "bindings": [{ "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvc.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvc.position"
+      },
+      { "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 5+6",
       "element": "fvc"
       },
@@ -237,7 +282,22 @@
       "id": "FVD",
       "class": "switch",
       "label": "Feedwater valves 7 and 8",
-      "bindings": [{ "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvd.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvd.position"
+      },
+      { "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 7+8",
       "element": "fvd"
       },

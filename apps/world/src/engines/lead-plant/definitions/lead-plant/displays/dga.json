@@ -132,7 +132,20 @@
       }
       ],
       "edges": [
-      { "id": "DGA-BUSA", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "DGA-BUSA",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dga.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dga.power"
+      }
+      ]
+      },
       {
       "id": "BUSA-BATA",
       "mediumKind": "electric-ac",
@@ -148,6 +161,7 @@
       "list": [
       { "label": "Stands though its bus has no power · Diesel A", "quantity": "state", "unit": "", "ref": "dga.stands", "turns": {}, "traced": true },
       { "label": "Output · Diesel A", "quantity": "electric-power", "unit": "kW", "ref": "dga.power", "traced": true },
+      { "label": "Speed · Diesel A", "quantity": "rotational-speed", "unit": "rpm", "ref": "dga.speed as a number", "variable": "dga.speed" },
       {
       "label": "State · Diesel A",
       "quantity": "state",
