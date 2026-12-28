@@ -10,7 +10,7 @@
       "means": "What to reach in it.",
       "is": [
         "Before the trip, read the island frequency, the dispatch of the largest units and the allocated FCR-N, FCR-D, aFRR and mFRR volumes (the balance, the islands and the generating units of the grid).",
-        "When The largest hydropower station trips, follow the nadir, the rate of change of frequency and the FCR-D activation that arrests the fall; confirm that no under-frequency load-shedding stage operates and no other unit trips.",
+        "When the largest hydropower station trips, follow the nadir, the rate of change of frequency and the FCR-D activation that arrests the fall; confirm that no under-frequency load-shedding stage operates and no other unit trips.",
         "Follow the restoration: FCR holds the frequency below 50 Hz after the arrest, aFRR starts to restore it, and mFRR, activated once aFRR has been used persistently, brings it back into the ±100 mHz standard range and to 50 Hz and releases the activated FCR.",
         "Assess what is left for a second incident: compare the activated FCR, aFRR and mFRR of the largest units (a look at each unit) with their allocated volumes, and propose the re-dispatch or unit starts that would restore the reserves before the next trip."
       ]
@@ -91,7 +91,7 @@
           "parameters": {
             "number": 3,
             "label": "Follow the fall",
-            "say": "Read the lowest frequency in the panel of the grid. For the time at which it was reached, read the lines of the log on its card, not what stood on the page for a moment."
+            "say": "Read in the panel of the grid how low the frequency fell since the loss, and when. That stays there when the frequency comes back. The card of the balance says it too, and beside it the lowest of the islands now, which is of this moment only."
           }
         },
         "restoration": {

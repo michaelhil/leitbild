@@ -4,7 +4,7 @@
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
 import { dispatchGridFromLiveIslands } from '../../plugins/electric-grid/runtime/dispatch.ts'
 import { alarmOrders, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
-import { alarmsTold, LIST } from './alarms.ts'
+import { alarmsTold, LIST, type Low, lowAfter } from './alarms.ts'
 import { begin, copied, definitionOf, type Grid, hourAt, packed, STEP, type Started, step, stepsAt, unpacked } from './law.ts'
 import { assetsOf, inOurWords } from './names.ts'
 import { LEAVES_OUT, remedied, screened } from './tells.ts'
@@ -38,6 +38,7 @@ export const engine: EngineCode = first => {
    *  quite those the session has: until then the session's are the right ones, and what is kept is what was kept. */
   let wentOnFrom: Named<Data> | undefined
   const byName = new Map<string, Parts['assets'][number]>()
+  let low: Low = { 'lost-at': null, 'lowest-since-loss': null, 'lowest-at': null }
   /** What the session has of each component, as it was last given: only what is otherwise is given again. */
   const has = new Map<string, Named<Data>>()
   const secondOf = (date: string): number => Math.round((Date.parse(date) - started.from) / 100) / 10
@@ -67,6 +68,7 @@ export const engine: EngineCode = first => {
     grid = carried ? unpacked(started, carried) : begin(started, first.computedTo)
     if (carried) wentOnFrom = carried as Named<Data>
     if (carried) for (const name of first.moves) has.set(inside(name), first.component(name)!.variables)
+    if (carried) low = { ...low, ...Object.fromEntries(Object.keys(low).map(name => [name, has.get('balance')?.[name] ?? null])) }
   } catch (fault) { return refused(words(fault)) }
 
   /** What is now otherwise than the session has it. */
@@ -77,12 +79,12 @@ export const engine: EngineCode = first => {
     return [[fullName(name), Object.fromEntries(other)]]
   }))
   /** Everything of a grid that the session has otherwise. `from`: the role of the request that is carried out. News of one time is one text. */
-  const tellsOf = (on: Grid, read: Read, time: number, keep = true, from?: string): Pick<Computed, 'variables' | 'takesIn' | 'takesOut'> => {
+  const tellsOf = (on: Grid, read: Read, time: number, lowest: Low, keep = true, from?: string): Pick<Computed, 'variables' | 'takesIn' | 'takesOut'> => {
     const now = new Map(variablesOf(on, parts)), alarms = alarmsTold(on, parts, read, has, secondOf, from), had = has.get('balance') ?? {}
     const opened = [...now].flatMap(([name, { is, called }]) => (name.startsWith('lines/') && is === 'open' && has.get(name)?.is === 'closed' ? [`${called} was opened.`] : [])), all = [...opened, ...alarms.news]
     const news = [...(had['news-at'] === time ? [had.news as string] : []), ...all.slice(0, MOST_NEWS), ...(all.length > MOST_NEWS ? [`And ${all.length - MOST_NEWS} more: the alarms name them.`] : [])].join(' ')
     for (const [name, variables] of alarms.variables) now.set(name, variables)
-    now.set('balance', { ...now.get('balance'), ...(all.length === 0 ? {} : { news, 'news-at': time }) })
+    now.set('balance', { ...now.get('balance'), ...lowest, ...(all.length === 0 ? {} : { news, 'news-at': time }) })
     const variables = changed(now, keep)
     if (keep) { for (const [name, use] of alarms.comes) has.set(name, use.variables!); for (const name of alarms.goes) has.delete(name) }
     return { variables, takesIn: Object.fromEntries(alarms.comes), takesOut: alarms.goes.map(fullName) }
@@ -123,12 +125,12 @@ export const engine: EngineCode = first => {
     } else {
       const last = stepsAt(to)
       if (last > stepsAt(read.computedTo)) readStations(read)
-      for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP)), wentOnFrom = undefined
+      for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP)), low = lowAfter(grid, low, at * STEP, secondOf), wentOnFrom = undefined
     }
     // A line has the time that was computed to before: news is written down with the next computing, and so with its own time.
     const balance = fullName('balance'), { news, 'news-at': at } = read.component(balance)!.variables, writes: Computed = to > read.computedTo && at === read.computedTo ? { writes: { [balance]: { news: news! } } } : {}
     if (wentOnFrom) return { ...writes, variables: { [read.engine]: { carried: null } } }
-    const tells = tellsOf(grid, read, to)
+    const tells = tellsOf(grid, read, to, low)
     return { ...writes, ...tells, variables: { ...tells.variables, [read.engine]: { carried: null } } }
   }
 
@@ -151,8 +153,8 @@ export const engine: EngineCode = first => {
       if (typeof orders === 'string') return refused(orders)
       for (const order of orders) carryOutOn(on, order)
       step(on, 0, hourAt(started, read.computedTo))
-      const tells = tellsOf(on, read, read.computedTo, request.tried !== true, request.from)
-      if (!request.tried) grid = on, wentOnFrom = undefined
+      const lowest = lowAfter(on, low, read.computedTo, secondOf), tells = tellsOf(on, read, read.computedTo, lowest, request.tried !== true, request.from)
+      if (!request.tried) grid = on, low = lowest, wentOnFrom = undefined
       return { done: true, told: orders[0]!.told, ...tells }
     } catch (fault) { return refused(inWords(words(fault))) }
   }

@@ -51,3 +51,21 @@ test('a line that somebody opens is news, and is written down with the time it w
   await pass(4)
   expect((await look(g, 0)).written!.filter(line => (line.variables as Named<Data> | undefined)?.news !== undefined)).toMatchObject([{ time: 4, component: `${g}/balance` }])
 }, 60_000)
+
+test('a unit that trips is an alarm and news, the lowest frequency since then stays, and the alarm goes once it is reset and seen', async () => {
+  const one = await running('nordic-frequency-event'), { act, at, look, pass } = one, g = '/exercise/norway', alarm = 'nve-hydro-222-tripped'
+  expect((await at(`${g}/balance`))['lowest-since-loss'] ?? null).toBeNull()
+  await pass(70)
+  expect((await alarmsIn(one, g))[alarm]).toMatchObject({ variables: { standing: true, acknowledged: false, since: 10 }, parameters: { priority: 'warning', then: expect.stringContaining('Reset the trip') } })
+  const told = await at(`${g}/balance`), lowest = told['lowest-since-loss'] as number
+  expect(told).toMatchObject({ news: expect.stringContaining('tripped'), 'news-at': 10, 'lost-at': 10 })
+  expect(lowest).toBeGreaterThan(49.5); expect(lowest).toBeLessThan(49.8); expect(told['lowest-at'] as number).toBeGreaterThan(10)
+  await pass(150)
+  const later = await at(`${g}/balance`)
+  expect(later['lowest-since-loss'] as number).toBeLessThanOrEqual(lowest); expect(later.frequency as number).toBeGreaterThan(later['lowest-since-loss'] as number); expect(later['lost-at']).toBe(10)
+  // Whoever looks at the grid later is told what they did not see.
+  expect((await look(g, 0)).written!.filter(line => (line.variables as Named<Data> | undefined)?.news !== undefined)).toMatchObject([{ time: 10, component: `${g}/balance`, variables: { news: expect.stringContaining('tripped') } }])
+  expect(await act(`${g}/generators/nve-hydro-222`, 'reset')).toMatchObject({ done: true }); expect(await act(`${g}/alarms/${alarm}`, 'acknowledge')).toMatchObject({ done: true })
+  await pass(60)
+  expect(Object.keys(await alarmsIn(one, g))).not.toContain(alarm); expect((await look('/')).faults).toBeUndefined()
+}, 60_000)

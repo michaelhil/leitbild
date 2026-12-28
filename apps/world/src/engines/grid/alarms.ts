@@ -1,12 +1,12 @@
 // The alarms of a grid, each a component in its list as long as the law holds a record of it: it comes when the law raises it, and goes
 // once its cause is gone, somebody has seen it, and the law has let it go. What an alarm and a list say is the shared form (../alarms.ts).
-// Also what is told as news.
+// Also what is told as news, and since when the lowest frequency is counted.
 import type { Data, Named, Read, Use } from '@leitbild/scenario'
 import type { GridAlarmRecord } from '../../plugins/electric-grid/runtime/alarms.ts'
 import { ALARM, tellAlarms } from '../alarms.ts'
 import type { Grid } from './law.ts'
 import { nameOf } from './names.ts'
-import type { Parts } from './variables.ts'
+import { fine, type Parts } from './variables.ts'
 
 export const LIST = 'alarms'
 const PRIORITY = { 1: 'alarm', 2: 'warning', 3: 'caution' } as const
@@ -56,4 +56,16 @@ export const alarmsTold = (grid: Grid, { nameById, said }: Parts, read: Read, ha
   } }
   variables.set(LIST, tellAlarms(asIs, 0, {})[list]!)
   return { variables, comes, goes: [...has.keys()].filter(name => name.startsWith(`${LIST}/`) && !all.has(name)), news }
+}
+
+/** The lowest frequency of the largest island since power was last lost, with when; none is set before that. */
+export type Low = { readonly 'lost-at': number | null; readonly 'lowest-since-loss': number | null; readonly 'lowest-at': number | null }
+/** Power is lost where a unit or a link trips, or a part of the grid splits off. */
+const isLoss = ({ scope, condition }: GridAlarmRecord): boolean => condition === 'formed' || (condition === 'tripped' && scope !== 'branch')
+export const lowAfter = (grid: Grid, low: Low, now: number, secondOf: SecondOf): Low => {
+  let lost = low['lost-at']
+  for (const record of grid.alarms.records.values()) if (isLoss(record)) { const at = secondOf(record.raisedAt); if (lost === null || at > lost) lost = at }
+  if (lost === null || grid.projection.frequencyHz === null) return low
+  const is = fine(grid.projection.frequencyHz)
+  return lost !== low['lost-at'] || is < (low['lowest-since-loss'] ?? Infinity) ? { 'lost-at': lost, 'lowest-since-loss': is, 'lowest-at': now } : low
 }

@@ -5,7 +5,7 @@ import type { Grid } from './law.ts'
 import { type Asset, nameOf } from './names.ts'
 
 const tenth = (x: number): number => Math.round(x * 10) / 10 || 0
-const fine = (x: number): number => Math.round(x * 1e4) / 1e4
+export const fine = (x: number): number => Math.round(x * 1e4) / 1e4
 /** An island by the name of the bus it is known by. */
 export const islandName = (id: string): string => nameOf(id.replace(/^island:/, ''))
 

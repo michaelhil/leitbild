@@ -4,7 +4,10 @@
   "means": "The balance of a grid as a whole.",
   "variables": {
     "frequency": { "means": "Frequency of its largest island by load.", "sort": "number", "unit": "Hz" },
-    "lowest-frequency": { "means": "Frequency of the island where it is lowest.", "sort": "number", "unit": "Hz" },
+    "lowest-frequency": { "means": "Frequency of the island where it is lowest now.", "sort": "number", "unit": "Hz" },
+    "lost-at": { "means": "When power was lost last: a generating unit or a link tripped, or a part of the grid split off. Not set before that.", "sort": "number", "unit": "s" },
+    "lowest-since-loss": { "means": "The lowest frequency of the largest island since then. Not set before that.", "sort": "number", "unit": "Hz" },
+    "lowest-at": { "means": "When that lowest frequency was reached.", "sort": "number", "unit": "s" },
     "news": { "means": "What happened last in the grid that nobody may miss: what tripped, split off, lost its power, was shed or was opened. A look at the grid tells the earlier ones as lines.", "sort": "text" },
     "news-at": { "means": "When that was.", "sort": "number", "unit": "s" },
     "generation": { "means": "What is generated.", "sort": "number", "unit": "MW" },
@@ -16,7 +19,7 @@
     "alarms": { "means": "Alarms that hold.", "sort": "number", "unit": "count" }
   },
   "visuals": {
-    "text": { "shows": { "frequency": "frequency", "lowest frequency": "lowest-frequency", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms", "news": "news" } },
+    "text": { "shows": { "frequency": "frequency", "lowest of the islands now": "lowest-frequency", "lowest since the loss": "lowest-since-loss", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms", "news": "news" }, "decimals": { "frequency": 3, "lowest of the islands now": 3, "lowest since the loss": 3 } },
     "panel": { "opens": "by itself", "shows": { "frequency": "frequency", "lowest frequency": "lowest-frequency", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms" } }
   }
 }
