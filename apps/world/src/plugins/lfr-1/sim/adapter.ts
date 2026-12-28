@@ -6,6 +6,7 @@ import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persiste
 import type {
   PluginCommandContext, PluginRuntimeAdapter, PluginRuntimeConnection, PluginRuntimeConnectionConfig, PluginRuntimeEvent, PluginRuntimeEventHandler,
 } from '../../../simulation/protocol.ts'
+import { savedStateRefusal } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
 import { acknowledgeInputSchema, controlWriteInputSchema, eventInputSchema, lfrAcknowledgeId, lfrCapabilities, plantInputSchema } from '../capabilities.ts'
 import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrPluginDataSchema, lfrPluginId, lfrTripResetId } from '../model.ts'
@@ -21,11 +22,11 @@ import type { LfrUnit } from './unit.ts'
 const wallTickMs = 1_000
 const provenance = { source: 'simulator', adapterId: lfrAdapterId } as const
 
-/** A save of another form, as every version of the plant before a change to what it keeps left it, is refused in the words of a save of another version, with what is wrong after them. */
+/** A save of another form, as every version of the plant before a change to what it keeps left it, is refused in the words of a save of another version, with what is wrong after them. World then begins the scene again and says why. */
 const readSave = (saved: unknown): LfrState => {
   const read = lfrStateSchema.safeParse(saved)
   if (read.success) return read.data
-  throw new Error(`${anotherVersion} (${read.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ')})`)
+  throw savedStateRefusal(`${anotherVersion} (${read.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join('; ')})`)
 }
 
 const connect = async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {

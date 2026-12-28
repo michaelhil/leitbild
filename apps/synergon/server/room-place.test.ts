@@ -7,10 +7,11 @@ import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import type { RoomCatalog, AssetPlace, RoomRelease } from "../shared/room.ts";
 import { doorOf } from "../shared/scene-view.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { freePlace, outsideRoom } from "./room-place.ts";
 import { unwritten, viewOf, written } from "./test-stored.ts";
+letGoWhenDone();
 
 let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadEditions(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);

@@ -24,10 +24,11 @@ import type { SceneView } from "../shared/scene-view.ts";
 import { CHECKS_DIR, createViewingCheck, screenTarget, SOLVES_PER_SEAT } from "./assess.ts";
 import { assessmentCommand } from "./assessment.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, roomCommand, RoomError } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
 import { exampleSession } from "./scene-requests.ts";
+letGoWhenDone();
 
 const GOLDEN = join(import.meta.dir, "fixtures", "viewing-check-demo.txt");
 const VERT = "nureg0700r4.11.3.1.2-1", HORIZ = "nureg0700r4.11.3.1.2-2", DIST = "nureg0700r4.11.3.1.2-3", WALL_DIST = "nureg0700r4.12.1.1.3.1-2", WALL_ANGLE = "nureg0700r4.12.1.1.3.1-3";

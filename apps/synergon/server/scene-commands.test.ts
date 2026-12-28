@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, parseRoom, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { canonical, things } from "@shared/components";
 import { releaseOf, type AssetPlace } from "../shared/room.ts";
@@ -16,6 +16,7 @@ import { byHand, inForm, unwritten, uses, viewOf, written, type AssetPart, type 
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
+letGoWhenDone();
 
 type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "scene-commands-"));

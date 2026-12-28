@@ -13,7 +13,8 @@ import { exampleSession } from "./scene-requests.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { assetRoles, editions, loadEditions } from "./room-library.ts";
+import { assetRoles, editions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "@shared/components";
@@ -22,6 +23,7 @@ import { FLOOR, type SceneConnection } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { draftView, HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import type { Written } from "../shared/scene-reader.ts";
+letGoWhenDone();
 
 type Library = Awaited<ReturnType<typeof loadEditions>>;
 type Catalogue = Pick<Library, "catalog">;

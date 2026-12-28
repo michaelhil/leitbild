@@ -119,18 +119,21 @@ function samples(tris: Tri[]): Vec3[] {
 }
 /** Each place once: triangles that meet share their corners and the points on their edges. */
 const once = (pts: Vec3[]): Vec3[] => [...new Map(pts.map((p) => [p.map((x) => Math.round(x * 1e6)).join(), p])).values()];
-/** A part where a pose puts it. Its triangles and points are worked out when it is first measured: most are not. */
+/** A part where a pose puts it. Its triangles are worked out when it is first asked for: most are not. */
 interface Placed { id: string; readonly part: Part; key: string; above: string[]; at: Trs; /** not there in this pose (shared/pose.ts unseen) */ unseen: boolean }
-export function part(id: string, tris: Tri[], closed?: boolean, pts = once(samples(tris))): Part {
+/** Its points are made when something is first measured against it (`pair`). What asks only for its triangles makes none: the lines of sight of
+ *  a build (generator/sight.ts) ask for every part, and the points of 182 plates of 4.7 m2 each took 2.7 GB. */
+export function part(id: string, tris: Tri[], closed?: boolean, points = () => once(samples(tris))): Part {
   const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (const t of tris) for (const p of t) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
   const box = new Float64Array(tris.length * 6);
   tris.forEach((t, i) => { for (let k = 0; k < 3; k++) { box[6 * i + k] = Math.min(t[0][k], t[1][k], t[2][k]); box[6 * i + 3 + k] = Math.max(t[0][k], t[1][k], t[2][k]); } });
   // closed = every edge is used an even number of times (a screen sheet is open: nothing can be "inside" it)
-  if (closed !== undefined) return { id, tris, box, pts, min, max, closed };
+  let made: Vec3[] | undefined; const as = (closed: boolean): Part => ({ id, tris, box, get pts() { return made ??= points(); }, min, max, closed });
+  if (closed !== undefined) return as(closed);
   const edges = new Map<string, number>(), key = (p: Vec3) => p.map((x) => Math.round(x * 1e5)).join(",");
   for (const t of tris) for (let k = 0; k < 3; k++) { const a = key(t[k]), b = key(t[(k + 1) % 3]), e = a < b ? a + "|" + b : b + "|" + a; edges.set(e, (edges.get(e) ?? 0) + 1); }
-  return { id, tris, box, pts, min, max, closed: [...edges.values()].every((n) => n % 2 === 0) };
+  return as([...edges.values()].every((n) => n % 2 === 0));
 }
 /** Overlap depth and gap of one pair (both directions). Gap is `reach` when the parts are farther apart than that. */
 export function pair(a: Part, b: Part, reach = REACH): PairResult {
@@ -202,7 +205,7 @@ export function scene(buildDir: string, asset: string) {
         const key = n.name + "@" + up.map((id) => `${id}=${pose[id]}`).join(",");
         const put = (p: Vec3): Vec3 => { const q = quatRotate(W.q, p); return [W.t[0] + q[0], W.t[1] + q[1], W.t[2] + q[2]]; };
         // parts of earlier poses are let go, the oldest first: all of them together fill the memory of a small computer
-        const make = () => { const own = dots.get(n.name) ?? once(samples(tris)), made = part(n.name, tris.map((t) => t.map(put) as Tri), shut.get(n.name), own.map(put)); dots.set(n.name, own); shut.set(n.name, made.closed); if (up.length) for (const k of cache.keys()) { if (cache.size <= KEEP * local.size) break; if (!k.endsWith("@")) cache.delete(k); } cache.set(key, made); return made; };
+        const make = () => { const made = part(n.name, tris.map((t) => t.map(put) as Tri), shut.get(n.name), () => { const own = dots.get(n.name) ?? once(samples(tris)); dots.set(n.name, own); return own.map(put); }); shut.set(n.name, made.closed); if (up.length) for (const k of cache.keys()) { if (cache.size <= KEEP * local.size) break; if (!k.endsWith("@")) cache.delete(k); } cache.set(key, made); return made; };
         out.set(n.name, { id: n.name, get part() { return cache.get(key) ?? make(); }, key, above: up, at: W, unseen: gone.has(n.name) });
         up = up0;
       }

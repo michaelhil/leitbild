@@ -11,10 +11,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createViewingCheck } from "./assess.ts";
 import { createRoomLibrary, releaseInventory, type Roles } from "./room-installed.ts";
-import { assetRoles, editions, loadEditions } from "./room-library.ts";
+import { assetRoles, editions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { bindScene } from "../shared/assessment.ts";
 import type { RoomCatalog, RoomRelease } from "../shared/room.ts";
+letGoWhenDone();
 
 const dir = mkdtempSync(join(tmpdir(), "unseen-edition-"));
 let library: Awaited<ReturnType<typeof loadEditions>>;
