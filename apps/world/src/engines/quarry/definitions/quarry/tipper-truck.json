@@ -2,13 +2,19 @@
   "form": "definition/1",
   "name": "quarry/tipper-truck",
   "of": "machine/tipper-truck",
-  "means": "A tipper truck at work in a quarry. A wheel loader fills it, and it tips its load where it stands. It is moved by its driver, and stands while it has none.",
-  "parameters": {
-    "pace": { "is": 25, "unit": "km/h", "limits": [1, 80], "means": "how fast it goes with the lever \"go\" at its end; slower in a bend" }
+  "means": "A tipper truck at work in a quarry. A wheel loader fills its body; its driver moves it by its levers, or lets it empty by itself (its component \"stone-work\"); with no driver its brake holds it. It goes by the laws of the design site's tipper truck.",
+  "variables": {
+    "pitch": { "sort": "number", "unit": "deg", "means": "how far its nose points down" },
+    "roll": { "sort": "number", "unit": "deg", "means": "how far its left side is up" },
+    "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" }
   },
   "visuals": {
     "map": { "symbol": "truck", "colour": "#c58a00", "shows": { "label": "label" } },
-    "text": { "shows": { "load": "load", "speed": "speed" } }
+    "text": { "shows": { "load": "load", "speed": "speed" } },
+    "3d": { "body": "machine/tipper-truck", "size": [8.71, 2.55, 3.13], "middle": 1.25, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "followed": "followed", "tips": "tips", "leaned": "leaned", "lifted": "lifted", "wheel-left": "wheel-left", "wheel-right": "wheel-right" } }
   },
-  "contains": { "stone-work": { "of": "quarry/stone-work" }, "driver": { "of": "quarry/driver" } }
+  "contains": {
+    "stone-work": { "of": "quarry/stone-work" },
+    "driver": { "of": "quarry/driver" }
+  }
 }

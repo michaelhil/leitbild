@@ -2,11 +2,12 @@ import { afterAll,beforeAll,expect,test } from "bun:test";
 import { mkdtempSync,rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom,roomCommand } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import type { OperatorOptions } from "../shared/room-person.ts";
 import type { RoomCatalog } from "../shared/room.ts";
+letGoWhenDone();
 
 // The whole library is loaded before the test, outside its 20 s: every model added makes the loading longer, not the test.
 let tmp="",catalog:RoomCatalog;

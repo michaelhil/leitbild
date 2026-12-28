@@ -826,7 +826,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for whoever leads all of Blue alone. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "civil": {
@@ -882,7 +882,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for the civil desks. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "civil": {
@@ -920,7 +920,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for Blue’s military. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
           }
         },
         "blue-recce": {

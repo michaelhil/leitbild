@@ -12,11 +12,13 @@ import { releaseId, releaseOf, sceneReleases, type RoomCatalog } from "../shared
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { editionRelease, editions, loadEditions } from "./room-library.ts";
+import { editionRelease, editions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
 import type { SceneConnection } from "../shared/scene.ts";
 import { openEditions } from "./room-releases.ts";
 import { exampleSession } from "./scene-requests.ts";
+letGoWhenDone();
 
 type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));

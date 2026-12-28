@@ -1,24 +1,41 @@
-// The quarry in a session in memory, with its prepared scenario as it lies on disk: two at the machines and one at the desk.
+// The quarry in a session in memory, with its prepared scenario as it lies on disk: two at the machines and one at the desk. The
+// machines and the stone go by the laws, so the hands here drive as a person would: by what they see, a word of the levers a second.
 import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Answer, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
+import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../../../plugins/shared-place/task.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
+import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as quarry } from '../engine.ts'
 
 const WORLD = join(import.meta.dir, '../../..'), data = await mkdtemp(join(tmpdir(), 'quarry-'))
 afterAll(() => rm(data, { recursive: true, force: true }))
 const definitions = await definitionsOnDisk(data, [join(WORLD, 'scenarios'), ...['guide', 'moment', 'quarry'].map(name => join(WORLD, 'engines', name, 'definitions'))])
-const code: Named<EngineCode> = { guide, quarry }
-type Place = { readonly lon: number; readonly lat: number; readonly turn: number }
-const between = (a: Place, b: Place): number => metresBetween([a.lon, a.lat], [b.lon, b.lat])
+const code: Named<EngineCode> = { guide, quarry }, files = filesIn([join(WORLD, 'engines')])
+type Place = { readonly lon: number; readonly lat: number; readonly up: number; readonly turn: number }
+const between = (a: Pick<Place, 'lon' | 'lat'>, b: Pick<Place, 'lon' | 'lat'>): number => metresBetween([a.lon, a.lat], [b.lon, b.lat])
+/** A point of the place, in its own metres east and north, on the earth. */
+const ANCHOR = anchorAt(11.4740999, 59.0042432)
+const point = (x: number, y: number): Pick<Place, 'lon' | 'lat'> => { const [lon, lat] = lonLat(...mercator(...toGrid(ANCHOR, x, y))); return { lon, lat } }
+/** Places a driver goes by: the truck as the scenario puts it, and the point before its left side; the middle of the heap's near side,
+ *  and where the loader turns round to face it; where the loader waits out of the way; and the truck's way round the heap. */
+const TRUCK = point(7, 13), BESIDE = [point(10.5, 25), point(13, 23)], HEAP = point(24, 24), ROUND = point(10.7, 36), ASIDE = point(4, 35), WAY = [point(14, 24), point(16, 38), point(33, 46)]
+const TIPPING = { lon: 11.474726, lat: 59.004665 }
+/** The same definitions, and one scenario more under a name. */
+const withOne = (name: string, one: Definition): typeof definitions => ({ ...definitions, read: async (asked: string) => (asked.split('#')[0] === name ? { ...one, name: `${name}#1` } : definitions.read(asked)) }) as typeof definitions
+/** The quarry with something else in it than its scenario says. */
+const otherwise = async (name: string, change: (contains: NonNullable<Definition['contains']>) => Definition['contains']): Promise<typeof definitions> => {
+  const said = await definitions.read('halden-quarry') as Definition
+  return withOne(name, { ...said, contains: change(said.contains!)! })
+}
 
 let sessions = 0
-const begin = async (scenario = 'halden-quarry') => {
-  const { session, answer } = await startSession({ definitions, code, name: `quarry-${++sessions}`, by: 'person desk', scenario })
+const begin = async (scenario = 'halden-quarry', from = definitions) => {
+  const { session, answer } = await startSession({ definitions: from, code, files, name: `quarry-${++sessions}`, by: 'person desk', scenario })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   expect(answer).not.toHaveProperty('faults')
   await session.request('person desk', { component: '/desk', action: 'take' })
@@ -37,150 +54,226 @@ const withHands = (session: Session) => {
       for (const machine of ['loader', 'truck']) await session.look(`person ${machine}`, { from: `/${machine}/driver`, component: `/${machine}` })
     }
   }
-  /** Drives a machine to within so many metres of a place, one look and one word of the levers a second, and stops. */
-  const drive = async (machine: string, to: Place, near: number): Promise<void> => {
+  /** Drives a machine to within so many metres of a place, one look and one word of the levers a second, and stops. A wheel loader
+   *  bends in the middle, and is steered by where its front half points. */
+  const drive = async (machine: string, to: Pick<Place, 'lon' | 'lat'>, near: number, go = 0.5): Promise<void> => {
     for (let second = 0; second < 120; second++) {
-      const at = (await seen(`/${machine}`)).at as Place
+      const now = await seen(`/${machine}`), at = now.at as Place
+      // it stands on the ground, as the ground lies under it now
+      expect(Math.abs(at.up)).toBeLessThan(0.15)
       if (between(at, to) <= near) break
-      const way = Math.atan2(-(to.lon - at.lon) * Math.cos(at.lat * Math.PI / 180), to.lat - at.lat) * 180 / Math.PI, off = ((way - at.turn) % 360 + 540) % 360 - 180
-      expect(await does(machine, 'move the levers', { go: 0.5, turn: Math.max(-1, Math.min(1, off / 20)) })).toMatchObject({ done: true })
+      const way = Math.atan2(-(to.lon - at.lon) * Math.cos(at.lat * Math.PI / 180), to.lat - at.lat) * 180 / Math.PI
+      const off = ((way - at.turn - ((now.bend as number | undefined) ?? 0)) % 360 + 540) % 360 - 180
+      expect(await does(machine, 'move the levers', { go, turn: Math.max(-1, Math.min(1, off / 40)) })).toMatchObject({ done: true })
       await pass(1)
     }
     await does(machine, 'move the levers', { go: 0, turn: 0 })
     await pass(4)
-    expect(between((await seen(`/${machine}`)).at as Place, to)).toBeLessThan(near + 1)
+    expect(between((await seen(`/${machine}`)).at as Place, to)).toBeLessThan(near + 2)
   }
-  /** One that is moved says its place itself, and then no `where` is told. */
-  const at = async (component: string): Promise<Place> => {
-    const { seen: { where, variables } } = await session.look('person desk', { from: '/desk', component }) as { seen: { where?: Place; variables?: { at?: Place } } }
-    return variables?.at ?? where!
+  /** Straight back for so many seconds, and stands. */
+  const back = async (machine: string, seconds: number): Promise<void> => {
+    await does(machine, 'move the levers', { go: -0.6, turn: 0 }); await pass(seconds)
+    // it tells how fast it goes ahead, in metres a second: under nought as it backs, and as fast as its reading says
+    const backs = await seen(`/${machine}`); expect(backs.ahead as number).toBeLessThan(-0.3); expect(Math.abs(backs.ahead as number) * 3.6).toBeCloseTo(backs.speed as number, 2)
+    await does(machine, 'move the levers', { go: 0 }); await pass(3)
+  }
+  /** Lets a machine dig or empty by itself, and waits until that has ended; gives what it came to. */
+  const lets = async (machine: string, action: 'dig' | 'empty', most = 90): Promise<string> => {
+    expect(await does(machine, action)).toMatchObject({ done: true })
+    for (let second = 0; second < most; second++) {
+      await pass(1)
+      const work = await seen(`/${machine}/stone-work`)
+      if (work.does !== 'digs' && work.does !== 'empties') return work['came to'] as string
+    }
+    throw new Error(`${machine} did not end its ${action} in ${most} seconds`)
   }
   /** All the stone there is. */
-  const stone = async (): Promise<number> => ((await seen('/heap')).stone as number) + ((await seen('/loader')).load as number) + ((await seen('/truck')).load as number) + ((await seen('/work'))['on the ground'] as number)
-  return { session, seen, take, does, pass, drive, at, stone }
-}
-type Hands = ReturnType<typeof withHands>
-const bucket = async ({ does, pass, drive, at, seen }: Hands): Promise<void> => {
-  const before = (await seen('/heap')).stone as number
-  await drive('loader', await at('/heap'), 19)
-  expect(await does('loader', 'dig')).toMatchObject({ done: true })
-  expect(await does('loader', 'empty')).toMatchObject({ done: false, because: 'engine' })
-  await pass(9)
-  expect((await seen('/heap')).stone).toBeLessThan(before)
+  const stone = async (): Promise<number> => ((await seen('/heap')).stone as number) + ((await seen('/loader')).load as number) + ((await seen('/truck')).load as number)
+    + ((await seen('/work'))['on the ground'] as number) + ((await seen('/work'))['in the air'] as number)
+  return { session, seen, take, does, pass, drive, back, lets, stone }
 }
 
-test('two drive, dig, fill and tip, and the 12 tonnes are there in time; no stone is lost', async () => {
-  const all = await begin(), { seen, take, does, pass, drive, at, stone } = all, before = await stone()
+test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in time; no stone is lost', async () => {
+  const { seen, take, does, pass, drive, back, lets, stone } = await begin(), before = await stone()
+  expect(before).toBeGreaterThan(3000)
   await pass(20)
   expect(await seen('/task')).toMatchObject({ does: 'waits', spent: 0 })
   for (const machine of ['loader', 'truck']) expect(await take(machine)).toMatchObject({ done: true })
-  for (const load of [8.7, 16.8]) {
-    await bucket(all)
-    await drive('loader', await at('/truck'), 8)
-    expect(await does('loader', 'empty')).toMatchObject({ done: true, told: 'It empties into /truck.' })
-    await pass(12)
-    expect(await seen('/truck')).toMatchObject({ load })
+  // Two buckets fill it where the second is tipped beside the first: stone tipped on stone that lies in the body runs off over its side.
+  let rounds = 0, loaded = 0
+  while (loaded <= 12) {
+    expect(++rounds).toBeLessThanOrEqual(3)
+    // from the second time on it backs away from the truck, turns, and stops before the foot of the heap: it runs in from there
+    if (rounds > 1) { await back('loader', 5); await drive('loader', ROUND, 3); await drive('loader', HEAP, 15) }
+    expect(await lets('loader', 'dig')).toMatch(/^It dug \d+\.\d t/)
+    // a bucket of stone, as full as hands with no skill fill it
+    expect((await seen('/loader')).load).toBeGreaterThan(6)
+    await back('loader', 9)
+    await drive('loader', BESIDE[(rounds - 1) % 2]!, 2); await drive('loader', TRUCK, 9.5, 0.3)
+    expect(await lets('loader', 'empty')).toMatch(/over the truck/)
+    expect((await seen('/loader')).load).toBeLessThan(0.05)
+    expect(await stone()).toBeCloseTo(before, 2)
+    loaded = (await seen('/truck')).load as number
   }
-  expect(await seen('/loader')).toMatchObject({ load: 0.6 })
-  await drive('truck', await at('/task'), 8)
-  expect(await does('truck', 'empty')).toMatchObject({ done: true })
-  await pass(29)
-  expect(await seen('/task')).toMatchObject({ does: 'runs', brought: 0, loaded: 16.8 })
-  await pass(25)
+  // some fell beside the truck
+  expect((await seen('/work'))['on the ground'] as number).toBeGreaterThan(0.5)
+  // the loader out of the way, and the truck round the heap
+  await back('loader', 5); await drive('loader', ASIDE, 3)
+  for (const [i, to] of WAY.entries()) await drive('truck', to, i === 2 ? 4 : 3, 0.6)
+  expect(between((await seen('/truck')).at as Place, TIPPING)).toBeLessThan(12)
+  await lets('truck', 'empty')
+  // a heap behind a truck holds stone back in its body: it drives on a little and empties again
+  if ((await seen('/truck')).load as number > 0.5) {
+    await does('truck', 'move the levers', { go: 0.5 }); await pass(3)
+    await does('truck', 'move the levers', { go: 0 }); await pass(3)
+    await lets('truck', 'empty')
+  }
+  await pass(5)
   const task = await seen('/task')
-  expect(task).toMatchObject({ does: 'done', elsewhere: 0 })
-  expect(task.brought).toBeCloseTo(16.8)
+  expect(task).toMatchObject({ does: 'done' })
+  expect(task.loaded as number).toBeCloseTo(loaded, 1)
+  expect(task.brought).toBeGreaterThanOrEqual(12)
+  expect(task.elsewhere).toBeLessThan(0.5)
   expect(task.spent).toBeLessThan(600)
   const { moved, stood, nobody } = (task.work as Named<{ moved: number; stood: number; nobody: number }>)['/truck']!
   expect(moved).toBeGreaterThan(5)
   expect(moved + stood + nobody).toBeCloseTo(task.spent as number, 6)
-  expect(await seen('/work')).toMatchObject({ 'on the ground': 16.8 })
-  expect(await stone()).toBeCloseTo(before, 6)
+  // what was tipped lies on the ground, and no stone is lost: to the kilogram
+  expect((await seen('/work'))['on the ground'] as number).toBeGreaterThan(12)
+  expect(await stone()).toBeCloseTo(before, 2)
   await pass(30)
   expect(await seen('/task')).toEqual(task)
-})
+}, 120_000)
 
-test('stone tipped elsewhere does not count, and the time runs out', async () => {
-  const { seen, take, does, pass, session } = await begin()
-  await session.request('person desk', { from: '/desk', component: '/truck', action: 'set', with: { variables: { load: 5 } } })
+test('stone tipped elsewhere does not count, and the time runs out; nobody gives a machine stone by a word', async () => {
+  const { seen, take, lets, pass, session, stone } = await begin('quarry-loaded', await otherwise('quarry-loaded', ({ truck, ...others }) => ({ ...others, truck: { ...truck!, variables: { load: 5 } } })))
+  const before = await stone()
+  expect((await seen('/truck')).load).toBeCloseTo(5, 2)
+  await pass(1)
+  expect(await session.request('person desk', { from: '/desk', component: '/truck', action: 'set', with: { variables: { load: 9 } } })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('worked out by the laws') })
   await take('truck')
   await pass(5)
-  await does('truck', 'empty')
+  await lets('truck', 'empty')
   await pass(600)
-  expect(await seen('/task')).toMatchObject({ does: 'late', spent: 600, brought: 0, elsewhere: 5 })
-})
+  const task = await seen('/task')
+  expect(task).toMatchObject({ does: 'late', spent: 600, brought: 0 })
+  expect(task.elsewhere as number).toBeGreaterThan(4)
+  expect(await stone()).toBeCloseTo(before, 2)
+}, 120_000)
 
 test('a machine is moved by its driver only, by one, by a request held open, and stands when the driver leaves', async () => {
-  const { session, seen, take, does, pass, at } = await begin()
+  const { session, seen, take, does, pass } = await begin()
   expect(await session.request('person desk', { from: '/desk', component: '/truck', action: 'move the levers', with: { go: 1 } })).toMatchObject({ done: false, because: 'engine', instead: expect.stringContaining('/truck/driver') })
   await take('truck')
   expect(await session.request('ai ada', { component: '/truck/driver', action: 'take' })).toMatchObject({ done: false, because: 'role' })
-  const first = (await at('/truck')).turn
-  for (const turn of [0, 0.5, 1]) { expect(await does('truck', 'move the levers', { go: 1, turn }, true)).toMatchObject({ done: true }); await pass(2) }
+  const first = ((await seen('/truck')).at as Place).turn
+  // the heap lies 12 metres before it: it turns left at once
+  for (const turn of [0.6, 0.8, 1]) { expect(await does('truck', 'move the levers', { go: 0.5, turn }, true)).toMatchObject({ done: true }); await pass(2) }
   const turning = await seen('/truck')
-  expect(turning).toMatchObject({ gear: 1, go: 1, turn: 1 })
+  expect(turning).toMatchObject({ go: 0.5, turn: 1 })
+  expect(turning.gear).toBeGreaterThan(0)
+  expect(turning.speed).toBeGreaterThan(3)
   expect(await seen('/truck/stone-work')).toMatchObject({ does: 'drives' })
   // Left is counter-clockwise, as `turn` counts.
   expect((turning.at as Place).turn).toBeGreaterThan(first)
   expect(await does('truck', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It drives.' })
-  await does('truck', 'move the levers', { go: -1, turn: 0 }, true); await pass(8)
-  expect(await seen('/truck')).toMatchObject({ gear: -1 })
+  await does('truck', 'move the levers', { go: -0.5, turn: 0 }, true); await pass(6)
+  expect((await seen('/truck')).gear).toBeLessThan(0)
   const { written } = await session.look('person desk', { from: '/desk', component: '/truck' }) as unknown as { written: readonly { readonly action: string; readonly by: string }[] }
   expect(written.filter(line => line.action === 'move the levers' && line.by === 'person truck')).toHaveLength(0)
   // The way to the server is lost while a lever is held: nobody holds it any more, and the machine stands.
   const way = new AbortController()
-  await does('truck', 'move the levers', { go: 0, turn: 0 }); await pass(4)
-  await session.request('person truck', { from: '/truck/driver', component: '/truck', action: 'move the levers', with: { go: 1 }, open: true, once: 'lost' }, way.signal); await pass(3)
-  expect(await seen('/truck')).toMatchObject({ go: 1 })
+  await does('truck', 'move the levers', { go: 0, turn: 0 }); await pass(6)
+  await session.request('person truck', { from: '/truck/driver', component: '/truck', action: 'move the levers', with: { go: 0.3 }, open: true, once: 'lost' }, way.signal); await pass(3)
+  expect(await seen('/truck')).toMatchObject({ go: 0.3 })
+  expect((await seen('/truck')).speed).toBeGreaterThan(1)
   way.abort(); await pass(8)
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0 })
-  await does('truck', 'move the levers', { go: 1 }); await pass(3)
+  await does('truck', 'move the levers', { go: -0.5 }); await pass(3)
+  expect((await seen('/truck')).speed).toBeGreaterThan(1)
   await session.request('person truck', { component: '/truck/driver', action: 'leave' })
   await pass(15)
-  expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0 })
+  expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1 })
+})
+
+test('a lever that is moved while a machine digs ends the digging, and says so', async () => {
+  const { seen, take, does, pass } = await begin()
+  await take('loader')
+  expect(await does('loader', 'dig')).toMatchObject({ done: true })
+  await pass(4)
+  expect(await seen('/loader/stone-work')).toMatchObject({ does: 'digs', 'does for': 4 })
+  expect(await does('loader', 'dig')).toMatchObject({ done: false, why: 'The engine /work refuses: It digs now.' })
+  expect(await does('loader', 'move the levers', { go: 0, brake: 1 })).toMatchObject({ done: true, told: expect.stringContaining('It was digging: the lever ended that.') })
+  await pass(4)
+  const work = await seen('/loader/stone-work')
+  expect(work).toMatchObject({ does: 'stands', 'does for': 0 })
+  expect(work['came to']).toMatch(/A lever was moved, and that ended it\.$/)
 })
 
 test('what cannot be done is refused in words', async () => {
-  const { session, take, does } = await begin()
+  const { session, take, does, pass } = await begin()
   await take('loader'); await take('truck')
-  expect(await does('loader', 'dig')).toMatchObject({ done: false, why: 'The engine /work refuses: It stands at no heap.' })
+  expect(await does('truck', 'dig')).toMatchObject({ done: false })
   expect(await does('loader', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
-  expect(await does('loader', 'move the levers', { lift: 1 })).toMatchObject({ done: false, why: expect.stringContaining('lift') })
+  expect(await does('truck', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
+  expect(await does('truck', 'move the levers', { lift: 1 })).toMatchObject({ done: false, why: expect.stringContaining('lift') })
   expect(await does('loader', 'move the levers', { lift: 0, go: 0 })).toMatchObject({ done: true })
-  expect(await session.request('person desk', { from: '/desk', component: '/work', action: 'leaves out' })).toMatchObject({ done: true, tells: { assumed: expect.any(Array) } })
+  expect(await session.request('person desk', { from: '/desk', component: '/work', action: 'leaves out' })).toMatchObject({ done: true, tells: { 'left out': expect.any(Array), assumed: expect.any(Array) } })
   expect(await session.request('person desk', { from: '/desk', component: '/task', action: 'set', with: { parameters: { carrier: '/heap' } } })).toMatchObject({ done: false, because: 'engine' })
+  // A machine stands where the laws have it: nobody puts it elsewhere by a word.
+  await pass(1)
+  expect(await session.request('person desk', { from: '/desk', component: '/loader', action: 'set', with: { variables: { at: { ...TRUCK, turn: 0 } } } })).toMatchObject({ done: false, because: 'engine' })
+  // With its back to the heap a loader finds nothing to dig.
+  const away = await begin('quarry-away', await otherwise('quarry-away', ({ loader, ...others }) => ({ ...others, loader: { ...loader!, at: { ...(loader!.at as Place), turn: (loader!.at as Place).turn + 180 } } })))
+  await away.take('loader')
+  expect(await away.does('loader', 'dig')).toMatchObject({ done: false, why: 'The engine /work refuses: It stands at no heap.' })
+  // A quarry of the laws has one loader: a second one is refused where the scenario starts.
+  const two = await startSession({ definitions: await otherwise('quarry-two', contains => ({ ...contains, 'loader-2': contains.loader! })), code, files, name: 'quarry-two', by: 'person desk', scenario: 'quarry-two' })
+  expect(JSON.stringify(two.answer)).toContain('This quarry runs one wheel loader')
 })
 
-test('kept while one digs and one drives, and started from what was kept, every variable equals a session that went on', async () => {
+/** A session in which the loader digs and the truck drives, kept under a name while they do. */
+const keptHalfWay = async (as: string) => {
   const one = await begin()
   await one.take('loader'); await one.take('truck')
-  await one.drive('loader', await one.at('/heap'), 19)
   await one.does('truck', 'move the levers', { go: 0.3, turn: 0.7 })
   await one.pass(3.7)
-  await one.does('loader', 'dig')
-  await one.pass(2.3)
-  expect(await one.session.request('person desk', { from: '/desk', component: '/', action: 'keep', with: { as: 'agent/desk/half way', means: 'While one digs.' } })).toMatchObject({ done: true })
-  const other = await begin('agent/desk/half way')
+  expect(await one.does('loader', 'dig')).toMatchObject({ done: true })
+  await one.pass(8.3)
+  expect(await one.seen('/loader/stone-work')).toMatchObject({ does: 'digs' })
+  expect(await one.session.request('person desk', { from: '/desk', component: '/', action: 'keep', with: { as, means: 'While one digs.' } })).toMatchObject({ done: true })
+  return one
+}
+
+test('kept while one digs and one drives, and started from what was kept, every variable equals a session that went on', async () => {
+  const one = await keptHalfWay('agent/desk/half way'), other = await begin('agent/desk/half way')
   // What is kept under an agent's name does not say who drove (forms 7): they take it again before time passes.
   await other.take('loader'); await other.take('truck')
   for (const seconds of [0.1, 7.3, 30, 200]) {
     await one.pass(seconds); await other.pass(seconds)
     for (const component of ['/loader', '/loader/stone-work', '/truck', '/truck/stone-work', '/heap', '/task', '/work']) expect(await other.seen(component)).toEqual(await one.seen(component))
   }
-})
+  // the bucket was filled in both, and what is kept of the ground is small
+  expect((await one.seen('/loader')).load).toBeGreaterThan(5)
+  const kept = JSON.stringify(await definitions.read('agent/desk/half way'))
+  expect(kept.length).toBeLessThan(200_000)
+}, 120_000)
 
-test('the standard check of an engine finds nothing: kept while a truck empties with nobody in it', async () => {
-  const said = await definitions.read('halden-quarry') as Definition, { truck, ...others } = said.contains!
-  const port = { ...definitions, read: async (name: string) => (name.split('#')[0] === 'quarry-check' ? { ...said, name: 'quarry-check#1', contains: { ...others, truck: { ...truck!, variables: { load: 9 }, contains: { 'stone-work': { of: 'quarry/stone-work', variables: { does: 'empties', 'does for': 4 } } } } } } as Definition : definitions.read(name)) }
-  expect(await checkEngine({ definitions: port, code, scenario: 'quarry-check', 'kept at': 10.35, further: 50 })).toEqual([])
-})
+test('the standard check of an engine finds nothing: kept while the stone still slides, with nobody at the machines', async () => {
+  await keptHalfWay('agent/desk/for the check')
+  // Nobody takes a machine in the check: both are braked in the middle of what they did, and the stone comes to rest.
+  // What an agent kept is for that agent: the check, which is another, is given it under its own name.
+  const kept = await definitions.read('agent/desk/for the check') as Definition
+  expect(await checkEngine({ definitions: withOne('agent/one/quarry kept', kept), code, files, scenario: 'agent/one/quarry kept', 'kept at': 1.55, further: 50 })).toEqual([])
+}, 120_000)
 
 test('the step of the session changes nothing', async () => {
   const run = async (parts: readonly number[]) => {
     const { take, does, session, seen } = await begin()
-    await take('truck'); await does('truck', 'move the levers', { go: 1, turn: 0.4 })
+    await take('truck'); await take('loader'); await does('truck', 'move the levers', { go: 1, turn: 0.4 }); await does('loader', 'dig')
     for (const part of parts) await session.pass(part)
-    return [await seen('/truck'), await seen('/task')]
+    return [await seen('/truck'), await seen('/loader'), await seen('/heap'), await seen('/task')]
   }
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
 })

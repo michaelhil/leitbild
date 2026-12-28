@@ -7,11 +7,13 @@ import ts from "typescript";
 import type { Manifest } from "../shared/manifest.ts";
 import { servedAt } from "./room-installed.ts";
 import type { Release } from "@shared/components";
-import { assetRoles, editions, loadEditions, peopleFiles } from "./room-library.ts";
+import { assetRoles, editions, peopleFiles } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { answers } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
 import { doorOf } from "../shared/scene-view.ts";
+letGoWhenDone();
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-installed-room-"));
 let library: Awaited<ReturnType<typeof loadEditions>>;

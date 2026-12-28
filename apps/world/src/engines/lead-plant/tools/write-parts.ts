@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { checkDefinition, type ActionSpec, type Definition, type Named, type Spec, type Use } from '@leitbild/scenario'
+import { checkDefinition, type ActionSpec, type Data, type Definition, type Named, type Spec, type Use } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
 import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts } from '../../../plugins/lfr-1/model.ts'
@@ -40,6 +40,20 @@ const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...orde
   }]
 }))
 /** The readings of a part as a card shows them, each row by the name of its variable. */
+/** The one variable by which a part of a sort is off, and the words for it: so its card and its mark say so at a glance, also where
+ *  all its alarms stand folded under another. A sort that is not here shows its alarms only. */
+const OFF: { readonly [sort: string]: { readonly variable: string; readonly when: readonly Data[]; readonly says: string } } = {
+  'lead-pump': { variable: 'driven', when: [false], says: 'Stopped' },
+  bus: { variable: 'energized', when: [false], says: 'No power' },
+  grid: { variable: 'energized', when: [false], says: 'No power' },
+  breaker: { variable: 'closed', when: [false], says: 'Open' },
+}
+const offOf = (name: string, part: Part): { readonly shows: Named<string>; readonly off?: Data } => {
+  const off = OFF[name.slice(name.lastIndexOf('/') + 1)]
+  if (off === undefined) return { shows: {} }
+  if (!(off.variable in shownOf(part))) throw new Error(`${name} is to be off by ${off.variable}, which it does not tell`)
+  return { shows: { off: off.variable }, off: { when: [...off.when], says: off.says } }
+}
 const shownOf = (part: Part): Named<string> => Object.fromEntries(part.variables.flatMap(said => { const word = words.get(part.kind)!.get(localOf(said.path)); return word === undefined ? [] : [[word.name, word.name] as const] }))
 
 /** The sorts of part of which some are a shared component's body and others are none, or another's: the air inlet among the boundaries. */
@@ -117,7 +131,7 @@ export const definitions: readonly Definition[] = [
   },
   ...[...sorts].map(([name, part]): Definition => ({
     form, name, of: PART, means: `A part of the lead-cooled plant: ${kebab(String(part.kind).replace(/^lfr/, '')).replaceAll('-', ' ')}. Its readings are told as its meters show them.`,
-    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: { shows: { label: 'label', ...shownOf(part) } }, ...bodyOf(part) },
+    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: (off => ({ shows: { label: 'label', ...shownOf(part), ...off.shows }, ...(off.off === undefined ? {} : { off: off.off }) }))(offOf(name, part)), ...bodyOf(part) },
   })),
   {
     form, name: 'lead-plant/plant',
@@ -185,7 +199,7 @@ export const definitions: readonly Definition[] = [
     },
     visuals: {
       map: { symbol: 'atom', colour: '#5b6770', shows: { label: 'label' } },
-      text: { shows: { label: 'label', state: 'state', 'tripped by': 'tripped by', first: 'first', 'steam generators': 'steam generators', lead: 'lead', procedure: 'procedure' } },
+      text: { shows: { label: 'label', state: 'state', 'tripped by': 'tripped by', first: 'first', 'steam generators': 'steam generators', lead: 'lead', procedure: 'procedure', off: 'shut down' }, off: { when: [true], says: 'Shut down' } },
       panel: { code: 'lead-controls' },
     },
     contains: {

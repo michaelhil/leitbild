@@ -26,6 +26,8 @@ const boundaries: ReadonlyArray<Boundary> = [
   { owner: 'Sea', root: resolve(repositoryRoot, 'packages/sea'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|(?:\.\.\/)+(?:components|map|street|contracts|knowledge|procmd)\/)/] },
   { owner: 'Map', root: resolve(repositoryRoot, 'packages/map'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge|street')] },
   { owner: 'Schedule', root: resolve(repositoryRoot, 'packages/schedule'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|procmd|components|knowledge|street|sea|map|scenario')], skip: /^node_modules\// },
+  // Workplace is the laws of machines that work in one ground, as the design site wrote them: it uses the shared components' types and nothing else.
+  { owner: 'Workplace', root: resolve(repositoryRoot, 'packages/workplace'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|contracts|module-runtime|procmd|components|knowledge')] },
   // Scenario is the model as code, and pure: it uses no app and no other package, by name or by path.
   { owner: 'Scenario', root: resolve(repositoryRoot, 'packages/scenario'), forbidden: [appImport('.+'), packageImport('.+'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|(?:\.\.\/){2,})/], skip: /^node_modules\// },
   // View is what every view of a session needs: it uses the model as code and nothing else, by name or by path.

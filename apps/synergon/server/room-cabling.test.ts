@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { cablingView, newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { byHand, inForm, unwritten, viewOf } from "./test-stored.ts";
 import { carried as unpacked } from "./test-stored.ts";
@@ -13,6 +13,7 @@ import { roomToolList } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { TrayPart } from "../shared/scene.ts";
 import type { Written } from "../shared/scene-reader.ts";
+letGoWhenDone();
 
 // a build folder inside a folder of the test's own: the library keeps earlier editions in library-archive/ beside the build folder,
 // which was the Mac's temp folder itself here, shared by every checkout (56 editions, 845 MB on 2026-12-02; T-01)

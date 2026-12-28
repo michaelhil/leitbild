@@ -27,7 +27,35 @@ export type Page = { readonly path: string; readonly read: ParsedProcedure }
 export const pagesIn = (wiki: string): Promise<readonly Page[]> => Promise.all(PAGES.map(async path => ({ path, read: parseProcedure(await Bun.file(join(wiki, path)).text()) })))
 
 const { graph } = compileLfr('unit'), words = wordsOf(graph), parts = new Map(graph.components.map(part => [String(part.id), part]))
-const form = 'definition/1' as const, plain = plainer([])
+const form = 'definition/1' as const, asWritten = plainer([])
+/** Where a page names a place or a reading of the old plant's page: what stands in its place on the page of a session. The pages serve
+ *  the old plant until it goes, so they keep their words, and this list goes when they are written for the page of a session. A line
+ *  of it that no page has any more stops the tool. */
+const ON_A_SESSIONS_PAGE: readonly (readonly [string, string])[] = [
+  [' stand together in the panel "LFR-01 controls", under "All controls". Each also stands on the card of its steam generator pair.', ' stand together on the card of the unit, under "All controls".'],
+  [' stand together in the panel "LFR-01 controls", under "Lead pumps". Each also stands on the card of its pump pair.', ' stand together on the card of the unit, under "Lead pumps".'],
+  ['The button "Log" lists every steam generator that was isolated, with its time.', '"Its last lines" on the card of the unit lists every steam generator that a person isolated, with its time.'],
+  ['The button "Log" lists who isolated it.', '"Its last lines" on the card of the unit lists who isolated one by hand.'],
+  ['The switch stands on the card "Reactor", under "Controls".', 'The switch stands on the card of the unit, under "All controls".'],
+  ['Both switches stand on the card "Reactor", under "Controls".', 'Both switches stand on the card of the unit, under "All controls".'],
+  ['IF "Feedwater" on the card "Feed pumps" stands by hand', 'IF "Feedwater" under "All controls" stands by hand'],
+  ['IF "Lead heaters" on the card "Heating and gas" stands by hand', 'IF "Lead heaters" under "All controls" stands by hand'],
+  [' in the panel, or slide it on the card "Reactor".', ' on the card of the unit.'],
+  [' in the panel, or slide it on the card of the reactor.', ' on the card of the unit.'],
+  ['by its speed of 0 on its card.', 'by its speed of 0 on its display.'],
+  ['Open the page "Hot or frozen".', 'Press "Hot or frozen" on the card of the unit.'],
+  ['The page "Hot or frozen" ', '"Hot or frozen" '],
+  ['the page "Hot or frozen" ', '"Hot or frozen" '],
+  ["The page's hours count on that.", '"Hot or frozen" counts its hours on that.'],
+  ['The page says how long they still last', '"Hot or frozen" says how long they still last'],
+  ['IF the page names no limit', 'IF "Hot or frozen" names no limit'],
+  ['"Neutrons, wide"', '"Neutron power, wide range"'],
+  ['"By the assemblies" is their mean.', '"Core outlet lead, by the assemblies" is their mean.'],
+  ['AND "By the assemblies" agrees', 'AND "Core outlet, by the assemblies" agrees'],
+  ['"Core outlet, higher" and its margin to the reactor trip go by the higher of A and B', 'The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B'],
+]
+const found = new Set<string>()
+const plain = (text: string): string => ON_A_SESSIONS_PAGE.reduce((said, [there, here]) => { if (!said.includes(there)) return said; found.add(there); return said.replaceAll(there, here) }, asWritten(text))
 const idOf = (id: string): string => id.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 /** A procedure by its number and title: so the unit names the one that fits, and so a way says the one it goes on in. */
 export const labelOf = ({ procedureId, title }: Pick<ParsedProcedure, 'procedureId' | 'title'>): string => `${procedureId} ${title}`
@@ -152,7 +180,10 @@ const definitionOf = (pages: readonly Page[], { path, read: page }: Page, counte
 /** The definitions of the pages, the shelf last, and what was counted on the way. */
 export const definitionsOf = (pages: readonly Page[]): { readonly definitions: readonly Definition[]; readonly counted: Counted } => {
   const counted: Counted = { steps: 0, ways: 0, checked: 0, checks: 0, judged: 0, others: 0, stops: [], read: new Set(), leftOut: [] }
+  found.clear()
   const made = pages.map(page => definitionOf(pages, page, counted))
+  const gone = ON_A_SESSIONS_PAGE.filter(([there]) => !found.has(there))
+  if (gone.length > 0) throw new Error(`No page says any more what is said anew for the page of a session: ${gone.map(([there]) => `"${there.trim()}"`).join('; ')}`)
   const shelf: Definition = {
     form, name: SHELF, of: 'tools/shelf', means: 'The procedures of a lead-cooled unit. It is put into the unit, beside its plant.',
     properties: { offers: { means: 'What it offers, written by the tool engines/lead-plant/tools/write-procedures.ts.', is: { list: made.map((one, i) => ({ of: one.name!, label: labelOf(pages[i]!.read) })) } } },

@@ -1,4 +1,4 @@
-// "Between hot and frozen": how the lead of a shut-down unit stands between its two limits, in the words the plant's own page has
+// "Hot or frozen": how the lead of a shut-down unit stands between its two limits, in the words the plant's own page has
 // (plugins/lfr-1/between.ts). This file only gives those words what they read: the readings of the parts as variables tell them, a
 // temperature in degrees Celsius again, and the unit's log sheet as hours ago. Pure.
 import type { Data, Definition } from '@leitbild/scenario'

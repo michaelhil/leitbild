@@ -10,6 +10,10 @@ export const askedAs = (name: string, me: string | undefined): string | undefine
   const its = me === undefined ? undefined : ` for ${me.replace(/^person /, '')}`
   return its !== undefined && name.endsWith(its) ? name.slice(0, -its.length) : undefined
 }
+/** The roles an AI may be asked into: not one that the AIs told here fill by themselves, nor one an AI was refused a moment ago. The list of
+ *  the roles does not say of a role for AIs alone whether it has room: a person may not take it either way. */
+export const withRoom = (roles: readonly { readonly name: string; readonly most: number | undefined }[], there: readonly AskedIn[], refused: ReadonlySet<string>): readonly string[] =>
+  roles.flatMap(({ name, most = Infinity }) => (refused.has(name) || there.filter(one => one.role === name && one.is !== 'out').length >= most ? [] : [name]))
 export type AIs = {
   /** Those of this person in a session, and those of others that do not run and still have a role; undefined: nobody answers. */
   in(session: string): Promise<readonly AskedIn[] | undefined>

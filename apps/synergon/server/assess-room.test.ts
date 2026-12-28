@@ -16,9 +16,10 @@ import { eyeName, sayValue, worstEye, zoneEdges } from "../viewer/src/assess-geo
 import { arc3, inZone3, placeIn, roomShapes, sayLimit, sayMeasured, stamp, summaryEyes, zone3 } from "../viewer/src/assess-room.ts";
 import { CENTRE_PATCH } from "../viewer/src/room-assess-3d.ts";
 import { createViewingCheck } from "./assess.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+letGoWhenDone();
 
 let catalog: RoomCatalog, reply: CheckReply;
 /** The demo's view: a new scene each time, so a test may change it in place. */

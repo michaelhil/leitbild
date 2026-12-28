@@ -1,156 +1,272 @@
-// The quarry: the engine that moves machines and stone, and counts tasks. Machines go on by machines.ts, a task by the law it has
-// today (counting.ts). Nothing is held between two computings: what each needs to go on is in its variables.
+// The quarry: the engine that moves its machines and its stone, and counts its tasks. The machines and the stone go on by the laws of
+// the design site's wheel loader and tipper truck (@leitbild/workplace), unchanged: this file runs them, six steps of the place for
+// one of the session's, gives them what the drivers request, and says what they read. A task is counted by the law it has today
+// (counting.ts). What the laws hold lives in the code while the session runs, and goes into the variable "work" when it is kept.
 import type { CarriedOut, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
+import type { Earth } from '@shared/components'
+import { STEPS } from '@leitbild/workplace'
 import type { MachineState } from '../../plugins/shared-place/model.ts'
-import { metresBetween, taskAfter } from '../../plugins/shared-place/task.ts'
+import { taskAfter } from '../../plugins/shared-place/task.ts'
 import { taskOf, toldOf } from './counting.ts'
-import { ASSUMED, LEFT_OUT, type Levers, type Machine, machineOf, onward, STEP, stands, tonnes, variablesOf, works } from './machines.ts'
+import { atTruck, begins, cameTo, type Doing, EMPTY, hands, type Kind, LOADED } from './hands.ts'
+import { inPlace, openQuarry, type PlaceFile } from './place.ts'
 
-type Heap = { readonly name: string; readonly lon: number; readonly lat: number; readonly reaches: number; readonly stone: number }
-type Task = { readonly name: string; readonly at: readonly [number, number]; readonly parameters: Named<Data>; readonly variables: Named<Data> }
-/** Everything the engine moves, as it is now. */
-type Quarry = { readonly machines: ReadonlyMap<string, Machine>; readonly heaps: ReadonlyMap<string, Heap>; readonly tasks: readonly Task[]; readonly ground: number }
+const KINDS = ['loader', 'truck'] as const, DEFINITION: Readonly<Record<Kind, string>> = { loader: 'quarry/wheel-loader', truck: 'quarry/tipper-truck' }
+const CALLED: Readonly<Record<Kind, string>> = { loader: 'wheel loader', truck: 'tipper truck' }
+/** Seconds a step of the session takes; steps of the place in it; and steps of the session after which a task is counted: once a
+ *  second, as its law was made for. */
+const TICK = 0.1, PER = Math.round(STEPS * TICK), COUNTED = Math.round(1 / TICK)
+const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
+/** Slower than this it stands, km/h. */
+const STANDS = 0.5, RAD = Math.PI / 180
+/** A reading that the machine's definition calls otherwise, because one of its properties has the name. */
+const SAID_AS: Readonly<Record<string, string>> = { push: 'push now', height: 'height now' }
+/** A switch that the machine's definition calls otherwise, because one of its variables has the name. */
+const SET_AS: Readonly<Record<string, string>> = { engine: 'engine as set' }
+/** Metres ahead of a loader within which `dig` looks for the heap, and how deep the stone has to lie there. */
+const AHEAD = [3, 18] as const, DEEP = 0.3
+
+const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly assumed: string[] } => {
+  const { repose, more, density } = file.values['wheel-loader'] as unknown as Readonly<Record<string, number>>, side = file.ground.dig.side
+  return {
+    'left out': [
+      'One wheel loader and one tipper truck work here, in one ground with one heap. More machines, and a second heap, are not worked out.',
+      `Loose stone lies only in a square of ${side} by ${side} metres. Beyond it the floor is hard, and stone that is tipped there is laid at the square's edge.`,
+      'Machines, walls and the truck\'s body touch as upright boxes: a step that would go into one is not taken, and nothing breaks.',
+      'The crushers and the belts of the quarry, people on foot, weather and light do nothing here.',
+    ],
+    assumed: [
+      'The machines and the stone go by the laws of the design site\'s wheel loader and tipper truck, unchanged: engine, gears, tyres, oil, arms and body, and stone that slides to its own slope.',
+      `The stone is run with the values the place's file gives for the wheel loader: it rests at ${repose} degrees, stands ${more} degrees steeper before it lets go, and weighs ${density} kg a cubic metre, loose.`,
+      'dig and empty are done by hands with no skill, on the levers and switches a driver has: a bucket comes out as full as they fill it, and what falls beside the truck lies on the ground.',
+      'With no driver a machine is held by its brake.',
+    ],
+  }
+}
+
+type Sat = { readonly kind: Kind; readonly name: string; readonly label: string; readonly driver: string; readonly stoneWork: string }
+type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly tasks: readonly string[] }
+/** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
+type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>> }
 
 const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
 const orRefuse = <T extends object>(does: () => T): T | Refusal => {
   try { return does() }
   catch (fault) { return no((fault as Error).message, 'Send what is missing, or take that component out.') }
 }
-/** How many steps lie before a time, and how many steps a task is counted after: once a second, as the law was made for. */
-const stepsAt = (time: number): number => Math.floor(time / STEP + 1e-6), COUNTED = Math.round(1 / STEP)
-/** The levers it has. Any other is refused, and what moves the bucket and the body is an action. */
-const LEVERS = ['go', 'turn', 'brake', 'horn'] as const
 
-const quarryOf = (read: Read): Quarry => {
-  const machines = new Map<string, Machine>(), heaps = new Map<string, Heap>(), tasks: Task[] = []
+/** What the engine moves, by what it is. A quarry of the laws has one loader, one truck and at most one heap: anything else is refused. */
+const partsOf = (read: Read): Parts => {
+  const sat: Partial<Record<Kind, Sat>> = {}, heaps: string[] = [], tasks: string[] = []
   for (const name of read.moves) {
     const here = read.component(name)!
     if (here.ofs.includes('quarry/stone-work')) continue
-    const { where } = here, on = where !== undefined && 'lon' in where ? where : undefined
-    if (here.ofs.includes('quarry/heap') || here.ofs.includes('quarry/task')) {
-      if (on === undefined) throw new Error(`${name} is not put on the earth: say its lon and lat, or those of the scenario around it`)
-      if (here.ofs.includes('quarry/heap')) heaps.set(name, { name, lon: on.lon, lat: on.lat, reaches: here.parameters.reaches as number, stone: here.variables.stone as number })
-      else tasks.push({ name, at: [on.lon, on.lat], parameters: here.parameters, variables: here.variables })
+    if (here.ofs.includes('quarry/heap')) heaps.push(name)
+    else if (here.ofs.includes('quarry/task')) {
+      if (here.where === undefined || !('lon' in here.where)) throw new Error(`${name} is not put on the earth: say its lon and lat, or those of the scenario around it`)
+      tasks.push(name)
     } else {
-      const inner = (of: string) => {
-        const found = here.contains.map(one => [one, read.component(one)!] as const).find(([, one]) => one.ofs.includes(of))
+      const kind = KINDS.find(one => here.ofs.includes(DEFINITION[one]))
+      if (kind === undefined) throw new Error(`${name} is no machine this quarry runs`)
+      if (sat[kind] !== undefined) throw new Error(`This quarry runs one ${CALLED[kind]}: ${sat[kind].name} and ${name} are two`)
+      const inner = (of: string): string => {
+        const found = here.contains.find(one => read.component(one)!.ofs.includes(of))
         if (found === undefined) throw new Error(`${name} contains no ${of}`)
         return found
       }
-      machines.set(name, machineOf(name, here, inner('quarry/driver'), inner('quarry/stone-work')))
+      sat[kind] = { kind, name, label: String(here.parameters.label ?? name), driver: inner('quarry/driver'), stoneWork: inner('quarry/stone-work') }
     }
   }
-  for (const { name, parameters } of tasks) {
-    const { carrier } = taskOf(parameters, {})
+  const { loader, truck } = sat
+  if (loader === undefined || truck === undefined) throw new Error(`This quarry runs one wheel loader and one tipper truck in one ground: it has no ${CALLED[loader === undefined ? 'loader' : 'truck']}`)
+  if (heaps.length > 1) throw new Error(`This quarry has one heap, the one its place's file lays out: ${heaps.join(' and ')} are ${heaps.length}`)
+  for (const name of tasks) {
+    const { carrier } = taskOf(read.component(name)!.parameters, {})
     // One that was taken out is told by the session as a name that leads nowhere, and the task waits for it.
-    if (!machines.has(carrier) && read.component(carrier) !== undefined) throw new Error(`${name}: its carrier ${carrier} is no machine of this quarry`)
+    if (carrier !== loader.name && carrier !== truck.name && read.component(carrier) !== undefined) throw new Error(`${name}: its carrier ${carrier} is no machine of this quarry`)
   }
-  return { machines, heaps, tasks, ground: read.component(read.engine)!.variables['on the ground'] as number }
+  return { loader, truck, heap: heaps[0], tasks }
 }
 
-type Place = { readonly lon: number; readonly lat: number }
-const between = (a: Place, b: Place): number => metresBetween([a.lon, a.lat], [b.lon, b.lat])
-const nearest = <T extends Place>(all: Iterable<T>, to: Place, near: (one: T) => number): T | undefined =>
-  [...all].filter(one => between(one, to) <= near(one)).sort((a, b) => between(a, to) - between(b, to))[0]
-const heapAt = ({ heaps }: Quarry, m: Machine): Heap | undefined => nearest(heaps.values(), m, heap => heap.reaches + m.length / 2)
-/** The truck that a loader can empty its bucket into now. */
-const truckAt = ({ machines }: Quarry, m: Machine): Machine | undefined =>
-  nearest([...machines.values()].filter(other => !other.digs && stands(other) && !works(other) && other.load < other.takes), m, truck => (truck.length + m.length) / 2)
+const tonnes = (x: number): number => +x.toFixed(3), told = (x: number): number => +x.toFixed(4)
 
-/** The stone goes where it goes, and none is lost. */
-const stoneMoves = (q: Quarry, m: Machine, fills: boolean): Quarry => {
-  const machines = new Map(q.machines), heaps = new Map(q.heaps), heap = m.digs ? heapAt(q, m) : undefined
-  if (fills) {
-    if (heap === undefined) return q
-    const takes = Math.min(tonnes(m.takes - m.load), heap.stone)
-    machines.set(m.name, { ...m, load: tonnes(m.load + takes) })
-    heaps.set(heap.name, { ...heap, stone: tonnes(heap.stone - takes) })
-    return { ...q, machines, heaps }
+export const engine: EngineCode = async started => {
+  const named = started.files[0]
+  if (named === undefined) return no('Its definition names no file of a place.', 'Name the place\'s file under "engine", "files".')
+  const file = JSON.parse(new TextDecoder().decode(await started.file(named))) as PlaceFile, earth = file.scene.place as Earth
+  const parts = orRefuse(() => partsOf(started))
+  if ('done' in parts) return parts
+  const kept = started.component(started.engine)!.variables.work as Work | null | undefined
+  if (kept && kept.of !== named) return no('What was kept of its work is of another place than it has.', 'Set "work" to null: the quarry then begins anew.')
+  const stand = ({ name }: Sat): ReturnType<typeof inPlace> => {
+    const here = started.component(name)!, at = (here.variables.at ?? here.where) as { readonly lon?: number; readonly lat?: number; readonly turn?: number } | undefined
+    if (at?.lon === undefined || at.lat === undefined) throw new Error(`${name} is not put on the earth: say its lon and lat, or those of the scenario around it`)
+    return inPlace(earth, { lon: at.lon, lat: at.lat, ...(at.turn !== undefined && { turn: at.turn }) })
   }
-  const truck = m.digs ? truckAt(q, m) : undefined, goes = truck === undefined ? m.load : Math.min(m.load, tonnes(truck.takes - truck.load))
-  machines.set(m.name, { ...m, load: tonnes(m.load - goes) })
-  if (truck !== undefined) machines.set(truck.name, { ...truck, load: tonnes(truck.load + goes) })
-  else if (heap !== undefined) heaps.set(heap.name, { ...heap, stone: tonnes(heap.stone + goes) })
-  else return { ...q, machines, ground: tonnes(q.ground + goes) }
-  return { ...q, machines, heaps }
-}
-
-/** The machines as the law of a task reads them. */
-const heardOf = ({ machines }: Quarry): Named<MachineState> => Object.fromEntries([...machines.values()].map(m => [m.name, {
-  label: m.label, at: [m.lon, m.lat], heading: 0, ...(m.taken ? { by: m.driver } : {}),
-  readings: [{ id: 'speed', label: 'Speed', unit: 'km/h', value: Math.abs(m.speed) }, { id: 'load', label: 'Load', unit: 't', value: m.load }],
-}]))
-const counted = (q: Quarry): Quarry => {
-  const heard = heardOf(q)
-  return { ...q, tasks: q.tasks.map(task => {
-    const now = taskOf(task.parameters, task.variables)
-    if (heard[now.carrier] === undefined) return task
-    // The list of who drove is not kept: taskOf leaves it empty.
-    const next = taskAfter(now, task.at, heard, 1)
-    return next === undefined ? task : { ...task, variables: toldOf({ ...now, state: next }) }
-  }) }
-}
-
-/** A request that held the levers and has ended is told here (105), and no other: its hand is gone, or the way to it was lost. The levers
- *  go to rest, if they still stand as it held them. */
-const letGo = (q: Quarry, read: Read): Quarry => read.requested.filter(({ action, done }) => action === 'move the levers' && done).reduce((now, { component, with: sent }) => {
-  const m = now.machines.get(component)
-  if (m === undefined || !LEVERS.every(lever => sent[lever] === undefined || m.levers[lever] === sent[lever])) return now
-  return { ...now, machines: new Map(now.machines).set(component, { ...m, levers: { ...m.levers, go: 0, turn: 0, brake: 0, horn: 0 } }) }
-}, q)
-
-const step = (before: Quarry, n: number): Quarry => {
-  let q = before
-  for (const name of before.machines.keys()) {
-    const was = q.machines.get(name)!, { machine, 'lets go': letsGo } = onward(was)
-    q = { ...q, machines: new Map(q.machines).set(name, machine) }
-    if (letsGo) q = stoneMoves(q, machine, was.does === 'digs')
+  const opened = orRefuse(() => ({ quarry: openQuarry(file, { loader: stand(parts.loader), truck: stand(parts.truck) }, kept?.place) }))
+  if ('done' in opened) return opened
+  const { quarry } = opened
+  if (!kept) {
+    // A scenario may begin with stone in the truck. The bucket begins empty: the laws begin a loader before the heap.
+    const begins = (sat: Sat): number => { const load = started.component(sat.name)!.variables.load; return typeof load === 'number' ? load : 0 }
+    if (begins(parts.loader) > 0) return no('A wheel loader begins with an empty bucket here.', `Leave "load" of ${parts.loader.name} out, and let it dig.`)
+    if (begins(parts.truck) > 0) quarry.fills(begins(parts.truck))
   }
-  return n % COUNTED === 0 ? counted(q) : q
-}
+  /** What each machine is in the middle of; whether its brake holds it because it has no driver; and what its last digging or
+   *  emptying came to. */
+  const doing: Partial<Record<Kind, Doing>> = { ...kept?.doing }, held: Record<Kind, boolean> = { loader: false, truck: false, ...kept?.held }, came: Partial<Record<Kind, string>> = { ...kept?.came }
+  /** The parameters of each machine as the engine last read them: a switch is thrown when its parameter is set to something else. */
+  const seen: Partial<Record<Kind, Named<Data>>> = kept ? { loader: started.component(parts.loader.name)!.parameters, truck: started.component(parts.truck.name)!.parameters } : {}
 
-export const engine: EngineCode = started => {
-  const unfit = orRefuse(() => quarryOf(started))
-  if ('done' in unfit) return unfit
+  const readings = (kind: Kind): Readonly<Record<string, number>> => quarry[kind].run.read() as Readonly<Record<string, number>>
+  const leversOf = (kind: Kind): Record<string, number> => Object.fromEntries(quarry[kind].controls.map(({ signal }, i) => [signal, quarry[kind].state.levers[i] ?? 0]))
+  const ends = (kind: Kind, why = ''): void => {
+    const d = doing[kind]
+    if (d === undefined) return
+    came[kind] = `${cameTo(kind, d, readings(kind))}${why}`; delete doing[kind]
+  }
+  /** What a look tells of a machine, and of what it does with stone. */
+  const toldOf1 = (kind: Kind): Named<Named<Data>> => {
+    const sat = parts[kind], { run } = quarry[kind], q = readings(kind), place = run.place!(), d = doing[kind]
+    return {
+      [sat.name]: {
+        at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
+        ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
+        ...leversOf(kind),
+      },
+      [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
+    }
+  }
+  /** The machines as the law of a task reads them. */
+  const heard = (taken: Record<Kind, boolean>): Named<MachineState> => Object.fromEntries(KINDS.map(kind => {
+    const sat = parts[kind], q = readings(kind), at = quarry.onEarth(quarry[kind].run.place!())
+    return [sat.name, { label: sat.label, at: [at.lon, at.lat], heading: 0, ...(taken[kind] ? { by: sat.driver } : {}), readings: [{ id: 'speed', label: 'Speed', unit: 'km/h', value: q.speed! }, { id: 'load', label: 'Load', unit: 't', value: q.load! }] }]
+  }))
+  /** Before the laws go on: who has a driver, which switches were set, and whose hold of the levers has ended. A machine is braked for
+   *  want of a driver only where time passes: what was kept does not say who drove, and they take their machines again first. */
+  const heeds = (read: Read, passes: boolean): Record<Kind, boolean> => {
+    const taken = { loader: false, truck: false }
+    for (const kind of KINDS) {
+      const sat = parts[kind], { run, settings } = quarry[kind], here = read.component(sat.name)!
+      taken[kind] = read.component(sat.driver)?.taken === true
+      if (passes && !taken[kind] && !held[kind]) { ends(kind, ' Its driver left.'); run.steer!({ brake: 1 }); held[kind] = true }
+      else if (passes && taken[kind] && held[kind]) { run.steer!({}); held[kind] = false }
+      const before = seen[kind]
+      if (before !== here.parameters) {
+        for (const { id, options } of settings) {
+          const to = here.parameters[SET_AS[id] ?? id]
+          if (typeof to === 'string' && to !== before?.[SET_AS[id] ?? id] && options.some(option => option.id === to)) run.set({ [id]: to })
+        }
+        seen[kind] = here.parameters
+      }
+    }
+    // A request that held the levers and has ended is told here (105), and no other: its hand is gone, or the way to it was lost. The
+    // levers go to rest, if they still stand as it held them.
+    for (const { component, action, done, with: sent } of read.requested) {
+      const kind = action === 'move the levers' && done ? KINDS.find(one => parts[one].name === component) : undefined
+      if (kind === undefined || held[kind]) continue
+      const now = leversOf(kind)
+      if (Object.keys(now).every(lever => typeof sent[lever] !== 'number' || now[lever] === sent[lever])) quarry[kind].run.steer!({})
+    }
+    return taken
+  }
+  /** On by one step of the session. Where a machine digs or empties, the hands do at each step of the place what its readings ask for. */
+  const step = (): void => {
+    for (let i = 0; i < PER; i++) {
+      for (const kind of KINDS) {
+        const d = doing[kind]
+        if (d === undefined) continue
+        const { run } = quarry[kind], next = hands(kind, d, quarry.steps, STEPS, readings(kind), run.settings)
+        if (next.doing === undefined) ends(kind); else doing[kind] = next.doing
+        run.steer!(next.levers)
+        if (next.set) run.set(next.set)
+      }
+      quarry.step()
+    }
+  }
+  /** What the engine told last of what the laws work out. Nobody else sets that: a machine cannot be put elsewhere or given stone by a
+   *  word, since its place, its load and the ground are one. */
+  let last: Named<Named<Data>> | undefined
+  const variables = (tasks: Named<Named<Data>>): Named<Named<Data>> => {
+    const stone = quarry.stone()
+    last = {
+      [started.engine]: { 'on the ground': tonnes(stone.ground), 'in the air': tonnes(stone.air) },
+      ...toldOf1('loader'), ...toldOf1('truck'), ...(parts.heap !== undefined && { [parts.heap]: { stone: tonnes(stone.heap) } }),
+    }
+    return { ...last, ...tasks }
+  }
+  const setByOther = (read: Read): string | undefined => {
+    for (const [name, said] of Object.entries(last ?? {})) {
+      const now = read.component(name)?.variables ?? {}
+      const other = Object.keys(said).find(variable => JSON.stringify(now[variable] ?? null) !== JSON.stringify(said[variable] ?? null))
+      if (other !== undefined) return `"${other}" of ${name}`
+    }
+    return undefined
+  }
+  /** Whether stone lies before the loader's bucket. */
+  const heapAhead = (): boolean => {
+    const { x, y, yaw } = quarry.loader.run.place!()
+    for (let ahead: number = AHEAD[0]; ahead <= AHEAD[1]; ahead += 0.5) if (quarry.loose(x + ahead * Math.cos(yaw), y + ahead * Math.sin(yaw)) > DEEP) return true
+    return false
+  }
+
+  const carriedOut = ({ component, action, from, with: sent, tried }: Requested): CarriedOut | Refusal => {
+    const kind = KINDS.find(one => parts[one].name === component || parts[one].stoneWork === component)
+    if (kind === undefined) return no('It is in no machine of this quarry.', 'Request it of the one in a wheel loader or a truck.')
+    const sat = parts[kind], { run, controls } = quarry[kind], q = readings(kind), d = doing[kind]
+    if (from !== sat.driver) return no('Only its driver moves it.', `Take the role ${sat.driver} and request it from there.`)
+    const now = (said: string): CarriedOut => {
+      if (tried) return { done: true, told: said }
+      const is = toldOf1(kind)
+      last = { ...last, ...is }
+      return { done: true, told: said, variables: is }
+    }
+    if (action === 'move the levers') {
+      const signals = controls.map(({ signal }) => signal), other = Object.keys(sent).find(lever => !signals.includes(lever) && typeof sent[lever] === 'number')
+      if (other !== undefined) return no(`It has no lever ${other}.`, `Send ${signals.join(', ')}.`)
+      const levers = { ...leversOf(kind), ...Object.fromEntries(signals.flatMap(lever => (typeof sent[lever] === 'number' ? [[lever, sent[lever]]] : []))) }
+      if (!tried) { ends(kind, ' A lever was moved, and that ended it.'); run.steer!(levers); held[kind] = false }
+      return now(`Its levers: ${signals.filter(lever => levers[lever] !== 0).map(lever => `${lever} ${levers[lever]}`).join(', ') || 'all at rest'}.${d === undefined ? '' : ` It was ${d.what === 'digs' ? 'digging' : 'emptying'}: the lever ended that.`}`)
+    }
+    if (d !== undefined) return no(`It ${d.what} now.`, 'Request it again when that has ended; or move a lever, which ends it.')
+    if (q.speed! >= STANDS) return no('It drives.', 'Let go of its levers, and request it again when it stands.')
+    const starts = (what: Doing['what'], said: string): CarriedOut => {
+      if (!tried) { doing[kind] = begins(what, quarry.steps, q); delete came[kind]; if (held[kind]) { run.steer!({}); held[kind] = false } }
+      return now(said)
+    }
+    if (action === 'dig') {
+      if (kind !== 'loader') return no('A truck does not dig.', 'Let a wheel loader fill it.')
+      if (q.load! > LOADED) return no('Its bucket holds stone.', 'Empty it first.')
+      if (!heapAhead()) return no('It stands at no heap.', `Drive up to the heap and face it: it digs straight ahead, where stone lies within ${AHEAD[1]} metres.`)
+      return starts('digs', 'It puts its bucket down, drives into the heap ahead and fills it.')
+    }
+    if (q.load! < EMPTY) return no('It is empty.', kind === 'loader' ? 'Dig first.' : 'Let a wheel loader fill it first.')
+    return starts('empties', kind === 'truck' ? 'It raises its body, and the stone runs out behind it.' : atTruck(q) ? 'It raises its bucket, drives in over the truck\'s side and empties it there.' : 'It raises its bucket and empties it where it stands.')
+  }
+
   return {
     compute: (until, read) => orRefuse(() => {
-      let q = letGo(quarryOf(read), read)
-      for (let n = stepsAt(read.computedTo) + 1; n <= stepsAt(until); n++) q = step(q, n)
-      return { variables: {
-        [read.engine]: { 'on the ground': q.ground },
-        ...Object.assign({}, ...[...q.machines.values()].map(variablesOf)) as Named<Named<Data>>,
-        ...Object.fromEntries([...q.heaps.values()].map(heap => [heap.name, { stone: heap.stone }])),
-        ...Object.fromEntries(q.tasks.map(task => [task.name, task.variables])),
-      } }
+      const fits = partsOf(read)
+      if (fits.loader.name !== parts.loader.name || fits.truck.name !== parts.truck.name) throw new Error('Its machines are read when it starts')
+      if (until === read.computedTo) { const other = setByOther(read); if (other !== undefined) throw new Error(`${other} is worked out by the laws of the quarry and cannot be set`) }
+      const taken = heeds(read, stepsAt(until) > stepsAt(read.computedTo)), tasks = new Map(fits.tasks.map(name => [name, read.component(name)!]).map(([name, here]) => [name as string, { at: (here as { where: { lon: number; lat: number } }).where, parameters: (here as { parameters: Named<Data> }).parameters, variables: (here as { variables: Named<Data> }).variables }]))
+      for (let n = stepsAt(read.computedTo) + 1; n <= stepsAt(until); n++) {
+        step()
+        if (n % COUNTED !== 0) continue
+        const now = heard(taken)
+        for (const [name, task] of tasks) {
+          const was = taskOf(task.parameters, task.variables)
+          if (now[was.carrier] === undefined) continue
+          // The list of who drove is not kept: taskOf leaves it empty.
+          const next = taskAfter(was, [task.at.lon, task.at.lat], now, 1)
+          if (next !== undefined) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }) })
+        }
+      }
+      return { variables: variables(Object.fromEntries([...tasks].map(([name, task]) => [name, task.variables]))) }
     }),
     carryOut: (request, read) => orRefuse(() => (request.component === read.engine
-      ? { done: true, told: 'What is not worked out in this quarry, and what is assumed.', tells: { 'left out': LEFT_OUT, assumed: ASSUMED } }
-      : carriedOut(request, quarryOf(read)))),
+      ? { done: true, told: 'What is not worked out in this quarry, and what is assumed.', tells: leftOut(file) }
+      : carriedOut(request))),
+    carries: read => ({ [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came } satisfies Work as unknown as Data } }),
   }
-}
-
-const carriedOut = ({ component, action, from, with: sent }: Requested, q: Quarry): CarriedOut | Refusal => {
-  const m = [...q.machines.values()].find(one => one.name === component || one.stoneWork === component)
-  if (m === undefined) return no('It is in no machine of this quarry.', 'Request it of the one in a wheel loader or a truck.')
-  if (from !== m.driver) return no('Only its driver moves it.', `Take the role ${m.driver} and request it from there.`)
-  const now = (next: Machine, told: string): CarriedOut => ({ done: true, told, variables: variablesOf(next) })
-  if (action === 'move the levers') {
-    const other = Object.keys(sent).find(lever => !(LEVERS as readonly string[]).includes(lever) && sent[lever] !== 0)
-    if (other !== undefined) return no(`The lever ${other} moves nothing in this quarry: what it does to the machine is not worked out here.`, `Send ${LEVERS.join(', ')}; and request ${m.digs ? 'dig or empty' : 'empty'} for the stone.`)
-    const levers: Levers = { ...m.levers, ...Object.fromEntries(LEVERS.flatMap(lever => (typeof sent[lever] === 'number' ? [[lever, sent[lever]]] : []))) }
-    return now({ ...m, levers }, `Its levers: ${LEVERS.map(lever => `${lever} ${levers[lever]}`).join(', ')}.`)
-  }
-  if (works(m)) return no(`It ${m.does} now.`, 'Request it again when it stands.')
-  if (!stands(m)) return no('It drives.', 'Let go of its levers, and request it again when it stands.')
-  if (action === 'dig') {
-    if (!m.digs) return no('A truck does not dig.', 'Let a wheel loader fill it.')
-    const heap = heapAt(q, m)
-    if (heap === undefined) return no('It stands at no heap.', 'Drive up to a heap: the bucket reaches it from the foot of the heap.')
-    if (heap.stone <= 0) return no('No stone is left in the heap.', 'Drive to another heap.')
-    if (m.load >= m.takes) return no('Its bucket is full.', 'Empty it first.')
-    return now({ ...m, does: 'digs', doesFor: 0 }, `It digs in ${heap.name}.`)
-  }
-  if (m.load <= 0) return no('It is empty.', m.digs ? 'Dig first.' : 'Let a wheel loader fill it first.')
-  const into = m.digs ? truckAt(q, m)?.name ?? heapAt(q, m)?.name : undefined
-  return now({ ...m, does: 'empties', doesFor: 0 }, into === undefined ? 'It empties onto the ground where it stands.' : `It empties into ${into}.`)
 }

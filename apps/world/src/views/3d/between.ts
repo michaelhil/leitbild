@@ -4,8 +4,9 @@
 // one told, so there is nearly always a place told before it and one after, and draws the straight way between those two. It never goes
 // on past the last place it was told: when nothing comes, what is drawn stands. What it draws is told to nobody: no request holds it.
 
-/** Where something is and how it is turned, as a look tells `at`: degrees, `turn` to the left from north. */
-export type Place = { readonly lon: number; readonly lat: number; readonly turn: number }
+/** Where something is and how it is turned, as a look tells `at`: degrees, `turn` to the left from north. `pitch` its nose down and `roll` its
+ *  left up, where its engine tells them; not set: it lies flat. */
+export type Place = { readonly lon: number; readonly lat: number; readonly turn: number; readonly pitch?: number; readonly roll?: number }
 type Told = { readonly time: number; readonly place: Place }
 
 /** m/s: what would have been faster than this from one place told to the next was put there, and did not drive. */
@@ -17,6 +18,9 @@ const LATE = 1
 const HOLDS = 12
 const metres = (a: Place, b: Place): number => Math.hypot((b.lon - a.lon) * Math.cos(a.lat * Math.PI / 180), b.lat - a.lat) * 111_195
 const mix = (a: number, b: number, share: number): number => a + (b - a) * share
+
+/** From one angle to another the short way. */
+const turned = (a: number, b: number, share: number): number => a + (((b - a) % 360 + 540) % 360 - 180) * share
 
 /** The places of one component as they were told, and where it is drawn at a moment of the session's time. */
 export const createWay = () => {
@@ -32,8 +36,9 @@ export const createWay = () => {
       const next = told.findIndex(one => one.time > time), after = told[next], before = next === -1 ? told.at(-1) : told[next - 1]
       if (before === undefined) return told[0]?.place
       if (after === undefined || metres(before.place, after.place) > FASTEST * (after.time - before.time) + 1) return before.place
-      const share = (time - before.time) / (after.time - before.time), a = before.place, b = after.place, turns = ((b.turn - a.turn) % 360 + 540) % 360 - 180
-      return { lon: mix(a.lon, b.lon, share), lat: mix(a.lat, b.lat, share), turn: a.turn + turns * share }
+      const share = (time - before.time) / (after.time - before.time), a = before.place, b = after.place
+      return { lon: mix(a.lon, b.lon, share), lat: mix(a.lat, b.lat, share), turn: turned(a.turn, b.turn, share),
+        ...(a.pitch === undefined && b.pitch === undefined ? {} : { pitch: turned(a.pitch ?? 0, b.pitch ?? 0, share) }), ...(a.roll === undefined && b.roll === undefined ? {} : { roll: turned(a.roll ?? 0, b.roll ?? 0, share) }) }
     },
   }
 }

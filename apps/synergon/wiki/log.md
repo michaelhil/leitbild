@@ -5009,3 +5009,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Compared once:** the middles the visuals name (0.5 m for the wheel loader, 1.25 m for the tipper truck) are those of the built bodies'
   footprints (0.50 and 1.25), and every joint name under `shows` is one the cards move a joint by.
 
+## 2026-12-28 · The quarry's laws and place go over to a session of the scenario model
+
+- **The laws of the wheel loader, the tipper truck, their ground and the worked place lie a second time in `packages/workplace`**, unchanged, for the engine of Leitbild's quarry
+  scenario; a test there holds each file equal to its file here. Synergon still reads its own files. That it reads the package instead, and the copies go, is a step of its own that waits.
+- **A new tool writes a worked place as one file** (`tools/place-for-engine.ts`): the scene, the ground with the hard floor, and the values the cards of its machines carry for their
+  simulations, with one checksum over all of it. [Deployment](50-implementation/deployment.md) says when it is run again.
+- **Noticed, and not changed:** the place is run with the values the loader's card carries, which are those of loose gravel (it rests at 36 degrees and stands 4 steeper), while the
+  component also has crushed stone's own (35 and 5) and the scene calls the heap crushed stone. Both weigh 1600 kg a cubic metre, so no tonne is counted differently.

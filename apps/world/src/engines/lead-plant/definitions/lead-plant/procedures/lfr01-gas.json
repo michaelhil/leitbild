@@ -102,9 +102,9 @@
           "Has the moisture stopped rising?"
         ],
         "cautions": [
-          "The eight switches \"Steam generator 1\" to \"Steam generator 8\" stand together in the panel \"LFR-01 controls\", under \"All controls\". Each also stands on the card of its steam generator pair.",
+          "The eight switches \"Steam generator 1\" to \"Steam generator 8\" stand together on the card of the unit, under \"All controls\".",
           "A steam generator on \"Isolated\" takes about 8 MW off the output. The reactor stays on.",
-          "The button \"Log\" lists every steam generator that was isolated, with its time.",
+          "\"Its last lines\" on the card of the unit lists every steam generator that a person isolated, with its time.",
           "One that is put back needs about 5 minutes. Do not wait for it.",
           "A leak leaves about 24 minutes from the alarm \"Much moisture in the gas\" to a vent at 80%.",
           "Each one that is isolated warms the relief tank by 2°C. The alarm \"Relief tank warm\" can come."

@@ -1,15 +1,22 @@
 {
   "form": "definition/1",
   "name": "quarry/work",
-  "means": "The work in a quarry: the code that moves its machines and the stone from heap to bucket, to truck and to the ground, and counts its tasks. The ground is flat and nothing stops a machine: its action \"leaves out\" tells what else is not worked out.",
-  "engine": { "code": "quarry", "moves": ["quarry/wheel-loader", "quarry/tipper-truck", "quarry/stone-work", "quarry/heap", "quarry/task"] },
+  "means": "The work in a quarry: the code that runs its wheel loader, its truck and its stone by the laws of the design site's machines, and counts its tasks. The stone lies in a ground that is dug and heaped, slides to its own slope and is never lost. Its action \"leaves out\" tells what is not worked out.",
+  "properties": {
+    "place from": { "means": "Where the place among its files is from, and what wrote it.", "is": "Written by the design site's tool apps/synergon/tools/place-for-engine.ts from the place's scene, its ground and hard floor (worlds/norway/places/halden-quarry*.json) and from the values the cards of the wheel loader and the tipper truck carry for their simulations. The heights: © Kartverket (CC BY 4.0), national 1 m heights, changed there; the outline © OpenStreetMap contributors (ODbL)." },
+    "laws from": { "means": "Where its laws are from.", "is": "packages/workplace: the design site's own files, unchanged." }
+  },
+  "engine": {
+    "code": "quarry",
+    "moves": ["quarry/wheel-loader", "quarry/tipper-truck", "quarry/stone-work", "quarry/heap", "quarry/task"],
+    "files": [{ "file": "quarry/places/halden-quarry.json", "checksum": "sha256:434003540e4f81ff54fcf4db697c9af32b1302d76e0198dab14a65231d0ed8e2" }]
+  },
   "variables": {
-    "on the ground": { "is": 0, "unit": "t", "means": "how much stone was tipped or fell anywhere but on a heap or in a truck" }
+    "on the ground": { "is": 0, "unit": "t", "means": "how much stone lies anywhere but in the heap, in the bucket or in the truck: tipped, or fallen beside" },
+    "in the air": { "is": 0, "unit": "t", "means": "how much stone is falling now" },
+    "work": { "sort": "data", "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs", "for": ["engine"] }
   },
   "actions": {
-    "leaves out": {
-      "means": "tell what is not worked out here, and what is assumed; read it before anything is judged by how a machine drives, digs or tips",
-      "tells": { "sort": "data", "means": "left out, and assumed: each a list of sentences" }
-    }
+    "leaves out": { "means": "tell what is not worked out here, and what is assumed; read it before anything is judged by how a machine drives, digs or tips", "tells": { "sort": "data", "means": "left out, and assumed: each a list of sentences" } }
   }
 }

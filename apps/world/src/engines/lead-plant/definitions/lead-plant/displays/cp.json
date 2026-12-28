@@ -162,6 +162,7 @@
       "means": "The values it writes, written by the same tool.",
       "is": {
       "list": [
+      { "label": "Mean speed · Condensate pumps", "quantity": "rotational-speed", "unit": "rpm", "ref": "cp.speed as a number", "variable": "cp.speed" },
       { "label": "Flow · Condensate pumps", "quantity": "flow", "unit": "kg/s", "ref": "cp.flow" },
       { "label": "Pumps running · Condensate pumps", "quantity": "count", "unit": "1", "ref": "cp.running" },
       {

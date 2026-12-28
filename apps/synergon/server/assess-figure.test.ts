@@ -14,9 +14,10 @@ import type { SceneView } from "../shared/scene-view.ts";
 import { eyeMark, figureMarks, renderMarks, wordMark, type Mark } from "../viewer/src/assess-figure.ts";
 import { dimensionAnchor, eyePoints, limitMargin, planeAxes, sayValue, sightLine, toRoom, worstEye, zoneEdges } from "../viewer/src/assess-geometry.ts";
 import { createViewingCheck } from "./assess.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+letGoWhenDone();
 
 let catalog: RoomCatalog, reply: CheckReply;
 /** The demo's view: a new scene each time, so a test may change it in place. */

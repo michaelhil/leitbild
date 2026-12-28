@@ -206,7 +206,20 @@
       "mediumKind": "electric-ac",
       "bindings": [{ "role": "conducting", "ref": "grid.energized", "quantity": "state", "unit": "", "turns": {} }]
       },
-      { "id": "DGB-BUSB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "DGB-BUSB",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dgb.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dgb.power"
+      }
+      ]
+      },
       {
       "id": "BUSB-BATB",
       "mediumKind": "electric-ac",

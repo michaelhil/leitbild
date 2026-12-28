@@ -7,7 +7,9 @@ import { hasOwnCheck } from './own-check.ts'
  */
 const oldWords: ReadonlyArray<{ readonly old: RegExp; readonly now: string; readonly except?: RegExp }> = [
   { old: /einsatz/i, now: 'Fieldwork' },
-  { old: /simulation[ -]?runs?(?!ning|time)/i, now: 'scene', except: /\.rs$|AGENTS\.md$/ },
+  // The laws of the design site's machines lie in packages/workplace unchanged, each held equal to its file there by a test: their
+  // words are that site's own, as they are in its folder.
+  { old: /simulation[ -]?runs?(?!ning|time)/i, now: 'scene', except: /\.rs$|AGENTS\.md$|^packages\/workplace\/src\/laws\// },
   // The English word stays where it is not ours: the procedures' own examples, Planning's frozen
   // case, the reactor's Rust (its text is part of its digest), and the instructions for assistants, which only the owner changes.
   // The folders of the scenario model are built beside the old code and say its word; the old code does not, until its day.
