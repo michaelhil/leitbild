@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, momentOf, roadsOf, shownOf } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, isBody, momentOf, roadsOf, shownOf } from "./visual.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -42,6 +42,26 @@ test("only what says a body and is somewhere is drawn; what the picture follows 
   expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), { map: { symbol: "car" } })).toBeUndefined(); expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), undefined)).toBeUndefined();
   expect(actionOf(CAR)).toBe("steer"); expect(actionOf({ "3d": { size: [1, 1, 1] } })).toBeUndefined();
   expect(momentOf(CAR, 12.37)).toBeCloseTo(12.3, 9); expect(momentOf(CAR, 12.3)).toBeCloseTo(12.3, 9); expect(momentOf(undefined, 12.37)).toBe(12.37);
+});
+
+test("the body a visual names is this page's library's by the last part of its name; a car that names none is a plain car, anything longer a body", () => {
+  const held = (of: string): Held => ({ name: "/x", of, contains: [], at: { lon: 11.4, lat: 59.1 } }), with3d = (more: object): Visuals => ({ "3d": { size: [4.5, 1.8, 1.5], ...more } });
+  expect(bodyOf(with3d({ body: "railway/electric-regional-train" }))).toBe("electric-regional-train");
+  expect(bodyOf(with3d({ body: "double-ended-car-ferry" }))).toBe("double-ended-car-ferry");
+  // what is no name of a component is no body: nothing of it goes into an address
+  for (const body of ["../secret", "a b", "A/B", "a//b", "", 7, { of: "x" }]) expect(bodyOf(with3d({ body }))).toBeUndefined();
+  expect(bodyOf(with3d({}))).toBeUndefined(); expect(bodyOf(undefined)).toBeUndefined();
+  // a scenario says it for one use, as a parameter the visual follows; where that is set it counts before what the visual names for good
+  const follows = with3d({ body: "double-ended-car-ferry", colour: "#102030", shows: { body: "body" } });
+  const car = shownOf(held("traffic/vehicle"), CAR)!, patrol = shownOf({ ...held("traffic/vehicle"), parameters: { body: "emergency/police-patrol-car" } }, follows)!;
+  expect(shownOf(held("traffic/vehicle"), follows)!.body).toBe("double-ended-car-ferry"); expect(shownOf({ ...held("traffic/vehicle"), parameters: { body: "../x" } }, follows)!.body).toBeUndefined();
+  expect(car).toMatchObject({ size: [4.5, 1.8, 1.5], colour: "#1f6f8b" }); expect(car.body).toBeUndefined(); expect(isBody(car)).toBe(false);
+  expect(patrol).toMatchObject({ body: "police-patrol-car", colour: "#102030" }); expect(isBody(patrol)).toBe(true);
+  // a train or a ship that names no body is a box of its size, not a car; a size that says only how long is as wide and high as a car
+  const ship = shownOf(held("sea/ship"), { "3d": { size: [142.9, 20.7, 23.5], colour: "red" } })!, long = shownOf(held("x"), { "3d": { size: [30] } })!;
+  expect(isBody(ship)).toBe(true); expect(ship.colour).toBeUndefined(); expect(long.size).toEqual([30, 1.8, 1.5]);
+  // its length, where the visual follows one, is the first of its size
+  expect(shownOf({ ...held("x"), parameters: { length: 9 } }, { "3d": { size: [4.5, 2, 2], shows: { length: "length" } } })!.size).toEqual([9, 2, 2]);
 });
 
 test("the road a vehicle is on is taken only as the visual names it and as an edition calls a road; the engine's edition is the checksum of its list", () => {

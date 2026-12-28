@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-drive",
-  "means": "The middle of Halden with its cars, and two of them that a person or an AI may take and steer from the cab. Whoever has a cab sees the traffic round it; whoever has the desk sees the same cars at the same places. The roads are the real ones; the cars are invented. There are no people on foot, no houses that a car could hit, and the ground is flat. Beyond the middle of the town the roads go on for some three kilometres, as far as the traffic's edition of the map has them; the invented cars stay in the middle, and a car steered past the last road drives free.",
+  "means": "The middle of Halden with its cars, and four vehicles that a person or an AI may take and steer from the cab: two cars, a patrol car and a tipper truck. Whoever has a cab sees the traffic round it; whoever has the desk sees the same cars at the same places. The roads are the real ones; the cars are invented. There are no people on foot, no houses that a car could hit, and the ground is flat. Beyond the middle of the town the roads go on for some three kilometres, as far as the traffic's edition of the map has them; the invented cars stay in the middle, and a car steered past the last road drives free.",
   "at": { "lon": 11.39, "lat": 59.125, "up": 0 },
   "session": { "time": 0, "speed": 1, "date": "2026-06-15T08:00:00.000Z" },
   "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Halden, at the wheel" } },
@@ -12,7 +12,9 @@
       "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 600 } },
       "contains": {
         "blue car": { "of": "traffic/vehicle", "at": { "lon": 11.39, "lat": 59.125, "turn": 0 }, "parameters": { "label": "Blue car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } },
-        "other car": { "of": "traffic/vehicle", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "Other car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } }
+        "other car": { "of": "traffic/vehicle", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "Other car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } },
+        "patrol car": { "of": "traffic/vehicle", "at": { "lon": 11.3885, "lat": 59.1262, "turn": 0 }, "parameters": { "label": "Patrol car", "length": 4.96, "body": "emergency/police-patrol-car" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } },
+        "truck": { "of": "traffic/vehicle", "at": { "lon": 11.388, "lat": 59.1235, "turn": 0 }, "parameters": { "label": "Tipper truck", "length": 8.71, "body": "machine/tipper-truck" }, "contains": { "cab": { "role": { "sees": [ ".." ] } } } }
       }
     }
   }

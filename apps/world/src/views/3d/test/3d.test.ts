@@ -100,7 +100,7 @@ test('hands off, or a way to the server that is lost: the car is steered at rest
 test('what a view may draw and go along with is said in visuals: a car has a body, a cab an eye', async () => {
   const session = await begin(), watch = await pageOf(session, 'person one').take(CAB)
   await session.pass(1)
-  expect(toGoAlong(watch.components, definitions)).toEqual([{ name: CAR, label: 'Blue car' }, { name: '/roads/other car', label: 'Other car' }])
+  expect(toGoAlong(watch.components, definitions)).toEqual([{ name: CAR, label: 'Blue car' }, { name: '/roads/other car', label: 'Other car' }, { name: '/roads/patrol car', label: 'Patrol car' }, { name: '/roads/truck', label: 'Tipper truck' }])
   expect(notDrawn(watch.components, definitions)).toEqual([])
   const plain = new Map([...definitions].map(([name, one]) => [name, name === 'traffic/car#1' ? { ...one, visuals: { map: {} } } : one]))
   expect(notDrawn(watch.components, plain)).toEqual([definitions.get('traffic/car#1')!.means])
