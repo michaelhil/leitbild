@@ -32,7 +32,7 @@
   const learn = (of: string | undefined): void => {
     if (of === undefined || learning.has(of)) return
     learning.add(of)
-    void client.definition(of).then(definition => { if (definition === undefined) learning.delete(of); else definitions = new Map(definitions).set(of, definition) })
+    void client.definition(of).then(definition => { if (definition === undefined) { learning.delete(of); return } definitions = new Map(definitions).set(of, definition); shown.learn(definitions) })
   }
   const hear = (watch: Watch): void => {
     const seen = seenBy(watches)

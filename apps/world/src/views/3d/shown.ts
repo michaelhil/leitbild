@@ -18,18 +18,28 @@ const standsAt = (held: Held, visual?: Visual): Place | undefined => {
 
 export const createShown = (behind?: number) => {
   const ways = new Map<string, { readonly body: Body; readonly way: ReturnType<typeof createWay> }>(), moment = createMoment(behind)
+  /** What was heard last: all that the roles saw, and the time it was. */
+  let last: { readonly all: ReadonlyMap<string, Held>; readonly time: number } | undefined
+  /** Where a component is at this time, on its way or as the beginning of one. One that has no body or is nowhere has no way. */
+  const goes = (name: string, held: Held, definitions: Definitions, time: number): void => {
+    const visual = visual3d(definitionOf(held, definitions)), body = bodyOf(visual, held), place = body && standsAt(held, visual)
+    if (body === undefined || place === undefined) { ways.delete(name); return }
+    const way = ways.get(name)?.way ?? createWay()
+    way.hear(momentOf(visual, time), place)
+    ways.set(name, { body, way })
+  }
   return {
     /** All that the roles see at this time of the session. What is not among it any more is not drawn any more. */
     hear: (all: ReadonlyMap<string, Held>, definitions: Definitions, time: number, now: number): void => {
+      last = { all, time }
       moment.hear(time, now)
       for (const name of ways.keys()) if (!all.has(name)) ways.delete(name)
-      for (const [name, held] of all) {
-        const visual = visual3d(definitionOf(held, definitions)), body = bodyOf(visual, held), place = body && standsAt(held, visual)
-        if (body === undefined || place === undefined) { ways.delete(name); continue }
-        const way = ways.get(name)?.way ?? createWay()
-        way.hear(momentOf(visual, time), place)
-        ways.set(name, { body, way })
-      }
+      for (const [name, held] of all) goes(name, held, definitions, time)
+    },
+    /** A definition came: what was heard before it and is not drawn yet may be drawn now. While the time stands nothing is told again, and it
+     *  would never be. What is drawn already goes on its way as it was. */
+    learn: (definitions: Definitions): void => {
+      if (last !== undefined) for (const [name, held] of last.all) if (!ways.has(name)) goes(name, held, definitions, last.time)
     },
     /** What to draw now, in real seconds. */
     at: (now: number): readonly Drawn[] => {
