@@ -112,6 +112,7 @@ export const lfrEvents = [
   { id: 'safety-valve-sticks', label: 'Safety valve 1 sticks open', what: 'Steam generator 1 blows its steam into the air, and the plant loses water.', group: 'steam', back: 'safety-valve-shuts' },
   { id: 'safety-valve-shuts', label: 'Safety valve 1 shuts again', what: 'It opens and shuts by its pressure again.' },
   { id: 'lead-pump-stops', label: 'One lead pump stops', what: 'The first lead pump that runs loses its motor. The crew can start it again.', group: 'lead' },
+  { id: 'lead-pump-seizes', label: 'A lead pump seizes', what: 'The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew.', group: 'lead' },
   { id: 'all-lead-pumps-stop', label: 'All lead pumps stop', what: 'Lead then flows only by its own warmth. The crew can start them again.', group: 'lead' },
   { id: 'slag-loosens', label: 'Slag drifts to the core', what: 'Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew.', group: 'lead' },
   { id: 'vessel-leaks', label: 'The vessel leaks', what: 'Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew.', group: 'lead' },

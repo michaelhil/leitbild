@@ -19,7 +19,7 @@ export const startingOrders: Readonly<Record<string, number | boolean>> = {
   'OX.dosersAutomatic': true, 'OX.doserDemand': 0, 'OX.hydrogen': false, 'OX.airLeak': false, 'CORE.slagLoosens': false, 'CORE.outletAReadsLow': false, 'CORE.outletBReadsHigh': false, 'CORE.inletReadsLow': false, 'COLD.bottomReadsHigh': false, 'CORE.outletASilent': false, 'CORE.outletBSilent': false, 'CORE.inletSilent': false, 'COLD.bottomSilent': false, 'COLD.vesselLeaks': false, 'OX.sensorDrifts': false, 'DGA.start': false, 'DGB.start': false, 'DGA.fails': false, 'DGB.fails': false,
   'PROT.manualTrip': false, 'CORE.tripOrder': false,
   ...Object.fromEntries(repairs.map(({ order }) => [order, false])),
-  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100]])),
+  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100], [`LP${unit}.seizes`, false]])),
 }
 
 /** One step, with each half's heat account of it. */
@@ -37,7 +37,7 @@ export const stepPlant = (state: PhysicsState, orders: Orders, seconds: number):
 
 /** Each pair's readings, by the readings of its two units: their sum, their mean, or the lower or higher of them. */
 const ofPair: Readonly<Record<string, 'sum' | 'mean' | 'least' | 'most'>> = {
-  'SG.heat': 'sum', 'SG.leadOutletTemperature': 'least', 'SG.coldestTubeTemperature': 'least', 'SG.frozenShut': 'most', 'SG.steamTemperature': 'mean', 'SG.steamFlow': 'sum', 'SG.leadFlow': 'sum',
+  'SG.heat': 'sum', 'SG.leadOutletTemperature': 'least', 'SG.coldestTubeTemperature': 'least', 'SG.frozenShut': 'most', 'SG.steamTemperature': 'mean', 'SG.steamFlow': 'sum', 'SG.leadFlow': 'sum', 'SG.tubesCovered': 'least',
   'FV.position': 'mean', 'FV.flow': 'sum', 'SV.position': 'mean', 'SV.flow': 'sum',
 }
 const unitReading: Readonly<Record<string, string>> = { 'SG.leadFlow': 'LP.flow', 'FV.position': 'SG.feedValvePosition', 'FV.flow': 'SG.feedFlow', 'SV.position': 'SG.steamValvePosition', 'SV.flow': 'SG.steamFlow' }

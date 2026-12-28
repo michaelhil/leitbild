@@ -492,3 +492,35 @@ test('a unit saved while a pump runs down, and again after the trip, runs on as 
   both(unit => unit.run(300))
   expect(reopened.save()).toEqual(unbroken.save())
 })
+
+test('three, four or five steam generators isolated at once at full power: the unit runs back to what the others take, nothing trips, no alarm comes, and no limit is near', () => {
+  // Reckoned by hand. Each unit left in service goes on taking its eighth of full power, for lead and water come to it as before: with three
+  // isolated the reactor ends at 62.5 %, with four at 50 %, with five at 37.5 %. The rods hold the core outlet at 550 °C. Lead comes back from an
+  // isolated unit as hot as it went in, 549 °C, and from the others at 420 °C: the cold pool ends at their mean, 468, 485 and 501 °C, under the
+  // 520 °C at which the unit says that its steam generators take too little (poolHotAtPowerC; six isolated would end at 517 °C, seven pass it).
+  // The turbine gets that share of the steam and gives a little less than that share of its 57.5 MW, for it works worse at part load: never less than 85 % of it.
+  // The limits a swing must not touch are the unit's own: cladding 600 °C (alarm), core outlet 590 °C (trip), steam header 17.5 MPa (alarm),
+  // lead 380 °C (alarm for cold lead), and the safety valves of the isolated units, which a unit isolated in its order (feed first, steam 15 s later) does not lift.
+  for (const isolated of [[1, 2, 3], [1, 3, 5, 7], [1, 2, 3, 4, 5]]) {
+    const { read, is, order, run, firstCause, alarms } = operate(), share = (8 - isolated.length) / 8, fullMw = read('TG.electricPower')
+    run(30)
+    for (const unit of isolated) order(`SG${unit}.isolate`, true)
+    let hottest = 0, second = 0
+    run(1_800, () => {
+      second++
+      hottest = Math.max(hottest, read('CORE.claddingTemperature'))
+      expect([isolated, second, firstCause(), alarms()]).toEqual([isolated, second, undefined, []])
+      expect(read('CORE.claddingTemperature')).toBeLessThan(valueOf('claddingAlarmC')); expect(read('CORE.outletTemperature')).toBeLessThan(valueOf('outletTripC'))
+      expect(read('HDR.pressure')).toBeLessThan(valueOf('headerHighMpa')); expect(read('COLD.coldestLead')).toBeGreaterThan(valueOf('coldLeadAlarmC'))
+      expect(read('COLD.temperature')).toBeLessThan(valueOf('poolHotAtPowerC'))
+      expect(units.filter(unit => is(`SG${unit}.safetyValveOpen`))).toEqual([]); expect([is('TG.tripped'), is('TG.onLine')]).toEqual([false, true])
+      // 17 seconds after the order they read "Isolated", and no other does.
+      if (second >= 30) expect(units.filter(unit => is(`SG${unit}.isolated`))).toEqual(isolated)
+    })
+    within(read('CORE.neutronPower'), 100 * share, 2); within(read('CORE.outletTemperature'), 550, 1)
+    within(read('COLD.temperature'), (isolated.length * 549 + (8 - isolated.length) * 420) / 8, 3)
+    expect(read('TG.electricPower')).toBeLessThanOrEqual(share * fullMw); expect(read('TG.electricPower')).toBeGreaterThan(0.85 * share * fullMw)
+    // The cladding is hottest in the second minute, while the cold pool warms faster than the rods follow: more with every unit more, and far from its alarm.
+    expect(hottest).toBeGreaterThan(575); expect(hottest).toBeLessThan(valueOf('claddingAlarmC') - 10)
+  }
+}, 120_000)

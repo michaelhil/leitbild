@@ -34,7 +34,7 @@ export type Eight<T> = readonly [T, T, T, T, T, T, T, T]
 export const eight = <T>(make: (index: number) => T): Eight<T> => [0, 1, 2, 3, 4, 5, 6, 7].map(make) as unknown as Eight<T>
 
 /** The lead through one steam generator: forwards from the hot pool, or backwards from the leg behind it. */
-export interface LeadThrough { /** Below zero: backwards. */ readonly kgPerS: number; /** Of the lead where it enters. */ readonly enteringC: number }
+export interface LeadThrough { /** Below zero: backwards. */ readonly kgPerS: number; /** Of the lead where it enters. */ readonly enteringC: number; /** The share of its tubes that stands in lead: only those take heat. */ readonly covered: number }
 
 /** From the lead side to the steam side. */
 export interface FromLead {
@@ -92,4 +92,4 @@ export interface FromSteam {
 export interface HeatBook { readonly storedKj: number; readonly inKw: number; readonly outKw: number }
 
 /** The layout of the saved state (state.ts); it changes with it, and a save of another layout is refused. */
-export const stateLayout = 17
+export const stateLayout = 18

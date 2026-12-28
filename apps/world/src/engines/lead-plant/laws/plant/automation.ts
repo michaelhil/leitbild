@@ -113,7 +113,7 @@ const safetyFunctions = [
  */
 export const followsFrom: ReadonlyMap<string, ReadonlyArray<string>> = new Map<string, ReadonlyArray<string>>([
   ...units.flatMap((unit): ReadonlyArray<readonly [string, ReadonlyArray<string>]> => [
-    [`alarm-pump-off-${unit}`, [`alarm-tube-broken-${unit}`, `alarm-bus-${unit % 2 === 1 ? 'a' : 'b'}`, 'alarm-pumps-off']],
+    [`alarm-pump-off-${unit}`, [`alarm-pump-stuck-${unit}`, `alarm-tube-broken-${unit}`, `alarm-bus-${unit % 2 === 1 ? 'a' : 'b'}`, 'alarm-pumps-off']],
     [`alarm-cold-leg-${unit}`, ['alarm-cold-legs']],
     [`alarm-feed-held-${unit}`, ['alarm-feeds-held']],
   ]),
@@ -189,6 +189,9 @@ export const lfrAutomation = {
       effects: [writes('break-order', `SG${unit}.tubeBreak`), writes('pump-stops', `LP${unit}.run`, false), writes('isolates', `SG${unit}.isolate`)],
     })),
 
+    // A rotor that stands fast: its motor protection takes the motor off, and the switch goes with it, so that nobody reads "run" on a pump that cannot.
+    ...units.map(unit => ({ id: `pump-stuck-${unit}`, label: `Lead pump ${unit} taken off: its rotor is stuck`, ruleClass: 'protection', delayMs: 0, condition: is(`LP${unit}.stuck`), effects: [writes('pump-off', `LP${unit}.run`, false)] })),
+
     // Water in the steam line would reach the turbine and fill the header. Back in service with its valve still stuck, it does so again.
     ...units.map(unit => ({
       id: `water-isolates-${unit}`, latch: false, resetWhenClear: true, label: `Steam generator ${unit} isolated: water came, not steam`, ruleClass: 'protection', delayMs: 10_000,
@@ -219,6 +222,8 @@ export const lfrAutomation = {
     alarm('bank-b', 'protection', 'high', 'Spring bank not in', 'The bank of light rods has not reached the bottom in time. Watch neutron power.', valueOf('shutdownRodFallS'), all(tripped, reads('RODS.lightRodsIn', '==', false))),
 
     ...units.map(unit => alarm(`pump-off-${unit}`, 'lead', 'medium', `Lead pump ${unit} stopped`, `The motor of lead pump ${unit} is off. If its bus has power and no tube beside it is broken, start it again, on its card. At power a second pump lost trips the reactor.`, 1, reads(`LP${unit}.driven`, '==', false))),
+    // Its stop within a second is what tells it from a pump whose motor is off: that one runs down for seven.
+    ...units.map(unit => alarm(`pump-stuck-${unit}`, 'lead', 'high', `Lead pump ${unit} seized`, `The rotor of lead pump ${unit} stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.`, 0, is(`LP${unit}.stuck`))),
     alarm('pumps-off', 'lead', 'high', 'Lead pumps stopped', 'Three or more of the eight are off, though their buses have power. The list in the box "The unit now" names them. Start them again, on their cards.', 1, reads('CORE.pumpsOff', '>=', manyFrom)),
     // One that was just started is up to speed before that.
     ...units.map((unit, index) => alarm(`pump-${unit}`, 'lead', 'medium', `Lead pump ${unit} slow`, `Lead pump ${unit} runs far below the speed asked for. A second slow pump trips the reactor.`, 10, all(pumpsSlow[index]!, is(`LP${unit}.driven`)))),
@@ -268,7 +273,9 @@ export const lfrAutomation = {
     // A vessel that leaks. The detector between the walls tells it first; the levels of a tight plant move by the lead pumps alone, and never so far.
     alarm('lead-between-walls', 'lead', 'high', 'Lead between the vessel\'s walls', `The detector at the lowest point of the guard vessel stands in lead: the vessel leaks, and no hand can mend it. Trip the reactor, and ${slowPumps}. Both pools fall until the lead outside the wall stands as high as they do, after about an hour. The guard vessel is close enough to leave the tubes of the steam generators under lead then, as long as the lead pumps run slowly or stand. The gas over the lead gets the room the lead leaves: the argon supply opens, and for about half an hour the gas pressure stands below its alarm all the same.`, 2, is('COLD.leadBetweenWalls')),
     alarm('level-low', 'lead', 'medium', 'Lead level low', `The hot pool stands below ${levelLow} % of its gauge. A tight vessel never reads so little, whatever its lead pumps do: look whether lead stands between the vessel's walls. If the reactor is on, trip it, and ${slowPumps}. Below ${levelVeryLow} % the reactor trips by itself.`, 5, reads('HOT.level', '<', levelLow)),
-    alarm('level-very-low', 'lead', 'high', 'Lead level very low', `The hot pool stands below ${levelVeryLow} % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: ${slowPumps}, or stop them. With tubes that stand dry this calculation goes on as if they were covered: below 48 % it no longer shows what a real plant would do.`, 2, reads('HOT.level', '<', levelVeryLow)),
+    alarm('level-very-low', 'lead', 'high', 'Lead level very low', `The hot pool stands below ${levelVeryLow} % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: ${slowPumps}, or stop them. If they stay fast, less lead comes over the edges of the steam generators than they draw, and the upper tubes stand dry: the alarm "SG tubes stand dry" then says so.`, 2, reads('HOT.level', '<', levelVeryLow)),
+    // Only after a leak, and only with fast pumps: the hot pool of a tight vessel stands 40 cm or more over the edges of the steam generators, whatever its pumps do.
+    alarm('tubes-dry', 'lead', 'high', 'SG tubes stand dry', `The lead pumps draw more lead than comes into the steam generators: the hot pool stands only a few centimetres over the edges of their inlets, at the top of their tubes. So the pumps have drawn down the lead inside the steam generators, and the tubes above it are dry and take no heat. "Tubes under lead", in the detail of each pair, says what share is left. Put the lead pumps on automatic, which runs them slowly after a trip, or slow or stop them by hand: within a minute the lead covers the tubes again. Not calculated: a pump that draws gas once its steam generator is empty.`, 2, reads('HOT.tubesCovered', '<', 100)),
 
     ...units.map(unit => alarm(`tube-broken-${unit}`, 'gas', 'high', `SG ${unit} tube broken`, `The unit is isolated by itself: feedwater, steam and lead pump ${unit}. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.`, 0, is(`SG${unit}.tubeBreak`))),
     alarm('gas-low', 'gas', 'medium', 'Gas pressure low', 'Below the pressure outside, air gets in at the seals, and its oxygen goes into the lead. Bring back the argon supply, or cool more slowly.', 5, reads('VESSEL.coverGasPressure', '<', pa('coverGasLowMpa'))),

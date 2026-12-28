@@ -9,6 +9,8 @@ import { eight, leadHeatCapacity, leadHeatKw, type Eight } from './contract.ts'
 // volume is mixed, holds its lead and the steel in it, and is solved in the order the lead meets it.
 // The lead inside the generators belongs to the steam side. Left out: finer layers in the pools.
 // Last, a vessel that leaks: lead that runs out through a crack and stands between the vessel and its guard vessel.
+// Lead enters a steam generator over an edge at the top of its tubes: a hot pool that stands low over that edge lets in
+// less than fast pumps draw, and under it none. That is part of the flow.
 
 /** Of lead at this temperature, kg/m³ (lead handbook, table 2.19.1). */
 export const leadDensity = (celsius: number): number => 11_441 - lighterPerK * (celsius + 273.15)
@@ -28,6 +30,8 @@ export const circuitSchema = z.object({
   upperKg: z.number().positive(), upperC: z.number(),
   /** Lead that has run out through a crack of the vessel and stands between it and the guard vessel. It is as warm as the standing lead behind the wall, and its heat is counted with that. */
   gapKg: z.number().nonnegative(),
+  /** The share of each steam generator's tubes that stands in lead, as the last step's flow left it: all of them, unless less lead comes over the edge of its inlet than its pump draws. */
+  covered: z.array(z.number().min(0).max(1)).length(8),
 }).strict()
 export type Circuit = z.infer<typeof circuitSchema>
 
@@ -85,9 +89,13 @@ const coast = (circuit: Circuit, index: number, seconds: number): number => {
   for (let part = 0; part < parts; part++) speed = Math.max(0, speed - (pumpTorque(speed, circuit.legKgPerS[index]!, circuit.legC[index]!) + valueOf('leadPumpDragShare')) / valueOf('leadPumpHalvingS') * seconds / parts)
   return speed
 }
-/** A pump's speed after a step: toward the speed asked while driven. The drive cannot brake, so slowing down takes at least as long as running down: without its motor a pump falls faster, and the lead of all legs turns back for a second or two. */
-const stepSpeed = (circuit: Circuit, index: number, driven: boolean, asked: number, seconds: number): number => {
+/**
+ * A pump's speed after a step: toward the speed asked while driven. The drive cannot brake, so slowing down takes at least as long as running down: without its motor a pump falls faster, and the lead of all legs turns back for a second or two.
+ * A rotor that has seized stands within a second from full speed, flywheel and all, and stays so: from then on its leg is that of a pump that stands.
+ */
+const stepSpeed = (circuit: Circuit, index: number, { driven, asked, seized }: PumpTask, seconds: number): number => {
   const speed = circuit.speeds[index]!
+  if (seized) return Math.max(0, Math.min(coast(circuit, index, seconds), speed - seconds / valueOf('leadPumpSeizesS')))
   if (!driven) return coast(circuit, index, seconds)
   if (asked < speed) return Math.min(speed, Math.max(asked, speed - slowingPerS * seconds, coast(circuit, index, seconds)))
   const next = Math.min(asked, speed + drivePerS * seconds)
@@ -120,55 +128,103 @@ const startColdLevelM = wellEndM + (valueOf('coreLossPa') / gravity + leadDensit
 const coldLevel = ({ coldKg, coldC, upperKg, upperC }: Circuit): number => startColdLevelM + (coldKg / leadDensity(coldC) - startColdKg / ratedDensity + upperKg / leadDensity(upperC) - startUpperKg / startUpperDensity) / coldM2
 export const levelsM = (circuit: Circuit): { readonly hot: number; readonly cold: number } => ({ hot: hotLevel(circuit.hotKg, circuit.hotC) - hotLevelM, cold: coldLevel(circuit) - startColdLevelM })
 
-/** What the columns of lead push with, Pa: up through the core, and down through a generator and its leg. */
+/**
+ * The inlet of a steam generator. Lead runs in over the rounded upper edge of its shell, at the top of its tubes, and falls down its hollow
+ * middle; from there it passes outwards between the tubes. As long as the hot pool stands well over that edge, the edge takes nothing. With
+ * little lead over it, it passes what a rounded overflow edge passes, and no more; with none, nothing. A pump that draws more than that
+ * draws down the lead inside its generator instead, and the tubes above that lead stand dry.
+ * Reckoned by hand before it was run:
+ *   Full flow is 922 kg/s, 0.089 m³/s of hot lead. An edge of 6.0 m passes 2.1 × 6.0 × depth^1.5: with the 4 cm at which the reactor trips
+ *   0.101 m³/s, 113 % of full flow, and just the full flow with 3.7 cm. So nothing changes down to the trip, and a tight vessel, which
+ *   never has less than 40 cm over the edges, is far from it.
+ *   After a leak with the pumps left fast by hand the hot pool stays over the edges, where it fell 25 cm under them before this was law:
+ *   20 minutes after the pumps were set fast the two pools hold 7.29 m together, so the cold pool stands at 3.80 m and 0.32 m over the hot
+ *   one, where it stood 0.76 m over it for 7,270 kg/s. Losses go with the flow to the power of 1.9: 7,270 × (0.32 / 0.76)^(1/1.9) = 4,600 kg/s
+ *   through the core, 62 % of full flow, and the eight edges pass that with 2.7 cm over them: the hot pool reads 49.3 %.
+ *   A pump at full speed gives 1.19 of its rated head at that flow, 166 kPa, and its leg takes 26 kPa: 140 kPa hold the lead inside the
+ *   generator 1.36 m under the cold pool, at 2.44 m. The tubes reach from 1.54 to 3.46 m: 47 % of them stand in lead.
+ *   When the leak has ended and the lead has cooled, the cold pool stands at 3.66 m: 3,400 kg/s, 2.2 cm over the edges.
+ * Left out: the lead that leaves a generator as it is drawn down, up to 7.4 t each, which would lift both pools by up to 2.7 cm for each
+ * generator; a pump that draws gas once its generator and its well are empty; and lead that falls past dry tubes (tubesWetLeastPercent).
+ */
+const edgeM = valueOf('steamGeneratorTubesTopM'), coilM = valueOf('steamGeneratorTubes') * valueOf('tubeSpacingMm') / 1_000
+const edgeM3PerS = valueOf('inletEdgeFlow') * valueOf('generatorInletEdgeM'), leastCovered = valueOf('tubesWetLeastPercent') / 100
+/** What comes over the edge of one generator with the hot pool as it stands, kg/s. */
+const overEdge = ({ hotKg, hotC }: Circuit): number => leadDensity(hotC) * edgeM3PerS * Math.max(0, hotLevel(hotKg, hotC) - edgeM) ** 1.5
+
+/** What the columns of lead push with, Pa: up through the core, and down through a generator and its leg. Lead that runs backwards through a generator leaves it over the edge of its inlet, however low the hot pool stands. */
 const columnsPa = (circuit: Circuit, index?: number): number => {
   const hot = leadDensity(circuit.hotC), hotM = hotLevel(circuit.hotKg, circuit.hotC), overWells = leadDensity(circuit.upperC) * (coldLevel(circuit) - wellEndM)
   return index === undefined ? gravity * (leadDensity(circuit.coldC) * wellEndM + overWells - hot * hotM)
-    : gravity * (hot * (hotM - generatorM) + leadDensity(circuit.legC[index]!) * (generatorM - wellEndM) - overWells)
+    : gravity * (hot * (Math.max(hotM, edgeM) - generatorM) + leadDensity(circuit.legC[index]!) * (generatorM - wellEndM) - overWells)
 }
 
-/** The nine flows after a step, with the levels they lead to; undefined where none is found that agrees with all. Newton's method; the levels join the streams, and are taken out of the equations first. */
-const stepFlows = (circuit: Circuit, speeds: ReadonlyArray<number>, frozenPa: ReadonlyArray<number>, coreLossTimes: number, seconds: number): { readonly core: number; readonly legs: number[] } | undefined => {
+/**
+ * The nine flows after a step, with the levels they lead to; undefined where none is found that agrees with all. Newton's method; the levels join the streams, and are taken out of the equations first.
+ * `mostKgPerS` is what the edge of a generator's inlet passes. A leg that would take more is held at that, and the others are sought anew with it: `covered` then says how much of
+ * its tubes the lead inside the generator still reaches. It is taken with the hot pool as it stood before the step of 0.1 s: in one such step the lead over the edges goes a quarter of the way to where it settles, at most, so nothing swings.
+ */
+const stepFlows = (circuit: Circuit, speeds: ReadonlyArray<number>, frozenPa: ReadonlyArray<number>, coreLossTimes: number, seconds: number, mostKgPerS: number): { readonly core: number; readonly legs: number[]; readonly covered: number[] } | undefined => {
   const lossOfCore = coreLoss * coreLossTimes, corePush = columnsPa(circuit), legPush = units.map((_unit, index) => columnsPa(circuit, index))
   const levelPa = gravity * seconds * (1 / hotM2 + 1 / coldM2), inertia = { core: coreInertia / seconds, leg: legInertia / seconds }
-  let core = circuit.coreKgPerS
-  const legs = [...circuit.legKgPerS]
-  for (let round = 0; round < 40; round++) {
-    const intoCold = legs.reduce((sum, flow) => sum + flow, 0) - core, back = levelPa * intoCold
-    const coreSlope = inertia.core + lossPower * lossOfCore * Math.abs(core) ** (lossPower - 1)
-    const coreMiss = inertia.core * (core - circuit.coreKgPerS) + lossOfCore * core * Math.abs(core) ** (lossPower - 1) - corePush - back
-    const lines = legs.map((flow, index) => {
-      const pump = pumpHead(speeds[index]!, flow, circuit.legC[index]!), loss = legLoss + frozenPa[index]! / ratedKgPerS ** lossPower
-      return {
-        miss: inertia.leg * (flow - circuit.legKgPerS[index]!) + loss * flow * Math.abs(flow) ** (lossPower - 1) - legPush[index]! - pump.pa + back,
-        slope: inertia.leg + lossPower * loss * Math.abs(flow) ** (lossPower - 1) - pump.slope,
-      }
-    })
-    const change = (coreMiss / coreSlope - lines.reduce((sum, { miss, slope }) => sum + miss / slope, 0)) / (1 + levelPa * (1 / coreSlope + lines.reduce((sum, { slope }) => sum + 1 / slope, 0)))
-    let furthest = Math.abs((coreMiss - levelPa * change) / coreSlope)
-    core -= (coreMiss - levelPa * change) / coreSlope
-    lines.forEach(({ miss, slope }, index) => {
-      const move = (miss + levelPa * change) / slope
-      legs[index]! -= move
-      furthest = Math.max(furthest, Math.abs(move))
-    })
-    if (furthest < 1e-7) return { core, legs }
+  /** What a leg's flow is off by, Pa, and how that grows with the flow. */
+  const lineOf = (flow: number, index: number, back: number): { readonly miss: number; readonly slope: number } => {
+    const pump = pumpHead(speeds[index]!, flow, circuit.legC[index]!), loss = legLoss + frozenPa[index]! / ratedKgPerS ** lossPower
+    return {
+      miss: inertia.leg * (flow - circuit.legKgPerS[index]!) + loss * flow * Math.abs(flow) ** (lossPower - 1) - legPush[index]! - pump.pa + back,
+      slope: inertia.leg + lossPower * loss * Math.abs(flow) ** (lossPower - 1) - pump.slope,
+    }
+  }
+  const held = units.map(() => false)
+  const seek = (): { readonly core: number; readonly legs: number[]; readonly back: number } | undefined => {
+    let core = circuit.coreKgPerS
+    const legs = circuit.legKgPerS.map((flow, index) => held[index]! ? mostKgPerS : flow)
+    for (let round = 0; round < 40; round++) {
+      const intoCold = legs.reduce((sum, flow) => sum + flow, 0) - core, back = levelPa * intoCold
+      const coreSlope = inertia.core + lossPower * lossOfCore * Math.abs(core) ** (lossPower - 1)
+      const coreMiss = inertia.core * (core - circuit.coreKgPerS) + lossOfCore * core * Math.abs(core) ** (lossPower - 1) - corePush - back
+      const lines = legs.map((flow, index) => held[index]! ? undefined : lineOf(flow, index, back))
+      const change = (coreMiss / coreSlope - lines.reduce((sum, line) => line === undefined ? sum : sum + line.miss / line.slope, 0)) / (1 + levelPa * (1 / coreSlope + lines.reduce((sum, line) => line === undefined ? sum : sum + 1 / line.slope, 0)))
+      let furthest = Math.abs((coreMiss - levelPa * change) / coreSlope)
+      core -= (coreMiss - levelPa * change) / coreSlope
+      lines.forEach((line, index) => {
+        if (line === undefined) return
+        const move = (line.miss + levelPa * change) / line.slope
+        legs[index]! -= move
+        furthest = Math.max(furthest, Math.abs(move))
+      })
+      if (furthest < 1e-7) return { core, legs, back: levelPa * (legs.reduce((sum, flow) => sum + flow, 0) - core) }
+    }
+    return undefined
+  }
+  // Each round holds at least one leg more, so nine are enough.
+  for (let round = 0; round <= units.length; round++) {
+    const found = seek()
+    if (found === undefined) return undefined
+    const more = found.legs.map((flow, index) => !held[index]! && flow > mostKgPerS)
+    if (!more.includes(true)) {
+      // What a held leg is off by is what the lead inside its generator stands lower than the hot pool, or than the edge where the pool stands under it.
+      const hot = leadDensity(circuit.hotC), fromM = Math.max(hotLevel(circuit.hotKg, circuit.hotC), edgeM)
+      const covered = found.legs.map((flow, index) => held[index]! ? Math.min(1, Math.max(leastCovered, (fromM + lineOf(flow, index, found.back).miss / (gravity * hot) - (edgeM - coilM)) / coilM)) : 1)
+      return { core: found.core, legs: found.legs, covered }
+    }
+    more.forEach((over, index) => { if (over) held[index] = true })
   }
   return undefined
 }
 
 /** What each pump is to do in this step. */
-export interface PumpTask { readonly driven: boolean; /** Share of full speed. */ readonly asked: number }
+export interface PumpTask { readonly driven: boolean; /** Share of full speed. */ readonly asked: number; /** Its rotor has seized: it stands, whatever its motor is asked. */ readonly seized: boolean }
 /** The pumps and the flows one step on. The lead they carry is moved with its heat (`carryHeat`). `frozenPa` is what lead frozen on the tubes of each generator would take at full flow, `coreLossTimes` how much more pressure the core takes than a clean one. */
 export const stepCircuit = (circuit: Circuit, tasks: ReadonlyArray<PumpTask>, frozenPa: ReadonlyArray<number>, coreLossTimes: number, seconds: number): Circuit => {
-  const speeds = tasks.map(({ driven, asked }, index) => stepSpeed(circuit, index, driven, asked, seconds))
-  const flows = stepFlows(circuit, speeds, frozenPa, coreLossTimes, seconds)
+  const speeds = tasks.map((task, index) => stepSpeed(circuit, index, task, seconds))
+  const flows = stepFlows(circuit, speeds, frozenPa, coreLossTimes, seconds, overEdge(circuit))
   if (flows === undefined) throw new Error('The calculation found no flow of lead that agrees with its pumps, levels and losses')
-  const { core, legs } = flows
+  const { core, legs, covered } = flows
   legs.forEach((flow, index) => {
     if (Math.abs(volumeShare(flow, circuit.legC[index]!)) > mostFlowShare) throw new Error(`The lead flow of steam generator ${index + 1} is ${Math.round(100 * flow / ratedKgPerS)} % of its full flow. The curves of its pump end at ${100 * mostFlowShare} %`)
   })
-  return { ...circuit, speeds, asked: tasks.map(({ asked }) => asked), driven: tasks.map(({ driven }) => driven), coreKgPerS: core, legKgPerS: legs }
+  return { ...circuit, speeds, asked: tasks.map(({ asked }) => asked), driven: tasks.map(({ driven }) => driven), coreKgPerS: core, legKgPerS: legs, covered }
 }
 
 // --- Heat
@@ -257,7 +313,8 @@ export const carryHeat = (circuit: Circuit, task: HeatTask, seconds: number): Ci
  *   The pools stood at 3.90 and 4.63 m, 4.27 m in the mean, with 26 m² together: 26 × (4.27 - z) = 1.5 + 2.94 × (z + 1.7), so z = 3.61 m,
  *   and 3 cm less once the lead has cooled to 400 °C. Outside stand 17 m³ then, 178 t of 1,330 t.
  *   The hot pool reads 54 % and the cold pool 23 %, and 12 cm of lead are left over the tubes of the steam generators (3.46 m).
- *   With the pumps at full speed the cold pool stays 0.73 m over the hot one, which ends at 3.21 m: 25 cm of the tubes stand dry.
+ *   With the pumps at full speed the cold pool would stay 0.73 m over the hot one, which would end at 3.21 m, 25 cm under the top of the
+ *   tubes. It does not get there: under 3.50 m the edges of the generators' inlets pass less than fast pumps draw (see their reckoning above).
  *   At first a head of 6.33 m gives 11.1 m/s, through 0.6 × 13 cm² that is 8.7 l/s or 91 kg/s: both pools fall by 2.0 cm a minute, 1 % of
  *   a gauge. The room under the bottom is full after 3 minutes. Then the root of the head falls evenly, to nothing after 64 minutes more.
  * The lead outside is taken to be as warm as the standing lead behind the wall, and its heat is counted with it (upperHolds). Left out:
@@ -287,12 +344,13 @@ const settlesMinutes = 100
  * In steps of a minute: too coarse for the first of them, and what the lead comes to does not hang on those. Where so coarse a step
  * finds no flow, the lead is taken as far as it was followed: a figure for a page may be off, but does not end the unit.
  * A vessel that leaks is taken as it stands now: its levels go on falling, and where the lead comes to hangs little on them.
+ * The edges of the generators' inlets are left out: a step of a minute is too coarse for them, and they hold back fast pumps only.
  */
 export const settled = (circuit: Circuit, lasting: Lasting, frozenPa: ReadonlyArray<number>, coreLossTimes: number): Circuit => {
   const speeds = circuit.asked.map((asked, index) => circuit.driven[index]! ? asked : 0), stepS = 60
   let now = circuit
   for (let minute = 0; minute < settlesMinutes; minute++) {
-    const flows = stepFlows(now, speeds, frozenPa, coreLossTimes, stepS)
+    const flows = stepFlows(now, speeds, frozenPa, coreLossTimes, stepS, Number.POSITIVE_INFINITY)
     if (flows === undefined) return now
     const { core, legs } = flows, forwards = legs.reduce((sum, flow) => sum + Math.max(0, flow), 0), { hotC, legC } = now
     const enteringKw = eight(index => leadHeatKw(legs[index]!, legs[index]! >= 0 ? hotC : legC[index]!))
@@ -330,6 +388,6 @@ export const startCircuit = (inletC: number, airKw: number): Circuit => {
   return {
     speeds: units.map(() => 1), asked: units.map(() => 1), driven: units.map(() => true),
     coreKgPerS: valueOf('leadFlowKgPerS'), legKgPerS: units.map(() => ratedKgPerS), hotKg: valueOf('hotPoolMassKg'), coldKg: startColdKg, upperKg: startUpperKg,
-    hotC, legC: units.map(() => legC), coldC, bottomC: inletC, upperC, gapKg: 0,
+    hotC, legC: units.map(() => legC), coldC, bottomC: inletC, upperC, gapKg: 0, covered: units.map(() => 1),
   }
 }

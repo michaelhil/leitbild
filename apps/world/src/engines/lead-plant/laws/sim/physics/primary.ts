@@ -78,7 +78,9 @@ const pumpTasks = (state: PrimaryState, orders: Orders, { buses, loadShare }: Pi
     const byHand = runs || running.length === 0 ? demand(unit) : running.reduce((sum, one) => sum + demand(one), 0) / running.length
     const wanted = slowed ? shareOf(valueOf('pumpsAfterTripPercent')) : automatic ? load : byHand
     const before = state.lead.asked[index]!, most = (automatic ? followingPerS : drivePerS) * seconds
-    return { driven: runs && buses[index % 2]!, asked: slowed ? wanted : before + Math.max(-most, Math.min(most, wanted - before)) }
+    // A rotor that has seized takes its motor off by itself, before the protection has put the switch to "Stop".
+    const seized = orders(`LP${unit}.seizes`) === true
+    return { seized, driven: runs && buses[index % 2]! && !seized, asked: slowed ? wanted : before + Math.max(-most, Math.min(most, wanted - before)) }
   })
 }
 
@@ -105,7 +107,7 @@ const rodsOnHold = (state: PrimaryState, orders: Orders): boolean => onHold(stat
 export const giveLead = (state: PrimaryState): FromLead => {
   const { core, lead } = state
   return {
-    through: eight(index => ({ kgPerS: lead.legKgPerS[index]!, enteringC: lead.legKgPerS[index]! >= 0 ? lead.hotC : lead.legC[index]! })),
+    through: eight(index => ({ kgPerS: lead.legKgPerS[index]!, enteringC: lead.legKgPerS[index]! >= 0 ? lead.hotC : lead.legC[index]!, covered: lead.covered[index]! })),
     coreInletC: lead.bottomC, inletsShownC: [goesByC(state, 2), goesByC(state, 3)], inletsOnHold: [onHold(state.held[2]), onHold(state.held[3])], coreOutletC: core.average.leadC.at(-1)!, coldPoolC: lead.coldC, meanLeadC: meanLeadC(state), shutDown: state.rods.shutDown,
     reactorKw: reactorKw(core), decayKw: decayKw(core), leadPumpKw: eight(index => pumpKw(lead, index)), heaterKw: heatersTakeKw(state.heaters),
   }
@@ -230,7 +232,7 @@ export const readPrimary = (state: PrimaryState, orders: Orders): Readings => {
     'CORE.outletSpread': Math.max(0, core.hottest.leadC.at(-1)! - core.average.leadC.at(-1)!), 'CORE.flowResistance': coreLossTimes(coreSlagKg(oxygen)),
     'CORE.leadFlow': lead.coreKgPerS, 'CORE.rodPosition': 25 * sum(rods.regulating),
     'CORE.wideRange': 100 * core.neutrons, 'CORE.startupRate': Math.min(5, Math.max(-1, startupRate(core))), 'CORE.rodsStopped': rods.stoppedAt > 0, 'CORE.rodsStillFor': rods.stillS, 'CORE.outletChangePerHour': changePerHour(state.followingOutletC, outletC), 'CORE.tripStands': orders('CORE.tripOrder') === true, 'CORE.rodsOnA': orders('CORE.rodsAutomatic') === true && orders('CORE.rodsFollowB') !== true, 'CORE.rodsOnB': orders('CORE.rodsAutomatic') === true && orders('CORE.rodsFollowB') === true, 'CORE.rodsOnHold': orders('CORE.rodsAutomatic') === true && !rods.shutDown && rodsOnHold(state, orders), 'CORE.rodsIn': gravityIn && springIn, 'RODS.bankAInsertion': 100 * insertion(rods.gravity), 'RODS.heavyRodsIn': gravityIn, 'RODS.bankBInsertion': 100 * insertion(rods.spring), 'RODS.lightRodsIn': springIn,
-    'HOT.temperature': lead.hotC, 'HOT.level': hotGauge + 100 * levels.hot / gaugeM, 'COLD.temperature': lead.coldC, 'COLD.level': coldGauge + 100 * levels.cold / gaugeM,
+    'HOT.temperature': lead.hotC, 'HOT.level': hotGauge + 100 * levels.hot / gaugeM, 'HOT.tubesCovered': 100 * Math.min(...lead.covered), 'COLD.temperature': lead.coldC, 'COLD.level': coldGauge + 100 * levels.cold / gaugeM,
     'COLD.leadBetweenWalls': lead.gapKg > valueOf('leadInGapKg'), 'COLD.gapLevel': gapLevelM(lead),
     'COLD.bottomTemperature': bottom, 'COLD.standingTemperature': lead.upperC, 'COLD.coldestLead': coldest(lead).celsius, 'COLD.hottestLead': hottestHeld(lead), 'COLD.heatToWater': state.toWaterKw, 'COLD.heatSum': state.heatSumKw, 'COLD.hoursToCold': state.walls.toColdH, 'COLD.hoursToHot': state.walls.toHotH, 'COLD.hoursToColdHeld': state.walls.heldToColdH, 'COLD.hoursToHotHeld': state.walls.heldToHotH, 'COLD.hoursReckoned': state.walls.restsOn !== '', 'COLD.nearHot': state.walls.toHotH < valueOf('limitNearH'), 'COLD.nearCold': state.walls.toColdH < valueOf('limitNearH'), 'COLD.changePerHour': changePerHour(state.followingC, meanLeadC(state)),
     'AIR.temperature': valueOf('outsideAirC'), 'DMP.position': 100 * state.damper, 'DMP.stuck': state.dampersStand, 'DMP.byHand': !state.dampersPowered, 'DMP.linkMelts': state.walls.restsOn !== '' && lead.coldC > valueOf('hotStandbyAlarmC') && Number(orders('DMP.positionDemand')) < 100, 'DMP.hoursToSprings': state.dampersPowered ? state.walls.toSpringsH : 0, 'DMP.flow': air.airKgPerS, 'RVAC.heat': air.heatKw, 'RVAC.vesselTemperature': air.wallC + (lead.upperC - lead.coldC) / 2, 'STACK.temperature': air.leavingC,
@@ -247,7 +249,9 @@ export const readPrimary = (state: PrimaryState, orders: Orders): Readings => {
       return [
         [`LP${unit}.speed`, speed * valueOf('leadPumpSpeedRpm')], [`LP${unit}.flow`, kgPerS], [`LP${unit}.driven`, lead.driven[index]!],
         [`LP${unit}.runsBackwards`, kgPerS < -shareOf(valueOf('leadBackwardsPercent')) * valueOf('leadFlowKgPerS') / 8], [`LP${unit}.slow`, speed < lead.asked[index]! * shareOf(valueOf('pumpSlowPercent'))],
-        [`LP${unit}.motorLoad`, 100 * pumpKw(lead, index) / valueOf('leadPumpMotorKw')],
+        // What the motor protection tells: a rotor that stands though nothing else took its motor off.
+        [`LP${unit}.stuck`, orders(`LP${unit}.seizes`) === true && speed === 0],
+        [`LP${unit}.motorLoad`, 100 * pumpKw(lead, index) / valueOf('leadPumpMotorKw')], [`SG${unit}.tubesCovered`, 100 * lead.covered[index]!],
       ]
     })),
   }
