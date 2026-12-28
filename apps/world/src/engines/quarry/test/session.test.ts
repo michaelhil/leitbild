@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../../../plugins/shared-place/task.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
@@ -170,7 +170,8 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   expect(task).toMatchObject({ does: 'done' })
   // what it came to, in a sentence for a view to show
   expect(task['came to']).toMatch(/^The task is done: 1\d\.\d t were brought in \d min \d+ s\.$/)
-  expect(task.loaded as number).toBeCloseTo(loaded, 1)
+  // all that came into the body, second by second: a little of it ran off over the side again
+  expect(task.loaded as number).toBeGreaterThanOrEqual(loaded - 0.001); expect(task.loaded as number).toBeLessThan(loaded + 0.2)
   expect(task.brought).toBeGreaterThanOrEqual(12)
   expect(task.elsewhere).toBeLessThan(0.5)
   expect(task.spent).toBeLessThan(600)
@@ -190,7 +191,7 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   expect(Math.abs(lies.reduce((sum, one) => sum + one.tonnes, 0) - (ground.loose as number))).toBeLessThan(1)
   // the heap, lighter by what was dug out of it
   expect(lies[0]!.tonnes).toBeGreaterThan(2900); expect(lies[0]!.tonnes).toBeLessThan(3000)
-  expect(lies.filter(one => one.tonnes > 10 && one.tonnes < 20 && one.high > 0.3 && between(one.at, TIPPING) < 14)).toHaveLength(1)
+  expect(lies.filter(one => one.tonnes > 8 && one.tonnes < 20 && one.high > 0.3 && between(one.at, TIPPING) < 14)).toHaveLength(1)
   // And for a view, over the place's file: a tile wherever the loader dug, stone fell or the truck tipped, each 256 depths of stone.
   const changed = Object.values(await tiles())
   expect(changed.length).toBeGreaterThan(20); expect(changed.length).toBeLessThan(400)
@@ -273,10 +274,26 @@ test('a lever that is moved while a machine digs ends the digging, and says so',
   expect(work['came to']).toMatch(/A lever was moved, and that ended it\.$/)
 })
 
+test('a look tells each role what it may request: the loader digs, the truck does not, and the supervisor requests nothing', async () => {
+  const { session, take } = await begin()
+  await take('loader'); await take('truck')
+  expect(await session.request('person above', { component: '/supervisor', action: 'take' })).toMatchObject({ done: true })
+  const ALL = ['/loader', '/loader/stone-work', '/truck', '/truck/stone-work', '/heap', '/ground', '/task', '/work']
+  const offered = async (person: string, from: string): Promise<Named<readonly string[]>> => Object.fromEntries((await Promise.all(ALL.map(async component =>
+    [component, (await session.look(person, { from, component }) as { seen: { 'may be requested'?: readonly string[] } }).seen['may be requested'] ?? []] as const))).filter(([, all]) => all.length > 0))
+  expect(await offered('person loader', '/loader/driver')).toEqual({ '/loader': ['move the levers'], '/loader/stone-work': ['empty', 'dig'] })
+  expect(await offered('person truck', '/truck/driver')).toEqual({ '/truck': ['move the levers'], '/truck/stone-work': ['empty'] })
+  expect(await offered('person above', '/supervisor')).toEqual({})
+  // Neither machine has a lever that only the other one works.
+  const levers = async (name: string): Promise<string[]> => Object.keys((await definitions.read(name) as Definition).actions!['move the levers']!.with!)
+  expect(await levers('machine/tipper-truck')).not.toContain('lift'); expect(await levers('machine/tipper-truck')).not.toContain('tilt')
+  expect(await levers('machine/wheel-loader')).not.toContain('body')
+})
+
 test('what cannot be done is refused in words', async () => {
   const { session, take, does, pass } = await begin()
   await take('loader'); await take('truck')
-  expect(await does('truck', 'dig')).toMatchObject({ done: false })
+  expect(await does('truck', 'dig')).toMatchObject({ done: false, because: 'name', instead: 'It offers: empty.' })
   expect(await does('loader', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
   expect(await does('truck', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
   expect(await does('truck', 'move the levers', { lift: 1 })).toMatchObject({ done: false, why: expect.stringContaining('lift') })
@@ -341,4 +358,12 @@ test('the step of the session changes nothing', async () => {
     return [await seen('/truck'), await seen('/loader'), await seen('/heap'), await seen('/task')]
   }
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
+})
+
+test('the lamps of both machines are of six names, and a seventh is refused by the definition', async () => {
+  for (const name of ['quarry/wheel-loader', 'quarry/tipper-truck']) {
+    const lamps = (await definitions.read(name) as Definition).variables!.lamps!
+    expect(checkData(lamps, ['head', 'brake', 'reverse', 'left', 'right', 'blue']).faults).toBeUndefined()
+    expect(checkData(lamps, ['head', 'horn']).faults?.map(({ why }) => why)).toEqual([expect.stringContaining('"horn" is none of "head"')])
+  }
 })

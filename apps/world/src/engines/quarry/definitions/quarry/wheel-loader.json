@@ -9,7 +9,7 @@
     "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" },
     "full": { "sort": "number", "means": "how full it is, from 0 to 1: its load by what its bucket holds of this stone" },
     "falls": { "sort": "number", "unit": "kg/s", "means": "stone that leaves it over the lip of its bucket now; 0 when none does" },
-    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" }
+    "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink" }
   },
   "visuals": {
     "map": { "symbol": "tractor", "colour": "#c58a00", "shows": { "label": "label" } },
@@ -17,7 +17,7 @@
     "3d": { "body": "machine/wheel-loader", "size": [9.18, 3.4, 3.71], "middle": 0.5, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "lifted": "lifted", "tilted": "tilted", "bend": "bend", "axle": "axle", "wheel-front-left": "wheel-front-left", "wheel-front-right": "wheel-front-right", "wheel-rear-left": "wheel-rear-left", "wheel-rear-right": "wheel-rear-right", "full": "full", "falls": "falls", "lamps": "lamps" } }
   },
   "contains": {
-    "stone-work": { "of": "quarry/stone-work" },
+    "stone-work": { "of": "quarry/loader-work" },
     "driver": { "of": "quarry/driver" }
   }
 }
