@@ -19,6 +19,10 @@
     isSending = true
     try { if ((await tell('send', { units: chosen, ...(when === undefined ? {} : { when }), ...(typeof drops === 'string' ? { drops } : {}) })).done) byHand = undefined } finally { isSending = false }
   }
+  /** Closing takes a second press, which says whom it frees. */
+  let closing = $state(false)
+  const frees = $derived([...names(is.there), ...names(is['on the way'])].map(name => labelOf(given, name)))
+  const close = (): void => { closing = false; void tell('close', why.trim() === '' ? {} : { why: why.trim() }) }
   const wait = $derived(waitOf(call, given.time)), labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
   const mark = (name: string): void => { byHand = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
 </script>
@@ -47,7 +51,7 @@
       {:else if chosen.length > 1}<p class="quiet">{busy.label} is busy: send it alone.</p>
       {:else}<div class="row"><button type="button" class="send" disabled={isSending} onclick={() => send('after')}>{said.word('send', 'Send')} {labels} after what it does now</button><button type="button" disabled={isSending} onclick={() => send('now')}>Now, and drop that</button></div>{/if}
     {/if}
-    {#if may('close')}<div class="row"><input bind:value={why} maxlength="200" placeholder="Why" aria-label="Why it is closed" /><button type="button" onclick={() => tell('close', why.trim() === '' ? {} : { why: why.trim() })}>{said.word('close', 'Close call')}</button></div>{/if}
+    {#if may('close')}<div class="row"><input bind:value={why} maxlength="200" placeholder="Why" aria-label="Why it is closed" />{#if closing}<button type="button" class="send" onclick={close}>{frees.length === 0 ? 'Yes, close it' : `Close it and free ${frees.join(', ')}`}</button><button type="button" onclick={() => { closing = false }}>Leave it open</button>{:else}<button type="button" onclick={() => { closing = true }}>{said.word('close', 'Close call')}</button>{/if}</div>{/if}
   {/if}
   <p class="quiet" aria-live="polite">{told}</p>
 </section>
