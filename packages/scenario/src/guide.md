@@ -26,7 +26,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## The way in
 
-1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word. One that says `session` is meant to be started.
+1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word. One that says `session` is meant to be started. A server lists those it can run.
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
 3. Look at the session with no `from`. You see its roles, who may take each, and `take` under `may be changed` where you may and there is room. The definition of a role says what it allows.
 4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.

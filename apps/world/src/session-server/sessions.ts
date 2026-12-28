@@ -4,23 +4,22 @@
 
 import { randomBytes } from 'node:crypto'
 import {
-  type Answer, type Data, type Definition, type Definitions, type EngineCode, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
+  type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
   type Refused, type RequestMessage, type Seen, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
+import { canRun } from './can-run.ts'
 import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
-import { oneLine } from './programs.ts'
+import { noProgram, oneLine } from './programs.ts'
 import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
 
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
   readonly code: Named<EngineCode>
   readonly files: NonNullable<Given['files']>
-  /** How a program that does an engine's work is started (32); left out: there is none here. */
-  readonly programs?: Given['programs']
-  /** How a file that comes with such a program is read; left out: there is none here. */
-  readonly 'program files'?: Given['program files']
+  /** The programs that do the work of engines (32): how one is started, how a file that comes with it is read, and why this server has not got it. Left out: there is none here. */
+  readonly programs?: { readonly start: NonNullable<Given['programs']>; readonly read: NonNullable<Given['program files']>; readonly hasNot: (program: FileForm) => Promise<string | undefined> }
   /** Where the lines of the logs of a session lie while it runs. */
   readonly logs: (session: string) => LogLines
   readonly sessionLimits: Limits
@@ -92,6 +91,7 @@ const restedAs = ({ form, name, means, of, session, ...more }: Definition): Defi
 
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
+  const whyNot = canRun(definitions, given.programs?.hasNot ?? (async ({ file }) => noProgram(file)))
   let stopping = false
   const know = (name: string): Known => {
     const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false, starting: 0 }
@@ -166,7 +166,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs), 'room for programs': roomIn(one), ...(given['program files'] && { 'program files': given['program files'] }), tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
     one.writtenAt = one.keptAt = one.passedTo = one.came = now()
@@ -186,6 +186,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
     const found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
     if (definition === undefined || !isFor(definition, keeperOf(who))) return noDefinition(scenario)
+    const not = await whyNot(found!)
+    if (not !== undefined) return no('server', not, 'Start another: a look at the definitions lists the scenarios this server can run.')
     if (known.size >= limits.sessions) return no('limit', `This server holds no more sessions: ${limits.sessions} run or rest.`, 'Go on with one you have, end those you do not need, or tell whoever runs the server.')
     const name = newName(), one = know(name), started = begin(one, who, found!)
     // No time passes in it until it is there, and nobody knows its name before.
@@ -255,7 +257,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
     if ('open' in sent && sent.open && told === undefined) return no('message', 'What stays open is sent over a socket, and this came as one request.', 'Open a socket at the same path, or leave "open" out and send "since".')
-    if (sent.do === 'look at definitions') return lookAtDefinitions(definitions, keeperOf(who), sent, limits.listed)
+    if (sent.do === 'look at definitions') return lookAtDefinitions(definitions, keeperOf(who), sent, limits.listed, whyNot)
     if (sent.do === 'start') return start(who, sent.scenario)
     if (!('session' in sent)) return 'action' in sent ? takeAway(who, sent.name) : own(who)
     return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until)
