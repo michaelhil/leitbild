@@ -20,6 +20,21 @@ test('it takes in what stands on the line once, and tells where each train is', 
   expect(line.built).toHaveLength(built)
 })
 
+test('it tells once how its tracks lie on the earth, with the names of its stations, for a map', async () => {
+  const line = alone(both)
+  await line.compute(0)
+  const { lines } = line.own['/line']!.tracks as { lines: { points: { at: { lon: number; lat: number }; name?: string }[] }[] }
+  const tracks = lines.filter(({ points }) => points.length > 1), named = lines.flatMap(({ points }) => points.flatMap(({ name }) => name ?? []))
+  expect(named).toEqual(['Sarpsborg', 'Skjeberg', 'Ingedal', 'Berg', 'Halden'])
+  expect(tracks.length).toBe((line.own['/line']!.layout as { tracks: unknown[] }).tracks.length)
+  for (const { points } of tracks) for (const { at } of points) { expect(at.lon).toBeWithin(11, 11.5); expect(at.lat).toBeWithin(59.1, 59.3) }
+  // Few enough for a trip across the country: a point where the line bends, not every few metres.
+  expect(tracks.flatMap(({ points }) => points).length).toBeLessThan(900)
+  const told = line.own['/line']!.tracks
+  await line.pass(3)
+  expect(line.own['/line']!.tracks).toBe(told)
+})
+
 test('a route is set, the signal clears, and the train is driven by hand from its cab', async () => {
   const line = alone(both)
   await line.compute(0); line.take(DESK); line.take(CAB)

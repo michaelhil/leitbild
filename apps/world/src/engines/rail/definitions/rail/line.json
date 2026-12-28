@@ -17,6 +17,7 @@
   },
   "variables": {
     "layout": {"sort": "data", "means": "how the line is built, for a diagram: its stations, halts, tracks, points, sections, signals and level crossings, and every route from a signal to the next. The last part of the name of a component in \"signals\", \"sections\", \"points\" and \"crossings\" is its id here. It never changes"},
+    "tracks": {"sort": "data", "means": "how the tracks lie on the earth, for a map: under \"lines\" each track with its \"points\", each \"at\" a lon and lat, and for each station a line of one point with its \"name\". It never changes"},
     "routes": {"sort": "data", "means": "under \"list\", every route that is set: the signals it leads \"from\" and \"to\", by their ids, and what it \"is\": setting, while points move and barriers go down; set; passed, with a train on it; or leaving, taken back and locked \"until\" that time of the session"},
     "alarms": {"sort": "data", "means": "under \"list\", what is wrong now: \"text\", \"severity\" (warning or critical) and \"since\" when, in the time of the session"},
     "incidents": {"sort": "number", "means": "how many times a train passed a signal at stop, was braked by force or ran into something"},
@@ -24,6 +25,7 @@
     "run": {"sort": "data", "means": "all that the engine needs to go on from here, given when the session is kept or rests; only the engine reads it", "for": ["engine"]}
   },
   "visuals": {
+    "map": {"code": "tracks", "colour": "#3b4252", "shows": {"line": "tracks", "label": "label"}},
     "text": {"shows": {"label": "label", "incidents": "incidents", "last incident": "last incident"}}
   },
   "contains": {"dispatcher": {"of": "rail/dispatcher"}}

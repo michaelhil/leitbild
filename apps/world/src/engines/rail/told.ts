@@ -5,6 +5,7 @@ import type { LogEntry } from '../../plugins/railway/model.ts'
 import { lineView } from '../../plugins/railway/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
 import { DISPATCHER, type Run } from './run.ts'
+import { tracksOn } from './tracks.ts'
 import type { Train } from './trains.ts'
 
 /** How many messages a desk still has. */
@@ -34,8 +35,8 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
     return {
       // What the run began from is not told on: it is given again when the session keeps or rests.
       ...(has.run === null ? {} : { run: null }),
-      // It never changes, so it is told once.
-      ...(has.layout ? {} : { layout: lineView(railway) as unknown as Data }),
+      // Neither ever changes, so each is told once.
+      ...(has.layout ? {} : { layout: lineView(railway) as unknown as Data }), ...(has.tracks ? {} : { tracks: tracksOn(net) }),
       routes: { list: view.routes.map(({ id, state: is, untilMs }) => {
         const { from: first, to } = net.route(id)
         return { from: first.id, to: to.id, is, ...(untilMs === undefined ? {} : { until: time(untilMs) }) }
