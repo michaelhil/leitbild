@@ -13,6 +13,10 @@
     "handover-time": { "means": "Time to hand over one load", "is": 120, "unit": "s", "known": { "class": "unsourced" } },
     "accepting": { "means": "Receives loads from the start", "is": true, "known": { "class": "unsourced" } }
   },
+  "actions": {
+    "close for arrivals": { "means": "Take nobody in from now on. Who is on the way to it goes elsewhere; who is being received there is received." },
+    "open for arrivals": { "means": "Take in again." }
+  },
   "visuals": {
     "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#1f6f8b", "goal": "stop" },
     "3d": {}

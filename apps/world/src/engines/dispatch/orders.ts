@@ -43,6 +43,9 @@ const stopsOf = (sent: Named<Data>, read: Read, run: Run): readonly Stop[] | Ref
 const whenOf = ({ when, drops }: Named<Data>, run: Run): { readonly when?: 'now' | 'after'; readonly drops?: string } =>
   ({ ...(when === undefined ? {} : { when: when as 'now' | 'after' }), ...(drops === undefined ? {} : { drops: idOf(run, drops as string) }) })
 
+/** What is requested of a site: whether it takes in from then on. */
+export const SITE_ACTIONS: { readonly [action: string]: boolean } = { 'close for arrivals': false, 'open for arrivals': true }
+
 /** A unit that somebody drives by hand is driven from a role inside it: its crew. */
 const drive = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {
   const { component: unitId, from, with: sent } = request, here = read.component(unitId)!, unit = run.law.units.get(unitId)!, at = pointOf(sent.at)
@@ -58,6 +61,7 @@ const ofAUnit = (request: Requested, read: Read, run: Run): readonly Intent[] | 
     return 'done' in stops ? stops : [{ kind: 'order', units: [unitId], stops: [...stops], ...whenOf(sent, run) } as Intent]
   }
   if (action === 'undo') return unit.lastCommand === undefined ? no(`${unit.label} has no order that can be taken back.`, 'Give it a new order.') : [{ kind: 'undo', unitId, commandId: unit.lastCommand.id } as Intent]
+  if (SITE_ACTIONS[action] !== undefined) return [{ kind: 'site.set', siteId: unitId, accepting: SITE_ACTIONS[action] } as Intent]
   if (action === 'drive') return drive(request, read, run)
   if (action === 'engage') return [{ kind: 'engage', unitId, trackId: `track:${unit.side}:${String(sent.contact)}` } as Intent]
   const all: { readonly [action: string]: object } = {

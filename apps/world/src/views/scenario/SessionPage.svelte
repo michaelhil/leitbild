@@ -71,6 +71,8 @@
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
 
+  /** The components that were opened here since the session began. */
+  let opened = $state.raw<ReadonlySet<string>>(new Set())
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const reachFrom = (first?: string): Reach => ({
     get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
@@ -80,7 +82,7 @@
       return role === undefined ? { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' } : inLabels(await session.request(role, component, action, sent), component, action, all, definitions)
     },
     hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
-    choose: component => { chosen = component },
+    choose: component => { chosen = component }, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
 
@@ -96,7 +98,7 @@
     if (sender !== undefined && to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions))) pressed = { name }
     else chosen = name
   }
-  $effect(() => { void chosen; untrack(() => { pressed = undefined }) })
+  $effect(() => { const now = chosen; untrack(() => { pressed = undefined; if (now !== undefined) reach.opens(now) }) })
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : undefined) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
@@ -283,7 +285,7 @@
     {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
-    <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />
+    <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
 
     {#if watches.length > 0}
       <section aria-label="Written down">
@@ -293,7 +295,7 @@
     {/if}
   </aside>
   <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
-    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
+    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={legendOf(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>

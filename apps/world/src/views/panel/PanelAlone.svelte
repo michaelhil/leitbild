@@ -11,13 +11,13 @@
 
   /** The panel of one component, as large as its frame, and nothing around it. */
   const { client, at, screen }: { readonly client: Client; readonly at: At; readonly screen: Screen | undefined } = $props()
-  let now = $state.raw<Alone>(), drawn = $state(false)
+  let now = $state.raw<Alone>(), drawn = $state(false), opened = $state.raw<ReadonlySet<string>>(new Set())
   $effect(() => { const { close } = openAlone(client, at, ONE_PANEL, said => { now = said }); return close })
   const its = $derived(now === undefined || 'why' in now ? undefined : now), found = $derived(its === undefined ? undefined : panelAlone(its))
   const why = $derived(now !== undefined && 'why' in now ? now.why : typeof found === 'string' ? found : undefined)
   const shown = $derived.by((): { readonly panel: Panel; readonly reach: Reach } | undefined => {
     if (its === undefined || found === undefined || typeof found === 'string') return undefined
-    const reach = reachAlone(client, at.session ?? '', its, found.all, screen !== undefined)
+    const reach: Reach = { ...reachAlone(client, at.session ?? '', its, found.all, screen !== undefined), isOpened: name => opened.has(name), opens: name => { opened = new Set([...opened, name]) } }
     // On a screen it is the screen that says that nothing new is told.
     return { panel: found.panel, reach: screen === undefined ? reach : { ...reach, broken: undefined } }
   })

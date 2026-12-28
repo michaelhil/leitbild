@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Answer, Data, Named } from '@leitbild/scenario'
   import { saidBy } from '@leitbild/view'
-  import { type Onto, type Sender, inCalled, waysTo } from './pointing.ts'
+  import { type Onto, type Sender, type Sending, type Sent, inCalled, sentBy, sentInWords, waysTo } from './pointing.ts'
 
   /** Over the map while something is chosen that is sent by pointing: how that is done, and once something was pressed, the ways to send it there. */
-  const { sender, called, onto, there, request, shows, closes }: {
-    readonly sender: Sender; readonly called: string
+  const { sender, called, onto, there, time, request, shows, closes }: {
+    readonly sender: Sender; readonly called: string; readonly time: number
     /** What was pressed, and what that is called. */
     readonly onto: Onto | undefined; readonly there: string
     readonly request: (action: string, sent: Named<Data>) => Promise<Answer>
@@ -13,12 +13,21 @@
     readonly shows: (() => void) | undefined; readonly closes: () => void
   } = $props()
   const ways = $derived(onto === undefined ? [] : waysTo(sender, onto))
-  let asked = $state(false), said = $state.raw<Answer>()
+  let asked = $state(false), said = $state.raw<Answer>(), sent = $state.raw<Sent>()
+  /** In short where it goes. A refusal is said whole, and so is an answer that nothing shorter is known for. */
+  const says = $derived(said === undefined ? undefined : sent === undefined ? saidBy(said) : sentInWords(sent, time))
   $effect(() => { if (onto !== undefined) said = undefined })
-  const send = async (sent: Named<Data>): Promise<void> => {
+  const send = async (way: Sending): Promise<void> => {
     asked = true
-    try { said = await request(sender.pointing.action, sent) } finally { asked = false }
+    const from = sender, where = there
+    try { const answer = await request(from.pointing.action, way.sent); sent = sentBy(way, from, answer, called, where); said = answer } finally { asked = false }
     closes()
+  }
+  const takeBack = async (): Promise<void> => {
+    const { back } = sender
+    if (back === undefined) return
+    asked = true
+    try { const answer = await request(back.action, {}); sent = sentBy(back, sender, answer, called, ''); said = answer } finally { asked = false }
   }
 </script>
 
@@ -26,10 +35,10 @@
 
 <section aria-label="Send by pointing" aria-live="polite">
   {#if onto === undefined}
-    {#if said !== undefined}<p class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+    {#if says !== undefined}<p class:wrong={said?.done === false}>{says}</p>{#if said?.done === true && sender.back !== undefined}<button type="button" disabled={asked} onclick={takeBack}>{sender.back.says}</button>{/if}{/if}
     <p class="quiet">{inCalled(sender.pointing.hint, called)}</p>
   {:else}
-    {#each ways as { says, sent } (says)}<button type="button" class="send" title={sender.spec.means} disabled={asked} onclick={() => { void send(sent) }}>{inCalled(says, called, there)}</button>{/each}
+    {#each ways as way (way.says)}<button type="button" class="send" title={sender.spec.means} disabled={asked} onclick={() => { void send(way) }}>{inCalled(way.says, called, there)}</button>{/each}
     <div>{#if shows !== undefined}<button type="button" disabled={asked} onclick={shows}>Show {there}</button>{/if} <button type="button" disabled={asked} onclick={closes}>Not now</button></div>
   {/if}
 </section>

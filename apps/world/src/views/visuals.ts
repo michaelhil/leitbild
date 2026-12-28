@@ -46,6 +46,9 @@ export const inWords = (data: Data | undefined, unit?: string): string => {
   return JSON.stringify(data)
 }
 
+/** How long something takes, as a person says it: "40 s", "8 min". */
+export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)
+
 const scenarioOf = (name: string | undefined): string | undefined => name?.split('#')[0]
 /** Of a line by which the session was set back to what it kept, or forward again: the time it went to, and the time it was (76). */
 export const wentTo = ({ component, action, with: sent, answer, tried, time }: Line): { readonly to: number; readonly was: number } | undefined => {

@@ -67,13 +67,15 @@
     "slowed by": { "sort": "text", "means": "What on its way slows it." },
     "load": { "sort": "data", "means": "What it carries, by kind." },
     "received": { "sort": "data", "means": "What was brought to it, by kind." },
+    "takes in": { "sort": "true or false", "means": "Whether it takes in what is brought now: as \"accepting\" says, or as it was told since. Told only of what receives loads." },
     "condition": { "sort": "text", "one of": ["healthy", "damaged", "destroyed"], "means": "Whether it was hit." },
     "stopped": { "sort": "true or false", "means": "Whether it was told to stand where it is. It keeps its plan." },
     "by hand": { "sort": "true or false", "means": "Whether its crew drives it by hand." },
     "fires": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." },
     "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
     "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." },
-    "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." }
+    "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." },
+    "can be taken back": { "sort": "true or false", "means": "Whether its last order can be taken back now: with \"undo\", as long as nothing of it was carried out." }
   },
   "actions": {
     "order": {
@@ -127,10 +129,11 @@
         "component": "to",
         "places": "stops",
         "hint": "To send {this}, press a call, a site or a place on the map.",
+        "back": { "action": "undo", "if": ["can be taken back"], "says": "Take the last order back", "done": "The last order to {this} was taken back" },
         "ways": [
-          { "says": "Send {this} to {there}", "unless": ["call", "plan"] },
-          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" } },
-          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" } }
+          { "says": "Send {this} to {there}", "unless": ["call", "plan"], "done": "{this} goes to {there}", "arrives": "arrives at" },
+          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" }, "done": "{this} goes to {there} after what it does now" },
+          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" }, "done": "{this} goes to {there}", "arrives": "arrives at" }
         ]
       }
     },

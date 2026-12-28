@@ -1,7 +1,9 @@
 // What the panels of the dispatch read of the components a role sees. No page and no session in it.
 import type { Data, Named } from '@leitbild/scenario'
 import type { PanelGiven } from '../../views/panel.ts'
-import { inWords, specOf, visualOf } from '../../views/visuals.ts'
+import { inMinutes, inWords, specOf, visualOf } from '../../views/visuals.ts'
+
+export { inMinutes }
 
 type Seen = Pick<PanelGiven, 'all' | 'definitions'>
 export type Found = { readonly name: string; readonly label: string; readonly is: Named<Data> }
@@ -9,8 +11,10 @@ export type Unit = Found & { readonly moves: boolean
   /** What it can bring, in words, as its definition names it: "payload 1500 kg". Empty: its definition names nothing. */
   readonly brings: string }
 export type Call = Found & { readonly rank: number; readonly priority: string
-  /** So many seconds after it came in a unit is to be there. Not set: its priority says none. */
-  readonly target?: number }
+  /** So many seconds after it came in a unit is to be there. Not set: neither the call nor its priority says it. */
+  readonly target?: number
+  /** The call says that itself, and not its priority. */
+  readonly ownTarget: boolean }
 
 export const listIn = <T>(data: unknown): readonly T[] => (data as { readonly list?: readonly T[] } | null | undefined)?.list ?? []
 export const lastOf = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
@@ -44,9 +48,23 @@ export const unitsIn = (seen: Seen): readonly Unit[] => offering(seen, 'recall')
 /** The calls, the most urgent first and of those the one that came first. */
 export const callsIn = (seen: Seen, { priorities }: Said): readonly Call[] => offering(seen, 'suggest').map(one => {
   const at = priorities.findIndex(({ id }) => id === one.is.priority), rank = at < 0 ? Math.max(0, priorities.length - 1) : at
-  const { code = '', responseTargetS: target } = priorities[rank] ?? {}
-  return { ...one, rank, priority: code, ...(target === undefined ? {} : { target }) }
+  const { code = '', responseTargetS } = priorities[rank] ?? {}, ownTarget = typeof one.is.target === 'number', target = ownTarget ? Number(one.is.target) : responseTargetS
+  return { ...one, rank, priority: code, ownTarget, ...(target === undefined ? {} : { target }) }
 }).sort((a, b) => a.rank - b.rank || Number(a.is['came in']) - Number(b.is['came in']) || (a.name < b.name ? -1 : 1))
+
+/** Units that are listed under one heading. */
+export type Group = { readonly label: string; readonly units: readonly Unit[] }
+/** The units under the headings the scenario lists them by, in its order: the group that contains a unit, or, where none does, the first service it brings. */
+export const groupsIn = ({ all, definitions }: Seen, units: readonly Unit[]): readonly Group[] => {
+  const under = new Map<string, Unit[]>(), places = [...all.keys()]
+  const headingOf = ({ name, is }: Unit): string => {
+    const group = all.get(name.slice(0, name.lastIndexOf('/'))), [service] = Array.isArray(is.provides) ? is.provides.map(String) : []
+    if (group !== undefined && definitions.get(group.of ?? '')?.takes?.includes('dispatch/unit')) return String(group.parameters?.label ?? lastOf(group.name))
+    return service === undefined ? 'Others' : `${service.charAt(0).toUpperCase()}${service.slice(1)}`.replaceAll('-', ' ')
+  }
+  for (const unit of [...units].sort((a, b) => places.indexOf(a.name) - places.indexOf(b.name))) { const label = headingOf(unit); under.set(label, [...under.get(label) ?? [], unit]) }
+  return [...under].map(([label, those]) => ({ label, units: units.filter(unit => those.includes(unit)) }))
+}
 
 const DOES: Named<string> = { available: 'free', mobilizing: 'turns out', 'en-route': 'on its way', 'on-task': 'at the call', transporting: 'brings its load', 'at-site': 'hands over', returning: 'returns', holding: 'waits', destroyed: 'lost' }
 /** What a unit does, in the words of the scenario, or of the unit itself. */
@@ -71,6 +89,10 @@ export const waitOf = ({ is, target }: Call, time: number): { readonly seconds: 
   const limit = target === undefined ? '' : late ? `, ${runs ? 'overdue' : 'late'} by ${inClock(seconds - target)}` : runs ? `, overdue in ${inClock(target - seconds)}` : ''
   return { seconds, runs, late, says: `${waited}${limit}` }
 }
+/** How far a call has come, where the clock beside it does not say that already: one that waits "waits 4:12", and says it once. */
+export const besideTheClock = ({ is }: Call, says: string): string => { const does = String(is.does ?? ''); return says.startsWith(`${does} `) ? '' : does }
+/** New: nobody was sent to it, and it was not opened here yet. */
+export const isNew = ({ name, is }: Call, isOpened: (name: string) => boolean): boolean => is.does === 'waits' && !isOpened(name)
 /** How things stand, in one line: the calls that are open by how far they have come, the longest wait, the units that are free and the
  *  sites that take in. It counts what the role sees. */
 export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word }: Said, time: number): string => {
@@ -80,7 +102,7 @@ export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word 
   return [
     ...(open.length === 0 ? [word('noCalls', 'No calls waiting')] : [`${waits.length} waiting${waits.length === 0 ? '' : ` (${codes.join(', ')})`}`, ...(way === 0 ? [] : [`${way} with units on the way`]), ...(there === 0 ? [] : [`${there} with units there`])]),
     ...(longest < 0 ? [] : [`longest wait ${inClock(longest)}`]), ...(move.length === 0 ? [] : [`${move.filter(isFree).length} of ${move.length} ${word('units', 'Units').toLowerCase()} free`]),
-    ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is.accepting !== false).length} of ${sites.length} sites take in`]),
+    ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is['takes in'] !== false).length} of ${sites.length} sites take in`]),
   ].join(' · ')
 }
 /** What it can bring and what it has on it: "payload 1500 kg", "1 acute on board, carries up to 2". */
@@ -88,4 +110,3 @@ export const carriesOf = ({ is, brings }: Unit, { carried }: Said): string => {
   const has = carried(is.load), most = is['carry-capacity']
   return [...(brings === '' ? [] : [brings]), ...(has === '' ? [] : [`${has} on board`]), ...(typeof most === 'number' ? [`carries up to ${most}`] : [])].join(', ')
 }
-export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)

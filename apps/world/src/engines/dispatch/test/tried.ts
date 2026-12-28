@@ -15,6 +15,8 @@ export const engine = dispatchOver(createDirectRoutingAdapter())
 export const code: Named<EngineCode> = { dispatch: engine, guide, moment, net, weather }
 export const PRIORITIES = { list: [{ id: 'P1', label: 'Urgent', code: 'P1' }, { id: 'P2', label: 'Routine', code: 'P2' }] }
 
+/** The kinds of load that the sites of the library receive. */
+export const LOADS: Named<Data> = Object.fromEntries([['acute', 'Acute'], ['urgent', 'Urgent'], ['routine', 'Routine']].map(([id, label]) => [id!, { label: label!, code: label!, noun: { one: 'patient', other: 'patients' } }]))
 /** A scenario of its own around a dispatch: components that lie beside it, and what the dispatch says. */
 export const scenario = (contains: Named<Use>, dispatch: Named<Data> = {}, role: Use['role'] = {}): Definition => ({
   form: 'definition/1', name: 'tried', means: 'Units and calls.', at: { lon: 11.38, lat: 59.13 }, session: { time: 0, speed: 1 },

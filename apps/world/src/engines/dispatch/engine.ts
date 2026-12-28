@@ -9,8 +9,8 @@ import { handLostBy } from '../../plugins/fieldwork/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
-import { askedOf, letGo, no, refusedBy } from './orders.ts'
-import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn } from './run.ts'
+import { askedOf, letGo, no, refusedBy, SITE_ACTIONS } from './orders.ts'
+import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn } from './run.ts'
 import { variablesOf } from './told.ts'
 
 /** What is now otherwise than the components have it. */
@@ -23,11 +23,18 @@ const changedIn = (all: Variables, read: Read): Variables => {
   return changed
 }
 
+/** Whether what was kept is of components whose definitions lack something this engine tells: they keep the definitions they were started
+ *  with, so an earlier version of this engine kept it. */
+const isOfEarlier = (run: Run, read: Read): boolean => Object.entries(changedIn(variablesOf(run, read), read))
+  .some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && read.component(name)?.sorts[variable] === undefined))
+const EARLIER = 'This session was kept by an earlier version of the dispatch engine and cannot go on: start the scenario anew'
+
 /** The dispatch over what tells the ways on the roads. The ways come from outside the engine: a program on the server, or straight lines. */
 export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => {
   const kept = started.component(started.engine)!.variables.kept as Data | null | undefined
   const first = kept ? goesOn(kept, started) : inStep(undefined, started)
   if (typeof first === 'string') return no(first)
+  if (kept && isOfEarlier(first, started)) return no(EARLIER)
   const ports = { routing }
   let run: Run = first, told: Run | undefined
 
@@ -64,7 +71,8 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       notes.push(...gave.notes)
     }
     // What is only tried says what it would do, and not what would be suggested after it.
-    const done: Run = { ...now, law, orders: asked.orders }, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
+    const takesIn = SITE_ACTIONS[action], held = takesIn === undefined ? now : toldToTakeIn(now, component, takesIn, read)
+    const done: Run = { ...held, law, orders: asked.orders }, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
     if (request.tried !== true) run = told = next
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }

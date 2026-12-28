@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
+import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
+import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -27,6 +28,11 @@ test('the panels find calls and units in what a desk sees, the most urgent call 
   expect(calls.map(({ rank }) => rank)).toEqual(calls.map(({ rank }) => rank).sort())
   expect(units.filter(({ moves }) => moves)).toHaveLength(10)
   expect(units.filter(({ moves }) => !moves).map(({ name }) => name)).toEqual(['/exercise/halden-clinic', '/exercise/remmen-triage'])
+  // Under the headings of the scenario and in its order; a role that sees the units and not their groups has them by what they bring.
+  const moving = units.filter(({ moves }) => moves), listed = (seen: typeof given) => groupsIn(seen, moving).map(({ label, units: those }) => [label, those.map(({ label: its }) => its)])
+  const cars = [['A1', 'A2', 'A3', 'A4'], ['H1'], ['Patrol 1', 'Patrol 2', 'Patrol 3'], ['Engine 1', 'Engine 2']]
+  expect(listed(given)).toEqual([['Ambulances', cars[0]!], ['Air ambulance', cars[1]!], ['Patrol cars', cars[2]!], ['Fire engines', cars[3]!]])
+  expect(listed({ all: new Map([...all].filter(([, { of }]) => !of?.startsWith('dispatch/group'))), definitions })).toEqual([['Patient care', [...cars[0]!, ...cars[1]!]], ['Policing', cars[2]!], ['Fire suppression', cars[3]!]])
   const sent = units.find(({ label }) => label === 'A4')!, free = units.find(({ label }) => label === 'Patrol 1')!
   expect(doesOf(free, said)).toBe('free')
   expect(isBusy(free)).toBe(false)
@@ -51,8 +57,16 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
   const at = { lon: 11.39, lat: 59.13 }, [after, now, ...others] = waysTo((await senderIn(AMB))!, { at })
   expect([after!.sent, now!.sent, others]).toEqual([{ stops: { list: [at] }, when: 'after' }, { stops: { list: [at] }, when: 'now', drops: CALL }, []])
   expect(await act(AMB, 'order', after!.sent)).toMatchObject({ done: true })
-  expect(await act(AMB, 'order', now!.sent)).toMatchObject({ done: true })
+  const answer = await act(AMB, 'order', now!.sent)
+  expect(answer).toMatchObject({ done: true })
+  expect(sentInWords(sentBy(now!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toMatch(/^A4 goes to this place, there in \d+ (s|min)$/)
+  expect(sentInWords(sentBy(after!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toBe('A4 goes to this place after what it does now')
   expect((await held(AMB)).variables?.call).toBeNull()
+  // Taken back, it goes to the call again that it had dropped.
+  const { back } = (await senderIn(AMB))!
+  expect(await act(AMB, back!.action, {})).toMatchObject({ done: true })
+  expect((await held(AMB)).variables?.call).toBe(CALL)
+  expect((await senderIn(AMB))!.back).toBeUndefined()
 })
 
 test('the mark of a unit and of a call has a sign for all it can do, and a site has none; no two that mean something else look alike', () => {
@@ -123,7 +137,7 @@ test('"now" is refused from more urgent work and once the unit is there, in the 
 })
 
 test('a call says how long it waits until the first unit is there, and by how much that is over what its priority allows', async () => {
-  const call = (is: Named<Data>, target?: number): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', is: { 'came in': 100, ...is }, ...(target === undefined ? {} : { target }) })
+  const call = (is: Named<Data>, target?: number): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', ownTarget: false, is: { 'came in': 100, ...is }, ...(target === undefined ? {} : { target }) })
   const says = (is: Named<Data>, time: number, target?: number) => { const { says, late } = waitOf(call(is, target), time); return [says, late] }
   expect(says({}, 352)).toEqual(['waits 4:12', false])
   expect(says({ 'reached at': null, 'closed at': null }, 352, 480)).toEqual(['waits 4:12, overdue in 3:48', false])
@@ -131,19 +145,68 @@ test('a call says how long it waits until the first unit is there, and by how mu
   expect(says({ 'reached at': 400 }, 9000, 480)).toEqual(['first unit there after 5:00', false])
   expect(says({ 'reached at': 700, 'closed at': 900 }, 9000, 480)).toEqual(['first unit there after 10:00, late by 2:00', true])
   expect(says({ 'closed at': 200 }, 9000, 480)).toEqual(['closed after 1:40 with no unit there', false])
+  // What the clock says is not said beside it once more.
+  const beside = (is: Named<Data>) => { const one = call(is, 480); return besideTheClock(one, waitOf(one, 352).says) }
+  expect([beside({ does: 'waits' }), beside({ does: 'units on the way' }), beside({ does: 'units there', 'reached at': 300 }), beside({ does: 'closed', 'closed at': 300 }), beside({ does: 'closed', 'reached at': 200, 'closed at': 300 })]).toEqual(['', 'units on the way', 'units there', '', 'closed'])
   expect([inClock(59.9), inClock(3852)]).toEqual(['0:59', '1:04:12'])
   // The targets are those of the scenario.
   const { look } = await start('halden-emergency', '/instructor'), own = (await look('/exercise/dispatch')).seen as unknown as Seen
   expect(saidByDispatch({ all: new Map([['/d', { ...own, name: '/d', contains: [] } as unknown as Held]]) } as never).priorities.map(({ responseTargetS }) => responseTargetS)).toEqual([480, 720, undefined])
 })
 
+test('a unit is told where to bring its load: behind its call, at another site in place of that, and elsewhere at once with the load on it', async () => {
+  const { session, act, look, at } = await start('halden-emergency', '/instructor'), AMB = '/exercise/ambulance/amb-4', CALL = '/exercise/calls/tistedal-fall', CLINIC = '/exercise/halden-clinic', POST = '/exercise/remmen-triage'
+  const now = async () => {
+    const all = new Map<string, Held>(), definitions = new Map<string, Definition>()
+    for (const name of [AMB, CALL, CLINIC, POST]) { const { contains: _, ...own } = (await look(name)).seen as unknown as Seen; all.set(name, { ...own, name, contains: [] }); definitions.set(own.of!, whole(own.of!)) }
+    const given = { all, definitions }, units = unitsIn(given), sites = sitesIn(units)
+    return { sites, delivery: deliveryOf(given, units.find(({ name }) => name === AMB)!, sites) }
+  }
+  const bring = async (to: string): Promise<void> => { for (const { action, sent } of (await now()).delivery!.sites.find(({ name }) => name === to)!.requests) expect(await act(AMB, action, sent)).toMatchObject({ done: true }) }
+  const first = await now()
+  expect([first.delivery, first.sites.map(({ open, comes, there }) => [open, comes.length, there.length])]).toEqual([undefined, [[true, 0, 0], [true, 0, 0]]])
+  expect(await act(CALL, 'send', { units: [AMB] })).toMatchObject({ done: true })
+  const sent = (await now()).delivery!, far = sent.sites.map(({ metres }) => metres!)
+  expect([sent.to, sent.sites.map(({ name }) => name).sort(), far]).toEqual([undefined, [CLINIC, POST], [...far].sort((a, b) => a - b)])
+  await bring(CLINIC)
+  expect((await now()).delivery!.to).toBe('Halden emergency clinic — exercise')
+  await bring(POST)
+  expect((await at(AMB)).plan).toMatchObject({ list: [{ does: 'serve' }, { does: 'deliver', to: 'Remmen triage post — exercise' }] })
+  for (let time = 0; time < 2_000 && (await at(AMB)).does !== 'transporting'; time += 10) await session.pass(10)
+  expect(await at(AMB)).toMatchObject({ does: 'transporting', site: POST })
+  await bring(CLINIC)
+  expect(await at(AMB)).toMatchObject({ does: 'transporting', site: CLINIC })
+  expect((await now()).sites.find(({ name }) => name === CLINIC)!.comes.map(({ label }) => label)).toEqual(['A4'])
+  // Closed for arrivals, the clinic sends it elsewhere, and is offered no more.
+  expect(await act(CLINIC, 'close for arrivals')).toMatchObject({ done: true })
+  expect(await at(AMB)).toMatchObject({ site: POST })
+  expect((await now()).delivery!.sites.map(({ name }) => name)).toEqual([POST])
+  expect([inDistance(846), inDistance(3_249)]).toEqual(['850 m', '3.2 km'])
+})
+
+test('a call with a target of its own is measured by that, and one without by that of its priority', async () => {
+  const { session, look } = await start('halden-emergency', '/instructor'), all = new Map<string, Held>(), definitions = new Map<string, Definition>()
+  await session.pass(1_100)
+  const { contains = {} } = (await look('/exercise/calls')).seen as unknown as Seen
+  for (const name of ['/exercise/dispatch', ...Object.keys(contains).map(one => `/exercise/calls/${one}`)]) { const { contains: _, ...own } = (await look(name)).seen as unknown as Seen; all.set(name, { ...own, name, contains: [] }); definitions.set(own.of!, whole(own.of!)) }
+  const calls = callsIn({ all, definitions }, saidByDispatch({ all, definitions })), car = calls.find(({ label }) => label.startsWith('C-9'))!, other = calls.find(({ priority, name }) => priority === 'P2' && name !== car.name)!
+  expect([car.priority, car.ownTarget, car.target, other.ownTarget, other.target]).toEqual(['P2', true, 240, false, 720])
+  const after = (call: Call, seconds: number): string => { const { 'reached at': _r, 'closed at': _c, ...is } = call.is; return waitOf({ ...call, is }, Number(is['came in']) + seconds).says }
+  expect([after(car, 0), after(car, 300), after(other, 300)]).toEqual(['waits 0:00, overdue in 4:00', 'waits 5:00, overdue by 1:00', 'waits 5:00, overdue in 7:00'])
+})
+
 test('one line counts the open calls by how far they are, the longest wait, the free units and the sites that take in', () => {
-  const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, is: { does, 'came in': came, ...more } })
+  const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, ownTarget: false, is: { does, 'came in': came, ...more } })
   const unit = (moves: boolean, is: Named<Data>) => ({ name: '/u', label: '', moves, brings: '', is })
   const calls = [call('waits', 'P1', 100), call('waits', 'P1', 200), call('waits', 'P2', 300), call('units on the way', 'P1', 60), call('units there', 'P1', 10, { 'reached at': 50 }), call('closed', 'P1', 0, { 'closed at': 90 })]
-  const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], accepting: true }), unit(false, { accepts: ['acute'], accepting: false }), unit(false, {})]
+  const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], 'takes in': true }), unit(false, { accepts: ['acute'], 'takes in': false }), unit(false, {})]
   expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
   expect(countsOf([], [], said, 400)).toBe('No calls waiting')
+})
+
+test('a call is new until it was opened here or somebody was sent to it', () => {
+  const call = (does: string): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', ownTarget: false, is: { does } }), no = () => false, yes = (name: string) => name === '/c'
+  expect([isNew(call('waits'), no), isNew(call('waits'), yes), isNew(call('units on the way'), no), isNew(call('closed'), no)]).toEqual([true, false, false, false])
 })
 
 test('the list says of a unit how soon it is there, or why it does not come into question, as the engine told it', async () => {

@@ -14,7 +14,11 @@
 //           `action` its own action; `goal` a word that is also the `goal` of what it can be sent to; `component` what the action takes the
 //           name of that under; `places` what it takes points under, as {"list": [{"lon", "lat"}]}, and left out it goes to no mere place.
 //           A way is offered while one of the data that its `if` names is set, and none that its `unless` names; `with` is sent along, and
-//           `from` sends along data of its own: {"drops": "call"} what it says as "call".
+//           `from` sends along data of its own: {"drops": "call"} what it says as "call". `done` is what the page says when it was sent, in
+//           place of the whole answer: "{this} goes to {there}"; `arrives` names its variable with the time at which it will be there.
+//           `back` is its own action that takes back what was sent, offered beside those words while one of the data its `if` names is set:
+//           {"action": "undo", "if": ["can be taken back"], "says": "Take the last order back", "done": "The last order to {this} was taken back"}
+//           Data that says false is as good as not set.
 //   goal    this is one that others can be sent to. One whose state is `over` is none.
 //
 // A component with a line and no place on the earth is drawn as its line alone. One with neither is told to its drawing with the places

@@ -6,9 +6,10 @@ import { assignedTo } from '../../plugins/fieldwork/engine/coverage.ts'
 import { arrivalInS, freeInS, legUnderWay } from '../../plugins/fieldwork/engine/estimates.ts'
 import { motionOf, templateOf, unitTypeOf, type EngineState, type Leg, type TaskRecord, type UnitRecord } from '../../plugins/fieldwork/engine/model.ts'
 import { legPosition, offWay, paceOf } from '../../plugins/fieldwork/engine/movement.ts'
+import { planUndo } from '../../plugins/fieldwork/engine/plan-order.ts'
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
-import { nameOf, type Run } from './run.ts'
+import { BY_THE_SCENARIO, nameOf, type Run } from './run.ts'
 import { BLUE_LIGHTS, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
 
 const lonLat = ({ coordinates: [lon, lat] }: GeoJsonPoint): { readonly lon: number; readonly lat: number } => ({ lon, lat })
@@ -63,9 +64,11 @@ const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
   const away = unit.phase === 'mobilizing' || isMoving(unit) || (!unit.atBase && unit.lastAction !== undefined && unit.phase !== 'destroyed')
   return [...(away ? ['head'] : []), ...(run.said.get(unit.id)?.[BLUE_LIGHTS] === true && ON_A_CALL.has(unit.phase) ? ['blue'] : [])]
 }
+/** Whether the law would take its last order back now. */
+const canTakeBack = (law: EngineState, { id, lastCommand }: UnitRecord): boolean => lastCommand?.stepId !== undefined && lastCommand.undo !== true && planUndo(law, { kind: 'undo', unitId: id, commandId: lastCommand.id }, BY_THE_SCENARIO).ok
 const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
-  if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
+  if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, 'takes in': unit.accepting ?? null, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
   const heading = on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
@@ -75,7 +78,7 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
     'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
-    'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null,
+    'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null, 'can be taken back': canTakeBack(law, unit),
   }
 }
 const callTold = (run: Run, read: Read, call: TaskRecord): Named<Data> => {
