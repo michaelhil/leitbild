@@ -107,7 +107,33 @@
     }
   },
   "visuals": {
-    "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
+    "map": {
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "state": "does" },
+      "colour": "#1f6f8b",
+      "states": {
+        "available": { "says": "Unit is free", "sign": "○", "colour": "#2e7d32" },
+        "mobilizing": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },
+        "en-route": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },
+        "on-task": { "says": "Unit is there", "sign": "●", "colour": "#6b3fa0" },
+        "holding": { "says": "Unit is there", "sign": "●", "colour": "#6b3fa0" },
+        "transporting": { "says": "Unit is out with its load", "sign": "▲", "colour": "#a0357a" },
+        "at-site": { "says": "Unit is out with its load", "sign": "▲", "colour": "#a0357a" },
+        "returning": { "says": "Unit is on its way back", "sign": "←", "colour": "#5d6878" },
+        "destroyed": { "says": "Unit is lost", "sign": "×", "colour": "#4a4f57", "over": true }
+      },
+      "pointing": {
+        "action": "order",
+        "goal": "stop",
+        "component": "to",
+        "places": "stops",
+        "hint": "To send {this}, press a call, a site or a place on the map.",
+        "ways": [
+          { "says": "Send {this} to {there}", "unless": ["call", "plan"] },
+          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" } },
+          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" } }
+        ]
+      }
+    },
     "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
     "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }

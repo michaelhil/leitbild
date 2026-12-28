@@ -11,6 +11,9 @@
     "detect-range": { "means": "Detection range", "is": 4000, "unit": "m", "known": { "class": "unsourced" } },
     "identify-range": { "means": "Identification range", "is": 800, "unit": "m", "known": { "class": "unsourced" } }
   },
-  "visuals": { "3d": {} },
+  "visuals": {
+    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#1f6f8b", "goal": "stop" },
+    "3d": {}
+  },
   "contains": { "crew": null }
 }

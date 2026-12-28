@@ -21,11 +21,15 @@
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
+  import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
+  import Pointing from './Pointing.svelte'
+  import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { legendOf } from './states.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -79,6 +83,21 @@
     choose: component => { chosen = component },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
+
+  /** The component that is chosen, where it is sent by pointing on the map, and what was pressed there since. */
+  const sender = $derived((void told, senderOf(card, definitionOf(card, definitions), action => reach.may(card?.name ?? '', action))))
+  let pressed = $state.raw<Onto>()
+  const goal = $derived.by(() => { if (sender === undefined || pressed === undefined || !('name' in pressed)) return undefined; const to = all.get(pressed.name); return to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions)) ? to : undefined })
+  /** What is gone or over meanwhile is offered no more. */
+  const onto = $derived(sender === undefined || pressed === undefined || ('name' in pressed && goal === undefined) ? undefined : pressed)
+  /** A mark was pressed: it is chosen, or what is chosen can be sent to it. */
+  const press = (name: string): void => {
+    const to = all.get(name)
+    if (sender !== undefined && to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions))) pressed = { name }
+    else chosen = name
+  }
+  $effect(() => { void chosen; untrack(() => { pressed = undefined }) })
+  $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : undefined) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -171,7 +190,7 @@
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
-    const made = createScenarioMap({ element: place, style: ground.style, chosen: name => { chosen = name }, wrong: why => { wrong = why } })
+    const made = createScenarioMap({ element: place, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
     drawn = made
     return () => { drawn = undefined; made.end() }
   })
@@ -185,7 +204,7 @@
     })
     return () => { over = true, near = []; for (const each of open) each.close() }
   })
-  $effect(() => { drawn?.show(shown, pointed) })
+  $effect(() => { drawn?.show(shown, goal === undefined ? pointed : new Set([...pointed, goal.name])) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
@@ -273,7 +292,11 @@
       </section>
     {/if}
   </aside>
-  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>{#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
+  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
+    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={goal === undefined ? 'this place' : calledIn(goal, definitionOf(goal, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
+      shows={goal === undefined ? undefined : () => { chosen = goal.name }} closes={() => { pressed = undefined }} />{/key}{/if}
+    <Legend states={legendOf(shown)} />
+    {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>
 
