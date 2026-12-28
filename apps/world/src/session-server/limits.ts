@@ -16,6 +16,8 @@ export type ServerLimits = {
   readonly running: number
   /** The bytes of memory the server has in use, with the programs that engines hold, from which on it starts no session and wakes none. */
   readonly memory: number
+  /** For how many real seconds, after the server collected before it said that there is no room, it says so without collecting again. */
+  readonly collectsAgain: number
   /** After how many real seconds with no agent looking a session rests, whatever its scenario says; it says less, or this. By the clock: a
    *  session with slow engines counts its own seconds slower. An agent that holds a look open looks, a thinking AI in a role too. */
   readonly runsOnAlone: number
@@ -55,5 +57,5 @@ export type ServerLimits = {
  *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
 }
