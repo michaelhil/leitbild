@@ -19,7 +19,7 @@ async function open() {
   const session = ask.get("session") ?? undefined, scenario = ask.get("scenario") ?? undefined; if (!session && !scenario) return void await visit(files, ways);
   const line = new Line("/messages", "/letting-in"), joined = await join(line, { ...(session ? { session } : {}), ...(scenario ? { scenario } : {}), ...(ask.has("role") ? { role: ask.get("role")! } : {}), ...(ask.has("component") ? { component: ask.get("component")! } : {}) });
   // the address names the session and the role from now on, so that loading the page again goes back to them and starts nothing new
-  const named = () => history.replaceState(null, "", `${location.pathname}?${ask}`); ask.delete("scenario"); ask.set("session", joined.session); ask.set("role", joined.cab); if (joined.kind === "ride") ask.set("component", joined.vehicle); else ask.delete("component"); named();
+  const named = () => history.replaceState(null, "", `${location.pathname}?${ask}`); ask.delete("scenario"); ask.set("session", joined.session); ask.set("role", joined.cab); if (joined.kind === "ride" && joined.vehicle) ask.set("component", joined.vehicle); else ask.delete("component"); named();
   if (joined.kind === "line") {
     // the line is asked before the first picture: the ground is built with it laid in
     const rail = await OnLine.open(line, joined, files.people), withLine = { ...files, told: true, course: rail.word }; Object.assign(window, { onLine: rail });
@@ -27,7 +27,7 @@ async function open() {
   }
   // which edition of the map this page draws: the engine's roads are laid under the vehicles only where they are of the same
   const edition = fetch(`${files.facts}/edition.json`).then((r) => r.arrayBuffer()).then((b) => crypto.subtle.digest("SHA-256", b)).then((d) => [...new Uint8Array(d)].map((v) => v.toString(16).padStart(2, "0")).join(""));
-  const way = joined.kind === "hands" ? new InSession(line, joined, edition) : Object.assign(new Along(line, joined, edition), { chose: (component: string) => { ask.set("component", component); named(); } }); Object.assign(window, { inSession: way });
+  const way = joined.kind === "hands" ? new InSession(line, joined, edition) : Object.assign(new Along(line, joined, edition), { chose: (component: string) => { if (component) ask.set("component", component); else ask.delete("component"); named(); } }); Object.assign(window, { inSession: way });
   const page = await visit({ ...files, told: true }, [...ways, way]); await page.go(joined.at.east, joined.at.north, way.title);
 }
 open().catch(fails);

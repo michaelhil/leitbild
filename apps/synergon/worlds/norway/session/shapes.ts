@@ -3,7 +3,7 @@
 // library has not, or that names none, is a box of its size in its colour: so the model's own view draws it too. Nothing is decided here: each stands
 // where its engine said, between the two words the picture lies between.
 import * as THREE from "three"; import type { Stepper } from "@leitbild/street"; import { under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { World } from "../world.ts";
-import type { Place } from "./place.ts"; import { differs, jointed, posed, type Joints, type Says, type Shown } from "./visual.ts";
+import { onStone } from "./ground.ts"; import type { Place } from "./place.ts"; import { differs, jointed, posed, type Joints, type Says, type Shown } from "./visual.ts";
 
 /** So many bodies of the library at once; one more is a box. Each is a whole model, not a copy as the plain cars are. */ export const MOST = 12;
 
@@ -28,8 +28,8 @@ export class Shapes {
   hear(world: World, shown: readonly Shown[], lay: (s: Shown) => Stepper | undefined, usual?: string) {
     const named = new Set<string>(), c = world.country;
     for (const s of shown) {
-      named.add(s.name); const had = this.all.get(s.name), reach = Math.min(s.size[0] / 4, 2), h = under(world, lay(s), s.name, s.place, (had?.now.low ?? c.height(...c.into(s.place.east, s.place.north)) ?? 0) + .5), here = s.tilt ? h(0, 0) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
-      // tilted as its engine told, so far above the ground at its place; or laid on the ground under the middle of its size
+      named.add(s.name); const had = this.all.get(s.name), reach = Math.min(s.size[0] / 4, 2), h = under(world, lay(s), s.name, s.place, (had?.now.low ?? c.height(...c.into(s.place.east, s.place.north)) ?? 0) + .5), here = s.tilt ? onStone(world, s.place, h(0, 0)) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
+      // tilted as its engine told, so far above the ground at its place, with the loose stone that lies there; or laid on the ground under the middle of its size
       const now: Stand = s.tilt ? { ...s.place, ms: s.speed, ahead: 0, pitch: s.tilt.pitch, roll: s.tilt.roll, says: s.says, ...(here === undefined ? {} : { low: here + s.up }) }
         : { ...s.place, ms: s.speed, ahead: s.middle, pitch: 0, roll: 0, says: s.says, ...(back === undefined || front === undefined ? {} : { low: (back + front) / 2, pitch: Math.atan2(front - back, 2 * reach) }) };
       if (had) { had.was = had.now; had.now = now; had.middle = s.middle; continue; }

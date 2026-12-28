@@ -5017,3 +5017,20 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   simulations, with one checksum over all of it. [Deployment](50-implementation/deployment.md) says when it is run again.
 - **Noticed, and not changed:** the place is run with the values the loader's card carries, which are those of loose gravel (it rests at 36 degrees and stands 4 steeper), while the
   component also has crushed stone's own (35 and 5) and the scene calls the heap crushed stone. Both weigh 1600 kg a cubic metre, so no tonne is counted differently.
+
+## 2026-12-28 · The Norway page draws a session's ground as it is dug and tipped, for everybody alike
+
+- **The page lays out a session's ground from the place's file and lays over it what the engine tells** (`worlds/norway/session/ground.ts`). A
+  component whose "3d" visual names a file with its checksum is a ground: the page asks its own site for the file of that checksum and lays it
+  out with this site's own law of loose ground, so it begins to the unit as the engine's began (a test holds it equal to the laws' own opening
+  of the place). A component whose visual follows `heights` is a part of 16 by 16 squares where stone lies otherwise since. The stone is drawn
+  as the stone of a worked place, and a machine that tells how far it is above the ground stands on the stone's top.
+- **The making of a place's file is a function** (`packages/place/for-engine.ts`), which the tool (`tools/place-for-engine.ts`) and the lab's
+  program for a session's page both use: the program serves each worked place's file under its checksum (`/session-grounds/<checksum>.json`).
+  The text and its checksum are as before.
+- **What a component says in a sentence is shown when it changes, of everything the role sees** (`session/sayings.ts`), under the label of the
+  component it is in: a driver reads what the other machine's digging came to, and everybody what the task came to at its end.
+- **A role that says where its view opens looks down from there** (`opens` of its visual: a supervisor, a desk), north at the top; N goes along
+  with each machine in turn and back up.
+- **Still so:** stone in a bucket, on a truck's body and in the air is not told and not drawn.
+
