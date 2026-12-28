@@ -7,7 +7,7 @@
 
   /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, the most pressing
    *  first, each with why and what to do, and with the unit where there is more than one. What follows from another stands closed under it. */
-  const { visual, all, definitions, time, date, may, request, choose }: PanelGiven = $props()
+  const { visual, all, definitions, time, date, may, request, choose, toMap }: PanelGiven = $props()
   type Open = { readonly alarm: Held; readonly unit: string }
   const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency']
   const asks = (alarm: Held): boolean => alarm.variables?.acknowledged === false
@@ -25,7 +25,7 @@
 </script>
 
 {#snippet row({ alarm, unit }: Open)}
-  {@const about = namesFrom(alarm, alarm.parameters?.about)[0]}
+  {@const about = namesFrom(alarm, alarm.parameters?.about)[0]}{@const goes = about === undefined ? undefined : toMap?.(about)}
   <span>{typeof alarm.variables?.since === 'number' ? timeInWords(alarm.variables.since, date, time) : 'not set'}</span> {#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong> <span class="quiet">{alarm.parameters?.priority}{alarm.variables?.standing === true ? '' : ', gone'}</span>{#if alarm.variables?.['came first'] === true} <b class="first">came first</b>{/if}
   <p>{alarm.variables?.why}{alarm.parameters?.then ? ` ${String(alarm.parameters.then)}` : ''}</p>
   {#if alarm.variables?.['not reset because']}<p class="quiet">Not reset yet: {alarm.variables['not reset because']}</p>{/if}
@@ -33,6 +33,7 @@
     {#if asks(alarm) && may(alarm.name, 'acknowledge')}<button type="button" onclick={() => request(alarm.name, 'acknowledge')}>Acknowledge</button>{/if}
     {#if alarm.variables?.['can be reset'] === true && may(alarm.name, 'reset')}<button type="button" onclick={() => request(alarm.name, 'reset')}>Reset</button>{/if}
     {#if about !== undefined && all.has(about)}<button type="button" onclick={() => choose(about)}>Show</button>{/if}
+    {#if goes !== undefined}<button type="button" onclick={goes}>On the map</button>{/if}
   </div>
 {/snippet}
 
