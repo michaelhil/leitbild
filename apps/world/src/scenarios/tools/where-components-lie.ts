@@ -13,6 +13,7 @@ const LIE: Readonly<Record<string, string>> = {
     supply-ground-vehicle vtol-surveillance-aircraft`,
   railway: 'electric-regional-train',
   emergency: 'emergency-ambulance emergency-fire-engine police-patrol-car',
+  road: 'family-car',
   grid: `generator-step-up-transformer halden-four-unit-grid line-end-tower norway-transmission-grid switchyard-row unit-auxiliary-transformer
     unit-connection`,
   lead: `lead-coolant-pump lead-core-assembly lead-oxygen-station lead-plant-control-building lead-plant-reactor-building lead-plant-turbine-hall
