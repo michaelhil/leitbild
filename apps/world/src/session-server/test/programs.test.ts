@@ -15,7 +15,7 @@ for await (const bytes of process.stdin) {
   rest = lines.pop()
   for (const line of lines) {
     const [does, much] = line.split(' ')
-    if (does === 'add') { sum += Number(much); process.stdout.write(sum + ' ' + process.pid + '\\n') }
+    if (does === 'add' || does === 'thrice') { sum += Number(much) * (does === 'add' ? 1 : 3); process.stdout.write(sum + ' ' + process.pid + '\\n') }
     if (does === 'bye') await Bun.write('bye.txt', 'at ' + sum)
     if (does === 'fall') { process.stderr.write('it starts\\nthe pump at ' + process.cwd() + ' is broken\\n'); process.exit(3) }
   }
@@ -110,6 +110,57 @@ test.each(['adder', 'adder apart'])('with the code "%s" each engine has a progra
   expect(await request('/', 'end')).toMatchObject({ done: true })
   expect(isThere(again.variables.id)).toBe(false)
 }, 30_000)
+
+test.each(['adder', 'adder apart'])('with the code "%s" a session that is set back ends its programs, and starts others from what they held at that minute; it rests and goes on after that', async code => {
+  await define(code)
+  const { session, look, request } = await begun(), back = { of: `session/${session}/time 60` }
+  const inOne = (name: string) => async (): Promise<Adder['variables']> => { const { engine, variables } = await look(name); expect(engine.stands).toBeUndefined(); return variables }
+  const [a, b] = [inOne('/a'), inOne('/b')], ids = async (): Promise<number[]> => [(await a()).id, (await b()).id], there = (all: number[]): boolean[] => all.map(isThere)
+  /** The session runs on for as long as this look is open. */
+  const open = async () => { const socket = await running!.socket(one); socket.send({ do: 'look', session, from: '/desk', component: '/', open: true }); await socket.next(); return socket }
+  let socket = await open()
+  await running!.pass(60.5)
+  const kept = (await running!.definitions.read(back.of))!.contains!, [heldA, heldB] = [kept.a!, kept.b!].map(each => (each.variables as { carried: number }).carried)
+  expect([heldA, heldB]).toEqual([expect.closeTo(60, 0), expect.closeTo(60, 0)])
+  const first = await ids()
+  // What each holds goes on, and is another from here: one is told to add three times as much.
+  await request('/a', 'set', { parameters: { says: 'thrice' } })
+  await running!.pass(10)
+  expect((await a()).sum).toBeGreaterThan(85)
+  expect(await ids()).toEqual(first)
+
+  // Only tried: those that ran go on, and none is left of those that were started for it.
+  const before = await a()
+  expect(await running!.send(one, { do: 'request', session, from: '/desk', component: '/', action: 'set', with: back, tried: true })).toMatchObject({ done: true, told: expect.stringContaining('It would be') })
+  expect([await a(), there(first)]).toEqual([before, [true, true]])
+  const two = await running!.held.memory()
+  await running!.pass(1)
+  expect([(await a()).sum, await ids()]).toEqual([expect.closeTo(before.sum + 3), first])
+
+  expect(await request('/', 'set', back)).toMatchObject({ done: true, now: { session: { time: expect.closeTo(60, 0) } } })
+  expect(there(first)).toEqual([false, false])
+  expect([await a(), await b()]).toEqual([{ sum: heldA, id: first[0] }, { sum: heldB, id: first[1] }] as never)
+  await running!.pass(1)
+  const second = await ids()
+  expect([(await a()).sum, (await b()).sum]).toEqual([expect.closeTo(heldA! + 1), expect.closeTo(heldB! + 1)])
+  expect([there(second), new Set([...first, ...second]).size]).toEqual([[true, true], 4])
+  expect(Math.abs(await running!.held.memory() - two)).toBeLessThan(two / 2)
+
+  // It rests, goes on from where it was, and can be set back once more.
+  await socket.close()
+  await running!.pass(4)
+  expect([await running!.send(one, { do: 'look' }), there(second), await running!.held.memory()]).toMatchObject([{ seen: [{ is: 'resting' }] }, [false, false], 0])
+  const rested = (await running!.definitions.read(`session/${session}`))!.contains!.a!.variables as { carried: number }
+  expect(rested.carried).toBeGreaterThan(heldA! + 1.9)
+  socket = await open()
+  await running!.pass(1)
+  const third = await ids()
+  expect((await a()).sum).toBeCloseTo(rested.carried + 1)
+  expect(await request('/', 'set', back)).toMatchObject({ done: true })
+  await running!.pass(1)
+  expect([(await a()).sum, there(third), there(await ids())]).toEqual([expect.closeTo(heldA! + 1), [false, false], [true, true]])
+  await socket.close()
+}, 60_000)
 
 test('where the program is not there, or not the one that is named, the engine stands and says so, and the rest goes on', async () => {
   const why = async (folder?: string): Promise<string | undefined> => {
