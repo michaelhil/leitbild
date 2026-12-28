@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offersFrom } from '../offers.ts'
-import { callsIn, doesOf, isBusy, isFree, saidByDispatch, unitsIn } from '../seen.ts'
+import { callsIn, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -119,4 +119,19 @@ test('"now" is refused from more urgent work and once the unit is there, in the 
   expect((await look('/truck')).seen?.variables?.does).toBe('on-task')
   await refused('/calls/other', /recall it or move it/)
   expect(await act('/truck', 'order', (await ways('/calls/other'))[0]!.sent)).toMatchObject({ done: true })
+})
+
+test('a call says how long it waits until the first unit is there, and by how much that is over what its priority allows', async () => {
+  const call = (is: Named<Data>, target?: number): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', is: { 'came in': 100, ...is }, ...(target === undefined ? {} : { target }) })
+  const says = (is: Named<Data>, time: number, target?: number) => { const { says, late } = waitOf(call(is, target), time); return [says, late] }
+  expect(says({}, 352)).toEqual(['waits 4:12', false])
+  expect(says({ 'reached at': null, 'closed at': null }, 352, 480)).toEqual(['waits 4:12, overdue in 3:48', false])
+  expect(says({}, 642, 480)).toEqual(['waits 9:02, overdue by 1:02', true])
+  expect(says({ 'reached at': 400 }, 9000, 480)).toEqual(['first unit there after 5:00', false])
+  expect(says({ 'reached at': 700, 'closed at': 900 }, 9000, 480)).toEqual(['first unit there after 10:00, late by 2:00', true])
+  expect(says({ 'closed at': 200 }, 9000, 480)).toEqual(['closed after 1:40 with no unit there', false])
+  expect([inClock(59.9), inClock(3852)]).toEqual(['0:59', '1:04:12'])
+  // The targets are those of the scenario.
+  const { look } = await start('halden-emergency', '/instructor'), own = (await look('/exercise/dispatch')).seen as unknown as Seen
+  expect(saidByDispatch({ all: new Map([['/d', { ...own, name: '/d', contains: [] } as unknown as Held]]) } as never).priorities.map(({ responseTargetS }) => responseTargetS)).toEqual([480, 720, undefined])
 })

@@ -3,7 +3,7 @@
   import { untrack } from 'svelte'
   import type { PanelGiven } from '../../views/panel.ts'
   import { bestFirst, offersFrom } from './offers.ts'
-  import { type Call, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit } from './seen.ts'
+  import { type Call, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What to send
    *  is asked as soon as the call is open, and what the engine suggests is chosen already: one press sends it. */
@@ -37,13 +37,13 @@
     hadAsked = asked, hadGone = gone
     if (action !== undefined && (isNew || isGone)) untrack(() => { void suggest(action) })
   })
-  const labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
+  const wait = $derived(waitOf(call, given.time)), labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
   const mark = (name: string): void => { byHand = true, chosen = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
 </script>
 
 <section aria-label={call.label}>
   <h2>{call.label} <span class="quiet">{call.priority}</span></h2>
-  <p>{is.does}, came in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}{#if typeof is['reached at'] === 'number'}, first unit there after {inMinutes(is['reached at'] - Number(is['came in'] ?? 0))}{/if}{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
+  <p>{is.does}, came in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}; <span class:late={wait.late}>{wait.says}</span>{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
   {#each names(is.alerts) as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
   {#if is['told advice']}<p class="advice">Advice: {is['told advice']}</p>{/if}
   {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}
@@ -73,5 +73,5 @@
   section { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ul { margin: 0; } ul { padding-left: 18px; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; } fieldset { display: grid; gap: 2px; max-height: 240px; overflow: auto; margin: 0; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 6px; }
   button, input:not([type='checkbox']), select { min-height: 32px; } .unit { min-height: 28px; display: flex; align-items: center; gap: 6px; } .send { font-weight: 600; }
-  .alert { color: var(--wrong); font-weight: 600; } .advice { padding: 6px 10px; border-left: 4px solid var(--edge); }
+  .late, .alert { color: var(--wrong); font-weight: 600; } .advice { padding: 6px 10px; border-left: 4px solid var(--edge); }
 </style>
