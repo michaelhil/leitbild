@@ -568,8 +568,17 @@
       "traced": true,
       "limits": [{ "at": 12000, "says": "alarm high" }, { "at": 25000, "says": "trip high" }, { "at": 25000, "says": "control high" }]
       },
+      { "label": "Make-up pump runs · Condenser", "quantity": "state", "unit": "", "ref": "cond.make-up-runs", "turns": {}, "traced": true },
+      {
+      "label": "Make-up water left in its tank · Condenser",
+      "quantity": "level",
+      "unit": "%",
+      "ref": "cond.make-up-level",
+      "limits": [{ "at": 20, "says": "alarm low" }]
+      },
       { "label": "Condensate level · Condenser", "quantity": "level", "unit": "%", "ref": "cond.level", "limits": [{ "at": 30, "says": "alarm low" }] },
       { "label": "Heat to the sea · Condenser", "quantity": "thermal-power", "unit": "MWt", "ref": "cond.heat-to-sea", "traced": true },
+      { "label": "Make-up water flow · Condenser", "quantity": "flow", "unit": "kg/s", "ref": "cond.make-up-flow" },
       {
       "label": "Minutes until the sea water intake is clear; 0: nobody is at it · Condenser",
       "quantity": "count",

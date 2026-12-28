@@ -525,8 +525,8 @@
       "ref": "sgb.frozen-shut",
       "limits": [{ "at": 2, "says": "alarm high" }]
       },
-      { "label": "Lead flow · SG 3+4", "quantity": "flow", "unit": "kg/s", "ref": "sgb.lead-flow" },
-      { "label": "Steam temperature · SG 3+4", "quantity": "temperature", "unit": "degC", "ref": "sgb.steam-temperature" }
+      { "label": "Tubes under lead, the lesser of the two · SG 3+4", "quantity": "fraction", "unit": "%", "ref": "sgb.tubes-covered" },
+      { "label": "Lead flow · SG 3+4", "quantity": "flow", "unit": "kg/s", "ref": "sgb.lead-flow" }
       ]
       }
     }

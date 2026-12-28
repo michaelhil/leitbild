@@ -7,6 +7,7 @@
     "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
     "flow": { "means": "Feedwater flow.", "sort": "number", "unit": "kg/s" },
     "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
+    "short-of-water": { "means": "Stopped: too little water to draw.", "sort": "true or false" },
     "feed-automatic": { "means": "Feedwater automatic.", "sort": "true or false" },
     "feed-demand": { "means": "Feedwater asked for.", "sort": "number", "unit": "%" }
   },
@@ -24,6 +25,7 @@
         "speed": "speed",
         "feedwater flow": "flow",
         "running": "running",
+        "short-of-water": "short-of-water",
         "feed-automatic": "feed-automatic",
         "feed-demand": "feed-demand",
         "off": "running"

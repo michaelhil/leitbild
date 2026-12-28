@@ -7,9 +7,24 @@
     "pressure": { "means": "Condenser pressure.", "sort": "number", "unit": "Pa" },
     "level": { "means": "Condensate level.", "sort": "number", "unit": "%" },
     "heat-to-sea": { "means": "Heat to the sea.", "sort": "number", "unit": "MW" },
+    "make-up-level": { "means": "Make-up water left in its tank.", "sort": "number", "unit": "%" },
+    "make-up-flow": { "means": "Make-up water flow.", "sort": "number", "unit": "kg/s" },
+    "make-up-runs": { "means": "Make-up pump runs.", "sort": "true or false" },
+    "make-up-automatic": { "means": "Make-up pump automatic.", "sort": "true or false" },
+    "make-up-run": { "means": "Make-up pump run, by hand.", "sort": "true or false" },
     "minutes-to-intake": { "means": "Minutes until the sea water intake is clear; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
-  "actions": { "press clear intake": { "means": "Have the sea water intake cleared: press the button." } },
+  "actions": {
+    "set make up automatic": {
+      "means": "Make-up pump automatic: \"Automatic\" or \"By hand\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
+    },
+    "set make up run": {
+      "means": "Make-up pump run, by hand: \"Run\" or \"Stop\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } }
+    },
+    "press clear intake": { "means": "Have the sea water intake cleared: press the button." }
+  },
   "visuals": {
     "text": {
       "shows": {
@@ -17,6 +32,11 @@
         "condenser pressure": "pressure",
         "condensate level": "level",
         "heat-to-sea": "heat-to-sea",
+        "make-up-level": "make-up-level",
+        "make-up-flow": "make-up-flow",
+        "make-up-runs": "make-up-runs",
+        "make-up-automatic": "make-up-automatic",
+        "make-up-run": "make-up-run",
         "minutes-to-intake": "minutes-to-intake"
       }
     },

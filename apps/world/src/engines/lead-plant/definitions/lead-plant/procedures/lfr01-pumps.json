@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-PUMPS Lead pumps lost" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". IF its alarm says \"seized\", THEN it cannot be started: leave it off. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -202,19 +202,21 @@
         "label": "Start the lead pumps",
         "does": [
           "Look for the alarm \"tube broken\". IF the pump of that steam generator stands, THEN leave it off.",
+          "Look for the alarm \"Lead pump seized\" with a number. Leave that pump off: it cannot be started.",
           "Start each other pump that stands: put \"Lead pump\" with its number on \"Run\".",
           "Start all that can start, one straight after the other.",
           "All eight lead pumps, motor — ON."
         ],
         "cautions": ["The eight switches \"Lead pump 1\" to \"Lead pump 8\" stand together on the card of the unit, under \"Lead pumps\"."],
         "otherwise": [
-          "1. IF a start is refused, THEN read why. The lead behind that steam generator is below 350°C.",
-          "2. Leave that pump off until its lead is warmer. Then try again.",
+          "1. IF a start is refused, THEN read why. Either the pump has seized, or the lead behind that steam generator is below 350°C.",
+          "2. Leave a seized pump off. Leave a pump with cold lead off until its lead is warmer. Then try again.",
           "3. IF no pump can be started, THEN stay at this step. Look at Step 2 and Step 3 every 15 minutes."
         ],
         "because": [
           "A pump is not started into lead below 350 °C, because lead that is nearly frozen can block it. A few pumps alone cool their own lead further than the rest: seen with one pump of eight, that pump's lead leaves at 386 to 397 °C and its coldest tube is at 375 °C. That is allowed, and it holds. All eight share the work better.",
-          "The pump beside a broken tube stops by itself and stays off, so that it does not draw steam into the core."
+          "The pump beside a broken tube stops by itself and stays off, so that it does not draw steam into the core.",
+          "A pump that has seized is told from one that is stopped before any start is tried. Its rotor stands fast: it stopped within a second, where a pump without its motor runs down for seven. Its own protection took the motor off and put its switch to \"Stop\". The alarm \"Lead pump seized\" names it, with its number, and its card reads \"Rotor stuck, motor taken off\". A start is refused with the words \"its rotor is stuck, and it cannot be started again\". So Step 5 leaves it off and goes on with the others: seven pumps, or fewer, are \"some pumps run\". The procedure does not wait for it. What a seized pump does."
         ],
         "reads": {
           "list": [
@@ -226,6 +228,14 @@
             { "label": "Steam generator 6 shut off for a broken tube", "variable": "sg6.tube-break" },
             { "label": "Steam generator 7 shut off for a broken tube", "variable": "sg7.tube-break" },
             { "label": "Steam generator 8 shut off for a broken tube", "variable": "sg8.tube-break" },
+            { "label": "Lead pump 1, rotor stuck and motor taken off", "variable": "lp1.stuck" },
+            { "label": "Lead pump 2, rotor stuck and motor taken off", "variable": "lp2.stuck" },
+            { "label": "Lead pump 3, rotor stuck and motor taken off", "variable": "lp3.stuck" },
+            { "label": "Lead pump 4, rotor stuck and motor taken off", "variable": "lp4.stuck" },
+            { "label": "Lead pump 5, rotor stuck and motor taken off", "variable": "lp5.stuck" },
+            { "label": "Lead pump 6, rotor stuck and motor taken off", "variable": "lp6.stuck" },
+            { "label": "Lead pump 7, rotor stuck and motor taken off", "variable": "lp7.stuck" },
+            { "label": "Lead pump 8, rotor stuck and motor taken off", "variable": "lp8.stuck" },
             { "label": "Lead pump 1, motor on", "variable": "lp1.driven" },
             { "label": "Lead pump 2, motor on", "variable": "lp2.driven" },
             { "label": "Lead pump 3, motor on", "variable": "lp3.driven" },

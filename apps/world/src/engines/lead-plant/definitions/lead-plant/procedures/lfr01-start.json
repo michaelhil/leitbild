@@ -833,7 +833,7 @@
         ],
         "otherwise": ["1. IF the turbine is on its way up, THEN wait.", "2. IF it still stands after half an hour, THEN read the alarms of water and steam."],
         "because": [
-          "At the end of the start the turbine takes the steam by itself. It gave more than 12 MW ten minutes later, and 15 MW after 24 minutes (seen). 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
+          "At the end of the start the turbine takes the steam by itself. It needs 10 minutes up to 3,000 turns a minute (our choice), goes on the grid, and takes up load by 5 % a minute (our choice): more than 12 MW 13 minutes after the lead was hot, and 15 MW after 15 (seen). The turbine comes back has the steps. 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
         ],
         "reads": {
           "list": [

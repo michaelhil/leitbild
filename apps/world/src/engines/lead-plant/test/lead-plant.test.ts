@@ -41,11 +41,11 @@ const inPlant = (): { readonly [name: string]: Use } => definitionNamed('lead-pl
 
 test('every alarm and trip is about a part of the plant: the one its rule judges, or the one the table says to look at first', () => {
   const all = Object.values({ ...definitionNamed('lead-plant/alarms').contains, ...definitionNamed('lead-plant/protection').contains }) as readonly Use[], there = inPlant()
-  expect(all.length).toBe(alarmRules(compileLfr('unit')).length); expect(all.length).toBe(165)
+  expect(all.length).toBe(alarmRules(compileLfr('unit')).length); expect(all.length).toBe(180)
   expect(all.filter(({ parameters }) => !(String(parameters!.about).replace('../plant/', '') in there)).map(({ parameters }) => parameters!.alarm)).toEqual([])
   // Those whose rule judges several parts, each with the one to look at first.
   const about = new Map(all.map(({ parameters }) => [String(parameters!.alarm), parameters!.about]))
-  expect(Object.keys(LOOK_FIRST).length).toBe(14)
+  expect(Object.keys(LOOK_FIRST).length).toBe(13)
   for (const [rule, { part }] of Object.entries(LOOK_FIRST)) expect({ rule, about: about.get(rule) }).toEqual({ rule, about: `../plant/${part.toLowerCase()}` })
 })
 
@@ -97,7 +97,7 @@ test('a unit begins at full power and runs; every control of the plant is an act
     if (!offered.has(part)) offered.set(part, (await look(part)).seen['may be requested']!)
     expect(offered.get(part), control.path).toContain(actionOf(control))
   }
-  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([52, 52])
+  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([61, 61])
 }, 30_000)
 
 test('an order shows at once and acts when time passes; one that is only tried leaves nothing; a refusal is the plant\'s own sentence', async () => {

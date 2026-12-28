@@ -3,6 +3,14 @@
   "name": "lead-plant/part/breaker",
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: breaker. Its readings are told as its meters show them.",
-  "variables": { "closed": { "means": "Closed.", "sort": "true or false" } },
-  "visuals": { "text": { "shows": { "label": "label", "closed": "closed", "off": "closed" }, "off": { "when": [false], "says": "Open" } } }
+  "variables": { "closed": { "means": "Closed.", "sort": "true or false" }, "automatic": { "means": "Closes by itself.", "sort": "true or false" } },
+  "actions": {
+    "set automatic": {
+      "means": "Closes by itself: \"Automatic\" or \"By hand\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
+    },
+    "press close": { "means": "Close: press the button." },
+    "press open": { "means": "Open: press the button." }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "closed": "closed", "automatic": "automatic", "off": "closed" }, "off": { "when": [false], "says": "Open" } } }
 }

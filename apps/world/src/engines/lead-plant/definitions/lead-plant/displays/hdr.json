@@ -429,6 +429,14 @@
       "traced": true,
       "limits": [{ "at": 15.5, "says": "alarm low" }, { "at": 17.5, "says": "alarm high" }]
       },
+      {
+      "label": "A safety valve open, or in the last 10 minutes · Main steam",
+      "quantity": "state",
+      "unit": "",
+      "ref": "hdr.safety-valve-opened",
+      "turns": {},
+      "traced": true
+      },
       { "label": "Steam temperature · Main steam", "quantity": "temperature", "unit": "degC", "ref": "hdr.temperature" },
       { "label": "Steam flow · Main steam", "quantity": "flow", "unit": "kg/s", "ref": "hdr.flow" }
       ]

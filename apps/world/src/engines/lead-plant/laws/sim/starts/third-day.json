@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
- "layout": 17,
- "plantVersion": "e91cde3ed141151c5600022bd4b6f870f0a9d784f7d2f99a786ec8fd0e68313d",
+ "layout": 18,
+ "plantVersion": "45c8a2c14c10e6ad2a176f91ccf338450b755edbf1a5a31c5bddfbd51ba88915",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -114,6 +114,10 @@
    "value": false
   },
   {
+   "path": "LP1.seizes",
+   "value": false
+  },
+  {
    "path": "LP1.run",
    "value": true
   },
@@ -147,6 +151,10 @@
   },
   {
    "path": "SG2.tubeBreak",
+   "value": false
+  },
+  {
+   "path": "LP2.seizes",
    "value": false
   },
   {
@@ -186,6 +194,10 @@
    "value": false
   },
   {
+   "path": "LP3.seizes",
+   "value": false
+  },
+  {
    "path": "LP3.run",
    "value": true
   },
@@ -219,6 +231,10 @@
   },
   {
    "path": "SG4.tubeBreak",
+   "value": false
+  },
+  {
+   "path": "LP4.seizes",
    "value": false
   },
   {
@@ -258,6 +274,10 @@
    "value": false
   },
   {
+   "path": "LP5.seizes",
+   "value": false
+  },
+  {
    "path": "LP5.run",
    "value": true
   },
@@ -291,6 +311,10 @@
   },
   {
    "path": "SG6.tubeBreak",
+   "value": false
+  },
+  {
+   "path": "LP6.seizes",
    "value": false
   },
   {
@@ -330,6 +354,10 @@
    "value": false
   },
   {
+   "path": "LP7.seizes",
+   "value": false
+  },
+  {
    "path": "LP7.run",
    "value": true
   },
@@ -366,6 +394,10 @@
    "value": false
   },
   {
+   "path": "LP8.seizes",
+   "value": false
+  },
+  {
    "path": "LP8.run",
    "value": true
   },
@@ -394,11 +426,27 @@
    "value": false
   },
   {
+   "path": "COND.makeUpAutomatic",
+   "value": true
+  },
+  {
+   "path": "COND.makeUpRun",
+   "value": false
+  },
+  {
    "path": "COND.seaWaterLost",
    "value": false
   },
   {
    "path": "COND.clearIntake",
+   "value": false
+  },
+  {
+   "path": "CP.oneFails",
+   "value": false
+  },
+  {
+   "path": "CP.mendPump",
    "value": false
   },
   {
@@ -411,6 +459,14 @@
   },
   {
    "path": "TOP.steamLost",
+   "value": false
+  },
+  {
+   "path": "SP.aFails",
+   "value": false
+  },
+  {
+   "path": "SP.mendPump",
    "value": false
   },
   {
@@ -498,6 +554,18 @@
    "value": false
   },
   {
+   "path": "GCB.automatic",
+   "value": true
+  },
+  {
+   "path": "GCB.close",
+   "value": false
+  },
+  {
+   "path": "GCB.open",
+   "value": false
+  },
+  {
    "path": "GRID.lost",
    "value": false
   },
@@ -506,11 +574,19 @@
    "value": false
   },
   {
+   "path": "DGA.stop",
+   "value": false
+  },
+  {
    "path": "DGA.fails",
    "value": false
   },
   {
    "path": "DGB.start",
+   "value": false
+  },
+  {
+   "path": "DGB.stop",
    "value": false
   },
   {
@@ -709,12 +785,12 @@
     }
    },
    "gas": {
-    "argonMol": 601.0372543332454,
-    "steamMol": 0.012037407844509351,
-    "hydrogenMol": 0.0026592843605980176,
+    "argonMol": 601.0369109029314,
+    "steamMol": 0.012037407866865033,
+    "hydrogenMol": 0.003004456633171005,
     "nitrogenMol": 0,
     "gasC": 392.3644868510409,
-    "storeKg": 388.4130495906103,
+    "storeKg": 388.41305978865216,
     "supplyGPerS": 0,
     "ventGPerS": 0,
     "reliefKgPerS": 0,
@@ -724,8 +800,8 @@
      false
     ],
     "moistureOffPpm": 0,
-    "moisturePpm": 20.02723362605436,
-    "hydrogenPpm": 4.424369954609135,
+    "moisturePpm": 20.027233605240824,
+    "hydrogenPpm": 4.9986657376977375,
     "nitrogenPpm": 0,
     "tank": {
      "waterKg": 5000,
@@ -839,7 +915,17 @@
     "coldC": 397.9161129552928,
     "bottomC": 397.51801046360833,
     "upperC": 397.71468243683967,
-    "gapKg": 0
+    "gapKg": 0,
+    "covered": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
    }
   },
   "steam": {
@@ -1793,6 +1879,7 @@
    "valves": {
     "turbine": 0,
     "turbineSteady": 0,
+    "turbineMost": 0.02,
     "bypass": 0,
     "bypassSteady": 0,
     "bypassQuick": 0,
@@ -1845,6 +1932,12 @@
      1
     ]
    },
+   "makeUp": {
+    "kg": 50000,
+    "runs": false,
+    "kgPerS": 0
+   },
+   "safetyQuietS": 600,
    "shown": {
     "headerKgPerS": -0.00003561206863305249,
     "turbineKgPerS": 0,
@@ -1884,6 +1977,14 @@
     "wrong": false
    },
    "seaIntake": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "seaPump": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "condensatePump": {
     "leftS": 0,
     "wrong": false
    },
@@ -2016,6 +2117,54 @@
    },
    {
     "ruleId": "tube-broken-8",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-1",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-2",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-3",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-4",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-5",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-6",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-7",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "pump-stuck-8",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -2184,6 +2333,54 @@
    },
    {
     "ruleId": "alarm-pump-off-8",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-1",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-2",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-3",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-4",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-5",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-6",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-7",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-pump-stuck-8",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -2759,6 +2956,12 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-tubes-dry",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-tube-broken-1",
     "active": false,
     "latched": false,
@@ -2849,6 +3052,12 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-relief-tank-boils",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-dampers",
     "active": false,
     "latched": false,
@@ -2917,6 +3126,12 @@
     "firedCount": 1
    },
    {
+    "ruleId": "alarm-breaker-open",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-no-feedwater",
     "active": false,
     "latched": false,
@@ -2971,7 +3186,31 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-condensate-pump",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-vacuum",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-make-up",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-make-up-low",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-condensate-level",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -2983,7 +3222,7 @@
     "firedCount": 0
    },
    {
-    "ruleId": "alarm-condensate-level",
+    "ruleId": "alarm-feed-pumps-dry",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -3304,6 +3543,222 @@
     "annunciator": {
      "system": "lead",
      "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-1:alarm",
+    "ruleId": "alarm-pump-stuck-1",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 1 seized",
+    "message": "The rotor of lead pump 1 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-2:alarm",
+    "ruleId": "alarm-pump-stuck-2",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 2 seized",
+    "message": "The rotor of lead pump 2 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-3:alarm",
+    "ruleId": "alarm-pump-stuck-3",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 3 seized",
+    "message": "The rotor of lead pump 3 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-4:alarm",
+    "ruleId": "alarm-pump-stuck-4",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 4 seized",
+    "message": "The rotor of lead pump 4 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-5:alarm",
+    "ruleId": "alarm-pump-stuck-5",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 5 seized",
+    "message": "The rotor of lead pump 5 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-6:alarm",
+    "ruleId": "alarm-pump-stuck-6",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 6 seized",
+    "message": "The rotor of lead pump 6 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-7:alarm",
+    "ruleId": "alarm-pump-stuck-7",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 7 seized",
+    "message": "The rotor of lead pump 7 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-pump-stuck-8:alarm",
+    "ruleId": "alarm-pump-stuck-8",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead pump 8 seized",
+    "message": "The rotor of lead pump 8 stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
      "role": "symptom"
     },
     "active": false,
@@ -5864,7 +6319,34 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Lead level very low",
-    "message": "The hot pool stands below 50 % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher, or stop them. With tubes that stand dry this calculation goes on as if they were covered: below 48 % it no longer shows what a real plant would do.",
+    "message": "The hot pool stands below 50 % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher, or stop them. If they stay fast, less lead comes over the edges of the steam generators than they draw, and the upper tubes stand dry: the alarm \"SG tubes stand dry\" then says so.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-tubes-dry:alarm",
+    "ruleId": "alarm-tubes-dry",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG tubes stand dry",
+    "message": "The lead pumps draw more lead than comes into the steam generators: the hot pool stands only a few centimetres over the edges of their inlets, at the top of their tubes. So the pumps have drawn down the lead inside the steam generators, and the tubes above it are dry and take no heat. \"Tubes under lead\", in the detail of each pair, says what share is left. Put the lead pumps on automatic, which runs them slowly after a trip, or slow or stop them by hand: within a minute the lead covers the tubes again. Not calculated: a pump that draws gas once its steam generator is empty.",
     "severity": "warning",
     "annunciator": {
      "system": "lead",
@@ -6107,7 +6589,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Gas pressure low",
-    "message": "Below the pressure outside, air gets in at the seals, and its oxygen goes into the lead. Bring back the argon supply, or cool more slowly.",
+    "message": "From 2 kPa below the pressure outside, at 99 kPa, the seals of the lid lift and air is drawn in, the faster the lower the gas stands: so the gas falls no further than about 10 kPa under the air outside. The nitrogen of that air shows in the gas, and its oxygen goes into the lead. Bring back the argon supply, or cool more slowly.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6161,7 +6643,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Moisture in the gas",
-    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen has been sent through the lead. Then, while the moisture rises, isolate one steam generator after the other, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A healthy one takes about five minutes to come back.",
+    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen was sent through the lead in the last 10 hours: the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A healthy one takes about five minutes to come back.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6188,7 +6670,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Much moisture in the gas",
-    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen has been sent through the lead. Then, while the moisture rises, isolate one steam generator after the other now, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
+    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen was sent through the lead in the last 10 hours: the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other now, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6291,6 +6773,33 @@
     "phase": "normal"
    },
    {
+    "id": "alarm:alarm-relief-tank-boils:alarm",
+    "ruleId": "alarm-relief-tank-boils",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Relief tank boils",
+    "message": "Its water is at 100 °C and condenses no more steam. Steam that still comes in blows off to the air, through the vent and filter of the tank. That takes pressure: the gas over the lead stands higher for it. Isolate the leaking steam generator now. If one of the alarms \"SG 1 tube broken\" to \"SG 8 tube broken\" stands, the plant has isolated that one by itself, and no more steam comes. The calculation leaves out the water that boils away.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
     "id": "alarm:alarm-dampers:alarm",
     "ruleId": "alarm-dampers",
     "effectId": "alarm",
@@ -6350,7 +6859,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Argon supply lost",
-    "message": "Nothing holds up the gas pressure when the lead cools. At power there is time; after a trip air may get in within hours. Have the supply mended, on the card Heating and gas. It takes about 30 minutes.",
+    "message": "Nothing holds up the gas pressure when the lead cools. At power there is time. After a trip the gas shrinks as the lead cools: once it stands 2 kPa below the air outside, air is drawn in as fast as it shrinks. Have the supply mended, on the card Heating and gas. It takes about 30 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6377,7 +6886,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Air gets into the gas",
-    "message": "Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead: within hours it can be too much. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it: have it found and mended, on the card Lead chemistry. It takes about 60 minutes, and air gets in until then.",
+    "message": "Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead. Drawn in by low gas pressure, that can be too much within the hour; from a seal that leaks, within hours. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it: have it found and mended, on the card Lead chemistry. It takes about 60 minutes, and air gets in until then.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6566,7 +7075,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Turbine tripped",
-    "message": "Steam can go to the condenser by the bypass while that holds its vacuum. If the reactor is on, it stays on, at no more than half power: find the cause, reset the trip, and the turbine takes the load again. Without steam it trips by itself, after half a minute without power. After a reactor trip the turbine stays off.",
+    "message": "Steam can go to the condenser by the bypass while that holds its vacuum. If the reactor is on, it stays on, at no more than half power: find the cause and reset the trip. The turbine then runs up, in 10 minutes at most, goes on the grid at its full speed, and takes up load by 5 % a minute. Without steam it does not run up, and on the grid it trips by itself after half a minute without power. After a reactor trip the turbine stays off.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6589,6 +7098,33 @@
     "firstActiveElapsedMs": 10300,
     "lastActiveElapsedMs": 10300,
     "lastTransitionElapsedMs": 10300
+   },
+   {
+    "id": "alarm:alarm-breaker-open:alarm",
+    "ruleId": "alarm-breaker-open",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Turbine at speed, breaker open",
+    "message": "The turbine turns without load, and the bypass has the steam. The plant makes half its full load at most. The generator breaker is by hand. Close it, or put it on automatic: the turbine then takes up load by 5 % a minute.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
    },
    {
     "id": "alarm:alarm-no-feedwater:alarm",
@@ -6704,7 +7240,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Safety valve open",
-    "message": "A steam generator blows steam through its safety valve.",
+    "message": "A steam generator blows steam through its safety valve, or one did in the last 10 minutes. The valves open at 185 bar and shut 5 % lower, so with steam that has no other way out they blow for a second, rest, and blow again. The card of each steam generator shows whether its valve is open now. Each blow loses water. Find why the steam has no way out: the turbine bypass needs the condenser's vacuum, and that needs sea water.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6785,7 +7321,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump A stopped",
-    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
+    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6812,7 +7348,34 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump B stopped",
-    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
+    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-condensate-pump:alarm",
+    "ruleId": "alarm-condensate-pump",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Condensate pump 1 stopped",
+    "message": "Its bus has power, so its motor has failed. Pump 2 starts by itself if bus B has power, and one pump is enough for full load: \"Pumps running\" on the card of the condensate pumps then reads 1. If it reads 0, no condensate reaches the deaerator, and the feedwater pumps stop when that is down to 10 % of its level: get power to bus B. Have pump 1 mended, on the card of the condensate pumps. It takes about 60 minutes. Until then no pump stands in reserve. Afterwards both run until the load is below about nine tenths; then pump 2 stops by itself.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6861,12 +7424,39 @@
     "phase": "normal"
    },
    {
-    "id": "alarm:alarm-deaerator-level:alarm",
-    "ruleId": "alarm-deaerator-level",
+    "id": "alarm:alarm-make-up:alarm",
+    "ruleId": "alarm-make-up",
     "effectId": "alarm",
     "kind": "alarm",
-    "title": "Deaerator level low",
-    "message": "The feedwater pumps draw from this tank. At 10 % they stop.",
+    "title": "Make-up pump runs",
+    "message": "It brings 5 kg/s into the condenser from a tank of 50 t. On automatic it starts by itself when the condensate level is below 45 %, and stops at 50 %: the plant loses water. Find where it goes. A safety valve that stays open blows more than the pump brings: isolate its steam generator, which ends that loss. The card of the condenser shows what is left in the tank.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-make-up-low:alarm",
+    "ruleId": "alarm-make-up-low",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Make-up water low",
+    "message": "The tank of make-up water holds less than 20 % of its 50 t, and nothing here fills it again. When it is empty, nothing replaces the water the plant loses. End the loss now. If it cannot be ended, trip the reactor by hand while feedwater still flows: after a trip the plant needs far less water.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6893,11 +7483,65 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Condensate level low",
-    "message": "The plant loses water, and nothing fills it up here. Find where: a safety valve that stays open?",
+    "message": "The plant loses more water than the make-up pump brings, or that pump does not run: its switch stands by hand, its tank is empty, or no bus has power. Find where the water goes: a safety valve that stays open? When the condenser is empty, the deaerator falls, and at 10 % of its level the feedwater pumps stop.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
      "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-deaerator-level:alarm",
+    "ruleId": "alarm-deaerator-level",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Deaerator level low",
+    "message": "The feedwater pumps draw from this tank. At 10 % they stop, and at power the reactor trips. If the plant loses water, end the loss, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-feed-pumps-dry:alarm",
+    "ruleId": "alarm-feed-pumps-dry",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Feed pumps stopped: no water",
+    "message": "The deaerator stands below 10 % of its level, and the feedwater pumps have stopped before they run dry. At power the reactor trips by \"Feedwater lost\". Until water is back, only the outside air cools the lead. Bring water back: end the loss, and see that the make-up pump runs, on the card of the condenser. At 20 % the feedwater pumps start again by themselves.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
      "role": "symptom"
     },
     "active": false,
@@ -6920,7 +7564,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Grid lost",
-    "message": "The grid gives no power and takes none, so the turbine is shut. The buses have power only while their diesels run.",
+    "message": "The grid gives no power and takes none, so the turbine is shut. The buses have power only while their diesels run. The turbine trip cannot be reset until the grid is back.",
     "severity": "warning",
     "annunciator": {
      "system": "electrical",

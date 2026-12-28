@@ -80,11 +80,14 @@
         "number": 2,
         "label": "Read the hydrogen in the gas",
         "does": ["Is hydrogen above 10 ppm?", "Is hydrogen lower than moisture?"],
-        "cautions": ["Steam that touches hot lead leaves some hydrogen. A meter that is off does not."],
+        "cautions": [
+          "Steam that touches hot lead leaves some hydrogen. A meter that is off does not.",
+          "For 10 hours after hydrogen was sent through the lead, hydrogen tells nothing. The gas cleaning needs that long to burn it off."
+        ],
         "otherwise": [
           "1. IF hydrogen is below 10 ppm AND moisture is below 1,000 ppm, THEN it is too early to tell. Look again after 2 minutes.",
           "2. IF hydrogen is below 10 ppm AND moisture is above 1,000 ppm, THEN the moisture meter is off.",
-          "3. IF hydrogen is higher than moisture, THEN it was sent through the lead and tells nothing. Go on to the search."
+          "3. IF hydrogen is higher than moisture OR was sent through the lead in the last 10 hours, THEN it tells nothing. Go on to the search."
         ],
         "because": [
           "A tube leaks: moisture, ppm: 5 66; 10 200; 18 1,000; 22 2,200; 30 11,000.",
@@ -93,7 +96,7 @@
           "Hydrogen, ppm: 5 5; 10 5; 18 5; 22 5; 30 5.",
           "Usual are 20 ppm of moisture and 5 ppm of hydrogen. At the first alarm nobody can tell the two apart. When the moisture reaches 1,000 ppm, hydrogen has been over 10 ppm for some minutes if a tube leaks.",
           "**This rests on a guess of ours:** that one part in a hundred of the steam becomes hydrogen in hot lead. In a real plant the share is not known well enough to rely on it.",
-          "Hydrogen sent through the lead against slag brings thousands of ppm into the gas, and it stays there for weeks after it was switched off (seen: 17,000 ppm, and hardly less an hour later). The dryer takes out water and no hydrogen; only the small leak at the lid carries it off. Then it is higher than the moisture. That is how to know that it tells nothing."
+          "Hydrogen sent through the lead against slag brings up to 15,000 ppm into the gas (seen: 12,200 ppm after an hour). A hot bed in the gas cleaning burns it to water, ahead of the dryer: it halves in 48 minutes, and is under 10 ppm 9 hours after it was switched off (seen: 9.1 hours after the longest run). So for 10 hours after a hydrogen run, hydrogen tells nothing about a tube (the gas cleaning). For the first six of those hours it is higher than moisture that has just passed its alarm. That is one way to know that it tells nothing. In the last three it is not, and only the time since the run tells. Until 28 December 2026 the model had no such bed, and hydrogen stayed for weeks."
         ],
         "reads": {
           "list": [
@@ -198,7 +201,7 @@
         "cautions": ["The meter is changed out in the plant. That takes about 20 minutes, and its button says how many are left."],
         "otherwise": [
           "1. Until the meter is changed, read the hydrogen every 5 minutes.",
-          "2. IF hydrogen goes above 10 ppm and was not sent through the lead, THEN a tube leaks as well."
+          "2. IF hydrogen goes above 10 ppm and was not sent through the lead in the last 10 hours, THEN a tube leaks as well."
         ],
         "because": [
           "The meter that drifts is an event of the exercise: 40 ppm more with every minute. Changing it is work out in the plant, so there is no control for it. A leak that begins meanwhile is hidden from the moisture alarm. Hydrogen shows it after about 15 minutes. Read every 5 minutes, that still leaves time for the search."
@@ -237,7 +240,7 @@
         ],
         "because": [
           "At 80 % open the vent is six minutes away from the unit's own trip at 130 kPa. The bursting disc opens at 151 kPa, and one that has opened cannot be shut again.",
-          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
+          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last 10 hours and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
           "Trip by hand alone: highest gas pressure 151 kPa; bursting disc opens within 10 minutes.",
           "Trip by hand and all eight isolated: highest gas pressure 111 kPa; bursting disc stays shut.",
           "Tripping stops the heat, not the leak: the feedwater goes on, and so does the steam through the hole.",
@@ -284,7 +287,7 @@
         ],
         "because": [
           "At 80 % open the vent is six minutes away from the unit's own trip at 130 kPa. The bursting disc opens at 151 kPa, and one that has opened cannot be shut again.",
-          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last weeks and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
+          "**One condition leads into the trip by hand: the moisture still rises, and hydrogen is above 10 ppm.** High moisture alone does not. It stays above 1,000 ppm for hours after a leak that was found and isolated, and a meter that is off shows it too. A test holds both, with a trip and without (lfr-1-tube-leaks.test.ts, \"only a leak that still goes on leads to the trip by hand\"). One case is left. If hydrogen was sent through the lead in the last 10 hours and the moisture meter is off, the condition is met without a leak. Then all eight are isolated for nothing: that costs time, and no harm.",
           "Trip by hand alone: highest gas pressure 151 kPa; bursting disc opens within 10 minutes.",
           "Trip by hand and all eight isolated: highest gas pressure 111 kPa; bursting disc stays shut.",
           "Tripping stops the heat, not the leak: the feedwater goes on, and so does the steam through the hole.",

@@ -126,6 +126,7 @@
       { "label": "Mean speed · Sea pumps", "quantity": "rotational-speed", "unit": "rpm", "ref": "sp.speed as a number", "variable": "sp.speed" },
       { "label": "Flow · Sea pumps", "quantity": "flow", "unit": "kg/s", "ref": "sp.flow" },
       { "label": "Pumps running · Sea pumps", "quantity": "count", "unit": "1", "ref": "sp.running" },
+      { "label": "Minutes until the sea pump runs again; 0: nobody is at it · Sea pumps", "quantity": "count", "unit": "1", "ref": "sp.minutes-to-pump" },
       {
       "label": "State · Sea pumps",
       "quantity": "state",

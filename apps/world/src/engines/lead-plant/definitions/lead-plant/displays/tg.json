@@ -549,6 +549,7 @@
       "list": [
       { "label": "Too little lead for load · Turbine", "quantity": "state", "unit": "", "ref": "tg.short-of-lead", "turns": {}, "traced": true },
       { "label": "Turbine tripped · Turbine", "quantity": "state", "unit": "", "ref": "tg.tripped", "turns": {}, "traced": true },
+      { "label": "At speed, breaker open · Turbine", "quantity": "state", "unit": "", "ref": "tg.waits-for-breaker", "turns": {}, "traced": true },
       {
       "label": "Generator output · Turbine",
       "quantity": "electric-power",
@@ -565,17 +566,9 @@
       "unit": "",
       "ref": "tg.on-line",
       "turns": {},
-      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
-      "traced": true
-      },
-      {
-      "label": "State · Turbine",
-      "quantity": "state",
-      "unit": "",
-      "ref": "tg.on-line",
-      "turns": {},
       "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }]
-      }
+      },
+      { "label": "Takes up load · Turbine", "quantity": "state", "unit": "", "ref": "tg.loading", "turns": {} }
       ]
       }
     }

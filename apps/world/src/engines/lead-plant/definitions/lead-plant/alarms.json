@@ -44,6 +44,38 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-pump-off-8", "label": "Lead pump 8 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp8" }
     },
+    "alarm-pump-stuck-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-1", "label": "Lead pump 1 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp1" }
+    },
+    "alarm-pump-stuck-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-2", "label": "Lead pump 2 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp2" }
+    },
+    "alarm-pump-stuck-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-3", "label": "Lead pump 3 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp3" }
+    },
+    "alarm-pump-stuck-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-4", "label": "Lead pump 4 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp4" }
+    },
+    "alarm-pump-stuck-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-5", "label": "Lead pump 5 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp5" }
+    },
+    "alarm-pump-stuck-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-6", "label": "Lead pump 6 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp6" }
+    },
+    "alarm-pump-stuck-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-7", "label": "Lead pump 7 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp7" }
+    },
+    "alarm-pump-stuck-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-stuck-8", "label": "Lead pump 8 seized", "priority": "warning", "part of": "Lead circuit", "about": "../plant/lp8" }
+    },
     "alarm-pumps-off": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-pumps-off", "label": "Lead pumps stopped", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
@@ -466,6 +498,10 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-level-very-low", "label": "Lead level very low", "priority": "warning", "part of": "Lead circuit", "about": "../plant/hot" }
     },
+    "alarm-tubes-dry": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tubes-dry", "label": "SG tubes stand dry", "priority": "warning", "part of": "Lead circuit", "about": "../plant/hot" }
+    },
     "alarm-tube-broken-1": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-tube-broken-1", "label": "SG 1 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg1" }
@@ -526,6 +562,10 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-relief-tank-hot", "label": "Relief tank near boiling", "priority": "warning", "part of": "Water and steam", "about": "../plant/rt" }
     },
+    "alarm-relief-tank-boils": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-relief-tank-boils", "label": "Relief tank boils", "priority": "warning", "part of": "Water and steam", "about": "../plant/rt" }
+    },
     "alarm-dampers": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-dampers", "label": "Air dampers stuck", "priority": "caution", "part of": "Lead circuit", "about": "../plant/dmp" }
@@ -569,6 +609,10 @@
     "alarm-turbine": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-turbine", "label": "Turbine tripped", "priority": "caution", "part of": "Water and steam", "about": "../plant/tg" }
+    },
+    "alarm-breaker-open": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-breaker-open", "label": "Turbine at speed, breaker open", "priority": "caution", "part of": "Water and steam", "about": "../plant/tg" }
     },
     "alarm-no-feedwater": {
       "of": "lead-plant/alarm",
@@ -618,17 +662,33 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-sea-pump-b", "label": "Sea pump B stopped", "priority": "caution", "part of": "Water and steam", "about": "../plant/sp" }
     },
+    "alarm-condensate-pump": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-condensate-pump", "label": "Condensate pump 1 stopped", "priority": "caution", "part of": "Water and steam", "about": "../plant/cp" }
+    },
     "alarm-vacuum": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-vacuum", "label": "Condenser vacuum poor", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-make-up": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-make-up", "label": "Make-up pump runs", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-make-up-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-make-up-low", "label": "Make-up water low", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-condensate-level": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-condensate-level", "label": "Condensate level low", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
     },
     "alarm-deaerator-level": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-deaerator-level", "label": "Deaerator level low", "priority": "caution", "part of": "Water and steam", "about": "../plant/dea" }
     },
-    "alarm-condensate-level": {
+    "alarm-feed-pumps-dry": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-condensate-level", "label": "Condensate level low", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+      "parameters": { "alarm": "alarm-feed-pumps-dry", "label": "Feed pumps stopped: no water", "priority": "warning", "part of": "Water and steam", "about": "../plant/fp" }
     },
     "alarm-grid": {
       "of": "lead-plant/alarm",

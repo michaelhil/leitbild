@@ -193,6 +193,7 @@
       "list": [
       { "label": "Far below speed asked for · Lead pump 6", "quantity": "state", "unit": "", "ref": "lp6.slow", "turns": {}, "traced": true },
       { "label": "Motor on · Lead pump 6", "quantity": "state", "unit": "", "ref": "lp6.driven", "turns": {}, "traced": true },
+      { "label": "Rotor stuck, motor taken off · Lead pump 6", "quantity": "state", "unit": "", "ref": "lp6.stuck", "turns": {}, "traced": true },
       { "label": "Speed · Lead pump 6", "quantity": "rotational-speed", "unit": "rpm", "ref": "lp6.speed" },
       { "label": "Lead flow · Lead pump 6", "quantity": "flow", "unit": "kg/s", "ref": "lp6.flow" },
       {

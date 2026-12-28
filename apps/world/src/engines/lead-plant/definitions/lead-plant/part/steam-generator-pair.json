@@ -8,6 +8,7 @@
     "lead-outlet-temperature": { "means": "Coldest lead leaving them.", "sort": "number", "unit": "K" },
     "coldest-tube-temperature": { "means": "Coldest tube surface.", "sort": "number", "unit": "K" },
     "frozen-shut": { "means": "Lead side frozen shut.", "sort": "number", "unit": "%" },
+    "tubes-covered": { "means": "Tubes under lead, the lesser of the two.", "sort": "number", "unit": "%" },
     "lead-flow": { "means": "Lead flow.", "sort": "number", "unit": "kg/s" },
     "steam-temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
     "steam-flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" }
@@ -20,6 +21,7 @@
         "coldest lead leaving them": "lead-outlet-temperature",
         "coldest-tube-temperature": "coldest-tube-temperature",
         "frozen-shut": "frozen-shut",
+        "tubes-covered": "tubes-covered",
         "lead-flow": "lead-flow",
         "steam-temperature": "steam-temperature",
         "steam-flow": "steam-flow"

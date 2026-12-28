@@ -139,7 +139,6 @@ export const LOOK_FIRST: { readonly [rule: string]: { readonly part: string; rea
   'alarm-heating-the-air': { part: 'DMP', because: 'The alarm asks for the dampers to be shut: they stand open while the heaters work.' },
   'alarm-no-feedwater': { part: 'FWH', because: 'No feedwater flows through the header, and it counts the valves that are held shut.' },
   'alarm-little-heat': { part: 'COLD', because: 'The lead in the cold pool is what is too hot: by it one sees that too little heat was taken.' },
-  'alarm-safety-valve': { part: 'HDR', because: 'It is any of the eight, and the steam pressure they share opens the valves. One that sticks open has an alarm of its own at its steam generator.' },
   'alarm-battery-a': { part: 'BATA', because: 'The battery is what is low. That its bus has no power has an alarm of its own.' },
   'alarm-battery-b': { part: 'BATB', because: 'As for the other battery.' },
   'alarm-battery-empty-a': { part: 'BATA', because: 'The battery is what is empty.' },

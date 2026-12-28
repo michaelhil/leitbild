@@ -3,11 +3,19 @@
   "name": "lead-plant/events",
   "means": "What can happen to a lead-cooled unit, for whoever leads an exercise: turbine, steam and feedwater; lead pumps and core; electric power; lead heaters and air cooling; steam generator tubes and the gas over the lead; air and oxygen in the lead. It has no variable: what was let happen shows only in what the plant then does. Put it beside the unit, and leave it out of the role of whoever operates the plant.",
   "actions": {
-    "turbine-trip": { "means": "Turbine trip. Its valves shut at once. The reactor runs back to half power by itself and stays on." },
+    "turbine-trip": {
+      "means": "Turbine trip. Its valves shut at once. The reactor runs back to half power by itself and stays on. Nothing takes this back: reset the trip, and the turbine runs up and takes its load again."
+    },
     "top-heater-steam-lost": { "means": "Heating steam lost. The top heater no longer warms the feedwater." },
     "top-heater-steam-back": { "means": "Heating steam back. The top heater gets its steam again." },
     "sea-water-lost": { "means": "Sea water lost. The intake is blocked and both sea pumps stop. The condenser cannot take steam for long." },
     "sea-water-back": { "means": "Sea water back. The intake is clear and the sea pumps run again." },
+    "sea-pump-stops": { "means": "Sea pump A stops. Its motor fails. Pump B runs on, and the condenser gets warmer. Both pumps always run: there is no third to start." },
+    "sea-pump-runs": { "means": "Sea pump A runs again. Its motor is sound again, and it runs if its bus has power." },
+    "condensate-pump-stops": { "means": "Condensate pump 1 stops. Its motor fails. Pump 2, which stands in reserve, starts by itself if bus B has power." },
+    "condensate-pump-runs": {
+      "means": "Condensate pump 1 runs again. Its motor is sound again, and it runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on."
+    },
     "feed-valve-sticks": { "means": "Feedwater valve 1 sticks. It stays as far open as it is, whatever is asked of it." },
     "feed-valve-free": { "means": "Feedwater valve 1 moves again. It goes where its controller wants it." },
     "self-isolation-lost": {
@@ -17,6 +25,9 @@
     "safety-valve-sticks": { "means": "Safety valve 1 sticks open. Steam generator 1 blows its steam into the air, and the plant loses water." },
     "safety-valve-shuts": { "means": "Safety valve 1 shuts again. It opens and shuts by its pressure again." },
     "lead-pump-stops": { "means": "One lead pump stops. The first lead pump that runs loses its motor. The crew can start it again." },
+    "lead-pump-seizes": {
+      "means": "A lead pump seizes. The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew."
+    },
     "all-lead-pumps-stop": { "means": "All lead pumps stop. Lead then flows only by its own warmth. The crew can start them again." },
     "slag-loosens": {
       "means": "Slag drifts to the core. Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew."
@@ -46,8 +57,12 @@
     "core-inlet-back": { "means": "Core inlet reads again. After 10 seconds feedwater and rods go by it again." },
     "pool-bottom-silent": { "means": "Bottom of the pool gives no reading. Nothing goes by it, unless a person chose it." },
     "pool-bottom-back": { "means": "Bottom of the pool reads again. It shows what is there again." },
-    "grid-lost": { "means": "Grid lost. The turbine trips. Both buses are dead until the diesels take them after 10 seconds." },
-    "grid-back": { "means": "Grid back. It feeds both buses again. The diesels stop by themselves after 10 minutes." },
+    "grid-lost": {
+      "means": "Grid lost. The turbine trips. Both buses are dead until the diesels take them after 10 seconds, and the lead pumps that slow down meanwhile trip the reactor. With both diesels running beforehand the buses keep their power, and the reactor stays on at half power."
+    },
+    "grid-back": {
+      "means": "Grid back. It feeds both buses again. The diesels stop by themselves after 10 minutes, or by hand before. The turbine trip can be reset again."
+    },
     "all-power-lost": {
       "means": "All power lost. The grid is lost and neither diesel runs. The batteries last four hours; then the air dampers can only be set by hand, on the spot."
     },

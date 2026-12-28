@@ -8,11 +8,22 @@
     "flow": { "means": "Sea water flow.", "sort": "number", "unit": "kg/s" },
     "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
     "a-stands": { "means": "Sea pump A stands.", "sort": "true or false" },
-    "b-stands": { "means": "Sea pump B stands.", "sort": "true or false" }
+    "b-stands": { "means": "Sea pump B stands.", "sort": "true or false" },
+    "minutes-to-pump": { "means": "Minutes until the sea pump runs again; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
+  "actions": { "press mend pump": { "means": "Have the sea pump that stands mended: press the button." } },
   "visuals": {
     "text": {
-      "shows": { "label": "label", "speed": "speed", "sea water flow": "flow", "running": "running", "a-stands": "a-stands", "b-stands": "b-stands", "off": "running" },
+      "shows": {
+        "label": "label",
+        "speed": "speed",
+        "sea water flow": "flow",
+        "running": "running",
+        "a-stands": "a-stands",
+        "b-stands": "b-stands",
+        "minutes-to-pump": "minutes-to-pump",
+        "off": "running"
+      },
       "off": { "when": [0], "says": "Stopped" }
     }
   }
