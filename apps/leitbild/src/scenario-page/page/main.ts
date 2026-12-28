@@ -22,4 +22,4 @@ if (its.held === undefined) {
 const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
 let says: (words: string | undefined) => void = () => undefined
 const again = { wait: ofThisProgram.wait, away: (is: boolean) => says(is ? words : undefined) }
-mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: hear => { says = hear }, address, view, guide, lettingIn, ask } })
+mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, view, guide, lettingIn, ask } })

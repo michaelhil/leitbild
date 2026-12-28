@@ -50,6 +50,7 @@
   const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
   const across = $derived([...own, ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => visual.wide === true))
   const hasRole = (role: string): boolean => watches.some(each => each.from === role)
+  const forAIs = $derived((void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
@@ -219,7 +220,7 @@
     {/if}
     {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
     {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} />{/each}
-    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={(void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me))))} />{/if}
+    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />
