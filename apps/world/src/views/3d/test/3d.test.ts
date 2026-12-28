@@ -289,9 +289,9 @@ test('units of a dispatch are drawn where they say they are, before any time pas
   expect(await page.session.request('/instructor', '/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
   expect(await page.session.request('/instructor', patrol, 'order', { stops: { list: [{ lon: 11.4, lat: 59.126 }] } })).toMatchObject({ done: true })
   for (let k = 0; k < 600 && its('does') !== 'holding'; k++) { await session!.pass(1); view.hear(watch.components, known, watch.time, k + 3) }
-  // It stands, and its place says no turn any more: its heading does.
+  // It stands, and its place and its heading say how it went last.
   expect(its('does')).toBe('holding'); expect(its('heading')).toEqual(expect.any(Number)); expect(its('heading')).not.toBe(0)
-  expect(placeOf(watch, patrol)).not.toHaveProperty('turn')
+  expect(placeOf(watch, patrol).turn).toBe(-(its('heading') as number))
   expect(drawn(1e4).turn).toBe(-(its('heading') as number))
 }, 20_000)
 
