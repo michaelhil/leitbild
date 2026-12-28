@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import type { LfrEventId } from '../src/engines/lead-plant/laws/model.ts'
 import { units } from '../src/engines/lead-plant/laws/plant/graph.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
+import { steamGeneratorsNow } from '../src/engines/lead-plant/laws/projection.ts'
 import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 
@@ -158,6 +159,8 @@ test('people sent to the valve free it and shut it by hand in half an hour: unti
   expect(() => unit.order('HDR.freeSteamValve', true)).toThrow('No steam valve that was told to shut stands open')
   happens(unit, 'tube-breaks'); unit.run(60)
   expect(unit.alarms()).toContain(stuckTold(1))
+  // The box "The unit now" says why it is not isolated yet.
+  expect(steamGeneratorsNow(unit.instance)).toContain('Being isolated: 1 (tube broken, steam valve stuck).')
   unit.order('HDR.freeSteamValve', true); unit.run(1)
   expect(unit.read('HDR.minutesToSteamValve')).toBe(valueOf('steamValveFreedMin'))
   expect(() => unit.order('HDR.freeSteamValve', true)).toThrow('People are at it already, about 30 min left')
