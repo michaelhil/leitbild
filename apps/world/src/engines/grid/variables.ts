@@ -53,16 +53,22 @@ const OF: Of = {
 }
 const seconds = (ms: number | null): number | null => (ms === null ? null : tenth(ms / 1000))
 const islandsOf = (grid: Grid): Data => {
-  const { islands } = grid.projection, live = new Map(grid.islandPlan?.islands.map(island => [island.id, island]))
-  return Object.fromEntries([...islands].sort((a, b) => b.loadMw - a.loadMw).map(island => {
-    const stages = live.get(island.id)?.frequency?.lfdd.stages ?? {}
-    return [islandName(island.id), {
-      powered: island.energized, buses: island.busCount, frequency: island.frequencyHz === null ? null : fine(island.frequencyHz), change: island.rocofHzPerSecond === null ? null : fine(island.rocofHzPerSecond),
-      generation: tenth(island.generationMw), demand: tenth(island.loadMw), served: tenth(island.servedLoadMw), import: tenth(island.importMw), losses: tenth(island.lossesMw), flow: island.flowModel, reserves: { ...island.reserves } as unknown as Data,
-      stages: Object.fromEntries(Object.entries(stages).map(([name, stage]) => [name, { below: grid.definition.automation.lfdd.stages.find(({ id }) => id === name)!.thresholdHz, is: stage.status }])),
-    }]
-  }))
+  const { islands } = grid.projection
+  return Object.fromEntries([...islands].sort((a, b) => b.loadMw - a.loadMw).map(island => [islandName(island.id), {
+    powered: island.energized, buses: island.busCount, frequency: island.frequencyHz === null ? null : fine(island.frequencyHz), change: island.rocofHzPerSecond === null ? null : fine(island.rocofHzPerSecond),
+    generation: tenth(island.generationMw), demand: tenth(island.loadMw), served: tenth(island.servedLoadMw), import: tenth(island.importMw), losses: tenth(island.lossesMw), flow: island.flowModel, reserves: { ...island.reserves } as unknown as Data,
+  }]))
 }
+/** One row for each stage of each island that has power: a panel draws it as a table. "off" is what an operated stage holds off now. */
+const stagesOf = (grid: Grid): Data => ({ list: [...grid.projection.islands].sort((a, b) => b.loadMw - a.loadMw).flatMap(({ id }) => {
+  const live = grid.islandPlan?.islands.find(island => island.id === id)
+  if (live?.energized !== true || !live.frequency) return []
+  const { stages } = live.frequency.lfdd
+  return grid.definition.automation.lfdd.stages.map(stage => {
+    const { status, shedFractionByLoad } = stages[stage.id]!, off = status === 'operated' ? Object.entries(shedFractionByLoad).reduce((sum, [load, share]) => sum + share * grid.loads.get(load)!.demandMw, 0) : 0
+    return { island: islandName(id), stage: stage.id, below: stage.thresholdHz, sheds: stage.shareOfLoad, is: status, off: tenth(off) }
+  })
+}) })
 const alarmsOf = (grid: Grid, nameById: ReadonlyMap<string, string>, said: (text: string) => string): Data => Object.fromEntries([...grid.alarms.records.values()]
   .sort((a, b) => a.priority - b.priority || b.raisedAtElapsedMs - a.raisedAtElapsedMs || (a.id < b.id ? -1 : 1))
   .map(alarm => [alarmName(alarm.id, nameById), {
@@ -89,6 +95,6 @@ const bayOf = (grid: Grid, id: string): Named<Data> => {
 export type Parts = { readonly assets: readonly Asset[]; readonly bays: Named<string>; readonly nameById: ReadonlyMap<string, string>; readonly said: (text: string) => string }
 export const variablesOf = (grid: Grid, { assets, bays, nameById, said }: Parts): ReadonlyMap<string, Named<Data>> => new Map([
   ...assets.map((asset): [string, Named<Data>] => [asset.name, OF[asset.group](grid, asset)]),
-  ['balance', balanceOf(grid)], ['islands', { each: islandsOf(grid) }], ['alarms', { each: alarmsOf(grid, nameById, said) }],
+  ['balance', balanceOf(grid)], ['islands', { each: islandsOf(grid), stages: stagesOf(grid) }], ['alarms', { each: alarmsOf(grid, nameById, said) }],
   ...Object.entries(bays).map(([name, id]): [string, Named<Data>] => [name, bayOf(grid, id)]),
 ])

@@ -4,7 +4,11 @@
   "means": "The parts of the grid that turn together, each with a frequency of its own.",
   "variables": {
     "each": {
-      "means": "Each island, the largest demand first, by its name: whether it has power, its buses, its frequency (Hz) and how fast that changes (Hz/s), its generation, demand, what is served, import and losses (MW), its reserves, and its stages of load shedding: the frequency below which each acts, and whether it is armed, operated or disarmed.",
+      "means": "Each island, the largest demand first, by its name: whether it has power, its buses, its frequency (Hz) and how fast that changes (Hz/s), its generation, demand, what is served, import and losses (MW), and its reserves.",
+      "sort": "data"
+    },
+    "stages": {
+      "means": "The stages of load shedding, one row under list for each stage of each island with power: the island, the stage, below which frequency it acts (Hz), which share of the demand it sheds, whether it is armed, operated or disarmed, and off, what it holds off now (MW). A stage that operated stays so until it is restored, and does not act again until it is rearmed.",
       "sort": "data"
     }
   },
@@ -18,5 +22,5 @@
       "with": { "island": { "means": "The island, by its name there.", "sort": "text" }, "stage": { "means": "The stage, by its name there.", "sort": "text" } }
     }
   },
-  "visuals": { "text": { "shows": { "islands": "each" } } }
+  "visuals": { "text": { "shows": { "islands": "each", "stages": "stages" } } }
 }

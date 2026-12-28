@@ -19,7 +19,7 @@ test('the largest station trips: the frequency falls, is held and comes back, an
   expect(await at(`${NORWAY}/generators/nve-hydro-222`)).toMatchObject({ is: 'tripped', output: 0, why: 'it was requested' })
   const low = (await at(`${NORWAY}/balance`)).frequency as number
   expect(low).toBeGreaterThan(49.5); expect(low).toBeLessThan(49.8)
-  expect(Object.values((await at(`${NORWAY}/islands`)).each as Named<{ stages: Named<{ is: string }> }>)[0]!.stages['stage-1']!.is).toBe('armed')
+  expect(((await at(`${NORWAY}/islands`)).stages as unknown as { list: Named<Data>[] }).list[0]).toMatchObject({ stage: 'stage-1', below: 48.8, is: 'armed', off: 0 })
   await pass(150)
   expect((await at(`${NORWAY}/balance`)).frequency as number).toBeGreaterThan(low + 0.01)
   const lines = (await look(`${NORWAY}/log`, 0)).written! as unknown as { time: number; component: string; variables: Named<Data> }[]
