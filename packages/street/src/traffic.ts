@@ -151,6 +151,7 @@ export interface TrafficSetup {
   /** How a drive on the same roads stood (`kept`): it goes on from there, to the last digit; `cars` is then not read. */ kept?: string;
   /** Lanes, meeting places and router made before of these same roads and conditions (`netOf`), for many drives at once: none of them writes to
    *  it. Such a drive takes no more roads (`fill`). Left out: it makes its own. */ net?: Net;
+  /** The net given is this drive's alone: `fill` grows it. No other drive may have been given it, and none may be afterwards. */ own?: true;
 }
 export interface Ahead { points: XY[]; allows: number; set: number | undefined; choice: { side: 1 | -1; metres: number | undefined } | undefined }
 /** Something else on the road, as last heard: the traffic keeps clear of it as of any vehicle in its way. Half its length, m. */
@@ -216,17 +217,22 @@ export interface Traffic {
 /** What every step works out again before anybody reads it: not kept. Every other field of a vehicle is. */
 const PASSING = { gap: 1e9, lv: 0, ld: undefined, seen: [], side: 0, making: false };
 
-/** The net, if it is whole and of these roads and this grip. */
-const fits = (net: Net, R: Roads, grip: number): Net => {
-  const { lanes: L, zones: Z } = net;
+/** The nets that were given to a drive, by their lanes: to one as its own, which it may grow, or to any that only read it. */
+const GIVEN = new WeakMap<Lanes, "own" | "many">();
+/** The net, if it is whole, of these roads and this grip, and nobody else's own. */
+const fits = (net: Net, R: Roads, grip: number, own: boolean): Net => {
+  const { lanes: L, zones: Z } = net, given = GIVEN.get(L);
   if (net.roads !== R) throw new Error("the net is of other roads than the drive");
   if (L.fills !== R.fills.length || Z.met !== L.pieces.length) throw new Error("the net is not whole: not all of its roads have their lanes and meeting places");
   if (L.grip !== grip) throw new Error("the net is of another grip than the drive's conditions");
+  if (given === "own") throw new Error("the net is another drive's own");
+  if (own && given) throw new Error("the net carries a drive already, and cannot be this one's own");
+  GIVEN.set(L, own ? "own" : "many");
   return net;
 };
 
 export function traffic(setup: TrafficSetup): Traffic {
-  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], net = setup.net && fits(setup.net, R, grip), L = net?.lanes ?? lanesIn(grip), Z = net?.zones ?? zonesIn(), P = L.pieces, seed = seedOf(setup.seed), W = net?.router ?? routerOf(R, L);
+  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], net = setup.net && fits(setup.net, R, grip, setup.own === true), L = net?.lanes ?? lanesIn(grip), Z = net?.zones ?? zonesIn(), P = L.pieces, seed = seedOf(setup.seed), W = net?.router ?? routerOf(R, L);
   const cars: Car[] = [], byId = new Map<string, Car>(), facts: Fact[] = [], closed = new Set<number>(); let J = junctionsOf(R, L);
   const stats: Stats = { zones: 0, gave: 0, longestWait: 0, hard: 0, touches: 0, km: 0 };
   const holders: [Car[], Car[]][] = [];
@@ -962,7 +968,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       c.levers = { steer, go }; if (go !== 0) c.free.stops = false; return undefined;
     },
     remove(id) { const c = need(id); if (typeof c === "string") return c; remove(c); return undefined; },
-    fill(parcel) { if (net) throw new Error("this drive is on a net that was given: it takes no more roads"); addRoads(R, parcel); fillAll(); },
+    fill(parcel) { if (net && !setup.own) throw new Error("this drive is on a net that was given: it takes no more roads"); addRoads(R, parcel); fillAll(); },
     wake(list, looks = []) { rings = list.map((g) => ({ ...g })); eyes = looks.map((g) => ({ ...g })); },
     get cleared() { return cleared; }, get lifted() { return lifted; },
     where(id) {
