@@ -5052,4 +5052,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   files is changed. Where the part is on the body stands on the body's card (`simulation.values`), read from `/components/…`.
 - **A degree in metres** (same keeper): the session now counts on the shape of the earth that `lon` and `lat` are measured on, not on a ball.
   The page's copy of that sum (`allIn` in `worlds/norway/session/line.ts`) follows, held to the session's three cases.
-
+- **The page of a session is part of a release** (28 December 2026, on a branch): `worlds/norway/session/page.ts` is the page's script, which the
+  lab's page now builds on; `release.ts` writes `session.html` and `session-grounds/<checksum>.json` beside the visitor's page, and
+  `public.json` names the site of the sessions (`sessions`). Tried on one computer as two sites: the page let in from elsewhere, a session of the
+  quarry started, the ground laid from the release's file, the loader's bucket filled by a key. Not released.
