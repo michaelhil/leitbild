@@ -3,6 +3,7 @@ import { afterAll, expect, test } from 'bun:test'
 import type { Definition } from '@leitbild/scenario'
 import { start, store } from '../../../engines/plant/test/definitions.ts'
 import { aloneOn } from '../../test/alone-in-memory.ts'
+import { ONE_PANEL, panelAlone } from '../../panel/one-panel.ts'
 import { ONE_DISPLAY } from '../one-display.ts'
 
 const sees = (...sees: string[]) => ({ of: 'people/desk', role: { for: ['person'], sees, requests: [], changes: [] } })
@@ -12,7 +13,10 @@ const own: Definition[] = [{
     one: { ...sees('unit'), role: { for: ['person'], sees: ['unit'], requests: [], changes: [], 'at most': 1 } },
     unit: { of: 'plant/unit', contains: { displays: { contains: { overview: { of: 'displays/plant/overview' } } } } },
   },
-}]
+},
+{ form: 'definition/1', name: 'tools/gauge', means: 'Something with a level and a panel.', variables: { level: { means: 'how full', is: 7 } }, visuals: { panel: { opens: 'by itself', shows: { level: 'level' } } } },
+{ form: 'definition/1', name: 'tools/gauge to look at', means: 'A gauge directly in the scenario, and roles that see it and not the scenario.', contains: {
+  desk: { of: 'people/desk' }, wall: sees('gauge', 'display'), blind: sees('display'), gauge: { of: 'tools/gauge' }, display: { of: 'tools/display', parameters: { shown: 'gauge' } } } }]
 const { definitions, clear } = await store(...own), { session, act } = await start(definitions, own[0]!.name)
 afterAll(clear)
 const OVERVIEW = '/unit/displays/overview'
@@ -52,4 +56,20 @@ test('whoever leads a session opens a display in it, and makes a role that only 
     one.close()
   }
   expect(await session.request('person four', { from: '/screens', component: '/unit/plant/rcp-a', action: 'stop' })).toMatchObject({ done: false, because: 'role' })
+}, 30_000)
+test('what stands directly in the scenario is shown to a role that does not see the scenario itself, and a role that sees no more than the display is told so', async () => {
+  const { session: other } = await start(definitions, 'tools/gauge to look at'), its = aloneOn(other, definitions)
+  const wall = await its.opened(ONE_DISPLAY, '/display', '/wall'), now = wall.shows()
+  expect([wall.looks, now.all.get('/gauge')?.variables?.level, now.all.has('/')]).toEqual([['/display', '/', '/gauge'], 7, false])
+  wall.close()
+  expect(await its.why(ONE_DISPLAY, '/display', '/blind')).toBe('The role /blind sees the display /display and not what it shows.')
+  const panel = await its.opened(ONE_PANEL, '/gauge', '/wall'), found = panelAlone(panel.shows())
+  if (typeof found === 'string') throw new Error(found)
+  // The panel, too, is given all that its role sees.
+  expect([found.panel.held.name, found.all.has('/display')]).toEqual(['/gauge', true])
+  panel.close()
+  // A role that sees the scenario looks at all of it, once.
+  const desk = await its.opened(ONE_DISPLAY, '/display', '/desk', 'person one')
+  expect([desk.looks, desk.shows().all.get('/')?.of]).toEqual([['/display', '/'], 'tools/gauge to look at#1'])
+  desk.close()
 }, 30_000)
