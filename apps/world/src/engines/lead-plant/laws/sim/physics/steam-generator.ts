@@ -294,10 +294,12 @@ export const finishFitting = (prepared: Prepared, mpa: number, steamKgPerS: numb
   // Too much mass asks for more pressure, too little for less; no more than 5 bar are tried at once, and never a pressure below nothing.
   // In a unit that is almost empty the last place holds a few grams, and may be off by a tenth of those only.
   const mostOff = Math.min(sparesKg, 0.1 * prepared.kg.at(-1)!)
+  // A unit full of boiling water holds its pressure almost still from below and lets it go freely upwards: a hundred kilograms for each MPa on one side, one on the other. Lines
+  // drawn between the two only creep towards the answer, so after twelve tries the bracket is halved until it is found. What was left over grew step by step, and ended the calculation.
   let low = -Infinity, high = Infinity
-  for (let n = 0; n < 12 && Math.abs(done.unit.spareKg) > mostOff; n++) {
+  for (let n = 0; n < 40 && Math.abs(done.unit.spareKg) > mostOff; n++) {
     if (done.unit.spareKg > 0) low = at; else high = at
-    const asked = at + Math.max(-0.5, -at / 2, Math.min(0.5, done.unit.spareKg / kgPerMpa)), next = asked > low && asked < high ? asked : (low + high) / 2, tried = finish(prepared, next, steamKgPerS), slope = (done.unit.spareKg - tried.unit.spareKg) / (next - at)
+    const asked = at + Math.max(-0.5, -at / 2, Math.min(0.5, done.unit.spareKg / kgPerMpa)), next = asked > low && asked < high && !(n >= 12 && high - low < Infinity) ? asked : (low + high) / 2, tried = finish(prepared, next, steamKgPerS), slope = (done.unit.spareKg - tried.unit.spareKg) / (next - at)
     if (slope > 0) kgPerMpa = slope
     at = next; done = tried
   }

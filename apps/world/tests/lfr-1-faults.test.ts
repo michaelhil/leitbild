@@ -174,6 +174,12 @@ test('a feedwater valve sticks open and all lead pumps are lost: with its own is
   expect(after.alarmAt).toBeLessThanOrEqual(1); expect(after.overAt).toBeGreaterThan(0); expect(after.overAt).toBeLessThan(30)
   expect(helped.is('SG1.isolated')).toBe(true); within(helped.read('SG1.pressure'), 0.4, 0.05); expect(helped.read('HDR.pressure')).toBeGreaterThan(16)
   expect(helped.read('HDR.waterInLine')).toBeLessThan(valueOf('steamLineWaterPercent')); expect(helped.read('HDR.drainFlow')).toBeLessThan(1)
+
+  // Isolated late, twenty minutes in, the unit is full of water at 179 °C that boils where it stands. This once ended the calculation about three minutes on. It holds 0.26 m³
+  // at 886 kg/m³, 230 kg, and at 1 MPa its blow-down passes 9.5 x (1.0 - 0.4) / 16.1 = 0.35 kg/s: empty after 230 / 0.35 = 660 s, and down to the 0.4 MPa of the lead around its tubes.
+  const late = begin(true)
+  late.run(1_200); late.order('SG1.isolate', true); late.run(1_200)
+  expect(late.is('SG1.isolated')).toBe(true); within(late.read('SG1.pressure'), 0.4, 0.05); expect(late.read('HDR.waterInLine')).toBeLessThan(valueOf('steamLineWaterPercent'))
 }, 120_000)
 
 test('water in the steam line trips the turbine and holds its reset while it stands; after a reactor trip, a turbine trip and a lost grid no water stands there and nothing is said', () => {
