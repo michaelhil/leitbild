@@ -260,6 +260,21 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1, lamps: [] })
 })
 
+test('the wheel loader tells its brake lamps while a lever brakes it, ahead and backing, and not while it only rolls out', async () => {
+  const { seen, take, does, pass } = await begin()
+  await take('loader')
+  const goes = async (go: number): Promise<void> => {
+    await does('loader', 'move the levers', { go, brake: 0, turn: 0 }, true)
+    for (let k = 0; k < 60 && Math.abs((await seen('/loader')).ahead as number) < 2.5; k++) await pass(0.1)
+    expect(Math.abs((await seen('/loader')).ahead as number)).toBeGreaterThan(2.4)
+  }
+  for (const [go, stop, lamps] of [[1, { go: -1 }, ['head', 'brake']], [-1, { go: 0, brake: 1 }, ['head', 'brake', 'reverse']], [1, { go: 0 }, ['head']]] as const) {
+    await goes(go); await does('loader', 'move the levers', stop, true); await pass(0.3)
+    expect(await seen('/loader')).toMatchObject({ lamps }); expect(Math.abs((await seen('/loader')).ahead as number)).toBeGreaterThan(1)
+    await does('loader', 'move the levers', { go: 0, brake: 1 }, true); await pass(4)
+  }
+})
+
 test('a lever that is moved while a machine digs ends the digging, and says so', async () => {
   const { seen, take, does, pass } = await begin()
   await take('loader')

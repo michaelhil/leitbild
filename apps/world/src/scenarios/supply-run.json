@@ -27,30 +27,30 @@
       "of": "tools/scenario",
       "contains": {
         "brekke-depot": { "of": "dispatch/depot", "at": { "lon": 11.3944, "lat": 59.1229 }, "parameters": { "label": "Brekke depot" } },
-        "tosterod-depot": { "of": "dispatch/depot", "at": { "lon": 11.3531, "lat": 59.1439 }, "parameters": { "label": "Tosterød depot" } },
+        "tosterod-depot": { "of": "dispatch/depot", "at": { "lon": 11.35335, "lat": 59.14271 }, "parameters": { "label": "Tosterød depot" } },
         "truck-1": {
           "of": "supply-run/payload-truck",
-          "at": { "lon": 11.3944, "lat": 59.1229, "turn": 0 },
+          "at": { "lon": 11.39474, "lat": 59.12275, "turn": 99 },
           "parameters": { "label": "Truck 1", "payload": 300 },
           "connected": ["channel"]
         },
         "truck-3": {
           "of": "supply-run/payload-truck",
-          "at": { "lon": 11.3531, "lat": 59.1439, "turn": 0 },
+          "at": { "lon": 11.35335, "lat": 59.14271, "turn": 342 },
           "parameters": { "label": "Truck 3", "payload": 800 },
           "connected": ["channel"]
         },
         "truck-4": {
           "of": "supply-run/payload-truck",
-          "at": { "lon": 11.3531699, "lat": 59.1439, "turn": 0 },
+          "at": { "lon": 11.353296, "lat": 59.1426246, "turn": 342 },
           "parameters": { "label": "Truck 4", "payload": 1500 },
           "connected": ["channel"]
         },
         "calls": {
           "of": "dispatch/calls",
           "contains": {
-            "field-kitchen": { "of": "supply-run/supply", "at": { "lon": 11.3381, "lat": 59.1491 }, "parameters": { "label": "R-1 Field kitchen" } },
-            "sports-hall-tank": { "of": "supply-run/bulk", "at": { "lon": 11.36, "lat": 59.142 }, "parameters": { "label": "U-1 Sports hall water tank" } }
+            "field-kitchen": { "of": "supply-run/supply", "at": { "lon": 11.34225, "lat": 59.14864 }, "parameters": { "label": "R-1 Field kitchen" } },
+            "sports-hall-tank": { "of": "supply-run/bulk", "at": { "lon": 11.3584, "lat": 59.13892 }, "parameters": { "label": "U-1 Sports hall water tank" } }
           }
         },
         "dispatch": {
@@ -86,7 +86,7 @@
             "with": {
               "name": "second-truck",
               "of": "supply-run/payload-truck",
-              "at": { "lon": 11.3944, "lat": 59.1229 },
+              "at": { "lon": 11.3949125, "lat": 59.122764, "turn": 99 },
               "parameters": { "label": "Truck 2", "payload": 1000 },
               "connected": ["channel"]
             }
@@ -137,7 +137,7 @@
             "with": {
               "name": "hired-truck",
               "of": "supply-run/payload-truck",
-              "at": { "lon": 11.3944, "lat": 59.1229 },
+              "at": { "lon": 11.3950849, "lat": 59.1227781, "turn": 99 },
               "parameters": { "label": "Truck 5", "payload": 700 },
               "connected": ["channel"]
             }

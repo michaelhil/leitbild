@@ -695,7 +695,7 @@
             "with": {
               "name": "reinforcement-3",
               "of": "halden-border/blue-tank",
-              "at": { "lon": 11.415, "lat": 59.135 },
+              "at": { "lon": 11.4150699, "lat": 59.135 },
               "parameters": { "label": "B-Tank 6" },
               "connected": ["../channel"]
             }
