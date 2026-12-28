@@ -1,0 +1,87 @@
+# An ordinary family car of today: an estate car with five doors, a petrol engine in front and driven front wheels. One of the many cars on a road.
+# Fictional in name: it stands for its kind, and its sizes lie between those of two much-sold cars of that kind, [1] and [2]. It bears no mark and no word.
+# It is the smaller car of one family with the patrol car (police-patrol-car) and is drawn as that one is.
+# For exercises, planning and understanding.
+#
+# Lengths along the car are told from the rear axle; ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   length      1.06 + 2.69 + 0.92 = 4.67 m.
+#   weight      1,380 kg for the car; 1,900 are allowed: 520 are left for five people and their luggage.
+#   turning     outer front tyre on a circle of 10.6 m: sqrt(5.3² - 2.69²) = 4.57 m to its outer edge, less 0.87: the middle runs on 3.69 m, the front wheels stand at 43 and 31 degrees.
+#   pulling     85 kW bring 1,460 kg, the car and its driver, from 0 to 100 km/h in about 11 s, as the two cars do [1] [2].
+#   stopping    from 100 km/h at 0.95 of its weight 43 m, and 28 m more that it drives in the second before the foot is on the brake.
+label = "Family car"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Takes up to five people and their luggage wherever a road goes. The ordinary car of a road's traffic, and one that anybody can drive.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "TUR-190", label = "Model", class = "decided", evidence = "Tur is the Norwegian word for a trip. 190 is the weight it may have, 1.90 t. A fictional make and model that stands in for the real ones." }
+paints = { value = ["grey #7f868b", "white #dcdfdf", "blue #1f3a5f", "red #8a1f22"], label = "Paints", class = "decided", evidence = "Our choice of four plain paints. The model is drawn in the first; all that is painted is one material, named paint, which a page may give another of them." }
+not-drawn = { value = ["Doors and a tailgate that open", "People and luggage"], label = "Left out", class = "decided", evidence = "Not needed to drive it or to see it in traffic." }
+# what people look up first
+seats = { value = "5 count", label = "Seats", class = "document", evidence = "[1] [2] Five." }
+mass = { value = "1380 kg", range = 70, label = "Weight, nobody on board", class = "assumed", evidence = "[1] 1,238 to 1,435 kg, [2] 1,290 to 1,430 kg, by engine and equipment. Ours lies in the upper half of both." }
+gross-limit = { value = "1900 kg", label = "Highest weight allowed", class = "assumed", evidence = "[1] 1,837 kg, [2] 1,910 kg. Ours lies between them." }
+length = { value = "4.67 m", label = "Length", class = "assumed", evidence = "[1] 4.689 m, [2] 4.650 m. Ours lies between them." }
+width = { value = "1.81 m", label = "Width without mirrors", class = "assumed", evidence = "[1] 1.829 m, [2] 1.790 m. Ours lies between them." }
+width-with-mirrors = { value = "1.98 m", range = 0.03, label = "Width with mirrors", class = "assumed", evidence = "[1] 2.003 m for a car 2 cm wider." }
+height = { value = "1.47 m", range = 0.02, label = "Height, with the rails on the roof", class = "assumed", evidence = "[1] 1.468 m. The roof itself is 1.435 m high, as [2] states for a car without rails." }
+top-speed = { value = "190 km/h", unit = "km/h", label = "Top speed", class = "assumed", evidence = "[1] 202 km/h, [2] 180 km/h. Ours lies between them." }
+power = { value = "85 kW", label = "Engine power", class = "assumed", evidence = "[1] 110 hp, [2] 122 hp: 81 and 90 kW. Ours lies between them. Petrol." }
+speeds-up = { value = "11 s", range = 1, label = "From 0 to 100 km/h", class = "document", evidence = "[1] 10.9 s, [2] 11.1 s." }
+stops-in = { value = "43 m", range = 4, label = "Stops from 100 km/h, dry road, foot on the brake", class = "computed", evidence = "From the grip when braking, and the moment in which the brakes come on." }
+turning-circle = { value = "10.6 m", range = 0.2, label = "Turning circle", class = "document", evidence = "[1] 10.4 m, [2] 10.4 to 10.8 m. Whether kerb or wall is meant is not said." }
+# lengths and axles
+wheelbase = { value = "2.69 m", label = "Between the axles", class = "document", evidence = "[1] 2.686 m, [2] 2.700 m." }
+front-overhang = { value = "0.92 m", label = "From the front axle to the nose", class = "document", evidence = "[1] 0.910 m, [2] 0.935 m." }
+track = { value = "1.54 m", label = "Between the front wheels, middle to middle", class = "document", evidence = "[1] 1.543 m, [2] 1.531 m." }
+rear-track = { value = "1.54 m", label = "Between the rear wheels, middle to middle", class = "document", evidence = "[1] 1.535 m, [2] 1.544 m." }
+clearance = { value = "0.14 m", range = 0.01, label = "Free under the car", class = "document", evidence = "[1] 142 mm, [2] 135 mm." }
+front-share = { value = "59 %", unit = "%", range = 3, label = "Of the weight on the front wheels, nobody on board", class = "assumed", evidence = "Usual for a car with its engine in front and driven front wheels. Not published for either." }
+tyre-width = { value = "0.205 m", label = "Width of a tyre", class = "document", evidence = "[1] 205/60 R16, [2] 205/55 R16." }
+tyre-radius = { value = "0.316 m", label = "Middle of a wheel to the tread", class = "computed", evidence = "Half of 16 inches and 55 % of 205 mm." }
+eye-height = { value = "1.11 m", range = 0.05, label = "Driver's eye above the ground", evidence = "Own estimate; not published. As in the family's larger car, which stands 6 cm higher." }
+air-area = { value = "0.64 m2", range = 0.08, label = "Area with which it meets the air, times its shape", class = "computed", evidence = "Shape 0.29, between 0.268 [1] and 0.31 [2], by 2.2 m²: 85 % of its width times the height of its roof." }
+grip-along = { value = 0.95, allowed = [0.85, 1.05], label = "Grip on a dry road when braking, as a share of the weight", class = "assumed", evidence = "As the family's larger car, whose figure comes from tests. Not measured for this one." }
+grip = { value = 0.85, allowed = [0.8, 0.95], label = "Grip on a dry road in a bend, as a share of the weight", class = "assumed", evidence = "As the family's larger car. Not measured for this one." }
+sources = { value = [
+  "[1] A database's page on an estate car of this kind, https://www.auto-data.net/en/skoda-octavia-iv-combi-1.0-tsi-evo-110hp-38003, read",
+  "[2] The same database on another, https://www.auto-data.net/en/toyota-corolla-touring-sports-xii-e210-1.8-122hp-hybrid-e-cvt-34626, read",
+], label = "Sources" }
+
+[offers]
+paint = { values = ["grey", "white", "blue", "red"], label = "Paint" }
+
+[carried.synergon]
+group = "Road vehicles"
+
+[types.body]
+is = "machine-part"
+label = "Body"
+[types.body.properties]
+function = { value = "Shell, engine, cabin and all that is fitted to them: five doors, five seats, and a boot behind the rear seats." }
+material = "Steel, glass"
+mass = { value = "1300 kg", class = "computed", evidence = "What is left of the whole." }
+removable = false
+
+[types.wheel]
+is = "machine-part"
+label = "Wheel"
+[types.wheel.properties]
+function = { value = "Those in front pull and steer." }
+material = "Rubber, light alloy"
+count = "4 count"
+mass = { value = "20 kg", range = 3 }
+density = { value = "500 kg/m3", class = "computed", evidence = "20 kg over the 40 l that tyre, air and rim fill together." }
+removable = false
+daily-check = "Pressure, cuts, tread."
+
+[parts]
+body = { is = "./body" }
+wheel = { is = "./wheel" }
