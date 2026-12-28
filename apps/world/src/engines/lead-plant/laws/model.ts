@@ -100,7 +100,7 @@ export const lfrEventGroups = {
 export interface LfrEvent { readonly id: string; readonly label: string; readonly what: string; readonly group?: keyof typeof lfrEventGroups; readonly back?: string }
 /** What an instructor lets happen to the unit, to see what it does: no operator's control, so it stands in the instructor's window alone. The trip and the pumps can be put right with the controls. */
 export const lfrEvents = [
-  { id: 'turbine-trip', label: 'Turbine trip', what: 'Its valves shut at once. The reactor runs back to half power by itself and stays on.', group: 'steam' },
+  { id: 'turbine-trip', label: 'Turbine trip', what: 'Its valves shut at once. The reactor runs back to half power by itself and stays on. Nothing takes this back: reset the trip, and the turbine runs up and takes its load again.', group: 'steam' },
   { id: 'top-heater-steam-lost', label: 'Heating steam lost', what: 'The top heater no longer warms the feedwater.', group: 'steam', back: 'top-heater-steam-back' },
   { id: 'top-heater-steam-back', label: 'Heating steam back', what: 'The top heater gets its steam again.' },
   { id: 'sea-water-lost', label: 'Sea water lost', what: 'The intake is blocked and both sea pumps stop. The condenser cannot take steam for long.', group: 'steam', back: 'sea-water-back' },

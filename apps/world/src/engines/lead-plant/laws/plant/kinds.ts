@@ -198,6 +198,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['pressure'] }),
   kind('lfrTurbineGenerator', 'Turbine-generator', { steamInlet: into('steam', 'steam'), exhaust: outOf('steam', 'steam'), power: { kind: 'electricalAc', direction: 'out' } }, [
     electric('electricPower', 'Generator output'), speed('speed', 'Turbine speed'), flow('exhaustFlow', 'Exhaust steam flow'), state('tripped', 'Turbine tripped'), state('onLine', 'On line'),
+    // Back on the grid it takes the steam that is there bit by bit, and the bypass keeps the rest.
+    state('loading', 'Takes up load'),
     state('shortOfLead', 'Too little lead for load'),
     order('trip', 'Turbine trip'), order('tripOrder', 'Turbine trip order'), demand('loadDemand', 'Load asked for', 'power', 'MW', { min: 5, max: valueOf('grossPowerMw') }, undefined, 'electrical'), order('loadSetByTrip', 'A reactor trip set the load asked for'), order('loadSetByPerson', 'A person set the load asked for'),
   ], { keyValues: ['electricPower'], energy: [{ role: 'sink', circuit: 'steam', rate: 'electricPower' }], aspects: [aspect('running', { variable: 'onLine', reading: 'true' })] }),
