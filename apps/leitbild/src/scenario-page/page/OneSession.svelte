@@ -1,17 +1,19 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Answer } from '@leitbild/scenario'
-  import { norwayAddress, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { type Views, norwayAddress, readAddress, viewAddress, writeAddress } from './address.ts'
   import LinkToSend from './LinkToSend.svelte'
+  import OtherView from './OtherView.svelte'
   import { type Messages, mineIn, saidBy, take } from './messages.ts'
   import { type RoleHere, forAnother, labelOf, rolesOf, whomInWords } from './scenarios.ts'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
-  const { messages, session, wants, view, norway, named }: {
+  const { messages, session, wants, view, views, norway, named }: {
     readonly messages: Messages; readonly session: string
     /** The role the address names: whoever opens the address takes it. */
     readonly wants: string | undefined
-    readonly view: string; readonly norway: string | undefined; readonly named: (name: string) => void
+    /** The view that shows. */
+    readonly view: string; readonly views: Views; readonly norway: string | undefined; readonly named: (name: string) => void
   } = $props()
   let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), shown = $state(''), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
 
@@ -59,6 +61,7 @@
     <div class="bar">
       {#if said?.done}<p role="status">{saidBy(said)} <button type="button" onclick={() => { said = undefined }}>Close</button></p>{/if}
       {#if norway !== undefined}<a href={norwayAddress(norway, session, roles.find(({ name }) => name === shown) ?? { name: shown })} target="_blank" rel="noopener">Norway in 3D</a>{/if}
+      <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
     </div>
     <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>

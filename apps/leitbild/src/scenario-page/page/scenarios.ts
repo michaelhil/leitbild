@@ -8,7 +8,7 @@ export type Role = { readonly name: string; readonly means: string; readonly for
 
 const plain = (name: string): string => readDefinitionName(name)?.name ?? name
 const said = (is: unknown): string | undefined => (typeof is === 'string' && is !== '' ? is : undefined)
-/** The name of a definition as a heading, where only that is told. */
+/** The name of a definition as a heading, where the list tells no label of it. */
 const inWords = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ')
 /** What a definition is called where it is shown: its parameter `label`, else its name. */
 export const labelOf = (definition: Definition): string => said(definition.parameters?.label?.is) ?? plain(definition.name)
@@ -18,7 +18,7 @@ export const labelOf = (definition: Definition): string => said(definition.param
 export const scenariosFrom = async (messages: Messages): Promise<readonly Scenario[] | Answer> => {
   const answer = await messages.list({ do: 'look at definitions' })
   if (!answer.done) return answer
-  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: inWords(plain(String(each.name))), means: String(each.means) }]))
+  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means) }]))
 }
 
 /** Every role in a scenario that is not for engines alone, however far in, by its full name. */
