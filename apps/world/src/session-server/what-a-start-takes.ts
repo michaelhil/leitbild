@@ -19,22 +19,26 @@ export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts:
 /** `careful`: the figure of a scenario not learned yet. `memory`: the bytes in use. `now`: real time, in seconds. */
 export const whatStartsTake = ({ careful, memory, now }: { readonly careful: (scenario: string) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
   const learned = new Map<string, number>()
-  let isReading = false, watched: { readonly session: string; readonly scenario: string; readonly before: number; readonly since: number; readAt: number; highest: number } | undefined
+  let isReading = false, watched: { readonly session: string; readonly scenario: string; readonly before: number; begunAt?: number; readAt: number; highest: number } | undefined
   return {
     of: async (scenario: string): Promise<number> => learned.get(scenario) ?? careful(scenario),
     /** From now on the rise is read of this session, which nobody is beside. `before`: what was in use, right after a collection. */
-    watch: (session: string, scenario: string, before: number): void => { watched = { session, scenario, before, since: now(), readAt: now(), highest: 0 } },
-    /** Reads it once in a second, and never twice at once: with programs it can take long, where another program is asked for
-     *  it. This goes on for as long as it is the only one in `held`: one that is started with its time standing still rises only later. The highest counts, once SOON seconds have passed: before that it may still be starting. */
+    watch: (session: string, scenario: string, before: number): void => { watched = { session, scenario, before, readAt: now(), highest: 0 } },
+    /** Its start is over: it is there, or it was refused. */
+    hasBegun: (session: string): void => { if (watched?.session === session) watched.begunAt = now() },
+    /** Called at every tick. While it starts it is read each time: what a start takes for a moment only, such as what the roads of a town are
+     *  worked out from, is often its highest. Then once in a second. Never twice at once: with programs it can take long, where another program is
+     *  asked for it. This goes on for as long as it is the only one in `held`: one that is started with its time standing still rises only later.
+     *  The highest counts, once it has been there for SOON seconds. */
     read: async (held: readonly string[]): Promise<void> => {
       const one = watched
       if (one === undefined) return
       if (held.length !== 1 || held[0] !== one.session) { watched = undefined; return }
-      if (isReading || now() - one.readAt < 1) return
+      if (isReading || (one.begunAt !== undefined && now() - one.readAt < 1)) return
       one.readAt = now(), isReading = true
       try { one.highest = Math.max(one.highest, await memory() - one.before) } finally { isReading = false }
       // Another may have begun while it was read.
-      if (watched === one && now() - one.since >= SOON) learned.set(one.scenario, Math.max(learned.get(one.scenario) ?? 0, one.highest))
+      if (watched === one && one.begunAt !== undefined && now() - one.begunAt >= SOON) learned.set(one.scenario, Math.max(learned.get(one.scenario) ?? 0, one.highest))
     },
   }
 }

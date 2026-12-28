@@ -34,7 +34,7 @@ test('each code counts once, and one of which nothing is there counts as one tha
 test('the highest that was read counts, not before some seconds, and only of a session that nobody is beside', async () => {
   let now = 0, used = 100
   const takes = whatStartsTake({ careful: async () => 7, memory: async () => used, now: () => now }), read = (held: string[], seconds: number, is: number) => { now += seconds, used = is; return takes.read(held) }
-  takes.watch('a', 'large', 100)
+  takes.watch('a', 'large', 100); takes.hasBegun('a')
   await read(['a'], 2, 900); await read(['a'], 2, 700)
   expect(await takes.of('large')).toBe(7)
   await read(['a'], 7, 700)
@@ -43,7 +43,7 @@ test('the highest that was read counts, not before some seconds, and only of a s
   expect(await takes.of('large')).toBe(850)
   // Where one reading takes long the next is left out.
   const slow = { asked: 0, tells: (_: number): void => {} }, waits = whatStartsTake({ careful: async () => 7, memory: () => { slow.asked += 1; return new Promise<number>(tell => { slow.tells = tell }) }, now: () => now })
-  waits.watch('a', 'slow', 0)
+  waits.watch('a', 'slow', 0); waits.hasBegun('a')
   now += 11
   const first = waits.read(['a'])
   now += 5
@@ -55,6 +55,22 @@ test('the highest that was read counts, not before some seconds, and only of a s
   await read(['a', 'b'], 2, 2000); await read(['a'], 2, 2000)
   expect(await takes.of('large')).toBe(850)
   // What a later start takes less does not make it less.
-  takes.watch('c', 'large', 100); await read(['c'], 11, 200)
+  takes.watch('c', 'large', 100); takes.hasBegun('c'); await read(['c'], 11, 200)
   expect([await takes.of('large'), await takes.of('small')]).toEqual([850, 7])
+})
+
+test('while it starts it is read at every tick, for its highest may last a moment only; nothing counts before it is there', async () => {
+  let now = 0, used = 100
+  const takes = whatStartsTake({ careful: async () => 7, memory: async () => used, now: () => now }), read = (seconds: number, is: number) => { now += seconds, used = is; return takes.read(['a']) }
+  takes.watch('a', 'town', 100)
+  await read(0.1, 500); await read(0.1, 900); await read(0.1, 400)
+  // A start that takes long is still no session.
+  await read(12, 450)
+  expect(await takes.of('town')).toBe(7)
+  takes.hasBegun('b'); await read(12, 450)
+  expect(await takes.of('town')).toBe(7)
+  takes.hasBegun('a')
+  // From now on once in a second: this one comes too soon and is not read.
+  await read(0.1, 5000); await read(11, 450)
+  expect(await takes.of('town')).toBe(800)
 })
