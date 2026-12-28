@@ -141,6 +141,26 @@ test('what a start took for a moment only counts too: a second one like it is no
   expect((await starts('b', 'try/room')).done).toBe(true)
 })
 
+test('a second session of a scenario is let in where only what they do not share would not fit, and one of another is not', async () => {
+  const list = { file: 'town/list.json', checksum: `sha256:${new Bun.CryptoHasher('sha256').update('{"files":{}}').digest('hex')}`, list: true }
+  await place.write('engines/town/list.json', '{"files":{}}')
+  await place.write('engines/town/engine.ts', 'export const engine = () => ({ compute: () => ({}) })')
+  await place.write('engines/town/one-for-all-sessions.md', 'So that it is tried.')
+  await place.write('said/try/roads.json', JSON.stringify({ form: 'definition/1', name: 'try/roads', means: 'Roads.', engine: { code: 'town', moves: [], files: [list] } }))
+  for (const name of ['town', 'other town']) await place.write(`said/try/${name}.json`, JSON.stringify({ form: 'definition/1', name: `try/${name}`, means: 'A town.', of: 'try/room', session: { 'when left': { it: 'runs on' } }, contains: { roads: { of: 'try/roads' } } }))
+  await begin({ memory: 1000, startCounts: { any: 100, component: 0, worker: 0, listed: 500 } })
+  const first = (await starts('a', 'try/town') as Done).session!
+  used = 700
+  expect(await starts('b', 'try/other town')).toEqual(FULL as Answer)
+  const second = await starts('b', 'try/town') as Done
+  expect(second.done).toBe(true)
+  // The first has ended, and the second one is one like it.
+  await ends('a', first)
+  expect((await starts('c', 'try/town')).done).toBe(true)
+  used = 900
+  expect(await starts('d', 'try/town')).toEqual(FULL as Answer)
+})
+
 test('one that takes more than there is room for starts where it is alone', async () => {
   await begin({ memory: 1000, startCounts: { any: 2000, component: 0, worker: 0, listed: 0 } })
   used = 300

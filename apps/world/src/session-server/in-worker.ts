@@ -105,6 +105,8 @@ const opened = () => {
 export type InWorker = EngineCode & { readonly anew: () => InWorker }
 type Place = ReturnType<typeof opened>
 export const isInWorker = (code: EngineCode | undefined): code is InWorker => code !== undefined && 'anew' in code
+/** Code in one worker for all sessions: what it worked out of its files is there once. */
+export const isForAll = (code: EngineCode | undefined): boolean => isInWorker(code) && code.anew() === code
 /** The code for one session: its engines with the same code share a worker, and no other session is held up or stopped with them; but for code that is in
  *  one worker for all sessions. */
 export const forOneSession = (code: Named<EngineCode>): Named<EngineCode> =>

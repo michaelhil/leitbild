@@ -62,6 +62,8 @@ type Known = {
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
+  /** The scenario it was last started from or went on with. */
+  runs?: string
   /** How many programs it is about to start: they count before they are there. */
   starting: number
 }
@@ -175,11 +177,12 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
   /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start. */
   const tooMany = async (one: Known, scenario: string): Promise<Refused | undefined> => {
-    const others = held().filter(other => other !== one).length
+    const besides = held().filter(other => other !== one), others = besides.length
     if (others >= limits.running) return full()
     // One that wakes takes what the scenario takes that it was started from.
     const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse()
-    if (stands + (others === 0 ? 0 : await takes.of(name)) >= limits.memory) return full()
+    if (stands + (others === 0 ? 0 : await takes.of(name, besides.some(other => other.runs === name))) >= limits.memory) return full()
+    one.runs = name
     if (isRead && others === 0) takes.watch(one.name, name, stands)
     return undefined
   }
