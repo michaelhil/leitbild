@@ -1,0 +1,76 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/events",
+  "means": "What can happen to a lead-cooled unit, for whoever leads an exercise: turbine, steam and feedwater; lead pumps and core; electric power; lead heaters and air cooling; steam generator tubes and the gas over the lead; air and oxygen in the lead. It has no variable: what was let happen shows only in what the plant then does. Put it beside the unit, and leave it out of the role of whoever operates the plant.",
+  "actions": {
+    "turbine-trip": { "means": "Turbine trip. Its valves shut at once. The reactor runs back to half power by itself and stays on." },
+    "top-heater-steam-lost": { "means": "Heating steam lost. The top heater no longer warms the feedwater." },
+    "top-heater-steam-back": { "means": "Heating steam back. The top heater gets its steam again." },
+    "sea-water-lost": { "means": "Sea water lost. The intake is blocked and both sea pumps stop. The condenser cannot take steam for long." },
+    "sea-water-back": { "means": "Sea water back. The intake is clear and the sea pumps run again." },
+    "feed-valve-sticks": { "means": "Feedwater valve 1 sticks. It stays as far open as it is, whatever is asked of it." },
+    "feed-valve-free": { "means": "Feedwater valve 1 moves again. It goes where its controller wants it." },
+    "self-isolation-lost": {
+      "means": "Steam generator 1 cannot isolate itself. It no longer shuts itself off when water comes instead of steam. With a stuck feedwater valve and a trip, the crew then has about six minutes."
+    },
+    "self-isolation-back": { "means": "Steam generator 1 isolates itself again. Its own protection works again." },
+    "safety-valve-sticks": { "means": "Safety valve 1 sticks open. Steam generator 1 blows its steam into the air, and the plant loses water." },
+    "safety-valve-shuts": { "means": "Safety valve 1 shuts again. It opens and shuts by its pressure again." },
+    "lead-pump-stops": { "means": "One lead pump stops. The first lead pump that runs loses its motor. The crew can start it again." },
+    "all-lead-pumps-stop": { "means": "All lead pumps stop. Lead then flows only by its own warmth. The crew can start them again." },
+    "slag-loosens": {
+      "means": "Slag drifts to the core. Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew."
+    },
+    "outlet-a-low": {
+      "means": "Outlet thermometer A reads low. Of the two at the core outlet it shows 1 °C less with every minute, 30 °C at most. Rods that follow it make the lead too hot, by half of that."
+    },
+    "outlet-b-high": {
+      "means": "Outlet thermometer B reads high. Of the two at the core outlet it shows 1 °C more with every minute, 30 °C at most. Rods that follow A do not mind."
+    },
+    "outlet-thermometer-changed": { "means": "Outlet thermometer changed. Both at the core outlet show what is there again." },
+    "core-inlet-low": {
+      "means": "Core inlet reads too low. At power only. It shows 1 °C less with every minute, 30 °C at most. Feedwater and rods go by it: the lead gets up to 15 °C too hot, and at full load the output falls."
+    },
+    "pool-bottom-high": {
+      "means": "Bottom of the pool reads too high. At power only. It shows 1 °C more with every minute, 30 °C at most. Nothing goes by it, unless a person chose it."
+    },
+    "inlet-thermometer-changed": { "means": "Core inlet or pool thermometer changed. Core inlet and bottom of the pool show what is there again." },
+    "outlet-a-silent": { "means": "Outlet thermometer A gives no reading. Rods that follow it stand still, and the trip by the core outlet rests on B alone." },
+    "outlet-a-back": { "means": "Outlet thermometer A reads again. After 10 seconds the rods go by it again." },
+    "outlet-b-silent": { "means": "Outlet thermometer B gives no reading. With A silent too, the reactor trips after 60 seconds, unless one of them reads again before." },
+    "outlet-b-back": { "means": "Outlet thermometer B reads again. It counts for the trip at once." },
+    "core-inlet-silent": { "means": "Core inlet gives no reading. Rods that go by it stand still, and the feedwater follows the load but no longer the lead." },
+    "core-inlet-back": { "means": "Core inlet reads again. After 10 seconds feedwater and rods go by it again." },
+    "pool-bottom-silent": { "means": "Bottom of the pool gives no reading. Nothing goes by it, unless a person chose it." },
+    "pool-bottom-back": { "means": "Bottom of the pool reads again. It shows what is there again." },
+    "grid-lost": { "means": "Grid lost. The turbine trips. Both buses are dead until the diesels take them after 10 seconds." },
+    "grid-back": { "means": "Grid back. It feeds both buses again. The diesels stop by themselves after 10 minutes." },
+    "all-power-lost": {
+      "means": "All power lost. The grid is lost and neither diesel runs. The batteries last four hours; then the air dampers can only be set by hand, on the spot."
+    },
+    "diesels-back": { "means": "Diesels can run again. Each starts by itself if its bus has no power." },
+    "heaters-lost": { "means": "Half the lead heaters lost. The three rods on bus A get no current." },
+    "heaters-back": { "means": "Lead heaters back. All six rods get current again." },
+    "dampers-fall-shut": { "means": "Air dampers fall shut. They stick there, and the air takes little heat from the vessel." },
+    "dampers-free": { "means": "Air dampers move again. They go where they are asked to be." },
+    "tube-leaks": {
+      "means": "A small tube leak begins. Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew."
+    },
+    "tube-breaks": {
+      "means": "A tube breaks. A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew."
+    },
+    "moisture-meter-off": { "means": "Moisture meter drifts. It shows 40 ppm more with every minute, though no steam gets into the gas." },
+    "moisture-meter-changed": { "means": "Moisture meter changed. It shows what is there again." },
+    "argon-valve-sticks": { "means": "Argon valve sticks open. Argon flows in without end. The vent carries it off, and the bottles last about eleven hours." },
+    "argon-valve-free": { "means": "Argon valve moves again. It opens as far as the pressure asks." },
+    "argon-lost": { "means": "Argon supply lost. Nothing holds up the pressure of the gas over the lead when it cools." },
+    "argon-back": { "means": "Argon supply back. Argon flows again as the pressure asks for it." },
+    "air-gets-in": {
+      "means": "Air gets into the lead. A litre a minute at a seal. Nitrogen in the gas over the lead shows it within minutes; the oxygen in the lead reaches its alarm after about three hours."
+    },
+    "air-stops": { "means": "The seal is tight again. No more air gets into the lead." },
+    "oxygen-sensor-off": { "means": "Oxygen sensor 1 reads low. It shows about a third of the oxygen there is." },
+    "oxygen-sensor-changed": { "means": "Oxygen sensor 1 changed. It shows what is there again." }
+  },
+  "visuals": { "panel": { "code": "lead-events", "opens": "by itself" } }
+}

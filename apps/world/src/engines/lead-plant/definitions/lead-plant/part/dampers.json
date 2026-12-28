@@ -1,0 +1,39 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/dampers",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: dampers. Its readings are told as its meters show them.",
+  "variables": {
+    "position": { "means": "Position.", "sort": "number", "unit": "%" },
+    "flow": { "means": "Air flow.", "sort": "number", "unit": "kg/s" },
+    "position-demand": { "means": "Position asked for.", "sort": "number", "unit": "%" },
+    "stuck": { "means": "Dampers stuck.", "sort": "true or false" },
+    "by-hand": { "means": "Only to be wound by hand.", "sort": "true or false" },
+    "hours-to-springs": { "means": "Hours until the batteries are empty and the springs open the dampers; 0: they are empty, 99: not in sight.", "sort": "number", "unit": "h" },
+    "link-melts": { "means": "Heat is about to open them.", "sort": "true or false" },
+    "opened-by-heat": { "means": "Heat opened them, and nobody has set them since.", "sort": "true or false" },
+    "opened-by-springs": { "means": "The springs opened them, and nobody has set them since.", "sort": "true or false" },
+    "set-by-person": { "means": "A person has set them.", "sort": "true or false" }
+  },
+  "actions": {
+    "set position demand": { "means": "Position asked for, between 0 and 100 %.", "with": { "to": { "means": "Position asked for.", "sort": "number", "unit": "%" } } }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "position": "position",
+        "flow": "flow",
+        "position-demand": "position-demand",
+        "stuck": "stuck",
+        "by-hand": "by-hand",
+        "hours-to-springs": "hours-to-springs",
+        "link-melts": "link-melts",
+        "opened-by-heat": "opened-by-heat",
+        "opened-by-springs": "opened-by-springs",
+        "set-by-person": "set-by-person"
+      }
+    },
+    "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] }
+  }
+}

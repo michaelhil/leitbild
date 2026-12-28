@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "lfr-01-which-reading-is-right/moments",
+  "of": "tools/moments",
+  "means": "What happens in this exercise, and when. It lies in a file that no look reads, and nothing of it is told before it has come.",
+  "engine": { "files": [{ "file": "lead-plant/exercises/lfr-01-which-reading-is-right/moments.json", "checksum": "sha256:783fa5bb5513da4da131e3a2b9467be68c5b4647ad254571a32eb1df5eb2951d" }] }
+}

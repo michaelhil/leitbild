@@ -1,0 +1,115 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/unit",
+  "means": "One unit of a lead-cooled fast reactor plant, 140 MW of heat and 57.8 MW at the generator, with the code that works out its core, its lead, its steam generators, its turbine and the air that cools its vessel. Fictional: for understanding and planning, not for operating a plant.",
+  "engine": {
+    "code": "lead-plant",
+    "moves": ["lead-plant/part", "lead-plant/alarm", "lead-plant/alarms", "lead-plant/protection", "lead-plant/events"],
+    "files": [{ "file": "lead-plant/starts/third-day.json", "checksum": "sha256:e5265ebc871829321b725ba79477f9431e180e66459464d8ae7f82fbc8b16969" }]
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Unit" },
+    "start": {
+      "means": "Where it begins: at full power, or three days after a person tripped it, shut down with the lead held warm.",
+      "is": "full-power",
+      "one of": ["full-power", "third-day"]
+    }
+  },
+  "variables": {
+    "state": { "means": "What the unit is doing, in a word or two.", "sort": "text" },
+    "tripped": { "means": "Whether a trip stands.", "sort": "true or false" },
+    "tripped by": { "means": "The trip that came first, of those that stand. Not set: none stands.", "sort": "text" },
+    "stood at trip": { "means": "Which alarms stood when the trip came. Not set: no trip stands.", "sort": "text" },
+    "shut down": { "means": "Whether the reactor is shut down.", "sort": "true or false" },
+    "starting up": { "means": "Whether a start goes on.", "sort": "true or false" },
+    "leading": {
+      "means": "The few readings that say most of the unit as it stands now, others at power, shut down and in a start: a list of label and value, the value in words with its unit.",
+      "sort": "data"
+    },
+    "steam generators": { "means": "Which of the eight are in service, which are isolated, and what an alarm has found wrong with one.", "sort": "text" },
+    "lead": { "means": "The coldest lead and where it is, and whether the lead gains or loses heat now.", "sort": "text" },
+    "outlets": { "means": "What the two thermometers at the core outlet read, and which the rods go by. Not set while the reactor is shut down.", "sort": "text" },
+    "inlets": { "means": "What the thermometers before the core read, and which is in use. Not set while the reactor is shut down.", "sort": "text" },
+    "first": { "means": "What to look at first. Not set: nothing asks for a look.", "sort": "text" },
+    "asks": {
+      "means": "What the alarms that stand say and ask for, the urgent ones first: a list of title, text, whether it is urgent, and the part it is at. Not set: none asks.",
+      "sort": "data"
+    },
+    "facts": { "means": "How the unit stands, fact by fact, after a trip and in a start: a list of text and whether it is good. Not set at power.", "sort": "data" },
+    "procedure": { "means": "The procedure that fits the unit as it stands now, by its number and title. Not set: none does.", "sort": "text" },
+    "sheet": {
+      "means": "The log sheet: a list with a line for every hour since the reactor was shut down, the latest last, with the second of the session it was begun at (time), the coldest and the hottest lead since then in degrees Celsius, the dampers in percent, and the heat of decay, to the water, to the air and of the heaters in kilowatts. Not set at power.",
+      "sort": "data"
+    },
+    "ordered": {
+      "means": "What was ordered since time last passed; the plant takes it in when time next passes. Only its engine reads it.",
+      "sort": "data",
+      "for": ["engine"]
+    },
+    "carried": {
+      "means": "All that the plant holds, written when the unit is kept or rests, and gone when time passes again. Only its engine reads it.",
+      "sort": "data",
+      "for": ["engine"]
+    },
+    "chance": {
+      "means": "Drawn once when the unit first begins: by it a leak finds its steam generator, another in every session. Only its engine reads it.",
+      "sort": "text",
+      "for": ["engine"]
+    }
+  },
+  "visuals": {
+    "map": { "symbol": "atom", "colour": "#5b6770", "shows": { "label": "label" } },
+    "text": {
+      "shows": {
+        "label": "label",
+        "state": "state",
+        "tripped by": "tripped by",
+        "first": "first",
+        "steam generators": "steam generators",
+        "lead": "lead",
+        "procedure": "procedure"
+      }
+    },
+    "panel": { "code": "lead-controls" }
+  },
+  "contains": {
+    "plant": { "of": "lead-plant/plant" },
+    "protection": { "of": "lead-plant/protection" },
+    "alarms": { "of": "lead-plant/alarms" },
+    "procedures": { "of": "lead-plant/procedures" },
+    "displays": { "of": "lead-plant/displays" },
+    "log": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "plant/core.thermal-power",
+          "plant/tg.electric-power",
+          "plant/core.outlet-temperature",
+          "plant/core.cladding-temperature",
+          "plant/core.inlet-temperature",
+          "plant/core.lead-flow",
+          "plant/hdr.pressure",
+          "plant/top.outlet-temperature",
+          "plant/cond.pressure",
+          "plant/rvac.heat",
+          "plant/cold.coldest-lead",
+          "plant/cold.change-per-hour",
+          "plant/core.outlet-spread",
+          "plant/core.decay-heat",
+          "plant/fp.flow",
+          "plant/vessel.heater-power",
+          "plant/core.startup-rate",
+          "plant/core.wide-range",
+          "plant/core.source-range",
+          "plant/core.rod-position",
+          "plant/core.outlet-change-per-hour",
+          "plant/tg.speed",
+          "protection.standing",
+          "alarms.standing",
+          "alarms.not acknowledged"
+        ],
+        "every": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "form": "definition/1",
+  "name": "lfr-01-which-reading-is-right",
+  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, at full power. Two thermometers measure the lead that leaves the core, and the control rods follow one of them. Within two hours the two come to differ twice. Each time, find out which one is right. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant.",
+  "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-06-05T08:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR-01: which reading is right?" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "The alarm \"Core outlet: A and B differ\" comes twice within two hours. Each time, say which of the two is wrong, and by which reading you know.",
+        "Let the regulating rods follow the one that is right. Change nothing else.",
+        "Keep the lead leaving the core at 550 °C."
+      ]
+    }
+  },
+  "contains": {
+    "desk": {
+      "of": "people/desk",
+      "parameters": { "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "sees": ["unit", "guide/card", "moments/card"], "requests": ["unit", "guide/card", "moments/card"], "changes": ["unit/procedures", "unit/displays"] }
+    },
+    "instructor": {
+      "of": "people/desk",
+      "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
+      "role": { "for": ["person"] }
+    },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
+    "events": { "of": "lead-plant/events" },
+    "engine-desk": { "of": "tools/desk" },
+    "moments": { "of": "lfr-01-which-reading-is-right/moments", "parameters": { "role": "engine-desk" } },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "display": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "Open the unit's display",
+            "say": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that.",
+            "show": ["../unit"]
+          }
+        },
+        "first-alarm": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Wait for the alarm",
+            "say": "The unit is at full power. Press the card Reactor and read what it says of the core outlet. Then let time go by until the alarm Core outlet: A and B differ comes, within ten minutes. The clock can run faster.",
+            "until": "../unit/plant/core.outlets-differ",
+            "at least": 5.61
+          }
+        },
+        "procedure": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Open the procedure",
+            "say": "Press Procedure at the top of the display. It opens \"Core outlet: A and B differ\". Press Run and work it step by step."
+          }
+        },
+        "decide": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Decide which one is right",
+            "say": "Which thermometer is wrong, and do the rods follow that one? Act as the procedure says. Write down your answer and the time. Then press Go on. 45 minutes after the start a message says what was found on the spot."
+          }
+        },
+        "message": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Hear what was found",
+            "say": "Let time go by until the message comes, 45 minutes after the start. It comes on a card of its own. Were you right?",
+            "until": "../unit/plant/core.outlets-differ",
+            "at most": 0.999
+          }
+        },
+        "second-alarm": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Wait for the next alarm",
+            "say": "Let time go by. The alarm comes again within half an hour.",
+            "until": "../unit/plant/core.outlets-differ",
+            "at least": 5.61
+          }
+        },
+        "act": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 7,
+            "label": "Decide again, and act",
+            "say": "Open the procedure again and press Run, so that it begins at its first step. The two drift apart by one degree more with every minute. Go on until the lead leaves the core at 550 °C and stays there, some minutes after you acted. Then press Go on."
+          }
+        },
+        "look-back": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 8,
+            "label": "Look back",
+            "say": "Two hours after the start a card of its own says what it was both times. The two alone never told which was wrong: the thermometers of the fuel assemblies did. This is a plant of our own, for understanding only."
+          }
+        }
+      }
+    }
+  }
+}

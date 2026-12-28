@@ -1,0 +1,539 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-trip",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-TRIP (post-trip response): for one LFR-01 unit after a trip, with the shutdown rods in or asked for.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-TRIP After a reactor trip" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure when the reactor has tripped. It ends with all lead held at about 400°C and the trip reset. LFR01-START then brings the unit back to power. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/trip.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "Lead near freezing. IF lead anywhere goes below 350°C, OR a tube goes below 335°C, THEN go to Step 4 now. Afterwards work the steps you left out. Lead freezes at 327°C.",
+        "Steam in the gas. Read the moisture twice, 1 minute apart. Steam still comes in IF the moisture rises AND hydrogen is above 10 ppm.",
+        "A small leak goes on after the trip. IF steam still comes in AND no alarm \"tube broken\" stands, THEN go to LFR01-GAS, Step 6."
+      ]
+    }
+  },
+  "contains": {
+    "check-rods": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check that the reactor is shut down",
+        "does": ["Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "otherwise": [
+          "1. IF it is less than 10 seconds after the trip, THEN wait and look again.",
+          "2. Trip the reactor by hand: \"Reactor trip\".",
+          "3. IF a bank stays out or the power stays above the limit, THEN tell the person in charge."
+        ],
+        "reads": {
+          "list": [{ "label": "All shutdown rods in", "variable": "core.rods-in" }, { "label": "Neutron power", "variable": "core.neutron-power", "unit": "%" }]
+        }
+      },
+      "contains": {
+        "reactor-shut-down": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Reactor shut down", "to": "../check-buses" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "All shutdown rods in: yes", "variable": "rods-in", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Neutron power: below 5 %", "variable": "neutron-power", "unit": "%", "below": 5 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "one-bank-out-power-below-the": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "One bank out, power below the limit", "to": "../check-buses" } },
+        "power-above-the-limit": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Power above the limit: stop here", "ends": true } }
+      }
+    },
+    "check-buses": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Check that both buses have power",
+        "does": ["Both buses — POWERED."],
+        "cautions": ["A start that was given up does not count: go by the trip before it. The page \"Hot or frozen\" has the hours since then."],
+        "otherwise": [
+          "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
+          "2. IF both buses stay dead, THEN go on. The lead then moves by its own warmth, and the air takes the heat.",
+          "3. IF both buses stay dead and the trip was two days or more ago, THEN go to LFR01-NOPOWER."
+        ],
+        "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
+      },
+      "contains": {
+        "both-buses-have-power": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Both buses have power", "to": "../check-pumps" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus A: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busa"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus B: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busb"]
+            }
+          }
+        },
+        "a-bus-stays-dead": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A bus stays dead", "to": "../check-pumps" } },
+        "both-buses-dead-two-days-or": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 3,
+            "label": "Both buses dead, two days or more after the trip",
+            "goes on in": "LFR01-NOPOWER No power, hold the lead with the dampers, at the step set-dampers"
+          }
+        }
+      }
+    },
+    "check-pumps": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Check that the lead pumps run",
+        "does": ["All eight lead pumps, motor — ON."],
+        "cautions": ["After a trip the pumps run slowly, at about 90 turns a minute. That is as it should be."],
+        "otherwise": [
+          "1. Look for the alarm \"tube broken\". It names the steam generator.",
+          "2. IF the pump of that steam generator stands, THEN leave it off.",
+          "3. IF two or more other pumps stand, THEN start none here. Go to LFR01-PUMPS.",
+          "4. IF one other pump stands and its bus has power, THEN start it: put \"Lead pump\" with its number on \"Run\".",
+          "5. Bus A feeds pumps 1, 3, 5 and 7. Bus B feeds pumps 2, 4, 6 and 8. Without its bus a pump stays off."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Lead pump 1, motor on", "variable": "lp1.driven" },
+            { "label": "Lead pump 2, motor on", "variable": "lp2.driven" },
+            { "label": "Lead pump 3, motor on", "variable": "lp3.driven" },
+            { "label": "Lead pump 4, motor on", "variable": "lp4.driven" },
+            { "label": "Lead pump 5, motor on", "variable": "lp5.driven" },
+            { "label": "Lead pump 6, motor on", "variable": "lp6.driven" },
+            { "label": "Lead pump 7, motor on", "variable": "lp7.driven" },
+            { "label": "Lead pump 8, motor on", "variable": "lp8.driven" },
+            { "label": "Steam generator 1 shut off for a broken tube", "variable": "sg1.tube-break" },
+            { "label": "Steam generator 2 shut off for a broken tube", "variable": "sg2.tube-break" },
+            { "label": "Steam generator 3 shut off for a broken tube", "variable": "sg3.tube-break" },
+            { "label": "Steam generator 4 shut off for a broken tube", "variable": "sg4.tube-break" },
+            { "label": "Steam generator 5 shut off for a broken tube", "variable": "sg5.tube-break" },
+            { "label": "Steam generator 6 shut off for a broken tube", "variable": "sg6.tube-break" },
+            { "label": "Steam generator 7 shut off for a broken tube", "variable": "sg7.tube-break" },
+            { "label": "Steam generator 8 shut off for a broken tube", "variable": "sg8.tube-break" }
+          ]
+        }
+      },
+      "contains": {
+        "all-pumps-run": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "All pumps run", "to": "../check-cold" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 1, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp1"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 2, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp2"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 3, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp3"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 4, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp4"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 5, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp5"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 6, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp6"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 7, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp7"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 8, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp8"]
+            }
+          }
+        },
+        "two-or-more-pumps-stand-not": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Two or more pumps stand, not beside a broken tube", "goes on in": "LFR01-PUMPS Lead pumps lost" }
+        },
+        "a-pump-stays-off": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "A pump stays off", "to": "../check-cold" } }
+      }
+    },
+    "check-cold": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check that no lead gets too cold",
+        "does": [
+          "Coldest lead anywhere — AT LEAST 380°C.",
+          "Tubes of all eight steam generators, coldest surface — AT LEAST 335°C.",
+          "Change of all lead in an hour — AT LEAST -45°C."
+        ],
+        "cautions": ["\"Change of all lead in an hour\" goes by the last five minutes. The box \"The unit now\" reckons from this moment, so the two can differ."],
+        "otherwise": [
+          "1. IF a feedwater valve does not follow, THEN put its steam generator on \"Isolated\".",
+          "2. IF you have just isolated one, THEN wait 3 minutes. Its tubes first get up to 10°C colder, then warmer.",
+          "3. IF the coldest lead still falls, THEN put \"Feedwater\" by hand and set \"Feedwater asked for\" lower, or to 0%.",
+          "4. IF the cold pool is below 380°C too, THEN put \"Lead heaters\" on \"Automatic\" and set \"Air dampers open\" to 0%.",
+          "5. Stay at this step until the coldest lead rises."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 1", "variable": "sg1.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 2", "variable": "sg2.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 3", "variable": "sg3.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 4", "variable": "sg4.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 5", "variable": "sg5.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 6", "variable": "sg6.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 7", "variable": "sg7.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 8", "variable": "sg8.coldest-tube-temperature", "unit": "K" },
+            { "label": "Change of all lead in an hour, minus is colder", "variable": "cold.change-per-hour", "unit": "dK" },
+            { "label": "Lead in the cold pool", "variable": "cold.temperature", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "no-lead-too-cold": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "No lead too cold", "to": "../check-heat" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 1: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg1"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 2: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg2"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 3: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg3"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 4: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg4"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 5: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg5"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 6: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg6"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 7: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg7"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 8: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg8"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Change of all lead in an hour, minus is colder: at least -45 °C", "variable": "change-per-hour", "unit": "dK", "at least": -45 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "lead-too-cold-and-it-rises": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Lead too cold, and it rises again", "to": "../check-heat" } },
+        "lead-too-cold-and-it-falls": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Lead too cold, and it falls on", "to": "../check-cold" } }
+      }
+    },
+    "check-heat": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Check that the heat is taken from the lead",
+        "does": ["Feedwater — ABOVE 0.1 kg/s.", "Cold pool — AT MOST 480°C."],
+        "cautions": [
+          "\"Change of all lead in an hour\" goes by the last five minutes. The box \"The unit now\" reckons from this moment, so the two can differ.",
+          "In the first minutes the lead may warm although all is well, because heat still comes out of the fuel.",
+          "In an ordinary trip that is at most 29°C an hour, after all lead pumps stood 51°C.",
+          "After minutes without water the number can be far higher, because it still counts those minutes.",
+          "After a trip from hot lead the pool stays above 480°C for up to two hours. That is no fault while feedwater flows and the lead cools."
+        ],
+        "otherwise": [
+          "1. IF the lead heaters are on, THEN set \"Air dampers open\" to 0% and go on. The heaters warm the lead, and they stop by themselves.",
+          "2. IF no feedwater flows and the lead cools or keeps its temperature, THEN go on. The air takes the heat.",
+          "3. IF no feedwater flows and the lead warms, THEN find out why each steam generator is isolated. Read the alarms. The button \"Log\" lists who isolated it.",
+          "4. IF an alarm names a steam generator, THEN leave it isolated. The alarms are \"SG 1 tube broken\", \"Feed valve 1 stuck\", \"SG 1 off, valve stuck\" and \"SG 1 safety valve stuck\". Each has its own number.",
+          "5. No alarm names a small leak. Its signs are \"Moisture in the gas\" or hydrogen above 10 ppm, with no alarm \"tube broken\".",
+          "6. IF there is a sign of a small leak, THEN put none back here.",
+          "7. IF there is such a sign and you have not done LFR01-GAS, Step 8, yet, THEN go there. It puts two sound ones back.",
+          "8. IF no small leak shows, THEN put all others back on \"In service\", one straight after the other.",
+          "9. IF \"Feedwater\" stands by hand, THEN put it on \"Automatic\".",
+          "10. Wait for the water. It comes within 6 minutes, and only to a steam generator whose lead pump runs. Until then the steam generator fills with steam.",
+          "11. IF feedwater flows and the lead still warms, THEN wait on. It cools within 15 minutes.",
+          "12. IF it does not cool by then, THEN set \"Air dampers open\" to 100% and tell the person in charge.",
+          "13. IF no feedwater can be had, THEN set \"Air dampers open\" to 100% and go on. The lead can then warm for 12 hours."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Feedwater flow", "variable": "fwh.flow", "unit": "kg/s" },
+            { "label": "Lead in the cold pool", "variable": "cold.temperature", "unit": "K" },
+            { "label": "Power to the lead heaters", "variable": "vessel.heater-power", "unit": "kW" },
+            { "label": "Change of all lead in an hour, minus is colder", "variable": "cold.change-per-hour", "unit": "dK" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" },
+            { "label": "Hydrogen in the gas over the lead", "variable": "vessel.hydrogen", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "feedwater-takes-the-heat": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Feedwater takes the heat", "to": "../check-fuel" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Feedwater flow: above 0.1 kg/s", "variable": "flow", "unit": "kg/s", "above": 0.1 },
+              "connected": ["../../../../plant/fwh"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead in the cold pool: at most 480 °C (753.15 K)", "variable": "temperature", "unit": "K", "at most": 753.15 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "feedwater-flows-and-the-lead-cools": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Feedwater flows and the lead cools, the pool is still too hot", "to": "../check-fuel" }
+        },
+        "the-air-takes-the-heat-or": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "The air takes the heat, or all it can", "to": "../check-fuel" } },
+        "the-heaters-warm-the-lead": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "The heaters warm the lead", "to": "../check-fuel" } },
+        "sign-of-a-small-leak-all": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 5, "label": "Sign of a small leak, all are isolated", "goes on in": "LFR01-GAS Steam in the gas?, at the step two-back" }
+        },
+        "water-was-asked-for-less-than": { "of": "tools/procedure/way", "parameters": { "number": 6, "label": "Water was asked for less than 15 minutes ago", "to": "../check-heat" } },
+        "feedwater-flows-and-the-lead-does": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 7, "label": "Feedwater flows, and the lead does not cool in 15 minutes: stop here", "ends": true }
+        }
+      }
+    },
+    "check-fuel": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Check that all of the core gets enough lead",
+        "does": ["Hottest assembly above the mean outlet — AT MOST 20°C.", "Hottest cladding — BELOW 600°C.", "Lead leaving the core — BELOW 590°C."],
+        "otherwise": [
+          "1. Put \"Speed of all lead pumps\" by hand and set \"Speed asked for, all lead pumps\" to 100%.",
+          "2. IF one assembly stays more than 20°C above the mean, THEN put \"Hydrogen through the lead\" on \"On\". It works over days.",
+          "3. Leave the pumps at full speed. At low speed that part of the core gets hot again."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Hottest assembly above the mean outlet", "variable": "core.outlet-spread", "unit": "dK" },
+            { "label": "Hottest cladding", "variable": "core.cladding-temperature", "unit": "K" },
+            { "label": "Lead leaving the core", "variable": "core.outlet-temperature", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "all-of-the-core-gets-enough": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "All of the core gets enough lead", "to": "../check-held" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hottest assembly above the mean outlet: at most 20 °C", "variable": "outlet-spread", "unit": "dK", "at most": 20 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hottest cladding: below 600 °C (873.15 K)", "variable": "cladding-temperature", "unit": "K", "below": 873.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead leaving the core: below 590 °C (863.15 K)", "variable": "outlet-temperature", "unit": "K", "below": 863.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "part-of-the-core-stays-hot": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Part of the core stays hot, the pumps run fast", "to": "../check-held" } }
+      }
+    },
+    "check-held": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Check that the lead is held at about 400°C",
+        "does": [
+          "IF the trip was two days or more ago and a bus has power, THEN set \"Air dampers open\" to 0%. Else the heaters soon work against the outside air.",
+          "Cold pool — 390 TO 410°C.",
+          "Change of all lead in an hour — AT LEAST -10°C."
+        ],
+        "cautions": [
+          "On automatic the feedwater does this by itself. It cools the lead by about 30°C an hour, and then holds it at 398 to 399°C.",
+          "In an ordinary trip that takes two to two and a half hours. After a trip from hot lead it takes up to five.",
+          "Here too a start that was given up does not count: go by the trip before it."
+        ],
+        "otherwise": [
+          "1. IF the cold pool is above 390°C and cools, THEN wait. It needs about 2 minutes for every degree above 390°C.",
+          "2. At 440°C that is 100 minutes. Wait 10 minutes at least. Then go back to Step 4.",
+          "3. IF an alarm about the lead comes meanwhile, THEN go back to Step 4 at once. The foldout goes on holding too.",
+          "4. IF the cold pool is below 390°C and cools on, THEN put \"Feedwater\" on \"Automatic\" or take less by hand.",
+          "5. IF no feedwater flows and it cools on, THEN set \"Air dampers open\" to 0%. Open them again when the cold pool is above 400°C, or the lead gets too hot within a day."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Lead in the cold pool", "variable": "cold.temperature", "unit": "K" },
+            { "label": "Change of all lead in an hour, minus is colder", "variable": "cold.change-per-hour", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "lead-held": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Lead held", "to": "../reset" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead in the cold pool: at least 390 °C (663.15 K)", "variable": "temperature", "unit": "K", "at least": 663.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead in the cold pool: at most 410 °C (683.15 K)", "variable": "temperature", "unit": "K", "at most": 683.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Change of all lead in an hour, minus is colder: at least -10 °C", "variable": "change-per-hour", "unit": "dK", "at least": -10 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "not-held-yet": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not held yet", "to": "../check-cold" } }
+      }
+    },
+    "reset": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 8,
+        "label": "Reset the trip",
+        "does": [
+          "Find the first cause of the trip and put it right. The box \"The unit now\" names it, and the alarms that stood when it came.",
+          "Tell the person in charge what is still broken.",
+          "Press \"Reset the trip\" in the panel, or slide it on the card of the reactor.",
+          "Reactor trip order — GONE."
+        ],
+        "cautions": [
+          "The shutdown rods stay in after the reset, until a person draws them out.",
+          "IF the unit is to go back to power, THEN work LFR01-START after this procedure.",
+          "An isolated steam generator or stuck air dampers do not bar the reset. A first cause that still stands does."
+        ],
+        "otherwise": [
+          "1. Read why the reset is refused. It stands beside the button.",
+          "2. IF a tube is broken or a bursting disc is open, THEN the reset stays refused.",
+          "3. IF the cause cannot be put right, THEN leave the trip standing and hold the lead as it is."
+        ],
+        "reads": { "list": [{ "label": "Reactor trip stands", "variable": "core.trip-stands" }] }
+      },
+      "contains": {
+        "trip-reset-lead-held": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Trip reset, lead held", "ends": true },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip stands: no", "variable": "trip-stands", "is true": false },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "trip-stands-lead-held": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Trip stands, lead held", "ends": true } }
+      }
+    }
+  }
+}

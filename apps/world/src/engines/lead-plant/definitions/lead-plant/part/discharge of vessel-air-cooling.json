@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/discharge of vessel-air-cooling",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: discharge. Its readings are told as its meters show them.",
+  "variables": { "temperature": { "means": "Temperature leaving.", "sort": "number", "unit": "K" } },
+  "visuals": { "text": { "shows": { "label": "label", "temperature": "temperature" } }, "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] } }
+}

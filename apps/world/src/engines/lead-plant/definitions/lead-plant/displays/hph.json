@@ -1,0 +1,357 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/hph",
+  "of": "tools/display",
+  "means": "High-pressure heaters: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 17,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 41,
+      "height": 16,
+      "nodes": [
+      {
+      "id": "FWH",
+      "x": 29.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 13,
+      "ports": {
+      "inlet": { "x": 30, "y": 7, "face": "left" },
+      "outletA": { "x": 30, "y": 7, "face": "right" },
+      "outletB": { "x": 30, "y": 7, "face": "right" },
+      "outletC": { "x": 30, "y": 7, "face": "right" },
+      "outletD": { "x": 30, "y": 7, "face": "right" }
+      },
+      "text": { "x": 28.583333333333332, "y": 13.75, "width": 2.8333333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "DEA",
+      "x": 12,
+      "y": 3,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 12, "y": 5, "face": "left" }, "outlet": { "x": 14, "y": 5, "face": "right" } },
+      "text": { "x": 10.9375, "y": 7, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "FP",
+      "x": 17,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 17, "y": 5, "face": "left" }, "outlet": { "x": 19, "y": 5, "face": "right" } },
+      "text": { "x": 16.395833333333332, "y": 6, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "LPH",
+      "x": 8,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 8, "y": 5, "face": "left" }, "outlet": { "x": 10, "y": 5, "face": "right" } },
+      "text": { "x": 7.5, "y": 6, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "HPH",
+      "x": 21,
+      "y": 4,
+      "width": 2,
+      "height": 3,
+      "ports": { "drain": { "x": 21, "y": 6, "face": "left" }, "inlet": { "x": 21, "y": 5, "face": "left" }, "outlet": { "x": 23, "y": 5, "face": "right" } },
+      "text": { "x": 20.5, "y": 7, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TOP",
+      "x": 25,
+      "y": 4,
+      "width": 2,
+      "height": 3,
+      "ports": {
+      "drain": { "x": 27, "y": 6, "face": "right" },
+      "waterInlet": { "x": 25, "y": 5, "face": "left" },
+      "waterOutlet": { "x": 27, "y": 5, "face": "right" }
+      },
+      "text": { "x": 24.5, "y": 7, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 3,
+      "y": 4,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 4, "y": 5, "face": "right" } },
+      "text": { "x": 0.3333333333333333, "y": 6, "width": 6.333333333333333, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "SGA",
+      "x": 36,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 36, "y": 1, "face": "left" } },
+      "text": { "x": 38, "y": 0.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVA",
+      "x": 33,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 33, "y": 1, "face": "left" }, "outlet": { "x": 35, "y": 1, "face": "right" } },
+      "text": { "x": 32.5625, "y": 2, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGB",
+      "x": 36,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 36, "y": 5, "face": "left" } },
+      "text": { "x": 38, "y": 4.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVB",
+      "x": 33,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 33, "y": 5, "face": "left" }, "outlet": { "x": 35, "y": 5, "face": "right" } },
+      "text": { "x": 32.5625, "y": 6, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGC",
+      "x": 36,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 36, "y": 9, "face": "left" } },
+      "text": { "x": 38, "y": 8.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVC",
+      "x": 33,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 33, "y": 9, "face": "left" }, "outlet": { "x": 35, "y": 9, "face": "right" } },
+      "text": { "x": 32.5625, "y": 10, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGD",
+      "x": 36,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 36, "y": 13, "face": "left" } },
+      "text": { "x": 38, "y": 12.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVD",
+      "x": 33,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 33, "y": 13, "face": "left" }, "outlet": { "x": 35, "y": 13, "face": "right" } },
+      "text": { "x": 32.5625, "y": 14, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "FWH-FVA.0", "points": [[30, 1], [33, 1]], "gaps": [] },
+      { "id": "FWH-FVB.0", "points": [[30, 5], [33, 5]], "gaps": [] },
+      { "id": "FWH-FVC.0", "points": [[30, 9], [33, 9]], "gaps": [] },
+      { "id": "FWH-FVD.0", "points": [[30, 13], [33, 13]], "gaps": [] },
+      { "id": "DEA-FP.0", "points": [[14, 5], [17, 5]], "gaps": [] },
+      { "id": "FP-HPH.0", "points": [[19, 5], [21, 5]], "gaps": [] },
+      { "id": "LPH-DEA.0", "points": [[10, 5], [12, 5]], "gaps": [] },
+      { "id": "HPH-TOP.0", "points": [[23, 5], [25, 5]], "gaps": [] },
+      { "id": "TOP-HPH.0", "points": [[27, 6], [28, 6], [28, 9], [20, 9], [20, 6], [21, 6]], "gaps": [] },
+      { "id": "TOP-FWH.0", "points": [[27, 5], [30, 5]], "gaps": [] },
+      { "id": "s0.edge", "points": [[4, 5], [8, 5]], "gaps": [] },
+      { "id": "FVA-SGA.0", "points": [[35, 1], [36, 1]], "gaps": [] },
+      { "id": "FVB-SGB.0", "points": [[35, 5], [36, 5]], "gaps": [] },
+      { "id": "FVC-SGC.0", "points": [[35, 9], [36, 9]], "gaps": [] },
+      { "id": "FVD-SGD.0", "points": [[35, 13], [36, 13]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "a9ecba72d220ac7435d1a058ec32b434a586fa5d7e614844c8436097e57d57a6"
+      },
+      "nodes": [
+      {
+      "id": "SGA",
+      "class": "transfer",
+      "label": "Steam generators 1 and 2",
+      "bindings": [
+      { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 1+2",
+      "element": "sga"
+      },
+      {
+      "id": "FVA",
+      "class": "switch",
+      "label": "Feedwater valves 1 and 2",
+      "bindings": [{ "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 1+2",
+      "element": "fva"
+      },
+      {
+      "id": "SGB",
+      "class": "transfer",
+      "label": "Steam generators 3 and 4",
+      "bindings": [
+      { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 3+4",
+      "element": "sgb"
+      },
+      {
+      "id": "FVB",
+      "class": "switch",
+      "label": "Feedwater valves 3 and 4",
+      "bindings": [{ "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 3+4",
+      "element": "fvb"
+      },
+      {
+      "id": "SGC",
+      "class": "transfer",
+      "label": "Steam generators 5 and 6",
+      "bindings": [
+      { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 5+6",
+      "element": "sgc"
+      },
+      {
+      "id": "FVC",
+      "class": "switch",
+      "label": "Feedwater valves 5 and 6",
+      "bindings": [{ "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 5+6",
+      "element": "fvc"
+      },
+      {
+      "id": "SGD",
+      "class": "transfer",
+      "label": "Steam generators 7 and 8",
+      "bindings": [
+      { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 7+8",
+      "element": "sgd"
+      },
+      {
+      "id": "FVD",
+      "class": "switch",
+      "label": "Feedwater valves 7 and 8",
+      "bindings": [{ "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 7+8",
+      "element": "fvd"
+      },
+      {
+      "id": "LPH",
+      "class": "transfer",
+      "label": "Low-pressure heaters",
+      "bindings": [{ "role": "value", "ref": "lph.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "LP heaters",
+      "element": "lph"
+      },
+      {
+      "id": "DEA",
+      "class": "store",
+      "label": "Deaerator",
+      "bindings": [{ "role": "level", "ref": "dea.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }],
+      "shortLabel": "Deaerator",
+      "element": "dea"
+      },
+      {
+      "id": "FP",
+      "class": "mover",
+      "label": "Feedwater pumps",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "fp.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ],
+      "shortLabel": "Feed pumps",
+      "element": "fp"
+      },
+      {
+      "id": "HPH",
+      "class": "transfer",
+      "label": "High-pressure heaters",
+      "bindings": [{ "role": "value", "ref": "hph.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "HP heaters",
+      "element": "hph"
+      },
+      {
+      "id": "TOP",
+      "class": "transfer",
+      "label": "Top heater",
+      "bindings": [{ "role": "value", "ref": "top.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Top heater",
+      "element": "top"
+      },
+      {
+      "id": "FWH",
+      "class": "junction",
+      "label": "Feedwater header",
+      "bindings": [{ "role": "value", "ref": "fwh.temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Feedwater",
+      "element": "fwh"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Condensate pumps",
+      "bindings": [],
+      "stop": { "direction": "in", "lines": ["from Condensate pumps"], "far": [{ "id": "CP", "label": "Condensate pumps", "element": "cp", "bindings": [] }] }
+      }
+      ],
+      "edges": [
+      { "id": "FWH-FVA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVA-SGA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVB", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvb.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVB-SGB", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvb.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvc.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVC-SGC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvc.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVD-SGD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "DEA-FP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HPH-TOP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-FWH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fwh.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [{ "label": "Water leaving · HP heaters", "quantity": "temperature", "unit": "degC", "ref": "hph.outlet-temperature" }] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "High-pressure heaters" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

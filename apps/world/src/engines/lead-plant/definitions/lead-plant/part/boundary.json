@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/boundary",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: boundary. Its readings are told as its meters show them.",
+  "variables": { "temperature": { "means": "Temperature.", "sort": "number", "unit": "K" } },
+  "visuals": { "text": { "shows": { "label": "label", "temperature": "temperature" } } }
+}

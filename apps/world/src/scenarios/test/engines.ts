@@ -6,6 +6,7 @@ import { dispatchOver } from '../../engines/dispatch/engine.ts'
 import { engine as fire } from '../../engines/fire/engine.ts'
 import { engine as grid } from '../../engines/grid/engine.ts'
 import { engine as guide } from '../../engines/guide/engine.ts'
+import { engine as leadPlant } from '../../engines/lead-plant/engine.ts'
 import { engine as log } from '../../engines/log/engine.ts'
 import { engine as moment } from '../../engines/moment/engine.ts'
 import { monitorOver } from '../../engines/monitor/engine.ts'
@@ -20,4 +21,4 @@ import { engine as traffic } from '../../engines/traffic/engine.ts'
 import { engine as weather } from '../../engines/weather/engine.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 
-export const ENGINES: Named<EngineCode> = { dispatch: dispatchOver(createDirectRoutingAdapter()), fire, grid, guide, log, moment, monitor: monitorOver(madeUp()), net, planning, plant, quarry, rail, sea, traffic, weather }
+export const ENGINES: Named<EngineCode> = { dispatch: dispatchOver(createDirectRoutingAdapter()), fire, grid, guide, 'lead-plant': leadPlant, log, moment, monitor: monitorOver(madeUp()), net, planning, plant, quarry, rail, sea, traffic, weather }

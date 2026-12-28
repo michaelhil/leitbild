@@ -23,7 +23,8 @@ const ask = ({ way: { port, shared } }: Here, asked: Asked): unknown => {
   const flag = new Int32Array(shared)
   Atomics.store(flag, 0, 0)
   port.postMessage(asked)
-  Atomics.wait(flag, 0, 0)
+  // The other side sets the flag and then wakes: that sign, late, can wake the wait for the next answer. Only the flag says that one is there.
+  while (Atomics.load(flag, 0) === 0) Atomics.wait(flag, 0, 0)
   const answer = receiveMessageOnPort(port as never)!.message as Gave
   if ('failed' in answer) throw new Error(answer.failed)
   return answer.gave
