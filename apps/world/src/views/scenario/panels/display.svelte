@@ -10,7 +10,7 @@
    *  the look of this page tells, each time it tells. How something ran is held here, from when the display was opened. */
   const { held, follows, definition, definitions, all, time, date, broken, may, request, choose }: PanelGiven = $props()
   const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(definition.properties?.values?.is)), shown = $derived(shownBy(held))
-  const before = nothingBefore(), readings = $derived(readingsOf(drawn, rows, shown, all, time, before))
+  const before = nothingBefore(), readings = $derived(readingsOf(drawn, rows, shown, all, time, before, date))
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
   /** The page in the frame is dressed as this one is. */
   const { theme } = document.documentElement.dataset

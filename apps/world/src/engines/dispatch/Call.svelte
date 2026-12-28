@@ -27,7 +27,7 @@
 
 <section aria-label={call.label}>
   <h2>{call.label} <span class="quiet">{call.priority}</span></h2>
-  <p>{is.does}, came in {timeInWords(Number(is['came in'] ?? 0), given.date)}{#if typeof is['reached at'] === 'number'}, first unit there after {inMinutes(is['reached at'] - Number(is['came in'] ?? 0))}{/if}{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
+  <p>{is.does}, came in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}{#if typeof is['reached at'] === 'number'}, first unit there after {inMinutes(is['reached at'] - Number(is['came in'] ?? 0))}{/if}{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
   {#each names(is.alerts) as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
   {#if is['told advice']}<p class="advice">Advice: {is['told advice']}</p>{/if}
   {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}

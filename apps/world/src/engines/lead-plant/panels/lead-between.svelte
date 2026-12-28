@@ -10,7 +10,7 @@
    * so and shows no reading; and where a reading it goes by is not set, it says that and reckons nothing from it.
    */
   const { held, visual, all, definitions, time, date, broken }: PanelGiven = $props()
-  const unit = $derived(unitOf(held, all)), stands = $derived(standsWords(unit, date))
+  const unit = $derived(unitOf(held, all)), stands = $derived(standsWords(unit, date, time))
   const read = $derived(betweenIn(partsIn(held, all), definitions)), hours = $derived(hoursIn(unit?.variables?.sheet, time))
   const words = $derived('now' in read ? betweenWords(read.now, hours) : undefined)
 </script>

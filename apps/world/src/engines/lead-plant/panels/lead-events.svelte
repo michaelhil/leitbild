@@ -12,8 +12,8 @@
    * panel. Above the groups stands what was let happen so far, as far as the page was told of it. While the unit's engine stands the
    * window says so at its top, and nothing can be let happen.
    */
-  const { held, all, lines, date, broken, may, request }: PanelGiven = $props()
-  const stands = $derived(standsWords(unitOf(held, all), date)), happened = $derived(happenedIn(lines, held.name))
+  const { held, all, lines, time: now, date, broken, may, request }: PanelGiven = $props()
+  const stands = $derived(standsWords(unitOf(held, all), date, now)), happened = $derived(happenedIn(lines, held.name))
   /** The event that is on its way, and what became of the last. */
   let running = $state<string>(), became = $state.raw<Became>()
   const able = (event: LfrEvent): boolean => stands === undefined && running === undefined && broken === undefined && may(held.name, event.id)
@@ -32,7 +32,7 @@
   <section aria-label="What was let happen so far">
     <h3>What was let happen so far</h3>
     {#if happened.length === 0}<p>Nothing.</p>
-    {:else}<ol>{#each happened as { n, time, label } (n)}<li><span class="quiet">{timeInWords(time, date)}</span> {label}</li>{/each}</ol>{/if}
+    {:else}<ol>{#each happened as { n, time, label } (n)}<li><span class="quiet">{timeInWords(time, date, now)}</span> {label}</li>{/each}</ol>{/if}
     <p class="quiet besides">The latest first. What the scenario does by itself does not stand here.</p>
   </section>
   {#each EVENT_GROUPS as { id, title, rows } (id)}

@@ -21,14 +21,14 @@ export type Gave = { readonly gave: unknown } | { readonly failed: string }
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
 
 const plainOf = ({ engine, moves, roles, computedTo, files, date }: Read): Plain => ({ engine, moves, roles, computedTo, files, ...(date === undefined ? {} : { date }) })
-/** A component as it is sent: its variables and parameters only where they are not the same data as last time. There they stay the same
+/** A component as it is sent: its variables, their sorts and its parameters only where they are not the same data as last time. There they stay the same
  *  data too, as an engine may count on. `last`: what was sent. */
 const sentOf = (read: Read, name: string, last: Map<string, ReadComponent>): Partial<ReadComponent> | undefined => {
   const one = read.component(name), was = last.get(name)
   if (one === undefined) { last.delete(name); return undefined }
   last.set(name, one)
-  const { variables, parameters, ...more } = one
-  return { ...more, ...(was?.variables === variables ? {} : { variables }), ...(was?.parameters === parameters ? {} : { parameters }) }
+  const { variables, sorts, parameters, ...more } = one
+  return { ...more, ...(was?.variables === variables ? {} : { variables }), ...(was?.sorts === sorts ? {} : { sorts }), ...(was?.parameters === parameters ? {} : { parameters }) }
 }
 const ofItsFiles = async (read: Read & ByServer, asked: Named<Data>): Promise<object> => {
   const ask = read[BY_SERVER]

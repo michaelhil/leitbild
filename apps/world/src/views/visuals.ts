@@ -42,11 +42,18 @@ export const inWords = (data: Data | undefined, unit?: string): string => {
   if (isLonLat(data)) return `${data.lat.toFixed(4)}° north, ${data.lon.toFixed(4)}° east`
   return JSON.stringify(data)
 }
-/** Seconds of the session's time; with the day the scenario says, the hour of that day in its own zone (forms 6). */
-export const timeInWords = (time: number, date?: string): string => {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+/** Seconds of the session's time; with the day the scenario says, the hour of that day in its own zone (forms 6). `now`: the time it is, for
+ *  a time that is not now: one of another day then has its day before it, and one of another year that too. */
+export const timeInWords = (time: number, date?: string, now?: number): string => {
   const [, zone = 'Z'] = /(Z|[+-]\d\d:\d\d)$/.exec(date ?? '') ?? [], [, sign, hours = '0', minutes = '0'] = /([+-])(\d\d):(\d\d)/.exec(zone) ?? []
   const day = 86_400, whole = Math.floor(time), start = date === undefined ? 0 : Date.parse(date) / 1000 + (sign === '-' ? -1 : 1) * (Number(hours) * 3600 + Number(minutes) * 60)
   const at = (((start + whole) % day) + day) % day, two = (x: number): string => String(Math.floor(x)).padStart(2, '0')
+  if (date !== undefined && now !== undefined) {
+    const then = new Date((start + whole) * 1000), today = new Date((start + Math.floor(now)) * 1000), year = then.getUTCFullYear()
+    if (Math.floor((start + whole) / day) !== Math.floor((start + Math.floor(now)) / day))
+      return `${then.getUTCDate()} ${MONTHS[then.getUTCMonth()]} ${year === today.getUTCFullYear() ? '' : `${year} `}${timeInWords(time, date)}`
+  }
   return `${date === undefined && whole >= day ? `${Math.floor(whole / day)} d ` : ''}${two(at / 3600)}:${two((at % 3600) / 60)}:${two(at % 60)}`
 }
 

@@ -19,7 +19,7 @@ const faultOf = (read: Read, step: Here, steps: readonly Here[]): string | undef
     const { to, ends, 'goes on in': other } = way.parameters
     if ([to !== undefined, ends === true, other !== ''].filter(Boolean).length > 1) return `the way ${last(way.name)} leads to more than one place`
     if (to !== undefined && !steps.some(one => one.name === to)) return `the way ${last(way.name)} leads to ${to as string}, which is no step of this procedure`
-    for (const check of allChecks(read, way.name)) { const why = checkFault(check); if (why !== undefined) return `the check ${last(check.name)} of ${last(way.name)}: ${why}` }
+    for (const check of allChecks(read, way.name)) { const why = checkFault(read, check); if (why !== undefined) return `the check ${last(check.name)} of ${last(way.name)}: ${why}` }
   }
   return undefined
 }

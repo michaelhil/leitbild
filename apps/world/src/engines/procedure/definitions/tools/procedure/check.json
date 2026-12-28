@@ -5,6 +5,7 @@
   "parameters": {
     "label": { "is": "", "means": "what is checked, in words" },
     "variable": { "sort": "text", "means": "the variable it reads of the component it is connected with" },
+    "why": { "sort": "text", "means": "the variable of the same component that says in words why the one it reads is not set, where one does" },
     "unit": { "is": "", "means": "the unit of that variable, for whoever reads" },
     "at least": { "sort": "number", "means": "the variable is this or more" },
     "at most": { "sort": "number", "means": "the variable is this or less" },
@@ -16,6 +17,8 @@
   },
   "variables": {
     "reads": { "sort": "data", "means": "what it read last, under is; not set where nothing could be read" },
+    "cannot read": { "sort": "text", "means": "the variable it could not read, because that is not set; not set while it reads it" },
+    "because": { "sort": "text", "means": "why that variable is not set, as the variable named in why says it; not set where nothing says it" },
     "so since": { "sort": "number", "unit": "s", "means": "since when it is as it has to be; not set while it is not" },
     "met": { "is": "unknown", "one of": ["yes", "not yet", "no", "unknown"], "means": "whether it is met; not yet: it is so, and not for long enough" }
   },

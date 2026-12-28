@@ -20,7 +20,7 @@
 
 <section aria-label="Panel of {held.name}">
   {#if named}<h2 title={held.name}>{calledIn(held, definition)}</h2>{/if}
-  {#each stands as { engine, time, why } (engine)}<p class="wrong" role="status">{called(engine)} stands since {timeInWords(time, reach.date)}: {asSentence(why)} What is shown of it is of then.</p>{/each}
+  {#each stands as { engine, time, why } (engine)}<p class="wrong" role="status">{called(engine)} stands since {timeInWords(time, reach.date, reach.time)}: {asSentence(why)} What is shown of it is of then.</p>{/each}
   {#if loads === undefined}<p>{definition.means}</p><p class="quiet">This page has no panel “{visual.code}”.</p>
   {:else}
     {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} broken={reach.broken} may={reach.may} choose={reach.choose} {request} {hold} {held} {definition} {visual} follows={followed(visual, held)} />

@@ -37,7 +37,7 @@
   <div class="map" class:dark={ground.isDark} class:old={its?.old === true && screen === undefined} bind:this={place}></div>
   {#if now !== undefined && 'why' in now}<p role="alert">{now.why}</p>
   {:else if screen === undefined}
-    {#if its?.old}<p role="status">Old: this is what was so at {timeInWords(its.time, undefined)}. Nothing newer is told.</p>
+    {#if its?.old}<p role="status">Old: this is what was so at {timeInWords(its.time, its.date)}. Nothing newer is told.</p>
     {:else if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>
     {:else if ground.plain !== undefined}<p>{ground.plain}</p>{/if}
   {/if}

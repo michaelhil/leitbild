@@ -7,7 +7,7 @@
   import Messages from '../Messages.svelte'
 
   /** The desk of a line: its diagram, on which routes are set from signal to signal, its trains, and what is said between it and them. */
-  const { held, all, date, request }: PanelGiven = $props()
+  const { held, all, time: now, date, request }: PanelGiven = $props()
   type Listed<T> = { readonly list?: readonly T[] } | null | undefined
   type Route = { readonly from: string; readonly to: string; readonly is: string; readonly until?: number }
   type Stop = { readonly station: string; readonly expected: number; readonly due: number | null }
@@ -56,7 +56,7 @@
     const minutes = Math.round((expected - (due ?? expected)) / 60)
     return minutes === 0 ? 'on time' : minutes > 0 ? `${minutes} min late` : `${-minutes} min early`
   }
-  const clock = (time: number): string => timeInWords(time, date).slice(0, -3)
+  const clock = (time: number): string => timeInWords(time, date, now).slice(0, -3)
   const useOf = ({ state: use, trains: there, who, why: because }: (typeof sections)[string]): string =>
     use === 'taken' ? `taken by ${there.join(', ')}` : use === 'closed' ? `closed by ${who}${because ? `: ${because}` : ''}` : use === 'set' ? `held for a route, set by ${who}` : use === 'safety' ? `safety stretch, held by ${who}` : 'free'
 </script>
@@ -105,7 +105,7 @@
           {:else}<li class="quiet">None.</li>{/each}
         </ul>
       </div>
-      <Messages {messages} own="the dispatcher" to={trains.map(({ label }) => label)} ready={['How long do you need?', 'Wait for the other train at the next station', 'Understood']} {date}
+      <Messages {messages} own="the dispatcher" to={trains.map(({ label }) => label)} ready={['How long do you need?', 'Wait for the other train at the next station', 'Understood']} {now} {date}
         say={(to, text) => tell(`trains/${trains.find(({ label }) => label === to)?.id}`, 'say', `Said to ${to}.`, { text })} />
     </div>
     <p class="quiet small">Signals are placed by our rule, not as in reality. Trains are invented. {layout.attribution}</p>

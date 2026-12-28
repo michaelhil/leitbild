@@ -7,14 +7,14 @@ import type { Asked, Call, Gave, Plain, Way, Whose } from './in-worker.ts'
 
 type Here = {
   readonly way: Way; engine?: Engine
-  /** Of each component what was read last: where its variables or parameters are not sent, they are the same data. */
+  /** Of each component what was read last: where its variables, their sorts or its parameters are not sent, they are the same data. */
   readonly last: Map<string, ReadComponent>
 }
 const engines = new Map<number, Here>()
 const componentOf = (here: Here, name: string): ReadComponent | undefined => {
   const { last } = here, sent = ask(here, { what: 'component', name }) as Partial<ReadComponent> | undefined
   if (sent === undefined) { last.delete(name); return undefined }
-  const was = last.get(name), one = { ...(was && { variables: was.variables, parameters: was.parameters }), ...sent } as ReadComponent
+  const was = last.get(name), one = { ...(was && { variables: was.variables, sorts: was.sorts, parameters: was.parameters }), ...sent } as ReadComponent
   last.set(name, one)
   return one
 }

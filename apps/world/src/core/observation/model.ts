@@ -52,6 +52,8 @@ export const quantityUnits = {
   fraction: ['1', '%'],
   count: ['1'],
   duration: ['s'],
+  /** When something was, on the clock of the session: seconds from its start. How long something lasts is a `duration`. */
+  time: ['s'],
   state: [''],
 } as const satisfies Readonly<Record<string, ReadonlyArray<string>>>
 export type Quantity = keyof typeof quantityUnits

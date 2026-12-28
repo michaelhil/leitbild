@@ -1,6 +1,6 @@
 // A view by itself, as an address says it: a session, a role that is taken to see it, and the component it is opened at. It fills its frame,
 // with nothing around it. What each such view needs is told here once: it looks, and says what to show or why nothing is shown. No page in it.
-import type { Definition, Refused } from '@leitbild/scenario'
+import type { Definition, Refused, Seen } from '@leitbild/scenario'
 import { AWAY, type Client, type Held, type Screen, type Watch, asSentence, ofThisProgram, untilAnswered } from '@leitbild/view'
 
 export type At = { readonly session: string | undefined; readonly component: string | undefined; readonly role: string | undefined }
@@ -13,10 +13,14 @@ export type Sort = {
   /** Whether it reads the definitions of all it sees, as for their labels. */
   readonly learns: boolean
 }
+/** The day may be set anew: it is looked at again when this many seconds have gone. */
+const DAY_HOLDS = 60
 export type Showing = {
   /** The component it is opened at, where the address says one. */
   readonly held: Held | undefined; readonly definition: Definition | undefined
   readonly watches: readonly Watch[]; readonly all: ReadonlyMap<string, Held>; readonly definitions: ReadonlyMap<string, Definition>; readonly time: number
+  /** The day the scenario says, for `timeInWords`: every role is told it. Undefined: it says none. */
+  readonly date: string | undefined
   /** The way to the server is lost, and what is shown is what was last told. */
   readonly old: boolean
 }
@@ -24,9 +28,9 @@ export type Showing = {
 export type Alone = { readonly why: string; readonly ended: boolean; readonly away?: true } | Showing
 
 /** Tells what to show, now and each time it is otherwise, until it is closed. */
-export const openAlone = (client: Client, { session, component, role }: At, { of, learns }: Sort, told: (now: Alone) => void, wait: (seconds: number) => Promise<void> = ofThisProgram.wait): { close(): void } => {
+export const openAlone = (client: Client, { session, component, role }: At, { of, learns }: Sort, told: (now: Alone) => void, wait: (seconds: number) => Promise<void> = ofThisProgram.wait, clock: () => number = () => Date.now() / 1000): { close(): void } => {
   const watches: Watch[] = [], asked = new Map<string, Promise<void>>(), definitions = new Map<string, Definition>()
-  let closed = false, begun = false
+  let closed = false, begun = false, date: string | undefined, asksDay = false, dayAt = 0, last = 0
   const close = (): void => { closed = true; for (const each of watches) each.close() }
   const ends = (why: string): void => { if (closed) return; close(); told({ why: asSentence(why), ended: begun }) }
   const seen = (): Map<string, Held> => new Map(watches.flatMap(({ components }) => [...components]))
@@ -37,11 +41,29 @@ export const openAlone = (client: Client, { session, component, role }: At, { of
     return has
   }
   const learnAll = (): Promise<unknown> => Promise.all([...new Set([...seen().values()].map(held => held.of))].filter(name => name !== undefined && !definitions.has(name)).map(learn))
+  /** The day, by a look at "/" that is not held open: every role is answered it, also one that does not see "/" (58). */
+  const lookAtDay = async (role: string): Promise<Refused | undefined> => {
+    dayAt = clock()
+    const answer = await client.session(session!).look(role, { component: '/' })
+    if (!answer.done) return answer
+    date = (answer.seen as Seen).session?.date
+    return undefined
+  }
+  /** Again when it held for long enough, or the session went on from an earlier time. What a role sees of "/" itself it is told anyway. */
+  const lookAgain = (time: number): void => {
+    const isDue = time < last || clock() - dayAt >= DAY_HOLDS, was = date
+    last = time
+    if (!isDue || asksDay || role === undefined || seen().get('/')?.session !== undefined) return
+    asksDay = true
+    void lookAtDay(role).then(() => { asksDay = false; if (date !== was) tell() })
+  }
   const tell = (): void => {
     if (closed || !begun) return
     const over = watches.find(({ is }) => is === 'over'), all = seen(), held = component === undefined ? undefined : all.get(component)
     if (over !== undefined || (component !== undefined && held === undefined)) return ends(over?.why ?? `${component} is not there any more`)
-    told({ held, definition: definitions.get(held?.of ?? ''), watches, all, definitions, time: Math.max(...watches.map(({ time }) => time)), old: watches.some(({ is }) => is === 'broken') })
+    const time = Math.max(...watches.map(watch => watch.time))
+    told({ held, definition: definitions.get(held?.of ?? ''), watches, all, definitions, time, date: (all.get('/')?.session ?? { date }).date, old: watches.some(({ is }) => is === 'broken') })
+    lookAgain(time)
     // What came has a definition that is not read yet: it is told again with it.
     if (learns && [...all.values()].some(each => each.of !== undefined && !asked.has(each.of))) void learnAll().then(tell)
   }
@@ -74,6 +96,10 @@ export const openAlone = (client: Client, { session, component, role }: At, { of
     for (const place of looks.places) if (!sees) sees = await watch(place) === undefined
     if (!sees) return stops(looks.blind)
     if (component !== undefined && !seen().has(component)) return stops(`The role ${role} does not see ${component}`)
+    if (seen().get('/')?.session === undefined) {
+      const none = await lookAtDay(role)
+      if (none !== undefined) { if (none.because === 'server') away = none; return stops(none.why) }
+    }
     if (learns) await learnAll()
     begun = true
     tell()

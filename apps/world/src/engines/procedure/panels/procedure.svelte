@@ -4,9 +4,10 @@
   import type { PanelGiven } from '../../../views/panel.ts'
   import { inside as within, namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords, timeInWords } from '../../../views/visuals.ts'
+  import { unreadOf } from './unread.ts'
 
   /** A procedure: the step it is in with its lines to mark, the ways on with what each checks now, and the steps that are over. */
-  const { held, follows, all, definitions, date, may, request }: PanelGiven = $props()
+  const { held, follows, all, definitions, time, date, may, request }: PanelGiven = $props()
   const MET: Readonly<Record<string, string>> = { yes: 'met', 'not yet': 'met, not for long enough', no: 'not met', unknown: 'not known', 'not checked': 'yours to judge' }
   const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
   const said = (one: Held, name: string): string => String(one.parameters?.[name] ?? '')
@@ -41,6 +42,8 @@
 
 {#snippet checked(check: Held, deep: number)}
   <tr><th scope="row" style:padding-left={`${deep * 12}px`}>{said(check, 'label')}</th><td>{check.contains.length > 0 ? '' : readOf(check)}</td><td>{MET[String(check.variables?.met)]}</td></tr>
+  {@const unread = unreadOf(check, all, definitions)}
+  {#if unread !== undefined}<tr><td colspan="3" class="quiet" style:padding-left={`${(deep + 1) * 12}px`}>{unread}</td></tr>{/if}
   {#each inside(check) as one (one.name)}{@render checked(one, deep + 1)}{/each}
 {/snippet}
 
@@ -74,7 +77,7 @@
 {/if}
 {#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
 {#if steps.some(step => typeof step.variables?.['over at'] === 'number')}
-  <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
+  <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date, time)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
 {/if}
 {#if follows.source}<p class="quiet">{follows.source}</p>{/if}
 

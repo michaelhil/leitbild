@@ -4,7 +4,7 @@ import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
 import { type Data, type Fault, type Named, asHeld, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
-import { checkVariableAt, inList } from './form.ts'
+import { type Definition, checkVariableAt, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
@@ -13,7 +13,7 @@ import { cutLogs, lastLine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { directlyIn, nearIn, variablesOf } from './near.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
-import { fits, sortOf } from './spec.ts'
+import { type SortOf, fits, sortOf } from './spec.ts'
 import { whereOf } from './where.ts'
 
 export const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
@@ -23,6 +23,14 @@ const inFull = new WeakMap<Named<Data>, Named<Data>>()
 const parametersOf = ({ name, definition, parameters }: InCopy): Named<Data> => {
   const found = inFull.get(parameters) ?? fullNames(definition.parameters, parameters, scenarioOf(name) ?? '/')
   inFull.set(parameters, found)
+  return found
+}
+/** The sorts of the variables of a definition, once for all of its components. */
+const sortsIn = new WeakMap<Definition, Named<SortOf>>()
+const sortsOf = (definition: Definition): Named<SortOf> => {
+  const found = sortsIn.get(definition) ?? Object.fromEntries(Object.entries(definition.variables ?? {}).flatMap(([name, spec]) =>
+    (spec.for === undefined ? [[name, sortOf(spec) ?? 'data']] : [])))
+  sortsIn.set(definition, found)
   return found
 }
 /** What an engine may read (29): itself, the scenario it is in, what is connected to it and to what it moves, what a role it has taken sees. */
@@ -41,7 +49,7 @@ export const readFor = (on: Inside, engine: string): Read => {
       if (here === undefined) return found
       const { definition } = here, where = whereOf(copy, name)
       const one: ReadComponent = {
-        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here, name === engine || near.movedBy.get(name) === engine),
+        of: here.of, ofs: here.ofs, variables: variablesOf(copy, here, name === engine || near.movedBy.get(name) === engine), sorts: sortsOf(definition),
         connected: near.connected.get(name) ?? [], contains: directlyIn(here),
         properties: Object.fromEntries(Object.entries(definition.properties ?? {}).flatMap(([property, spec]) =>
           (spec.is === undefined ? [] : [[property, spec.is]]))),

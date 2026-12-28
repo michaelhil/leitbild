@@ -97,8 +97,8 @@
         <button type="button" class="emergency" onclick={() => put(EMERGENCY)}>Emergency brake <kbd>{keyOf('emergency')}</kbd></button>
       </div>
     </div>
-    <details open><summary>Timetable</summary><ol>{#each stations as stop (stop.station)}<li>{#if stop.due !== null}<span class="quiet">{timeInWords(stop.due, date)}</span>{' '}{/if}{stop.station}{stop.stops ? '' : ', drive through'}</li>{:else}<li class="quiet">None.</li>{/each}</ol></details>
-    <Messages {messages} own={String(all.get(train)?.parameters?.label)} to={['the dispatcher']} ready={['Ready to leave', 'I stand at a signal at stop', 'I passed a signal at stop', 'Understood']} {date} say={(_to, text) => tell('say', { text })} />
+    <details open><summary>Timetable</summary><ol>{#each stations as stop (stop.station)}<li>{#if stop.due !== null}<span class="quiet">{timeInWords(stop.due, date, time)}</span>{' '}{/if}{stop.station}{stop.stops ? '' : ', drive through'}</li>{:else}<li class="quiet">None.</li>{/each}</ol></details>
+    <Messages {messages} own={String(all.get(train)?.parameters?.label)} to={['the dispatcher']} ready={['Ready to leave', 'I stand at a signal at stop', 'I passed a signal at stop', 'Understood']} now={time} {date} say={(_to, text) => tell('say', { text })} />
     <p class="quiet small">Signals are placed by our rule, not as in reality. The train knows only what the lamps have told it.</p>
   {/if}
 </div>
