@@ -3,7 +3,7 @@
 //
 // An edition is a folder of files and a list of them, `edition.json`, which says each file's name and SHA-256. A region of 50 by 50 km is one file,
 // `<name>.facts`; its first bytes say where each square of one kilometre begins. The engine reads the list and, of the files, only the squares it
-// wants: no more than those near its area and its vehicles.
+// wants: those near its area when it starts, and those near its vehicles as they drive.
 import { addRoads, fromUtm, network, type Roads, toUtm, type XY } from '@leitbild/street'
 import { Files, FORM, SQUARE, ZONE } from '@leitbild/street/map'
 import type { Data } from '@leitbild/scenario'
@@ -52,11 +52,41 @@ export const squaresAbout = ([east, north]: XY, reach: number): (readonly [numbe
   for (let j = Math.floor((north - reach) / SQUARE); j <= Math.floor((north + reach) / SQUARE); j++) for (let i = Math.floor((east - reach) / SQUARE); i <= Math.floor((east + reach) / SQUARE); i++) all.push([i, j])
   return all
 }
-/** The roads of an area and a little round it, of the edition among its files. */
-export const roadsFor = async (files: readonly string[], area: Area, read: ReadFile): Promise<Roads> => {
+/** A square of one kilometre, by its kilometres east and north. */
+export type Square = readonly [number, number]
+type Parcel = Awaited<ReturnType<Files['parcel']>>
+/** So many squares an engine takes after those of its area, and no more: roads once known stay known while it runs. A drive of some hundred
+ *  kilometres does not come to it; one that does goes on without roads, as beyond the edition. */
+export const MOST = 800
+/** The roads an engine knows of an edition: those of its area and a little round it, and those of the squares it took since. */
+export interface Known {
+  readonly roads: Roads
+  /** The squares taken after the area's, in the order they were taken. Kept, and given again when it starts from what was kept: a law goes on
+   *  only on roads that came in the same order. */
+  readonly since: readonly Square[]
+  /** Of the squares within `reach` metres of these points, those not known yet, in a fixed order. */
+  missing(points: readonly XY[], reach: number): Square[]
+  /** Their parcels, each for the law to take in that order; they are known from then on. */
+  take(squares: readonly Square[]): Promise<Parcel[]>
+}
+/** The roads of an area and a little round it, of the edition among its files; and of the squares taken `since`, in their order. */
+export const roadsFor = async (files: readonly string[], area: Area, read: ReadFile, since: readonly Square[] = []): Promise<Known> => {
   const { squares, folder } = await editionOf(files, read), roads = network(), about = squaresAbout(area.middle, area.radius + ROUND)
-  const parcels = await Promise.all(about.map(([i, j]) => squares.parcel(i, j)))
-  for (const parcel of parcels) addRoads(roads, parcel)
+  const known = new Set<string>(), later: Square[] = [], key = ([i, j]: Square): string => `${i}_${j}`
+  const parcelsOf = (of: readonly Square[]): Promise<Parcel[]> => Promise.all(of.map(([i, j]) => squares.parcel(i, j)))
+  const parcels = await parcelsOf(about)
   if (parcels.every(({ roads: of }) => of.length === 0)) throw new Error(`the edition of the map in "${folder}" has no road within ${area.radius + ROUND} metres of the middle of its area`)
-  return roads
+  for (const [n, parcel] of parcels.entries()) addRoads(roads, parcel), known.add(key(about[n]!))
+  const take = async (of: readonly Square[]): Promise<Parcel[]> => {
+    const came = await parcelsOf(of)
+    for (const square of of) known.add(key(square)), later.push(square)
+    return came
+  }
+  for (const parcel of await take(since.filter(square => !known.has(key(square))))) addRoads(roads, parcel)
+  const missing = (points: readonly XY[], reach: number): Square[] => {
+    const all = new Map<string, Square>()
+    for (const point of points) for (const square of squaresAbout(point, reach)) if (!known.has(key(square))) all.set(key(square), square)
+    return [...all.values()].slice(0, Math.max(0, MOST - later.length))
+  }
+  return { roads, since: later, missing, take }
 }

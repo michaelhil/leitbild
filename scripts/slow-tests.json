@@ -22,6 +22,7 @@
   "apps/world/src/engines/procedure/test/converted.test.ts": 3,
   "apps/world/src/engines/procedure/test/procedure.test.ts": 4,
   "apps/world/src/engines/rail/test/session.test.ts": 3,
+  "apps/world/src/engines/traffic/test/far.test.ts": 15,
   "apps/world/src/engines/traffic/test/session.test.ts": 40,
   "apps/world/src/engines/weather/test/scenarios.test.ts": 5,
   "apps/world/src/plugins/fieldwork/border-demo.test.ts": 8,

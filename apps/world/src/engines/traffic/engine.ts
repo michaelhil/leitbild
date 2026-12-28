@@ -1,9 +1,10 @@
 // The traffic: the engine that moves vehicles on roads. The law is the street package's; this file tells it which components there
 // are, steps it, and gives where they are as variables. The law's own cars come and go, and with each the engine takes a component in
-// or out. How the law stands is held in here while the engine runs, and given whole before a session keeps or rests.
+// or out. How the law stands is held in here while the engine runs, and given whole before a session keeps or rests. The roads are those of
+// its area and, square by square, of wherever a vehicle comes; which squares came, and in which order, is kept with the law.
 import { type Car, TICK, traffic, type Traffic } from '@leitbild/street'
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Use } from '@leitbild/scenario'
-import { areaOf, northAt, placeOf, pointOf, roadsFor } from './roads.ts'
+import { areaOf, northAt, placeOf, pointOf, roadsFor, type Square } from './roads.ts'
 import { arrive, CAR_LENGTH, doneBy, isGone, tend, type Trip, tripOf } from './trips.ts'
 
 /** The law's own cars: so many on each kilometre of a small road, more on a bigger one, and never more than so many together. */
@@ -11,6 +12,8 @@ const LEVELS: Named<{ readonly perKm: number; readonly most: number }> = { light
 const CAR = 'traffic/car', TRIP = 'traffic/trip', VEHICLE = 'traffic/vehicle', OWN = /^car-\d+$/
 /** m/s: slower than this it stands. */
 const STANDS = 0.05
+/** m: the roads of the squares this near a vehicle are known before it drives on. */
+const AHEAD = 500
 
 const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
 /** How many steps of the law lie before a time. Counted from 0, so that nothing is left over between two computings. */
@@ -31,10 +34,10 @@ const NOT_ORDERED = { 'ordered wheel': null, 'ordered go': null }
 
 export const engine: EngineCode = async started => {
   const own = started.component(started.engine)!, said = saidOf(own.parameters), area = areaOf(own.parameters.area), up = northAt(area.middle)
-  const { perKm, most } = LEVELS[String(own.parameters.level)]!, kept = own.variables.drive as { readonly said: string; readonly law: Data } | null | undefined
-  if (kept && kept.said !== said) return no('What was kept of its cars is of another level, area or seed than it has.', 'Set "drive" to null: its own cars then begin anew.')
-  const roads = await roadsFor(started.files, area, started.file)
-  const law = traffic({ roads, seed: String(own.parameters.seed), cars: 0, perKm, most, ...(kept ? { kept: JSON.stringify(kept.law) } : {}) })
+  const { perKm, most } = LEVELS[String(own.parameters.level)]!, kept = own.variables.drive as { readonly said: string; readonly law: Data; readonly squares?: readonly Square[] } | null | undefined
+  if (kept && (kept.said !== said || !Array.isArray(kept.squares))) return no('What was kept of its cars is of another level, area or seed than it has.', 'Set "drive" to null: its own cars then begin anew.')
+  const known = await roadsFor(started.files, area, started.file, kept?.squares)
+  const law = traffic({ roads: known.roads, seed: String(own.parameters.seed), cars: 0, perKm, most, ...(kept ? { kept: JSON.stringify(kept.law) } : {}) })
   law.wake([{ x: area.middle[0], y: area.middle[1], r: area.radius, sight: 0 }])
   let began = false
 
@@ -87,7 +90,14 @@ export const engine: EngineCode = async started => {
     return { ...placed(car), does: steered ? 'steered' : stands ? 'stands' : 'drives', why, ...(steered ? { 'ordered wheel': here.variables['ordered wheel']!, 'ordered go': here.variables['ordered go'] ?? 0 } : NOT_ORDERED) }
   }
 
-  const compute = (to: number, read: Read): Computed | Refusal => {
+  /** Where a vehicle is: on the road, or where it is put. */
+  const pointNow = (name: string, here: ReadComponent): readonly [number, number] | undefined => { const car = law.car(idOf(name)); return car ? [car.x, car.y] : pointOf((here.variables.at ?? here.where) as Data | undefined) }
+  /** The roads near every vehicle, before anything is asked of the law: a vehicle that leaves the area finds roads there, and one put far from it too. */
+  const compute = (to: number, read: Read): Computed | Refusal | Promise<Computed | Refusal> => {
+    const missing = known.missing(isOf(read, VEHICLE).flatMap(name => { const point = pointNow(name, read.component(name)!); return point ? [point] : [] }), AHEAD)
+    return missing.length === 0 ? computeNow(to, read) : known.take(missing).then(parcels => { for (const parcel of parcels) law.fill(parcel); return computeNow(to, read) })
+  }
+  const computeNow = (to: number, read: Read): Computed | Refusal => {
     // What was kept is read, and not carried on: a look at the engine stays short.
     const itself = (cars: number): Named<Named<Data>> => ({ [read.engine]: { cars, drive: null } })
     const rests = letGo(read)
@@ -135,5 +145,5 @@ export const engine: EngineCode = async started => {
       told: wheel === 0 && go === 0 ? 'It rolls out and stands, and stays yours to steer.' : 'It is steered as you order until you order otherwise. The others on the road see it, and nothing but you keeps it on the road.',
     }
   }
-  return { compute, carryOut, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data } } }) }
+  return { compute, carryOut, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data, squares: known.since.map(([i, j]) => [i, j]) } } }) }
 }

@@ -4968,3 +4968,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The page's line** sends a proof it holds itself in the form the Host will use for a page of this site: asked for in the answer, `Bearer` on a request and as the first text of a socket, dropped and asked anew when it is refused.
 - **Seen in a browser on one computer:** the car keeps to the drawn street by itself, the view from outside shows it, and a second browser takes the other car of the same session. Not built: more squares read as a steered vehicle leaves its area (it then drives free), and the other vehicles laid on their roads.
 - **The check's scan for names reads a region file of the map (`.facts`, `.forest`) as a binary file**, as it reads pictures and models: squeezed bytes read as text gave a three-letter word by chance. The unpacked squares of the small edition were scanned once by hand and hold none of the words.
+
+## 2026-12-28 · A vehicle of the session's traffic finds roads beyond its area
+
+- **The traffic engine takes the roads of more squares as a vehicle comes near them** (within 500 metres), and a vehicle put far from the area finds its road too. Which squares came, and in which order, is kept with the rest, so a session that rested goes on as one that never did. The traffic's own cars stay in the area. Nothing of the page changed; `worlds/norway/session/README.md` says what holds beyond the area.
