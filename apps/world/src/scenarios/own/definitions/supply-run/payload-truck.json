@@ -4,5 +4,6 @@
   "of": "dispatch/supply-truck",
   "means": "Supply truck, as this exercise has it.",
   "parameters": { "payload": { "means": "Payload.", "unit": "kg", "limits": [0, 20000], "is": 1000 } },
+  "visuals": { "panel": { "code": "unit", "shows": { "label": "label", "does": "does" }, "carries": ["payload"] } },
   "contains": { "crew": { "role": { "sees": [".", "../channel"], "requests": [".", "../channel"] } } }
 }

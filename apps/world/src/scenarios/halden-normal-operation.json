@@ -97,6 +97,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "shower-crosses": {
           "of": "tools/moment",
           "parameters": {
@@ -139,7 +140,7 @@
           "parameters": {
             "number": 1,
             "label": "Find a unit",
-            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. Whatever you look at changes nothing for others. Then set Speed at the top to × 1: time passes for everybody in the session.",
+            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. Whatever you look at changes nothing for others. Time stands at the start: when you are ready, set Speed at the top to × 1, and it passes for everybody in the session.",
             "show": ["../halden-1"]
           }
         },

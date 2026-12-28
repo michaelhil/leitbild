@@ -1,6 +1,8 @@
 import { checkData, type Spec } from '@leitbild/scenario'
 import { expect, test } from 'bun:test'
-import { people, scenario, start } from './tried.ts'
+import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
+import { dispatchOver } from '../engine.ts'
+import { code, people, scenario, start } from './tried.ts'
 
 const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
 const CALLS = { of: 'dispatch/calls', contains: { kitchen: { of: 'supply-run/supply', at: { lon: 11.39, lat: 59.13 }, parameters: { label: 'Kitchen' } } } }
@@ -22,6 +24,29 @@ test('a unit is sent to a call, drives there, works there, and the call is close
   expect(closed).toMatchObject({ does: 'closed', 'came in': 0 })
   expect(closed['reached at']).toBeGreaterThan(0)
   expect(closed['reached at'] as number).toBeLessThan(closed['closed at'] as number)
+})
+
+test('what would be sent is worked out when a call or a unit changes, and not while time goes on', async () => {
+  let asked = 0
+  const ways = createDirectRoutingAdapter(), counting = dispatchOver({ ...ways, table: request => { asked += 1; return ways.table(request) } })
+  const { session, act, at } = await start(scenario({ truck: TRUCK, calls: CALLS }), '/desk', { ...code, dispatch: counting })
+  const would = async () => (await at('/calls/kitchen'))['would send']
+  expect(await would()).toMatchObject({ units: [{ name: '/truck' }], others: [], not: [] })
+  await session.pass(5)
+  const was = asked
+  await session.pass(300)
+  expect(asked).toBe(was)
+  // What is only tried works nothing out; what is done does, before any time goes on.
+  await session.request('person one', { from: '/desk', component: '/calls/kitchen', action: 'send', with: { units: ['/truck'] }, tried: true })
+  expect([asked, await would()]).toMatchObject([was, { units: [{ name: '/truck' }] }])
+  expect(await act('/calls/kitchen', 'send', { units: ['/truck'] })).toMatchObject({ done: true })
+  expect(await would()).toMatchObject({ units: [] })
+  // A unit that can bring too little no longer serves, and it is told why.
+  expect(await act('/truck', 'recall')).toMatchObject({ done: true })
+  expect(await would()).toMatchObject({ units: [{ name: '/truck' }] })
+  expect(await act('/truck', 'set', { parameters: { payload: 200 } })).toMatchObject({ done: true })
+  await session.pass(1)
+  expect(await would()).toMatchObject({ units: [], not: [{ name: '/truck' }] })
 })
 
 test('what is refused leaves everything as it was, and says what to do instead', async () => {

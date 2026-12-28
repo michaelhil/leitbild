@@ -47,7 +47,7 @@
   </details>
 {/if}
 {#if may('take out') && held.name !== '/'}
-  <div><Confirm label="Take out" loses="It goes with all that is in it. “Take it back” brings it in again as it was." does={() => request('take out')} /></div>
+  <div><Confirm label="Take it out of the session" loses="It goes with all that is in it. “Take it back” brings it in again as it was." does={() => request('take out')} /></div>
 {/if}
 
 <style>

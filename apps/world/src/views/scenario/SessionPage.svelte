@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { type Answer, type Definition, type SessionForm, timeInWords } from '@leitbild/scenario'
+  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { lineInWords, otherViews } from '../visuals.ts'
@@ -15,14 +15,21 @@
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
   import GoBack from './GoBack.svelte'
+  import GoOn from './GoOn.svelte'
+  import { GO_ON, hearsGoal } from './going-on.ts'
   import type { MapGround } from './ground.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
+  import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
+  import Pointing from './Pointing.svelte'
+  import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, speedFrom, standing, unheard } from './shown.ts'
+  import Speed from './Speed.svelte'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { legendOf } from './states.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -57,11 +64,12 @@
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
   const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
+  /** What lets it go on to a time, and the time it goes on to now, whoever let it. */
+  const goer = $derived((void told, speedFrom(watches, GO_ON))), goesTo = $derived([...all.values()].find(({ of }) => setsTheSpeed(of))?.variables?.['goes on to']), goal = $derived(typeof goesTo === 'number' ? goesTo : undefined)
   const others = $derived(setsSpeed || scenario === undefined ? [] : maySetSpeed(definitions.get(scenario), roles, definitions))
   const itStands = $derived((void told, top?.speed === 0 ? letsItPass(others, roles, role => holdersOf(role, all, watches, me)) : undefined))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
-  const speeds = $derived([...new Set([0, 1, 10, 60, top?.speed ?? 1])].filter(speed => speed <= (top?.limits?.speed ?? Infinity)).sort((a, b) => a - b))
 
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const reachFrom = (first?: string): Reach => ({
@@ -75,6 +83,21 @@
     choose: component => { chosen = component },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
+
+  /** The component that is chosen, where it is sent by pointing on the map, and what was pressed there since. */
+  const sender = $derived((void told, senderOf(card, definitionOf(card, definitions), action => reach.may(card?.name ?? '', action))))
+  let pressed = $state.raw<Onto>()
+  const aim = $derived.by(() => { if (sender === undefined || pressed === undefined || !('name' in pressed)) return undefined; const to = all.get(pressed.name); return to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions)) ? to : undefined })
+  /** What is gone or over meanwhile is offered no more. */
+  const onto = $derived(sender === undefined || pressed === undefined || ('name' in pressed && aim === undefined) ? undefined : pressed)
+  /** A mark was pressed: it is chosen, or what is chosen can be sent to it. */
+  const press = (name: string): void => {
+    const to = all.get(name)
+    if (sender !== undefined && to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions))) pressed = { name }
+    else chosen = name
+  }
+  $effect(() => { void chosen; untrack(() => { pressed = undefined }) })
+  $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : undefined) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -150,11 +173,14 @@
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => {
-    if (change?.may.includes('set')) said = await session.request(change.from, '/', 'set', { session: { speed } })
+    // Set from the component for it, it no longer goes on to a time from then on; set at "/", only once the time passes again.
+    if (change?.may.includes('set') && (goal === undefined || clock === undefined)) said = await session.request(change.from, '/', 'set', { session: { speed } })
     else if (clock !== undefined) said = await reach.request(clock, 'set speed', { speed })
     // A role that does not see the whole is told the speed only when it looks again.
     looks += 1
   }
+  /** The line that it goes on says so: only a refusal is said beside it. */
+  const goOn = async (sent: Named<Data>): Promise<void> => { if (goer === undefined) return; const answer = await reach.request(goer, GO_ON, sent); said = answer.done ? undefined : answer }
   /** That it was done the sentence beside the buttons says, to everyone: it is not said twice. */
   const setBack = async (to: number): Promise<void> => { if (change === undefined) return; const answer = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); said = answer.done ? undefined : answer; await list() }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
@@ -164,7 +190,7 @@
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
-    const made = createScenarioMap({ element: place, style: ground.style, chosen: name => { chosen = name }, wrong: why => { wrong = why } })
+    const made = createScenarioMap({ element: place, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
     drawn = made
     return () => { drawn = undefined; made.end() }
   })
@@ -178,7 +204,7 @@
     })
     return () => { over = true, near = []; for (const each of open) each.close() }
   })
-  $effect(() => { drawn?.show(shown, pointed) })
+  $effect(() => { drawn?.show(shown, aim === undefined ? pointed : new Set([...pointed, aim.name])) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
@@ -193,6 +219,12 @@
   let stood = 0
   $effect(() => { const now = time; untrack(() => { if (now > stood && top?.speed === 0) looks += 1; stood = now }) })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
+  const isOtherGoal = hearsGoal()
+  // The speed is set right after the time was reached: a look that comes between the two still says the one before, so one more follows.
+  $effect(() => { if (!isOtherGoal(goal)) return; untrack(() => { looks += 1 }); const once = setTimeout(() => { looks += 1 }, 1_000); return () => clearTimeout(once) })
+  // As fast as the engines compute is told by a look, and may be another on the way.
+  const going = $derived(goal !== undefined && top?.speed !== 0)
+  $effect(() => { if (!going) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
@@ -215,9 +247,10 @@
   <aside>
     <header>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
-      {#if setsSpeed}<label>Speed <select value={String(top?.speed ?? 1)} onchange={event => setSpeed(Number(event.currentTarget.value))}>{#each speeds as speed (speed)}<option value={String(speed)}>{speed === 0 ? 'stands' : `× ${speed}`}</option>{/each}</select></label>
+      {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
+    <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
@@ -259,14 +292,18 @@
       </section>
     {/if}
   </aside>
-  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>{#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
+  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
+    {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
+      shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
+    <Legend states={legendOf(shown)} />
+    {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>
 
 <style>
   .page { display: grid; grid-template: minmax(0, 1fr) / 360px minmax(0, 1fr); height: 100dvh; } .has-across { grid-template-rows: minmax(0, 1fr) minmax(0, 45%); }
   aside { display: grid; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
   .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }

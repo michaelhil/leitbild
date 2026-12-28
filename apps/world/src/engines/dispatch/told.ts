@@ -86,6 +86,7 @@ const callTold = (run: Run, read: Read, call: TaskRecord): Named<Data> => {
     there: names(there), 'on the way': names(sent.filter(unit => unit.phase !== 'on-task')), waiting: { ...call.loads }, alerts: call.alerts.map(alert => alert.message),
     needs: config.needsHidden === true ? null : { list: call.coverage.requirements.map((need, i) => ({ what: kind.requires[i]!.label.other, count: need.count, sent: need.enRoute, there: need.onTask, done: need.completed })) },
     'told advice': call.advice === undefined ? null : kind.advice?.text ?? null, 'advice followed': call.advice?.followed ?? null,
+    'would send': call.closedAtMs === undefined ? run.advised[call.id]?.tells ?? null : null,
     'may be asked': { list: questions.filter(({ id }) => !asked.some(one => one.question === id)).map(({ id, text }) => ({ id, text })) },
     asked: { list: asked.map(one => { const said = questions.find(({ id }) => id === one.question); return { text: said?.text ?? one.question, by: whoOf(one.by, read, run).by, time: one.askedAtMs / 1_000, ...(one.answeredAtMs === undefined ? {} : { answer: said?.answer ?? '' }) } }) },
     'asked from': asked.length === 0 ? null : whoOf(asked.at(-1)!.by, read, run).from, kind: config.incidentTypes?.find(type => type.id === call.incident?.type)?.label ?? null,

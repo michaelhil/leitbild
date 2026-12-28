@@ -13,22 +13,26 @@ export const noDefinition = (name: string): Refused =>
   no('name', `There is no definition ${name} for you.`, 'Look at the definitions with no name, or for a word, and take the name from that look.')
 
 const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
-/** What a word is looked for in: the name of a definition, what it is of, what it means, and the label it is shown under. */
-const wordsOf = ({ name, of = '', means, parameters }: Definition): string => {
+/** What a definition itself says it is called where it is shown. */
+const ownLabel = ({ parameters }: Definition): string | undefined => {
   const label = (parameters?.label as { readonly is?: unknown } | undefined)?.is
-  return `${name}\n${of}\n${means}\n${typeof label === 'string' ? label : ''}`.toLowerCase()
+  return typeof label === 'string' && label !== '' ? label : undefined
 }
+/** What a word is looked for in: the name of a definition, what it is of, what it means, and the label it is shown under. */
+const wordsOf = (definition: Definition): string => `${definition.name}\n${definition.of ?? ''}\n${definition.means}\n${ownLabel(definition) ?? ''}`.toLowerCase()
 
-/** What the whole definition says under `session`: its own, over that of what it is of (7). It tells what is meant to be started. */
-const sessionOf = async (definitions: DefinitionsHeld, keeper: string, { name, of, session }: Definition, above: readonly string[] = []): Promise<SessionForm | undefined> => {
-  const base = of === undefined || above.includes(of) ? undefined : await definitions.read(definitions.find(of) ?? of)
-  const below = base && isFor(base, keeper) ? await sessionOf(definitions, keeper, base, [...above, name]) : undefined
-  return below === undefined ? session : { ...below, ...session }
+type Whole = { readonly label?: string; readonly session?: SessionForm }
+/** What the whole definition says under `session`, and its label: its own, over that of what it is of (7). `session` tells what is meant to be started. */
+const wholeOf = async (definitions: DefinitionsHeld, keeper: string, definition: Definition, above: readonly string[] = []): Promise<Whole> => {
+  const { name, of } = definition, base = of === undefined || above.includes(of) ? undefined : await definitions.read(definitions.find(of) ?? of)
+  const below: Whole = base && isFor(base, keeper) ? await wholeOf(definitions, keeper, base, [...above, name]) : {}
+  const label = ownLabel(definition) ?? below.label, session = below.session === undefined ? definition.session : { ...below.session, ...definition.session }
+  return { ...(label === undefined ? {} : { label }), ...(session === undefined ? {} : { session }) }
 }
 
 /** Without the scenarios this server cannot run, and without what is filed under one of them. */
 const withoutThose = async (definitions: DefinitionsHeld, keeper: string, all: readonly Definition[], whyNot: WhyNot): Promise<readonly Definition[]> => {
-  const not = (await Promise.all(all.map(async one => (await whyNot(one.name) !== undefined && await sessionOf(definitions, keeper, one) !== undefined ? [plain(one)] : [])))).flat()
+  const not = (await Promise.all(all.map(async one => (await whyNot(one.name) !== undefined && (await wholeOf(definitions, keeper, one)).session !== undefined ? [plain(one)] : [])))).flat()
   return not.length === 0 ? all : all.filter(one => !not.some(name => plain(one) === name || plain(one).startsWith(`${name}/`)))
 }
 
@@ -42,10 +46,7 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
     const seen = one.kept ? await toldKept(definitions, one) : one
     return { done: true, seen, ...(same(seen, one) ? {} : { told: 'What is for an engine alone is left out.' }) }
   }
-  const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => {
-    const session = await sessionOf(definitions, keeper, definition)
-    return { name: as, means: definition.means, ...(session === undefined ? {} : { session }) }
-  }
+  const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => ({ name: as, means: definition.means, ...await wholeOf(definitions, keeper, definition) })
   let all = await withoutThose(definitions, keeper, await seenBy(definitions, keeper, name ?? ''), whyNot)
   if (word !== undefined) {
     const words = word.toLowerCase().split(/\s+/).filter(each => each !== '')

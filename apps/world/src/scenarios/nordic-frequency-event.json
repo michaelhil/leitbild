@@ -20,7 +20,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 8.2, "lat": 60.4, "up": 820000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] }
     },
     "instructor": {
       "of": "people/desk",
@@ -42,6 +42,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "station-trip": {
           "of": "tools/moment",
           "parameters": {
@@ -58,7 +59,7 @@
           "parameters": {
             "time": 0,
             "label": "Read the baseline before the scheduled trip",
-            "say": "In two minutes the largest hydropower station trips. Until then, read the frequency, the reserves and the generator. If you need longer, set Speed to stands: from the role /instructor.",
+            "say": "In two minutes the largest hydropower station trips. Until then, read the frequency, the reserves and the generator. If you need longer, set Speed at the top to stands.",
             "show": ["../exercise/norway"]
           }
         }
@@ -73,7 +74,7 @@
           "parameters": {
             "number": 1,
             "label": "Read how things stand",
-            "say": "Read the frequency and the reserve in the panel of the grid. Under /exercise/norway, in generators, find the largest one that runs: it is about to trip. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "Read the frequency and the reserve in the panel of the grid. Under /exercise/norway, in generators, find the largest one that runs: it is about to trip. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
         "trip-time": {

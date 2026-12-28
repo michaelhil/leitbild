@@ -266,6 +266,12 @@ test('words for the time and for a line', () => {
 })
 
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })
+test('a temperature is told in degrees Celsius, one or a list of them, and nothing is taken from what is no temperature', () => {
+  expect([693, 693.15, 273.15, 253.15, 295.65].map(x => inWords(x, 'K'))).toEqual(['420 °C', '420 °C', '0 °C', '-20 °C', '22.5 °C'])
+  expect(inWords([253.15, 318.15], 'K')).toBe('-20, 45 °C')
+  expect([inWords(20, 'dK'), inWords(693, 'kPa'), inWords(3, 'W/K'), inWords(693)]).toEqual(['20 K', '693 kPa', '3 W/K', '693'])
+  expect([inWords(undefined, 'K'), inWords(null, 'K'), inWords('no reading', 'K')]).toEqual(['not set', 'not set', 'no reading'])
+})
 test('a list is told as words', () => { expect([inWords([]), inWords(['head', 'blue']), inWords([1, 2.5], 'm'), inWords([{ a: 1 }])]).toEqual(['none', 'head, blue', '1, 2.5 m', '[{"a":1}]']) })
 
 test('where no role may change "/", the speed is set from the component that offers it, by a role that may request it', () => {

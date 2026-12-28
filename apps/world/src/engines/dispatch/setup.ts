@@ -36,7 +36,7 @@ export const pointOf = (x: unknown): GeoJsonPoint | undefined => {
   return typeof lon === 'number' && typeof lat === 'number' ? geoPointFromLonLat(lon, lat) : undefined
 }
 /** A short sign for data, the same for the same data. */
-const signOf = (x: unknown): string => {
+export const signOf = (x: unknown): string => {
   let sum = 5381
   for (const letter of JSON.stringify(x)) sum = (Math.imul(sum, 33) ^ letter.charCodeAt(0)) >>> 0
   return sum.toString(36)

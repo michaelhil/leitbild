@@ -3,7 +3,7 @@
   "name": "horten-moss-ferry",
   "means": "A car ferry crosses the Oslofjord between Horten and Moss by itself, 34 minutes each way, and never turns round. It follows the route real ferries take on the chart and crosses the two lanes of the big ships. On open water it moves as a ship of its size and power does. At the berths its two thrusters bring it in and out. The berths lie where the real ones lie; the ferry and its timetable are invented, and it stands two minutes at each berth. There are no cars, no other ships, and no wind, which is what makes a real docking hard.",
   "at": { "lon": 10.571, "lat": 59.415, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-06-15T08:00:00.000Z" },
+  "session": { "time": 0, "speed": 1, "date": "2026-06-15T08:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Horten to Moss · A ferry that sails itself" },
     "objectives": {
@@ -46,8 +46,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Let time pass",
-            "say": "Set Speed to × 1. The ferry lies at Horten and leaves after two minutes. Click it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
+            "label": "At Horten",
+            "say": "Time passes from the start. The ferry lies at Horten and leaves after two minutes: to see it leave sooner, set a higher Speed at the top. Click it on the map to see its speed and heading, and once it sails, how long it has to the next berth."
           }
         },
         "open-water": {

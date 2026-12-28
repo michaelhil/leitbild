@@ -23,8 +23,8 @@ const written: readonly Definition[] = [
 const looks = (message: Message): Answer => {
   if (message.do !== 'look at definitions') throw new Error('not sent here')
   if (message.name !== undefined) { const seen = written.find(each => each.name === message.name!.split('#')[0]); return seen === undefined ? { done: false, why: 'none', instead: 'look', because: 'name' } : { done: true, seen } }
-  const all = [{ name: 'agent' }, { name: 'no scenario#1', means: 'It is no scenario.' }, { name: 'region#1', means: 'It is region.', session: { 'when left': { it: 'rests', after: 60 } } }, { name: 'region' }, { name: 'try' }], from = message.after === undefined ? 0 : 2
-  return { done: true, seen: all.slice(from, from === 0 ? 2 : 5), ...(from === 0 ? { cut: { after: 'no scenario' } } : {}) }
+  const all = [{ name: 'agent' }, { name: 'no scenario#1', means: 'It is no scenario.' }, { name: 'region#1', label: 'The region, by its label', means: 'It is region.', session: { 'when left': { it: 'rests', after: 60 } } }, { name: 'region' }, { name: 'two-regions#1', means: 'It says no label.', session: {} }, { name: 'try' }], from = message.after === undefined ? 0 : 2
+  return { done: true, seen: all.slice(from, from === 0 ? 2 : 6), ...(from === 0 ? { cut: { after: 'no scenario' } } : {}) }
 }
 const over = (answers: (message: Message) => Answer | Promise<Answer>): Messages & { readonly sent: Message[] } => {
   const sent: Message[] = []
@@ -52,7 +52,7 @@ test('the link to the page of another site says the session and the role, and no
 
 test('the scenarios are the definitions for all that say what holds when they are requested, also where the list is cut', async () => {
   const messages = over(looks)
-  expect(await scenariosFrom(messages)).toEqual([{ name: 'region', label: 'Region', means: 'It is region.' }])
+  expect(await scenariosFrom(messages)).toEqual([{ name: 'region', label: 'The region, by its label', means: 'It is region.' }, { name: 'two-regions', label: 'Two regions', means: 'It says no label.' }])
   // Two looks for a list that is cut, and none at any definition.
   expect(messages.sent.length).toBe(2)
   expect(await scenariosFrom(over(() => ({ done: false, why: 'No.', instead: 'Wait.', because: 'server' })))).toMatchObject({ done: false, because: 'server' })

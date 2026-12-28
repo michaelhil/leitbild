@@ -8,4 +8,4 @@
   const said = $derived(saidByDispatch(given)), call = $derived(callsIn(given, said).find(({ name }) => name === given.held.name)), units = $derived(unitsIn(given))
 </script>
 
-{#if call !== undefined}<Call {call} {units} {said} {given} />{/if}
+{#if call !== undefined}{#key call.name}<Call {call} {units} {said} {given} />{/key}{/if}

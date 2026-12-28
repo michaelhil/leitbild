@@ -19,7 +19,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "guide/card", "moments/card"], "changes": ["exercise/halden-2/displays", "exercise/halden-2/procedures"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise/halden-2/displays", "exercise/halden-2/procedures"] }
     },
     "instructor": {
       "of": "people/desk",
@@ -42,6 +42,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "cold-leg-recirculation-primary-release": {
           "of": "tools/moment",
           "parameters": {
@@ -72,7 +73,7 @@
           "parameters": {
             "number": 1,
             "label": "Find Unit 2",
-            "say": "Press Unit 2 below, or click it on the map. Under “What you see”, open /exercise, then halden-2: read reactor and safety, and the time, before anything happens. The speed is set from the role /instructor: where you are alone, take that role as well.",
+            "say": "Press Unit 2 below, or click it on the map. Under “What you see”, open /exercise, then halden-2: read reactor and safety, and the time, before anything happens. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../exercise/halden-2"]
           }
         },
