@@ -21,6 +21,7 @@
     "loader": { "of": "quarry/wheel-loader", "at": { "lon": 11.4742046, "lat": 59.0045531, "turn": 236.9 } },
     "truck": { "of": "quarry/tipper-truck", "at": { "lon": 11.474222, "lat": 59.00436, "turn": 255 }, "parameters": { "label": "Truck" } },
     "heap": { "of": "quarry/heap", "at": { "lon": 11.4747104, "lat": 59.0044229 } },
+    "ground": { "of": "quarry/ground", "at": { "lon": 11.4740999, "lat": 59.0042432 } },
     "task": {
       "of": "quarry/task",
       "at": { "lon": 11.474726, "lat": 59.004665 },

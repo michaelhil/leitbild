@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "quarry/ground",
+  "means": "The ground of a quarry with the loose stone that lies on it. How it lies when the place begins is a file, which its 3D visual names: a view reads that once. What lies otherwise since is told in tiles, the components of quarry/tile that the quarry's work takes into itself. For whoever does not draw it, it says here where the stone lies.",
+  "parameters": {
+    "label": { "is": "Ground", "means": "What it is called where it is shown." }
+  },
+  "variables": {
+    "loose": { "is": 0, "unit": "t", "means": "how much loose stone lies on the ground in all; what is in a bucket, on a truck or in the air is not in it" },
+    "stone lies": { "sort": "data", "means": "under \"list\", the heaps of loose stone, the heaviest first: for each, \"at\" the \"lon\" and \"lat\" of the middle of its weight, its \"tonnes\", and how \"high\" its stone lies at most over the hard floor, in m. Stone that touches is one heap; less than 0.1 t is not told." }
+  },
+  "visuals": {
+    "3d": { "file": "quarry/places/halden-quarry.json", "checksum": "sha256:434003540e4f81ff54fcf4db697c9af32b1302d76e0198dab14a65231d0ed8e2" },
+    "text": { "shows": { "loose": "loose", "stone lies": "stone lies" } }
+  }
+}

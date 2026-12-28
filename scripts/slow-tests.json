@@ -26,6 +26,7 @@
   "apps/world/src/engines/plant/test/scenarios.test.ts": 21,
   "apps/world/src/engines/procedure/test/converted.test.ts": 3,
   "apps/world/src/engines/procedure/test/procedure.test.ts": 4,
+  "apps/world/src/engines/quarry/test/ground.test.ts": 6,
   "apps/world/src/engines/quarry/test/place.test.ts": 3,
   "apps/world/src/engines/quarry/test/session.test.ts": 32,
   "apps/world/src/engines/rail/test/session.test.ts": 3,

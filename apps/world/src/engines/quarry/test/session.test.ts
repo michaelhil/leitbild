@@ -17,6 +17,7 @@ afterAll(() => rm(data, { recursive: true, force: true }))
 const definitions = await definitionsOnDisk(data, [join(WORLD, 'scenarios'), ...['guide', 'moment', 'quarry'].map(name => join(WORLD, 'engines', name, 'definitions'))])
 const code: Named<EngineCode> = { guide, quarry }, files = filesIn([join(WORLD, 'engines')])
 type Place = { readonly lon: number; readonly lat: number; readonly up: number; readonly turn: number }
+type Tile = { readonly of: string; readonly at: Pick<Place, 'lon' | 'lat' | 'turn'>; readonly variables: { readonly heights: readonly number[] } }
 const between = (a: Pick<Place, 'lon' | 'lat'>, b: Pick<Place, 'lon' | 'lat'>): number => metresBetween([a.lon, a.lat], [b.lon, b.lat])
 /** A point of the place, in its own metres east and north, on the earth. */
 const ANCHOR = anchorAt(11.4740999, 59.0042432)
@@ -44,6 +45,9 @@ const begin = async (scenario = 'halden-quarry', from = definitions) => {
 /** What the three in the quarry do and see. */
 const withHands = (session: Session) => {
   const seen = async (component: string): Promise<Named<Data>> => (await session.look('person desk', { from: '/desk', component }) as { seen: { variables: Named<Data> } }).seen.variables
+  /** The tiles of the ground that the work has taken in, by name: where the stone lies otherwise than the place's file lays it. */
+  const tiles = async (): Promise<Named<Tile>> => Object.fromEntries(Object.entries((await session.look('person desk', { from: '/desk', component: '/work' }) as unknown as { seen: { contains?: Named<Tile> } }).seen.contains ?? {})
+    .filter(([name]) => name.startsWith('tile-')))
   const take = (machine: string): Promise<Answer> => session.request(`person ${machine}`, { component: `/${machine}/driver`, action: 'take' })
   const does = (machine: string, action: string, sent?: Named<Data>, open?: true): Promise<Answer> =>
     session.request(`person ${machine}`, { from: `/${machine}/driver`, component: action === 'move the levers' ? `/${machine}` : `/${machine}/stone-work`, action, ...(sent && { with: sent }), ...(open && { open, once: 'levers' }) })
@@ -91,13 +95,15 @@ const withHands = (session: Session) => {
   /** All the stone there is. */
   const stone = async (): Promise<number> => ((await seen('/heap')).stone as number) + ((await seen('/loader')).load as number) + ((await seen('/truck')).load as number)
     + ((await seen('/work'))['on the ground'] as number) + ((await seen('/work'))['in the air'] as number)
-  return { session, seen, take, does, pass, drive, back, lets, stone }
+  return { session, seen, tiles, take, does, pass, drive, back, lets, stone }
 }
 
 test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in time; no stone is lost', async () => {
-  const { seen, take, does, pass, drive, back, lets, stone } = await begin(), before = await stone()
+  const { seen, tiles, take, does, pass, drive, back, lets, stone } = await begin(), before = await stone()
   expect(before).toBeGreaterThan(3000)
   await pass(20)
+  // nothing has moved: the ground lies as the place's file lays it, and no tile says otherwise
+  expect(await tiles()).toEqual({})
   expect(await seen('/task')).toMatchObject({ does: 'waits', spent: 0 })
   for (const machine of ['loader', 'truck']) expect(await take(machine)).toMatchObject({ done: true })
   // Two buckets fill it where the second is tipped beside the first: stone tipped on stone that lies in the body runs off over its side.
@@ -144,6 +150,18 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   expect(await stone()).toBeCloseTo(before, 2)
   await pass(30)
   expect(await seen('/task')).toEqual(task)
+  // The ground says where the stone lies now: all of it, heap by heap, and what the truck brought is a heap by the tipping place.
+  const ground = await seen('/ground'), lies = (ground['stone lies'] as unknown as { list: readonly { at: Pick<Place, 'lon' | 'lat'>; tonnes: number; high: number }[] }).list
+  expect(ground.loose as number).toBeCloseTo(((await seen('/heap')).stone as number) + ((await seen('/work'))['on the ground'] as number), 1)
+  expect(Math.abs(lies.reduce((sum, one) => sum + one.tonnes, 0) - (ground.loose as number))).toBeLessThan(1)
+  // the heap, lighter by what was dug out of it
+  expect(lies[0]!.tonnes).toBeGreaterThan(2900); expect(lies[0]!.tonnes).toBeLessThan(3000)
+  expect(lies.filter(one => one.tonnes > 10 && one.tonnes < 20 && one.high > 0.3 && between(one.at, TIPPING) < 14)).toHaveLength(1)
+  // And for a view, over the place's file: a tile wherever the loader dug, stone fell or the truck tipped, each 256 depths of stone.
+  const changed = Object.values(await tiles())
+  expect(changed.length).toBeGreaterThan(20); expect(changed.length).toBeLessThan(400)
+  for (const tile of changed) { expect(tile.of).toMatch(/^quarry\/tile/); expect(tile.variables.heights).toHaveLength(256); expect(tile.at.turn).toBe(270) }
+  expect(changed.filter(tile => between(tile.at, TIPPING) < 14 && Math.max(...tile.variables.heights) > 0.3).length).toBeGreaterThan(0)
 }, 120_000)
 
 test('stone tipped elsewhere does not count, and the time runs out; nobody gives a machine stone by a word', async () => {
@@ -252,8 +270,11 @@ test('kept while one digs and one drives, and started from what was kept, every 
   await other.take('loader'); await other.take('truck')
   for (const seconds of [0.1, 7.3, 30, 200]) {
     await one.pass(seconds); await other.pass(seconds)
-    for (const component of ['/loader', '/loader/stone-work', '/truck', '/truck/stone-work', '/heap', '/task', '/work']) expect(await other.seen(component)).toEqual(await one.seen(component))
+    for (const component of ['/loader', '/loader/stone-work', '/truck', '/truck/stone-work', '/heap', '/ground', '/task', '/work']) expect(await other.seen(component)).toEqual(await one.seen(component))
+    // the ground too: the same tiles, each the same to the last number
+    expect(await other.tiles()).toEqual(await one.tiles())
   }
+  expect(Object.keys(await one.tiles()).length).toBeGreaterThan(5)
   // the bucket was filled in both, and what is kept of the ground is small
   expect((await one.seen('/loader')).load).toBeGreaterThan(5)
   const kept = JSON.stringify(await definitions.read('agent/desk/half way'))

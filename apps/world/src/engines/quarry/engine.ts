@@ -8,6 +8,7 @@ import { STEPS } from '@leitbild/workplace'
 import type { MachineState } from '../../plugins/shared-place/model.ts'
 import { taskAfter } from '../../plugins/shared-place/task.ts'
 import { taskOf, toldOf } from './counting.ts'
+import { groundTold, TILE_IS } from './ground.ts'
 import { atTruck, begins, cameTo, type Doing, EMPTY, hands, type Kind, LOADED } from './hands.ts'
 import { inPlace, openQuarry, type PlaceFile } from './place.ts'
 
@@ -45,7 +46,7 @@ const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly ass
 }
 
 type Sat = { readonly kind: Kind; readonly name: string; readonly label: string; readonly driver: string; readonly stoneWork: string }
-type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly tasks: readonly string[] }
+type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly ground: string | undefined; readonly tasks: readonly string[] }
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
 type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>> }
 
@@ -55,13 +56,15 @@ const orRefuse = <T extends object>(does: () => T): T | Refusal => {
   catch (fault) { return no((fault as Error).message, 'Send what is missing, or take that component out.') }
 }
 
-/** What the engine moves, by what it is. A quarry of the laws has one loader, one truck and at most one heap: anything else is refused. */
+/** What the engine moves, by what it is. A quarry of the laws has one loader, one truck, at most one heap and one ground: anything else
+ *  is refused. The tiles of its ground are its own (./ground.ts). */
 const partsOf = (read: Read): Parts => {
-  const sat: Partial<Record<Kind, Sat>> = {}, heaps: string[] = [], tasks: string[] = []
+  const sat: Partial<Record<Kind, Sat>> = {}, heaps: string[] = [], grounds: string[] = [], tasks: string[] = []
   for (const name of read.moves) {
     const here = read.component(name)!
-    if (here.ofs.includes('quarry/stone-work')) continue
+    if (here.ofs.includes('quarry/stone-work') || here.ofs.includes(TILE_IS)) continue
     if (here.ofs.includes('quarry/heap')) heaps.push(name)
+    else if (here.ofs.includes('quarry/ground')) grounds.push(name)
     else if (here.ofs.includes('quarry/task')) {
       if (here.where === undefined || !('lon' in here.where)) throw new Error(`${name} is not put on the earth: say its lon and lat, or those of the scenario around it`)
       tasks.push(name)
@@ -80,12 +83,13 @@ const partsOf = (read: Read): Parts => {
   const { loader, truck } = sat
   if (loader === undefined || truck === undefined) throw new Error(`This quarry runs one wheel loader and one tipper truck in one ground: it has no ${CALLED[loader === undefined ? 'loader' : 'truck']}`)
   if (heaps.length > 1) throw new Error(`This quarry has one heap, the one its place's file lays out: ${heaps.join(' and ')} are ${heaps.length}`)
+  if (grounds.length > 1) throw new Error(`This quarry has one ground, the one its place's file lays out: ${grounds.join(' and ')} are ${grounds.length}`)
   for (const name of tasks) {
     const { carrier } = taskOf(read.component(name)!.parameters, {})
     // One that was taken out is told by the session as a name that leads nowhere, and the task waits for it.
     if (carrier !== loader.name && carrier !== truck.name && read.component(carrier) !== undefined) throw new Error(`${name}: its carrier ${carrier} is no machine of this quarry`)
   }
-  return { loader, truck, heap: heaps[0], tasks }
+  return { loader, truck, heap: heaps[0], ground: grounds[0], tasks }
 }
 
 const tonnes = (x: number): number => +x.toFixed(3), told = (x: number): number => +x.toFixed(4)
@@ -106,6 +110,10 @@ export const engine: EngineCode = async started => {
   const opened = orRefuse(() => ({ quarry: openQuarry(file, { loader: stand(parts.loader), truck: stand(parts.truck) }, kept?.place) }))
   if ('done' in opened) return opened
   const { quarry } = opened
+  /** The ground as a session tells it (./ground.ts), where the scenario has one. Its tiles are taken into the engine itself. */
+  const ground = parts.ground === undefined ? undefined : orRefuse(() => ({ told: groundTold(quarry, started.engine) }))
+  if (ground !== undefined && 'done' in ground) return ground
+  if (ground !== undefined) ground.told.adopt(started, parts.ground!)
   if (!kept) {
     // A scenario may begin with stone in the truck. The bucket begins empty: the laws begin a loader before the heap.
     const begins = (sat: Sat): number => { const load = started.component(sat.name)!.variables.load; return typeof load === 'number' ? load : 0 }
@@ -187,11 +195,12 @@ export const engine: EngineCode = async started => {
   /** What the engine told last of what the laws work out. Nobody else sets that: a machine cannot be put elsewhere or given stone by a
    *  word, since its place, its load and the ground are one. */
   let last: Named<Named<Data>> | undefined
-  const variables = (tasks: Named<Named<Data>>): Named<Named<Data>> => {
+  const variables = (tasks: Named<Named<Data>>, step: number): Named<Named<Data>> => {
     const stone = quarry.stone()
     last = {
       [started.engine]: { 'on the ground': tonnes(stone.ground), 'in the air': tonnes(stone.air) },
       ...toldOf1('loader'), ...toldOf1('truck'), ...(parts.heap !== undefined && { [parts.heap]: { stone: tonnes(stone.heap) } }),
+      ...(parts.ground !== undefined && { [parts.ground]: { loose: tonnes(stone.heap + stone.ground), 'stone lies': { list: ground!.told.lies(step, quarry.tonne) as unknown as Data } } }),
     }
     return { ...last, ...tasks }
   }
@@ -248,7 +257,7 @@ export const engine: EngineCode = async started => {
     compute: (until, read) => orRefuse(() => {
       const fits = partsOf(read)
       if (fits.loader.name !== parts.loader.name || fits.truck.name !== parts.truck.name) throw new Error('Its machines are read when it starts')
-      if (until === read.computedTo) { const other = setByOther(read); if (other !== undefined) throw new Error(`${other} is worked out by the laws of the quarry and cannot be set`) }
+      if (until === read.computedTo) { const other = setByOther(read) ?? ground?.told.setByOther(read); if (other !== undefined) throw new Error(`${other} is worked out by the laws of the quarry and cannot be set`) }
       const taken = heeds(read, stepsAt(until) > stepsAt(read.computedTo)), tasks = new Map(fits.tasks.map(name => [name, read.component(name)!]).map(([name, here]) => [name as string, { at: (here as { where: { lon: number; lat: number } }).where, parameters: (here as { parameters: Named<Data> }).parameters, variables: (here as { variables: Named<Data> }).variables }]))
       for (let n = stepsAt(read.computedTo) + 1; n <= stepsAt(until); n++) {
         step()
@@ -262,11 +271,16 @@ export const engine: EngineCode = async started => {
           if (next !== undefined) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }) })
         }
       }
-      return { variables: variables(Object.fromEntries([...tasks].map(([name, task]) => [name, task.variables]))) }
+      // The ground last: its tiles as they lie after the last step, all of them where no time passes, since the session then keeps or rests.
+      const tiles = ground?.told.tell(read, stepsAt(until), until === read.computedTo)
+      return {
+        variables: { ...variables(Object.fromEntries([...tasks].map(([name, task]) => [name, task.variables])), stepsAt(until)), ...tiles?.variables },
+        ...(tiles !== undefined && Object.keys(tiles.takesIn).length > 0 && { takesIn: tiles.takesIn }),
+      }
     }),
     carryOut: (request, read) => orRefuse(() => (request.component === read.engine
       ? { done: true, told: 'What is not worked out in this quarry, and what is assumed.', tells: leftOut(file) }
       : carriedOut(request))),
-    carries: read => ({ [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came } satisfies Work as unknown as Data } }),
+    carries: read => ({ ...ground?.told.exact(), [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came } satisfies Work as unknown as Data } }),
   }
 }

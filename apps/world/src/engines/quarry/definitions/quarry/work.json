@@ -8,7 +8,7 @@
   },
   "engine": {
     "code": "quarry",
-    "moves": ["quarry/wheel-loader", "quarry/tipper-truck", "quarry/stone-work", "quarry/heap", "quarry/task"],
+    "moves": ["quarry/wheel-loader", "quarry/tipper-truck", "quarry/stone-work", "quarry/heap", "quarry/ground", "quarry/tile", "quarry/task"],
     "files": [{ "file": "quarry/places/halden-quarry.json", "checksum": "sha256:434003540e4f81ff54fcf4db697c9af32b1302d76e0198dab14a65231d0ed8e2" }]
   },
   "variables": {

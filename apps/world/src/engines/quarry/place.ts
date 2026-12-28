@@ -89,6 +89,10 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
 
   return {
     earth, yard, layout,
+    /** The ground's heights as the place's file lays them, in the ground's own units: how it began. */
+    began: began as Readonly<Int32Array>,
+    /** What one unit of the ground weighs, t. */
+    tonne,
     loader: { run: loader, state, controls: loading.controls, settings: loading.simulation.settings },
     truck: { run: truck.run, state: truck.state, body: truck.body as Body, controls: hauling.controls, settings: hauling.simulation.settings },
     get steps(): number { return steps },
