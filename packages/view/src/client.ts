@@ -200,8 +200,9 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           if (held.closed || place.is !== 'open') return
           if (!answer.done) {
             place.close()
-            // The server could not now, and may later (forms 11). Any other refusal ends the look.
-            if (answer.because === 'server') return broken(answer.why)
+            // The server could not now, and may later (forms 11): so too where a look that was open is one too many, as when all come back
+            // to a server at once. Any other refusal ends the look.
+            if (answer.because === 'server' || (answer.because === 'limit' && place.use !== undefined)) return broken(answer.why)
             place.is = 'over', place.why = answer.why
             delete place.use
             tell([])

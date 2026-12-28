@@ -43,6 +43,19 @@
       "class": "switch",
       "label": "Air dampers",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dmp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "dmp.position"
+      },
       { "role": "position", "ref": "dmp.position", "quantity": "fraction", "unit": "%" },
       { "role": "available", "ref": "air.temperature", "quantity": "temperature", "unit": "degC" }
       ],

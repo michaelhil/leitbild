@@ -43,6 +43,19 @@
       "class": "switch",
       "label": "Air dampers",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dmp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "dmp.position"
+      },
       { "role": "position", "ref": "dmp.position", "quantity": "fraction", "unit": "%" },
       { "role": "available", "ref": "air.temperature", "quantity": "temperature", "unit": "degC" }
       ],
@@ -79,7 +92,20 @@
       "unit": "1",
       "ref": "dmp.hours-to-springs"
       },
-      { "label": "Heat is about to open them · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.link-melts", "turns": {}, "traced": true }
+      { "label": "Heat is about to open them · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.link-melts", "turns": {}, "traced": true },
+      {
+      "label": "State · Air dampers",
+      "quantity": "state",
+      "unit": "",
+      "ref": "dmp.position in words",
+      "turns": { "off to": 5, "on from": 95 },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "variable": "dmp.position"
+      }
       ]
       }
     }

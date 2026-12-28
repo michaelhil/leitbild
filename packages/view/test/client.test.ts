@@ -36,6 +36,25 @@ test('a broken look is opened again from the first line that is held, and the vi
   expect([watch.is, watch.why, open[1]!.closed, watch.components.size]).toEqual(['over', 'The role is gone.', true, 0])
 })
 
+test('a look that was open and is one too many when it comes back is tried again; the first that is one too many is not', async () => {
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 })), many: Answer = { done: false, because: 'limit', why: 'An agent looks at most 9 times.', instead: 'Wait a little.' }
+  const watching = client.session('s').watch('/desk', () => undefined)
+  await settle()
+  open[0]!.told({ done: true, seen: { name: '/a', of: 'x/y#1' }, n: 1, time: 0 })
+  const watch = await watching as Watch
+  open[0]!.broken('lost')
+  await settle()
+  open[1]!.told(many)
+  expect([watch.is, watch.why, watch.components.size]).toEqual(['broken', 'An agent looks at most 9 times.', 1])
+  await settle()
+  open[2]!.told({ done: true, seen: { name: '/a', of: 'x/y#1' }, n: 1, time: 0 })
+  expect(watch.is).toBe('open')
+  const second = client.session('s').watch('/desk', () => undefined)
+  await settle()
+  open[3]!.told(many)
+  expect((await second as Watch).is).toBe('over')
+})
+
 test('after a server that ended hard an open page misses no line, also where the server is past the number and the time that were held', async () => {
   const line = (n: number, time: number, on: boolean, component = '/a') => ({ n, time, component, variables: { on } }), part = (name: string) => ({ name, of: 'x/y#1' }), told: Told[] = []
   const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/b' }], n: 1, time: 0 })), watching = client.session('s').watch('/desk', each => told.push(each))

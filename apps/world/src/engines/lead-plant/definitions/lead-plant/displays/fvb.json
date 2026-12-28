@@ -111,7 +111,22 @@
       "id": "FVB",
       "class": "switch",
       "label": "Feedwater valves 3 and 4",
-      "bindings": [{ "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvb.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvb.position"
+      },
+      { "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 3+4",
       "element": "fvb"
       },
@@ -186,7 +201,20 @@
       "is": {
       "list": [
       { "label": "Position · Feed 3+4", "quantity": "fraction", "unit": "%", "ref": "fvb.position" },
-      { "label": "Flow · Feed 3+4", "quantity": "flow", "unit": "kg/s", "ref": "fvb.flow" }
+      { "label": "Flow · Feed 3+4", "quantity": "flow", "unit": "kg/s", "ref": "fvb.flow" },
+      {
+      "label": "State · Feed 3+4",
+      "quantity": "state",
+      "unit": "",
+      "ref": "fvb.position in words",
+      "turns": { "off to": 5, "on from": 95 },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "variable": "fvb.position"
+      }
       ]
       }
     }

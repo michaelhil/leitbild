@@ -2,6 +2,7 @@
 // one look and sends on what it told; the drawing holds nothing and asks for nothing, and says what was pressed.
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
+import { toldAs } from './kelvin.ts'
 import type { Before, Drawn } from './readings.ts'
 
 /** How what is traced ran, by its name, and the time it is now: seconds of the session. */
@@ -19,4 +20,4 @@ export const saidBy = <T extends object>(event: MessageEvent, other: Window | nu
 
 /** The drawing as today's drawing code takes it. */
 export const sectionOf = (drawn: Drawn): Extract<VignetteSection, { kind: 'topology' }> =>
-  ({ kind: 'topology', objectId: '' as never, pluginId: '' as never, family: 'flow', ...drawn }) as Extract<VignetteSection, { kind: 'topology' }>
+  ({ kind: 'topology', objectId: '' as never, pluginId: '' as never, family: 'flow', ...drawn, nodes: drawn.nodes.map(node => ({ ...node, bindings: node.bindings.map(toldAs) })) }) as Extract<VignetteSection, { kind: 'topology' }>

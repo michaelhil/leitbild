@@ -28,8 +28,10 @@
         "slow": "slow",
         "motor-load": "motor-load",
         "run": "run",
-        "speed-demand": "speed-demand"
-      }
+        "speed-demand": "speed-demand",
+        "off": "driven"
+      },
+      "off": { "when": [false], "says": "Stopped" }
     },
     "3d": { "body": "lead-coolant-pump", "size": [0.8, 0.8, 6.4] }
   }

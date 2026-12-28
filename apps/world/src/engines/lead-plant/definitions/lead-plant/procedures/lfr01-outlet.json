@@ -30,9 +30,9 @@
         "label": "Find out which thermometer is right",
         "does": ["What do A, B and the assemblies show?", "Does each of the two give a reading?", "Which of the two is within 2°C of the assemblies?"],
         "cautions": [
-          "The fuel assemblies have thermometers of their own. \"By the assemblies\" is their mean.",
+          "The fuel assemblies have thermometers of their own. \"Core outlet lead, by the assemblies\" is their mean.",
           "The regulating rods follow A or B, never the assemblies.",
-          "\"Core outlet, higher\" and its margin to the reactor trip go by the higher of A and B, right or wrong.",
+          "The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B, right or wrong.",
           "A thermometer without a reading shows a dash. Regulating rods that follow it stand still."
         ],
         "otherwise": [
@@ -146,7 +146,7 @@
           "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
           "A, how far from the assemblies — AT MOST 2°C."
         ],
-        "cautions": ["Both switches stand on the card \"Reactor\", under \"Controls\". IF they stand so already, THEN leave them."],
+        "cautions": ["Both switches stand on the card of the unit, under \"All controls\". IF they stand so already, THEN leave them."],
         "otherwise": ["1. IF A is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
         "reads": {
           "list": [
@@ -186,7 +186,7 @@
           "Regulating rods — AUTOMATIC, ON THERMOMETER B.",
           "B, how far from the assemblies — AT MOST 2°C."
         ],
-        "cautions": ["Both switches stand on the card \"Reactor\", under \"Controls\". IF they stand so already, THEN leave them."],
+        "cautions": ["Both switches stand on the card of the unit, under \"All controls\". IF they stand so already, THEN leave them."],
         "otherwise": ["1. IF B is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
         "reads": {
           "list": [

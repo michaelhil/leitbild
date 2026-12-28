@@ -12,13 +12,17 @@
 
 import type { MapLibreMap } from '@shared/map'
 import type { Data, Named, Visual } from '@leitbild/scenario'
+import type { Alarmed } from './at-a-glance.ts'
 import type { Aside } from './scenario/fan.ts'
 import type { LonLat } from './visuals.ts'
 
 /** A component as a drawing is told it: its visual, what the picture follows now, and where it is on the earth. */
 export type Shown = { readonly name: string; readonly visual: Visual; readonly follows: Named<Data>; readonly at: LonLat | undefined; readonly means: string
   /** Of one with no place and no line of its own: where those lie that it is connected with, two or more. */
-  readonly ends?: readonly LonLat[] }
+  readonly ends?: readonly LonLat[]
+  /** What says that it is off, as "No power", and what stands in alarm about it or about something in it (at-a-glance.ts). A drawing
+   *  shows both so that they are seen without a click. */
+  readonly off?: string; readonly alarmed?: Alarmed }
 /** `pointed`: something on the page points at it now, as a guide does. */
 export type Drawing = {
   show(shown: Shown, pointed: boolean): void; takeAway(): void

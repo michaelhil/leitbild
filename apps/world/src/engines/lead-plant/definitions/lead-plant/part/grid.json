@@ -8,5 +8,10 @@
     "net-power": { "means": "To the grid, minus from it.", "sort": "number", "unit": "MW" },
     "import-power": { "means": "Power from the grid.", "sort": "number", "unit": "kW" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "energized": "energized", "net-power": "net-power", "import-power": "import-power" } } }
+  "visuals": {
+    "text": {
+      "shows": { "label": "label", "energized": "energized", "net-power": "net-power", "import-power": "import-power", "off": "energized" },
+      "off": { "when": [false], "says": "No power" }
+    }
+  }
 }
