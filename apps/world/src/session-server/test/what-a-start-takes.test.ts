@@ -12,7 +12,7 @@ import { REAL, temporary } from './room.ts'
 
 test('until a scenario was started its figure is read from what is in it: small ones are small, and what reads the roads of a town or holds four units is not', async () => {
   const place = await temporary(), engines = join(REAL, 'engines')
-  const work = onFiles({ folders: [engines], has: 1, held: 1, letGo: 1, tell: () => {} }), code = await engineCodeIn(engines, 1, () => {}, work)
+  const work = onFiles({ folders: [engines], has: 1, held: 1, letGo: 1, tell: () => {} }), code = await engineCodeIn(engines, SERVER_LIMITS, () => {}, work)
   const inside = insideOf(await definitionsOnDisk(place.folder, definitionsBeside(REAL, code))), figure = carefulFigure(inside, code, SERVER_LIMITS.startCounts)
   const mb = async (scenario: string): Promise<number> => await figure(scenario) / 1e6
   expect((await inside('horten-moss-ferry')).components).toBeGreaterThan(5)

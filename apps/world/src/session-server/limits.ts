@@ -38,6 +38,8 @@ export type ServerLimits = {
   readonly keptBytes: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
   readonly engineHas: number
+  /** The same for its start, when its session starts or wakes too: the traffic works out its roads there. One with a program has `engineHas` there. */
+  readonly engineHasToBegin: number
   /** What engines work out of their large files, in one worker for all sessions: real seconds for one answer, less than an engine has;
    *  how many things made of files are held at once; and after how many real seconds, with nobody asking, all of it is let go. */
   readonly filesHave: number
@@ -65,5 +67,5 @@ export type ServerLimits = {
  *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
 }
