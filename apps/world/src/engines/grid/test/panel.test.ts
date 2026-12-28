@@ -1,5 +1,6 @@
 // The panel of a grid, from what a desk sees: how the grid is, and what a trip does to it.
 import { afterAll, expect, test } from 'bun:test'
+import { type Compared, type Outage, type Screened, besideEachOther, doesInWords, loadingInWords, lostInWords, remedyInWords, remedyOf, sentFor, sentToTry, sumsInWords } from '../outages.ts'
 import { balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
 import { type Held, given, gridSeen, wordsOf } from './seen-by.ts'
 import { onDisk, sooner, start } from './start.ts'
@@ -56,4 +57,58 @@ test('how low the frequency fell since a loss, and what happened last, stand the
   expect(at({ frequency: 50, 'lowest-since-loss': null, news: null })).toEqual({ lowest: undefined, news: undefined })
   expect(at({ frequency: 49.8, 'lost-at': 120, 'lowest-since-loss': 49.6472, 'lowest-at': 131, news: 'Kvilldal tripped: it was requested.', 'news-at': 120 }))
     .toEqual({ lowest: 'Lowest 49.647 Hz at 07:02:11, since the loss at 07:02:00', news: '07:02:00 Kvilldal tripped: it was requested.' })
+})
+
+test('what the panel sends finds the weak corridor, and shows a remedy with before and after; nothing is changed by it', async () => {
+  const scenario = 'nordland-corridor-security', { look, act, pass, at } = await start(sooner(definitions, scenario), scenario), SMIBELG = `${NORWAY}/lines/osm-0fb54dfbafcab6d8`, OUTAGE = 'lines/osm-ac345cb49df196e1'
+  await act('/', 'set', { session: { speed: 1 } })
+  await pass(2)
+  const options = { emergency: true, allCircuits: false }, all = await gridSeen(look, NORWAY)
+  // One outage alone, in the form in which every line is told.
+  const answer = await act(NORWAY, 'screen outages', { ...sentFor(options), outages: [`${NORWAY}/${OUTAGE}`] })
+  if (!answer.done) throw new Error(answer.why)
+  const told = answer.tells as unknown as Screened, outage = told.outages[0]!
+  expect(told.outages).toHaveLength(1)
+  expect(outage).toMatchObject({ of: OUTAGE, circuits: expect.any(Number) })
+  expect(lostInWords(outage)).toMatch(/carried \d+/)
+  expect(doesInWords(outage)).toMatch(/lines? overloaded/)
+  expect(outage.overloaded.map(({ line }) => `${NORWAY}/${line}`)).toContain(SMIBELG)
+  expect(outage.overloaded.map(({ loading }) => loading)).toEqual(outage.overloaded.map(({ loading }) => loading).sort((a, b) => b - a))
+  expect(sumsInWords(told, options)).toContain('1 outage tried')
+  const remedy = remedyOf(all, NORWAY, SMIBELG)!
+  expect(remedy.action).toBe('open')
+  const tried = await act(NORWAY, 'try remedies', sentToTry(NORWAY, [remedy], options, OUTAGE))
+  if (!tried.done) throw new Error(tried.why)
+  const compared = tried.tells as unknown as Compared
+  expect(compared.after.outages[0]!.of).toBe(OUTAGE)
+  expect(besideEachOther(compared, true).find(({ says }) => says === 'Lines overloaded after the outage')).toMatchObject({ is: 'better' })
+  expect(await at(SMIBELG)).toMatchObject({ is: 'closed' })
+  const props = await given(definitions, all, NORWAY)
+  const listed = await wordsOf('OutageList', { outages: told.outages, given: props, against: () => undefined, opens: () => undefined })
+  for (const says of [outage.called, 'Try remedies against it', 'What it overloads', 'Try opening it']) expect(listed).toContain(says)
+  expect(await wordsOf('OutageList', { outages: told.outages, given: props })).not.toContain('Try ')
+  const words = await wordsOf('Outages', { given: props })
+  for (const says of ['Try the loss of every line', 'What would help?', 'Against the loss of every line.', 'Add a remedy']) expect(words).toContain(says)
+  // A role that may only look is offered neither.
+  expect(await wordsOf('Outages', { given: { ...props, may: () => false } })).toBe('What if a line is lost? None of your roles may ask the grid for that.')
+}, 60_000)
+
+test('an outage and a remedy are said in words, and before stands beside after', () => {
+  const line = (loading: number, before: number) => ({ line: 'lines/x', called: 'X', loading, 'loading before': before }), outage = (more: Partial<Outage>): Outage => ({ of: 'lines/a', called: 'A', 'power lost': -390.4, circuits: 1, 'circuits lost': 1, overloads: 0, overloaded: [], 'splits the grid': false, 'not served': 0, ...more })
+  expect([lostInWords(outage({})), lostInWords(outage({ circuits: 2 })), lostInWords(outage({ circuits: 2, 'circuits lost': 2 }))]).toEqual(['carried 390 MW', '1 of 2 circuits, carried 390 MW', 'all 2 circuits, carried 390 MW'])
+  const { circuits: _c, 'circuits lost': _l, ...unit } = outage({ 'power lost': 1080 })
+  expect(lostInWords(unit)).toBe('a unit that gave 1,080 MW')
+  expect([doesInWords(outage({})), doesInWords(outage({ overloads: 2, overloaded: [line(243, 18), line(120, 105)], 'splits the grid': true, 'not served': 12.5 }))]).toEqual(['nothing is overloaded', '2 lines overloaded, 1 of them already now, splits the grid, 12.5 MW not served'])
+  expect(loadingInWords(line(243.4, 18))).toBe('243 %, now 18 %')
+  const all = new Map([held('/g/lines/a', { called: 'A', is: 'open' }), held('/g/generators/b', { called: 'B' }), held('/g/loads/c', { called: 'C' }), held('/g/buses/d', {})])
+  const [a, b, c, d] = ['lines/a', 'generators/b', 'loads/c', 'buses/d'].map(name => remedyOf(all, '/g', `/g/${name}`))
+  expect([a!.action, b!.action, c!.action, d]).toEqual(['close', 'dispatch', 'shed', undefined])
+  const remedies = [a!, { ...b!, to: 900 }, { ...c!, to: 20, emergency: true as const }]
+  expect(remedies.map(remedyInWords)).toEqual(['Close A', 'Order B to give 900 MW', 'Serve C only 20 MW, in an emergency'])
+  expect(sentToTry('/g', remedies, { emergency: false, allCircuits: true }, 'lines/x')).toEqual({ 'emergency ratings': false, 'all circuits': true, most: 15, outages: ['/g/lines/x'],
+    remedies: { 'remedy-1': { component: 'lines/a', action: 'close' }, 'remedy-2': { component: 'generators/b', action: 'dispatch', to: 900 }, 'remedy-3': { component: 'loads/c', action: 'shed', to: 20, emergency: true } } })
+  expect(sentToTry('/g', remedies, { emergency: false, allCircuits: true })).not.toHaveProperty('outages')
+  const sums = { screened: 1243, 'with overloads': 40, 'that split the grid': 7, overloads: 90, 'overloaded now': 3, 'loaded most now': line(131, 131) }
+  expect(besideEachOther({ before: sums, after: { ...sums, 'with overloads': 12, 'overloaded now': 4, outages: [] } }, false).map(({ says, before, after, is }) => [says, before, after, is])).toEqual([
+    ['Lines overloaded now', '3', '4', 'worse'], ['Loaded most now', '131 %', '131 %', 'the same'], ['Outages that overload a line', '40', '12', 'better'], ['Overloads over all outages', '90', '90', 'the same'], ['Outages that split the grid', '7', '7', 'the same']])
 })
