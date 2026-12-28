@@ -4978,14 +4978,6 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The Norway page draws the body a component's "3d" visual names**, or the one a scenario sets as a parameter the visual follows, where the library has it, for its own vehicle and for the others (`worlds/norway/session/shapes.ts`): a patrol car and a tipper truck in the scenario shown. A body the library has not, and a train, a ship or a machine that names none, is a box of its size and colour; a car that names none stays one of the page's plain cars. The name is taken only where it is a name of a component, part by part.
 - **Still so:** the library has no plain passenger car, so a car that names no body is the page's usual vehicle where somebody drives it from this page.
 
-## 2026-12-28 · The quarry's laws and place go over to a session of the scenario model
-
-- **The laws of the wheel loader, the tipper truck, their ground and the worked place lie a second time in `packages/workplace`**, unchanged, for the engine of Leitbild's quarry
-  scenario; a test there holds each file equal to its file here. Synergon still reads its own files. That it reads the package instead, and the copies go, is a step of its own that waits.
-- **A new tool writes a worked place as one file** (`tools/place-for-engine.ts`): the scene, the ground with the hard floor, and the values the cards of its machines carry for their
-  simulations, with one checksum over all of it. [Deployment](50-implementation/deployment.md) says when it is run again.
-- **Noticed, and not changed:** the place is run with the values the loader's card carries, which are those of loose gravel (it rests at 36 degrees and stands 4 steeper), while the
-  component also has crushed stone's own (35 and 5) and the scene calls the heap crushed stone. Both weigh 1600 kg a cubic metre, so no tonne is counted differently.
 ## 2026-12-28 · A role that only sees rides along, and a train of a session is looked out of
 
 - **The Norway page in the lab finds what a role is for** (`worlds/norway/session/join.ts`): a cab with an action for hands is driven as before; any other role that sees something drawn rides along with it (`along.ts`, with `words.ts`), and N chooses the next component; a role in a train looks out of it (`on-line.ts`), drawn by the page's own told line with the stretch of track and the sight the session tells.
