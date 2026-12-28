@@ -1,6 +1,6 @@
 // The model, statement by statement: 1 to 40, component, scenario and engine. The number of a statement begins the title of its test.
 import { expect, test } from 'bun:test'
-import { type Computed, type Data, type EngineCode, type Read, checkDefinition, checkEngine, definitionsInMemory, useOver } from '../src/index.ts'
+import { type Computed, type Data, type Done, type EngineCode, type Read, type Refusal, checkDefinition, checkEngine, definitionsInMemory, useOver } from '../src/index.ts'
 import { BUS, ONE, PUMP, UNIT, atDesk, begin, code, definition, from, refused, scenario, town } from './town.ts'
 
 const means = 'm', pos = (x: number, y: number, turn = 0): object => ({ pos: [x, y, 0], turn })
@@ -79,6 +79,52 @@ test('11: a name in a parameter is read from the scenario of the component, and 
     b: { of: 'road/ambulance', parameters: { home: 'amb.colour' } } })])
   expect(refused(wrong.answer, 'data', '').faults).toMatchObject([{ component: '/amb',
     why: expect.stringContaining('no component is there') }, { component: '/b', why: expect.stringContaining('no variable "colour"') }])
+})
+/** A line takes in a lamp by its own law when it first computes; a pointer names what it points at, and is moved by an engine that reads it. */
+const line: EngineCode = async read => { if (read.files.length > 0) await read.file('a'); return { compute: (_to, now) => now.component(`${now.engine}/lamp`) ? {} : { takesIn: { lamp: { of: 'a/lamp' } } } } }
+const points: EngineCode = () => ({ compute: (_to, read) => ({ variables: { [read.engine]: { finds: read.moves.filter(name => read.component(read.component(name)!.parameters.to as string) !== undefined).length } } }) })
+const lines = (...more: object[]): object[] => [definition('a/lamp', means, { variables: { lit: { is: false, means } } }), definition('a/line', means, { engine: { code: 'line', moves: ['a/lamp'] } }),
+  definition('a/broken line', means, { of: 'a/line', engine: { code: 'line', moves: ['a/lamp'], files: [{ file: 'a', checksum: 'x' }] } }),
+  definition('a/pointer', means, { parameters: { to: { sort: 'name', means } } }), definition('a/guide', means, { engine: { code: 'points', moves: ['a/pointer'] }, variables: { finds: { is: 0, means } } }), ...more]
+const pointer = (to: string): object => ({ of: 'a/pointer', parameters: { to } }), guide = { guide: { of: 'a/guide' } }
+test('11, 35: a name may lead to what an engine takes in as it begins: names are looked at once a start or a change was computed', async () => {
+  const given = { code: { ...code, line, points } }, all = lines(scenario('a/one', { ...guide, first: pointer('line/lamp'), line: { of: 'a/line' } }),
+    scenario('a/bad', { ...guide, first: pointer('line/lamp'), second: pointer('line/none'), third: pointer('line/lamp.colour'), line: { of: 'a/line' } }))
+  const { to, tryTo, seen, session, answer, port } = await atDesk('a/one', all, given)
+  expect((answer as Done).faults).toBeUndefined()
+  // Each reads what was before (34): the guide finds it from its next computing on.
+  expect((await seen('/guide')).variables).toEqual({ finds: 0 })
+  await session.pass(1)
+  expect((await seen('/guide')).variables).toEqual({ finds: 1 })
+  // So it is where both are taken in at once, and where "/" is set anew.
+  await to('take in', '/', { name: 'yard', of: 'road/town', contains: { line: { of: 'a/line' }, first: pointer('line/lamp') } })
+  await to('set', '/first', { parameters: { to: 'yard/line/lamp.lit' } })
+  expect(refused(await tryTo('take in', '/', { name: 'court', of: 'road/town', contains: { line: { of: 'a/line' }, first: pointer('line/none') } }), 'data', 'names /court/line/none, and no component is there').faults).toHaveLength(1)
+  expect(Object.keys((await seen('/')).contains!)).not.toContain('court')
+  await to('set', '/', { of: 'a/one' })
+  expect(refused(await tryTo('set', '/', { of: 'a/bad' }), 'data', 'names /line/none').faults).toHaveLength(2)
+  expect((await seen('/first')).parameters).toEqual({ to: 'line/lamp' })
+  // What was kept has the lamp in it: started anew, its names lead there.
+  await to('keep', '/', { as: 'agent/one/kept', means })
+  expect((await begin('agent/one/kept', [], { ...given, name: 'try-2', definitions: port })).answer).toMatchObject({ done: true })
+  let ended = 0
+  const ends: EngineCode = async read => ({ ...await line(read) as object, compute: (to, now) => ({ takesIn: to === 0 && !now.component('/line/lamp') ? { lamp: { of: 'a/lamp' } } : {} }), end: () => { ended += 1 } })
+  const bad = await begin('a/bad', all, { code: { ...code, line: ends, points } })
+  expect(refused(bad.answer, 'data', 'The scenario a/bad does not start').faults?.map(one => one.component)).toEqual(['/second', '/third'])
+  expect([bad.session === undefined, ended]).toEqual([true, 1])
+})
+test('11, 37: a name that leads into an engine that stands is told as a fault, and refuses nothing', async () => {
+  const all = lines(scenario('a/one', { ...guide, first: pointer('line/lamp'), line: { of: 'a/broken line' } }), scenario('a/two', { ...guide, first: pointer('none/lamp'), line: { of: 'a/broken line' } }))
+  const given = { code: { ...code, line, points } }, { answer, to } = await atDesk('a/one', all, given), told = { component: '/first', why: 'its parameter "to" names /line/lamp, and no component is there' }
+  expect((answer as Done).faults).toEqual([told, { component: '/line', why: expect.stringContaining('no way was given to read its file') }])
+  expect((await to('take in', '/', { name: 'second', ...pointer('line/lamp') })).faults).toEqual([{ ...told, component: '/second' }])
+  refused((await begin('a/two', all, given)).answer, 'data', 'names /none/lamp')
+})
+test('34, 40: the check of an engine tells one that does not leave a name for its next computing', async () => {
+  const strict: EngineCode = () => ({ compute: (_to, read): Computed | Refusal => (read.component(read.component('/first')!.parameters.to as string) === undefined ? { done: false, why: 'nothing is there' } : {}) })
+  const tried = { definitions: definitionsInMemory([...town, ...lines(scenario('a/one', { ...guide, first: pointer('line/lamp'), line: { of: 'a/line', contains: { lamp: { of: 'a/lamp' } } } }))] as never), scenario: 'a/one', 'kept at': 2, further: 2 }
+  expect(await checkEngine({ ...tried, code: { ...code, line, points } })).toEqual([])
+  expect((await checkEngine({ ...tried, code: { ...code, line, points: strict } }))[0]).toBe('/guide does not leave a name for its next computing: when it first computes, /line/lamp may not be there yet. nothing is there')
 })
 test('12: where a component is put is counted from what is around it, and where an engine has moved it to is the variable "at"', async () => {
   const { to, seen, session } = await atDesk('a/one',

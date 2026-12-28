@@ -1,7 +1,7 @@
 // From the copy to the one form: what differs from the definitions (69). It writes what is kept, a session that rests (78), and what
 // an answer says was so (98).
 
-import { wrongIn } from './check.ts'
+import { namesWrongIn, wrongIn } from './check.ts'
 import { refusedFor } from './change.ts'
 import { type InCopy, copyWith, within } from './copy.ts'
 import { type Data, type Named, same, saidOf, tidy } from './data.ts'
@@ -142,8 +142,9 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
   if (typeof whole === 'string') return no('name', `It would not start: ${whole}.`, 'Keep what it is of under a name of yours first.')
   const { time: _time, ...growing } = w.growing
   const again = await grow({ reader: growing.reader, who, time: on.time, brings: true, limits: on.limits }, root, { of: sent.as }, whole)
-  const wrong = again.refused.length > 0 ? again.refused : wrongIn(copyWith(again.here), again.here.map(here => here.name), root === '/'
-    ? undefined : root)
+  // A name that leads out of what is kept is not held against it: where it is taken in decides that (71).
+  const made = copyWith(again.here), names = again.here.map(here => here.name), wrong = again.refused.length > 0 ? again.refused
+    : [...wrongIn(made, names), ...namesWrongIn(made, names).filter(one => root === '/' || isIn(one.to!, root))]
   const limits = root === '/' ? limitsOf(on.given.limits ?? {}, whole.definition.session ?? {}) : {}
   if (wrong.length > 0) { const refusal = refusedFor(rights.sees, wrong, 'Mend what "faults" names, and keep it then.');
   return { ...refusal, why: `It would not start: ${refusal.why}.` } }

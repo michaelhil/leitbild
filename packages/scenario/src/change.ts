@@ -1,7 +1,7 @@
 // One change of the copy, whole or not at all: it is made, checked, tried on the engines it touches, and stays; or everything is as it
 // was (36, 103).
 
-import { leadsNowhere, wrongIn } from './check.ts'
+import { leadsNowhere, namesWrongIn, wrongIn } from './check.ts'
 import type { InCopy, Wrong } from './copy.ts'
 import { same } from './data.ts'
 import type { AnswerFault, Refused, Use } from './form.ts'
@@ -73,6 +73,8 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
     if (why !== undefined) return refuse(no('engine', `${engineName(sees, name)} cannot go on with it: ${why}`, (gave as Refusal).instead
       ?? 'Send other data, or leave it as it is.'))
   }
+  const nameless = namesWrongIn(copy, names)
+  if (nameless.length > 0) return refuse(refusedFor(sees, nameless))
   const were = new Set(nowhere.map(one => `${one.component} ${one.why}`))
   const stands = starts.flatMap(name => { const why = copy.get(name)?.engine?.stands?.why; return why === undefined ? []
     : [{ component: name, why: `this engine stands: ${why}` }] })

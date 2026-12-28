@@ -71,8 +71,9 @@ export type Read = {
   /** The names of the files its definition names under `engine`, in that order. */
   readonly files: readonly string[]
   /** One of the files its definition names under `engine`, by the name it has there. It reads those and no others: for any
-   *  other name this fails, and code that fails has refused. */
-  file(name: string): Promise<Uint8Array>
+   *  other name this fails, and code that fails has refused. Of a list it reads the files too, each by the folder of the list and
+   *  its name there. `from`, `to`: only from one byte up to and without another; past the end of the file this fails. */
+  file(name: string, from?: number, to?: number): Promise<Uint8Array>
 }
 
 /** An engine's refusal: why, and what can be done instead. */
@@ -134,6 +135,13 @@ export type EngineCode = (read: Read) => Later<Engine | Refusal>
 
 export const isRefusal = (x: object): x is Refusal => 'done' in x && x.done === false
 
+/** From which byte to which a file of this size is read: what is not in it is refused, and not cut short. */
+export const partOf = (file: string, size: number, from = 0, to = size): readonly [from: number, to: number] => {
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < from || to > size)
+    throw new Error(`the file "${file}" has ${size} bytes, and none from ${from} to ${to}`)
+  return [from, to]
+}
+
 /** A made-up read, to try an engine's code alone, with no session: components by full name; what is left out of one is empty.
  *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
 type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written' | 'date'>> & { readonly files?: Named<Uint8Array> }
@@ -141,7 +149,11 @@ export const readOf = (engine: string, components: Named<Partial<ReadComponent>>
   engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves
     ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
   requested: more.requested ?? [], files: Object.keys(more.files ?? {}), ...(more.date === undefined ? {} : { date: more.date }),
-  file: async name => more.files?.[name] ?? Promise.reject(new Error(`its definition names no file "${name}"`)),
+  file: async (name, from, to) => {
+    const bytes = saidOf(more.files, name)
+    if (bytes === undefined) throw new Error(`its definition names no file "${name}"`)
+    return bytes.slice(...partOf(name, bytes.length, from, to))
+  },
   component: name => {
     const given = saidOf(components, name)
     if (given === undefined) return undefined
