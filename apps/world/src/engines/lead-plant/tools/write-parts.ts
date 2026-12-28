@@ -127,16 +127,14 @@ export const definitions: readonly Definition[] = [
     visuals: { panel: { code: 'lead-between' } },
   },
   {
-    form, name: ALARM, of: BASE_ALARM, means: 'One alarm of a lead-cooled unit. It goes when what raised it is gone, and needs no reset. Its words say what is wrong and what to do.',
+    form, name: ALARM, of: BASE_ALARM, means: 'One alarm of a lead-cooled unit. It goes when what raised it is gone, and needs no reset. Its words say what is wrong and what to do. Under "follows from" it names the alarm or trip that stands and that it follows from, the first of them where one follows from another.',
     parameters: {
       alarm: { means: 'Which alarm it is, by its name in the plant\'s own rules.', sort: 'text' },
       'part of': { means: 'The part of the plant it belongs to, as the alarm list groups them.', sort: 'text' },
     },
-    variables: { 'follows from': { sort: 'name', means: 'The alarm or trip that stands and that this one follows from, the first of them where one follows from another: a list puts it under that one. Not set: it follows from none that stands.' } },
   },
   {
-    form, name: TRIP, of: ALARM, means: 'One trip of a lead-cooled unit: what its protection does by itself, and why. All trips are reset together, by the list they stand in.',
-    variables: { 'came first': yes('Whether it is the first of the trips that stand: the cause of the trip.') },
+    form, name: TRIP, of: ALARM, means: 'One trip of a lead-cooled unit: what its protection does by itself, and why. All trips are reset together, by the list they stand in. Under "came first" it says whether it is the first of the trips that stand: the cause of the trip.',
   },
   { form, name: LIST, of: LISTS, means: 'The alarms of a lead-cooled unit, each a component. A trip stands in the protection, not here.', contains: listOf(false) },
   {

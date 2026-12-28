@@ -1,8 +1,8 @@
 // What the panels of the lead-cooled plant share: how they find the parts of a unit in what the page holds, how they read a part by
 // its name in the plant's own model, and the line they keep of a request. Pure: no page and no session in it.
 import type { Answer, Data } from '@leitbild/scenario'
-import type { Held } from '../../../views/held.ts'
-import { asSentence, timeInWords } from '../../../views/visuals.ts'
+import { asSentence, type Held } from '@leitbild/view'
+import { timeInWords } from '../../../views/visuals.ts'
 import { kebab } from '../words.ts'
 
 export type All = ReadonlyMap<string, Held>

@@ -2,7 +2,7 @@
 // and the words its page has always had, each with the part it is ordered of and the action that orders it. And how the unit stands
 // now, in the words it tells itself. Pure: the panel reads the page through it and requests what it names.
 import type { Data, Named } from '@leitbild/scenario'
-import type { Held } from '../../../views/held.ts'
+import type { Held } from '@leitbild/view'
 import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type SwitchControl } from '../../../plugins/lfr-1/model.ts'
 import { actionOf } from '../words.ts'
 import { listIn, NO_READING, numberIn, placeOf, readIn, type All, type Parts } from './lead-read.ts'
