@@ -126,6 +126,11 @@ whole edition as soon as the server of the sessions is given that folder.
   900 m, after the last. The next one is chosen among those with a body of their own first, then the plain boxes and the cars, each by name.
 - **A release tells the page where its files lie, and the page hands all of it on** (`told.ts`), but the site of the sessions: so too the files of
   the places with things of their own, under the names the release gave them.
+- **A vessel lies in the water, on no ground.** A component whose "3d" visual shows its draught (`"shows": {"draught": "draught"}`) is laid at the
+  water's surface (0 m above the sea: the page knows no other water), level, and is drawn at once, also where no ground is built. The library's
+  body of a vessel has its floor at the waterline it was built for, so it lies at the water; a box has its floor at its keel, its draught under
+  it (`lyingIn` in `visual.ts`). One whose visual shows no draught lies on the ground under it, which at sea is the bed of the sea. The page
+  does not sink a body deeper where the definition says another draught than the body was built for.
 - **A definition's own visuals stand in place of its parent's.** What a definition says for one sort of view replaces all that the definition it is
   of says for that sort (`line.ts`, `visualsOver`), as the model has it: a site of the dispatch says an empty "3d" and is not drawn, though it is
   of a unit that is. A sort it does not name is its parent's.

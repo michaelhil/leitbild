@@ -5117,3 +5117,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   opens from 10 km (a height for a map) looked down from there on haze. Now: laid when the ground has come; the eye waits over the place; above
   900 m the page begins with a vehicle; all a release tells of its files is handed on, held by the release's own test. No look on this PC had
   shown it: each began with a unit the page had waited for, or with a clock that ran.
+- **A vessel lies in the water on the Norway page of a session** (28 December 2026, on a branch): `worlds/norway/session/{visual,shapes}.ts`.
+  The page laid everything on the ground under it, so the ferry at Horten stood on the bed of the sea, 17 m down, with only its wheelhouse out of
+  the water (seen in the look at the page in a frame). Now a component whose "3d" visual shows its draught lies at the water's surface, level,
+  and on no ground. The word is World's ruling of the same day; its definitions of vessels get it under `shows`, and until they have it a
+  vessel lies on the ground as before.

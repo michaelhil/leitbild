@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { handedOn } from "./told.ts";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -345,4 +345,16 @@ test("the next one to go along with: those with a body of their own first, then 
 test("what a release tells the page of its files is handed on whole, without the site of the sessions", () => {
   const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test" };
   expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
+});
+
+test("a vessel whose visual shows its draught lies in the water and on no ground: its body at the water, a box its draught under it", () => {
+  const FERRY: Visuals = { "3d": { body: "double-ended-car-ferry", size: [142.9, 20.7, 23.5], shows: { length: "length", speed: "speed", draught: "draught" } } };
+  const held = { name: "/ferry", of: "sea/car-ferry", contains: [], parameters: { draught: 4.5, length: 142.9 }, variables: { at: { lon: 10.4897, lat: 59.4112 }, speed: 0 } };
+  const s = shownOf(held, FERRY)!; expect(s.draught).toBe(4.5); expect(s.up).toBe(0);
+  // the library's body has its floor at the waterline it was built for; a box has its floor at its keel
+  expect(lyingIn(s, true)).toBe(WATER); expect(lyingIn(s, false)).toBe(WATER - 4.5); expect(WATER).toBe(0);
+  // a draught that is shown and not told is none: at the water, never on the bed of the sea
+  const bare = shownOf({ ...held, parameters: { length: 142.9 } }, FERRY)!; expect(bare.draught).toBe(0); expect(lyingIn(bare, false)).toBe(WATER);
+  // one whose visual shows no draught lies on the ground as before, whatever its definition says of a draught
+  const onLand: Visuals = { "3d": { size: [142.9, 20.7, 23.5], shows: { length: "length", speed: "speed" } } }, dry = shownOf(held, onLand)!; expect(dry.draught).toBeUndefined(); expect(lyingIn(dry, true)).toBeUndefined();
 });
