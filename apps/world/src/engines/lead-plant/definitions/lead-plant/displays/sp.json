@@ -123,6 +123,7 @@
       "list": [
       { "label": "Sea pump A stands · Sea pumps", "quantity": "state", "unit": "", "ref": "sp.a-stands", "turns": {}, "traced": true },
       { "label": "Sea pump B stands · Sea pumps", "quantity": "state", "unit": "", "ref": "sp.b-stands", "turns": {}, "traced": true },
+      { "label": "Mean speed · Sea pumps", "quantity": "rotational-speed", "unit": "rpm", "ref": "sp.speed as a number", "variable": "sp.speed" },
       { "label": "Flow · Sea pumps", "quantity": "flow", "unit": "kg/s", "ref": "sp.flow" },
       { "label": "Pumps running · Sea pumps", "quantity": "count", "unit": "1", "ref": "sp.running" },
       {

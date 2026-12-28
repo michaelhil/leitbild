@@ -60,7 +60,8 @@ export type Use = {
 }
 /** What a look gives as data: a component in the one form, whole, with what only a session knows. */
 export type Seen = SeenInside & { readonly name: string }
-/** A component told inside another: with `of`, `at` and `variables`; held open, whole (92). */
+/** A component told inside another: with `of`, `at` and `variables`; held open, whole (92) but for `where`, which
+ *  follows from the `where` of the component looked at and each `at` on the way. */
 export type SeenInside = Omit<Use, 'contains'> & {
   readonly 'moved by'?: string | null; readonly where?: At | null
   readonly 'may be requested'?: readonly string[]; readonly 'may be changed'?: readonly string[]

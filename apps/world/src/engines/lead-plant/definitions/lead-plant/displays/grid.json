@@ -277,7 +277,20 @@
       }
       ],
       "edges": [
-      { "id": "TG-GCB", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "TG-GCB",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "tg.electric-power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "tg.electric-power"
+      }
+      ]
+      },
       {
       "id": "GCB-GRID",
       "mediumKind": "electric-ac",

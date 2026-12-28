@@ -248,27 +248,33 @@ const binder = () => {
 
 // ---- One reading of a variable in a display -----------------------------------------------------------------------------------------------
 
-// A display holds one reading of each variable (views/display/readings.ts: bindingsOf keeps one for each name). Today's picture reads
-// some in two ways: how far a valve is open as a number and as the word for it, the speed of a pump as a number and as whether it
-// runs, the output of a generator as a number and as whether its cable has power. Written both ways, the one would be drawn as the
-// other. So one way stays, the one the drawing needs most, and what reads the variable another way is left out and counted:
-// first how far a box is open, then whether a box runs or has power, then a number of a box or a row, and last what a line reads.
+// A display holds one reading under each name (views/display/readings.ts: bindingsOf keeps one for each). Today's picture reads
+// some variables in two ways: how far a valve is open as a number and as the word for it, the speed of a pump as a number and as
+// whether it runs, the output of a generator as a number and as whether its cable has power. So one way keeps the variable's name,
+// the one the drawing needs most: first how far a box is open, then whether a box runs or has power, then a number of a box or a
+// row, and last what a line reads. What reads the variable another way gets a name of its own and says the variable under `variable`.
 type Read = Pick<Binding, 'ref' | 'unit' | 'quantity'> & ReadAs
-export type Left = { readonly display: string; readonly ref: string; readonly what: string }
+export type Second = { readonly display: string; readonly ref: string; readonly what: string }
+/** The name of a second way to read a variable: no variable has it, and it says how the reading differs. */
+const secondName = (ref: string, { turns, share }: Read, nth: number): string => `${ref} ${turns !== undefined ? 'in words' : share !== undefined ? 'as a share' : 'as a number'}${nth === 0 ? '' : ` ${nth + 1}`}`
 /** How the view reads a variable (views/display/readings.ts: drawnAs). */
 const wayOf = ({ unit, quantity, turns, share }: Read): string => JSON.stringify([turns ?? null, share ?? null, unit === 'degC' && quantity === 'temperature'])
 const STATES: ReadonlySet<string> = new Set(['running', 'conducting', 'stopped'])
-const inOneWay = (display: string, drawn: Drawn | undefined, rows: readonly Row[], left: Left[]): { readonly drawing: Drawn | undefined; readonly values: readonly Row[] } => {
+const inOneWay = (display: string, drawn: Drawn | undefined, rows: readonly Row[], second: Second[]): { readonly drawing: Drawn | undefined; readonly values: readonly Row[] } => {
   const stays = new Map<string, { readonly rank: number; readonly way: string }>()
   const see = (one: Read, rank: number): void => { const has = stays.get(one.ref); if (has === undefined || rank < has.rank) stays.set(one.ref, { rank, way: wayOf(one) }) }
   const rankOf = ({ role }: Binding): number => (role === 'position' ? 0 : STATES.has(role) ? 1 : 2)
   for (const node of drawn?.nodes ?? []) for (const binding of [...node.bindings, ...(node.stop?.far.flatMap(far => far.bindings) ?? [])]) see(binding, rankOf(binding))
   for (const row of rows) see(row, 2)
   for (const edge of drawn?.edges ?? []) for (const binding of edge.bindings) see(binding, 3)
-  const kept = <T extends Read>(all: readonly T[], what: (one: T) => string): T[] => all.filter(one => {
-    if (stays.get(one.ref)!.way === wayOf(one)) return true
-    left.push({ display, ref: one.ref, what: what(one) })
-    return false
+  const others = new Map<string, string[]>()
+  const kept = <T extends Read>(all: readonly T[], what: (one: T) => string): T[] => all.map(one => {
+    const way = wayOf(one)
+    if (stays.get(one.ref)!.way === way) return one
+    const ways = others.get(one.ref) ?? [], nth = ways.includes(way) ? ways.indexOf(way) : ways.length
+    if (nth === ways.length) others.set(one.ref, [...ways, way])
+    second.push({ display, ref: one.ref, what: what(one) })
+    return { ...one, ref: secondName(one.ref, one, nth), variable: one.ref }
   })
   return {
     values: kept(rows, row => `the row "${row.label}"`),
@@ -318,9 +324,9 @@ const made = async () => {
     }) as Drawn['nodes'],
     edges: drawing.edges.map(edge => ({ ...edge, bindings: bind.bindings(name, edge.bindings) })),
   }
-  const left: Left[] = []
+  const second: Second[] = []
   const definitionOf = (today: Today): Definition => {
-    const { drawing, values } = inOneWay(today.name, drawnOf(today.name, today), today.values.flatMap(value => bind.row(today.name, value, today.traced.includes(value.ref))), left)
+    const { drawing, values } = inOneWay(today.name, drawnOf(today.name, today), today.values.flatMap(value => bind.row(today.name, value, today.traced.includes(value.ref))), second)
     return {
       form, name: `${SHELF}/${today.name}`, of: 'tools/display', means: today.means,
       properties: {
@@ -338,17 +344,17 @@ const made = async () => {
     properties: { offers: { means: `What it offers, written by the tool ${BY}.`, is: { list: kept.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })) } } },
     parameters: { label: { means: 'What it is called where it is shown.', is: 'Displays' } },
   }
-  return { all, kept, empty, shelf, lacking: [...bind.lacking], left }
+  return { all, kept, empty, shelf, lacking: [...bind.lacking], second }
 }
 
-const { all, kept, empty, shelf, lacking, left } = await made()
+const { all, kept, empty, shelf, lacking, second } = await made()
 /** The displays of the unit and the shelf that offers them, the shelf last. */
 export const definitions: readonly Definition[] = [...kept, shelf]
 /** What today's displays read and no variable of the plant tells, by its name in the plant's own model, with why and in which displays. */
 export const lacks: readonly { readonly path: string; readonly why: string; readonly in: readonly string[] }[] = lacking.map(([path, one]) => ({ path, why: one.why, in: [...one.in] }))
-/** What today's displays read in a second way of a variable that the same display reads already, and so is left out: in which
- *  display, of which variable, and what it was (a row by its label, a box or a line by its name and what the reading was for). */
-export const leftOut: readonly Left[] = left
+/** What today's displays read in a second way of a variable that the same display reads already, and that has a name of its own
+ *  for it: in which display, of which variable, and what it is (a row by its label, a box or a line by its name and what the reading is for). */
+export const secondWays: readonly Second[] = second
 /** Deep in a drawing nobody reads the steps. */
 export const written = (one: Definition): string => `${writtenAsText(one).replace(/^ {6,}/gm, '      ')}\n`
 export const fileOf = (one: Definition): string => join(FOLDER, `${one.name}.json`)
@@ -371,7 +377,7 @@ if (import.meta.main) {
   console.log(`${kept.filter(one => !whole.has(one.name!.slice(SHELF.length + 1))).length} have all that today's have. ${lacks.length} readings have no variable:`)
   for (const one of lacks) console.log(`  ${one.path}: ${one.why} (${one.in.length}: ${one.in.slice(0, 3).join(', ')})`)
   const sorts = new Map<string, number>()
-  for (const { ref, what } of leftOut) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*( |$)/, ' … ').replace(/"[^"]*"/, '…').trim()} reads ${ref.replace(/^[a-z]+?[a-d1-8]?\./, '….')}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
-  console.log(`${leftOut.length} readings are left out, each a second way of a variable that its display reads already:`)
+  for (const { ref, what } of secondWays) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*( |$)/, ' … ').replace(/"[^"]*"/, '…').trim()} reads ${ref.replace(/^[a-z]+?[a-d1-8]?\./, '….')}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
+  console.log(`${secondWays.length} readings are a second way of a variable that their display reads already, each under a name of its own:`)
   for (const [sort, times] of sorts) console.log(`  ${times} × ${sort}`)
 }

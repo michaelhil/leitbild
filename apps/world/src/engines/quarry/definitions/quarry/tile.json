@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "quarry/tile",
+  "means": "A part of a quarry's ground where the loose stone lies otherwise than the place's file lays it: 16 by 16 squares of 0.1 m. The quarry's work takes one in, by the name tile-, its column and its row, when stone is first dug or laid there, and it stays. It is at its corner; each row runs from there to where \"turn\" points, and row follows row to the left of that.",
+  "variables": {
+    "heights": { "sort": ["number"], "unit": "m", "means": "how deep the loose stone lies over the hard floor in each of its 256 squares, row by row from its corner, to a hundredth of a millimetre. Told at most five times a second while stone moves, once when it has come to rest, and as it lies whenever the session is kept." }
+  },
+  "visuals": {
+    "3d": { "shows": { "heights": "heights" } }
+  }
+}

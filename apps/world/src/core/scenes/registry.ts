@@ -11,7 +11,7 @@ import { openSceneHistorian, recordedHistoryOf } from '../../features/historian/
 import { createProcedureSourceService,type ProcedureSourceService } from '../../features/procedures/source.ts'
 import { capabilityJsonSchema, isPublicCapability } from '../../simulation/capabilities.ts'
 import { worldCoreCapabilities } from '../../simulation/core-capabilities.ts'
-import type { PluginRuntimeAdapter, PluginWorkspaceCapability } from '../../simulation/protocol.ts'
+import { isSavedStateRefusal, type PluginRuntimeAdapter, type PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import { createRuntimeHub } from '../../simulation/runtime-hub.ts'
 import type { CompiledScene,IsoTimestamp,SceneRoles,SimulationClockState,SceneEvent,SceneId } from '../model/index.ts'
 import {
@@ -1319,7 +1319,12 @@ export const createSceneRegistry = (config: {
       let saved
       try { saved = await checkSaved(id, began) }
       catch (error) { return await again(error) }
-      return await createRuntime({ id, saved })
+      // A runtime that refuses what it saved of itself, as another version of it, is a now that no longer fits too.
+      try { return await createRuntime({ id, saved }) }
+      catch (error) {
+        if (!isSavedStateRefusal(error)) throw error
+        return await again(error)
+      }
     })
   })
 

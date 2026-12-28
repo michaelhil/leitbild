@@ -206,7 +206,20 @@
       "mediumKind": "electric-ac",
       "bindings": [{ "role": "conducting", "ref": "grid.energized", "quantity": "state", "unit": "", "turns": {} }]
       },
-      { "id": "DGA-BUSA", "mediumKind": "electric-ac", "bindings": [] },
+      {
+      "id": "DGA-BUSA",
+      "mediumKind": "electric-ac",
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "dga.power in words",
+      "quantity": "state",
+      "unit": "",
+      "turns": { "off to": 0, "on from": 0 },
+      "variable": "dga.power"
+      }
+      ]
+      },
       {
       "id": "BUSA-BATA",
       "mediumKind": "electric-ac",

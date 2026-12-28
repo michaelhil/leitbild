@@ -8,7 +8,8 @@ import { ASSESS } from "../shared/assess/params.ts";
 import { eyeAtHeight, eyeSlope, limitingHeight, NAMED_EYES, normalShare, postured, shareBelow, type SolvedBody } from "../shared/assess/people.ts";
 import { bodyOf, readPackage } from "../shared/person-model.ts";
 import { roomPoint, type RoomCatalog, type AssetPlace, type RoomPoint } from "../shared/room.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
+letGoWhenDone();
 
 const ROOT = join(import.meta.dir, "..");
 let catalog: RoomCatalog, station: AssetPlace;

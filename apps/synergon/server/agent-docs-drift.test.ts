@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { HEADERS } from "./scene-requests.ts";
+letGoWhenDone();
 
 const ROOT = join(import.meta.dir, "..");
 test("every scene command appears in the agent guide and the operating Skill", () => {

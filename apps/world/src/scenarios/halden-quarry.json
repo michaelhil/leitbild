@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-quarry",
-  "means": "Three people move stone in the Halden quarry, each at their own computer: one drives the wheel loader, one the truck, and a supervisor guides them from the map. Together they bring 12 tonnes from the heap to the tipping place in 10 minutes. The place is the real quarry's; the ground is flat here, the machines are moved by plain sums, and the task is invented.",
+  "means": "Three people move stone in the Halden quarry, each at their own computer: one drives the wheel loader, one the truck, and a supervisor guides them from above. Together they bring 12 tonnes from the heap to the tipping place in 10 minutes. The place is the real quarry's, with its floor and one heap; the machines and the stone go by the laws of the design site's wheel loader and tipper truck, and the task is invented.",
   "at": { "lon": 11.47445, "lat": 59.0045, "up": 0 },
   "session": { "time": 0, "speed": 1, "date": "2026-06-15T09:00:00.000Z" },
   "parameters": {
@@ -17,9 +17,11 @@
   },
   "contains": {
     "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47445, "lat": 59.0045, "up": 420 } } },
+    "supervisor": { "of": "quarry/supervisor", "parameters": { "opens": { "lon": 11.4744, "lat": 59.00452, "up": 70 } } },
     "loader": { "of": "quarry/wheel-loader", "at": { "lon": 11.4742046, "lat": 59.0045531, "turn": 236.9 } },
     "truck": { "of": "quarry/tipper-truck", "at": { "lon": 11.474222, "lat": 59.00436, "turn": 255 }, "parameters": { "label": "Truck" } },
-    "heap": { "of": "quarry/heap", "at": { "lon": 11.4747104, "lat": 59.0044229 }, "variables": { "stone": 3000 } },
+    "heap": { "of": "quarry/heap", "at": { "lon": 11.4747104, "lat": 59.0044229 } },
+    "ground": { "of": "quarry/ground", "at": { "lon": 11.4740999, "lat": 59.0042432 } },
     "task": {
       "of": "quarry/task",
       "at": { "lon": 11.474726, "lat": 59.004665 },
@@ -44,7 +46,7 @@
           "parameters": {
             "number": 2,
             "label": "Guide them to the tipping place",
-            "say": "The loader drives up to the heap and digs, then stops close beside the truck and empties its bucket into it. Two buckets are enough. The tipping place, the flag on the map, is north of the heap: the truck drives there, stops within 12 metres of it and empties. When all 12 tonnes are there, or the time is up, the panel of the task shows the result."
+            "say": "The loader stands before the heap: it digs, backs out, stops some metres before the left side of the truck, facing it, and empties its bucket over it. Two buckets are enough. The tipping place, the flag on the map, is north of the heap: the truck drives round the heap to it, stops within 12 metres of it and empties. When all 12 tonnes are there, or the time is up, the panel of the task shows the result."
           }
         }
       }

@@ -67,8 +67,10 @@
         "first": "first",
         "steam generators": "steam generators",
         "lead": "lead",
-        "procedure": "procedure"
-      }
+        "procedure": "procedure",
+        "off": "shut down"
+      },
+      "off": { "when": [true], "says": "Shut down" }
     },
     "panel": { "code": "lead-controls" }
   },

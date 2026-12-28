@@ -4977,3 +4977,69 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **The Norway page draws the body a component's "3d" visual names**, or the one a scenario sets as a parameter the visual follows, where the library has it, for its own vehicle and for the others (`worlds/norway/session/shapes.ts`): a patrol car and a tipper truck in the scenario shown. A body the library has not, and a train, a ship or a machine that names none, is a box of its size and colour; a car that names none stays one of the page's plain cars. The name is taken only where it is a name of a component, part by part.
 - **Still so:** the library has no plain passenger car, so a car that names no body is the page's usual vehicle where somebody drives it from this page.
+
+## 2026-12-28 · A role that only sees rides along, and a train of a session is looked out of
+
+- **The Norway page in the lab finds what a role is for** (`worlds/norway/session/join.ts`): a cab with an action for hands is driven as before; any other role that sees something drawn rides along with it (`along.ts`, with `words.ts`), and N chooses the next component; a role in a train looks out of it (`on-line.ts`), drawn by the page's own told line with the stretch of track and the sight the session tells.
+- **What a desk may go along with** is chosen from one look held open over what it sees: held open, a look tells everything in it, however far in, while a single look tells of what a component contains only what is directly in it.
+- **Still so:** ground that is built does not learn of a stretch of track that comes later; the plain cars stand on the ground; a train seen from the road is one stiff body.
+
+## 2026-12-28 · A quarry's machines of a session are driven and seen on the Norway page
+
+- **A machine whose engine works out how it stands and how its joints are is drawn as told** (`worlds/norway/session`): its "3d" visual says
+  `stands` and `joints`, and the page puts the library's body at the place, height, pitch and roll the session tells, and moves its arms, body,
+  bend and wheels by the readings the session tells as variables, each joint by the reading its card names. Between two words of the session a
+  joint is on its way; a wheel goes the short way round.
+- **The hands go under the names the machine's action takes** (`hands`), and **what a component in it offers as buttons gets a key each**
+  (`buttons`; G digs and H empties in a quarry). What that component says in a sentence is shown when it changes.
+- **A role that only sees rides along with a machine** as with anything else that is drawn.
+- **The lab's page lays the hard floors of the worked places into the country**, as the visitor's page does, so a machine of a session stands on
+  the quarry's floor and not in the country's own heights.
+- **Still so:** the heap and the stone in a bucket or a truck are not drawn; the page's README says what else is not.
+
+## 2026-12-28 · The Norway page reads a machine of a session by the model's own words
+
+- **The words of a "3d" visual that the page made up for a quarry's machines are gone** (`stands`, `joints`, `buttons`), by the ruling of the
+  model's keeper. A machine's visual now names `pitch` and `roll` under `shows`, and where it does the page follows them and puts the machine so
+  far above its own ground as the place's `up` says; `middle` says how far ahead of its place the middle of its size lies; each joint is an
+  entry under `shows`, under the name the card of the shared component moves it by (`worlds/norway/session/visual.ts`).
+- **No word offers an action any more.** Of the components inside the one the hands are on, the page offers each action the look says may be
+  requested that takes nothing and tells no more than a sentence, under its name (`offeredOf`); its line to the session reads what a definition
+  says of its actions for that (`session/line.ts`).
+- **Compared once:** the middles the visuals name (0.5 m for the wheel loader, 1.25 m for the tipper truck) are those of the built bodies'
+  footprints (0.50 and 1.25), and every joint name under `shows` is one the cards move a joint by.
+
+## 2026-12-28 · The quarry's laws and place go over to a session of the scenario model
+
+- **The laws of the wheel loader, the tipper truck, their ground and the worked place lie a second time in `packages/workplace`**, unchanged, for the engine of Leitbild's quarry
+  scenario; a test there holds each file equal to its file here. Synergon still reads its own files. That it reads the package instead, and the copies go, is a step of its own that waits.
+- **A new tool writes a worked place as one file** (`tools/place-for-engine.ts`): the scene, the ground with the hard floor, and the values the cards of its machines carry for their
+  simulations, with one checksum over all of it. [Deployment](50-implementation/deployment.md) says when it is run again.
+- **Noticed, and not changed:** the place is run with the values the loader's card carries, which are those of loose gravel (it rests at 36 degrees and stands 4 steeper), while the
+  component also has crushed stone's own (35 and 5) and the scene calls the heap crushed stone. Both weigh 1600 kg a cubic metre, so no tonne is counted differently.
+
+## 2026-12-28 · The Norway page draws a session's ground as it is dug and tipped, for everybody alike
+
+- **The page lays out a session's ground from the place's file and lays over it what the engine tells** (`worlds/norway/session/ground.ts`). A
+  component whose "3d" visual names a file with its checksum is a ground: the page asks its own site for the file of that checksum and lays it
+  out with this site's own law of loose ground, so it begins to the unit as the engine's began (a test holds it equal to the laws' own opening
+  of the place). A component whose visual follows `heights` is a part of 16 by 16 squares where stone lies otherwise since. The stone is drawn
+  as the stone of a worked place, and a machine that tells how far it is above the ground stands on the stone's top.
+- **The making of a place's file is a function** (`packages/place/for-engine.ts`), which the tool (`tools/place-for-engine.ts`) and the lab's
+  program for a session's page both use: the program serves each worked place's file under its checksum (`/session-grounds/<checksum>.json`).
+  The text and its checksum are as before.
+- **What a component says in a sentence is shown when it changes, of everything the role sees** (`session/sayings.ts`), under the label of the
+  component it is in: a driver reads what the other machine's digging came to, and everybody what the task came to at its end.
+- **A role that says where its view opens looks down from there** (`opens` of its visual: a supervisor, a desk), north at the top; N goes along
+  with each machine in turn and back up.
+- **Still so:** stone in a bucket, on a truck's body and in the air is not told and not drawn.
+
+## 2026-12-28 · The Norway page works out where what is inside a component is
+
+- **A look of a session now says `where` only of the component looked at** (the ruling of the model's keeper; a moved machine with a hundred
+  parts is told as one component). The page's own holding of a look (`allIn` in `worlds/norway/session/line.ts`) works out where each one inside
+  is: from the place around it and where its engine has moved it to, else where it is put. It is the same sum as the session's own
+  (`packages/scenario/src/where.ts`), written here once more because this site does not read that package; a test holds it to the session's
+  numbers for a moved and turned machine with parts two deep.
+- **Noticed:** the session counts a degree of longitude on a ball, a quarter of a hundredth short of the grid's metre at 59 degrees north.
+

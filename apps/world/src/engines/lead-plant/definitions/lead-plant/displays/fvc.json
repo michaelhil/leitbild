@@ -111,7 +111,22 @@
       "id": "FVC",
       "class": "switch",
       "label": "Feedwater valves 5 and 6",
-      "bindings": [{ "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvc.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvc.position"
+      },
+      { "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 5+6",
       "element": "fvc"
       },
@@ -186,7 +201,20 @@
       "is": {
       "list": [
       { "label": "Position · Feed 5+6", "quantity": "fraction", "unit": "%", "ref": "fvc.position" },
-      { "label": "Flow · Feed 5+6", "quantity": "flow", "unit": "kg/s", "ref": "fvc.flow" }
+      { "label": "Flow · Feed 5+6", "quantity": "flow", "unit": "kg/s", "ref": "fvc.flow" },
+      {
+      "label": "State · Feed 5+6",
+      "quantity": "state",
+      "unit": "",
+      "ref": "fvc.position in words",
+      "turns": { "off to": 5, "on from": 95 },
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "variable": "fvc.position"
+      }
       ]
       }
     }

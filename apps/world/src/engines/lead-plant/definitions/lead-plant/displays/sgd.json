@@ -244,7 +244,22 @@
       "id": "FVD",
       "class": "switch",
       "label": "Feedwater valves 7 and 8",
-      "bindings": [{ "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "fvd.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "fvd.position"
+      },
+      { "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Feed 7+8",
       "element": "fvd"
       },
@@ -252,7 +267,22 @@
       "id": "SVD",
       "class": "switch",
       "label": "Steam isolation valves 7 and 8",
-      "bindings": [{ "role": "position", "ref": "svd.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "svd.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "svd.position"
+      },
+      { "role": "position", "ref": "svd.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Steam 7+8",
       "element": "svd"
       },
@@ -306,7 +336,22 @@
       "id": "TCV",
       "class": "switch",
       "label": "Turbine control valves",
-      "bindings": [{ "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "tcv.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "tcv.position"
+      },
+      { "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Turbine valves",
       "element": "tcv"
       },
@@ -314,7 +359,22 @@
       "id": "BYP",
       "class": "switch",
       "label": "Turbine bypass valves",
-      "bindings": [{ "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }],
+      "bindings": [
+      {
+      "role": "conducting",
+      "ref": "byp.position in words",
+      "quantity": "state",
+      "unit": "",
+      "states": [
+      { "value": "on", "label": "OPEN", "active": true },
+      { "value": "off", "label": "SHUT" },
+      { "value": "between", "label": "part open", "active": true }
+      ],
+      "turns": { "off to": 5, "on from": 95 },
+      "variable": "byp.position"
+      },
+      { "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }
+      ],
       "shortLabel": "Bypass",
       "element": "byp"
       },

@@ -11,9 +11,10 @@ import type { RoomCatalog } from "../shared/room.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { createViewingCheck } from "./assess.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { draftView, newRoom } from "./room-model.ts";
 import { unwritten, written, type AssetPart, type PersonPart, type SceneDoc } from "./test-stored.ts";
+letGoWhenDone();
 
 const root = mkdtempSync(join(tmpdir(), "synergon-fingerprint-"));
 let library: Awaited<ReturnType<typeof loadEditions>>;

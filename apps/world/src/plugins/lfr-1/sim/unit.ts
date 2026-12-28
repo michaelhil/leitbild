@@ -1,5 +1,5 @@
 import type { IsoTimestamp, SceneId } from '../../../core/model/index.ts'
-import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
+import { savedStateRefusal, type PluginRuntimeEvent } from '../../../simulation/protocol.ts'
 import { factsNow, factsOfStart, isShutDown, isStarting, leadState, partWasTooHot, procedureNow, startGoesOn, type Fact } from '../list.ts'
 import { afterTripProcedures, gasProcedure, gasProcedureAlarms, inletProcedure, inletProcedureAlarms, leadStates, outletProcedure, outletProcedureAlarms } from '../plant/after-trip.ts'
 import { createPerformance, createProtection, createRamps, createValueTable, type CompiledPlant, type PlantInstance, type PlantRuntime, type VariablePath } from '../plant-kit.ts'
@@ -42,7 +42,7 @@ export interface LfrUnit {
 /** One running unit: its values, its calculation and its rules, new or as a save left them. */
 export const createLfrUnit = (config: { readonly plant: CompiledPlant; readonly sceneId: SceneId; readonly saved?: UnitSave }): LfrUnit => {
   const { plant, saved } = config
-  if (saved !== undefined && saved.plantVersion !== plantVersion(plant)) throw new Error(anotherVersion)
+  if (saved !== undefined && saved.plantVersion !== plantVersion(plant)) throw savedStateRefusal(anotherVersion)
   const start = plant.ownCalculation!.operatingPointValues
   const table = createValueTable(plant, (_component, path) => start.get(path)!, undefined, saved?.waiting.map(({ path, value }) => ({ type: 'setVariable', path, value })))
   const writable = plant.graph.variables.filter(variable => variable.descriptor.writable).map(variable => variable.path)

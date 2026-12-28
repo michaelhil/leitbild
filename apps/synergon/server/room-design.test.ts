@@ -7,13 +7,14 @@ import { unwritten, viewOf } from "./test-stored.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { carried as unpacked } from "./test-stored.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import { wallGaps } from "../shared/room-design.ts";
 import { roomWalls } from "../shared/room-shape.ts";
 import type { RoomCatalog } from "../shared/room.ts";
+letGoWhenDone();
 
 const dir = mkdtempSync(join(tmpdir(), "room-design-"));
 let catalog: RoomCatalog;

@@ -34,8 +34,9 @@ import type { AssessmentAttachment, Evidence, Settings } from "../shared/assessm
 import type { RoomCatalog } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom } from "./room-model.ts";
+letGoWhenDone();
 
 const FIXTURE = join(import.meta.dir, "fixtures", "assessment-v2-demo.json");
 const SCENE = "5c1e0a11-0d00-4000-8000-000000000001";

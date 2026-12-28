@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, isBody, momentOf, roadsOf, shownOf } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -91,3 +91,107 @@ test("the moment drawn lies a little behind the newest time told, runs as fast a
   // a time that came a little late says nothing; one far back means the session began anew
   expect(fast.hear(3.5, 1.02)).toBe(false); expect(fast.hear(0, 1.03)).toBe("anew"); expect(fast.at(1.03)).toBeCloseTo(0, 6);
 });
+
+test("going along: between two words a component is where it was on the way to where it is; the next one is the next name that is drawn", () => {
+  const at = (name: string, east: number, yaw: number, speed: number): Shown => ({ name, place: { east, north: 10, yaw }, speed, length: 4.5, size: [4.5, 1.8, 1.5], middle: 0, up: 0, says: {} });
+  const a = { time: 1, all: [at("/roads/b", 100, 3.1, 4), at("/roads/a", 0, 0, 0)] }, b = { time: 1.1, all: [at("/roads/b", 104, -3.1, 6), at("/roads/c", 50, 0, 1)] };
+  const half = placed("/roads/b", { a, b, part: .5 })!;
+  expect(half.place.east).toBe(102); expect(half.speed).toBe(5);
+  // it turns the short way round, over the back, not the long way through the front
+  expect(Math.abs(half.place.yaw)).toBeGreaterThan(3.1);
+  // past the second word it goes on as it went; one that came stands where it came, one that went where it was; one never named is nowhere
+  expect(placed("/roads/b", { a, b, part: 2 })!.place.east).toBe(108);
+  expect(placed("/roads/c", { a, b, part: .5 })!.place.east).toBe(50); expect(placed("/roads/a", { a, b, part: .5 })!.place.east).toBe(0); expect(placed("/roads/x", { a, b, part: .5 })).toBeUndefined();
+  expect(nextOf(["/roads/b", "/roads/a", "/roads/c"], "/roads/a")).toBe("/roads/b"); expect(nextOf(["/roads/b", "/roads/a"], "/roads/b")).toBe("/roads/a");
+  expect(nextOf(["/roads/b", "/roads/a"], undefined)).toBe("/roads/a"); expect(nextOf(["/roads/b"], "/roads/gone")).toBe("/roads/b"); expect(nextOf([], "/roads/a")).toBeUndefined();
+});
+
+test("a train: its visual names the sight and its track's the action; the sight is read as the page's told line reads one, and more track is asked for in time", () => {
+  const TRAIN: Visuals = { "3d": { body: "railway/electric-regional-train", size: [105.5, 3.2, 4.3], shows: { label: "label", sight: "sight" } } };
+  expect(sightOf(TRAIN)).toBe("sight"); expect(sightOf(CAR)).toBeUndefined(); expect(trackOf({ "3d": { track: "tell" } })).toBe("tell"); expect(trackOf(TRAIN)).toBeUndefined(); expect(trackOf({ "3d": { track: 7 } })).toBeUndefined();
+  // a stretch as the session tells it: "type" is added, and the page's own reader takes it
+  const flat = (from: number) => [11.2 + from, 59.2, 20, 11.21 + from, 59.2, 20, 11.22 + from, 59.2, 21];
+  const told = { tracks: { "a-1": { long: 1130, at: flat(0) }, "a-b": { long: 1130, at: flat(.02) }, "b-1": { long: 1130, at: flat(.04) } }, spans: [], masts: [], signs: [], gates: [], gaps: [], floors: [], next: "b-c" };
+  const word = courseIn({ ...told, type: "line" })!, course = new Course(word); expect(Object.keys(word.tracks)).toEqual(["a-1", "a-b", "b-1"]);
+  const sight = { own: "train-1", when: 2900, rate: 1, lit: {}, shut: [], bodies: [{ id: "train-1", way: [["a-1", 264.5, 570]], front: 155.5, run: 0, speed: 0, gain: 0, long: 105.5, model: "electric-regional-train" }, { id: "train-2", way: [["far-off", 0, 300]], front: 100, run: 0, speed: 3, gain: 0, long: 105.5 }] };
+  // who looks is the body the sight calls its own; a body on a track this page has not been told yet is left out, not guessed
+  const read = sightIn(framedSight(sight), course)!;
+  expect(read).toMatchObject({ seat: "train-1", when: 2900, rate: 1, sound: true }); expect(read.bodies.map((b) => b.id)).toEqual(["train-1"]); expect(read.bodies[0]!.model).toBe("electric-regional-train");
+  for (const no of [undefined, null, 7, [], { bodies: [] }, { own: 7 }]) expect(framedSight(no)).toBeUndefined();
+  // more is wanted where little track is known after the one the train's front is on, or that one is not known; a train that says no track asks for nothing
+  const order = Object.keys(word.tracks), long = (id: string): number => course.tracks.get(id)?.long ?? 0, after = order.slice(1).reduce((sum, id) => sum + long(id), 0);
+  expect(after).toBeGreaterThan(0); expect(wantsMore(order[0], order, long, after)).toBe(false); expect(wantsMore(order[0], order, long, after + 1)).toBe(true);
+  expect(wantsMore(order.at(-1), order, long, 1)).toBe(true); expect(wantsMore("b-1", order, long, 1)).toBe(true);
+  expect(wantsMore(undefined, order, long)).toBe(false); expect(wantsMore("", order, long)).toBe(false); expect(wantsMore(7, order, long)).toBe(false);
+  // a stretch is dropped once the front is two stretches on: the one just behind stays, and a track in no stretch drops nothing
+  const three = [["a-1", "a-b"], ["b-1", "b-c"], ["c-1"]];
+  expect(behind("a-b", three)).toBe(0); expect(behind("b-1", three)).toBe(0); expect(behind("c-1", three)).toBe(1); expect(behind("nowhere", three)).toBe(0); expect(behind(undefined, three)).toBe(0);
+});
+
+test("a machine whose engine tells how it is tilted and where its joints are: put as told, posed by what its visual follows, its hands under the names its action takes", () => {
+  const LOADER: Visuals = { "3d": { body: "machine/wheel-loader", size: [9.18, 3.4, 3.71], middle: .5, steps: .1, action: "move the levers", hands: { wheel: "turn", go: "go" }, shows: { label: "label", speed: "ahead", pitch: "pitch", roll: "roll", lifted: "lifted", bend: "bend", "wheel-front-left": "turns of the front left wheel" } } };
+  const held: Held = { name: "/loader", of: "quarry/wheel-loader", contains: ["/loader/stone-work"], parameters: { label: "Loader" }, variables: { at: { lon: 11.4742, lat: 59.0045, up: .02, turn: 236.9 }, pitch: 5, roll: -2, ahead: -1.5, speed: 5.4, lifted: .4, bend: 12, "turns of the front left wheel": .49, does: "x" } };
+  const s = shownOf(held, LOADER)!;
+  expect(s).toMatchObject({ body: "wheel-loader", speed: -1.5, label: "Loader", middle: .5, up: .02 });
+  // nose down is told as more; the page turns a nose up as more
+  expect(s.tilt!.pitch).toBeCloseTo(-5 * Math.PI / 180); expect(s.tilt!.roll).toBeCloseTo(-2 * Math.PI / 180);
+  // the numbers its visual follows, each by the picture's name: not what the component tells besides, and not under the variable's name
+  expect(s.says).toEqual({ speed: -1.5, pitch: 5, roll: -2, lifted: .4, bend: 12, "wheel-front-left": .49 });
+  expect(handsOf(LOADER)).toEqual({ wheel: "turn", go: "go" }); expect(handsOf(CAR)).toEqual({ wheel: "wheel", go: "go" }); expect(actionOf(LOADER)).toBe("move the levers");
+  // one whose visual names no tilt is laid on the page's ground as before, its place the middle of its size, and what its place says of `up` moves nothing
+  const car = shownOf({ name: "/car", of: "traffic/car", contains: [], variables: { at: { lon: 11.39, lat: 59.125, up: 3 }, speed: 2 } }, CAR)!; expect(car.tilt).toBeUndefined(); expect(car.middle).toBe(0); expect(car.says).toEqual({ speed: 2 });
+  // a tilt that is named and not told yet is level; a place that says no `up` is on the ground
+  const bare = shownOf({ ...held, variables: { at: { lon: 11.4742, lat: 59.0045 } } }, LOADER)!; expect(bare.tilt).toEqual({ pitch: 0, roll: 0 }); expect(bare.up).toBe(0);
+  const joints = { J_lift: { by: "lifted", times: 1 }, J_steer: { by: "bend", times: Math.PI / 180 }, J_wheel: { by: "wheel-front-left", times: 2 * Math.PI }, J_none: { by: "not told", times: 1 } };
+  const was = { lifted: .2, bend: 10, "wheel-front-left": .49 }, now = { lifted: .4, bend: 12, "wheel-front-left": -.49 }, half = posed(joints, was, now, .5);
+  expect(half.J_lift).toBeCloseTo(.3); expect(half.J_steer).toBeCloseTo(11 * Math.PI / 180); expect(half).not.toHaveProperty("J_none");
+  // a wheel goes the short way round: from .49 of a turn on to .51, which is told as -.49. Half way it is at half a turn, whichever way that is said
+  expect(Math.cos(half.J_wheel!)).toBeCloseTo(-1); expect(Math.sin(half.J_wheel!)).toBeCloseTo(0); expect(Math.abs(half.J_wheel!)).toBeCloseTo(Math.PI);
+  expect(posed(joints, undefined, now, .3).J_lift).toBeCloseTo(.4); expect(posed(joints, was, now, 2).J_lift).toBeCloseTo(.4);
+  // a picture is owed only while a joint is on its way: a number no joint goes by does not ask for one
+  expect(differs(joints, was, now)).toBe(true); expect(differs(joints, now, { ...now, fuel: 3 })).toBe(false); expect(differs(joints, undefined, now)).toBe(false);
+  // a body is posed only where a joint of it goes by something the visual follows: a car's wheels go by its speed as before
+  expect(jointed(joints, s.says)).toBe(true); expect(jointed(joints, car.says)).toBe(false); expect(jointed({}, s.says)).toBe(false); expect(jointed(undefined, s.says)).toBe(false);
+});
+
+test("what a component in a machine offers: each action the look says may be requested that takes nothing and tells no more than a sentence, in the look's order", () => {
+  const work: Held = { name: "/loader/stone-work", of: "quarry/stone-work", contains: [], "may be requested": ["dig", "empty", "weigh", "load to", "gone"] };
+  const acts = { empty: {}, dig: {}, weigh: { tells: { sort: "number" } }, "load to": { with: { tonnes: { sort: "number" } } }, never: {} };
+  // not one that tells more than a sentence, not one that takes something, not one its definition does not say, and not one the role may not request
+  expect(offeredOf(work, acts)).toEqual(["dig", "empty"]);
+  expect(offeredOf({ ...work, "may be requested": [] }, acts)).toEqual([]); expect(offeredOf({ name: "/x", contains: [] }, acts)).toEqual([]); expect(offeredOf(undefined, acts)).toEqual([]); expect(offeredOf(work, undefined)).toEqual([]);
+});
+
+test("where what is inside is: worked out from the look's own place and each place on the way, as the session's own sum has it", () => {
+  // the numbers are the session's own for this scenario (`further`, `atOf` and `told` of packages/scenario/src/where.ts, run once on it): a machine
+  // moved and turned by its engine with parts two deep, one that stands as put, one whose engine says a place on the earth, and things in metres
+  const use: Use = { contains: { work: { at: { lon: 11.4741, lat: 59.0042, up: 109.1 }, contains: {
+    loader: { at: { pos: [12, -7, .4], turn: 30 }, variables: { at: { pos: [20.5, 3.25, 1.2], turn: 127.5 } }, contains: { boom: { at: { pos: [2.1, 0, 1.6] }, contains: { bucket: { at: { pos: [3.3, .2, -.9], turn: 15 } } } } } },
+    parked: { at: { pos: [12, -7, .4], turn: 30 }, contains: { seat: { at: { pos: [.5, .4, 2] } } } },
+    truck: { at: { pos: [1, 1, 0] }, variables: { at: { lon: 11.4748, lat: 59.0046, up: 110.2, turn: 250 } }, contains: { body: { at: { pos: [-1.5, 0, 1.1], turn: 0 } } } } } },
+    table: { at: { pos: [4, 2, 0], turn: 90 }, contains: { cup: { at: { pos: [1, 0, .8] } } } }, loose: { contains: { thing: {} } } } };
+  const all = allIn("/", use), where = (name: string) => all.get(name)!.where;
+  expect(where("/")).toBeUndefined(); expect(where("/work")).toEqual({ lon: 11.4741, lat: 59.0042, up: 109.1, turn: 0 });
+  expect(where("/work/loader")).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
+  expect(where("/work/loader/boom")).toEqual({ lon: 11.474435299, lat: 59.004244162, up: 111.9, turn: 127.5 });
+  expect(where("/work/loader/boom/bucket")).toEqual({ lon: 11.474397488, lat: 59.004266586, up: 111, turn: 142.5 });
+  expect(where("/work/parked")).toEqual({ lon: 11.474309326, lat: 59.004137118, up: 109.5, turn: 30 }); expect(where("/work/parked/seat")).toEqual({ lon: 11.474313391, lat: 59.004142476, up: 111.5, turn: 30 });
+  // one whose engine says a place on the earth is there by that, and is told no `where`; what is in it is counted from there
+  expect(where("/work/truck")).toBeUndefined(); expect(where("/work/truck/body")).toEqual({ lon: 11.474808949, lat: 59.004612662, up: 111.3, turn: 250 });
+  // nothing around says a place on the earth: metres from "/"; and nothing says where at all: no `where`
+  expect(where("/table")).toEqual({ pos: [4, 2, 0], turn: 90 }); expect(where("/table/cup")).toEqual({ pos: [4, 3, .8], turn: 90 }); expect(where("/loose/thing")).toBeUndefined();
+  // a look at the machine alone begins with the `where` the look tells of it: its parts come to the same places, within what its rounding and
+  // the earth's bend leave over some metres (2 cm), and the look's own `where` stays as told
+  const alone = allIn("/work/loader", { ...use.contains!.work!.contains!.loader!, where: { lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 } });
+  expect(alone.get("/work/loader")!.where).toEqual({ lon: 11.474457599, lat: 59.004229195, up: 110.3, turn: 127.5 });
+  for (const name of ["/work/loader/boom", "/work/loader/boom/bucket"]) { const a = placeOf(alone.get(name)!.where)!, b = placeOf(where(name))!; expect(Math.hypot(a.east - b.east, a.north - b.north)).toBeLessThan(.02); expect(a.yaw).toBeCloseTo(b.yaw, 9); expect((alone.get(name)!.where as { up: number }).up).toBeCloseTo((where(name) as { up: number }).up, 9); }
+  // a moved machine tells only itself: laid over what was held, its parts are somewhere else at once
+  const moved = allIn("/", laidOver(use, { contains: { work: { contains: { loader: { variables: { at: { pos: [21.5, 3.25, 1.2], turn: 127.5 } } } } } } }));
+  const was = placeOf(where("/work/loader/boom/bucket"))!, now = placeOf(moved.get("/work/loader/boom/bucket")!.where)!; const went = Math.hypot(now.east - was.east, now.north - was.north);
+  // a metre of the session: it counts a degree of longitude on a ball, which at 59 degrees north is a quarter of a hundredth short of the grid's
+  expect(went).toBeGreaterThan(.995); expect(went).toBeLessThan(1.005);
+  expect(moved.get("/work/parked/seat")!.where).toEqual(where("/work/parked/seat"));
+  // and what is drawn reads it: a part with a body is put where the sum says
+  expect(shownOf(all.get("/work/parked")!, CAR)!.place.east).toBeCloseTo(national(11.474309326, 59.004137118)[0], 6);
+});
+

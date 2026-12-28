@@ -15,9 +15,10 @@ import { figureMarks, type Mark } from "../viewer/src/assess-figure.ts";
 import { sayValue } from "../viewer/src/assess-geometry.ts";
 import { roomShapes, sayMeasured } from "../viewer/src/assess-room.ts";
 import { createViewingCheck } from "./assess.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+letGoWhenDone();
 
 const shown = (unit: ValueUnit, value: number, limits: Limits, signed = false) => { const s = shownValue(unit, value, limits, wordOf(value, limits)); return [s, sayShown(unit, s, signed)]; };
 

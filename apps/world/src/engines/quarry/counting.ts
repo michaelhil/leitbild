@@ -22,8 +22,13 @@ export const taskOf = (parameters: Named<Data>, variables: Named<Data>): TaskDat
     } }),
   }
 }
+const clock = (seconds: number): string => `${Math.floor(Math.round(seconds) / 60)} min ${Math.round(seconds) % 60} s`
+/** What it has come to, in a sentence: said anew only when it begins and when it ends, so that a view may show it whenever it changes. */
+const cameTo = ({ tonnes, minutes, state }: TaskData): string => (state?.ended === 'done' ? `The task is done: ${state.broughtT.toFixed(1)} t were brought in ${clock(state.spentS)}.`
+  : state?.ended === 'late' ? `The time is over: ${state.broughtT.toFixed(1)} of ${tonnes} t were brought in ${minutes} min.`
+  : `The task runs: ${tonnes} t are to be brought within ${minutes} min.`)
 /** What a look tells of it. */
-export const toldOf = ({ state }: TaskData): Named<Data> => (state === undefined ? { does: 'waits' } : {
-  does: state.ended ?? 'runs', spent: state.spentS, counted: state.load, loaded: state.loadedT, brought: state.broughtT, elsewhere: state.elsewhereT,
+export const toldOf = (task: TaskData): Named<Data> => { const { state } = task; return (state === undefined ? { does: 'waits' } : {
+  does: state.ended ?? 'runs', 'came to': cameTo(task), spent: state.spentS, counted: state.load, loaded: state.loadedT, brought: state.broughtT, elsewhere: state.elsewhereT,
   work: Object.fromEntries(Object.entries(state.work).map(([name, { movedS, stoodS, emptyS }]) => [name, { moved: movedS, stood: stoodS, nobody: emptyS }])),
-})
+}) }

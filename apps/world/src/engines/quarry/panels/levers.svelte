@@ -4,7 +4,7 @@
   import { inWords } from '../../../views/visuals.ts'
 
   /**
-   * The driver of a machine: what the machine does and carries, where it points, its levers, and what can be done with stone. A lever goes while a button or
+   * The driver of a machine: what the machine does and carries, where it points, its levers, what can be done with stone, and what the last digging or emptying came to. A lever goes while a button or
    * its key is held. As long as any is held, one request stays open; its last data are the levers at rest, so that a machine
    * nobody holds stands. `held` is the role, and the machine is what contains it.
    */
@@ -19,7 +19,7 @@
     { name: 'Left', keys: ['KeyA', 'ArrowLeft'], lever: 'turn', to: 1 }, { name: 'Forward', keys: ['KeyW', 'ArrowUp'], lever: 'go', to: 1 }, { name: 'Right', keys: ['KeyD', 'ArrowRight'], lever: 'turn', to: -1 },
     { name: 'Horn', keys: ['KeyH'], lever: 'horn', to: 1 }, { name: 'Back', keys: ['KeyS', 'ArrowDown'], lever: 'go', to: -1 }, { name: 'Brake', keys: ['Space'], lever: 'brake', to: 1 },
   ] as const
-  const machine = $derived(held.name.slice(0, held.name.lastIndexOf('/'))), work = $derived(`${machine}/stone-work`), now = $derived(all.get(machine)?.variables ?? {}), does = $derived(all.get(work)?.variables?.does)
+  const machine = $derived(held.name.slice(0, held.name.lastIndexOf('/'))), work = $derived(`${machine}/stone-work`), now = $derived(all.get(machine)?.variables ?? {}), does = $derived(all.get(work)?.variables?.does), came = $derived(all.get(work)?.variables?.['came to'])
   /** Only a loader digs. */
   const actions = $derived((all.get(machine)?.of?.startsWith('quarry/tipper-truck') ? ['empty'] : ['dig', 'empty']).filter(action => may(work, action)))
   /** Where it points, from north and clockwise, as a compass has it; `turn` goes the other way round. */
@@ -64,6 +64,7 @@
 <div class="stone">
   {#each actions as action (action)}<button type="button" onclick={() => { void request(work, action) }}>{action === 'dig' ? 'Dig' : 'Empty'}</button>{/each}
 </div>
+{#if typeof came === 'string'}<p aria-live="polite">{came}</p>{/if}
 
 <style>
   dl { display: flex; gap: 16px; margin: 0; } dt { font-size: 12px; } dd { margin: 0; font-variant-numeric: tabular-nums; }

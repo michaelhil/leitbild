@@ -8,7 +8,7 @@ import { sectionOf } from '../../../views/display/messages.ts'
 import { type Drawn, type ReadAs, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy } from '../../../views/display/readings.ts'
 import { allIn, laidOver } from '@leitbild/view'
 import { tellAlarms } from '../../alarms.ts'
-import { definitions as displays, faultsOf, fileOf, FOLDER, lacks, leftOut, SHELF, written } from '../tools/write-displays.ts'
+import { definitions as displays, faultsOf, fileOf, FOLDER, lacks, secondWays, SHELF, written } from '../tools/write-displays.ts'
 import { start, store } from './definitions.ts'
 
 const form = 'definition/1' as const
@@ -95,8 +95,17 @@ test('every binding names a variable that its part has, and every part that is d
     return [...ways].filter(([, its]) => its.size > 1).map(([ref]) => `${short(one)}: ${ref}`)
   })
   expect(twice).toEqual([])
+  // A second way has a name of its own that no reading of the display has as its variable, and says a variable that the display reads
+  // under its own name too: how far a valve is open stands beside the word for it.
+  const astray = shown.flatMap(one => {
+    const drawn = drawnOf(one)
+    const all: readonly (Pick<Row, 'ref'> & ReadAs)[] = [...rowsIn(one), ...(drawn?.nodes ?? []).flatMap(node => [...node.bindings, ...(node.stop?.far.flatMap(far => far.bindings) ?? [])]), ...(drawn?.edges ?? []).flatMap(edge => edge.bindings)]
+    const own = new Set(all.filter(({ variable }) => variable === undefined).map(({ ref }) => ref))
+    return all.filter(({ ref, variable }) => variable !== undefined && (own.has(ref) || !own.has(variable) || !ref.startsWith(`${variable} `))).map(({ ref }) => `${short(one)}: ${ref}`)
+  })
+  expect(astray).toEqual([])
   const sorts = new Map<string, number>()
-  for (const { ref, what } of leftOut) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*$/, '').replace(/ ".*"$/, '')} by ${ref.slice(ref.indexOf('.') + 1)}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
+  for (const { ref, what } of secondWays) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*$/, '').replace(/ ".*"$/, '')} by ${ref.slice(ref.indexOf('.') + 1)}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
   expect(Object.fromEntries(sorts)).toEqual({ 'conducting of the box by position': 123, 'conducting of the line by electric-power': 7, 'conducting of the line by power': 14, 'the row by position': 11, 'the row by speed': 5 })
   // What today's picture reads and no variable of the plant tells: four small lines, and what is of the unit as a whole.
   expect(lacks.map(one => one.path).sort()).toEqual(['COLD-OX.flowKgPerS', 'HOT-RT.flowKgPerS', 'OX-COLD.flowKgPerS', 'VESSEL-HOT.flowKgPerS', 'csf.fuel-cooling', 'csf.heat-removal', 'csf.lead-liquid', 'csf.shutdown', 'csf.supply', 'mode'])
@@ -141,6 +150,11 @@ test('at full power every display taken in from the shelf reads all its values; 
   // No line is drawn as not known: one with a reading by it, one with none as open.
   expect(before.drawing!.segments.filter(({ value }) => value === 'closed-dash')).toEqual([])
   expect(before.of('core.outlet-temperature').value).toBeCloseTo(550, 0)
+  // A variable read in a second way: the word stands beside the number, and says the same. A valve is open from 95 %, shut up to 5 %.
+  const inWords = shown.flatMap(one => { const now = reads(one, 5); return now.readings.filter(({ ref }) => ref.endsWith('.position in words')).map(({ ref, value }) => ({ at: `${short(one)}: ${ref}`, value, number: now.of(ref.slice(0, -' in words'.length)).value as number })) })
+  expect(inWords.length).toBeGreaterThan(100)
+  expect(inWords.filter(({ value, number }) => value !== (number >= 95 ? 'on' : number <= 5 ? 'off' : 'between')).map(({ at }) => at)).toEqual([])
+  expect(new Set(inWords.map(({ value }) => value)).size).toBeGreaterThan(1)
   // An alarm about a part marks the box that reads the part: the cold pool is drawn inside the reactor, and nothing of it is written there.
   cold = 'the lead is cold'; await pass(1)
   const alarmed = reads(overview!, 6)

@@ -6,17 +6,24 @@
 //
 // The same forms as the model's own client for views (apps/world/src/views/{client,held,over-the-net}.ts). This page lies on another site and may not
 // import it, so what the page needs of it stands here once more; a change to the messages has to be made in both.
+//
+// A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
+// same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
+// read that package.
 
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data };
 type Named<T> = { readonly [name: string]: T };
 /** A component as a look tells it: only what this page reads. */
-export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
+export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be requested"?: readonly string[]; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
 /** A component as the page holds it, with its full name. */
 export type Held = Omit<Use, "contains"> & { readonly name: string; readonly contains: readonly string[] };
-export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
+export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
 /** What a definition says of how a view shows it, by the sort of view. */
 export type Visuals = Named<Named<Data>>;
 export type Message = Named<Data> & { readonly do: string };
+/** What a definition says of one of its actions, as far as this page reads it. */
+export type Acts = { readonly with?: Data; readonly tells?: Data };
+interface Defined { readonly of?: string; readonly visuals?: Visuals; readonly actions?: Named<Acts> }
 
 const inside = (name: string, inner: string) => name === "/" ? `/${inner}` : `${name}/${inner}`;
 /** What an answer says that differs, laid over what was held. Parameters and variables are told by name, all else whole; null is what is not there any more. */
@@ -26,10 +33,38 @@ export function laidOver(before: Use | undefined, said: Use): Use {
   if (said.contains) { const all: Record<string, Use | null> = { ...before?.contains }; for (const [name, use] of Object.entries(said.contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name] ?? undefined, use); now.contains = all; }
   return now as Use;
 }
-/** Every component in what is held, by its full name. */
-export function allIn(name: string, use: Use, all = new Map<string, Held>()): Map<string, Held> {
-  const { contains = {}, ...own } = use; all.set(name, { ...own, name, contains: Object.keys(contains).map((inner) => inside(name, inner)) });
-  for (const [inner, its] of Object.entries(contains)) if (its !== null) allIn(inside(name, inner), its, all);
+/** Metres of one degree of latitude, as the session counts. */ const DEGREE = 111_319.49;
+/** Where something is: on the earth, or in metres from what is around it; `turn` in degrees to the left. */
+type At = { readonly lon: number; readonly lat: number; readonly up?: number; readonly turn?: number } | { readonly pos: readonly [number, number, number]; readonly turn?: number };
+/** So far on the way in: a point of the earth, or "/" where nothing around says one; metres from there; how it is turned; whether anything said where. */
+export interface SoFar { readonly earth?: { readonly lon: number; readonly lat: number; readonly up: number }; readonly off: readonly [number, number, number]; readonly turn: number; readonly said: boolean }
+const NOTHING_SAID: SoFar = { off: [0, 0, 0], turn: 0, said: false }, exact = (x: number) => Math.round(x * 1e9) / 1e9 + 0, number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+/** A place as a look tells one; nothing for anything else. */
+const atIn = (x: Data | undefined): At | undefined => {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return undefined; const { lon, lat, up, turn, pos } = x as Named<Data>, more = { ...(number(turn) ? { turn } : {}) };
+  if (number(lon) && number(lat)) return { lon, lat, ...(number(up) ? { up } : {}), ...more };
+  return Array.isArray(pos) && pos.length === 3 && pos.every(number) ? { pos: pos as unknown as [number, number, number], ...more } : undefined;
+};
+/** One component further in: `at` as it says it itself, counted from what is around it. A place on the earth is never counted from anything. */
+const further = (so: SoFar, at: At | undefined): SoFar => {
+  if (!at) return so; const turn = at.turn ?? 0; if (!("pos" in at)) return { earth: { lon: at.lon, lat: at.lat, up: at.up ?? 0 }, off: NOTHING_SAID.off, turn, said: true };
+  const [x, y, z] = at.pos, a = so.turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  return { ...so, off: [so.off[0] + x * cos - y * sin, so.off[1] + x * sin + y * cos, so.off[2] + z], turn: so.turn + turn, said: true };
+};
+/** As a look would tell it: in degrees where it is on the earth or in something that is, else in metres from "/". */
+const told = ({ earth, off, turn }: SoFar): Data => {
+  const turned = exact(((turn % 360) + 360) % 360); if (!earth) return { pos: [exact(off[0]), exact(off[1]), exact(off[2])], turn: turned };
+  return { lon: exact(earth.lon + off[0] / (DEGREE * Math.max(Math.cos(earth.lat * Math.PI / 180), 1e-9))), lat: exact(earth.lat + off[1] / DEGREE), up: exact(earth.up + off[2]), turn: turned };
+};
+/** Every component in what is held, by its full name, the one looked at first. The look says `where` of that one alone; of each one inside it is
+ *  worked out here, as the session does it: from the place around it and where its engine has moved it to (its variable `at`), else where it is put.
+ *  One whose variable `at` is a place on the earth says where it is by that, and gets no `where`. The sum is carried down as it is, not as it is
+ *  told, so that nothing is rounded twice. */
+export function allIn(name: string, use: Use, all = new Map<string, Held>(), around?: SoFar): Map<string, Held> {
+  const { contains = {}, ...own } = use, moved = atIn(use.variables?.at), onEarth = !!moved && "lon" in moved;
+  const so = around === undefined ? further(NOTHING_SAID, onEarth ? moved : atIn(use.where)) : further(around, moved ?? atIn(use.at));
+  all.set(name, { ...own, ...(around !== undefined && so.said && !onEarth ? { where: told(so) } : {}), name, contains: Object.keys(contains).map((inner) => inside(name, inner)) });
+  for (const [inner, its] of Object.entries(contains)) if (its !== null) allIn(inside(name, inner), its, all, so);
   return all;
 }
 
@@ -48,7 +83,7 @@ export interface HeldRequest { change(sent: Named<Data>): void; close(): void }
 export class Line {
   /** The one socket for requests that stay open. It stays until `close`, so that a hand's next move waits for no way to be opened. */
   private requests?: { socket: WebSocket; waits: ((a: Answer) => void)[]; held: Set<{ begins(): void; lost(why: string): void }> };
-  private readonly known = new Map<string, Promise<Visuals | undefined>>();
+  private readonly known = new Map<string, Promise<Visuals | undefined>>(); private readonly defined = new Map<string, Promise<Defined | undefined>>();
   /** The proof of who the agent is, where the answer to the letting in gave one: a page of another site than the Host holds it itself and sends it with
    *  every message. A page of the Host's own site is given none: its browser holds it and adds it by itself. */
   private proof: string | undefined;
@@ -82,20 +117,28 @@ export class Line {
   roles(session: string) { return this.send({ do: "look", session }); }
   /** An action the session itself carries out (take, leave), with no role, or one of a component from a role; carried out once however often it is sent. */
   request(session: string, from: string | undefined, component: string, action: string, sent?: Named<Data>) { return this.send({ do: "request", session, component, action, once: newName(), ...(from === undefined ? {} : { from }), ...(sent ? { with: sent } : {}) }); }
+  /** A definition as a look at it tells it, as far as this page reads it. Nothing: not there, or not for this agent. */
+  private definition(name: string): Promise<Defined | undefined> {
+    let has = this.defined.get(name); if (has) return has;
+    has = this.send({ do: "look at definitions", name }).then((a) => { const d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as Defined : undefined; if (!d && a.because === "server") this.defined.delete(name); return d; });
+    this.defined.set(name, has); return has;
+  }
   /** The visuals of a definition with those of every definition it is of; what it says itself counts first. Nothing: not there, or not for this agent. */
   visuals(name: string): Promise<Visuals | undefined> {
     let has = this.known.get(name); if (has) return has;
     has = (async () => {
-      const a = await this.send({ do: "look at definitions", name }), d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as { of?: string; visuals?: Visuals } : undefined;
-      if (!d) { if (a.because === "server") this.known.delete(name); return undefined; }
+      const d = await this.definition(name); if (!d) { if (!this.defined.has(name)) this.known.delete(name); return undefined; }
       const base = d.of === undefined ? undefined : await this.visuals(d.of), all: Record<string, Named<Data>> = { ...base };
       for (const [sort, own] of Object.entries(d.visuals ?? {})) all[sort] = { ...base?.[sort], ...own };
       return all;
     })();
     this.known.set(name, has); return has;
   }
+  /** The actions of a definition with those of every definition it is of, each as far as this page reads it: what it takes and what it tells. */
+  async actions(name: string): Promise<Named<Acts>> { const d = await this.definition(name); return d ? { ...(d.of === undefined ? undefined : await this.actions(d.of)), ...d.actions } : {}; }
 
-  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. */
+  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. Held open, a look tells
+   *  everything in its component, however far in, each whole; a single look tells of what a component contains only what is directly in it. */
   async watch(session: string, from: string, told: () => void): Promise<Watch> {
     const first = await this.send({ do: "look", session, from }); if (!first.done) throw new Error(saidBy(first));
     const sees = (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");

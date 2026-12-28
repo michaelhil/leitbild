@@ -7,7 +7,7 @@
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
   import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
-  import { KEYS, type Hands, createHands, orderOf } from './hands.ts'
+  import { KEYS, type Hands, createHands, orderOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
   import { type Eye, bodyOf, eyeOf, eyeOver, visual3d } from './visual.ts'
@@ -110,9 +110,9 @@
   const nearName = $derived(near?.name), steers = $derived(visual?.action)
   let hands: Hands | undefined
   $effect(() => {
-    const name = nearName, action = steers, from = handsFrom
+    const name = nearName, action = steers, from = handsFrom, says = visual, specs = typeof action === 'string' ? nearOf?.actions?.[action]?.with : undefined
     if (name === undefined || typeof action !== 'string' || from === undefined) return
-    const now = createHands((order, hears) => session.hold(from, name, action, order, hears), answer => { said = answer })
+    const now = createHands((order, hears) => session.hold(from, name, action, sentBy(order, says, specs), hears), answer => { said = answer })
     hands = now
     return () => { now.off(); hands = undefined }
   })

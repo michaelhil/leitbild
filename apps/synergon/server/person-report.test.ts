@@ -6,10 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import { exampleSession } from "./scene-requests.ts";
+letGoWhenDone();
 
 let dir = "", catalog: RoomCatalog;
 beforeAll(async () => { dir = mkdtempSync(join(tmpdir(), "person-report-")); catalog = (await loadEditions(join(dir, "build"))).catalog; }, 120_000);
