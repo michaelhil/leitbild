@@ -197,6 +197,7 @@ test('the address says a session and its roles; and ways are read from data', ()
   const address = addressOf('7kq2', ['/desk', '/ferry/bridge'])
   expect(address).toBe('?session=7kq2&role=/desk&role=/ferry/bridge')
   expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'], component: undefined, theme: undefined })
+  expect([addressOf('7kq2', ['/desk'], 'dark'), addressOf(undefined, [], 'dark'), addressOf(), addressAt('map', '7kq2', '/a', '/desk', 'dark')]).toEqual(['?session=7kq2&role=/desk&theme=dark', '?theme=dark', '?', '../map/?session=7kq2&component=/a&role=/desk&theme=dark'])
   expect(['dark', 'light', 'blue'].map(theme => readAddress(`?theme=${theme}`).theme)).toEqual(['dark', 'light', undefined])
   const at = { lon: 10, lat: 59 }
   expect(linesIn({ lines: [{ points: [{ at, name: 'A' }, { at, stop: { name: 'B' } }, { at }] }, { points: 3 }] })).toEqual([[{ at, name: 'A' }, { at, name: 'B' }, { at }]])

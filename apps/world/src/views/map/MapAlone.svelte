@@ -34,7 +34,7 @@
 </script>
 
 <main aria-label="Map">
-  <div class="map" class:old={its?.old === true && screen === undefined} bind:this={place}></div>
+  <div class="map" class:dark={ground.isDark} class:old={its?.old === true && screen === undefined} bind:this={place}></div>
   {#if now !== undefined && 'why' in now}<p role="alert">{now.why}</p>
   {:else if screen === undefined}
     {#if its?.old}<p role="status">Old: this is what was so at {timeInWords(its.time, undefined)}. Nothing newer is told.</p>
@@ -44,6 +44,6 @@
 </main>
 
 <style>
-  main { position: fixed; inset: 0; } .map { position: absolute; inset: 0; background: #cfdfe8; } .old { opacity: 0.45; }
+  main { position: fixed; inset: 0; } .map { position: absolute; inset: 0; background: var(--plain, #cfdfe8); } .old { opacity: 0.45; }
   p { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 40px); padding: 4px 8px; border-radius: 4px; background: var(--panel); }
 </style>

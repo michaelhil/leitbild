@@ -9,9 +9,12 @@ export const readAddress = (search: string): Address => {
   const said = new URLSearchParams(search), theme = said.get('theme')
   return { session: said.get('session') ?? undefined, scenario: said.get('scenario') ?? '', roles: said.getAll('role'), component: said.get('component') ?? undefined, theme: theme === 'dark' || theme === 'light' ? theme : undefined }
 }
+/** What the address of this page says of dark and light, for every address the page makes. */
+export const themeHere = (): string | undefined => document.documentElement.dataset.theme
+const andTheme = (theme: string | undefined): string[][] => (theme === undefined ? [] : [['theme', theme]])
 /** The address of a session from these roles; with no session, of the list of sessions. Names stay readable in it. */
-export const addressOf = (session?: string, roles: readonly string[] = []): string =>
-  session === undefined ? '?' : `?${new URLSearchParams([['session', session], ...roles.map(role => ['role', role])])}`.replaceAll('%2F', '/')
+export const addressOf = (session?: string, roles: readonly string[] = [], theme?: string): string =>
+  `?${new URLSearchParams([...(session === undefined ? [] : [['session', session], ...roles.map(role => ['role', role])]), ...andTheme(theme)])}`.replaceAll('%2F', '/')
 /** The address of another view of a session, at one component of it, from the page of a view. */
-export const addressAt = (view: string, session: string, component: string, role: string): string =>
-  `../${encodeURIComponent(view)}/?${new URLSearchParams([['session', session], ['component', component], ['role', role]])}`.replaceAll('%2F', '/')
+export const addressAt = (view: string, session: string, component: string, role: string, theme?: string): string =>
+  `../${encodeURIComponent(view)}/?${new URLSearchParams([['session', session], ['component', component], ['role', role], ...andTheme(theme)])}`.replaceAll('%2F', '/')

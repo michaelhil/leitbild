@@ -16,10 +16,12 @@ button:disabled { cursor: default; opacity: .55; }
 h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .quiet { color: var(--quiet); }
 .wrong { color: var(--wrong); }
+/* A plain ground on a dark page (ground.ts). */
+.dark { --plain: #1c2b3a; --name: #e7edf5; --glow: #0e1521; }
 /* What the drawings put on the map. */
 .mark { --mark: #475467; position: absolute; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .mark svg { width: 20px; height: 20px; }
-.mark span, .place { font-size: 12px; font-weight: 600; color: #17202a; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+.mark span, .place { font-size: 12px; font-weight: 600; color: var(--name, #17202a); text-shadow: 0 0 3px var(--glow, #fff), 0 0 3px var(--glow, #fff), 0 0 3px var(--glow, #fff); white-space: nowrap; }
 .mark span { position: absolute; bottom: 36px; }
 .mark i { position: absolute; inset: -14px; pointer-events: none; }
 .mark i::before { content: ''; position: absolute; left: 50%; top: 0; translate: -50% 0; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid var(--mark); }

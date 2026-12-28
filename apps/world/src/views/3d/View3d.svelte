@@ -1,7 +1,7 @@
 <script lang="ts">
   import { type Answer, type Definition, type SessionForm, scenarioOf } from '@leitbild/scenario'
   import { type Client, type InSession, type Screen, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
-  import { addressOf } from '../scenario/address.ts'
+  import { addressOf, themeHere } from '../scenario/address.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
@@ -38,7 +38,7 @@
     shown.hear(seen, definitions, watch.time, performance.now() / 1000)
     told += 1
   }
-  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, watches.map(({ from }) => from)))
+  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, watches.map(({ from }) => from), themeHere()))
   const watch = async (from: string, opens: boolean): Promise<void> => {
     let one: Watch | undefined
     const answer = await session.watch(from, () => {
@@ -137,7 +137,7 @@
 <svelte:document onvisibilitychange={() => { if (document.hidden) off() }} />
 
 <div class="page">
-  <div class="ground" bind:this={place}></div>
+  <div class="ground" class:dark={ground.isDark} bind:this={place}></div>
   {#if screen === undefined}<aside>
     {#if watches.length > 0}<strong>{timeInWords(time, about?.date)}</strong>{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. What you see stands still. Trying again.</p>{/if}
@@ -168,7 +168,7 @@
 </div>
 
 <style>
-  .page { position: relative; height: 100dvh; overflow: hidden; } .ground { position: absolute; inset: 0; background: #cfdfe8; }
+  .page { position: relative; height: 100dvh; overflow: hidden; } .ground { position: absolute; inset: 0; background: var(--plain, #cfdfe8); }
   aside { position: absolute; top: 12px; left: 12px; display: grid; gap: 14px; box-sizing: border-box; width: 260px; max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
   strong { font-size: 22px; font-variant-numeric: tabular-nums; } section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; } .many { display: flex; flex-wrap: wrap; gap: 6px; }
   .hands { position: absolute; right: 60px; bottom: 34px; display: flex; gap: 8px; touch-action: none; user-select: none; } .hands button { width: 56px; height: 56px; font-size: 22px; box-shadow: 0 1px 6px rgb(0 0 0 / .3); } .hands .down { background: var(--accent); color: #fff; }

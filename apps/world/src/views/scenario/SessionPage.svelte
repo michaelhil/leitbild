@@ -4,7 +4,7 @@
   import { type Client, type InSession, type Watch, asSentence, mineIn, saidBy, seenIn } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { lineInWords, otherViews, timeInWords } from '../visuals.ts'
-  import { addressAt, addressOf } from './address.ts'
+  import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
@@ -92,7 +92,7 @@
   /** The definitions of what came: what it means and how it is shown stand there and not in a look. */
   const learnAll = (): void => { for (const { of } of seenBy(watches).values()) learn(of) }
   /** The address says the session and the roles this agent has in it, so that it can be opened again, or sent to another. */
-  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, [...watches].sort((a, b) => Number(asked.includes(b.from)) - Number(asked.includes(a.from))).map(({ from }) => from)))
+  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, [...watches].sort((a, b) => Number(asked.includes(b.from)) - Number(asked.includes(a.from))).map(({ from }) => from), themeHere()))
   const watch = async (from: string, opens: boolean): Promise<void> => {
     let one: Watch | undefined
     const answer = await session.watch(from, now => {
@@ -139,7 +139,7 @@
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { session: { speed } }) }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
-  const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name)) }))
+  const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
 
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
@@ -223,7 +223,7 @@
       </section>
     {/if}
   </aside>
-  <div class="ground"><div class="map" bind:this={place}></div>{#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
+  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>{#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>
 
@@ -232,7 +232,7 @@
   aside { display: grid; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
-  .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: #cfdfe8; }
+  .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
   .across { display: grid; align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-top: 1px solid var(--edge); background: var(--panel); }
   @media (max-width: 760px) {
