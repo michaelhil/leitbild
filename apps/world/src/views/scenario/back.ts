@@ -16,3 +16,5 @@ export const hearsEarlier = (): ((time: number | undefined) => boolean) => {
   let last: number | undefined
   return time => { const is = time !== undefined && last !== undefined && time < last; last = time; return is }
 }
+/** After so many milliseconds a page looks at "/" again: it tells every role the day and the speed (58), and is not held open by all. */
+export const LOOKS_AGAIN = 60_000

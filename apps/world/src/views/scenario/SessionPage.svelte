@@ -8,7 +8,7 @@
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
-  import { hearsEarlier } from './back.ts'
+  import { LOOKS_AGAIN, hearsEarlier } from './back.ts'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
@@ -172,13 +172,15 @@
   })
   $effect(() => { drawn?.show(shown, pointed) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
-  /** The time the session went back to. */
-  let went = $state<number>()
+  /** Counts the looks at "/": one more when an earlier time is told, and once a minute. And the time the session went back to. */
+  let looks = $state(0), went = $state<number>()
   const earlier = hearsEarlier()
-  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) went = time })
+  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) { went = time; untrack(() => { looks += 1 }) } })
+  $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
+    void looks
     void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(async looks => {
       // A role that does not see the whole is not told what it is of: the list of this agent's own sessions says it.
       const its = looks.length === 0 || looks.some(({ seen }) => seen?.of !== undefined) ? undefined : mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.scenario

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { type Answer, type Definition, type SessionForm, scenarioOf } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { addressOf, themeHere } from '../scenario/address.ts'
+  import { LOOKS_AGAIN, hearsEarlier } from '../scenario/back.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
@@ -41,6 +43,8 @@
   /** The role this view was opened from last: the address says that one alone. */
   let openedFrom: string | undefined
   const readdress = (): void => history.replaceState(null, '', addressOf(session.name, inLink(openedFrom, watches.map(({ from }) => from)), themeHere()))
+  /** Every role is told the day and the time at "/" (58). */
+  const lookAround = async (from: string): Promise<void> => { about = seenIn(await session.look(from, { component: '/' }))?.session ?? about }
   const watch = async (from: string, opens: boolean): Promise<Answer> => {
     let one: Watch | undefined
     const answer = await session.watch(from, () => {
@@ -54,7 +58,7 @@
     watches = [...watches.filter(each => each.from !== from), answer]
     if (opens) openedFrom = from
     hear(answer), readdress()
-    about = seenIn(await session.look(from, { component: '/' }))?.session ?? about
+    await lookAround(from)
     if (opens) await opensFrom(from, answer)
     return { done: true }
   }
@@ -103,6 +107,10 @@
   }
 
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
+  // Looked at again when an earlier time is told, since the session may be of another day then, and once a minute.
+  const earlier = hearsEarlier(), again = (): void => { const from = untrack(() => watches[0]?.from); if (from !== undefined) void lookAround(from) }
+  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) again() })
+  $effect(() => { const every = setInterval(again, LOOKS_AGAIN); return () => clearInterval(every) })
   $effect(() => {
     if (place === undefined) return
     const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }), rate: () => screen?.rate, first: () => { drawn = true } })
