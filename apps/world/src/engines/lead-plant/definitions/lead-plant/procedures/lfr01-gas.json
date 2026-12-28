@@ -192,10 +192,10 @@
         "label": "Have the moisture meter changed",
         "does": [
           "Put every steam generator on \"In service\".",
-          "Tell the person in charge that the moisture meter is off. There is no control for it here.",
+          "Press \"Have the moisture meter changed\", under \"All controls\".",
           "After the change, is moisture back at about 20 ppm?"
         ],
-        "cautions": ["The meter is changed out in the plant. You are told when that is done."],
+        "cautions": ["The meter is changed out in the plant. That takes about 20 minutes, and its button says how many are left."],
         "otherwise": [
           "1. Until the meter is changed, read the hydrogen every 5 minutes.",
           "2. IF hydrogen goes above 10 ppm and was not sent through the lead, THEN a tube leaks as well."

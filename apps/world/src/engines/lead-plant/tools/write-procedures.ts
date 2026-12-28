@@ -90,6 +90,9 @@ const ON_A_SESSIONS_PAGE: readonly (readonly [string, string])[] = [
   ['"By the assemblies" is their mean.', '"Core outlet lead, by the assemblies" is their mean.'],
   ['AND "By the assemblies" agrees', 'AND "Core outlet, by the assemblies" agrees'],
   ['"Core outlet, higher" and its margin to the reactor trip go by the higher of A and B', 'The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B'],
+  // People sent out: on the old page the card of the part says how long they still need, on the page of a session the button does.
+  [' and the card "Heating and gas" says how many are left.', ' and its button says how many are left.'],
+  [' and the card "Reactor" says how many are left.', ' and its button says how many are left.'],
   // The pages of limits, whose sections stand under the steps as their reasons. "The page" there is the old plant's page "Hot or frozen".
   [' comes when the page reckons less than 8 hours', ' comes when "Hot or frozen" reckons less than 8 hours'],
   ['The page reckons with everything left as it is', '"Hot or frozen" reckons with everything left as it is'],
