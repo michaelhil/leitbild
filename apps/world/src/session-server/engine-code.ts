@@ -6,8 +6,9 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type Engine, type EngineCode, type FileForm, type Named, isPart, isRefusal } from '@leitbild/scenario'
+import { type Engine, type EngineCode, type FileForm, type Named, type Read, isPart, isRefusal } from '@leitbild/scenario'
 import { codeInWorker } from './in-worker.ts'
+import { type OnFiles, askingOn } from './on-files.ts'
 
 /** From how many real seconds on, and how often at most, it is told that an engine worked and let nothing else run. */
 const HELD = 0.25, TOLD_EVERY = 60
@@ -27,19 +28,27 @@ const watched = (name: string, tell: (words: string) => void): ((engine: Engine)
   })
 }
 
-/** The code by its name. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
-export const engineCodeIn = async (folder: string, engineHas: number, tell: (words: string) => void): Promise<Named<EngineCode>> => {
+/** The engine, with what it reads as `reads` makes it. */
+const reading = (engine: Engine, reads: (read: Read) => Read): Engine => ({
+  ...engine, compute: (to, read) => engine.compute(to, reads(read)),
+  ...(engine.carryOut && { carryOut: (request, read) => engine.carryOut!(request, reads(read)) }),
+  ...(engine.carries && { carries: read => engine.carries!(reads(read)) }),
+})
+
+/** The code by its name; `work` does what it works out of its large files. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
+export const engineCodeIn = async (folder: string, engineHas: number, tell: (words: string) => void, work: OnFiles): Promise<Named<EngineCode>> => {
   const found: { [name: string]: EngineCode } = {}
   for await (const path of new Bun.Glob('*/engine.ts').scan({ cwd: folder })) {
     const name = path.split(/[\\/]/)[0]!
     if (!isPart(name)) throw new Error(`the folder ${name} in ${folder} is no name of code: small letters, digits, and inside it single spaces and hyphens`)
-    if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, engineHas); continue }
+    const large = resolve(folder, name, 'from-files.ts'), asking = askingOn(work, existsSync(large) ? pathToFileURL(large).href : undefined)
+    if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, engineHas, asking); continue }
     const watches = watched(name, tell)
     found[name] = async read => {
       const { engine } = await import(pathToFileURL(resolve(folder, path)).href) as { readonly engine?: EngineCode }
       if (engine === undefined) throw new Error(`${name}/engine.ts exports no "engine"`)
-      const started = await engine(read)
-      return isRefusal(started) ? started : watches(started)
+      const reads = asking(), started = await engine(reads(read))
+      return isRefusal(started) ? started : watches(reading(started, reads))
     }
   }
   return found

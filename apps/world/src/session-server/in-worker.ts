@@ -4,7 +4,8 @@
 // there. One that is not done in time is stopped, which nothing can do to code that works here; the others in its worker stop with it.
 
 import { MessageChannel, type MessagePort } from 'node:worker_threads'
-import { type CarriedOut, type Computed, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
+import { type CarriedOut, type Computed, type Data, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
+import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
 
 /** What of an engine is called, and what it is called with. The first call starts it, and after `leave` nothing of it is held. */
 export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries' | 'end' | 'leave'; readonly read?: Plain; readonly with?: unknown }
@@ -12,7 +13,8 @@ export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries'
 export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested'>
 /** Which of the engines in the worker a message is of. */
 export type Whose = { readonly id: number }
-export type Asked = { readonly what: 'component' | 'file' | 'written' | 'requested'; readonly name: string }
+/** `asked`: what it asks of its files (`on-files.ts`). */
+export type Asked = { readonly what: 'component' | 'file'; readonly name: string } | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
 /** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
@@ -27,9 +29,16 @@ const sentOf = (read: Read, name: string, last: Map<string, ReadComponent>): Par
   const { variables, parameters, ...more } = one
   return { ...more, ...(was?.variables === variables ? {} : { variables }), ...(was?.parameters === parameters ? {} : { parameters }) }
 }
-const answerTo = async (read: Read, { what, name }: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
-  try { return { gave: what === 'component' ? sentOf(read, name, last) : what === 'file' ? await read.file(name) : what === 'written' ? [...read.written] : read.requested } }
-  catch (failure) { return { failed: failure instanceof Error ? failure.message : String(failure) } }
+const ofItsFiles = async (read: Read & ByServer, asked: Named<Data>): Promise<object> => {
+  const ask = read[BY_SERVER]
+  if (ask === undefined) throw new Error('nothing here works on its files')
+  return ask(asked)
+}
+const answerTo = async (read: Read, asked: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
+  try {
+    return { gave: asked.what === 'component' ? sentOf(read, asked.name, last) : asked.what === 'file' ? await read.file(asked.name)
+      : asked.what === 'of its files' ? await ofItsFiles(read, asked.asked) : asked.what === 'written' ? [...read.written] : read.requested }
+  } catch (failure) { return { failed: failure instanceof Error ? failure.message : String(failure) } }
 }
 
 /** An engine in a worker, as it is known here. `tell`: whoever waits for what it was called for. */
@@ -68,13 +77,14 @@ export const forOneSession = (code: Named<EngineCode>): Named<EngineCode> =>
   Object.fromEntries(Object.entries(code).map(([name, one]) => [name, 'anew' in one ? (one as InWorker).anew() : one]))
 
 /** The code at `path`, in one worker for all engines that are started with it: they compute one after another, and its code and what it
- *  sets aside are there once. `has`: how many real seconds an engine has for a call, with what it waits for the others. */
-export const codeInWorker = (path: string, has: number): InWorker => {
+ *  sets aside are there once. `has`: how many real seconds an engine has for a call, with what it waits for the others. `asking`: gives,
+ *  for one engine, what makes of what it reads what it is given here. */
+export const codeInWorker = (path: string, has: number, asking: () => (read: Read) => Read = () => read => read): InWorker => {
   let shared: ReturnType<typeof opened> | undefined, count = 0
   const code: EngineCode = async started => {
     const place = shared === undefined || shared.ended ? shared = opened() : shared, { worker } = place, id = count++
     const { port1, port2 } = new MessageChannel(), answered = new SharedArrayBuffer(4), flag = new Int32Array(answered), last = new Map<string, ReadComponent>()
-    const own: There = { port: port1 }
+    const own: There = { port: port1 }, reads = asking()
     let now: Read | undefined
     place.engines.set(id, own)
     port1.on('message', async (asked: Asked) => {
@@ -87,7 +97,7 @@ export const codeInWorker = (path: string, has: number): InWorker => {
     /** One call after the other, as a session makes them. */
     const call = async (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
       if (own.over !== undefined) throw new Error(own.over)
-      now = read
+      now = read && reads(read)
       const waits = setTimeout(() => place.stop(`it was not done within ${has} seconds, and its worker was stopped`, id), has * 1000)
       const gave = await new Promise<Gave>((told, failed) => {
         own.tell = told
@@ -109,5 +119,5 @@ export const codeInWorker = (path: string, has: number): InWorker => {
       end: async () => { try { if (own.over === undefined && may instanceof Array && may.includes('end')) await call('end') } finally { place.leave(id, 'it has ended') } },
     } satisfies Engine
   }
-  return Object.assign(code, { anew: () => codeInWorker(path, has) })
+  return Object.assign(code, { anew: () => codeInWorker(path, has, asking) })
 }

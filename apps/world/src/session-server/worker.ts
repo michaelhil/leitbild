@@ -2,6 +2,7 @@
 
 import { receiveMessageOnPort } from 'node:worker_threads'
 import { type Engine, type EngineCode, type Line, type Read, type ReadComponent, type Requested, isRefusal } from '@leitbild/scenario'
+import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
 import type { Asked, Call, Gave, Plain, Way, Whose } from './in-worker.ts'
 
 type Here = {
@@ -11,30 +12,31 @@ type Here = {
 }
 const engines = new Map<number, Here>()
 const componentOf = (here: Here, name: string): ReadComponent | undefined => {
-  const { last } = here, sent = ask(here, 'component', name) as Partial<ReadComponent> | undefined
+  const { last } = here, sent = ask(here, { what: 'component', name }) as Partial<ReadComponent> | undefined
   if (sent === undefined) { last.delete(name); return undefined }
   const was = last.get(name), one = { ...(was && { variables: was.variables, parameters: was.parameters }), ...sent } as ReadComponent
   last.set(name, one)
   return one
 }
 
-const ask = ({ way: { port, shared } }: Here, what: Asked['what'], name = ''): unknown => {
+const ask = ({ way: { port, shared } }: Here, asked: Asked): unknown => {
   const flag = new Int32Array(shared)
   Atomics.store(flag, 0, 0)
-  port.postMessage({ what, name } satisfies Asked)
+  port.postMessage(asked)
   Atomics.wait(flag, 0, 0)
   const answer = receiveMessageOnPort(port as never)!.message as Gave
   if ('failed' in answer) throw new Error(answer.failed)
   return answer.gave
 }
-const readOf = (here: Here, plain: Plain): Read => {
+const readOf = (here: Here, plain: Plain): Read & ByServer => {
   const read = new Map<string, ReadComponent | undefined>()
   return {
     ...plain,
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
-    file: async name => ask(here, 'file', name) as Uint8Array,
-    get written() { return ask(here, 'written') as readonly Line[] },
-    get requested() { return ask(here, 'requested') as Read['requested'] },
+    file: async name => ask(here, { what: 'file', name }) as Uint8Array,
+    [BY_SERVER]: async asked => ask(here, { what: 'of its files', asked }) as object,
+    get written() { return ask(here, { what: 'written' }) as readonly Line[] },
+    get requested() { return ask(here, { what: 'requested' }) as Read['requested'] },
   }
 }
 const carry = async (here: Here, { does, read: plain, with: sent }: Call): Promise<unknown> => {

@@ -21,6 +21,11 @@ export type ServerLimits = {
   readonly writtenEvery: number
   /** How many real seconds an engine has to do what it is called for. Then it stands (37). */
   readonly engineHas: number
+  /** What engines work out of their large files, in one worker for all sessions: real seconds for one answer, less than an engine has;
+   *  how many things made of files are held at once; and after how many real seconds, with nobody asking, all of it is let go. */
+  readonly filesHave: number
+  readonly filesHeld: number
+  readonly filesLetGo: number
   /** How many definitions one answer lists. */
   readonly listed: number
   /** How many looks of one agent are answered in so many real seconds, at sessions and definitions together; a start counts as one. A look
@@ -32,5 +37,5 @@ export type ServerLimits = {
   readonly behind: number
 }
 export const SERVER_LIMITS: ServerLimits = {
-  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 300, looksIn: 10, socketsOfOne: 50, behind: 16_000_000,
+  sessionsOfOne: 100, sessions: 5_000, running: 300, runsOnAlone: 24 * 3600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, looksOfOne: 300, looksIn: 10, socketsOfOne: 50, behind: 16_000_000,
 }
