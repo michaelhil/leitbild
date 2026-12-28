@@ -6,6 +6,8 @@ import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Definition, definitionOver, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
+import { inLabels } from '../../../views/scenario/words.ts'
+import { noteOf, noting, takenBack } from '../notes.ts'
 import { people, start } from './tried.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
@@ -31,7 +33,26 @@ test('the card of a call and of a unit show what was done by what is so now, and
   expect(closed).not.toContain('On the way: ')
   for (const page of [sent, closed, await drawn('desk', DISPATCH)]) expect(page).not.toMatch(/would send|Changed too|Now: /)
 })
-test('no panel of the dispatch writes the answer of a request on its card, where it would stand after it is no longer so', async () => {
+test('a card never says what a request changed; that an order changed nothing it says until the next request', async () => {
+  const { act, look } = await start('halden-emergency', '/instructor'), said: string[] = [], worded: string[] = []
+  const request = noting(async (component, action, sent) => {
+    const { contains: _, ...own } = (await look(component)).seen as unknown as Seen, all = new Map([[component, { ...own, name: component, contains: [] } as Held]])
+    const answer = inLabels(await act(component, action, sent), component, action, all, new Map([[own.of!, whole(own.of!)]]))
+    worded.push(answer.done ? answer.told ?? '' : 'refused')
+    return answer
+  }, note => { said.push(note) })
+  await request(CALL, 'send', { units: [AMB] }); await request(AMB, 'halt')
+  expect(worded.every(told => told.startsWith('Now: '))).toBe(true)
+  expect(said).toEqual(['', '', '', ''])
+  await request(AMB, 'halt')
+  expect(said.at(-1)).toBe('A4 is already stopped.')
+  await request(AMB, 'go on')
+  expect(said.slice(-2)).toEqual(['', ''])
+  // However the page words a change, also one with nothing that a few words say, and one passed on.
+  for (const told of ['Now: does “closed” (was “waits”). Changed too: would send.', 'Changed: would send.', 'It would change: would send.', 'Passed on as send. Now: does “closed”.', 'Passed on as send. Changed: would send.']) expect(noteOf({ done: true, told })).toBe('')
+  expect([takenBack(['A4', 'H1']), takenBack([])]).toEqual(['The last order to A4, H1 was taken back.', ''])
+})
+test('no panel of the dispatch writes the answer of a request as it is: each goes by the notes', async () => {
   const at = join(import.meta.dir, '..'), files = [...new Bun.Glob('**/*.svelte').scanSync({ cwd: at })]
   expect(files.length).toBeGreaterThan(4)
   for (const file of files) expect([file, /\.told\b/.test(await Bun.file(join(at, file)).text())]).toEqual([file, false])

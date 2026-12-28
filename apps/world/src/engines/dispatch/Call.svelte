@@ -2,6 +2,7 @@
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../views/panel.ts'
   import DeliverTo from './DeliverTo.svelte'
+  import { noting, takenBack } from './notes.ts'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
   import { besideTheClock, type Call, carriesOf, doesOf, goesAtOnce, inMinutes, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
@@ -10,18 +11,22 @@
   const { call, units, said, given }: { call: Call; units: readonly Unit[]; said: Said; given: PanelGiven } = $props()
   const is = $derived(call.is), needs = $derived(listIn<{ what: string; count: number; sent: number; there: number; done: number }>(is.needs)), names = (x: unknown): readonly string[] => (Array.isArray(x) ? x.map(String) : [])
   const sendable = $derived(units.filter(unit => unit.moves && unit.is.does !== 'destroyed' && unit.is.call !== call.name))
-  let byHand = $state.raw<readonly string[]>(), why = $state(''), isSending = $state(false), sentLast = $state.raw<readonly string[]>([])
+  let byHand = $state.raw<readonly string[]>(), note = $state(''), why = $state(''), isSending = $state(false), sentLast = $state.raw<readonly string[]>([])
   const offers = $derived(offersFrom(is['would send'])), suggested = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && goesAtOnce(unit)).map(({ name }) => name)), chosen = $derived(byHand ?? suggested)
   const busy = $derived(sendable.find(unit => chosen.includes(unit.name) && !goesAtOnce(unit))), closed = $derived(is.does === 'closed')
   const may = (action: string): boolean => given.may(call.name, action)
-  /** What it changed the card shows itself; what is refused is said around the panel. */
-  const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await given.request(call.name, action, sent); sentLast = []; return answer }
+  const request = noting((...asked) => given.request(...asked), says => { note = says })
+  const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await request(call.name, action, sent); sentLast = []; return answer }
   /** Of the units sent here last, those whose order can still be taken back. */
   const backs = $derived(units.filter(({ name, is: its }) => sentLast.includes(name) && its['can be taken back'] === true && given.may(name, 'undo')))
   const takeBack = async (): Promise<void> => {
     const those = backs
     isSending = true
-    try { for (const { name } of those) if (!(await given.request(name, 'undo')).done) return } finally { isSending = false }
+    try {
+      const taken: string[] = []
+      for (const { name, label } of those) { if (!(await request(name, 'undo')).done) break; taken.push(label) }
+      note = takenBack(taken)
+    } finally { isSending = false }
   }
   const send = async (when?: 'now' | 'after'): Promise<void> => {
     const drops = when === 'now' ? busy?.is.call : undefined, those = chosen
@@ -47,7 +52,7 @@
   {#if names(is.there).length > 0}<p>There: {names(is.there).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   {#if names(is['on the way']).length > 0}<p>On the way: {names(is['on the way']).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   </div>
-  {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} />{/each}
+  {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} {request} />{/each}
   {#each listIn<{ text: string; answer?: string }>(is.asked) as one (one.text)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}
   {#if !closed}
     {#if may('ask')}<div class="row">{#each listIn<{ id: string; text: string }>(is['may be asked']) as one (one.id)}<button type="button" onclick={() => tell('ask', { question: one.id })}>{one.text}</button>{/each}</div>{/if}
@@ -66,6 +71,7 @@
     {/if}
     {#if may('close')}<div class="row"><input bind:value={why} maxlength="200" placeholder="Why" aria-label="Why it is closed" />{#if closing}<button type="button" class="send" onclick={close}>{frees.length === 0 ? 'Yes, close it' : `Close it and free ${frees.join(', ')}`}</button><button type="button" onclick={() => { closing = false }}>Leave it open</button>{:else}<button type="button" onclick={() => { closing = true }}>{said.word('close', 'Close call')}</button>{/if}</div>{/if}
   {/if}
+  <p class="quiet" aria-live="polite">{note}</p>
   {#if backs.length > 0}<div class="row"><button type="button" disabled={isSending} onclick={takeBack}>Take the last order back: {backs.map(({ label }) => label).join(', ')}</button></div>{/if}
 </section>
 

@@ -3,6 +3,7 @@
   import type { PanelGiven } from '../../../views/panel.ts'
   import { sitesIn } from '../deliver.ts'
   import DeliverTo from '../DeliverTo.svelte'
+  import { noting } from '../notes.ts'
   import SiteState from '../SiteState.svelte'
   import { callsIn, carriesOf, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
 
@@ -16,10 +17,10 @@
   const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
   const ordered = $derived(unit?.is['last order'] as { readonly by: string; readonly what: string } | null | undefined ?? undefined)
   const site = $derived(sitesIn(units).find(one => one.name === name))
-  let to = $state(''), contact = $state('')
+  let to = $state(''), contact = $state(''), note = $state('')
   const may = (action: string): boolean => given.may(name, action)
-  /** What it changed the card shows itself; what is refused is said around the panel. */
-  const tell = async (action: string, sent?: Named<Data>): Promise<void> => { await given.request(name, action, sent) }
+  const request = noting((...asked) => given.request(...asked), says => { note = says })
+  const tell = async (action: string, sent?: Named<Data>): Promise<void> => { await request(name, action, sent) }
   const order = (when?: 'now' | 'after'): Promise<void> => tell('order', { to: [to], ...(when === undefined ? {} : { when }), ...(when === 'now' && typeof unit?.is.call === 'string' ? { drops: unit.is.call } : {}) })
 </script>
 
@@ -40,7 +41,7 @@
         <label>Send it to <select bind:value={to}><option value="" disabled>Choose</option>{#each places as place (place.name)}<option value={place.name}>{place.label}</option>{/each}</select></label>
         <div class="row">{#if isBusy(unit)}<button type="button" disabled={to === ''} onclick={() => order('after')}>After what it does now</button><button type="button" disabled={to === ''} onclick={() => order('now')}>Now, and drop that</button>{:else}<button type="button" disabled={to === ''} onclick={() => order()}>Send</button>{/if}</div>
       {/if}
-      <DeliverTo {unit} {units} {given} />
+      <DeliverTo {unit} {units} {given} {request} />
       <div class="row">
         {#if may('recall')}<button type="button" onclick={() => tell('recall')}>Send it back</button>{/if}
         {#if may('undo') && unit.is['can be taken back'] === true}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}
@@ -51,6 +52,7 @@
         {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}
       {/if}
     {/if}
+    <p class="quiet" aria-live="polite">{note}</p>
   </div>
 {/if}
 
