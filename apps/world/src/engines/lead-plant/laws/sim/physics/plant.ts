@@ -19,7 +19,7 @@ export const startingOrders: Readonly<Record<string, number | boolean>> = {
   'OX.dosersAutomatic': true, 'OX.doserDemand': 0, 'OX.hydrogen': false, 'OX.airLeak': false, 'CORE.slagLoosens': false, 'CORE.outletAReadsLow': false, 'CORE.outletBReadsHigh': false, 'CORE.inletReadsLow': false, 'COLD.bottomReadsHigh': false, 'CORE.outletASilent': false, 'CORE.outletBSilent': false, 'CORE.inletSilent': false, 'COLD.bottomSilent': false, 'COLD.vesselLeaks': false, 'OX.sensorDrifts': false, 'DGA.start': false, 'DGB.start': false, 'DGA.stop': false, 'DGB.stop': false, 'DGA.fails': false, 'DGB.fails': false, 'GCB.automatic': true, 'GCB.close': false, 'GCB.open': false,
   'PROT.manualTrip': false, 'CORE.tripOrder': false,
   ...Object.fromEntries(repairs.map(({ order }) => [order, false])),
-  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100], [`LP${unit}.seizes`, false]])),
+  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.steamValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100], [`LP${unit}.seizes`, false]])),
 }
 
 /** One step, with each half's heat account of it. */

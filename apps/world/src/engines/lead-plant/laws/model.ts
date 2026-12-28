@@ -89,6 +89,8 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'VESSEL.mendArgonSupply', label: 'Have the argon supply mended', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToArgonSupply' },
   { path: 'VESSEL.changeBottles', label: 'Have the argon bottles changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToBottles' },
   { path: 'VESSEL.changeMoistureMeter', label: 'Have the moisture meter changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToMoistureMeter' },
+  // One order for all eight: the card of each pair offers it, and that of the main steam.
+  { path: 'HDR.freeSteamValve', label: 'Have the stuck steam valve shut by hand', at: ['HDR', 'SGA', 'SGB', 'SGC', 'SGD'], form: 'press', trips: false, left: 'HDR.minutesToSteamValve' },
   { path: 'OX.mendSeal', label: 'Have the leaking seal mended', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSeal' },
   { path: 'OX.changeSensor', label: 'Have the wrong oxygen sensor changed', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSensor' },
   { path: 'COND.clearIntake', label: 'Have the sea water intake cleared', at: ['COND', 'SP'], form: 'press', trips: false, left: 'COND.minutesToIntake' },
@@ -161,6 +163,8 @@ export const lfrEvents = [
   { id: 'dampers-free', label: 'Air dampers move again', what: 'They go where they are asked to be.' },
   { id: 'tube-leaks', label: 'A small tube leak begins', what: 'Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew.', group: 'gas' },
   { id: 'tube-breaks', label: 'A tube breaks', what: 'A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew.', group: 'gas' },
+  { id: 'steam-valve-sticks', label: 'A steam valve sticks open', what: 'The steam valve of the steam generator whose tube leaks or is broken stays open, whatever it is told; with no such tube, that of steam generator 1. Isolated, that unit loses its feedwater but stays on the steam header: a leaking tube blows on for as long as the header has pressure. Only a valve that stands wide open sticks, and only one at a time.', group: 'gas', back: 'steam-valve-free' },
+  { id: 'steam-valve-free', label: 'The steam valve moves again', what: 'It goes where it is told: shut, if its steam generator is isolated.' },
   { id: 'moisture-meter-off', label: 'Moisture meter drifts', what: 'It shows 40 ppm more with every minute, though no steam gets into the gas.', group: 'gas', back: 'moisture-meter-changed' },
   { id: 'moisture-meter-changed', label: 'Moisture meter changed', what: 'It shows what is there again.' },
   { id: 'argon-valve-sticks', label: 'Argon valve sticks open', what: 'Argon flows in without end. The vent carries it off, and the bottles last about eleven hours.', group: 'gas', back: 'argon-valve-free' },

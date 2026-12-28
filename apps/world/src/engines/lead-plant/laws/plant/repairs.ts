@@ -1,4 +1,5 @@
 import type { LfrEventId } from '../model.ts'
+import { units } from './graph.ts'
 import { valueOf, type PlantValueName } from './values.ts'
 
 // Work out in the plant that a person at the desk orders: people are sent, it takes its time, and then what was wrong is
@@ -14,7 +15,7 @@ const over = (read: Reads, path: string, limit: number): boolean => Number(read(
 const silent = (read: Reads, ...measured: ReadonlyArray<string>): boolean => measured.some(path => read(path) !== true)
 
 export interface Repair {
-  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'seaPump' | 'condensatePump' | 'makeUpPump' | 'makeUpTank' | 'outletThermometer' | 'inletThermometer'
+  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'steamValve' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'seaPump' | 'condensatePump' | 'makeUpPump' | 'makeUpTank' | 'outletThermometer' | 'inletThermometer'
   /** The order of it, pressed once, on the part that has the fault. */
   readonly order: string
   /** The reading of that part that says how many minutes the people still need. */
@@ -53,6 +54,12 @@ export const repairs: ReadonlyArray<Repair> = [
     id: 'moistureMeter', order: 'VESSEL.changeMoistureMeter', left: 'VESSEL.minutesToMoistureMeter', minutes: 'moistureMeterChangedMin', faults: ['VESSEL.moistureDrifts'], back: 'moisture-meter-changed',
     shows: read => over(read, 'VESSEL.moisture', valueOf('moistureAlarmPpm')),
     notNeeded: () => `Moisture in the gas is not above ${valueOf('moistureAlarmPpm')} ppm: nothing says that the meter is off`,
+  },
+  {
+    // Told to shut, a steam valve that still stands open says so on the card of its steam generator. The people free it, and it goes where it is told: shut.
+    id: 'steamValve', order: 'HDR.freeSteamValve', left: 'HDR.minutesToSteamValve', minutes: 'steamValveFreedMin', faults: units.map(unit => `SG${unit}.steamValveSticks`), back: 'steam-valve-free',
+    shows: read => units.some(unit => read(`SG${unit}.steamValveStuck`) === true),
+    notNeeded: () => 'No steam valve that was told to shut stands open: nothing says that one sticks',
   },
   {
     // Low gas pressure brings air in at tight seals too: then the people find none that leaks.

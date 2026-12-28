@@ -67,7 +67,7 @@ export const lfrGraph = (): PlantGraphSpec => published({
       component(`SG${unit}`, 'lfrSteamGenerator', `Steam generator ${unit}`, { areaM2: valueOf('steamGeneratorAreaM2'), safetyValveMpa: valueOf('safetyValveMpa') }, [], named(`SG ${unit}`)),
       component(`LP${unit}`, 'lfrLeadPump', `Lead pump ${unit}`, { fullSpeedRpm: valueOf('leadPumpSpeedRpm'), halvingS: valueOf('leadPumpHalvingS') }, [], inPair(pairs[Math.floor((unit - 1) / 2)]!, `Lead pump ${unit}`, unit)),
     ]),
-    component('HDR', 'lfrSteamHeader', 'Main steam header', {}, [], named('Main steam', { shortNames: { pressure: 'Steam pressure' } })),
+    component('HDR', 'lfrSteamHeader', 'Main steam header', {}, [], named('Main steam', { shortNames: { pressure: 'Steam pressure', minutesToSteamValve: 'Min to valve shut' }, momentary: ['freeSteamValve'] })),
     component('TCV', 'lfrSteamValve', 'Turbine control valves', {}, [], named('Turbine valves')),
     component('BYP', 'lfrSteamValve', 'Turbine bypass valves', { shareOfFullFlow: valueOf('bypassShare') }, [], named('Bypass')),
     component('TG', 'lfrTurbineGenerator', 'Turbine-generator', { grossPowerMw: valueOf('grossPowerMw'), fullSpeedRpm: valueOf('turbineSpeedRpm') }, [], named('Turbine', { momentary: ['trip'], states: { onLine: { on: 'ON LINE', off: 'OFF LINE' } }, shortNames: { electricPower: 'Turbine output' } })),
