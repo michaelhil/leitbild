@@ -2,18 +2,33 @@
 import type { Data, Read } from '@leitbild/scenario'
 import type { Network } from '../../plugins/railway/engine/network.ts'
 import { networkOf } from '../../plugins/railway/line/lines.ts'
+import { shapeOf } from '../../plugins/railway/line/shape.ts'
 import { faceEachOther } from '../../plugins/railway/run/automatic.ts'
 import { beginsAt } from '../../plugins/railway/run/begins.ts'
 import { LINES, trainSettingsSchema, type TrainSettings } from '../../plugins/railway/model.ts'
+import { type LineInUse, tripOf } from './country.ts'
 import type { RunTrain } from './run.ts'
 
 /** A train: the name of its component, the id the law calls it by, the roles in it, from which it is driven, and what it says of itself. */
 export type Train = RunTrain & { readonly name: string; readonly cabs: readonly string[]; readonly said: string }
 
-export const lineOf = (read: Read): Network => {
-  const said = read.component(read.engine)!.parameters.line, line = LINES.find(one => one === said)
-  if (line === undefined) throw new Error(`there is no line "${String(said)}" that is ready; there is ${LINES.join(', ')}`)
-  return networkOf(line)
+/** Which line it is, as the line says it: one that is ready, or a trip from one station to another. */
+type Said = { readonly line: string } | { readonly from: string; readonly to: string }
+const saidOf = (read: Read): Said => {
+  const { line, from, to } = read.component(read.engine)!.parameters, is = (x: Data | undefined): x is string => typeof x === 'string' && x.trim() !== ''
+  if (is(line) && !is(from) && !is(to)) return { line }
+  if (!is(line) && is(from) && is(to)) return { from: from.trim(), to: to.trim() }
+  throw new Error(`say which line it is: either "line", one that is ready (${LINES.join(', ')}), or "from" and "to", two stations by their names on the map`)
+}
+/** What the line says of which it is, as one text: a run belongs to the line it began on. */
+export const lineSaid = (read: Read): string => JSON.stringify(saidOf(read))
+/** The line, ready for running. A trip is cut from the country's files, which are read only for one. */
+export const lineOf = async (read: Read): Promise<LineInUse & { readonly trip?: { readonly from: string; readonly to: string } }> => {
+  const said = saidOf(read)
+  if ('from' in said) return { ...await tripOf(read, said.from, said.to), trip: said }
+  const line = LINES.find(one => one === said.line)
+  if (line === undefined) throw new Error(`there is no line "${said.line}" that is ready; there is ${LINES.join(', ')}`)
+  return { net: networkOf(line), shape: shapeOf(line) }
 }
 
 export const rolesIn = (read: Read, name: string): readonly string[] =>
@@ -32,6 +47,8 @@ const settingsOf = (name: string, parameters: { readonly [name: string]: Data },
   if (!read.success) return wrong(read.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join('; '))
   const { timetable, ready, comes, driver, 'on-the-way': way } = read.data, stops = net.stops.map(stop => stop.id)
   for (const { station } of timetable) if (!stops.includes(station)) wrong(`the line has no station ${station}; it has ${stops.join(', ')}`)
+  for (const { from, to } of net.line.turns ?? []) if (timetable.some(stop => stop.station === net.track(to).station))
+    wrong(`${net.track(to).station} is where a train goes on from after it has changed ends; its stop there is called ${net.track(from).station}`)
   if (ready[1] < ready[0]) wrong('"ready" says the earliest time first')
   if (way !== undefined && (comes > 0 || ready[1] > 0 || driver === 'hand'))
     wrong('a train on its way runs from the beginning and drives itself: leave "comes", "ready" and "driver" out')
@@ -47,10 +64,13 @@ const apart = (trains: readonly Train[], net: Network): readonly Train[] => {
   }
   return trains
 }
-/** The trains beside the line and in it, in the order of their names. `from`: the time of the session at which the run began. */
-export const trainsOf = (read: Read, net: Network, from: number): readonly Train[] =>
+/** The trains beside the line and in it, in the order of their names. `from`: the time of the session at which the run began.
+ *  `trip`: the line is a trip between these two stations, on which every train runs down. */
+export const trainsOf = (read: Read, net: Network, from: number, trip?: { readonly from: string; readonly to: string }): readonly Train[] =>
   apart(read.moves.filter(name => read.component(name)!.ofs.includes('rail/train')).sort().map((name, n) => {
     const { parameters } = read.component(name)!, said = settingsOf(name, parameters, net)
+    if (trip !== undefined && said.direction === 'up')
+      throw new Error(`${name}: on a trip every train runs down, from ${trip.from} towards ${trip.to}; for one that runs the other way, turn the trip round`)
     // The law counts from when its run began; what a train says counts from the beginning of the session.
     const later = (time: number): number => Math.max(0, time - from)
     const settings: TrainSettings = {
