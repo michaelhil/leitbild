@@ -20,14 +20,20 @@ for await (const bytes of process.stdin) {
     if (does === 'fall') { process.stderr.write('it starts\\nthe pump at ' + process.cwd() + ' is broken\\n'); process.exit(3) }
   }
 }`
+/** It is told whole tenths: how real time is cut into steps differs in the last bit from one second to the next. */
 const ENGINE = `const text = new TextEncoder(), words = new TextDecoder()
 export const engine = async read => {
+  if (read.component(read.engine).parameters.which === 'none') return { done: false, why: 'The program "' + read.program.file + '" has no build for this server.' }
   const own = read.component(read.engine), program = await read.program(own.parameters.which, ['lines.ts', String(own.variables.carried ?? 0)])
+  if (program.file !== read.program.file) throw new Error('it has two names')
   let rest = ''
+  const early = own.parameters.reads === 'early' && program.next()
+  let hasRead = false
   const says = async line => {
     await program.send(text.encode(line + '\\n'))
     while (!rest.includes('\\n')) {
-      const bytes = await program.next()
+      const bytes = await (early && !hasRead ? early : program.next())
+      hasRead = true
       if (bytes === undefined) throw new Error('it is gone')
       rest += words.decode(bytes)
     }
@@ -36,7 +42,7 @@ export const engine = async read => {
     return { sum, id }
   }
   return {
-    compute: async (to, now) => (to === now.computedTo ? {} : { variables: { [now.engine]: { ...await says((now.component(now.engine).parameters.says) + ' ' + (to - now.computedTo)), carried: null } } }),
+    compute: async (to, now) => (to === now.computedTo ? {} : { variables: { [now.engine]: { ...await says((now.component(now.engine).parameters.says) + ' ' + Math.round((to - now.computedTo) * 10) / 10), carried: null } } }),
     carries: async () => ({ [read.engine]: { carried: (await says('add 0')).sum } }),
     end: () => program.send(text.encode('bye\\n')),
   }
@@ -61,13 +67,13 @@ beforeEach(async () => {
 })
 afterEach(async () => { await running?.close(); running?.held.end(); running = undefined; await Bun.sleep(50); await place.clean() })
 
-const define = async (code: string, program: object = { file: LIST, checksum, list: true }): Promise<void> => {
+const define = async (code: string, program: object = { file: LIST, checksum, list: true }, more: { readonly which?: string; readonly reads?: string } = {}): Promise<void> => {
   const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'm', ...more })
   const all = [
     definition('try/adder', { engine: { code, moves: [], program },
-      parameters: { which: { is: RUN, means: 'the file to run' }, says: { is: 'add', means: 'what it is told' } },
+      parameters: { which: { is: RUN, means: 'the file to run' }, says: { is: 'add', means: 'what it is told' }, reads: { is: 'late', means: 'whether it reads before it sends' } },
       variables: { sum: { is: 0, means: 'the sum' }, id: { is: 0, means: 'the number of its process' }, carried: { sort: 'number', for: ['engine'], means: 'the sum it goes on from' } } }),
-    definition('try/two adders', { session: { 'when left': { it: 'rests', after: 2 } }, contains: { a: { of: 'try/adder' }, b: { of: 'try/adder' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
+    definition('try/two adders', { session: { 'when left': { it: 'rests', after: 2 } }, contains: { a: { of: 'try/adder', parameters: { ...more } }, b: { of: 'try/adder' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
   ]
   for (const each of all) await place.write(`said/${each.name}.json`, JSON.stringify(each))
 }
@@ -119,10 +125,10 @@ test.each(['adder', 'adder apart'])('with the code "%s" a session that is set ba
   /** The session runs on for as long as this look is open. */
   const open = async () => { const socket = await running!.socket(one); socket.send({ do: 'look', session, from: '/desk', component: '/', open: true }); await socket.next(); return socket }
   let socket = await open()
-  await running!.pass(60.5)
-  const kept = (await running!.definitions.read(back.of))!.contains!, [heldA, heldB] = [kept.a!, kept.b!].map(each => (each.variables as { carried: number }).carried)
-  expect([heldA, heldB]).toEqual([expect.closeTo(60, 0), expect.closeTo(60, 0)])
-  const first = await ids()
+  await running!.pass(59)
+  while (await running!.definitions.read(back.of) === undefined) await running!.pass(0.1)
+  const then = [await a(), await b()], first = await ids()
+  expect(then[0]!.sum).toBeCloseTo(60, 0)
   // What each holds goes on, and is another from here: one is told to add three times as much.
   await request('/a', 'set', { parameters: { says: 'thrice' } })
   await running!.pass(10)
@@ -139,10 +145,12 @@ test.each(['adder', 'adder apart'])('with the code "%s" a session that is set ba
 
   expect(await request('/', 'set', back)).toMatchObject({ done: true, now: { session: { time: expect.closeTo(60, 0) } } })
   expect(there(first)).toEqual([false, false])
-  expect([await a(), await b()]).toEqual([{ sum: heldA, id: first[0] }, { sum: heldB, id: first[1] }] as never)
+  // What is told is what was told then, to the bit. That the run after it is the one there was is promised by nobody: only that two
+  // starts from the same carried state are equal, which is looked at below.
+  expect([await a(), await b()]).toEqual(then)
   await running!.pass(1)
-  const second = await ids()
-  expect([(await a()).sum, (await b()).sum]).toEqual([expect.closeTo(heldA! + 1), expect.closeTo(heldB! + 1)])
+  const second = await ids(), sums = [(await a()).sum, (await b()).sum]
+  expect(sums[0]!).toBeGreaterThan(then[0]!.sum)
   expect([there(second), new Set([...first, ...second]).size]).toEqual([[true, true], 4])
   expect(Math.abs(await running!.held.memory() - two)).toBeLessThan(two / 2)
 
@@ -151,16 +159,37 @@ test.each(['adder', 'adder apart'])('with the code "%s" a session that is set ba
   await running!.pass(4)
   expect([await running!.send(one, { do: 'look' }), there(second), await running!.held.memory()]).toMatchObject([{ seen: [{ is: 'resting' }] }, [false, false], 0])
   const rested = (await running!.definitions.read(`session/${session}`))!.contains!.a!.variables as { carried: number }
-  expect(rested.carried).toBeGreaterThan(heldA! + 1.9)
+  expect(rested.carried).toBeGreaterThan(sums[0]!)
   socket = await open()
   await running!.pass(1)
   const third = await ids()
-  expect((await a()).sum).toBeCloseTo(rested.carried + 1)
+  expect((await a()).sum).toBeGreaterThan(rested.carried)
   expect(await request('/', 'set', back)).toMatchObject({ done: true })
+  expect([await a(), await b()]).toEqual(then)
   await running!.pass(1)
-  expect([(await a()).sum, there(third), there(await ids())]).toEqual([expect.closeTo(heldA! + 1), [false, false], [true, true]])
+  // The second start from what was carried at that minute, equal to the first to the bit.
+  expect([[(await a()).sum, (await b()).sum], there(third), there(await ids())]).toEqual([sums, [false, false], [true, true]])
   await socket.close()
 }, 60_000)
+
+test.each(['adder', 'adder apart'])('with the code "%s" an engine that has none to run on this server says so with the name in its definition', async code => {
+  await define(code, undefined, { which: 'none' })
+  const { look } = await begun()
+  await running!.pass(1)
+  expect([(await look('/a')).engine.stands?.why, (await look('/b')).engine.stands]).toEqual([`The program "${LIST}" has no build for this server.`, undefined])
+}, 30_000)
+
+test('one that reads before it sends does its work here, and in a worker waits until its time is over: nothing else runs there while it waits', async () => {
+  await define('adder', undefined, { reads: 'early' })
+  const here = await begun()
+  await running!.pass(1)
+  expect((await here.look('/a')).engine.stands).toBeUndefined()
+  await running!.close()
+  await define('adder apart', undefined, { reads: 'early' })
+  const apart = await begun()
+  await running!.pass(1)
+  expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
+}, 30_000)
 
 test('where the program is not there, or not the one that is named, the engine stands and says so, and the rest goes on', async () => {
   const why = async (folder?: string): Promise<string | undefined> => {

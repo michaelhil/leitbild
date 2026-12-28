@@ -42,7 +42,7 @@ What it gives is written as a file holds it, and only what differs is kept. A nu
 not move or a variable that nothing names makes it stand, with the reason told; the session goes on.
 
 Its work may be done by another program, which its definition names under `engine` as `program`. `await read.program!()` starts it and
-gives `send` and `next`, and never an end: the session ends it with the engine. What the program holds, `carries` gives as variables.
+gives `file`, its name, `send` and `next`, and never an end: the session ends it with the engine. What the program holds, `carries` gives as variables.
 
 Try it alone with `readOf`, which makes up what an engine reads, and in a session with `startSession`. Before it is used it
 passes the standard check, which keeps it in the middle, starts it from that, lets both go on and compares:

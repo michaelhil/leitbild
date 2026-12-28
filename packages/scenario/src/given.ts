@@ -27,7 +27,7 @@ export type RealTime = {
 export type PartOfFile = { readonly from?: number; readonly to?: number; readonly listed?: string }
 
 /** `ended`: kept once it has ended, with the last line it said of its faults, and before `next` gives undefined. `end`: kept once it is gone. */
-export type ProgramRuns = Program & { readonly ended: Promise<string>; readonly end: () => Promise<void> }
+export type ProgramRuns = Omit<Program, 'file'> & { readonly ended: Promise<string>; readonly end: () => Promise<void> }
 
 export type Given = {
   /** Where the definitions lie. */

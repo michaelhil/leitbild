@@ -1,12 +1,12 @@
 // Another program that does the work of one engine (32). The definition names it, whoever runs the server has it, and the session
 // holds it: it starts when the engine's code first calls for it, and it ends with that engine, whichever way that ends.
 
-import type { Program } from './engine.ts'
+import type { Read } from './engine.ts'
 import type { FileForm } from './form.ts'
 import type { Given } from './given.ts'
 
 export type HeldProgram = {
-  readonly start: (which?: string, sent?: readonly string[]) => Promise<Program>
+  readonly start: NonNullable<Read['program']>
   /** Why nothing more can come from it: it ended, and the session had not ended it. */
   readonly over: () => string | undefined
   /** Why it did not start, in words that are told as they are: they are no fault of the engine's code. */
@@ -27,11 +27,11 @@ export const holdProgram = (named: FileForm, starts: Given['programs']): HeldPro
     over: () => over,
     notStarted: () => not,
     isWaitedFor: () => waits > 0,
-    start: async (which, sent = []) => {
+    start: Object.assign(async (which?: string, sent: readonly string[] = []) => {
       if (hasEnded) throw new Error('Its engine has ended, and so has its program.')
       const own = await (runs ??= begin(named, which, sent))
-      return { send: own.send, next: async () => { waits += 1; try { return await own.next() } finally { waits -= 1 } } }
-    },
+      return { file: named.file, send: own.send, next: async () => { waits += 1; try { return await own.next() } finally { waits -= 1 } } }
+    }, { file: named.file }),
     // One that is just being started is waited for: nothing of it stays behind.
     end: async () => { hasEnded = true; await (await runs?.catch(() => undefined))?.end() },
   }

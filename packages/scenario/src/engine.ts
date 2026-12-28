@@ -80,12 +80,16 @@ export type Read = {
   file(name: string, from?: number, to?: number): Promise<Uint8Array>
   /** The program its definition names under `engine`; left out: it names none. The first call starts it, once for this engine, and
    *  every call gives the same one. `which`: the file of the list to run; `sent`: what is written behind its name when it starts. It
-   *  runs in the folder it lies in. Where it is not there the engine stands and says so, unless the code says something else. */
-  readonly program?: (which?: string, sent?: readonly string[]) => Promise<Program>
+   *  runs in the folder it lies in. Where it is not there the engine stands and says so, unless the code says something else.
+   *  Its `file` is the name the definition names it by, known before it starts, for an engine that has none to run on this server. */
+  readonly program?: ((which?: string, sent?: readonly string[]) => Promise<Program>) & { readonly file: string }
 }
 /** Another program that does an engine's work (32). It has no `end`: it ends with its engine, whose own `end` may send it a last word.
- *  One that ends before, or says nothing for as long as an engine has, makes the engine stand (37). */
+ *  One that ends before, or says nothing for as long as an engine has, makes the engine stand (37). Send first, and then read until the
+ *  answer is whole: in a worker nothing else of the engine's code runs while it waits, no timer and no other reader. */
 export type Program = {
+  /** The name the definition names it by. */
+  readonly file: string
   /** Writes to its input. Kept when it is taken. */
   readonly send: (bytes: Uint8Array) => Promise<void>
   /** What it says next, as it comes; undefined once it has ended. Where one word of it ends and the next begins is the code's to know. */
