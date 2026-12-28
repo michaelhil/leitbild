@@ -6,7 +6,7 @@ import type { Definitions } from './definitions.ts'
 import { type EngineCode, type Read, isRefusal } from './engine.ts'
 import type { Answer, Definition, Refused, Seen, Use } from './form.ts'
 import type { Given, Session } from './given.ts'
-import { isIn, plainName, withNoVariable } from './names.ts'
+import { fullName, isIn, plainName, withNoVariable } from './names.ts'
 import { startSession } from './session.ts'
 
 export type EngineTried = {
@@ -19,8 +19,12 @@ export type EngineTried = {
   readonly step?: number
   /** The time it is kept at, and how many seconds both sessions go on. */
   readonly 'kept at': number; readonly further: number
-  /** How far a number may be off, where the engine does not go on exactly: one for all, or by the name of a variable. Left out: 0. */
+  /** How far a number may be off, where the engine does not go on exactly: one for all, or by the name of a variable, as `flow` of every
+   *  component or `/plant/loop.flow` of that one, which goes first. Left out: 0. */
   readonly tolerance?: number | Named<number>
+  /** The same for what is no number, in seconds: a text, true or false, or a number where nothing was set. It may be what the session that
+   *  went on had there at a step no further away than that, and no further than `further`. Left out: 0. */
+  readonly 'tolerance in time'?: number | Named<number>
   /** What is requested before it is kept, each at its time: so the engine is kept in the middle of something. */
   readonly requests?: readonly { readonly time: number; readonly component: string; readonly action: string; readonly with?: Named<Data> }[]
 }
@@ -57,7 +61,7 @@ const notThereYet = (code: Named<EngineCode>, tell: (fault: string) => void): Na
 
 /** What is wrong, in words; an empty list where the engine goes on as it was. */
 export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
-  const { definitions, 'kept at': keptAt, further, requests = [], tolerance = 0 } = tried, faults: string[] = []
+  const { definitions, 'kept at': keptAt, further, requests = [], tolerance = 0, 'tolerance in time': inTime = 0 } = tried, faults: string[] = []
   const from = `/${DESK}`, desk = 'tools/desk of the check', withDesk = 'tools/scenario of the check'
   const base = await definitions.read(tried.scenario)
   if (base === undefined) return [`there is no definition ${tried.scenario}`]
@@ -117,14 +121,34 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   const fromKept = await start(second, again)
   if (fromKept === undefined) return faults
   await toDesk(fromKept)
-  await Promise.all([goesOn.pass(further), fromKept.pass(further)])
+  // The seconds pass in both at once, so that their steps are the same: a step at a time where the session that goes on is looked at on the way.
+  const around = Math.min(further, Math.max(0, ...(typeof inTime === 'number' ? [inTime] : Object.values(inTime))))
+  const was: { readonly off: number; readonly all: ReadonlyMap<string, Use> }[] = []
+  const looking = async (sessions: readonly Session[], from: number, to: number): Promise<void> => {
+    for (let off = from; to - off > 1e-9;) {
+      const next = Math.min(tried.step ?? 1, to - off)
+      await Promise.all(sessions.map(session => session.pass(next)))
+      off += next, was.push({ off, all: await all(goesOn) })
+    }
+  }
+  if (further > around) await Promise.all([goesOn.pass(further - around), fromKept.pass(further - around)])
+  if (around > 0) was.push({ off: -around, all: await all(goesOn) }), await looking([goesOn, fromKept], -around, 0)
   const [a, b] = [await all(goesOn), await all(fromKept)]
-  const far = (name: string): number => (typeof tolerance === 'number' ? tolerance : saidOf(tolerance, name) ?? 0)
-  const compare = (x: Data | undefined, y: Data | undefined, most: number): boolean =>
+  await looking([goesOn], 0, around)
+  const said = (one: number | Named<number>): ((name: string, variable: string) => number) => {
+    if (typeof one === 'number') return () => one
+    const full = Object.fromEntries(Object.entries(one).map(([name, x]) => [name.includes('.') ? fullName('/', name) ?? name : name, x]))
+    return (name, variable) => saidOf(full, `${name}.${variable}`) ?? saidOf(full, variable) ?? 0
+  }
+  const far = said(tolerance), long = said(inTime)
+  /** `near`: what the session that went on had there at the steps around. */
+  const compare = (x: Data | undefined, y: Data | undefined, most: number, near: readonly (Data | undefined)[]): boolean =>
     (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) <= most
-    : Array.isArray(x) && Array.isArray(y) ? x.length === y.length && x.every((item, i) => compare(item, y[i], most))
+    : Array.isArray(x) && Array.isArray(y) && x.length === y.length
+      ? x.every((item, i) => compare(item, y[i], most, near.map(one => (Array.isArray(one) ? one[i] as Data : undefined))))
     : isNamed(x) && isNamed(y) ? [...new Set([...Object.keys(x), ...Object.keys(y)])].every(name =>
-      compare(x[name] as Data, y[name] as Data, most)) : x === y)
+      compare(x[name] as Data, y[name] as Data, most, near.map(one => (isNamed(one) ? one[name] as Data : undefined))))
+    : x === y || near.some(one => compare(one, y, most, [])))
   for (const [name, use] of a) {
     const other = b.get(name)
     if (other === undefined) { faults.push(`${name} is not there in what was started from what was kept`); continue }
@@ -132,7 +156,8 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     if (other.engine?.stands !== undefined) faults.push(`${name} stands, started from what was kept: ${other.engine.stands.why}`)
     for (const variable of new Set([...Object.keys(use.variables ?? {}), ...Object.keys(other.variables ?? {})])) {
       const x = saidOf(use.variables, variable), y = saidOf(other.variables, variable)
-      if (!compare(x, y, far(variable))) faults.push(`${name}.${variable} is ${JSON.stringify(x)}, and started from what was kept ${JSON.stringify(y)}`)
+      const near = was.filter(({ off }) => Math.abs(off) <= long(name, variable) + 1e-9).map(one => saidOf(one.all.get(name)?.variables, variable))
+      if (!compare(x, y, far(name, variable), near)) faults.push(`${name}.${variable} is ${JSON.stringify(x)}, and started from what was kept ${JSON.stringify(y)}`)
     }
   }
   for (const name of b.keys()) if (!a.has(name)) faults.push(`${name} is there only in what was started from what was kept`)
