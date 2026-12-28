@@ -154,3 +154,60 @@ test('a loss with make-up water runs alike to the last bit twice, and from a sav
   expect(again.save()).toEqual(one.save())
   expect(one.save().physics.steam.makeUp.kg).toBeLessThan(tankKg - 1_000)
 })
+
+// ---- The alarm of the safety valves
+
+test('sea water lost at full power: the safety valves blow dozens of times in the first hour, and their alarm comes once and stands', () => {
+  const unit = operate(), comes = new Map<string, number>()
+  unit.run(5); unit.order('COND.seaWaterLost', true)
+  let second = 0, tripAt = 0, blows = 0, longestRestS = 0, restS = 0, wasOpen = false, standing = new Set<string>(), least = Infinity, most = 0
+  unit.run(3_600, () => {
+    second++
+    const now = new Set(unit.alarms())
+    for (const title of now) if (!standing.has(title)) comes.set(title, (comes.get(title) ?? 0) + 1)
+    standing = now
+    if (tripAt === 0 && unit.is('CORE.tripOrder')) tripAt = second
+    const open = unit.is('SG1.safetyValveOpen')
+    if (open && !wasOpen) { blows++; longestRestS = Math.max(longestRestS, blows > 1 ? restS : 0); restS = 0 } else if (!open) restS++
+    wasOpen = open
+    if (blows > 0) { least = Math.min(least, unit.read('HDR.pressure')); most = Math.max(most, unit.read('HDR.pressure')) }
+  })
+  // Nothing of the run itself is changed. As seen before the alarm was: the vacuum is gone and trips the reactor after 46 s, the first blow comes a second later.
+  expect(unit.firstCause()).toBe('Condenser vacuum lost'); within(tripAt, 46, 2)
+  // The valves open at 185 bar and shut 5 % lower, at 175.75 bar. The header, behind the steam lines, saws between the two.
+  const opens = valueOf('safetyValveMpa'), shuts = opens * (100 - valueOf('safetyValveShutsPercent')) / 100
+  expect([opens, shuts]).toEqual([18.5, 17.575]); within(most, opens, 0.05); within(least, shuts, 0.1)
+  // Eight valves pass 85 kg/s and the lead makes some 4 kg/s of steam, so a blow lasts under a second and the rest between two is long: 59 blows were seen, the longest rest 345 s.
+  expect(blows).toBeGreaterThan(30); expect(longestRestS).toBeLessThan(60 * valueOf('safetyAlarmHoldsMin'))
+  // So the alarm, which stands for ten minutes after a blow, came once and still stands. Before, it came 59 times.
+  expect(comes.get('Safety valve open')).toBe(1); expect(unit.alarms()).toContain('Safety valve open'); expect(unit.is('HDR.safetyValveOpened')).toBe(true)
+  // The blows lose water, 5.5 t in the hour, and the make-up pump brings it back in a few runs.
+  expect(comes.get('Make-up pump runs')!).toBeGreaterThanOrEqual(1); expect(comes.get('Make-up pump runs')!).toBeLessThanOrEqual(4)
+  expect([...comes].filter(([, times]) => times > 4)).toEqual([])
+}, 120_000)
+
+test('the alarm of the safety valves goes ten minutes after the last blow, and stays away through a change of load and a trip by hand or of the turbine', () => {
+  const unit = operate()
+  unit.run(5); expect(unit.is('HDR.safetyValveOpened')).toBe(false)
+  unit.order('SG1.safetyValveSticks', true); unit.run(30)
+  expect(unit.alarms()).toContain('Safety valve open')
+  unit.order('SG1.safetyValveSticks', false); unit.run(5)
+  expect([unit.is('SG1.safetyValveOpen'), unit.is('HDR.safetyValveOpened')]).toEqual([false, true]); expect(unit.alarms()).toContain('Safety valve open')
+  unit.run(585); expect(unit.alarms()).toContain('Safety valve open')
+  unit.run(15); expect(unit.is('HDR.safetyValveOpened')).toBe(false); expect(unit.alarms()).not.toContain('Safety valve open')
+
+  for (const [path, value] of [['TG.loadDemand', 40], ['PROT.manualTrip', true], ['TG.trip', true]] as const) {
+    const quiet = operate()
+    quiet.run(5); quiet.order(path, value)
+    quiet.run(1_200, () => { expect(quiet.is('HDR.safetyValveOpened'), path).toBe(false) })
+    expect(quiet.alarms(), path).not.toContain('Safety valve open')
+  }
+}, 120_000)
+
+test('the time since the last blow is kept in a save: read again in the middle of the ten minutes, the alarm goes in the same second', () => {
+  const begin = (): Unit => { const unit = operate(); unit.order('SG1.safetyValveSticks', true); unit.run(20); unit.order('SG1.safetyValveSticks', false); unit.run(300); return unit }
+  const one = begin(), again = operate(asKept(begin()))
+  expect(one.save().physics.steam.safetyQuietS).toBeGreaterThan(290); expect(one.save().physics.steam.safetyQuietS).toBeLessThan(301)
+  one.run(320); again.run(320)
+  expect(again.save()).toEqual(one.save()); expect(again.is('HDR.safetyValveOpened')).toBe(false)
+})

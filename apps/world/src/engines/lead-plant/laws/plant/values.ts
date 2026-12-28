@@ -77,6 +77,8 @@ export const plantValues = {
   feedPumpOutletMpa: calculated(19, 'MPa', 'Header 165 bar and the losses up to it'),
   refillS: decided(60, 's', 'Least time to bring feed back to a hot dry steam generator'),
   safetyValveMpa: decided(18.5, 'MPa', 'Own setting'),
+  safetyValveShutsPercent: decided(5, '%', 'Our own choice: each safety valve shuts this far under the pressure at which it opens, at 176 bar. Safety valves for steam usually shut 3 to 10 % under it, a general figure written from memory'),
+  safetyAlarmHoldsMin: decided(10, 'min', 'Our own choice: the alarm "Safety valve open" stands this long after the last blow. With steam shut in after a trip the valves blow for a second and rest for up to six minutes, and an alarm for every blow would come and go about 60 times an hour'),
 
   // Turbine side.
   bypassShare: decided(0.6, '', 'Share of full steam flow the bypass passes'),

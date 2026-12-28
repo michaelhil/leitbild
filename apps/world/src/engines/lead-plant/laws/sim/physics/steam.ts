@@ -45,6 +45,8 @@ export const steamSchema = z.object({
   feed: z.object({ loadShare: z.number().nonnegative(), /** Added to the share, so that the output is the load asked for. */ loadTrim: z.number(), trim: z.number(), afterTrip: z.boolean(), coolToC: z.number(), coolSteadyKw: z.number() }).strict(),
   turbine: z.object({ rpm: z.number().nonnegative(), tripped: z.boolean() }).strict(),
   electrical: electricalSchema,
+  /** Since a safety valve last blew, s: counted no further than the time its alarm stands. */
+  safetyQuietS: z.number().nonnegative(),
   /** Make-up water: what its tank still holds, whether its pump runs, and what it brought in the last step. */
   makeUp: z.object({ kg: z.number().nonnegative(), runs: z.boolean(), kgPerS: z.number().nonnegative() }).strict(),
   shown: z.object({
@@ -187,7 +189,9 @@ const leakWater = (holeMm2: number, opened: boolean, feedMpa: number): number =>
 // Steam: turbine valves hold the header at 165 bar, the bypass opens above 168. Own settings, for a header that stores
 // about 3 kg for each bar: turbine 3 % for each bar, bypass 10 %, and both 0.6 % a second for each bar until the pressure is back.
 /** A safety valve that has opened shuts again 5 % lower, unless it sticks. It blows into the open air. */
-const safetyShutsMpa = 0.95 * valueOf('safetyValveMpa'), openAirMpa = 0.1
+const safetyShutsMpa = (100 - valueOf('safetyValveShutsPercent')) / 100 * valueOf('safetyValveMpa'), openAirMpa = 0.1
+/** How long the alarm of the safety valves stands after the last blow, s. */
+const safetyHoldsS = 60 * valueOf('safetyAlarmHoldsMin')
 const safetyPasses = (mpa: number): number => 1.1 * fullFeedKgPerS * Math.max(0, mpa - openAirMpa) / (valueOf('safetyValveMpa') - openAirMpa)
 const headerSetMpa = valueOf('steamPressureMpa'), bypassFromMpa = 16.8
 const steadyPerBarS = 0.006, turbineValveS = 0.3, bypassS = 0.5, runUpRpmPerS = 5
@@ -331,6 +335,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
       }
     }),
     cycle: round.cycle, valves, feed, turbine, electrical: supply, makeUp,
+    safetyQuietS: done.some(({ safetyKgPerS }) => safetyKgPerS > 0) ? 0 : Math.min(safetyHoldsS, state.safetyQuietS + seconds),
     shown: {
       headerKgPerS: steamKgPerS, turbineKgPerS: out.turbine, bypassKgPerS: out.bypass, topKgPerS: out.top, feedKgPerS, feedPumpMpa,
       condensateKgPerS: round.condensateKgPerS, exhaustKgPerS: round.exhaustKgPerS, grossKw, seaKw: round.seaKw, loadsKw: [...loadsKw],
@@ -381,7 +386,7 @@ const settle = (hotLeadC: number): SteamState => {
     valves: { turbine, turbineSteady: turbine, bypass: 0, bypassSteady: 0, bypassQuick: 0, bypassBlocked: false, top: topKgPerS / topSteamFlow(1, cycle.header.mpa, v, boilingMpa(cycle.topShellC)), topTrimKgPerS: topKgPerS - topNeeds },
     feed: { loadShare: 1, loadTrim: 0, trim: 0, afterTrip: false, coolToC: (valueOf('coreInletC') + valueOf('coreOutletC')) / 2, coolSteadyKw: 0 },
     turbine: { rpm: valueOf('turbineSpeedRpm'), tripped: false }, electrical,
-    makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0 },
+    makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0 }, safetyQuietS: safetyHoldsS,
     shown: {
       headerKgPerS: fullSteam, turbineKgPerS: fullSteam - topKgPerS, bypassKgPerS: 0, topKgPerS, feedKgPerS: fullSteam, feedPumpMpa, condensateKgPerS: round.condensateKgPerS, exhaustKgPerS: round.exhaustKgPerS,
       grossKw: round.grossKw, seaKw: round.seaKw,
@@ -422,6 +427,7 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
   const leadShare = sum(state.units.map(unit => unit.shown.leadKgPerS)) / valueOf('leadFlowKgPerS'), onLine = electrical.breakerClosed && !turbine.tripped
   const surplusKw = shown.grossKw - fromGridKw(electrical, loads)
   return {
+    'HDR.safetyValveOpened': state.safetyQuietS < safetyHoldsS || state.units.some((unit, index) => unit.safetyOpen || orders(`SG${units[index]}.safetyValveSticks`) === true),
     'HDR.pressure': cycle.header.mpa, 'HDR.temperature': waterAt(cycle.header.mpa, steamH).t, 'HDR.flow': shown.headerKgPerS,
     'TCV.position': travel(valves.turbine), 'TCV.flow': shown.turbineKgPerS, 'BYP.position': travel(valves.bypass), 'BYP.flow': shown.bypassKgPerS,
     'TG.electricPower': shown.grossKw / 1_000, 'TG.exhaustFlow': shown.exhaustKgPerS, 'TG.speed': turbine.rpm, 'TG.tripped': turbine.tripped, 'TG.onLine': onLine,

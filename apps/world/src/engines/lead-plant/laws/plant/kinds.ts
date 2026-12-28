@@ -195,6 +195,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrSteamValve', 'Steam valve', through('steam'), [share('position', 'Position', 'position'), twoWayFlow('flow', 'Flow', allSteam)], { function: 'modulating', aspects: [opens] }),
   kind('lfrSteamHeader', 'Main steam header', { inletA: into('through', 'steam'), inletB: into('through', 'steam'), inletC: into('through', 'steam'), inletD: into('through', 'steam'), outlet: outOf('through', 'steam') }, [
     pressure('pressure', 'Steam pressure', 'MPa', kept), temperature('temperature', 'Steam temperature'), twoWayFlow('flow', 'Steam flow', allSteam),
+    state('safetyValveOpened', `A safety valve open, or in the last ${valueOf('safetyAlarmHoldsMin')} minutes`),
   ], { keyValues: ['pressure'] }),
   kind('lfrTurbineGenerator', 'Turbine-generator', { steamInlet: into('steam', 'steam'), exhaust: outOf('steam', 'steam'), power: { kind: 'electricalAc', direction: 'out' } }, [
     electric('electricPower', 'Generator output'), speed('speed', 'Turbine speed'), flow('exhaustFlow', 'Exhaust steam flow'), state('tripped', 'Turbine tripped'), state('onLine', 'On line'),
