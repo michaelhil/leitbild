@@ -140,6 +140,10 @@ test('12: where a component is put is counted from what is around it, and where 
     contains: { yard: { of: 'road/town', at: { pos: [0, 111.41229, 0] } } } } })])
   expect((await earth.seen('/site/yard')).where).toMatchObject({ lon: 10, lat: 60.001 })
   expect(checkDefinition(definition('a/b', means, { variables: { at: { sort: 'data', means } } })).faults).toBeDefined()
+  // What a session kept of a component that an engine had moved says it, and says it as a variable only.
+  const kept = (list: string): unknown => checkDefinition(definition('session/try-1/taken out 1', means, { of: 'road/ambulance#1', kept: true, [list]: { at: { sort: 'data', means, is: pos(4, 0) } } })).faults
+  expect(kept('variables')).toBeUndefined()
+  expect(kept('parameters')).toBeDefined()
 })
 test('13: connected with, said at either of the two, holds for both, and is given whole', async () => {
   const { to, seen, tryTo } = await atDesk('a/one',

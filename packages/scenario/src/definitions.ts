@@ -41,6 +41,12 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
     const read = readDefinitionName(name)
     return read && (read.number === undefined ? there(read.name).at(-1) : there(read.name).find(one => one.name === name))?.name
   }
+  /** As a server reads it again from its disk: what a session wrote and this package refuses is a fault of the session's. */
+  const checkedAgain = (definition: Definition): Definition => {
+    const { faults } = checkDefinition(definition)
+    if (faults !== undefined) throw new Error(`what the session wrote as ${definition.name} is refused: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`)
+    return definition
+  }
   const add = (name: string, definition: Definition): string => {
     const held = numbers.get(name) ?? []
     numbers.set(name, held)
@@ -74,7 +80,7 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
       const read = readDefinitionName(name)
       return read && (read.number === undefined ? there(read.name).at(-1) : numbers.get(read.name)?.[read.number - 1])
     },
-    write, find,
+    write: definition => write(checkedAgain(definition)), find,
     names: (under, every) => [...numbers.keys()].filter(name => under === '' || name === under || name.startsWith(`${under}/`)).sort()
       .flatMap(name => (every ? there(name) : there(name).slice(-1)).map(one => one.name)),
     takeAway: name => {

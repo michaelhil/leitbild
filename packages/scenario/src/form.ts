@@ -239,7 +239,8 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   for (const [list, name] of usedTwice(read)) wrong(faults, under(here, `${list}.${name}`),
     `the name "${name}" is used twice: a name is used once across properties, parameters, variables and actions`)
   for (const list of LISTS) for (const name of Object.keys(read[list] ?? {})) {
-    if (name === 'at') wrong(faults, under(here, `${list}.at`),
+    // What a session keeps of a component that is taken out says it as a variable, as an engine computed it (12).
+    if (name === 'at' && !(kept && list === 'variables')) wrong(faults, under(here, `${list}.at`),
       '"at" says where a component is, and is no name of an author: where an engine has moved it to, the variable "at" says without the definition')
     if (list === 'actions' && isSessionAction(name))
       wrong(faults, under(here, `actions.${name}`), `"${name}" is an action every component offers: no action of a component's own has this name`)
