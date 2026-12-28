@@ -22,13 +22,17 @@ export type RealTime = {
   readonly 'an engine has': number
 }
 
+/** What is read of a file: from one byte up to and without another; left out: from its first, to its end. Where one is past its end it
+ *  fails, as `partOf` says it. `listed`: not the file itself is read, which is a list, but this one of those it says. */
+export type PartOfFile = { readonly from?: number; readonly to?: number; readonly listed?: string }
+
 export type Given = {
   /** Where the definitions lie. */
   readonly definitions: Definitions
   /** The code the server has, by the name a definition says under `engine` (21, 23). */
   readonly code?: Named<EngineCode>
   /** How a file is read that an engine's definition names: the one with this checksum, or it fails. The session reads no file itself. */
-  readonly files?: (file: FileForm) => Later<Uint8Array>
+  readonly files?: (file: FileForm, part?: PartOfFile) => Later<Uint8Array>
   /** The name of the session: one part. The server gives it (55). */
   readonly name: string
   /** Who starts it (83). */

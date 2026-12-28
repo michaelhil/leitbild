@@ -97,6 +97,7 @@ const refused: readonly (readonly [what: string, read: Checked<unknown>, where: 
   ['a date with no zone', checkSession({ date: '2027-01-12T07:00:00' }), 'date', 'with its zone'],
   ['a role\'s when left that is not "let go"', checkRole({ 'when left': { it: 'rests', after: 30 } }), 'when left.it', 'may be "let go"'],
   ['a role\'s when left that does not say after how long', checkRole({ 'when left': { it: 'let go' } }), 'when left', '"after" is needed'],
+  ['a file whose name is a number', checkVisuals({ map: { file: 5, checksum: 'x', list: true } }), 'map.file', 'text'],
   ['a file of an engine with no checksum',
     checkDefinition({ ...pump, engine: { code: 'pwr', moves: [], files: [{ file: 'tables.bin' }] } }), 'engine.files[0]', '"checksum" is needed'],
   ['a use that names files of an engine', checkUse({ engine: { files: [] } }), 'engine', 'only the session writes'],

@@ -44,7 +44,8 @@ export const startSession = async (given: Given): Promise<Started> => {
       'Say all three as the forms write them.') }
   const first = await insideOf(given, by)
   if ('done' in first) return { answer: first }
-  await startEngines(first)
+  const not = await startEngines(first)
+  if (not !== undefined) return { answer: not }
 
   /** What the session holds while it runs. At rest it holds nothing, and is what was written (78). */
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()

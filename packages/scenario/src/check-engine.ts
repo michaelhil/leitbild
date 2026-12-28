@@ -1,12 +1,12 @@
 // The standard check of an engine (40): keep, start from what was kept, compute further, and compare with the session that went on,
-// with nothing written down. Every engine passes it before it is used. It is exported, so a test of an engine is one call.
+// with nothing written down. When it first computes, what others may still take in is not there (34), and it goes on. Every engine passes it before it is used. It is exported, so a test of an engine is one call.
 
 import { type Data, type Named, isNamed, saidOf } from './data.ts'
 import type { Definitions } from './definitions.ts'
-import type { EngineCode } from './engine.ts'
+import { type EngineCode, type Read, isRefusal } from './engine.ts'
 import type { Answer, Definition, Refused, Seen, Use } from './form.ts'
 import type { Given, Session } from './given.ts'
-import { plainName } from './names.ts'
+import { isIn, plainName, withNoVariable } from './names.ts'
 import { startSession } from './session.ts'
 
 export type EngineTried = {
@@ -26,6 +26,35 @@ export type EngineTried = {
 }
 const BY = 'person one', DESK = 'desk of the check'
 
+/** The full names in data. */
+const namesOf = (x: Data | undefined): string[] => (typeof x === 'string' ? (x.startsWith('/') ? [withNoVariable(x)] : [])
+  : typeof x === 'object' && x !== null ? Object.values(x).flatMap(one => namesOf(one as Data)) : [])
+/** The code of engines, and what each does where it first computes and what its parameters name in another engine is not there yet: that
+ *  engine may take it in at the same time. It leaves the name for its next computing; one that refuses or fails is told. */
+const notThereYet = (code: Named<EngineCode>, tell: (fault: string) => void): Named<EngineCode> => {
+  const engines = new Set<string>()
+  return Object.fromEntries(Object.entries(code).map(([called, starts]): [string, EngineCode] => [called, async started => {
+    const engine = await starts(started)
+    engines.add(started.engine)
+    if (isRefusal(engine)) return engine
+    let first = true
+    return { ...engine, compute: async (to, read) => {
+      if (!first) return engine.compute(to, read)
+      first = false
+      const own = [read.engine, ...read.moves], hidden = new Set(own.flatMap(name => namesOf(read.component(name)?.parameters)).filter(name =>
+        !own.includes(name) && !isIn(read.engine, name) && [...engines].some(other => name !== other && isIn(name, other))))
+      if (hidden.size === 0) return engine.compute(to, read)
+      const less = Object.assign(Object.create(read) as Read, { component: (name: string) => (hidden.has(name) ? undefined : read.component(name)) })
+      const not = (why: string): void => tell(`${read.engine} does not leave a name for its next computing: when it first computes, ${[...hidden].join(', ')} may not be there yet. ${why}`)
+      try {
+        const gave = await engine.compute(to, less)
+        if (isRefusal(gave)) not(gave.why)
+        return gave
+      } catch (failure) { not(`Its code failed: ${String(failure)}`); throw failure }
+    } }
+  }]))
+}
+
 /** What is wrong, in words; an empty list where the engine goes on as it was. */
 export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   const { definitions, 'kept at': keptAt, further, requests = [], tolerance = 0 } = tried, faults: string[] = []
@@ -44,9 +73,9 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
       definitions.takeAway(name),
     find: name => saidOf(more, plainName(name))?.name ?? definitions.find(name), names: (under, every) => definitions.names(under, every),
   }
-  const start = async (name: string, scenario: string): Promise<Session | undefined> => {
+  const start = async (name: string, scenario: string, code = tried.code): Promise<Session | undefined> => {
     const { session, answer } = await startSession({
-      definitions: port, code: tried.code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}),
+      definitions: port, code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}),
         ...(tried.step ? { step: tried.step } : {}),
     })
     if (session === undefined) faults.push(`${scenario}: ${(answer as Refused).why}`)
@@ -70,7 +99,7 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     return out
   }
   const first = 'check-of-engine-1', as = `session/${first}/kept`
-  const goesOn = await start(first, withDesk)
+  const goesOn = await start(first, withDesk, notThereYet(tried.code, fault => faults.push(fault)))
   if (goesOn === undefined) return faults
   await toDesk(goesOn)
   let now = 0
