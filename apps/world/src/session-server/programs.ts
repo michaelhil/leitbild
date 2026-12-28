@@ -18,24 +18,35 @@ const ENDS_WITHIN = 1000, LONGEST_LINE = 500, LAST_LINES = 5
 export const oneLine = (words: string): string => words.slice(0, LONGEST_LINE).replaceAll(/\p{Cc}+/gu, ' ').trim()
 const none = (file: string): Error => new Error(`This server has no program "${file}".`)
 
-/** What the system says of the memory these processes have in use, in bytes: one that is gone has none. */
-const memoryOf = async (ids: readonly number[]): Promise<number> => {
-  if (ids.length === 0) return 0
-  if (process.platform === 'linux') return ids.reduce((sum, id) => {
-    try { return sum + 1024 * Number(/^VmRSS:\s+(\d+) kB$/m.exec(readFileSync(`/proc/${id}/status`, 'utf8'))?.[1] ?? 0) } catch { return sum }
-  }, 0)
+const MEMORY = /^VmRSS:\s+(\d+) kB$/m, OVER = /^State:\s+[ZX]/m
+/** The bytes that Linux says one process has in use, from its `status`: one that has ended has none. Undefined: it does not say. */
+export const inStatus = (status: string): number | undefined => {
+  const kilobytes = MEMORY.exec(status)?.[1]
+  return kilobytes !== undefined ? 1024 * Number(kilobytes) : OVER.test(status) ? 0 : undefined
+}
+/** The same of every process in a list: of `tasklist` on Windows, else of `ps`. */
+export const inList = (list: string, windows: boolean): Map<number, number> => new Map(list.split(/\r?\n/).flatMap(line => {
+  // "name","id","session","number","81.234 K": how a number is written is the system's.
+  const parts = windows ? line.split('","') : line.trim().split(/\s+/), id = Number(parts[windows ? 1 : 0]), digits = parts.at(-1)!.replace(/\D/g, '')
+  return parts.length > 1 && id > 0 && digits !== '' ? [[id, 1024 * Number(digits)] as const] : []
+}))
+/** What the system says of the memory these processes have in use, in bytes: one that is gone has none, and one of which it says nothing is left out. */
+const memoryOf = async (ids: readonly number[]): Promise<ReadonlyMap<number, number>> => {
+  if (process.platform === 'linux') return new Map(ids.flatMap(id => {
+    try { const has = inStatus(readFileSync(`/proc/${id}/status`, 'utf8')); return has === undefined ? [] : [[id, has] as const] }
+    catch (failure) { return ['ENOENT', 'ESRCH'].includes((failure as { code?: string }).code ?? '') ? [[id, 0] as const] : [] }
+  }))
   const windows = process.platform === 'win32'
-  const said = await new Response(Bun.spawn(windows ? ['tasklist', '/FO', 'CSV', '/NH'] : ['ps', '-axo', 'pid=,rss='], { stdout: 'pipe', stderr: 'ignore', windowsHide: true }).stdout).text()
-  return said.split(/\r?\n/).reduce((sum, line) => {
-    // "name","id","session","number","81.234 K": how a number is written is the system's.
-    const parts = windows ? line.split('","') : line.trim().split(/\s+/), id = Number(parts[windows ? 1 : 0])
-    return ids.includes(id) ? sum + 1024 * Number(parts.at(-1)!.replace(/\D/g, '')) : sum
-  }, 0)
+  const asked = Bun.spawn(windows ? ['tasklist', '/FO', 'CSV', '/NH'] : ['ps', '-axo', 'pid=,rss='], { stdout: 'pipe', stderr: 'ignore', windowsHide: true })
+  const all = inList(await new Response(asked.stdout).text(), windows)
+  // A list that says something says every process there is.
+  return await asked.exited !== 0 || all.size === 0 ? new Map() : new Map(ids.map(id => [id, all.get(id) ?? 0]))
 }
 
-/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. */
-export const programsIn = (folder: string | undefined, tell: (words: string) => void) => {
-  const running = new Map<number, ReturnType<typeof spawn>>(), hashed = once(hashOf), listed = once(readFilesOf)
+/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. `asks`: how the memory of processes is asked for. */
+export const programsIn = (folder: string | undefined, tell: (words: string) => void, asks = memoryOf) => {
+  /** What was last read of the memory of one, and whether it was told that nothing is said of it. */
+  const running = new Map<number, ReturnType<typeof spawn> & { read?: number; unsaid?: true }>(), hashed = once(hashOf), listed = once(readFilesOf)
   /** The path of a file that is there with this checksum. */
   const held = async (file: string, checksum: string): Promise<{ readonly path: string; readonly is: Awaited<ReturnType<typeof stat>> & { size: number; mtimeMs: number } }> => {
     const path = folder === undefined ? undefined : resolve(folder, file)
@@ -91,8 +102,17 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
         },
       }
     },
-    /** The bytes of memory that all that run have in use. Read when it is asked for: on Linux from /proc, elsewhere from another program. */
-    memory: (): Promise<number> => memoryOf([...running.keys()]),
+    /** The bytes of memory that all that run have in use. Read when it is asked for: on Linux from /proc, elsewhere from another program. One that
+     *  has just begun has little yet. One of which nothing is said counts with what was last read of it, and whoever runs the server is told. */
+    memory: async (): Promise<number> => {
+      const all = [...running], said = all.length === 0 ? new Map<number, number>() : await asks(all.map(([id]) => id))
+      return all.reduce((sum, [id, child]) => {
+        const has = said.get(id)
+        if (has !== undefined) child.read = has
+        else if (running.has(id) && !child.unsaid) child.unsaid = true, tell(`the system does not say how much memory the program with the process ${id} has in use: it counts with ${child.read === undefined ? 'nothing, for nothing was read of it before' : `the ${child.read} bytes that were read last`}`)
+        return running.has(id) ? sum + (child.read ?? 0) : sum
+      }, 0)
+    },
     /** The server ends: none is left behind. */
     end: (): void => { for (const child of running.values()) child.kill('SIGKILL') },
   }

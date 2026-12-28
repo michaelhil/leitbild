@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { copyFile, link } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Answer, Definition, Done, Named } from '@leitbild/scenario'
+import { inList, inStatus, programsIn } from '../programs.ts'
 import { type Running, one, start, temporary } from './room.ts'
 
 const RUN = process.platform === 'win32' ? 'run.exe' : 'run', LIST = 'try/adder-1/edition.json'
@@ -278,14 +279,47 @@ test.each(['adder', 'adder apart'])('with the code "%s" what a program says is t
   }
 }, 30_000)
 
-test('its memory counts under the mark: with it in use up to there, no session starts', async () => {
+test('its memory counts under the mark: what the server has in use without it is under it, and with it no session starts', async () => {
   await define('adder')
-  await begun()
-  await running!.close()
-  running = await start(place.folder, { memory: 15e6 }, undefined, false, undefined, programs)
-  expect((await running.send(one, { do: 'start', scenario: 'try/two adders' })).done).toBe(true)
-  expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+  // How large a program is, and how fast it grows to that, is the system's: the mark is set by what was read once both have answered.
+  const mark = 1e12
+  let server = 0
+  running = await start(place.folder, { memory: mark }, undefined, false, () => server, programs)
+  const { session } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Done, starts = (): Promise<Answer> => running!.send(one, { do: 'start', scenario: 'try/room' })
+  await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+  await running.pass(1)
+  const both = await running.held.memory()
+  expect(both).toBeGreaterThan(0)
+  server = mark - 2 * both
+  expect((await starts()).done).toBe(true)
+  server = mark - both / 2
+  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+  await running.send(one, { do: 'request', session: session!, component: '/', from: '/desk', action: 'end' })
+  expect((await starts()).done).toBe(true)
 }, 30_000)
+
+test('of a program of which the system does not say its memory the last that was read counts, and whoever runs the server is told once', async () => {
+  let says = true
+  const told: string[] = [], held = programsIn(programs, words => void told.push(words), async ids => new Map(says ? ids.map(id => [id, 7_000_000]) : []))
+  const begin = () => held.start({ file: LIST, checksum, list: true }, RUN, ['lines.ts'])
+  expect(await held.memory()).toBe(0)
+  const first = await begin()
+  expect(await held.memory()).toBe(7_000_000)
+  says = false
+  const second = await begin()
+  for (let i = 0; i < 2; i += 1) expect(await held.memory()).toBe(7_000_000)
+  expect(told).toEqual([expect.stringMatching(/ counts with the 7000000 bytes that were read last$/), expect.stringMatching(/ counts with nothing, for nothing was read of it before$/)])
+  await Promise.all([first.end(), second.end()])
+  expect(await held.memory()).toBe(0)
+}, 30_000)
+
+test('what each system says of the memory of a process is read, one that has ended has none, and what is not said is not taken for none', () => {
+  expect(['Name:\trun\nState:\tS (sleeping)\nVmHWM:\t   50000 kB\nVmRSS:\t   40960 kB\nThreads:\t3\n', 'Name:\trun\nState:\tZ (zombie)\nThreads:\t1\n', 'Name:\trun\nState:\tR (running)\n', ''].map(inStatus))
+    .toEqual([40960 * 1024, 0, undefined, undefined])
+  expect([...inList('"run.exe","4711","Console","1","81.234 K"\r\n"a, b.exe","12","Services","0","1,024 K"\r\n"c.exe","13","Services","0","N/A"\r\n', true)]).toEqual([[4711, 81234 * 1024], [12, 1024 * 1024]])
+  expect([...inList('    1  12000\n 4711 40960\n', false)]).toEqual([[1, 12000 * 1024], [4711, 40960 * 1024]])
+  expect([inList('', true).size, inList('ERROR: Access denied\r\n', true).size, inList('', false).size]).toEqual([0, 0, 0])
+})
 
 test('when the server ends hard, its programs end with it', async () => {
   // Windows ends them, whatever they do. Elsewhere their input ends, and the service of the server ends one that goes on all the same.
