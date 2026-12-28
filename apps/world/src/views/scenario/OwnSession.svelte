@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Answer, SessionForm } from '@leitbild/scenario'
-  import { type Client, type InSession, type Mine, mineIn, saidBy } from '@leitbild/view'
+  import { type Client, type InSession, type Mine, STARTING, mineIn, oneStartAtOnce, saidBy } from '@leitbild/view'
   import Confirm from './Confirm.svelte'
   import type { ToChange } from './shown.ts'
 
@@ -16,7 +16,7 @@
     /** The session has ended. */
     readonly over: () => void
   } = $props()
-  let mine = $state.raw<Mine>(), said = $state.raw<Answer>(), name = $state(''), means = $state(''), ended = $state(false)
+  let mine = $state.raw<Mine>(), said = $state.raw<Answer>(), name = $state(''), means = $state(''), ended = $state(false), starting = $state(false)
   const may = (action: string): boolean => change?.may.includes(action) === true, left = $derived(about?.['when left'])
   const find = async (): Promise<void> => { mine = mineIn(await client.mine()) }
   $effect(() => { void find() })
@@ -33,13 +33,17 @@
     said = await session.request(change.from, '/', 'set', { of })
     if (said.done) renewed()
   }
+  const starts = oneStartAtOnce(underWay => { starting = underWay })
   const copy = async (of: string): Promise<void> => {
-    said = await client.start(of)
+    const answer = await starts.start(() => client.start(of))
+    if (answer === undefined) return
+    said = answer
     if (said.done && said.session !== undefined) goes(said.session)
   }
   const end = async (): Promise<void> => { said = await session.request(change?.from, '/', 'end'); ended = said.done; if (ended) over() }
 </script>
 
+<svelte:window onpageshow={starts.shownAgain} />
 <section aria-label="This session">
   <h2>This session</h2>
   {#if !ended}
@@ -52,7 +56,7 @@
       <ul aria-label="Kept">
         {#each mine!.kept as each (each.name)}
           <li><span><b>{each.name}</b> <span class="quiet">{each.means}</span></span>
-            <span>{#if may('set')}<Confirm label="Go on from it" loses="What is so now is lost, unless you keep it." does={() => goOn(each.name)} />{/if} <button type="button" onclick={() => copy(each.name)}>Start a copy</button></span></li>
+            <span>{#if may('set')}<Confirm label="Go on from it" loses="What is so now is lost, unless you keep it." does={() => goOn(each.name)} />{/if} <button type="button" disabled={starting} onclick={() => copy(each.name)}>Start a copy</button></span></li>
         {/each}
       </ul>
     {/if}
@@ -60,7 +64,8 @@
     <p class="quiet">{left?.it === 'runs on' ? 'It runs on for a while when nobody looks, and then rests.' : left === undefined ? 'When nobody looks, it does what its scenario says.' : `When nobody has looked for ${left.after ?? 30} seconds, it ${left.it ?? 'rests'}.`}</p>
     <div><button type="button" onclick={() => goes()}>{left?.it === 'rests' ? 'Let it rest' : 'Stop looking'}</button> <Confirm label="End this session" loses="Its lines and what it kept for itself are gone." does={end} /></div>
   {:else}<button type="button" onclick={() => goes()}>To your sessions</button>{/if}
-  {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+  {#if starting}<p role="status">{STARTING}</p>
+  {:else if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
 </section>
 
 <style>
