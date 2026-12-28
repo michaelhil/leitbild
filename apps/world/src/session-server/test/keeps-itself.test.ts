@@ -59,6 +59,20 @@ test('at sixty times the speed it keeps itself once in ten real seconds, and ele
   expect(ofItself()).toHaveLength(11)
 }, 30_000)
 
+test('set back at sixty times the speed, it goes forward again for ten real seconds', async () => {
+  running = await start(place.folder)
+  const session = await begun(undefined, 60)
+  await running.pass(39)
+  const times = (await backTo(session))!, [first, last] = [times[0]!, times.at(-1)!]
+  // It would keep itself in the next moment, and lets go of the later times then.
+  expect(times).toHaveLength(3)
+  expect((await setBack(session, first)).done).toBe(true)
+  await running.pass(9)
+  expect((await backTo(session))!.at(-1)).toBe(last)
+  await running.pass(2)
+  expect(await backTo(session)).toEqual([first, expect.closeTo(first + 600, -2)])
+}, 30_000)
+
 test('while its time stands it does not keep itself, and one that was set back is written as what it is of', async () => {
   running = await start(place.folder)
   const session = await begun()

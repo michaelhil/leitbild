@@ -66,6 +66,11 @@ const keeperOf = (who: Proven): string => who.for ?? who.name
 /** An agent as the forms write one, and as the package is told one (84). */
 const written = (who: Proven): string => `${who.sort} ${who.name}`
 const toPackage = (who: Proven): Given['by'] => (who.for === undefined ? written(who) : { agent: written(who), for: who.for })
+/** Whether a message sets a session back to what it kept of itself, or forward again. */
+const isBack = (sent: LookMessage | RequestMessage): boolean => {
+  const of = sent.do === 'request' && sent.component === '/' && sent.action === 'set' && sent.tried !== true ? sent.with?.of : undefined
+  return typeof of === 'string' && keptTime(of) !== undefined
+}
 const SIGNS = '0123456789abcdefghjkmnpqrstvwxyz'
 /** A name that cannot be guessed: sixteen signs of five bits each. */
 const newName = (): string => [...randomBytes(16)].map((byte, i) => (i > 0 && i % 4 === 0 ? '-' : '') + SIGNS[byte % 32]).join('')
@@ -189,7 +194,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
         one.open.add(until)
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
-      return await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
+      const answer = await (await heldOf(one, who)).send(toPackage(who), sent, told, until)
+      // From then on the later times stay for `keptApart` real seconds: at any speed a person has those to go forward again (76).
+      if (answer.done && isBack(sent)) one.keptAt = now()
+      return answer
     } catch (failure) {
       if (failure instanceof CannotGoOn) return failure.answer
       throw failure
