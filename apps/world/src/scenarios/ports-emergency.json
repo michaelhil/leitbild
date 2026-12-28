@@ -40,7 +40,7 @@
           "exercise/channel",
           "exercise/fires/reports",
           "guide/card",
-          "moments/card"
+          "moments/card", "moments/speed"
         ],
         "requests": [
           "exercise/horten-harbour",
@@ -59,7 +59,7 @@
           "exercise/roads",
           "exercise/channel",
           "guide/card",
-          "moments/card"
+          "moments/card", "moments/speed"
         ]
       },
       "connected": ["exercise/channel"]
@@ -101,43 +101,43 @@
           "contains": {
             "halden-engine-1": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122 },
+              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Halden engine 1" },
               "connected": ["../channel"]
             },
             "halden-engine-2": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122 },
+              "at": { "lon": 11.3950698, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Halden engine 2" },
               "connected": ["../channel"]
             },
             "halden-engine-3": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122 },
+              "at": { "lon": 11.3951397, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Halden engine 3" },
               "connected": ["../channel"]
             },
             "halden-ambulance-1": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 11.392, "lat": 59.126 },
+              "at": { "lon": 11.392, "lat": 59.126, "turn": 0 },
               "parameters": { "label": "Halden ambulance 1" },
               "connected": ["../channel"]
             },
             "halden-ambulance-2": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 11.392, "lat": 59.126 },
+              "at": { "lon": 11.3920699, "lat": 59.126, "turn": 0 },
               "parameters": { "label": "Halden ambulance 2" },
               "connected": ["../channel"]
             },
             "halden-ambulance-3": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 11.392, "lat": 59.126 },
+              "at": { "lon": 11.3921397, "lat": 59.126, "turn": 0 },
               "parameters": { "label": "Halden ambulance 3" },
               "connected": ["../channel"]
             },
             "halden-patrol-1": {
               "of": "ports-emergency/exercise-patrol-car",
-              "at": { "lon": 11.388, "lat": 59.124 },
+              "at": { "lon": 11.388, "lat": 59.124, "turn": 0 },
               "parameters": { "label": "Halden patrol 1" },
               "connected": ["../channel"]
             }
@@ -149,19 +149,19 @@
           "contains": {
             "moss-engine-1": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 10.675, "lat": 59.437 },
+              "at": { "lon": 10.675, "lat": 59.437, "turn": 0 },
               "parameters": { "label": "Moss engine 1" },
               "connected": ["../channel"]
             },
             "moss-ambulance-1": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 10.675, "lat": 59.437 },
+              "at": { "lon": 10.6750705, "lat": 59.437, "turn": 0 },
               "parameters": { "label": "Moss ambulance 1" },
               "connected": ["../channel"]
             },
             "moss-patrol-1": {
               "of": "ports-emergency/exercise-patrol-car",
-              "at": { "lon": 10.675, "lat": 59.437 },
+              "at": { "lon": 10.675141, "lat": 59.437, "turn": 0 },
               "parameters": { "label": "Moss patrol 1" },
               "connected": ["../channel"]
             }
@@ -353,6 +353,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "hall-fire": {
           "of": "tools/moment",
           "parameters": {
@@ -502,7 +503,7 @@
           "parameters": {
             "number": 1,
             "label": "Send units",
-            "say": "Calls come in on the desk and on the map. Choose a call to read what it needs, tick the units for it and send them; a unit is also ordered from its own card. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "Calls come in on the desk and on the map. Choose a call to read what it needs, tick the units for it and send them; a unit is also ordered from its own card. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. You set the speed yourself, at the top."
           }
         },
         "train": {

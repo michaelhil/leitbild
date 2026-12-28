@@ -59,37 +59,37 @@
           "of": "dispatch/group",
           "parameters": { "label": "EMS", "category": "Civil" },
           "contains": {
-            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
-            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
+            "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.3920699, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
             "amb-3": {
               "of": "halden-border/blue-ambulance",
-              "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } },
+              "at": { "lon": 11.387, "lat": 59.124, "turn": 0 },
+              "parameters": { "label": "A3", "base": { "lon": 11.3922096, "lat": 59.126 } },
               "connected": ["../channel"]
             },
             "amb-4": {
               "of": "halden-border/blue-ambulance",
-              "at": { "lon": 11.387, "lat": 59.124 },
-              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } },
+              "at": { "lon": 11.3870698, "lat": 59.124, "turn": 0 },
+              "parameters": { "label": "A4", "base": { "lon": 11.3922794, "lat": 59.126 } },
               "connected": ["../channel"]
             },
-            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
-            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
+            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.3921397, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
+            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.3916507, "lat": 59.126, "turn": 0 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
           }
         },
         "police": {
           "of": "dispatch/group",
           "parameters": { "label": "Police", "category": "Civil" },
           "contains": {
-            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124 }, "parameters": { "label": "P1" }, "connected": ["../channel"] },
-            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13 }, "parameters": { "label": "P2" }, "connected": ["../channel"] }
+            "pol-1": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.388, "lat": 59.124, "turn": 0 }, "parameters": { "label": "P1" }, "connected": ["../channel"] },
+            "pol-2": { "of": "halden-border/blue-patrol-car", "at": { "lon": 11.42, "lat": 59.13, "turn": 0 }, "parameters": { "label": "P2" }, "connected": ["../channel"] }
           }
         },
         "fire": {
           "of": "dispatch/group",
           "parameters": { "label": "Fire", "category": "Civil" },
           "contains": {
-            "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122 }, "parameters": { "label": "F1" }, "connected": ["../channel"] }
+            "fire-1": { "of": "halden-border/blue-fire-engine", "at": { "lon": 11.395, "lat": 59.122, "turn": 0 }, "parameters": { "label": "F1" }, "connected": ["../channel"] }
           }
         },
         "blue-recce": {
@@ -99,20 +99,20 @@
             "blue-op-1": { "of": "halden-border/blue-observation-post", "at": { "lon": 11.51, "lat": 59.175 }, "parameters": { "label": "OP East" } },
             "blue-recce-1": {
               "of": "halden-border/blue-recce",
-              "at": { "lon": 11.45649, "lat": 59.12924 },
+              "at": { "lon": 11.45649, "lat": 59.12924, "turn": 0 },
               "parameters": { "label": "B-Recce 1" },
               "connected": ["../channel"]
             },
-            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129 }, "parameters": { "label": "B-Recce 2" }, "connected": ["../channel"] }
+            "blue-recce-2": { "of": "halden-border/blue-recce", "at": { "lon": 11.43, "lat": 59.129, "turn": 0 }, "parameters": { "label": "B-Recce 2" }, "connected": ["../channel"] }
           }
         },
         "blue-armour": {
           "of": "dispatch/group",
           "parameters": { "label": "Blue armour", "category": "Military" },
           "contains": {
-            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148 }, "parameters": { "label": "B-Tank 1" }, "connected": ["../channel"] },
-            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154 }, "parameters": { "label": "B-Tank 2" }, "connected": ["../channel"] },
-            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922 }, "parameters": { "label": "B-Tank 3" }, "connected": ["../channel"] }
+            "blue-tank-1": { "of": "halden-border/blue-tank", "at": { "lon": 11.46198, "lat": 59.13148, "turn": 0 }, "parameters": { "label": "B-Tank 1" }, "connected": ["../channel"] },
+            "blue-tank-2": { "of": "halden-border/blue-tank", "at": { "lon": 11.46635, "lat": 59.13154, "turn": 0 }, "parameters": { "label": "B-Tank 2" }, "connected": ["../channel"] },
+            "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922, "turn": 0 }, "parameters": { "label": "B-Tank 3" }, "connected": ["../channel"] }
           }
         },
         "calls": {
@@ -132,16 +132,16 @@
         "red-recce": {
           "of": "dispatch/group",
           "parameters": { "label": "Red recce (scripted)", "category": "Military" },
-          "contains": { "red-recce-1": { "of": "halden-border/red-recce", "at": { "lon": 11.52735, "lat": 59.16165 }, "parameters": { "label": "R-Recce 1" } } }
+          "contains": { "red-recce-1": { "of": "halden-border/red-recce", "at": { "lon": 11.52735, "lat": 59.16165, "turn": 0 }, "parameters": { "label": "R-Recce 1" } } }
         },
         "red-armour": {
           "of": "dispatch/group",
           "parameters": { "label": "Red armour (scripted)", "category": "Military" },
           "contains": {
-            "red-tank-1": { "of": "halden-border/red-tank", "at": { "lon": 11.52955, "lat": 59.16313 }, "parameters": { "label": "R-Tank 1" } },
-            "red-tank-2": { "of": "halden-border/red-tank", "at": { "lon": 11.53338, "lat": 59.16354 }, "parameters": { "label": "R-Tank 2" } },
-            "red-tank-3": { "of": "halden-border/red-tank", "at": { "lon": 11.53504, "lat": 59.16537 }, "parameters": { "label": "R-Tank 3" } },
-            "red-tank-4": { "of": "halden-border/red-tank", "at": { "lon": 11.53887, "lat": 59.16579 }, "parameters": { "label": "R-Tank 4" } }
+            "red-tank-1": { "of": "halden-border/red-tank", "at": { "lon": 11.52955, "lat": 59.16313, "turn": 0 }, "parameters": { "label": "R-Tank 1" } },
+            "red-tank-2": { "of": "halden-border/red-tank", "at": { "lon": 11.53338, "lat": 59.16354, "turn": 0 }, "parameters": { "label": "R-Tank 2" } },
+            "red-tank-3": { "of": "halden-border/red-tank", "at": { "lon": 11.53504, "lat": 59.16537, "turn": 0 }, "parameters": { "label": "R-Tank 3" } },
+            "red-tank-4": { "of": "halden-border/red-tank", "at": { "lon": 11.53887, "lat": 59.16579, "turn": 0 }, "parameters": { "label": "R-Tank 4" } }
           }
         }
       }

@@ -10,6 +10,7 @@
     "mobility-mode": { "means": "How it moves: road or direct", "sort": "text" },
     "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "sort": "number", "unit": "1" },
     "speed": { "means": "Speed in a straight line", "sort": "number", "unit": "m/s" },
+    "cruising height": { "means": "How high above the ground it flies while it goes somewhere: it rises over the first 1200 m of its way and sinks over the last. Not set: it stays on the ground", "sort": "number", "unit": "m", "limits": [0, 3000] },
     "mobilize-time": { "means": "Time from alert to moving", "sort": "number", "unit": "s" },
     "provides": { "means": "Services it brings", "sort": ["text"] },
     "on-scene-time": { "means": "Time spent at a task", "sort": "number", "unit": "s" },
@@ -59,7 +60,7 @@
     },
     "way": { "sort": "data", "means": "The way it goes now, as points." },
     "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes." },
-    "heading": { "sort": "number", "unit": "deg", "means": "Where it goes, from true north." },
+    "heading": { "sort": "number", "unit": "deg", "means": "How it is turned, from true north: where it goes, or where it went last. Before it was ever ordered: as it was put." },
     "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink" },
     "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
     "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
@@ -107,7 +108,7 @@
   },
   "visuals": {
     "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
     "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
   },

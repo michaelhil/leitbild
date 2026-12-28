@@ -13,6 +13,8 @@
     "mobilize-time": { "means": "Time from alert to moving", "is": 0, "unit": "s", "known": { "class": "unsourced" } },
     "provides": { "means": "Services it brings", "is": ["supply"], "known": { "class": "unsourced" } },
     "on-scene-time": { "means": "Time spent at a task", "is": 180, "unit": "s", "known": { "class": "unsourced" } },
-    "return-after-idle": { "means": "Idle time before it returns to base", "is": 60, "unit": "s", "known": { "class": "unsourced" } }
-  }
+    "return-after-idle": { "means": "Idle time before it returns to base", "is": 60, "unit": "s", "known": { "class": "unsourced" } },
+    "described-by": { "means": "Shared component that describes the real thing", "is": "machine/tipper-truck", "known": { "class": "decided", "evidence": "The one truck for public roads among the shared components. It has a tipping body." } }
+  },
+  "visuals": { "3d": { "size": [8.7, 2.55, 3.1], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
 }

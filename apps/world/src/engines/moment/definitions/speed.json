@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "tools/moments/speed",
+  "means": "Lets the time of the session pass, faster or slower, or stand. A role that sees this and not the moments, nor the whole session, sets the speed from here and sees nothing of what is to come.",
+  "actions": {
+    "set speed": {
+      "means": "let the time pass so many times as fast as it is; 0, and it stands",
+      "with": { "speed": { "sort": "number", "limits": [0, 1000], "means": "how many times as fast" } }
+    }
+  }
+}

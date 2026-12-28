@@ -1,7 +1,7 @@
 // What the run says as variables: of each unit, each call and each side. A side is told of another only what its own units have found;
 // that is the law's own rule of contacts, and the one thing here that is not a list of a role.
 import type { Data, Named, Read, Variables } from '@leitbild/scenario'
-import type { GeoJsonPoint } from '../../core/model/index.ts'
+import { type GeoJsonPoint, routeDistanceMeters } from '../../core/model/index.ts'
 import { assignedTo } from '../../plugins/fieldwork/engine/coverage.ts'
 import { arrivalInS, freeInS, legUnderWay } from '../../plugins/fieldwork/engine/estimates.ts'
 import { motionOf, templateOf, unitTypeOf, type EngineState, type Leg, type TaskRecord, type UnitRecord } from '../../plugins/fieldwork/engine/model.ts'
@@ -9,13 +9,28 @@ import { legPosition, offWay, paceOf } from '../../plugins/fieldwork/engine/move
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
 import { nameOf, type Run } from './run.ts'
-import { BLUE_LIGHTS, lastOf } from './setup.ts'
+import { BLUE_LIGHTS, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
 
 const lonLat = ({ coordinates: [lon, lat] }: GeoJsonPoint): { readonly lon: number; readonly lat: number } => ({ lon, lat })
 const seconds = (ms: number | undefined): number | null => (ms === undefined ? null : ms / 1_000)
 const bearing = (a: readonly number[], b: readonly number[]): number => {
   const east = (b[0]! - a[0]!) * Math.cos(((a[1]! + b[1]!) / 2) * Math.PI / 180), north = b[1]! - a[1]!
   return +(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360).toFixed(1)
+}
+/** How a unit is turned that goes no way now: as it went last, or as it was put before it was ever ordered (forms 5: counter-clockwise from north). */
+const facedBy = (read: Read, unit: string): number => { const here = read.component(unit), was = here?.variables.heading; return typeof was === 'number' ? was : (((-(here?.where?.turn ?? 0)) % 360) + 360) % 360 }
+/** Over so many metres of its way it rises to its cruising height, and over as many it sinks from it. */
+const RISES_OVER = 1_200
+/** How far above the ground it is (forms 5). It rises with the way it went since it was told last, so that one that is sent elsewhere in the air
+ *  goes on from the height it has; told to stand on its way, it stays at that; and once it is there it is on the ground. */
+const heightOf = (run: Run, read: Read, unit: UnitRecord, point: GeoJsonPoint): { readonly up?: number } => {
+  const cruises = run.said.get(unit.id)?.[CRUISING_HEIGHT]
+  if (typeof cruises !== 'number') return {}
+  if (!isMoving(unit)) return { up: 0 }
+  const was = read.component(unit.id)?.variables.at as { readonly up?: number } | undefined, from = pointOf(was), { leg } = unit, motion = motionOf(run.law, unit.id)
+  const rises = (was?.up ?? 0) + (from === undefined ? 0 : (routeDistanceMeters(from, point) / RISES_OVER) * cruises)
+  const left = leg === undefined || offWay(unit, motion) ? Infinity : leg.distanceM * (1 - (leg.durationMs === 0 ? 1 : motion.progressMs / leg.durationMs))
+  return { up: +Math.min(cruises, rises, (left / RISES_OVER) * cruises).toFixed(1) }
 }
 /** The line of a leg, once for as long as it is the same leg. */
 const ways = new WeakMap<Leg, Data>()
@@ -52,12 +67,12 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
-  const heading = on === undefined ? undefined : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
+  const heading = on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
   return {
-    ...does, at: { ...lonLat(motion.point), ...(heading === undefined ? {} : { turn: -heading }) }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
+    ...does, at: { ...lonLat(motion.point), ...heightOf(run, read, unit, motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
-    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, ...(heading === undefined ? {} : { heading }), lamps: lampsOf(run, unit),
+    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
     'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null,
