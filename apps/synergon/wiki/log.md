@@ -5078,4 +5078,6 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The page's heap in a tipping body runs to the tail** (28 December 2026, on a branch): `worlds/norway/session/carried.ts` (`slidIn`). A truck of
   a session says only how full it is; the page's own heap lay as a low dome in the middle of the body however far it was tipped. Now, past the
   slope the body's card says the stone holds (`repose`), the same amount lies as a wedge against the tail and the front of the floor goes bare.
-  How much is left is still what the machine says. Stone on the ground is the engine's and is drawn as told.
+  How much is left is still what the machine says. Stone on the ground is the engine's and is drawn as told. Seen in a browser the same day: a
+  rest that a heap behind the truck held back spread over the whole floor again as the body came down; it now stays at the tail until stone
+  comes into the body again (`slidAt`).

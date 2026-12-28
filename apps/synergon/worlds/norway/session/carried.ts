@@ -54,17 +54,20 @@ export const slidIn = (heights: Int32Array, n: number, m: number, level: number,
     for (let x = 0; x < n; x++) heights[y * n + x] = Math.round(Math.min(most, row[x]!));
   }
 };
+/** How far tipped the stone in a body lies: as far as the body has been tipped at the most since stone last came into it, for what has run to the
+ *  tail does not run back to the front when the body comes down. Stone that comes in (the body holds more than before), and an empty body, begin anew. */
+export const slidAt = (slid: number, tip: number, level: number, was: number) => level > was || level === 0 ? tip : Math.max(slid, tip);
 /** A tipping body: the stone lies in it as a low heap of this page's own, highest in the middle, that holds `full` of the body up to its sides, and
- *  runs to the tail as the body tips past the slope the stone holds (`slidIn`). Where its box is on the part that tips stands on the card: as long,
+ *  runs to the tail as the body tips past the slope the stone holds (`slidIn`), and stays there when the body comes down (`slidAt`). Where its box is on the part that tips stands on the card: as long,
  *  wide and high at the sides, its front so far ahead, its floor so high, its hinge so far behind and up; and the slope the stone holds, in degrees. */
 function body(node: THREE.Object3D, v: Values): Holds | undefined {
   const { long, wide, side, ahead, floor, hingeX, hingeZ, repose } = v; if (!number(long) || !number(wide) || !number(side) || !number(ahead) || !number(floor) || !number(hingeX) || !number(hingeZ) || !number(repose)) return undefined;
-  const n = Math.round(long / CELL), m = Math.round(wide / CELL), step = 1e-5, heights = new Int32Array(n * m), x0 = ahead - long + hingeX, y0 = -m * CELL / 2, z0 = floor - hingeZ, on = fieldOn(node, "body-load", n, m, CELL, step, heights, { x: x0, y: y0, z: z0 }); let seen = "";
+  const n = Math.round(long / CELL), m = Math.round(wide / CELL), step = 1e-5, heights = new Int32Array(n * m), x0 = ahead - long + hingeX, y0 = -m * CELL / 2, z0 = floor - hingeZ, on = fieldOn(node, "body-load", n, m, CELL, step, heights, { x: x0, y: y0, z: z0 }); let seen = "", slid = 0, was = 0;
   const holds = Math.tan(repose * Math.PI / 180), most = HEAPED * side / step;
   const half = wide * RUNS, tail = [new THREE.Vector3(x0, half, z0), new THREE.Vector3(x0, -half, z0)] as const, rim = (y: number) => [new THREE.Vector3(x0 + long * .2, y, z0 + side), new THREE.Vector3(x0 + long * .8, y, z0 + side)] as const;
   return { ...on, lay: (full) => {
       // to a hundredth of a radian of its tilt: the heap is laid anew some fifty times while a body rises
-      const level = Math.round(Math.max(0, Math.min(1, full)) * side / step), tip = Math.round(Math.max(0, raised(node)) * 100) / 100, now = `${level} ${tip}`; if (now === seen) return false; seen = now;
+      const level = Math.round(Math.max(0, Math.min(1, full)) * side / step), tip = slid = slidAt(slid, Math.round(Math.max(0, raised(node)) * 100) / 100, level, was), now = `${level} ${tip}`; was = level; if (now === seen) return false; seen = now;
       slidIn(heights, n, m, level, (holds - Math.tan(tip)) * CELL / step, most); all(on.lying); return on.stone.show();
     },
     // tipped, over its tail; else over the side that is the lower

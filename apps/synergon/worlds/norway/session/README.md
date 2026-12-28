@@ -123,7 +123,8 @@ whole edition as soon as the server of the sessions is given that folder.
   own heap into the bucket (as steep as stone lies at the bucket's tilt, as on the loader's own page) or the tipping body (a low heap, highest in
   the middle), where the body's card of the library says that part is, and lets its own stones fall from the lowest edge while `falls` is above 0.
   In a tipping body that rises past the slope the card says the stone holds (`repose`), the heap runs to the tail: the same amount lies as a wedge
-  against it and the front of the floor goes bare (`slidIn`); how much is left is still what the machine says.
+  against it and the front of the floor goes bare (`slidIn`); how much is left is still what the machine says. What has run to the tail stays
+  there when the body comes down, until stone comes into the body again (`slidAt`).
   A body whose card says neither part is drawn without. How the load really lies in a truck is not told, so every viewer sees the same amount
   and not the same heap; what lies on the ground is drawn as told, for everybody alike.
 - **Stone that falls ends on the ground, on the loose stone there, or 1.4 m up where another machine stands under it.** The page does not know

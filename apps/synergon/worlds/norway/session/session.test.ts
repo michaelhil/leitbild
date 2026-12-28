@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -227,5 +227,8 @@ test("the page's heap in a tipping body: as before until the body is tipped past
   const full = laid(1, 50); expect(sum(full)).toBeLessThan(sum(heap(1))); expect(Math.max(...full)).toBe(most);
   // an empty body holds nothing however it stands
   expect(Math.max(...laid(0, 45))).toBe(0);
+  // what has run to the tail stays there while the body comes down, with less and less in it; stone that comes in, and an empty body, begin anew
+  let slid = 0, held = 0; const tipped: number[] = []; for (const [level, tip] of [[50, 0], [50, .3], [48, .6], [30, .87], [28, .5], [27, 0], [27, 0], [40, 0], [40, .2], [0, .87], [0, .1]] as const) { slid = slidAt(slid, tip, level, held); held = level; tipped.push(slid); }
+  expect(tipped).toEqual([0, .3, .6, .87, .87, .87, .87, 0, .2, .87, .1]);
 });
 
