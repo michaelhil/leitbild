@@ -125,6 +125,22 @@ test('a scenario starts beside others only where there is room for what it took 
   expect(await running.send(person('c'), { do: 'look', session: again })).toEqual(FULL as Answer)
 })
 
+test('what a start took for a moment only counts too: a second one like it is not let in beside the first', async () => {
+  // Its engine waits half a second before it is there, and lets the server go on meanwhile.
+  await place.write('engines/waits/engine.ts', 'export const engine = async () => { await Bun.sleep(500); return { compute: () => ({}) } }')
+  await place.write('said/try/town.json', JSON.stringify({ form: 'definition/1', name: 'try/town', means: 'It takes much for a moment.', of: 'try/room', session: { 'when left': { it: 'runs on' } }, contains: { waits: { of: 'try/waits' } } }))
+  await place.write('said/try/waits.json', JSON.stringify({ form: 'definition/1', name: 'try/waits', means: 'It waits when it starts.', engine: { code: 'waits', moves: [] } }))
+  await begin({ memory: 1000, startCounts: { any: 100, component: 0, worker: 0, listed: 0 } })
+  const started = starts('a', 'try/town')
+  await Bun.sleep(150)
+  used = 700; await running.pass(0.1)
+  used = 400; await running.pass(0.1)
+  expect((await started).done).toBe(true)
+  await running.pass(12)
+  expect(await starts('b', 'try/town')).toEqual(FULL as Answer)
+  expect((await starts('b', 'try/room')).done).toBe(true)
+})
+
 test('one that takes more than there is room for starts where it is alone', async () => {
   await begin({ memory: 1000, startCounts: { any: 2000, component: 0, worker: 0, listed: 0 } })
   used = 300

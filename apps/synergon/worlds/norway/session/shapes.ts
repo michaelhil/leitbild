@@ -3,7 +3,7 @@
 // library has not, or that names none, is a box of its size in its colour: so the model's own view draws it too. Nothing is decided here: each stands
 // where its engine said, between the two words the picture lies between.
 import * as THREE from "three"; import type { Stepper } from "@leitbild/street"; import { under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { World } from "../world.ts";
-import { Carried, type Values } from "./carried.ts"; import { onStone } from "./ground.ts"; import type { Place } from "./place.ts"; import { differs, isBody, jointed, posed, shining, type Joints, type Says, type Shown } from "./visual.ts";
+import { Carried, type Values } from "./carried.ts"; import { onStone } from "./ground.ts"; import type { Place } from "./place.ts"; import { differs, isBody, jointed, posed, shining, type Joints, type Says, type Shown, lyingIn, WATER } from "./visual.ts";
 
 /** So many bodies of the library at once; one more is a box. Each is a whole model, not a copy as the plain cars are. */ export const MOST = 12;
 
@@ -41,6 +41,8 @@ export class Shapes {
   /** How one stands after a word, on the ground as it is built now. No `low`: no ground is there yet. A session whose time stands says its one word
    *  before the ground far from the eye is built, so `show` asks this again for whatever has no ground under it yet. */
   private stood(world: World, s: Shown, had: One | undefined): Stand {
+      // one that lies in the water: at the water, level, and on no ground (the ground under it is the bed of the sea, and far out there is none built)
+      if (s.draught !== undefined) return { ...s.place, ms: s.speed, ahead: s.middle, pitch: 0, roll: 0, says: s.says, ...(s.lamps ? { lamps: s.lamps } : {}), low: WATER };
       const c = world.country, reach = Math.min(s.size[0] / 4, 2), h = under(world, this.lay(s), s.name, s.place, (had?.now.low === undefined ? c.height(...c.into(s.place.east, s.place.north)) ?? 0 : had.now.low - (s.tilt ? 0 : s.up)) + .5), here = s.tilt ? onStone(world, s.place, h(0, 0)) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
       // tilted as its engine told, so far above the ground at its place, with the loose stone that lies there; or laid on the ground under the middle of its size,
       // and so far above it as its place says (`up`: one that flies)
@@ -78,7 +80,7 @@ export class Shapes {
         if (jointed(o.joints, b.says)) { v.pose(posed(o.joints, a.says, b.says, part)); v.light(lit, dt); } else v.move(dt, ms, 0, lit);
         // the stone in it, as full as its engine says, and what falls from it: down to another one's floor where it stands under the edge, else to the ground and the loose stone on it
         if (o.carried?.show(on(a.says.full ?? b.says.full ?? 0, b.says.full ?? 0), b.says.falls ?? 0, dt, (px, pz) => this.under(world, o, px, pz))) world.moved = true;
-      } else if (o.box) { o.box.visible = true; o.box.position.set(x, y, z); o.box.rotation.set(roll, yaw, pitch, "YZX"); }
+      } else if (o.box) { o.box.visible = true; o.box.position.set(x, o.told ? lyingIn(o.told, false) ?? y : y, z); o.box.rotation.set(roll, yaw, pitch, "YZX"); }
       if (dt > 0 && (Math.abs(ms) > 0 || !!o.joints && differs(o.joints, a.says, b.says))) world.moved = true;
     }
   }

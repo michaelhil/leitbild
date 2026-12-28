@@ -55,7 +55,12 @@ export interface Shown { name: string; place: Place; speed: number; length: numb
   /** The body its visual names, as this page's library calls it: the last part of the shared component's name ("railway/electric-regional-train" is the library's "electric-regional-train"). */ body?: string;
   label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On;
   /** m ahead of its place: there the middle of its size lies. */ middle: number; /** m its place is above the ground there. */ up: number;
+  /** m its keel lies under the water, where its visual shows its draught (`"shows": {"draught": …}`): it lies in the water, and on no ground. */ draught?: number;
   /** How it is tilted, where its engine tells that: the page then lays it on no ground of its own. */ tilt?: Tilt; /** The lamps its engine says are lit, where its visual follows them. */ lamps?: readonly string[]; /** The numbers its visual follows, each by the picture's name: its joints go by these. */ says: Says }
+/** m above the sea: the water's surface, where the page knows no other. */ export const WATER = 0;
+/** One that lies in the water: m above the sea at which it is drawn. The library's body of a vessel has its floor at the waterline it was built for, so
+ *  it lies at the water; a box has its floor at its keel, its draught under the water. Nothing: it lies on the ground. */
+export const lyingIn = (s: Pick<Shown, "draught">, body: boolean): number | undefined => s.draught === undefined ? undefined : WATER - (body ? 0 : s.draught);
 /** rad its nose is up and its left side is up. */
 export interface Tilt { pitch: number; roll: number }
 export type Says = Readonly<Record<string, number>>;
@@ -80,8 +85,8 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const long = number(length) && length > 0 ? length : size[0], wide = number(size[1]) && size[1] > 0 ? size[1] : WIDE, high = number(size[2]) && size[2] > 0 ? size[2] : HIGH, body = bodyOf(visuals, of("body"));
   const at = dataOf(held, "at") as { readonly up?: Data } | undefined, up = at?.up, pitch = of("pitch"), roll = of("roll"), tilt: Tilt | undefined = typeof shows.pitch === "string" || typeof shows.roll === "string" ? { pitch: number(pitch) ? -pitch * RAD : 0, roll: number(roll) ? roll * RAD : 0 } : undefined;
   const says: Record<string, number> = {}; for (const name of Object.keys(shows)) { const x = of(name); if (number(x)) says[name] = x; }
-  const lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
+  const deep = of("draught"), lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");

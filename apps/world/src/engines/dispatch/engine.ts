@@ -11,6 +11,7 @@ import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
 import { askedOf, letGo, no, refusedBy, SITE_ACTIONS } from './orders.ts'
 import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn } from './run.ts'
+import { optionsOf, summed } from './summaries.ts'
 import { variablesOf } from './told.ts'
 
 /** What is now otherwise than the components have it. */
@@ -60,6 +61,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     if (typeof now === 'string') return no(now)
     const { component, action } = request
     if (action === 'suggest' || action === 'propose') { const is = await suggested(now, component, action, routing); return 'done' in is ? is : { done: true, ...is } }
+    if (component === read.engine || action === 'options') { const is = component === read.engine ? summed(action, read) : optionsOf(component, read, now); return 'done' in is ? is : { done: true, ...is } }
     const asked = askedOf(request, read, now)
     if ('done' in asked) return asked
     let { law } = now

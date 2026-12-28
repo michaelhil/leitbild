@@ -4,6 +4,7 @@
   import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from '../scenario/map.ts'
+  import { opensAs } from '../scenario/opens.ts'
   import { definitionOf, onMap, opensAround, opensFrom, opensOver } from '../scenario/shown.ts'
 
   /** The map of a session as one role sees it, as large as its frame, and nothing around it. */
@@ -26,9 +27,11 @@
     if (!opened) {
       const opens = (held === undefined ? undefined : opensOver(held, all, definitions, NEAR)) ?? (role === undefined ? undefined : opensFrom(role, definitionOf(role, definitions)) ?? opensAround(role.name, all))
       if (opens !== undefined) map.opensAt(opens)
+      // A role that does not see itself: what it says is read elsewhere, and comes a moment later.
+      else if (role === undefined && at.session !== undefined && at.role !== undefined) void opensAs(client, at.session, at.role, all).then(its => { if (its !== undefined) map?.opensAt(its) })
       opened = true
     }
-    map.show(onMap(all, definitions), new Set())
+    map.show(onMap(all, definitions, its.time), new Set())
   })
   $effect(() => saysHow(screen, now, drawn))
 </script>

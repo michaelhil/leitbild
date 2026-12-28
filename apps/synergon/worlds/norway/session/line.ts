@@ -10,7 +10,10 @@
 // A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
 // same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
 // read that package.
+import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
 
+/** Said in a frame where the page round it gives no proof of the person there. */
+export const NOT_GIVEN = "The page round this picture did not say who you are, so the picture is not let in here. Open it from the page of the scenario.";
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data };
 type Named<T> = { readonly [name: string]: T };
 /** A component as a look tells it: only what this page reads. */
@@ -95,25 +98,36 @@ export class Line {
   private proof: string | undefined;
   /** Whether the agent is let in at another site than the page's: then the page asks for the proof in the answer and keeps it in the browser's own
    *  store for this site, under the name of the site that lets in, so that the same visitor comes again. */
-  private readonly elsewhere: boolean; private readonly kept: string;
-  /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page. */
-  constructor(private readonly messages: string, private readonly lettingIn: string) { const at = new URL(lettingIn, location.href); this.elsewhere = at.origin !== location.origin; this.kept = `proof of ${at.origin}`; }
+  private readonly elsewhere: boolean; private readonly kept: string; private readonly site: string;
+  /** In a frame: the agent's name as the page round this one gave it, and the timer that asks for the next proof. */
+  private name: string | undefined; private renews: ReturnType<typeof setTimeout> | undefined;
+  /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page.
+   *  `around`: the page is in another page's frame (./in-frame.ts), and this asks that page for a proof of the person there. The role is then that
+   *  person's at the page round this one too, so this page never gives it back. */
+  constructor(private readonly messages: string, private readonly lettingIn: string, private readonly around?: (site: string) => Promise<Given | undefined>) { const at = new URL(lettingIn, location.href); this.elsewhere = at.origin !== location.origin; this.site = at.origin; this.kept = `proof of ${at.origin}`; }
   /** A socket at the address of the messages; `first` is sent when it is open, after the proof where the page holds one. */
   private socket(first?: () => void) { const s = new WebSocket(new URL(this.messages, location.href).href.replace(/^http/, "ws")); s.onopen = () => { if (this.proof) s.send(`Bearer ${this.proof}`); first?.(); }; return s; }
 
   /** Before the first message: the agent is let in. */
-  async letIn() {
+  async letIn(): Promise<void> {
+    if (this.around && this.elsewhere) {
+      // the same person as at the page round this one, or nobody: never another visitor, who would find the person's own role full
+      const given = await this.around(this.site); if (!given) throw new Error(NOT_GIVEN);
+      if (this.name !== undefined && given.name !== this.name) return void location.reload();   // another agent now: what is shown was the other's
+      this.proof = given.proof; this.name = given.name; clearTimeout(this.renews); this.renews = setTimeout(() => void this.again(), renewedIn(given.until, Date.now()) * 1000); return;
+    }
     const had = this.elsewhere ? this.proof ?? localStorage.getItem(this.kept) ?? undefined : undefined;
     const ask: RequestInit = this.elsewhere ? { method: "POST", headers: { "content-type": "application/json", ...(had ? { authorization: `Bearer ${had}` } : {}) }, body: JSON.stringify({ proof: "in the answer" }) } : { method: "POST" };
     const a = await fetch(this.lettingIn, ask).then((r) => r.json() as Promise<Answer & { proof?: unknown }>, () => undefined); if (!a?.done) throw new Error(a?.why ?? "Nobody here lets you in now.");
     if (typeof a.proof === "string") { this.proof = a.proof; if (this.elsewhere) localStorage.setItem(this.kept, a.proof); }
   }
+  private async again() { try { await this.letIn(); } catch { this.renews = setTimeout(() => void this.again(), AGAIN * 1000); } }
   async send(message: Message): Promise<Answer> {
     const post = () => fetch(this.messages, { method: "POST", headers: { "content-type": "application/json", ...(this.proof ? { authorization: `Bearer ${this.proof}` } : {}) }, body: JSON.stringify(message) });
     try {
       let r = await post();
       // A proof that proves nobody any more is dropped, the agent is let in anew, and the message goes once more.
-      if (r.status === 401 && this.proof) { this.proof = undefined; if (this.elsewhere) localStorage.removeItem(this.kept); await this.letIn(); r = await post(); }
+      if (r.status === 401 && this.proof) { this.proof = undefined; if (this.elsewhere && !this.around) localStorage.removeItem(this.kept); await this.letIn(); r = await post(); }
       return answerIn(await r.text());
     }
     catch (e) { return { done: false, because: "server", why: `The server of the sessions was not reached: ${(e as Error).message}`, instead: "Try again when it can be reached." }; }
@@ -122,7 +136,7 @@ export class Line {
   /** The roles of a session, and who may take each. */
   roles(session: string) { return this.send({ do: "look", session }); }
   /** An action the session itself carries out (take, leave), with no role, or one of a component from a role; carried out once however often it is sent. */
-  request(session: string, from: string | undefined, component: string, action: string, sent?: Named<Data>) { return this.send({ do: "request", session, component, action, once: newName(), ...(from === undefined ? {} : { from }), ...(sent ? { with: sent } : {}) }); }
+  request(session: string, from: string | undefined, component: string, action: string, sent?: Named<Data>): Promise<Answer> { if (this.around && from === undefined && action === "leave") return Promise.resolve({ done: true } as Answer); return this.send({ do: "request", session, component, action, once: newName(), ...(from === undefined ? {} : { from }), ...(sent ? { with: sent } : {}) }); }
   /** A definition as a look at it tells it, as far as this page reads it. Nothing: not there, or not for this agent. */
   private definition(name: string): Promise<Defined | undefined> {
     let has = this.defined.get(name); if (has) return has;
