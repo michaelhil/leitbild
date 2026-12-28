@@ -100,7 +100,7 @@ export const countsOf = (calls: readonly Call[], units: readonly Unit[], { word 
   return [
     ...(open.length === 0 ? [word('noCalls', 'No calls waiting')] : [`${waits.length} waiting${waits.length === 0 ? '' : ` (${codes.join(', ')})`}`, ...(way === 0 ? [] : [`${way} with units on the way`]), ...(there === 0 ? [] : [`${there} with units there`])]),
     ...(longest < 0 ? [] : [`longest wait ${inClock(longest)}`]), ...(move.length === 0 ? [] : [`${move.filter(isFree).length} of ${move.length} ${word('units', 'Units').toLowerCase()} free`]),
-    ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is.accepting !== false).length} of ${sites.length} sites take in`]),
+    ...(sites.length === 0 ? [] : [`${sites.filter(({ is }) => is['takes in'] !== false).length} of ${sites.length} sites take in`]),
   ].join(' · ')
 }
 /** What it can bring and what it has on it: "payload 1500 kg", "1 acute on board, carries up to 2". */

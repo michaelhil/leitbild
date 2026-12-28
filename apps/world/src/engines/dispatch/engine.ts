@@ -9,8 +9,8 @@ import { handLostBy } from '../../plugins/fieldwork/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
-import { askedOf, letGo, no, refusedBy } from './orders.ts'
-import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn } from './run.ts'
+import { askedOf, letGo, no, refusedBy, SITE_ACTIONS } from './orders.ts'
+import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn } from './run.ts'
 import { variablesOf } from './told.ts'
 
 /** What is now otherwise than the components have it. */
@@ -64,7 +64,8 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       notes.push(...gave.notes)
     }
     // What is only tried says what it would do, and not what would be suggested after it.
-    const done: Run = { ...now, law, orders: asked.orders }, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
+    const takesIn = SITE_ACTIONS[action], held = takesIn === undefined ? now : toldToTakeIn(now, component, takesIn, read)
+    const done: Run = { ...held, law, orders: asked.orders }, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
     if (request.tried !== true) run = told = next
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }

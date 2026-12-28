@@ -22,9 +22,13 @@ export type Run = {
   /** The components the run is in step with, by their full names, each with what it said. */
   readonly said: ReadonlyMap<string, Named<Data>>
   readonly moves: readonly string[]
+  /** The sites that were opened or closed since: it holds until what "accepting" says of them is set to something else. */
+  readonly arrivals: Readonly<Record<string, Arrivals>>
   /** What would be sent to each open call, by the law's own name for it, and under which `sign` it was worked out (advice.ts). */
   readonly advised: Readonly<Record<string, Advised>>
 }
+/** `said`: what "accepting" said when the site was told. `is`: what it was told. */
+export type Arrivals = { readonly said: boolean; readonly is: boolean }
 export type Advised = { readonly sign: string; readonly tells: Data }
 
 export const BY_THE_SCENARIO: EngineActor = { by: 'the scenario', commandable: commandsEveryUnit }
@@ -46,7 +50,7 @@ const withCall = (law: EngineState, call: TaskRecord): EngineState => ({ ...law,
 const isKnown = (run: Run, read: Read): boolean => run.moves === read.moves && run.moves.every(name => run.said.get(name) === read.component(name)!.parameters) && run.said.get(read.engine) === read.component(read.engine)!.parameters
 const saidNow = (read: Read): Run['said'] => new Map([read.engine, ...read.moves].map(name => [name, read.component(name)!.parameters]))
 
-const units = (law: EngineState, setup: Setup): EngineState => {
+const units = (law: EngineState, setup: Setup, arrivals: Run['arrivals']): EngineState => {
   let next = law
   for (const said of setup.units) {
     const unit = next.units.get(said.name)
@@ -57,7 +61,8 @@ const units = (law: EngineState, setup: Setup): EngineState => {
       if (unit.label !== said.label || (said.base !== undefined && !sameValue(unit.base, said.base))) next = withUnit(next, patch(unit, { label: said.label, ...(said.base === undefined ? {} : { base: said.base }) }))
       if (!sameValue(unit.values, said.values)) next = settled(next, { kind: 'unit.adjust', unitId: said.name, values: { ...said.values }, reason: 'It was set.' })
     }
-    if (said.accepting !== undefined && next.units.get(said.name)!.accepting !== said.accepting) next = settled(next, { kind: 'site.set', siteId: said.name, accepting: said.accepting })
+    const accepting = arrivals[said.name]?.is ?? said.accepting
+    if (accepting !== undefined && next.units.get(said.name)!.accepting !== accepting) next = settled(next, { kind: 'site.set', siteId: said.name, accepting })
   }
   return next
 }
@@ -89,8 +94,9 @@ export const inStep = (run: Run | undefined, read: Read): Run | string => {
     const gone = [...law.units.keys(), ...law.tasks.keys()].filter(id => !there.has(nameOf({ made }, id)) && (made[id] === undefined || run?.said.has(made[id])))
     if (gone.length > 0) law = removeRecords(law, new Set(gone)).state
     law = { ...law, catalog: createCatalog(setup.config), sides: setup.sides }
-    law = calls(units(law, setup), setup, { made }, run?.said, read)
-    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves, advised: run?.advised ?? {} }
+    const arrivals = Object.fromEntries(Object.entries(run?.arrivals ?? {}).filter(([name, { said }]) => setup.units.some(unit => unit.name === name && unit.accepting === said)))
+    law = calls(units(law, setup, arrivals), setup, { made }, run?.said, read)
+    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves, arrivals, advised: run?.advised ?? {} }
   } catch (fault) { return (fault as Error).message }
 }
 
@@ -123,12 +129,12 @@ export const takenIn = (run: Run, read: Read): { readonly run: Run; readonly req
 }
 
 type Left = {
-  readonly time: number; readonly orders: number; readonly made: Made; readonly advised: Run['advised']; readonly units: readonly UnitRecord[]; readonly calls: readonly TaskRecord[]; readonly motion: readonly (readonly [string, UnitMotion])[]
+  readonly time: number; readonly orders: number; readonly made: Made; readonly arrivals: Run['arrivals']; readonly advised: Run['advised']; readonly units: readonly UnitRecord[]; readonly calls: readonly TaskRecord[]; readonly motion: readonly (readonly [string, UnitMotion])[]
   readonly combat: { readonly [part in Exclude<keyof CombatState, 'cycleMs'>]: readonly (readonly [string, unknown])[] } & { readonly cycleMs?: number }
 }
 /** The run as data, for the variable that only this engine reads. */
-export const leftOf = ({ law, made, orders, advised }: Run): Data => JSON.parse(JSON.stringify({
-  time: law.timeMs, orders, made, advised, units: [...law.units.values()], calls: [...law.tasks.values()], motion: [...law.motion],
+export const leftOf = ({ law, made, orders, arrivals, advised }: Run): Data => JSON.parse(JSON.stringify({
+  time: law.timeMs, orders, made, arrivals, advised, units: [...law.units.values()], calls: [...law.tasks.values()], motion: [...law.motion],
   combat: { ...(law.combat.cycleMs === undefined ? {} : { cycleMs: law.combat.cycleMs }), tracks: [...law.combat.tracks], sightings: [...law.combat.sightings], units: [...law.combat.units], serials: [...law.combat.serials] },
 } satisfies Left)) as Data
 
@@ -143,9 +149,11 @@ export const goesOn = (kept: Data, read: Read): Run | string => {
       combat: { ...(cycleMs === undefined ? {} : { cycleMs }), tracks: new Map(combat.tracks), sightings: new Map(combat.sightings), units: new Map(combat.units), serials: new Map(combat.serials) } as CombatState,
     }
     // Not in step yet with anything: what was changed since it was kept is laid over it at once.
-    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [], advised: left.advised }, read)
+    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [], arrivals: left.arrivals, advised: left.advised }, read)
   } catch (fault) { return (fault as Error).message }
 }
+/** The run after a site was told whether it takes in. */
+export const toldToTakeIn = (run: Run, site: string, is: boolean, read: Read): Run => ({ ...run, arrivals: { ...run.arrivals, [site]: { said: read.component(site)!.parameters.accepting !== false, is } } })
 export const isUnit = (read: Read, name: string): boolean => read.component(name)?.ofs.includes(UNIT) === true
 
 /** Advice that has come is told as a variable at once, so it has been shown: the law counts from then whether it was followed. */

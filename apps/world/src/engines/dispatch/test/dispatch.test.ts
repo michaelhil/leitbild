@@ -2,7 +2,7 @@ import { checkData, type Spec } from '@leitbild/scenario'
 import { expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import { dispatchOver } from '../engine.ts'
-import { code, people, scenario, start } from './tried.ts'
+import { code, LOADS, people, scenario, start } from './tried.ts'
 
 const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
 const CALLS = { of: 'dispatch/calls', contains: { kitchen: { of: 'supply-run/supply', at: { lon: 11.39, lat: 59.13 }, parameters: { label: 'Kitchen' } } } }
@@ -74,6 +74,27 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await act('/truck', 'undo')).toMatchObject({ done: true })
   expect((await look('/truck')).seen?.variables).toMatchObject({ plan: { list: [{ to: 'Kitchen' }] }, 'can be taken back': false })
   expect(await act('/truck', 'undo')).toMatchObject({ done: false })
+})
+
+test('a site is closed for arrivals and opened again by request, and that holds until what "accepting" says of it is set', async () => {
+  const clinic = (label: string, lon: number) => ({ of: 'dispatch/clinic', at: { lon, lat: 59.13 }, parameters: { label } })
+  const { session, act, at } = await start(scenario({ near: clinic('Near', 11.4), far: clinic('Far', 11.5), depot: { of: 'dispatch/depot', at: { lon: 11.3, lat: 59.13 } } }, { loads: LOADS }))
+  const takesIn = async (name = '/near') => (await at(name))['takes in']
+  expect([await takesIn(), await takesIn('/depot') ?? null]).toEqual([true, null])
+  expect(await act('/near', 'close for arrivals')).toMatchObject({ done: true, now: { variables: { 'takes in': false } } })
+  // What is only tried changes nothing.
+  expect(await session.request('person one', { from: '/desk', component: '/near', action: 'open for arrivals', tried: true })).toMatchObject({ done: true })
+  await session.pass(10)
+  // Something else of it is set: it stays closed. And told what it is told already, it stays so.
+  expect(await act('/near', 'set', { parameters: { label: 'Near clinic' } })).toMatchObject({ done: true })
+  await session.pass(10)
+  expect([await takesIn(), await takesIn('/far')]).toEqual([false, true])
+  expect(await act('/near', 'close for arrivals')).toMatchObject({ done: true })
+  expect(await act('/near', 'open for arrivals')).toMatchObject({ done: true })
+  await session.pass(10)
+  expect(await takesIn()).toBe(true)
+  for (const accepting of [false, true]) { expect(await act('/near', 'set', { parameters: { accepting } })).toMatchObject({ done: true }); await session.pass(1); expect(await takesIn()).toBe(accepting) }
+  expect(await act('/depot', 'close for arrivals')).toMatchObject({ done: false })
 })
 
 test('a unit is driven by hand by its crew only, and goes on by itself when the crew leaves', async () => {

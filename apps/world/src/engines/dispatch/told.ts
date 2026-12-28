@@ -68,7 +68,7 @@ const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
 const canTakeBack = (law: EngineState, { id, lastCommand }: UnitRecord): boolean => lastCommand?.stepId !== undefined && lastCommand.undo !== true && planUndo(law, { kind: 'undo', unitId: id, commandId: lastCommand.id }, BY_THE_SCENARIO).ok
 const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
-  if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
+  if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, 'takes in': unit.accepting ?? null, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
   const heading = on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)

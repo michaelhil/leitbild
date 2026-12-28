@@ -1,6 +1,7 @@
 <script lang="ts">
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../views/panel.ts'
+  import DeliverTo from './DeliverTo.svelte'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
   import { besideTheClock, type Call, carriesOf, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
@@ -34,6 +35,7 @@
   let closing = $state(false)
   const frees = $derived([...names(is.there), ...names(is['on the way'])].map(name => labelOf(given, name)))
   const close = (): void => { closing = false; void tell('close', why.trim() === '' ? {} : { why: why.trim() }) }
+  const here = $derived(units.filter(unit => unit.is.call === call.name))
   const wait = $derived(waitOf(call, given.time)), labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
   const mark = (name: string): void => { byHand = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
 </script>
@@ -46,6 +48,7 @@
   {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}
   {#if names(is.there).length > 0}<p>There: {names(is.there).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   {#if names(is['on the way']).length > 0}<p>On the way: {names(is['on the way']).map(name => labelOf(given, name)).join(', ')}</p>{/if}
+  {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} />{/each}
   {#each listIn<{ text: string; answer?: string }>(is.asked) as one (one.text)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}
   {#if !closed}
     {#if may('ask')}<div class="row">{#each listIn<{ id: string; text: string }>(is['may be asked']) as one (one.id)}<button type="button" onclick={() => tell('ask', { question: one.id })}>{one.text}</button>{/each}</div>{/if}

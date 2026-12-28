@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { Data, Named } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
+  import { sitesIn } from '../deliver.ts'
+  import DeliverTo from '../DeliverTo.svelte'
+  import SiteState from '../SiteState.svelte'
   import { callsIn, carriesOf, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
 
   /** One unit or one site: what it does, where it goes, and the orders the role may give it. */
@@ -12,6 +15,7 @@
   const places = $derived([...callsIn(given, said).filter(({ is }) => is.does !== 'closed'), ...units.filter(one => !one.moves)]), stops = $derived(listIn<Stop>(unit?.is.plan))
   const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
   const ordered = $derived(unit?.is['last order'] as { readonly by: string; readonly what: string } | null | undefined ?? undefined)
+  const site = $derived(sitesIn(units).find(one => one.name === name))
   let to = $state(''), contact = $state(''), told = $state('')
   const may = (action: string): boolean => given.may(name, action)
   const tell = async (action: string, sent?: Named<Data>): Promise<void> => { const answer = await given.request(name, action, sent); told = answer.done ? answer.told ?? '' : '' }
@@ -26,7 +30,7 @@
       {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] > 0}<p>{Math.round(unit.is['goes at'] * 3.6)} km/h{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}
       {#if carriesOf(unit, said)}<p>{carriesOf(unit, said)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
-    {:else}<p>{unit.is.accepts === undefined ? 'A place units can be sent to.' : unit.is.accepting === false ? 'Takes nobody in now.' : 'Takes in.'}{#if said.carried(unit.is.received)} Received: {said.carried(unit.is.received)}.{/if}</p>{/if}
+    {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
     {#if ordered !== undefined}<p class="quiet">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
     {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
     {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
@@ -35,6 +39,7 @@
         <label>Send it to <select bind:value={to}><option value="" disabled>Choose</option>{#each places as place (place.name)}<option value={place.name}>{place.label}</option>{/each}</select></label>
         <div class="row">{#if isBusy(unit)}<button type="button" disabled={to === ''} onclick={() => order('after')}>After what it does now</button><button type="button" disabled={to === ''} onclick={() => order('now')}>Now, and drop that</button>{:else}<button type="button" disabled={to === ''} onclick={() => order()}>Send</button>{/if}</div>
       {/if}
+      <DeliverTo {unit} {units} {given} />
       <div class="row">
         {#if may('recall')}<button type="button" onclick={() => tell('recall')}>Send it back</button>{/if}
         {#if may('undo') && unit.is['can be taken back'] === true}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}

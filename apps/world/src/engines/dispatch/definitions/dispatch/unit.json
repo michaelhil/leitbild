@@ -67,6 +67,7 @@
     "slowed by": { "sort": "text", "means": "What on its way slows it." },
     "load": { "sort": "data", "means": "What it carries, by kind." },
     "received": { "sort": "data", "means": "What was brought to it, by kind." },
+    "takes in": { "sort": "true or false", "means": "Whether it takes in what is brought now: as \"accepting\" says, or as it was told since. Told only of what receives loads." },
     "condition": { "sort": "text", "one of": ["healthy", "damaged", "destroyed"], "means": "Whether it was hit." },
     "stopped": { "sort": "true or false", "means": "Whether it was told to stand where it is. It keeps its plan." },
     "by hand": { "sort": "true or false", "means": "Whether its crew drives it by hand." },
