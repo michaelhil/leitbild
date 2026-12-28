@@ -172,6 +172,8 @@ test('a component says by its own variable that it is off: its mark is called so
   const text = componentInText({ name: '/grid/a', variables: { powered: false } }, ofBus)
   expect(text.split('\n').filter(row => /off|No power/.test(row))).toEqual(['  No power'])
   expect(text).toContain('powered: no')
+  // What is lost by an action stands beside it, for an AI that is asked nothing more.
+  expect(componentInText({ name: '/grid/l', 'may be requested': ['open', 'close'] }, ofLine).split('\n').filter(row => row.includes('Lost by it'))).toEqual([expect.stringMatching(/\/grid\/l: open .*Lost by it: Nothing flows over it/)])
 })
 test('a view opened while the server is away says so, and shows what it has as soon as it is answered', async () => {
   const away: Answer = { done: false, because: 'server', why: 'The server was not reached.', instead: 'Later.' }, waits: number[] = [], told: Alone[] = []
