@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test'
-import { type Said, define, start } from '../test-region.ts'
+import { type EngineCode, type Given, checkEngine } from '@leitbild/scenario'
+import { engine } from './engine.ts'
+import { type Said, begin, define, start } from '../test-region.ts'
 
 const part = { of: 'try/part' }
 const at = (time: number, more: Said): Said => ({ of: 'tools/moment', parameters: { time, ...more } })
@@ -98,4 +100,74 @@ test('whoever takes part sees the exercise and the card, and nothing of what is 
   expect(await look('/moments/card')).toMatchObject({ seen: { variables: { say: 'Somebody calls.', show: ['/exercise/unit'] } } })
   for (const hidden of ['/moments', '/moments/loss', '/moments/later']) expect(await look(hidden)).toMatchObject({ done: false })
   for (const seen of ['/exercise', '/exercise/unit', '/moments/card']) expect(JSON.stringify(await look(seen))).not.toMatch(/The power goes|It is over/)
+})
+
+/** Moments in a file, which a definition of the scenario's own names. */
+const hidden = define('try/moments', 'Moments that nobody may read before they come.', { of: 'tools/moments', engine: { files: [{ file: 'try/moments.json', checksum: 'x' }] } })
+const inFile = (contains: unknown): Given['files'] => () => new TextEncoder().encode(typeof contains === 'string' ? contains : JSON.stringify(contains))
+const fromFile = (contains: unknown, more: Said = {}, inside: Said = {}, code = {}) =>
+  start({ unit: part, ...more, moments: { of: 'try/moments', parameters: { role: 'desk' }, contains: inside } }, { more: [hidden], files: inFile(contains), code })
+
+test('moments in a file come as those in the scenario do, each as a component; before that only how many there are is told', async () => {
+  const { session, at: seen, look, act, definitions } = await fromFile({
+    'b loss': at(3, { label: 'The power goes', component: '../unit', action: 'open' }), 'a call': at(3, { label: 'A call', say: 'Somebody calls.', show: ['../unit'] }), 'at once': at(0, { component: '../unit', action: 'trip' }),
+    last: at(9, { component: '../unit', action: 'say', with: { words: 'the end' } }),
+  }, {}, { own: at(3, { say: 'And one that all may read.' }) })
+  expect(await seen('/moments')).toEqual({ moments: 4, came: 1 })
+  expect(await seen('/unit')).toMatchObject({ frequency: 49.5 })
+  await session.pass(1)
+  expect(await seen('/moments/at once')).toEqual({ 'came at': 0, done: true })
+  const before = JSON.stringify([await look('/moments'), await session.look('ai ada', { from: '/assistant', component: '/', as: 'text' }), await act('/moments', 'keep', { as: 'agent/one/early', means: 'Before they come.' }), await definitions.read('agent/one/early')])
+  expect(before).not.toMatch(/a call|b loss|last|Somebody|The power|the end/)
+  await session.pass(4)
+  expect(await seen('/moments')).toEqual({ moments: 4, came: 3 })
+  expect((await look('/moments/b loss')).seen).toMatchObject({ of: 'tools/moment#1', variables: { 'came at': 3, done: true }, parameters: { time: 3, component: '../unit', action: 'open' } })
+  expect(await seen('/unit')).toMatchObject({ powered: false })
+  expect(await seen('/moments/card')).toEqual({ label: 'A call', say: 'Somebody calls. And one that all may read.', show: ['/unit'], 'told at': 3 })
+
+  // Kept in the middle and started anew it goes on after the last that came.
+  expect(await act('/', 'keep', { as: 'agent/one/kept', means: 'In the middle.' })).toMatchObject({ done: true })
+  const again = await begin(definitions, 'agent/one/kept', true, {}, inFile({ last: at(9, { say: 'the end' }), x: at(1, { say: '1' }), y: at(2, { say: '2' }), z: at(3, { say: '3' }) }))
+  await again.session.pass(3)
+  expect(await again.at('/moments')).toEqual({ moments: 4, came: 3 })
+  await again.session.pass(3)
+  expect(await again.at('/moments')).toEqual({ moments: 4, came: 4 })
+  expect(await again.at('/moments/card')).toMatchObject({ say: 'the end', 'told at': 9 })
+  const tried = await fromFile({ a: at(2, { component: '../unit', action: 'open' }), b: at(6, { component: '../unit', action: 'close' }) })
+  expect(await checkEngine({ definitions: tried.definitions, code: { moment: engine, region: () => ({ compute: () => ({}), carryOut: ({ component, action }) => ({ done: true, variables: { [component]: { powered: action === 'close' } } }) }) }, files: inFile({ a: at(2, { component: '../unit', action: 'open' }), b: at(6, { component: '../unit', action: 'close' }) }), scenario: 'try/scenario', 'kept at': 4, further: 4 })).toEqual([])
+})
+
+test('a name in a file that leads nowhere lets the engine stand once time passes, and what an engine takes in as it begins is found', async () => {
+  const takes: EngineCode = () => ({ compute: (_to, read) => (read.component('/line/lamp') ? {} : { takesIn: { lamp: part } }), carryOut: () => ({ done: true }) })
+  const line = { line: { of: 'try/line' } }, all = (contains: Said) => start({ ...line, moments: { of: 'try/moments', parameters: { role: 'desk' } } },
+    { more: [hidden, define('try/line', 'It takes in a lamp.', { engine: { code: 'takes', moves: ['try/part'] } })], files: inFile(contains), code: { takes } })
+  const good = await all({ start: at(0, { component: '../line/lamp', action: 'open' }), then: at(2, { say: 'It goes on.' }) })
+  expect((await good.look('/moments')).seen?.engine?.stands).toBeUndefined()
+  await good.session.pass(3)
+  expect(await good.at('/moments')).toEqual({ moments: 2, came: 2 })
+  expect(await good.at('/moments/start')).toMatchObject({ done: true })
+  const bad = await all({ later: at(50, { component: '../line/lump', action: 'open' }) })
+  expect((await bad.look('/moments')).seen?.engine?.stands).toBeUndefined()
+  await bad.session.pass(1)
+  expect((await bad.look('/moments')).seen?.engine?.stands).toMatchObject({ why: expect.stringContaining('the moment "later" in its file names /line/lump, and no component is there') })
+})
+
+test('what is wrong in a file is said as the engine starts, and it stands', async () => {
+  for (const [contains, why] of [
+    ['{', 'is no JSON'], [[1], 'does not hold moments by their names'], [{ a: at(3, {}) }, 'the moment "a" in its file "try/moments.json" cannot come: nothing happens in it'], [{ a: { of: 'try/part' } }, 'not of tools/moment'],
+    [{ a: at(3, { component: '../unit' }) }, 'not both'], [{ a: at(3, { say: 'x', shows: [] }) }, 'no parameter "shows"'], [{ a: { ...at(3, { say: 'x' }), when: 3 } }, '"when" is not known'],
+    [{ a: at(3, { say: 'x', show: ['../../../unit'] }) }, 'is no name of a component'], [{ card: at(3, { say: 'x' }) }, 'no name for a moment'],
+  ] as const) expect((await (await fromFile(contains)).look('/moments')).seen?.engine?.stands).toMatchObject({ time: 0, why: expect.stringContaining(why) })
+})
+
+test('a name that is taken by then holds nothing up, and what an action says for what was not sent does not hide that it was done', async () => {
+  const words: EngineCode = () => ({ compute: () => ({}), carryOut: () => ({ done: true }) })
+  const { session, at: seen, act } = await start({ bell: { of: 'try/bell' }, moments: { of: 'try/moments', parameters: { role: 'desk' } } }, {
+    more: [hidden, define('try/bell', 'A bell.', { engine: { code: 'words', moves: [] }, actions: { ring: { means: 'ring', with: { loud: { is: 3, means: 'how loud' }, by: { sort: 'name', means: 'who rings' } } } } })],
+    files: inFile({ rings: at(4, { component: '../bell', action: 'ring', with: { by: 'desk' } }) }), code: { words } })
+  await session.pass(1)
+  expect(await act('/moments', 'take in', { name: 'rings', of: 'tools/moment', parameters: { time: 90, say: 'Mine.' } })).toMatchObject({ done: true })
+  await session.pass(5)
+  expect(await seen('/moments/moment 1')).toEqual({ 'came at': 4, done: true })
+  expect(await seen('/moments')).toEqual({ moments: 1, came: 1 })
 })
