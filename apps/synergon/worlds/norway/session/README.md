@@ -39,7 +39,14 @@ what speaks inside the machine the page sits in speaks without a name.
 **In a release** the page of a session is `session.html` beside the visitor's page (`../release.ts` builds it from `page.ts` here): the same
 ground, houses and ways of getting about, and nothing of the places' own programs. Its address names the session:
 `/worlds/norway/session.html?session=<its name>&role=<a role>`, and `&component=<a component>` to go along with one; without a session it says so
-and shows nothing. It is told in `window.PUBLIC` where its files lie, and under `sessions` which site lets agents in and takes their messages
+and shows nothing. With `&framed` it is the page for another page's frame (`in-frame.ts`): a pane beside that page's own view. Its bar then holds
+the session's own way of getting about alone, with nobody else to be (no Walk, Drive, Fly) and no other place to go to, and the name of the
+place is left out. What the pane shows comes from the session. **The agent in the frame is the person at the page round it:** where the sessions lie on
+another site than this page, it asks the page right round it, at that site alone, for a proof of that person (`{ asks: "proof" }`, answered
+with `{ proof, name, until }`; the Host's scenario page gives one to a frame it holds), keeps it in the page alone and never in the browser's
+store, and asks anew before it ends and when it is refused. So it takes the very role the person holds, a cab for one too. With no answer it
+says so and is let in by nobody: it never comes as another visitor. And it never gives a role back (`leave`), since the role is the person's
+at the page round it as well. It is told in `window.PUBLIC` where its files lie, and under `sessions` which site lets agents in and takes their messages
 (`sessions` in `../public.json`): another site than its own, so it asks to be let in from elsewhere, keeps the proof it is given in this
 browser, and sends it with every message (`line.ts`). That site must name this one among the sites that may come. The release writes the file of
 each place that is worked in, as an engine reads it, to `session-grounds/<checksum>.json`. The visitor's page (`index.html`) includes nothing of
