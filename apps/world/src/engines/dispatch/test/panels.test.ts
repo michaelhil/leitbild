@@ -5,7 +5,7 @@ import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offersFrom } from '../offers.ts'
 import { callsIn, doesOf, isBusy, isFree, saidByDispatch, unitsIn } from '../seen.ts'
-import { people, start } from './tried.ts'
+import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
 const whole = (name: string): Definition => { const own = people.get(name.replace(/#.*/, '')) as Definition; return own.of === undefined ? own : definitionOver(whole(own.of), own) }
@@ -98,4 +98,25 @@ test('of two that serve the nearer stands first, one that does not serve last wi
   expect(offersFrom(undefined)).toEqual({ suggested: [], of: new Map() })
   const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, is })
   expect([isFree(unit({ does: 'returning', call: null, load: {} })), isFree(unit({ call: '/c' })), isFree(unit({ load: { acute: 1 } })), isFree(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
+})
+
+test('"now" is refused from more urgent work and once the unit is there, in the words of the engine, and nothing changes; "after" is done', async () => {
+  // The unit tells what it does, and not what would be refused: "now" may be offered, and the answer says why not.
+  const call = (of: string, label: string, lon: number) => ({ of: `supply-run/${of}`, at: { lon, lat: 59.13 }, parameters: { label } })
+  const { session, act, look } = await start(scenario({
+    truck: { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 1500 }, connected: ['channel'] },
+    calls: { of: 'dispatch/calls', contains: { urgent: call('bulk', 'Tank', 11.4), routine: call('supply', 'Kitchen', 11.36), other: call('bulk', 'Pump', 11.42) } } }))
+  const ways = async (onto: string) => { const { contains: _, ...own } = (await look('/truck')).seen as unknown as Seen; return waysTo(senderOf({ ...own, name: '/truck', contains: [] }, whole('supply-run/payload-truck'), () => true)!, { name: onto }) }
+  const refused = async (onto: string, why: RegExp): Promise<void> => {
+    const was = JSON.stringify((await look('/truck')).seen), [, now] = await ways(onto), answer = await act('/truck', 'order', now!.sent)
+    if (answer.done) throw new Error(`it was done: ${answer.told}`)
+    expect(answer.why).toMatch(why)
+    expect(JSON.stringify((await look('/truck')).seen)).toBe(was)
+  }
+  expect(await act('/truck', 'order', { to: ['/calls/urgent'] })).toMatchObject({ done: true })
+  await refused('/calls/routine', /more urgent/)
+  for (let time = 0; time < 600 && (await look('/truck')).seen?.variables?.does !== 'on-task'; time += 10) await session.pass(10)
+  expect((await look('/truck')).seen?.variables?.does).toBe('on-task')
+  await refused('/calls/other', /recall it or move it/)
+  expect(await act('/truck', 'order', (await ways('/calls/other'))[0]!.sent)).toMatchObject({ done: true })
 })
