@@ -138,6 +138,8 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   await pass(5)
   const task = await seen('/task')
   expect(task).toMatchObject({ does: 'done' })
+  // what it came to, in a sentence for a view to show
+  expect(task['came to']).toMatch(/^The task is done: 1\d\.\d t were brought in \d min \d+ s\.$/)
   expect(task.loaded as number).toBeCloseTo(loaded, 1)
   expect(task.brought).toBeGreaterThanOrEqual(12)
   expect(task.elsewhere).toBeLessThan(0.5)
@@ -176,6 +178,7 @@ test('stone tipped elsewhere does not count, and the time runs out; nobody gives
   await pass(600)
   const task = await seen('/task')
   expect(task).toMatchObject({ does: 'late', spent: 600, brought: 0 })
+  expect(task['came to']).toBe('The time is over: 0.0 of 12 t were brought in 10 min.')
   expect(task.elsewhere as number).toBeGreaterThan(4)
   expect(await stone()).toBeCloseTo(before, 2)
 }, 120_000)
