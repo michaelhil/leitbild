@@ -1,7 +1,7 @@
 // The grid on the map as one picture: its lines, buses, units and loads, its links and where it meets others. How each looks, and from how near it is drawn, is worked out in
 // ../on-the-map.ts; here it is laid on the map, in few layers for thousands of components.
-import type { DrawingOfAll } from '../../../views/drawing.ts'
-import { featuresOf } from '../on-the-map.ts'
+import type { DrawingOfAll, SignsOfAll } from '../../../views/drawing.ts'
+import { featuresOf, signsOf } from '../on-the-map.ts'
 
 const get = (name: string) => ['get', name], is = (name: string, value: string | number | boolean) => ['==', get(name), value]
 /** Grows as one comes nearer. `more`: beside its own size, where it is pointed at. */
@@ -38,6 +38,8 @@ const layersIn = (id: string) => [
   })),
   { id: `${id}-around`, type: 'circle', source: id, filter: ['all', ['match', get('of'), ['point', 'abroad'], true, false], get('pointed')], paint: { 'circle-opacity': 0, 'circle-stroke-color': POINTED, 'circle-stroke-opacity': 0.8, 'circle-stroke-width': 4, 'circle-radius': grows(RADIUS, 7) } },
 ]
+
+export const signs: SignsOfAll = signsOf
 
 export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {
   const id = `grid-${++pictures}`, layers = layersIn(id)

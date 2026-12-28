@@ -6,6 +6,7 @@
 //   as      line, bus, unit, load, link or neighbour. A link ends abroad, and a neighbour is shown where the lines go to it.
 //   bands   of a line: from which loading, in %, it has the next colour: `high` and `over` are those at which the grid raises its alarms.
 import type { Shown } from '../../views/drawing.ts'
+import type { State } from '../../views/scenario/states.ts'
 import type { LonLat } from '../../views/visuals.ts'
 
 type Has = Shown['follows']
@@ -91,3 +92,23 @@ export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, 
   const way = numberIn(shown.follows, 'flow') < 0 ? [last, first] : [first, last]
   return [...drawn(look, { type: 'LineString', coordinates: way.map(({ lon, lat }) => [lon, lat]) }), ...(isLink ? drawn(abroad(colourIn(shown)), pointAt(last)) : [])]
 })
+
+/** So many islands are named in the legend. */
+const NAMED = 6
+/** What the colours and signs of the grid mean, of those that are on the map now. */
+export const signsOf = (all: readonly Shown[]): readonly State[] => {
+  const of = (as: string): readonly Shown[] => all.filter(({ visual }) => visual.as === as), lines = of('line').filter(({ follows: { sort } }) => sort !== 'equivalent'), units = of('unit'), links = of('link'), loads = of('load')
+  const stands = new Set(lines.map(standsOf)), { some, high, over } = (lines[0]?.visual.bands ?? {}) as Partial<Bands>, islands = islandsOf(all), labels = new Map(of('bus').map(({ name, follows: { label } }) => [name.slice(name.lastIndexOf('/') + 1), label]))
+  const line = (is: Stands, says: string, sign = '━'): readonly State[] => (stands.has(is) ? [{ says, sign, colour: COLOURS[is] }] : []), any = (is: boolean, says: string, sign: string, colour: string): readonly State[] => (is ? [{ says, sign, colour }] : [])
+  const first = (some: readonly Shown[]): string => (some[0] === undefined ? GREY : colourIn(some[0]))
+  return [
+    ...line('little', `Line loaded below ${some} %`), ...line('some', `Line loaded ${some} to ${high} %`), ...line('high', `Line loaded ${high} to ${over} %`), ...line('over', `Line loaded ${over} % or more`),
+    ...line('tripped', 'Line tripped by its protection', '┅'), ...line('open', 'Line open', '┅'), ...line('no power', 'Line with no power'),
+    ...any(lines.length > 0, 'The wider a line, the higher its voltage; arrows, from near by: the way the power flows', '›', GREY),
+    ...any(links.some(({ follows: { is } }) => is === 'runs'), 'Link to another country', '╍', first(links)), ...any(links.some(({ follows: { is } }) => is === 'blocked'), 'Link that is blocked', '╍', GREY), ...any(links.some(({ follows: { is } }) => is === 'tripped'), 'Link that tripped', '╍', RED),
+    ...any(links.length > 0, 'Where the grid of another country begins', '○', first(links)),
+    ...any(units.length > 0, 'Generating unit: as large as it is built for, as full as what it gives', '●', first(units)), ...any(units.some(({ follows: { is } }) => is === 'tripped'), 'Generating unit that tripped', '●', RED), ...any(units.some(({ follows: { is } }) => is === 'offline'), 'Generating unit that is offline', '●', GREY),
+    ...any(loads.length > 0, 'What is served, seen from near by; red: not served whole', '●', first(loads)), ...any(of('bus').some(({ follows: { powered } }) => powered === false), 'Bus with no power', '○', RED),
+    ...islands.slice(0, NAMED).map(({ name, colour }): State => ({ says: `Island that split off, at ${String(labels.get(name) ?? name)}`, sign: '◉', colour })), ...any(islands.length > NAMED, `${islands.length - NAMED} islands more, in the same colours`, '◉', GREY),
+  ]
+}

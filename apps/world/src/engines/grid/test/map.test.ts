@@ -10,7 +10,7 @@ import link from '../definitions/grid/link.json'
 import load from '../definitions/grid/load.json'
 import neighbour from '../definitions/grid/neighbour.json'
 import { definitionOf } from '../law.ts'
-import { featuresOf, islandsOf } from '../on-the-map.ts'
+import { featuresOf, islandsOf, signsOf } from '../on-the-map.ts'
 
 const A = { lon: 10, lat: 60 }, B = { lon: 11, lat: 60 }, none = new Set<string>()
 const of = ({ visuals: { map } }: { readonly visuals: { readonly map: object } }, name: string, follows: Named<Data>, more: Partial<Shown> = {}): Shown => ({ name, visual: map as Visual, follows, at: A, means: '', ...more })
@@ -80,4 +80,16 @@ test('a unit is as large as what it is built to give and as full as what it give
   expect(new Set([unit({}), unit({ is: 'offline' }), unit({ is: 'tripped' })].map(({ colour }) => colour)).size).toBe(3)
   const [whole, shed] = [20, 12].map(served => looks(of(load, '/g/loads/l', { demand: 20, served }))!)
   expect(whole!.colour).toBe(load.visuals.map.colour); expect(shed!.colour).not.toBe(whole!.colour)
+})
+
+test('the legend says what is on the map now, and no more, with the numbers of the bands', () => {
+  const says = (...all: Shown[]): readonly string[] => signsOf(all).map(one => one.says)
+  expect(signsOf([])).toEqual([])
+  expect(says(lineOf({}), lineOf({ loading: 95 }))).toEqual(['Line loaded below 70 %', 'Line loaded 90 to 100 %', expect.stringContaining('the higher its voltage')])
+  expect(says(lineOf({ is: 'tripped' }))[0]).toBe('Line tripped by its protection')
+  const buses = ['a', 'b', 'c'].map(name => of(bus, `/g/buses/${name}`, { powered: true, nominal: 420, label: `Bus ${name}`, island: name === 'c' ? 'c' : 'a' }))
+  expect(says(...buses)).toEqual(['Island that split off, at Bus c'])
+  // No two entries are the same: the page tells them apart by sign, colour and words.
+  const all = signsOf([...buses, lineOf({}), lineOf({ is: 'open' }), of(link, '/k', { is: 'blocked' }), of(generator, '/u', { is: 'offline' }), of(load, '/l', {})])
+  expect(new Set(all.map(({ sign, colour, says }) => `${sign} ${colour} ${says}`)).size).toBe(all.length)
 })

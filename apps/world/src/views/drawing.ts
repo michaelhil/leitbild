@@ -28,6 +28,7 @@ import type { MapLibreMap } from '@shared/map'
 import type { Data, Named, Visual } from '@leitbild/scenario'
 import type { Alarmed } from './at-a-glance.ts'
 import type { Aside } from './scenario/fan.ts'
+import type { State } from './scenario/states.ts'
 import type { LonLat } from './visuals.ts'
 
 /** A component as a drawing is told it: its visual, what the picture follows now, and where it is on the earth. */
@@ -51,3 +52,5 @@ export type DrawingCode = (ground: Ground, chosen: () => void) => Drawing
 /** Draws all components whose visual names it as one picture: for thousands of them, as a grid has. The file exports it as `drawAll`,
  *  in place of `draw`. `show` is told all of them whenever one is otherwise. */
 export type DrawingOfAll = (ground: Ground, chosen: (name: string) => void) => { show(all: readonly Shown[], pointed: ReadonlySet<string>): void; takeAway(): void }
+/** What the signs of such a picture mean, of those that are on the map now. A file that exports `drawAll` may export it as `signs`. */
+export type SignsOfAll = (all: readonly Shown[]) => readonly State[]
