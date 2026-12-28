@@ -4,7 +4,7 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -27,6 +27,11 @@ test('the panels find calls and units in what a desk sees, the most urgent call 
   expect(calls.map(({ rank }) => rank)).toEqual(calls.map(({ rank }) => rank).sort())
   expect(units.filter(({ moves }) => moves)).toHaveLength(10)
   expect(units.filter(({ moves }) => !moves).map(({ name }) => name)).toEqual(['/exercise/halden-clinic', '/exercise/remmen-triage'])
+  // Under the headings of the scenario and in its order; a role that sees the units and not their groups has them by what they bring.
+  const moving = units.filter(({ moves }) => moves), listed = (seen: typeof given) => groupsIn(seen, moving).map(({ label, units: those }) => [label, those.map(({ label: its }) => its)])
+  const cars = [['A1', 'A2', 'A3', 'A4'], ['H1'], ['Patrol 1', 'Patrol 2', 'Patrol 3'], ['Engine 1', 'Engine 2']]
+  expect(listed(given)).toEqual([['Ambulances', cars[0]!], ['Air ambulance', cars[1]!], ['Patrol cars', cars[2]!], ['Fire engines', cars[3]!]])
+  expect(listed({ all: new Map([...all].filter(([, { of }]) => !of?.startsWith('dispatch/group'))), definitions })).toEqual([['Patient care', [...cars[0]!, ...cars[1]!]], ['Policing', cars[2]!], ['Fire suppression', cars[3]!]])
   const sent = units.find(({ label }) => label === 'A4')!, free = units.find(({ label }) => label === 'Patrol 1')!
   expect(doesOf(free, said)).toBe('free')
   expect(isBusy(free)).toBe(false)

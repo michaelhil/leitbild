@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
-  import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+  import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inMinutes, isFree, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
   /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
   const given: PanelGiven = $props()
   const said = $derived(saidByDispatch(given)), units = $derived(unitsIn(given)), all = $derived(callsIn(given, said)), open = $derived(all.filter(({ is }) => is.does !== 'closed')), closed = $derived(all.filter(({ is }) => is.does === 'closed'))
   let chosen = $state<string>()
+  const groups = $derived(groupsIn(given, units.filter(unit => unit.moves)))
   const call = $derived(all.find(({ name }) => name === chosen))
 </script>
 
@@ -23,17 +24,16 @@
   {#if call !== undefined}{#key call.name}<Call {call} {units} {said} {given} />{/key}{:else}<p class="quiet">Choose a call to see it and to send units.</p>{/if}
   <section aria-label={said.word('units', 'Units')}>
     <h2>{said.word('units', 'Units')}</h2>
-    <ul>
-      {#each units.filter(unit => unit.moves) as unit (unit.name)}
-        <li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{#if carriesOf(unit, said)} <span>{carriesOf(unit, said)}</span>{/if}</button></li>
-      {:else}<li class="quiet">This role sees no unit.</li>{/each}
-    </ul>
+    <div class="units">{#each groups as group (group.label)}
+      {#if groups.length > 1}<h3>{group.label} <span class="quiet">{group.units.filter(isFree).length} of {group.units.length} free</span></h3>{/if}
+      <ul>{#each group.units as unit (unit.name)}<li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{#if carriesOf(unit, said)} <span>{carriesOf(unit, said)}</span>{/if}</button></li>{/each}</ul>
+    {:else}<p class="quiet">This role sees no unit.</p>{/each}</div>
   </section>
 </div>
 
 <style>
   .desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; align-items: start; min-width: 0; font-size: 13px; }
   .counts { grid-column: 1 / -1; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } h3 { margin: 8px 0 4px; font-size: 13px; } h3:first-child { margin-top: 0; } ol, .units { max-height: 320px; overflow: auto; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
   li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .late { color: var(--wrong); font-weight: 600; } span { font-variant-numeric: tabular-nums; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 </style>

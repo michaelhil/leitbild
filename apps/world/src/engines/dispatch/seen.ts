@@ -50,6 +50,20 @@ export const callsIn = (seen: Seen, { priorities }: Said): readonly Call[] => of
   return { ...one, rank, priority: code, ...(target === undefined ? {} : { target }) }
 }).sort((a, b) => a.rank - b.rank || Number(a.is['came in']) - Number(b.is['came in']) || (a.name < b.name ? -1 : 1))
 
+/** Units that are listed under one heading. */
+export type Group = { readonly label: string; readonly units: readonly Unit[] }
+/** The units under the headings the scenario lists them by, in its order: the group that contains a unit, or, where none does, the first service it brings. */
+export const groupsIn = ({ all, definitions }: Seen, units: readonly Unit[]): readonly Group[] => {
+  const under = new Map<string, Unit[]>(), places = [...all.keys()]
+  const headingOf = ({ name, is }: Unit): string => {
+    const group = all.get(name.slice(0, name.lastIndexOf('/'))), [service] = Array.isArray(is.provides) ? is.provides.map(String) : []
+    if (group !== undefined && definitions.get(group.of ?? '')?.takes?.includes('dispatch/unit')) return String(group.parameters?.label ?? lastOf(group.name))
+    return service === undefined ? 'Others' : `${service.charAt(0).toUpperCase()}${service.slice(1)}`.replaceAll('-', ' ')
+  }
+  for (const unit of [...units].sort((a, b) => places.indexOf(a.name) - places.indexOf(b.name))) { const label = headingOf(unit); under.set(label, [...under.get(label) ?? [], unit]) }
+  return [...under].map(([label, those]) => ({ label, units: units.filter(unit => those.includes(unit)) }))
+}
+
 const DOES: Named<string> = { available: 'free', mobilizing: 'turns out', 'en-route': 'on its way', 'on-task': 'at the call', transporting: 'brings its load', 'at-site': 'hands over', returning: 'returns', holding: 'waits', destroyed: 'lost' }
 /** What a unit does, in the words of the scenario, or of the unit itself. */
 export const doesOf = ({ is }: Unit, { word }: Said): string => {
