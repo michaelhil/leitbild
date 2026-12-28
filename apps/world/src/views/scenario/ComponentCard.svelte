@@ -1,21 +1,22 @@
 <script lang="ts">
   import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
-  import { saidBy } from '../client.ts'
-  import type { Held } from '../held.ts'
+  import { type Held, saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
   import PanelOf from './PanelOf.svelte'
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt, changes }: {
+  const { held, reach, may, panel, standsAlready, linesAt, changes, views }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
     /** Its own last lines, which of a log no other look tells (forms 9). */
     readonly linesAt: (component: string) => Promise<Answer>
+    /** The other views that show it, each with its address at this component. */
+    readonly views: readonly { readonly name: string; readonly address: string }[]
     /** How the scenario is changed here, where a role of this agent may. */
     readonly changes: Snippet
   } = $props()
@@ -38,6 +39,7 @@
   {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
   {#if held.engine?.stands}<p class="wrong">It stands since {timeInWords(held.engine.stands.time, reach.date)}: {held.engine.stands.why}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
+  {#if views.length > 0}<p class="views">{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
   <div class="actions">{#each may.filter(action => action !== requests) as action (action)}<ActionForm {action} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}
@@ -54,6 +56,7 @@
 </section>
 
 <style>
+  .views { display: flex; flex-wrap: wrap; gap: 8px; } .opens { padding: 6px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--panel); color: var(--text); text-decoration: none; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } h2 span { font-size: 12px; font-weight: 400; }
   .actions { display: flex; flex-wrap: wrap; gap: 6px; } p { overflow-wrap: anywhere; }
 </style>

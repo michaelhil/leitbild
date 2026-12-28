@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Answer } from '@leitbild/scenario'
-  import { saidBy } from '../client.ts'
+  import { saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { followed } from '../visuals.ts'
   import { panelOf } from './found.ts'

@@ -39,6 +39,7 @@
     "@leitbild/schedule": "workspace:*",
     "@leitbild/sea": "workspace:*",
     "@leitbild/street": "workspace:*",
+    "@leitbild/view": "workspace:*",
     "@shared/components": "workspace:*",
     "@shared/map": "workspace:*",
     "@deck.gl/core": "^9.3.2",

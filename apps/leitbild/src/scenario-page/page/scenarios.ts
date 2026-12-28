@@ -34,14 +34,16 @@ export const rolesIn = async (messages: Messages, scenario: string): Promise<rea
   return inside({ of: scenario }, '')
 }
 
-/** A role as a session tells it (86). `take`: whether this agent may take it. */
-export type RoleHere = Role & { readonly take: boolean }
+/** A role as a session tells it (86). `take`: this agent may take it, and there is room. `full`: it may, and there is none; who has it is
+ *  not told. Who opens this page is a person (83). */
+export type RoleHere = Role & { readonly take: boolean; readonly full: boolean }
 /** The roles of a session, as a look at it with no role tells them. */
 export const rolesOf = async (messages: Messages, answer: Answer): Promise<readonly RoleHere[]> => {
   const told = (answer.done && Array.isArray(answer.seen) ? answer.seen : []) as readonly { readonly name: string; readonly of: string; readonly role: Omit<Role, 'name' | 'means'>; readonly 'may be changed'?: readonly string[] }[]
-  const all = await Promise.all(told.map(async ({ name, of, role, 'may be changed': may }) => ({
-    ...role, name, means: (await messages.definition(of))?.means ?? '', take: may?.includes('take') === true,
-  })))
+  const all = await Promise.all(told.map(async ({ name, of, role, 'may be changed': may }) => {
+    const take = may?.includes('take') === true
+    return { ...role, name, means: (await messages.definition(of))?.means ?? '', take, full: !take && role.for.includes('person') }
+  }))
   return all.filter(role => role.for.some(each => each !== 'engine'))
 }
 

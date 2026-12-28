@@ -15,7 +15,13 @@ export type At = ({ readonly pos: readonly [number, number, number] } | { readon
 export type Link = { readonly to: string; readonly as?: Named<string> }
 export type Stands = { readonly time: number; readonly why: string }
 /** A file with its checksum, as a visual and an engine name one. */
-export type FileForm = { readonly file: string; readonly checksum: string }
+/** `list`: the file is a list of files, those of its folder: each that it says counts as named here. */
+export type FileForm = { readonly file: string; readonly checksum: string; readonly list?: true }
+/** What a file is called in the folder of a list, where it lies in one: `oslo.facts`. The list itself is not in it. */
+export const inList = ({ file: said, list }: FileForm, name: string): string | undefined => {
+  const folder = said.slice(0, said.lastIndexOf('/') + 1)
+  return list && name !== said && name.startsWith(folder) ? name.slice(folder.length) : undefined
+}
 /** What stands under `engine`. `files` names the files its code reads: it is given those and no others. The last two are written
  *  by the session only. */
 export type EngineForm = {
@@ -34,6 +40,8 @@ export type RoleForm = {
   readonly 'when left'?: LetGo | null; readonly for?: readonly string[] | null; readonly sees?: readonly string[] | null
   readonly requests?: readonly string[] | null; readonly changes?: readonly string[] | null; readonly 'at most'?: number | null;
   readonly 'taken by'?: readonly string[]
+  /** Of those, the persons and AIs from whom nothing came from this role for 30 real seconds. The session only says so. */
+  readonly away?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
 /** What stands under `session`: it holds where the scenario is the one that was requested. The last three are written by the
@@ -108,7 +116,9 @@ export const at = atWith({}), atSent = atWith({ from: componentName })
 export const link = shape<Link>({ to: componentName, as: byName(part, isPart) }, ['to'])
 
 const stands = shape<Stands>({ time: notBelow0, why: text }, ['time', 'why'])
-const file = shape<FileForm>({ file: text, checksum: text }, ['file', 'checksum'])
+const file = shape<FileForm>({ file: text, checksum: text, list: yes }, ['file', 'checksum'], (read, here, faults) => {
+  if (read.list && !read.file?.includes('/')) wrong(faults, here, 'a list lies in a folder with the files it says, and in no other: "map/list.json"')
+})
 const engineNames = { code: part, moves: listOf(definitionName), files: listOf(file) }, engineBySession = { 'computed to': notBelow0, stands }
 const engineIn = (definition: boolean, bySession: boolean): Check<EngineForm> =>
   definition || bySession ? shape<EngineForm>({ ...(definition ? engineNames : {}), ...(bySession ? engineBySession : {}) })
@@ -134,7 +144,7 @@ const roleNames = {
 }
 const roleInUse = Object.fromEntries(Object.entries(roleNames).map(([name, check]) => [name, orNull(check as Check<unknown>)]))
 export const roleIn = (bySession: boolean, definition: boolean): Shape<RoleForm> => shape<RoleForm>({
-  ...(definition ? roleNames : roleInUse), ...(bySession ? { 'taken by': listOf(agent) } : {}),
+  ...(definition ? roleNames : roleInUse), ...(bySession ? { 'taken by': listOf(agent), away: listOf(agent) } : {}),
 }, [], (read, here, faults) => {
   // Where a form says `sees`, what it lets request and change is held to it (43). The whole role is checked where a scenario starts.
   const sees = read.sees
@@ -153,8 +163,9 @@ const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whe
 const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 
-const read4 = shape<Visual>({ file: text, checksum: text, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {
+const read4 = shape<Visual>({ file: text, checksum: text, list: yes, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {
   if (('file' in read) !== ('checksum' in read)) wrong(faults, here, 'a file is written with its checksum: {"file": …, "checksum": …}')
+  else if ('list' in read) file(Object.fromEntries(Object.entries(read).filter(([name]) => file.names.includes(name))), here, faults)
 })
 /** A visual is data with names, checked by views of its sort. Four names are read by all: a file with its checksum, `shows`, `code`. */
 export const visual: Check<Visual> = (x, here, faults) => {
@@ -227,6 +238,10 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   // A definition that is of no other says the whole role: without "sees" nothing is seen from it (43).
   if (read.of === undefined && read.role !== undefined && read.role.sees === undefined) for (const list of ['requests', 'changes'] as const)
     if (read.role[list]?.length) wrong(faults, under(here, `role.${list}`), `the role says no "sees": every place in "${list}" is also in "sees"`)
+  // Two visuals of two definitions, one with the list and one with a file of its folder, nothing holds against each other: a view reads both.
+  const files = ([...read.engine?.files ?? [], ...Object.values(read.visuals ?? {})] as FileForm[]).filter(one => typeof one.file === 'string')
+  for (const one of files) for (const { file: other } of files) if (inList(one, other) !== undefined)
+    wrong(faults, here, `the file "${other}" lies in the folder of the list "${one.file}": its list names it, and no definition does`)
   if (read.for !== undefined && first !== 'agent')
     wrong(faults, under(here, 'for'), '"for" is said at the top of a definition under "agent" only: who else may request it')
   // Whose a definition is, its first part says (9). Only a session writes under `session` and `agent`, and it says `kept`.
@@ -257,7 +272,7 @@ export const answer: Shape<Answer> = shape<Answer>({
 
 /** The names of the form that the session alone writes, by where they stand. */
 export const BY_SESSION = {
-  'at a component': Object.keys(seenOnly), 'under engine': Object.keys(engineBySession), 'under role': ['taken by'],
+  'at a component': Object.keys(seenOnly), 'under engine': Object.keys(engineBySession), 'under role': ['taken by', 'away'],
   'under session': Object.keys(sessionBySession),
 }
 /** How a look with no session tells a session (87). */

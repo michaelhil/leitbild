@@ -11,7 +11,7 @@
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does
 import type { Data, Definition, Visual } from '@leitbild/scenario'
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
 import { followed, visualOf } from '../visuals.ts'
 
 export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string }

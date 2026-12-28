@@ -4,7 +4,7 @@ import { type Answer, type Data, type Definition, type Use } from '@leitbild/sce
 import { start, store } from '../../../engines/plant/test/definitions.ts'
 import { tellAlarms } from '../../../engines/alarms.ts'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
-import { allIn, laidOver } from '../../held.ts'
+import { allIn, laidOver } from '@leitbild/view'
 import { sectionOf } from '../messages.ts'
 import { type Drawn, type Row, bindingsOf, nothingBefore, readingsOf, rowsOf, shownBy, turned } from '../readings.ts'
 import overview from '../../../scenarios/definitions/displays/plant/overview.json'

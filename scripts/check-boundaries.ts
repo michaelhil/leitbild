@@ -28,8 +28,10 @@ const boundaries: ReadonlyArray<Boundary> = [
   { owner: 'Schedule', root: resolve(repositoryRoot, 'packages/schedule'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning|procmd|components|knowledge|street|sea|map|scenario')], skip: /^node_modules\// },
   // Scenario is the model as code, and pure: it uses no app and no other package, by name or by path.
   { owner: 'Scenario', root: resolve(repositoryRoot, 'packages/scenario'), forbidden: [appImport('.+'), packageImport('.+'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|(?:\.\.\/){2,})/], skip: /^node_modules\// },
-  // Synergon uses the packages and no app. Its component page reads the plant simulation's types as files where World keeps them
-  // (apps/synergon/generator/component-cards.ts, at build time): data, not code.
+  // View is what every view of a session needs: it uses the model as code and nothing else, by name or by path.
+  { owner: 'View', root: resolve(repositoryRoot, 'packages/view'), forbidden: [appImport('.+'), packageImport('(?!scenario[\'"\\x60])[^\'"\\x60]+'), /(?:from\s*|import\s*)[('"\x60](?:@shared\/|node:|svelte|(?:\.\.\/){2,})/], skip: /^node_modules\// },
+  // Synergon uses packages (components, street, map, sea, scenario and view) and no app. Its component page reads the plant simulation's
+  // types as files where World keeps them (apps/synergon/generator/component-cards.ts, at build time): data, not code.
   { owner: 'Synergon', root: resolve(repositoryRoot, 'apps/synergon'), forbidden: [appImport('world|agents|leitbild|planning|leitfaden'), packageImport('world|agents|host|planning')], skip: /^(node_modules|work|private|dist)\// },
   // Leitfaden stands alone: it knows the other two sites only as addresses.
   { owner: 'Leitfaden', root: resolve(repositoryRoot, 'apps/leitfaden'), forbidden: [appImport('world|agents|leitbild|planning|synergon'), packageImport('.+')], skip: /^(node_modules|dist)\// },

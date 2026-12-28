@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Client } from '../client.ts'
+  import type { Client } from '@leitbild/view'
   import { type Address, addressOf } from './address.ts'
   import type { AIs } from './ais.ts'
   import type { MapGround } from './ground.ts'
@@ -11,4 +11,4 @@
 </script>
 
 {#if address.session === undefined}<SessionList {client} scenario={address.scenario} {goes} />
-{:else}<SessionPage {client} {ais} {ground} session={client.session(address.session)} from={address.roles} {goes} />{/if}
+{:else}<SessionPage {client} {ais} {ground} session={client.session(address.session)} from={address.roles} component={address.component} {goes} />{/if}

@@ -1,8 +1,7 @@
 // What the page shows of a session, worked out from what its roles see: no page and no session in it.
 import { type Data, type Definition, type Line, type Visual, fullName, isIn, scenarioOf } from '@leitbild/scenario'
-import type { Watch } from '../client.ts'
+import { type Held, type Watch, placeOf } from '@leitbild/view'
 import type { Shown } from '../drawing.ts'
-import type { Held } from '../held.ts'
 import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
 
 export type Definitions = ReadonlyMap<string, Definition>
@@ -18,6 +17,11 @@ export const calledIn = (held: Held, definition: Definition | undefined): string
   return held.name === '/' ? held.of?.replace(/#\d+$/, '') ?? '/' : held.name.slice(held.name.lastIndexOf('/') + 1)
 }
 
+/** Where a component is, if that is on the earth. Every place on the page is read here. */
+export const onEarth = (held: Held | undefined): LonLat | undefined => {
+  const at = held && placeOf(held)
+  return isLonLat(at) ? at : undefined
+}
 /** What was worked out of a component once is given again while the component is the same data. */
 const worked = new WeakMap<Held, { readonly by: Definition; readonly shown: Shown | undefined }>()
 const shownOf = (held: Held, definition: Definition): Shown | undefined => {
@@ -26,7 +30,7 @@ const shownOf = (held: Held, definition: Definition): Shown | undefined => {
   if (held.role !== undefined || name === '/') return undefined
   // With no visual for the map it is still shown where it says itself that it is on the earth, plainly, with what it means (110).
   if (visual === undefined) return at === undefined || held.engine !== undefined ? undefined : { name, visual: {}, follows: {}, at, means }
-  const follows = followed(visual, held), where: unknown = held.where, place = at ?? (isLonLat(where) ? where : undefined)
+  const follows = followed(visual, held), place = onEarth(held)
   // One that says no heading and moves points as it is turned: a turn is counted the other way round than a heading (12).
   const turn = (at as { readonly turn?: unknown } | undefined)?.turn, points = typeof turn === 'number' && follows.heading === undefined ? { heading: (360 - turn) % 360 } : {}
   return { name, visual, follows: { ...follows, ...points }, at: place, means }
@@ -34,7 +38,7 @@ const shownOf = (held: Held, definition: Definition): Shown | undefined => {
 /** Where the components lie that one is connected with: a line of a grid goes from one to the other. The same data while they lie still. */
 const betweenOf = new WeakMap<Shown, Shown>()
 const withEnds = (shown: Shown, held: Held, all: ReadonlyMap<string, Held>): Shown | undefined => {
-  const ends = namesFrom(held, held.connected as Data | undefined).flatMap(name => { const at: unknown = all.get(name)?.where; return isLonLat(at) ? [{ lon: at.lon, lat: at.lat }] : [] })
+  const ends = namesFrom(held, held.connected as Data | undefined).flatMap(name => { const at = onEarth(all.get(name)); return at === undefined ? [] : [{ lon: at.lon, lat: at.lat }] })
   if (ends.length < 2) return undefined
   const has = betweenOf.get(shown), now = has?.ends?.length === ends.length && has.ends.every((at, i) => at.lon === ends[i]!.lon && at.lat === ends[i]!.lat) ? has : { ...shown, ends }
   betweenOf.set(shown, now)
@@ -78,12 +82,23 @@ const metres = (a: LonLat, b: LonLat): number => Math.hypot((a.lon - b.lon) * Ma
 /** How it opens from a role that says nothing and is in a component with a place, as a driver is in a machine: over that component, so
  *  near that it and the one nearest to it lie apart. */
 export const opensAround = (role: string, components: ReadonlyMap<string, Held>): (LonLat & { readonly up: number }) | undefined => {
-  const around = scenarioOf(role), at: unknown = around === undefined || around === '/' ? undefined : components.get(around)?.where
-  if (!isLonLat(at)) return undefined
-  const far = [...components.values()].flatMap(({ where }: { readonly where?: unknown }) => (isLonLat(where) ? [metres(at, where)] : [])).filter(each => each > 1)
+  const around = scenarioOf(role), at = around === undefined || around === '/' ? undefined : onEarth(components.get(around))
+  if (at === undefined) return undefined
+  const far = [...components.values()].flatMap(held => { const its = onEarth(held); return its === undefined ? [] : [metres(at, its)] }).filter(each => each > 1)
   return { lon: at.lon, lat: at.lat, up: far.length === 0 ? ALONE : Math.min(HIGHEST, Math.max(LOWEST, 10 * Math.min(...far))) }
 }
 
+/** How the map opens at a component: over its place, so near as `near` says; over all it contains where it has no place, as a grid has none; of a
+ *  role as that opens. Undefined: nothing says where it is. */
+export const opensOver = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions, near: number): (LonLat & { readonly up?: number }) | undefined => {
+  if (held.role !== undefined) return opensFrom(held, definitionOf(held, definitions)) ?? opensAround(held.name, all)
+  const own = onEarth(held)
+  if (own !== undefined) return { lon: own.lon, lat: own.lat, up: near }
+  const places = [...all.values()].filter(({ name }) => isIn(name, held.name)).flatMap(each => onEarth(each) ?? [])
+  if (places.length === 0) return undefined
+  const lons = places.map(({ lon }) => lon), lats = places.map(({ lat }) => lat), [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  return { lon: (west + east) / 2, lat: (south + north) / 2, up: Math.max(near, metres({ lon: west, lat: south }, { lon: east, lat: north })) }
+}
 /** Whether a role, or what it is in, is connected with a component (13), as a desk is with the net it speaks on: as far as any role of
  *  this agent sees it, for a role need not see itself. */
 const isConnected = (from: string, component: string, watches: readonly Watch[]): boolean => watches.some(({ components }) => {

@@ -2,7 +2,7 @@
 // shelf, every step of a procedure can be reached and done, and every variable that is read is one that the plant has.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { type Data, type Definition, type Named, type Use, checkDefinition } from '@leitbild/scenario'
-import { allIn, type Held, laidOver } from '../../../views/held.ts'
+import { type Held, allIn, laidOver } from '@leitbild/view'
 import { type Drawn, namedBy, rowsOf } from '../../../views/display/readings.ts'
 import { alone, start, store } from '../../plant/test/definitions.ts'
 import { engine as procedure } from '../engine.ts'

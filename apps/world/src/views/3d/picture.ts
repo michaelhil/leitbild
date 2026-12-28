@@ -14,6 +14,8 @@ export type Picture = {
 type Given = {
   readonly element: HTMLElement; readonly style: string; readonly wrong: (why: string) => void
   /** What is where at this real second, and what the eye goes along with, if anything. */
+  /** So many pictures a second at most, and none at 0; undefined: as many as the screen shows. `first`: the first is drawn. */
+  readonly rate?: () => number | undefined; readonly first?: () => void
   readonly drawn: (now: number) => { readonly all: readonly Drawn[]; readonly along?: { readonly name: string; readonly eye: Eye } | undefined }
 }
 type Layer = Parameters<MapLibreMap['addLayer']>[0] & { readonly type: 'custom' }
@@ -35,9 +37,9 @@ export const inMetresFrom = (matrix: ArrayLike<number>, from: LonLat): Float32Ar
   return out
 }
 
-export const createPicture = ({ element, style, wrong, drawn }: Given): Picture => {
+export const createPicture = ({ element, style, wrong, drawn, rate, first }: Given): Picture => {
   const { map, destroy } = createBaseMap({ element, styleUrl: style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 14, pitch: 55, maxPitch: 85, maxZoom: 24 })
-  let corners = new Float32Array(), from: LonLat = { lon: 10.6, lat: 59.4 }, frame = 0, isPlain = false, opened = false
+  let corners = new Float32Array(), from: LonLat = { lon: 10.6, lat: 59.4 }, frame = 0, isPlain = false, opened = false, last = -Infinity
   let paints: { readonly program: WebGLProgram; readonly held: WebGLBuffer; readonly array: WebGLVertexArrayObject; readonly seen: WebGLUniformLocation | null } | undefined
   const layer: Layer = {
     id: 'bodies', type: 'custom', renderingMode: '3d',
@@ -72,6 +74,10 @@ export const createPicture = ({ element, style, wrong, drawn }: Given): Picture 
   }
   const draw = (): void => {
     frame = requestAnimationFrame(draw)
+    const most = rate?.(), at = performance.now()
+    // A little less than the time between two, so that one that comes just before its time is not left out.
+    if (most !== undefined && (most === 0 || at - last < 900 / most)) return
+    last = at
     const { all, along } = drawn(performance.now() / 1000), with_ = along && all.find(({ name }) => name === along.name)
     if (with_ !== undefined && along !== undefined) {
       const { place } = with_, { back, up, ahead } = along.eye
@@ -89,6 +95,7 @@ export const createPicture = ({ element, style, wrong, drawn }: Given): Picture 
   }
   map.on('error', ({ error }) => wrong(`The map is not whole: ${error.message}`))
   map.once('style.load', () => { isPlain = Object.keys(map.getStyle().sources).length === 0; map.addLayer(layer) })
+  if (first !== undefined) map.once('load', first)
   frame = requestAnimationFrame(draw)
   return { opensAt, end: () => { cancelAnimationFrame(frame); destroy() } }
 }

@@ -1,0 +1,37 @@
+// The panel of one component by itself: what it looks at, and what of that its panel is given.
+import { type Data, type Named, scenarioOf } from '@leitbild/scenario'
+import { type Client, type Held, type Watch } from '@leitbild/view'
+import type { Showing, Sort } from '../alone.ts'
+import type { Reach } from '../panel.ts'
+import { type Panel, linesOf, panelIn, roleFor } from '../scenario/shown.ts'
+import { visualOf } from '../visuals.ts'
+
+export const ONE_PANEL: Sort = {
+  learns: true,
+  // A panel reads what is around its component: a procedure the plant beside it, the alarms what they are about. Where the role sees less, all it sees.
+  of: (held, definition, role) => (visualOf(definition, 'panel') === undefined ? `${held.name} has no panel` : { places: [scenarioOf(held.name) ?? '/', undefined], blind: `The role ${role} sees nothing` }),
+}
+
+/** The panel, or why it does not stand. A panel that stands once for all of its sort, as the alarms of four units do, stands here for this one. */
+export const panelAlone = ({ held, definition, all, definitions, watches }: Showing): { readonly panel: Panel; readonly all: ReadonlyMap<string, Held> } | string => {
+  const panel = panelIn(held, all, definitions, watches)
+  if (held === undefined || panel === undefined) return `The panel of ${held?.name} stands only for a role that may request ${String(visualOf(definition, 'panel')?.action)}.`
+  const { code, opens } = panel.visual
+  const isAnother = (each: Held): boolean => { const visual = visualOf(definitions.get(each.of ?? ''), 'panel'); return each.name !== held.name && visual?.code === code && visual?.opens === 'once' }
+  return { panel, all: opens === 'once' ? new Map([...all].filter(([, each]) => !isAnother(each))) : all }
+}
+/** What the panel reaches the session through: the one role the address says, which mostly only sees. */
+export const reachAlone = (client: Client, session: string, { watches, definitions, time, old }: Showing, all: ReadonlyMap<string, Held>): Reach => {
+  const its = client.session(session), from = (component: string, action: string): string | undefined => roleFor(watches as readonly Watch[], component, action)
+  return {
+    all, definitions, time, lines: linesOf(watches), date: all.get('/')?.session?.date, broken: old ? 'the way to the server is lost' : undefined,
+    may: (component, action) => from(component, action) !== undefined,
+    request: async (component, action, sent?: Named<Data>) => {
+      const role = from(component, action)
+      return role === undefined ? { done: false, because: 'role', why: `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent)
+    },
+    hold: (component, action, sent, told = () => undefined) => its.hold(from(component, action) ?? '', component, action, sent, told),
+    // There is no card here.
+    choose: () => undefined,
+  }
+}

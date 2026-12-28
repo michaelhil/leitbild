@@ -4,12 +4,12 @@
   import { refusedBy } from './messages.ts'
 
   /** The guide as every AI is given it, and the way to let an AI in: it comes for this person, with a proof of its own (84). */
-  const { guide, lettingIn }: { readonly guide: string; readonly lettingIn: string } = $props()
+  const { guide, lettingIn, ask }: { readonly guide: string; readonly lettingIn: string; readonly ask: (address: string, how?: RequestInit) => Promise<Response> } = $props()
   let text = $state<string>(), wrong = $state<string>(), name = $state(''), task = $state<string>()
   $effect(() => { void fetch(guide).then(async back => { if (back.ok) text = await back.text(); else wrong = 'The guide is not to be had now.' }, () => { wrong = 'The guide is not to be had now.' }) })
   const letIn = async (submitted: SubmitEvent): Promise<void> => {
     submitted.preventDefault()
-    const said = await fetch(`${lettingIn}/ai`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
+    const said = await ask(`${lettingIn}/ai`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
       .then(back => back.json(), () => undefined) as { readonly done?: boolean; readonly name?: string; readonly proof?: string; readonly why?: string; readonly instead?: string } | undefined
     if (said?.done === true) wrong = undefined, task = `Read ${new URL(guide, location.href).href} whole, with curl. There you are the agent "ai ${said.name}". Your proof, for one day: ${said.proof}`
     else task = undefined, wrong = said === undefined ? 'The server did not answer.' : refusedBy(said)

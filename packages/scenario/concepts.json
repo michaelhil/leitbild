@@ -1003,7 +1003,8 @@
    "where": "a file",
    "names": [
     "file",
-    "checksum"
+    "checksum",
+    "list"
    ]
   },
   {
@@ -1072,6 +1073,7 @@
    "names": [
     "file",
     "checksum",
+    "list",
     "shows",
     "code"
    ]
@@ -1187,7 +1189,8 @@
   {
    "where": "written by the session only, under role",
    "names": [
-    "taken by"
+    "taken by",
+    "away"
    ]
   },
   {
