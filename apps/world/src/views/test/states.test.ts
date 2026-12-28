@@ -25,3 +25,9 @@ test('one that is over is sent nowhere, and nothing is sent to it', () => {
   expect(senderOf(lamp('/a', 'dark'), its, () => true)).toBeUndefined()
   expect([isGoalOf(sender, lamp('/b', 'burns'), its), isGoalOf(sender, lamp('/b', 'dark'), its)]).toEqual([true, false])
 })
+test('a state that says "if" goes before what the data tells, while one of the data it names is set, and is explained like any other', () => {
+  const held = { ...visual, states: { held: { says: 'Lamp is held', sign: '■', colour: '#9c3d00', if: ['held', 'locked'] }, ...visual.states as object } } as unknown as Visual
+  const now = (more: object) => ({ visual: held, follows: { state: 'burns', ...more } })
+  expect([now({ held: true }), now({ held: false }), now({ held: false, locked: 'by hand' }), now({})].map(one => stateOf(one)?.says)).toEqual(['Lamp is held', 'Lamp burns', 'Lamp is held', 'Lamp burns'])
+  expect(legendOf([now({ held: true }), now({})]).map(({ says }) => says)).toEqual(['Lamp is held', 'Lamp burns'])
+})

@@ -8,7 +8,8 @@
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
 //   states  what the data says that `state` under `shows` follows: {"waits": {"says": "Call waits", "sign": "!", "colour": "#b3421f"}, …}. The plain
 //           mark has that colour and that sign, a letter or a shape, and the page says what the signs mean (scenario/states.ts). `over`:
-//           it is done with, and its mark is faint. A `colour` under `shows` goes before that of a state.
+//           it is done with, and its mark is faint. `if`: names under `shows`; while one of those data is set it is in this state, whatever
+//           `state` says: {"held": {"says": "Unit was told to stand", …, "if": ["stopped"]}}. A `colour` under `shows` goes before that of a state.
 //   pointing   it is sent by pointing: while it is chosen, a mark or a place that is pressed on the map is offered as where it goes (scenario/pointing.ts):
 //           {"action": "order", "goal": "stop", "component": "to", "places": "stops", "hint": "To send {this}, press …", "ways": [{"says": "Send {this} to {there}"}, …]}
 //           `action` its own action; `goal` a word that is also the `goal` of what it can be sent to; `component` what the action takes the

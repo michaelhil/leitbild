@@ -110,9 +110,11 @@
   },
   "visuals": {
     "map": {
-      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "state": "does" },
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "state": "does", "by hand": "by hand", "stopped": "stopped" },
       "colour": "#1f6f8b",
       "states": {
+        "driven": { "says": "Unit is driven by its crew", "sign": "H", "colour": "#00697a", "if": ["by hand"] },
+        "held": { "says": "Unit was told to stand", "sign": "■", "colour": "#9c3d00", "if": ["stopped"] },
         "available": { "says": "Unit is free", "sign": "○", "colour": "#2e7d32" },
         "mobilizing": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },
         "en-route": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },

@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
+import { stateOf } from '../../../views/scenario/states.ts'
+import { followed, visualOf } from '../../../views/visuals.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
@@ -72,7 +74,7 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
 test('the mark of a unit and of a call has a sign for all it can do, and a site has none; no two that mean something else look alike', () => {
   type States = { readonly [is: string]: { readonly says: string; readonly sign: string; readonly colour: string } }
   const statesOf = (name: string): States | undefined => whole(name).visuals!.map!.states as unknown as States | undefined
-  for (const name of ['dispatch/ambulance', 'dispatch/tank', 'dispatch/call']) expect(Object.keys(statesOf(name)!).sort()).toEqual([...whole(name).variables!.does!['one of'] as string[]].sort())
+  for (const name of ['dispatch/ambulance', 'dispatch/tank', 'dispatch/call']) expect(Object.entries(statesOf(name)!).filter(([, state]) => !('if' in state)).map(([is]) => is).sort()).toEqual([...whole(name).variables!.does!['one of'] as string[]].sort())
   for (const name of ['clinic', 'hospital', 'depot', 'objective', 'observation-post', 'triage-post']) expect(statesOf(`dispatch/${name}`)).toBeUndefined()
   const looks = new Map<string, string>()
   for (const { says, sign, colour } of [...Object.values(statesOf('dispatch/unit')!), ...Object.values(statesOf('dispatch/call')!)]) {
@@ -208,12 +210,16 @@ test('a unit is counted free where its row and the sign on the map say so: one s
   const { act, look } = await start('halden-emergency', '/instructor'), AMB = '/exercise/ambulance/amb-4'
   const now = async () => {
     const { contains: _, ...own } = (await look(AMB)).seen as unknown as Seen, given = { all: new Map([[AMB, { ...own, name: AMB, contains: [] } as Held]]), definitions: new Map([[own.of!, whole(own.of!)]]) }
-    const said = saidByDispatch(given), units = unitsIn(given), states = whole(own.of!).visuals!.map!.states as unknown as { readonly [is: string]: { readonly says: string } }
-    return [isFree(units[0]!), doesOf(units[0]!, said) === 'free', states[String(units[0]!.is.does)]!.says === 'Unit is free', countsOf([], units, said, 0), goesAtOnce(units[0]!)]
+    const said = saidByDispatch(given), units = unitsIn(given), visual = visualOf(whole(own.of!), 'map')!, sign = stateOf({ visual, follows: followed(visual, given.all.get(AMB)!) })!
+    return [isFree(units[0]!), doesOf(units[0]!, said) === 'free', sign.says === 'Unit is free', countsOf([], units, said, 0), goesAtOnce(units[0]!)]
   }
   expect(await now()).toEqual([true, true, true, 'No calls waiting · 1 of 1 units free', true])
   expect(await act(AMB, 'order', { stops: { list: [{ lon: 11.39, lat: 59.13 }] } })).toMatchObject({ done: true })
   expect(await now()).toEqual([false, false, false, 'No calls waiting · 0 of 1 units free', true])
+  expect(await act(AMB, 'halt')).toMatchObject({ done: true })
+  expect((await now()).slice(0, 3)).toEqual([false, false, false])
+  const mark = whole('dispatch/ambulance').visuals!.map!, says = (is: Named<Data>) => stateOf({ visual: mark, follows: followed(mark, { name: '/u', contains: [], variables: is }) })?.says
+  expect([says({ does: 'available', stopped: true }), says({ does: 'available', stopped: true, 'by hand': true }), says({ does: 'available', stopped: false, 'by hand': false })]).toEqual(['Unit was told to stand', 'Unit is driven by its crew', 'Unit is free'])
   const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
   expect([isFree(unit({ does: 'returning' })), isFree(unit({ does: 'available', stopped: true })), isFree(unit({ does: 'available', 'by hand': true })), isFree(unit({}))]).toEqual([false, false, false, true])
 })
