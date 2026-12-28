@@ -15,4 +15,11 @@ export const sayer = (zone: string): ((instant: string) => string) => {
     return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}${part.second === '00' ? '' : `:${part.second}`}${part.timeZoneName === 'GMT' ? '+00:00' : part.timeZoneName!.slice(3)}`
   }
 }
+/** The hour a clock there shows, such as "2026-11-18T21:00", with its offset. An hour that night leaves out is the one an hour later. */
+export const hourIn = (zone: string, clock: string): string => {
+  const say = sayer(zone), shown = Date.parse(`${clock}Z`)
+  let at = shown
+  for (let i = 0; i < 2; i++) at = shown - (Date.parse(`${say(new Date(at).toISOString()).slice(0, 16)}Z`) - at)
+  return say(new Date(at).toISOString())
+}
 export const hoursBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / 3_600_000

@@ -31,7 +31,9 @@
       <li class:shown={one.shown}>
         <div class="head"><b>{one.label}</b>{#if one.recommended}<span class="tag good">recommended</span>{/if}{#if one.heldAs !== undefined}<span class="tag good" title={one.heldNote}>chosen: {one.heldAs}</span>{/if}{#if one.is !== 'fits'}<span class="tag bad">{one.is}</span>{/if}{#if one.old}<span class="tag bad">the schedule was changed since</span>{/if}</div>
         {#if one.is === 'fits'}<dl class="rows"><div><dt>Finished</dt><dd>{one.finishes}</dd></div><div><dt>Costs beside</dt><dd>{one.cost}</dd></div><div><dt>Buys</dt><dd>{one.buys}</dd></div></dl>{/if}
+        {#each one.late as said, i (i)}<p class="wrong">{said}</p>{/each}
         <p>{one.says}</p>
+        {#if one.best !== undefined}<p class="quiet">{one.best}</p>{/if}
         {#each one.notes as said, i (i)}<p class="quiet">{said}</p>{/each}
         <div class="line">
           {#if one.is === 'fits' && given.may(one.name, 'show')}<button type="button" disabled={busy || one.shown} onclick={() => ask(one.name, 'show', undefined, '')}>{one.shown ? 'Shown' : 'Show'}</button>{/if}
