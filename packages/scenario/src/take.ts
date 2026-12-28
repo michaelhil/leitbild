@@ -2,7 +2,7 @@
 
 import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { tooMuch } from './check.ts'
-import { type InCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
+import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
 import { tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused } from './form.ts'
@@ -122,6 +122,9 @@ export const notFor = (on: Inside, { name, role }: InCopy, by: string): Refused 
   return who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name)
     ? no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.') : undefined
 }
+/** Whether an agent may have a role beside those who have it, or has it. */
+export const hasRoom = (role: RoleInCopy, by: string): boolean =>
+  role['taken by'].includes(by) || role['taken by'].length < (role['at most'] ?? Infinity)
 export const take = (on: Inside, by: string, name: string, tried: boolean): Answer => {
   const here = on.copy.get(name), role = here?.role
   // The same words whether nothing is there or no role: with no role an agent sees roles, and nothing else (48, 86).
@@ -129,7 +132,7 @@ export const take = (on: Inside, by: string, name: string, tried: boolean): Answ
   const not = notFor(on, here!, by)
   if (not !== undefined) return not
   const has = role['taken by'].includes(by)
-  if (!has && role['taken by'].length >= (role['at most'] ?? Infinity))
+  if (!hasRoom(role, by))
     return no('role', `The role ${name} is taken: at most ${role['at most']} ${role['at most'] === 1 ? 'agent has' : 'agents have'} it at once.`, 'Wait until it is left, or take another role.')
   if (!tried) {
     if (!has) on.copy.put({ ...here!, role: { ...role, 'taken by': [...role['taken by'], by] } })
@@ -139,7 +142,7 @@ export const take = (on: Inside, by: string, name: string, tried: boolean): Answ
   return { done: true, told: `You ${tried ? 'can take' : 'have taken'} ${name}. Every request from it is written down as a line, with your name and this role. Whoever has a role that sees the component a line is of, and this role, may read it.` }
 }
 /** An agent leaves a role; or, from a role that may change that role, another agent is let go (53). */
-export const leave = (on: Inside, by: string, name: string, tried: boolean, who = by, mayChange = false): Answer => {
+export const leave = (on: Inside, by: string, name: string, tried: boolean, who = by, from?: string, mayChange = false): Answer => {
   const here = on.copy.get(name), role = here?.role
   if (who !== by && !mayChange) return no('role', `Another agent is let go from ${name} only from a role that may change it.`,
     'Send "from" with such a role, or tell whoever gave you the task.')
@@ -147,7 +150,10 @@ export const leave = (on: Inside, by: string, name: string, tried: boolean, who 
   if (!role['taken by'].includes(who)) return who === by
     ? no('role', `You have not taken the role ${name}.`, 'Nothing is to be done: you do not have it.')
     : no('role', `${who} has not taken the role ${name}.`, 'Nothing is to be done.')
-  if (!tried) on.copy.put({ ...here!, role: { ...role, 'taken by': role['taken by'].filter(agent => agent !== who) } })
+  if (!tried) {
+    on.copy.put({ ...here!, role: { ...role, 'taken by': role['taken by'].filter(agent => agent !== who) } })
+    on.lost.set(`${name}\n${who}`, { by, ...(from === undefined ? {} : { from }) })
+  }
   return { done: true, told: who === by ? `You ${tried ? 'can leave' : 'have left'} ${name}.`
     : `${who} ${tried ? 'can be' : 'is'} let go from ${name}.` }
 }

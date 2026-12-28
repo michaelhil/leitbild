@@ -118,7 +118,7 @@ test('92: of two open looks one ends without the other; one ends when the role i
   await session.look(ONE, { from, component: '/street', open: true }, c.told)
   await to('set', from, { role: { sees: ['.'], for: ['person'] } })
   await session.request(ONE, { component: from, action: 'leave' })
-  refused(c.all.at(-1)!, 'role', 'You have not taken')
+  refused(c.all.at(-1)!, 'role', 'You left /instructor')
 })
 test('92: an open look above the limit comes in several, each but the last with "cut", and tells all', async () => {
   const many = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`amb-${i}`, { of: 'road/ambulance' }]))

@@ -238,6 +238,7 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   // A definition that is of no other says the whole role: without "sees" nothing is seen from it (43).
   if (read.of === undefined && read.role !== undefined && read.role.sees === undefined) for (const list of ['requests', 'changes'] as const)
     if (read.role[list]?.length) wrong(faults, under(here, `role.${list}`), `the role says no "sees": every place in "${list}" is also in "sees"`)
+  // Two visuals of two definitions, one with the list and one with a file of its folder, nothing holds against each other: a view reads both.
   const files = ([...read.engine?.files ?? [], ...Object.values(read.visuals ?? {})] as FileForm[]).filter(one => typeof one.file === 'string')
   for (const one of files) for (const { file: other } of files) if (inList(one, other) !== undefined)
     wrong(faults, here, `the file "${other}" lies in the folder of the list "${one.file}": its list names it, and no definition does`)
