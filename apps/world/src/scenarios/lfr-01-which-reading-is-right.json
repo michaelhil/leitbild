@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that.",
+            "say": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that. Press LFR-01 beside \"Look at\" to open the card of the unit.",
             "show": ["../unit"]
           }
         },
@@ -48,7 +48,7 @@
           "parameters": {
             "number": 2,
             "label": "Wait for the alarm",
-            "say": "The unit is at full power. Press the card Reactor and read what it says of the core outlet. Then let time go by until the alarm Core outlet: A and B differ comes, within ten minutes. The clock can run faster.",
+            "say": "The unit is at full power. Under \"Displays and procedures\" open \"LFR-01 Displays\" and press \"Reactor core\". Read what it says of the core outlet. Then let time go by until the alarm Core outlet: A and B differ comes, within ten minutes. The clock can run faster.",
             "until": "../unit/plant/core.outlets-differ",
             "at least": 5.61
           }
@@ -58,7 +58,7 @@
           "parameters": {
             "number": 3,
             "label": "Open the procedure",
-            "say": "Press Procedure at the top of the display. It opens \"Core outlet: A and B differ\". Press Run and work it step by step."
+            "say": "Under \"Displays and procedures\" open \"LFR-01 Procedures\" and press \"LFR01-OUTLET Core outlet: A and B differ\". Press Begin and work it step by step."
           }
         },
         "decide": {
@@ -94,7 +94,7 @@
           "parameters": {
             "number": 7,
             "label": "Decide again, and act",
-            "say": "Open the procedure again and press Run, so that it begins at its first step. The two drift apart by one degree more with every minute. Go on until the lead leaves the core at 550 °C and stays there, some minutes after you acted. Then press Go on."
+            "say": "Take the procedure in again from \"LFR-01 Procedures\", after closing it if it is still open, and press Begin, so that it begins at its first step. The two drift apart by one degree more with every minute. Go on until the lead leaves the core at 550 °C and stays there, some minutes after you acted. Then press Go on."
           }
         },
         "look-back": {

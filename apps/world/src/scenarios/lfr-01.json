@@ -10,7 +10,7 @@
       "means": "What to reach in it.",
       "is": [
         "Open the unit's display and follow the lead, the water and the steam through the plant.",
-        "Press a lead pump on the display and stop both of its pair. Read what tripped the reactor first.",
+        "Stop both lead pumps of a pair on the card of the unit. Read what tripped the reactor first.",
         "When the shutdown rods are in and no cause stands, reset the trip."
       ]
     }
@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Follow the lead on the left from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters.",
+            "say": "Press LFR-01 beside \"Look at\": the card of the unit opens. Then open \"LFR-01 Displays\" under \"Displays and procedures\" and press \"Overview at power\". Follow the lead on the left of its drawing from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters.",
             "show": ["../unit"]
           }
         },
@@ -48,7 +48,7 @@
           "parameters": {
             "number": 2,
             "label": "Stop one lead pump",
-            "say": "Press Lead pump 1/2 on the display, choose lead pump 1, open its Controls, press Stop and confirm. The reactor stays on. Lead now runs backwards through the stopped pump.",
+            "say": "On the card of the unit, under \"Lead pumps\", press 1: lead pump 1 stops. The reactor stays on. Lead now runs backwards through the stopped pump.",
             "until": "../unit/plant/lp1.driven",
             "is true": false
           }
@@ -58,7 +58,7 @@
           "parameters": {
             "number": 3,
             "label": "Ask for less load",
-            "say": "After half a minute the unit says why its output is lower than the load asked for. Press the turbine, open its Controls and ask for 40 MW: the seven pumps that run can carry that.",
+            "say": "After half a minute the unit says why its output is lower than the load asked for. On the card of the unit open \"All controls\" and set \"Load asked for\" to 40 MW: the seven pumps that run can carry that.",
             "until": "../unit/plant/tg.load-demand",
             "at most": 41
           }
@@ -68,7 +68,7 @@
           "parameters": {
             "number": 4,
             "label": "Trip the reactor",
-            "say": "Press the reactor, open its Controls and slide Reactor trip to the right. The row of safety functions and the leading values change: now the coldest lead comes first.",
+            "say": "On the card of the unit press \"Reactor trip\", and press it again to confirm. The state of the unit and the box \"The unit now\" change: now the coldest lead comes first.",
             "until": "../unit/plant/core.trip-order",
             "is true": true
           }
@@ -78,7 +78,7 @@
           "parameters": {
             "number": 5,
             "label": "See how the lead is kept liquid",
-            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. Press the reactor: its card says which lead is coldest and how the unit stands now. The button Procedure says what to do. It takes about two hours; let the clock run fast if you like."
+            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. The card of the unit says which lead is coldest and how the unit stands now. Its row \"procedure\" names the procedure that says what to do: it stands in \"LFR-01 Procedures\", under \"Displays and procedures\". It takes about two hours; let the clock run fast if you like."
           }
         },
         "reset": {
