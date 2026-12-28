@@ -24,7 +24,9 @@ test('the panel says the frequency to three decimals and in which band it is, th
   expect(reservesOf(before.all, NORWAY)).toMatchObject([{ label: 'FCR', holds: expect.not.stringMatching(/^0 /) }, { label: 'aFRR' }, { label: 'mFRR', abroad: '' }])
   await pass(70)
   const after = await given(definitions, await gridSeen(look, NORWAY), NORWAY), frequency = frequencyOf(after)
-  expect(frequency).toMatchObject({ says: expect.stringMatching(/^49\.\d{3}$/), band: 'far', means: 'Outside 49.85 to 50.15 Hz' })
+  // No matcher within `toMatchObject` here: Bun 1.4.0 writes it into what it is given, which is read again below.
+  expect(frequency.says).toMatch(/^49\.\d{3}$/)
+  expect(frequency).toMatchObject({ band: 'far', means: 'Outside 49.85 to 50.15 Hz' })
   expect(trippedIn(after.all, NORWAY)).toMatchObject([{ name: STATION, says: 'it was requested' }])
   expect(reservesOf(after.all, NORWAY)[0]!.gives).not.toMatch(/^0 /)
   const words = await wordsOf('panels/grid', after)
@@ -73,7 +75,8 @@ test('what the panel sends finds the weak corridor, and shows a remedy with befo
   if (!answer.done) throw new Error(answer.why)
   const told = answer.tells as unknown as Screened, outage = told.outages[0]!
   expect(told.outages).toHaveLength(1)
-  expect(outage).toMatchObject({ of: OUTAGE, circuits: expect.any(Number) })
+  expect(outage.of).toBe(OUTAGE)
+  expect(outage.circuits).toBeNumber()
   expect(lostInWords(outage)).toMatch(/carried \d+/)
   expect(doesInWords(outage)).toMatch(/lines? overloaded/)
   expect(outage.overloaded.map(({ line }) => `${NORWAY}/${line}`)).toContain(SMIBELG)
