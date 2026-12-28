@@ -1,33 +1,37 @@
-// Hands on a vehicle: which keys are down, as `wheel` and `go`, and the one request that stays open while a hand is on them (105). What
+// Hands on a vehicle: which keys are down, as `wheel`, `go` and `brake`, and the one request that stays open while a hand is on them (105). What
 // they do to the vehicle the engine works out: nothing here moves anything.
 import type { Answer, Definition, Named, Spec, Visual } from '@leitbild/scenario'
 import type { Held, HeldRequest } from '@leitbild/view'
 
-export type Order = { readonly wheel: number; readonly go: number }
+/** `brake`: 1 while the stop key is held; not set: it is let go. */
+export type Order = { readonly wheel: number; readonly go: number; readonly brake?: number }
 export const REST: Order = { wheel: 0, go: 0 }
 /** By the place of a key on the keyboard, so that they lie under the same fingers whatever is written on them. */
 export const KEYS: { readonly [key: string]: Partial<Order> } = {
-  KeyW: { go: 1 }, ArrowUp: { go: 1 }, KeyS: { go: -1 }, ArrowDown: { go: -1 }, KeyA: { wheel: 1 }, ArrowLeft: { wheel: 1 }, KeyD: { wheel: -1 }, ArrowRight: { wheel: -1 },
+  KeyW: { go: 1 }, ArrowUp: { go: 1 }, KeyS: { go: -1 }, ArrowDown: { go: -1 }, KeyA: { wheel: 1 }, ArrowLeft: { wheel: 1 }, KeyD: { wheel: -1 }, ArrowRight: { wheel: -1 }, Space: { brake: 1 },
 }
 const share = (x: number): number => Math.max(-1, Math.min(1, x))
 export const orderOf = (down: Iterable<string>): Order => {
   const all = [...down].flatMap(key => KEYS[key] ?? [])
-  return { wheel: share(all.reduce((sum, { wheel = 0 }) => sum + wheel, 0)), go: share(all.reduce((sum, { go = 0 }) => sum + go, 0)) }
+  return { wheel: share(all.reduce((sum, { wheel = 0 }) => sum + wheel, 0)), go: share(all.reduce((sum, { go = 0 }) => sum + go, 0)), ...(all.some(({ brake }) => brake !== undefined) ? { brake: 1 } : {}) }
 }
 
-const isHand = (name: string): name is keyof Order => name in REST
+const HANDS = ['wheel', 'go', 'brake'] as const
+const isHand = (name: string): name is keyof Order => HANDS.some(hand => hand === name)
 /** The names a visual gives its hands; undefined where it says no `hands`. */
 const handsIn = (visual: Visual | undefined): Named<unknown> | undefined => (typeof visual?.hands === 'object' && visual.hands !== null ? visual.hands as Named<unknown> : undefined)
-/** Which of the two a visual with an `action` lets the hands do: none where its `hands` name neither. */
+/** Which of them a visual with an `action` lets the hands do: none where its `hands` name none, and a brake only where they name one. */
 export const pedalsOf = (visual: Visual | undefined): readonly (keyof Order)[] => {
   const hands = handsIn(visual)
-  return typeof visual?.action !== 'string' ? [] : (['wheel', 'go'] as const).filter(hand => hands === undefined || typeof hands[hand] === 'string')
+  return typeof visual?.action !== 'string' ? [] : HANDS.filter(hand => (hands === undefined ? hand !== 'brake' : typeof hands[hand] === 'string'))
 }
 /** What the hands send with the action of a visual, as its `hands` says: under the names of that action, and over their limits. `specs`: what
- *  the action takes, as the definition says it. A visual that says no `hands` is sent both under their names here. */
-export const sentBy = ({ wheel, go }: Order, visual: Visual | undefined, specs: Named<Spec> = {}): Named<number> => {
-  const hands = handsIn(visual), order: Order = { wheel, go }
-  if (hands === undefined) return order
+ *  the action takes, as the definition says it. A visual that says no `hands` is sent `wheel` and `go` under their names here.
+ *  While a brake that is named is held, `go` is 0; where none is named, the stop key changes nothing. */
+export const sentBy = ({ wheel, go, brake = 0 }: Order, visual: Visual | undefined, specs: Named<Spec> = {}): Named<number> => {
+  const hands = handsIn(visual)
+  if (hands === undefined) return { wheel, go }
+  const order = { wheel, go: brake > 0 && typeof hands.brake === 'string' ? 0 : go, brake }
   return Object.fromEntries(Object.entries(hands).flatMap(([hand, name]) => {
     if (!isHand(hand) || typeof name !== 'string') return []
     const [least, most] = specs[name]?.limits ?? [-1, 1], x = order[hand]
@@ -41,8 +45,8 @@ export const sentBy = ({ wheel, go }: Order, visual: Visual | undefined, specs: 
 export const createHands = (says: (order: Order) => Named<number>, opens: (sent: Named<number>, told: (answer: Answer) => void) => HeldRequest, refused: (answer: Answer) => void) => {
   let held: HeldRequest | undefined, last = REST
   const take = (order: Order): void => {
-    if (order.wheel === last.wheel && order.go === last.go) return
-    const rests = order.wheel === 0 && order.go === 0
+    if (order.wheel === last.wheel && order.go === last.go && order.brake === last.brake) return
+    const rests = order.wheel === 0 && order.go === 0 && order.brake === undefined
     last = order
     if (held !== undefined) held.change(says(order))
     else if (!rests) {

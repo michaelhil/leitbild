@@ -192,6 +192,23 @@ test('every change of the hands is sent under the names of the action, as the op
   expect([opened.length, changed.at(-1), closed]).toEqual([1, { turn: 0, go: 0 }, 1])
 })
 
+test('while the stop key is held the brake that a visual names is sent with 1 and go with 0, in the one request; let go, with 0', () => {
+  const visual = { action: 'move', hands: { wheel: 'turn', go: 'go', brake: 'brake' } }, opened: unknown[] = [], changed: unknown[] = []
+  let closed = 0
+  const hands = createHands(order => sentBy(order, visual as never), sent => { opened.push(sent); return { change: now => { changed.push(now) }, close: () => { closed += 1 } } }, () => undefined)
+  for (const down of [['KeyW'], ['KeyW', 'Space'], ['KeyW', 'Space', 'KeyA'], ['KeyW']]) hands.take(orderOf(down))
+  expect([opened, changed, closed]).toEqual([[{ turn: 0, go: 1, brake: 0 }], [{ turn: 0, go: 0, brake: 1 }, { turn: 1, go: 0, brake: 1 }, { turn: 0, go: 1, brake: 0 }], 0])
+  // Alone it opens a request of its own, which ends as the key is let go.
+  hands.off(), hands.take(orderOf(['Space']))
+  expect([opened.at(-1), closed]).toEqual([{ turn: 0, go: 0, brake: 1 }, 1])
+  hands.take(orderOf([]))
+  expect([opened.length, changed.at(-1), closed]).toEqual([2, { turn: 0, go: 0, brake: 0 }, 2])
+  // Where no brake is named the key is no hand and changes nothing that is sent.
+  expect([visual, { action: 'move', hands: { wheel: 'turn', go: 'go' } }, { action: 'steer' }].map(one => pedalsOf(one as never))).toEqual([['wheel', 'go', 'brake'], ['wheel', 'go'], ['wheel', 'go']])
+  expect(sentBy(orderOf(['KeyW', 'Space']), { action: 'move', hands: { wheel: 'turn', go: 'go' } } as never)).toEqual({ turn: 0, go: 1 })
+  expect(sentBy(orderOf(['KeyW', 'Space']), { action: 'steer' } as never)).toEqual({ wheel: 0, go: 1 })
+})
+
 /** A visual and an action of a train, as the model's own example of a handle has them. */
 const train = { '3d': { size: [105.5, 3.2, 4.3], action: 'set handle', hands: { handle: 'notch' }, shows: { handle: 'handle' } } }
 const notch = { sort: 'number', limits: [-6, 5], 'one of': [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: '5 full power, 0 rolling, -6 the emergency brake' } as const

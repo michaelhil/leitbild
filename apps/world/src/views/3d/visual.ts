@@ -14,6 +14,8 @@
 //             `go`, 1 ahead to -1, which brakes and then backs
 //     hands   {"wheel": "turn", "go": "go"}: the name of each hand here, and the name that is sent for it. A hand goes over the `limits` of what is
 //             sent, 0 at 0, and one that is not named sends nothing. Left out: both are sent under their names here.
+//             "brake": "brake" beside them names the machine's brake: while the stop key is held it is sent with 1 and the name of `go` with 0,
+//             and let go with 0. Where no brake is named, there is no stop key
 //             {"handle": "notch"}: a hand that stays where it is put. It goes through the `one of` of what is sent, a step at a time, each a
 //             request that ends; `handle` under `shows` is where it stands
 //   of a role:

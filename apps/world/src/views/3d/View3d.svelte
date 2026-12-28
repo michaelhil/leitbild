@@ -142,6 +142,8 @@
   let holds: { readonly key: string; readonly timer: ReturnType<typeof setTimeout> } | undefined
   const letsGo = (key?: string): void => { if (holds !== undefined && (key === undefined || holds.key === key)) { clearTimeout(holds.timer); holds = undefined } }
   const goesOn = (key: string, by: number, after: number): void => { holds = { key, timer: setTimeout(() => { if (puts?.(by, stands, true) === true) goesOn(key, by, EACH); else holds = undefined }, after) } }
+  /** A key of a hand that the visual names: the stop key is none where it names no brake. */
+  const hasHand = (key: string): boolean => pedals.some(hand => KEYS[key]?.[hand] !== undefined)
   const presses = (key: string, isDown: boolean): void => {
     const by = KEYS[key]?.go
     if (puts !== undefined && by !== undefined && down.has(key) !== isDown) {
@@ -150,7 +152,7 @@
       if (isDown && puts(by, stands)) goesOn(key, by, HELD)
       return
     }
-    if (KEYS[key] === undefined || hands === undefined || down.has(key) === isDown) return
+    if (hands === undefined || down.has(key) === isDown || (isDown && !hasHand(key))) return
     const now = new Set(down)
     if (isDown) now.add(key); else now.delete(key)
     down = now
@@ -159,7 +161,7 @@
   const off = (): void => { down = new Set(); letsGo(); hands?.off() }
   const onKey = (press: KeyboardEvent): void => {
     if (KEYS[press.code] === undefined || press.ctrlKey || press.metaKey || press.altKey || (press.target instanceof HTMLElement && press.target.closest('input, select, textarea') !== null)) return
-    if (hands !== undefined || (puts !== undefined && KEYS[press.code]?.go !== undefined)) press.preventDefault()
+    if ((hands !== undefined && hasHand(press.code)) || (puts !== undefined && KEYS[press.code]?.go !== undefined)) press.preventDefault()
     presses(press.code, press.type === 'keydown')
   }
   /** The picture stands; and the role the address says was refused, or is this agent's no more. */
@@ -172,9 +174,9 @@
     else if (broken !== undefined) screen?.says('waiting')
     else if (drawn) screen?.says('live')
   })
-  const PEDALS = [['KeyA', 'Left', '←'], ['KeyD', 'Right', '→'], ['KeyS', 'Brake, then back', '↓'], ['KeyW', 'Ahead', '↑']] as const
+  const PEDALS = [['KeyA', 'Left', '←'], ['KeyD', 'Right', '→'], ['KeyS', 'Brake, then back', '↓'], ['KeyW', 'Ahead', '↑'], ['Space', 'Brake', '■']] as const
   const STEPS = [['KeyS', 'One step down', '−'], ['KeyW', 'One step up', '+']] as const
-  const buttons = $derived(handle !== undefined ? STEPS : PEDALS.filter(([key]) => pedals.some(hand => KEYS[key]?.[hand] !== undefined)))
+  const buttons = $derived(handle !== undefined ? STEPS : PEDALS.filter(([key]) => hasHand(key)))
 </script>
 
 <svelte:window onkeydown={onKey} onkeyup={onKey} onblur={off} />
@@ -207,7 +209,7 @@
     <div class="hands">
       {#if handle !== undefined}<p><output>{stands ?? '–'}</output> {handle.means}</p>{/if}
       {#each buttons as [key, name, sign] (key)}
-        <button type="button" aria-label={name} title="{name} ({key.slice(3)})" class:down={down.has(key)} oncontextmenu={press => press.preventDefault()}
+        <button type="button" aria-label={name} title="{name} ({key.replace('Key', '')})" class:down={down.has(key)} oncontextmenu={press => press.preventDefault()}
           onpointerdown={press => { press.currentTarget.setPointerCapture(press.pointerId); presses(key, true) }} onpointerup={() => presses(key, false)} onpointercancel={() => presses(key, false)}>{sign}</button>
       {/each}
     </div>

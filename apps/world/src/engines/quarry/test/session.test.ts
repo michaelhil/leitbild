@@ -375,6 +375,16 @@ test('the step of the session changes nothing', async () => {
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
 })
 
+test('the hands of both machines have the names of their action, the brake among them', async () => {
+  for (const kind of ['wheel-loader', 'tipper-truck']) {
+    // the machine of the library says the action, and the one of the quarry how it is seen
+    const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition, visual = visuals?.['3d']
+    expect(visual).toMatchObject({ action: 'move the levers', hands: { wheel: 'turn', go: 'go', brake: 'brake' } })
+    const takes = Object.keys(actions?.['move the levers']?.with ?? {})
+    for (const sent of Object.values(visual?.hands as Record<string, string>)) expect(takes).toContain(sent)
+  }
+})
+
 test('the lamps of both machines are of six names, and a seventh is refused by the definition', async () => {
   for (const name of ['quarry/wheel-loader', 'quarry/tipper-truck']) {
     const lamps = (await definitions.read(name) as Definition).variables!.lamps!
