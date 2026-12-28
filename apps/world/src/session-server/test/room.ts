@@ -67,7 +67,8 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   await mkdir(join(folder, 'data'), { recursive: true })
   // A start counts nothing here unless a test says so: the memory in use is a number the test sets.
   const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell })
-  const code = await engineCodeIn(engines, limits.engineHas === undefined ? 3 : limits.engineHas + 1, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
+  // The engines of this app have in a worker what the server gives them: the traffic takes seconds to start.
+  const code = await engineCodeIn(engines, limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all)
   const sessions = await holdSessions({
     definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), collects: () => void collected.push(Math.round(real)), tell,

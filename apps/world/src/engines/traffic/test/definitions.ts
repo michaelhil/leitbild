@@ -1,6 +1,6 @@
 // What the tests of this engine share: its definitions, a scenario in Halden, and a session of it.
 import { join } from 'node:path'
-import { type Data, definitionsInMemory, type Named, type Seen, startSession, type Use } from '@leitbild/scenario'
+import { type Data, definitionsInMemory, type EngineCode, type Named, type Seen, startSession, type Use } from '@leitbild/scenario'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine } from '../engine.ts'
 
@@ -24,8 +24,8 @@ export const scenario = (inside: Named<Use> = { van: VAN, taxi: TAXI }, paramete
 const desk = { form: 'definition/1', name: 'desk', means: 'Whoever tries the traffic.', role: { sees: ['/'], requests: ['/'], changes: ['/'] } }
 export const definitions = (one: object = scenario()) => definitionsInMemory([...written, desk, one] as never)
 
-export const start = async (from = definitions(), requested = 'halden roads', of = files) => {
-  const { answer, session } = await startSession({ definitions: from, code, files: of, name: 'try-1', by: 'person one', scenario: requested })
+export const start = async (from = definitions(), requested = 'halden roads', of = files, by: Named<EngineCode> = code) => {
+  const { answer, session } = await startSession({ definitions: from, code: by, files: of, name: 'try-1', by: 'person one', scenario: requested })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   await session.request('person one', { component: '/desk', action: 'take' })
   const act = (component: string, action: string, sent?: Named<Data>) => session.request('person one', { from: '/desk', component, action, ...(sent ? { with: sent } : {}) })
