@@ -105,6 +105,7 @@ export const guessGenerator = (): Generator => ({
 /** What comes to a generator in one step. */
 export interface Coming {
   readonly leadKgPerS: number; readonly leadC: number; readonly feedKgPerS: number; readonly feedH: number
+  /** The share of the tubes that stands in lead: 1 but where the lead inside the generator is drawn down (lead-circuit.ts). */ readonly covered: number
   /** Of the steam in the header, for the case that some of it flows back. */ readonly headerH: number
   readonly seconds: number
 }
@@ -121,13 +122,16 @@ export interface Prepared {
  * The lead's march: it gives heat to the metal as the last step left it. Where the surface under it would be colder than
  * freezing lead, or a layer already stands there, the lead gives its heat to the face of that layer instead, and the
  * layer passes on what it can: what it passes beyond what it gets, it takes from freezing more lead.
+ * The tubes lie flat, one over the other, so each of them is a whole way of the water: where the lead stands low inside the generator, the
+ * upper tubes are dry along all their length, and every cell gives its heat over the covered share of its surface. Left out: that the
+ * water of a dry tube leaves as it came, and mixes with the steam of the others; all tubes are taken as one.
  */
-const marchLead = ({ lead, metal, frozenKg: before }: Generator, { leadKgPerS, leadC, seconds }: Coming): Pick<Prepared, 'lead' | 'frozenKg' | 'leavingC' | 'leadKw'> => {
+const marchLead = ({ lead, metal, frozenKg: before }: Generator, { leadKgPerS, leadC, covered, seconds }: Coming): Pick<Prepared, 'lead' | 'frozenKg' | 'leavingC' | 'leadKw'> => {
   const carries = Math.abs(leadKgPerS) * leadHeatCapacity
   const temperatures = [...lead], leadKw = new Array<number>(cells).fill(0), frozenKg = [...before], open = turnsOpen(before)
   let arriving = leadC
   for (let n = 0; n < cells; n++) {
-    const k = leadKgPerS >= 0 ? cells - 1 - n : n, m2 = area * areaShares[k]! / 1_000, cellKg = leadKg * areaShares[k]!, holds = cellKg * leadHeatCapacity / seconds
+    const k = leadKgPerS >= 0 ? cells - 1 - n : n, m2 = area * areaShares[k]! / 1_000 * covered, cellKg = leadKg * areaShares[k]!, holds = cellKg * leadHeatCapacity / seconds
     const share = before[k]! / cellKg, layer = layerResistance(share)
     /** The cell's lead after giving heat to something of this temperature through this resistance. */
     const meets = (resistance: number, otherC: number): { readonly t: number; readonly kw: number } => {

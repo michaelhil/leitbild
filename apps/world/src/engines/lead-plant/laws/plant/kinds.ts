@@ -134,6 +134,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrPool', 'Lead pool', { inlet: into('lead'), outlet: outOf('lead'), argon: into('gas'), relief: outOf('gas') }, [
     temperature('temperature', 'Lead temperature'),
     share('level', 'Lead level', 'level'),
+    // The steam generators take their lead from this pool, over an edge at the top of their tubes: the one that is worst off says how the pool does by them.
+    share('tubesCovered', 'Steam generator tubes under lead, the least of the eight', 'coverage'),
   ], { aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
   kind('lfrColdPool', 'Cold lead pool', { inlet: into('lead'), outlet: outOf('lead'), toDosers: outOf('lead'), fromDosers: into('lead') }, [
     temperature('temperature', 'Lead temperature', 900, kept),
@@ -154,6 +156,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     temperature('leadOutletTemperature', 'Coldest lead leaving', 900, kept),
     temperature('coldestTubeTemperature', 'Coldest tube surface', 900, kept),
     share('frozenShut', 'Lead side frozen shut', 'coverage'),
+    share('tubesCovered', 'Tubes under lead, the lesser of the two', 'coverage'),
     twoWayFlow('leadFlow', 'Lead flow', allLead / 4),
     temperature('steamTemperature', 'Steam temperature'),
     twoWayFlow('steamFlow', 'Steam flow', allSteam / 4),
@@ -163,6 +166,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     temperature('leadOutletTemperature', 'Lead leaving'),
     temperature('coldestTubeTemperature', 'Coldest tube surface'),
     share('frozenShut', 'Lead side frozen shut', 'coverage'),
+    // All of them, unless fast lead pumps draw more than a low hot pool lets in: then the lead inside stands lower, and the tubes above it are dry.
+    share('tubesCovered', 'Tubes under lead', 'coverage'),
     temperature('steamTemperature', 'Steam temperature'),
     pressure('pressure', 'Steam pressure'),
     flow('feedFlow', 'Feedwater flow'),

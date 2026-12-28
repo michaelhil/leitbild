@@ -5,7 +5,7 @@ import { eight, leadHeatCapacity, leadHeatKw } from '../src/engines/lead-plant/l
 import { gasMpa, startGas, stepGas, type CoverGas, type GasTask } from '../src/engines/lead-plant/laws/sim/physics/cover-gas.ts'
 import { coreLeadKj, coreLeadKjPerK, coreOf, feedbackPcm, fuelKj, fullInletC, hottestCladdingC, startCore, stepCore, type CoreData, type CoreState } from '../src/engines/lead-plant/laws/sim/physics/core.ts'
 import { decayShare, startDecay, stepDecay } from '../src/engines/lead-plant/laws/sim/physics/decay-heat.ts'
-import { carryHeat, circuitKj, circuitKjPerK, startCircuit, stepCircuit, type Circuit, type HeatTask, type PumpTask } from '../src/engines/lead-plant/laws/sim/physics/lead-circuit.ts'
+import { carryHeat, circuitKj, circuitKjPerK, leadDensity, levelsM, startCircuit, stepCircuit, type Circuit, type HeatTask, type PumpTask } from '../src/engines/lead-plant/laws/sim/physics/lead-circuit.ts'
 import { heatersTakeKw, startHeaters, switchHeaters, warmHeaters, type HeaterTask } from '../src/engines/lead-plant/laws/sim/physics/lead-heaters.ts'
 import { startingOrders } from '../src/engines/lead-plant/laws/sim/physics/plant.ts'
 import { flowPrimary, giveLead, heatPrimary, primarySchema, readPrimary, startPrimary, type PrimaryState } from '../src/engines/lead-plant/laws/sim/physics/primary.ts'
@@ -142,6 +142,29 @@ const flowOnly = (circuit: Circuit, task: PumpTask, seconds: number, each: (circ
   }
   return circuit
 }
+
+test('lead enters a steam generator over the edge at the top of its tubes: under it none comes in, a little over it less than fast pumps draw, and a full pool loses nothing', () => {
+  // Both pools 13 m² (lead-circuit.ts). A full circuit, and one with the hot pool 0.5 m lower, at 3.40 m and 6 cm under the edges (3.46 m), and the cold pool 0.6 m lower.
+  const full = startCircuit(420, 0), running = { driven: true, asked: 1 }
+  const low = { ...full, hotKg: full.hotKg - 0.5 * 13 * leadDensity(full.hotC), upperKg: full.upperKg - 0.6 * 13 * leadDensity(full.upperC) }
+  within(levelsM(low).hot, -0.5, 0.001)
+  // Under the edges: no lead enters any generator, whatever its pump does, and each pump has drawn its generator empty. The core goes on, and fills the hot pool.
+  const first = stepCircuit(low, Array.from({ length: 8 }, () => running), eight(() => 0), 1, 0.1)
+  expect(first.legKgPerS).toEqual([0, 0, 0, 0, 0, 0, 0, 0]); expect(first.covered).toEqual(Array.from({ length: 8 }, () => valueOf('tubesWetLeastPercent') / 100))
+  expect(first.coreKgPerS).toBeGreaterThan(0.8 * fullFlow)
+  // Reckoned before the run: the two pools hold 7.43 m together. With h over the edges the cold pool stands 0.51 m - 2 h over the hot one, where 0.73 m
+  // drive the full flow, and losses go with the flow to the power of 1.9: h = 3.1 cm and 5,700 kg/s, 77 % of full flow, for which the eight edges need
+  // just that depth (2.1 × 6.0 × 0.031^1.5 = 0.069 m³/s each). A pump at full speed gives 1.16 of its rated head there, 162 kPa, and its leg takes 39 kPa:
+  // the lead inside the generator stands at 2.74 m, and 63 % of the tubes between 1.54 and 3.46 m stand in it.
+  const settled = flowOnly(low, running, 120), flow = settled.legKgPerS.reduce((sum, one) => sum + one, 0)
+  within(3.9 + levelsM(settled).hot - valueOf('steamGeneratorTubesTopM'), 0.031, 0.005); within(flow, 5_700, 300); within(settled.coreKgPerS, flow, 1)
+  for (const covered of settled.covered) within(covered, 0.63, 0.08)
+  // A full pool, 44 cm over the edges: they take nothing, and every tube stands in lead.
+  expect(flowOnly(full, running, 30).covered).toEqual([1, 1, 1, 1, 1, 1, 1, 1])
+  // Pumps that stand let the lead of a low circuit level out through the core; lead that then runs backwards through a generator is not held.
+  const stopped = flowOnly(low, { driven: false, asked: 0 }, 120)
+  expect(stopped.covered).toEqual([1, 1, 1, 1, 1, 1, 1, 1]); within(levelsM(stopped).hot - levelsM(stopped).cold, 0.73, 0.1)
+})
 
 test('all lead pumps lost: they halve in 3 s, their flywheels and the levels carry the core on, and buoyancy takes over', () => {
   let halvedAt = 0, afterFive = 0, backwardsS = 0, least = Infinity, leastCore = Infinity

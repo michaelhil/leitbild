@@ -264,7 +264,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
   // Generators and header.
   const steamH = headerH(cycle.header), v = waterAt(cycle.header.mpa, steamH).v
   const lines = asking.map((unit, index): Line => {
-    const coming: Coming = { leadKgPerS: given.through[index]!.kgPerS, leadC: given.through[index]!.enteringC, feedKgPerS: opened[index]!.feedKgPerS * pumped, feedH, headerH: steamH, seconds }
+    const coming: Coming = { leadKgPerS: given.through[index]!.kgPerS, leadC: given.through[index]!.enteringC, covered: given.through[index]!.covered, feedKgPerS: opened[index]!.feedKgPerS * pumped, feedH, headerH: steamH, seconds }
     const loss = outletLoss(unit.shown.meanV), safetyMpa = unit.generator.mpa - loss * unit.shown.steamKgPerS ** 2, sticks = orders(`SG${index + 1}.safetyValveSticks`) === true, open = sticks || safetyMpa >= (unit.safetyOpen ? safetyShutsMpa : valueOf('safetyValveMpa'))
     return { prepared: prepare(unit.generator, coming), leakKgPerS: leakSteam(holesMm2[index]!, unit.generator.mpa), leakWaterKgPerS: leakingWater[index]! * pumped, blownKgPerS: blowDown(unit, orders(`SG${index + 1}.isolate`) === true && !broken[index]!), safetySticks: sticks, safetyKgPerS: open ? safetyPasses(safetyMpa) : 0, loss: unit.steamValve > 0 ? loss + steamValveLoss / unit.steamValve ** 2 : undefined }
   })
@@ -337,7 +337,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
 /** The lead comes to the generators a degree colder than it leaves the core: some of its heat goes through the walls of the hot pool. */
 const settle = (hotLeadC: number): SteamState => {
   const feedMpa = headerSetMpa + feedOverHeaderMpa, feedH = waterOfTemperature(feedMpa, valueOf('feedwaterC')).h
-  const coming = (headerSteamH: number): Coming => ({ leadKgPerS: fullLeadKgPerS, leadC: hotLeadC, feedKgPerS: fullFeedKgPerS, feedH, headerH: headerSteamH, seconds: 0.1 })
+  const coming = (headerSteamH: number): Coming => ({ leadKgPerS: fullLeadKgPerS, leadC: hotLeadC, covered: 1, feedKgPerS: fullFeedKgPerS, feedH, headerH: headerSteamH, seconds: 0.1 })
   let generator = guessGenerator(), steamH = 3_378, meanV = 0.0125, heatKw = 0, leavingC = valueOf('coreInletC')
   for (let n = 0; n < 2_000; n++) {
     const prepared = prepare(generator, coming(steamH)), mpa = headerSetMpa + (outletLoss(meanV) + steamValveLoss) * fullFeedKgPerS ** 2 + straightLoss * fullFeedKgPerS

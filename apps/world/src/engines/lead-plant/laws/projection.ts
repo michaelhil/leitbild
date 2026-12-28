@@ -163,8 +163,9 @@ const atOnce = /^alarm-(feed(-valve-\d|water-freezing)|water-\d)$/
 /**
  * Equipment that failed or moved by itself: the list says how it stands and not why, so its own alarm speaks, also after a trip. So do the alarm about what is still to come, and the one for heaters that work against the air.
  * A vessel that leaks is such a failure, and its two alarms still ask for something once the reactor is shut down: the lead pumps slow or stopped, so that lead stays over the tubes of the steam generators.
+ * So does the alarm of tubes that stand dry, which comes after a trip only: it stands beside the leak and not under it, for it asks for a hand on the pumps now.
  */
-const speaksItself: ReadonlySet<string> = new Set(['alarm-dampers', 'alarm-dampers-by-hand', 'alarm-dampers-link', 'alarm-heaters-lost', 'alarm-hot-soon', 'alarm-cold-soon', 'alarm-heating-the-air', 'alarm-lead-between-walls', 'alarm-level-very-low'])
+const speaksItself: ReadonlySet<string> = new Set(['alarm-dampers', 'alarm-dampers-by-hand', 'alarm-dampers-link', 'alarm-heaters-lost', 'alarm-hot-soon', 'alarm-cold-soon', 'alarm-heating-the-air', 'alarm-lead-between-walls', 'alarm-level-very-low', 'alarm-tubes-dry'])
 /** Which alarms there are, and what follows from which, does not hang on the time they are written with. */
 const epoch = '1970-01-01T00:00:00.000Z' as IsoTimestamp
 const withFollowers = (text: string, follow: ReadonlyArray<Alert> | undefined): string => follow === undefined ? text : `${text} From it ${follow.length === 1 ? 'follows' : 'follow'}: ${follow.map(({ message }) => message).join(', ')}.`

@@ -50,7 +50,7 @@ const generatorRun = (from: Generator, seconds: number, lead: number, leadC: num
   const feedH = waterOfTemperature(18, feedC).h
   for (let k = 0; k < Math.round(seconds * 10); k++) {
     const before = generatorKj(unit), kgPerS = feed(k / 10)
-    const prepared = prepare(unit, { leadKgPerS: lead, leadC, feedKgPerS: kgPerS, feedH, headerH: 3_378, seconds: 0.1 })
+    const prepared = prepare(unit, { leadKgPerS: lead, leadC, covered: 1, feedKgPerS: kgPerS, feedH, headerH: 3_378, seconds: 0.1 })
     const leaves = prepared.kgPerS - (16.75 - unit.mpa) * prepared.perMpa, done = finish(prepared, 16.75, leaves)
     unit = done.unit
     overLeadK = Math.max(overLeadK, steamC(unit) - unit.lead.at(-1)!)
@@ -180,7 +180,7 @@ const stand = ({ power = () => 1, leadShare = () => 1 }: Stand = {}): Running =>
       const stands = me.pumps.map((speed, index) => me.orders[`LP${index + 1}.run`] !== true && speed < 0.35), some = stands.includes(true)
       const flows = me.pumps.map((speed, index) => fullLead * (stands[index]! ? -0.41 : some ? 1.03 * speed : speed)), core = flows.reduce((sum, flow) => sum + flow, 0)
       const given: FromLead = {
-        through: eight(index => ({ kgPerS: flows[index]!, enteringC: flows[index]! >= 0 ? me.hotC : me.coldC })), coreInletC: me.coldC, inletsShownC: [me.coldC, me.coldC], inletsOnHold: [false, false], coreOutletC: me.coreC, coldPoolC: me.coldC, shutDown: me.orders['CORE.tripOrder'] === true,
+        through: eight(index => ({ kgPerS: flows[index]!, enteringC: flows[index]! >= 0 ? me.hotC : me.coldC, covered: 1 })), coreInletC: me.coldC, inletsShownC: [me.coldC, me.coldC], inletsOnHold: [false, false], coreOutletC: me.coreC, coldPoolC: me.coldC, shutDown: me.orders['CORE.tripOrder'] === true,
         meanLeadC: (215 * me.hotC + 940 * me.coldC + 60 * (me.hotC + me.coldC) / 2) / 1_215, reactorKw, decayKw, leadPumpKw: eight(index => 16.4 * me.pumps[index]! ** 3), heaterKw: [0, 0],
       }
       const { state, back, book } = stepSteam(me.steam, path => me.orders[path]!, given, dt)

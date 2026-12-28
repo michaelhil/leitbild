@@ -37,7 +37,7 @@ export const stepPlant = (state: PhysicsState, orders: Orders, seconds: number):
 
 /** Each pair's readings, by the readings of its two units: their sum, their mean, or the lower or higher of them. */
 const ofPair: Readonly<Record<string, 'sum' | 'mean' | 'least' | 'most'>> = {
-  'SG.heat': 'sum', 'SG.leadOutletTemperature': 'least', 'SG.coldestTubeTemperature': 'least', 'SG.frozenShut': 'most', 'SG.steamTemperature': 'mean', 'SG.steamFlow': 'sum', 'SG.leadFlow': 'sum',
+  'SG.heat': 'sum', 'SG.leadOutletTemperature': 'least', 'SG.coldestTubeTemperature': 'least', 'SG.frozenShut': 'most', 'SG.steamTemperature': 'mean', 'SG.steamFlow': 'sum', 'SG.leadFlow': 'sum', 'SG.tubesCovered': 'least',
   'FV.position': 'mean', 'FV.flow': 'sum', 'SV.position': 'mean', 'SV.flow': 'sum',
 }
 const unitReading: Readonly<Record<string, string>> = { 'SG.leadFlow': 'LP.flow', 'FV.position': 'SG.feedValvePosition', 'FV.flow': 'SG.feedFlow', 'SV.position': 'SG.steamValvePosition', 'SV.flow': 'SG.steamFlow' }
