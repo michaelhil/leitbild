@@ -1,9 +1,9 @@
 // An engine whose work another program does (32): it is started for that engine alone, counted, and ended with it. The program here is
 // this Bun under another name, with a few lines of its own to run.
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { copyFile, link } from 'node:fs/promises'
+import { copyFile, link, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Answer, Definition, Done, Named } from '@leitbild/scenario'
+import type { Answer, Definition, Done, Named, Refused } from '@leitbild/scenario'
 import { inList, inStatus, programsIn } from '../programs.ts'
 import { type Running, one, start, temporary } from './room.ts'
 
@@ -104,14 +104,16 @@ const readBy = async (code: string, names: readonly string[], { more = {}, progr
   await place.write('programs/try/reader-1/refusals.json', words)
   await place.write('programs/try/reader-1/names/graph.json', '{}')
   await place.write('programs/try/reader-1/changed.json', 'after')
+  await place.write('programs/try/reader-1/gone.json', 'gone')
   await place.write('programs/try/reader-1/unsaid.json', 'nobody says it')
   await place.write('programs/try/other.json', words)
-  await place.write(`programs/${list}`, JSON.stringify({ files: { 'refusals.json': hash(words), 'names/graph.json': hash('{}'), 'changed.json': hash('before'), 'gone.json': hash('gone'), '../other.json': hash(words), ...more } }))
+  await place.write(`programs/${list}`, JSON.stringify({ files: { 'refusals.json': hash(words), 'names/graph.json': hash('{}'), 'changed.json': hash('after'), 'gone.json': hash('gone'), ...more } }))
   const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'm', ...more })
   for (const each of [definition('try/reader', { engine: { code, moves: [], program: { file: list, checksum: `sha256:${await sha256(at)}`, list: true, ...program } }, parameters: { which: { is: names.join(','), means: 'the files it reads' } },
     variables: { said: { sort: ['text'], means: 'what each came to' } } }), definition('try/one reader', { contains: { a: { of: 'try/reader' }, desk: { of: 'try/desk' } } })]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
   running = await start(place.folder, limits, undefined, false, undefined, folder)
-  const { session } = await running.send(one, { do: 'start', scenario: 'try/one reader' }) as Done
+  const { session, why } = await running.send(one, { do: 'start', scenario: 'try/one reader' }) as Done & Partial<Refused>
+  if (session === undefined) return why
   await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
   const { seen } = await running.send(one, { do: 'look', session: session!, from: '/desk', component: '/a' }) as unknown as { seen: { variables: { said?: string[] }; engine: { stands?: { why: string } } } }
   return seen.engine.stands?.why ?? seen.variables.said
@@ -230,14 +232,13 @@ test('one that reads before it sends does its work here, and in a worker waits u
   expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
 }, 30_000)
 
-test('where the program is not there, or not the one that is named, the engine stands and says so, and the rest goes on', async () => {
-  const why = async (folder?: string): Promise<string | undefined> => {
+test('where the program is not there, or not the one that is named, nothing starts, in its words; in a session that goes on the engine stands and says so, and the rest goes on', async () => {
+  const why = async (folder?: string): Promise<string> => {
     await running?.close()
-    const { look } = await begun(folder)
-    await running!.pass(1)
-    expect((await look('/count') as unknown as { variables: { counted: number } }).variables.counted).toBeCloseTo(1)
-    expect(await running!.held.memory()).toBe(0)
-    return (await look('/a')).engine.stands?.why
+    running = await start(place.folder, {}, undefined, false, undefined, folder ?? programs)
+    const { done, why } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Refused
+    expect([done, await running.held.memory()]).toEqual([false, 0])
+    return why
   }
   await define('adder')
   expect(await why(join(place.folder, 'nowhere'))).toBe(`This server has no program "${LIST}".`)
@@ -251,6 +252,19 @@ test('where the program is not there, or not the one that is named, the engine s
   const was = await sha256(join(programs, 'try/adder-1/lines.ts'))
   await place.write('programs/try/adder-1/lines.ts', `${LINES}\n`)
   expect(await why()).toBe(`The program "try/adder-1/lines.ts" on this server is not the one the definition names: it has the checksum sha256:${await sha256(join(programs, 'try/adder-1/lines.ts'))}, and sha256:${was} is named.`)
+  for (const code of ['adder', 'adder apart']) {
+    await running!.close()
+    checksum = await listed()
+    await define(code)
+    const { session } = await begun()
+    await running!.close()
+    running = await start(place.folder, { engineHas: 2 }, undefined, false, undefined, join(place.folder, 'nowhere'))
+    const seen = async (component: string) => (await running!.send(one, { do: 'look', session, from: '/desk', component }) as unknown as { seen: Adder & { variables: { counted: number } } }).seen
+    await seen('/a')
+    await running.pass(1)
+    expect([(await seen('/a')).engine.stands?.why, await running.held.memory()]).toEqual([`This server has no program "${LIST}".`, 0])
+    expect((await seen('/count')).variables.counted).toBeCloseTo(1)
+  }
 }, 30_000)
 
 /** A program that says much and then these words, and ends once they are on their way. `leaves`: it leaves another behind, which has the same way to say its faults. */
@@ -336,25 +350,30 @@ test.each(['adder', 'adder apart'])('with the code "%s" what a program says is t
 
 test.each(['reader', 'reader apart'])('with the code "%s" an engine reads the files that come with its program, with none running, and only those the list says, as it says them', async code => {
   const of = 'of the program "try/reader-1/edition.json"', hash = (text: string): string => `sha256:${new Bun.CryptoHasher('sha256').update(text).digest('hex')}`
-  expect(await readBy(code, ['refusals.json', 'names/graph.json', 'changed.json', 'gone.json', 'unsaid.json', '../other.json', '/etc/hosts', 'C:\\hosts', 'names\\..\\refusals.json'])).toEqual(['["It is shut."]', '{}',
-    `The file "changed.json" ${of} on this server is not the one its list says: it has the checksum ${hash('after')}, and ${hash('before')} is said.`,
-    `This server has no file "gone.json" ${of}.`, `The list ${of} says no file "unsaid.json".`,
+  expect(await readBy(code, ['refusals.json', 'names/graph.json', 'unsaid.json', '../other.json', '/etc/hosts', 'C:\\hosts', 'names\\..\\refusals.json'])).toEqual(['["It is shut."]', '{}',
+    `The list ${of} says no file "unsaid.json".`,
     ...['../other.json', '/etc/hosts', 'C:\\hosts', 'names\\..\\refusals.json'].map(name => `"${name}" leads out of the folder ${of}, or may.`)])
   expect(await running!.held.memory()).toBe(0)
-  // What is changed under the same server is not given any more, and no list with a name that leads out is one to start from.
-  const named = { file: 'try/reader-1/edition.json', checksum: `sha256:${await sha256(join(programs, 'try/reader-1/edition.json'))}`, list: true } as const
+  // What is changed under the same server, or is gone, is not given any more, and no list with a name that leads out is one to start from.
+  const list = 'programs/try/reader-1/edition.json', naming = async () => ({ file: 'try/reader-1/edition.json', checksum: `sha256:${await sha256(join(place.folder, list))}`, list: true }) as const
+  const named = await naming()
+  await place.write('programs/try/reader-1/changed.json', 'later')
+  await rm(join(programs, 'try/reader-1/gone.json'))
+  await expect(running!.held.read(named, 'changed.json')).rejects.toThrow(`The file "changed.json" ${of} on this server is not the one its list says: it has the checksum ${hash('later')}, and ${hash('after')} is said.`)
+  await expect(running!.held.read(named, 'gone.json')).rejects.toThrow(`This server has no file "gone.json" ${of}.`)
   expect((await running!.held.read(named, 'refusals.json')).length).toBe(15)
   await place.write('programs/try/reader-1/refusals.json', '["It is open."]')
   await expect(running!.held.read(named, 'refusals.json')).rejects.toThrow('is not the one its list says')
-  await expect(running!.held.start(named, 'refusals.json', [])).rejects.toThrow(`"../other.json" leads out of the folder ${of}, or may.`)
+  await place.write(list, JSON.stringify({ files: { '../other.json': hash('["It is shut."]').slice(7) } }))
+  await expect(running!.held.start(await naming(), '../other.json', [])).rejects.toThrow(`"../other.json" leads out of the folder ${of}, or may.`)
   // One it does not see to makes it stand, as whatever its code throws; the words are for whoever runs the server.
   expect(await readBy(code, ['throws'])).toBe('its code failed, and whoever runs the server is told why')
   expect(running!.told.at(-1)).toContain(`its code failed: The list ${of} says no file "throws".`)
 }, 30_000)
 
 test('a file that comes with a program is not read where the program is not there, is another or is one file, nor where it is too large', async () => {
-  expect(await readBy('reader', ['refusals.json'], { folder: join(place.folder, 'nowhere') })).toEqual(['This server has no program "try/reader-1/edition.json".'])
-  expect((await readBy('reader', ['refusals.json'], { program: { checksum: 'sha256:77ab03' } }))![0]).toStartWith('The program "try/reader-1/edition.json" on this server is not the one the definition names: it has the checksum sha256:')
+  expect(await readBy('reader', ['refusals.json'], { folder: join(place.folder, 'nowhere') })).toBe('This server has no program "try/reader-1/edition.json".')
+  expect(await readBy('reader', ['refusals.json'], { program: { checksum: 'sha256:77ab03' } })).toStartWith('The program "try/reader-1/edition.json" on this server is not the one the definition names: it has the checksum sha256:')
   expect(await readBy('reader', ['refusals.json'], { program: { list: undefined } })).toEqual(['The program "try/reader-1/edition.json" is one file, and has no "refusals.json".'])
   expect(await readBy('reader', ['refusals.json', 'names/graph.json'], { limits: { programFileBytes: 14 } })).toEqual(['The file "refusals.json" of the program "try/reader-1/edition.json" has 15 bytes, and an engine reads one of at most 14.', '{}'])
   expect(await readBy('reader', ['refusals.json'], { limits: { programFileBytes: 15 } })).toEqual(['["It is shut."]'])
