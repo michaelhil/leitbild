@@ -6,8 +6,12 @@ import type { Copy, InCopy } from './copy.ts'
 import { type At, type Use, checkVariableAt } from './form.ts'
 import { scenarioOf } from './names.ts'
 
-/** Metres of one degree of latitude. */
-const DEGREE = 111_319.49
+/** The shape of the earth `lon` and `lat` are measured on (WGS 84): flatter than a ball, and more so towards the poles. */
+const flatter = (lat: number): number => 1 - 0.00669438 * Math.sin(lat * Math.PI / 180) ** 2
+/** Metres of one degree of `lat` there. */
+export const metresOfLat = (lat: number): number => 110_574.28 / flatter(lat) ** 1.5
+/** Metres of one degree of `lon` there. At a pole there are none: it is held a little above 0, so that it can be divided by. */
+export const metresOfLon = (lat: number): number => 111_319.49 * Math.max(Math.cos(lat * Math.PI / 180), 1e-9) / Math.sqrt(flatter(lat))
 type Metres = { readonly x: number; readonly y: number; readonly z: number }
 type Earth = { readonly lon: number; readonly lat: number; readonly up: number }
 /** So far: a point of the earth, or "/" itself where nothing around says one; metres from there; how it is turned; and whether anything
@@ -26,11 +30,12 @@ export const further = (so: SoFar, at: At | undefined): SoFar => {
   const [x, y, z] = at.pos, a = so.turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a)
   return { ...so, off: { x: so.off.x + x * cos - y * sin, y: so.off.y + x * sin + y * cos, z: so.off.z + z }, turn: so.turn + turn, said: true }
 }
-// Put on the earth, or in a scenario that is, a component is told in degrees; else in metres from "/".
+// Put on the earth, or in a scenario that is, a component is told in degrees; else in metres from "/". A degree is
+// as many metres as at the point of the earth counted from: a centimetre off at 200 m, some 30 cm at 1 km.
 export const told = ({ earth, off, turn }: SoFar): At => {
   const turned = exact(((turn % 360) + 360) % 360)
   if (earth === undefined) return { pos: [exact(off.x), exact(off.y), exact(off.z)], turn: turned }
-  const lat = earth.lat + off.y / DEGREE, lon = earth.lon + off.x / (DEGREE * Math.max(Math.cos(earth.lat * Math.PI / 180), 1e-9))
+  const lat = earth.lat + off.y / metresOfLat(earth.lat), lon = earth.lon + off.x / metresOfLon(earth.lat)
   return { lon: exact(lon), lat: exact(lat), up: exact(earth.up + off.z), turn: turned }
 }
 type Put = Pick<Use, 'at' | 'variables'>

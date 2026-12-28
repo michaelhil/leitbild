@@ -1,7 +1,7 @@
 // Where what is inside is: no open look says it, so what is held works it out, and it is the same as the session says when that
 // component alone is looked at.
 import { expect, test } from 'bun:test'
-import { type Answer, type At, type Done, type EngineCode, type Seen, type Use, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Answer, type At, type Done, type EngineCode, type Seen, type Use, definitionsInMemory, metresOfLat, metresOfLon, startSession } from '@leitbild/scenario'
 import { type Held, allIn, between, laidOver, placeOf } from '../src/index.ts'
 
 const NAME = '/site/pit/loader', means = 'It is for one test.', definition = (name: string, more: object = {}): object => ({ form: 'definition/1', name, means, ...more })
@@ -34,7 +34,7 @@ const heldAt = async (component: string, site: object) => {
 const apart = (a: At, b: At): number => {
   if ('pos' in a && 'pos' in b) return Math.hypot(...a.pos.map((x, i) => x - b.pos[i]!))
   if (!('lon' in a) || !('lon' in b)) return Infinity
-  return Math.hypot((a.lon - b.lon) * 111_319.49 * Math.cos(a.lat * Math.PI / 180), (a.lat - b.lat) * 111_319.49, (a.up ?? 0) - (b.up ?? 0))
+  return Math.hypot((a.lon - b.lon) * metresOfLon(a.lat), (a.lat - b.lat) * metresOfLat(a.lat), (a.up ?? 0) - (b.up ?? 0))
 }
 const PARTS = ['/cab', '/cab/seat', '/cab/lamp', '/arm', '/arm/bucket', '/flag', '/flag/knob'].map(part => `${NAME}${part}`)
 /** The most metres any part held lies from where the session says it is, and the most degrees it is turned otherwise. */

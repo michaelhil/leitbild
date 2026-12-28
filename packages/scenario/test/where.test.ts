@@ -1,6 +1,6 @@
 // Where a component is, in a look that stays open (92, 102): said of the component looked at alone, and of that one whenever it changes.
 import { expect, test } from 'bun:test'
-import { type Answer, type Done, type EngineCode, type Named, type Seen, checkAnswer } from '../src/index.ts'
+import { type Answer, type Done, type EngineCode, type Named, type Seen, checkAnswer, metresOfLat, metresOfLon } from '../src/index.ts'
 import { ONE, atDesk, code, definition, done, from, scenario } from './town.ts'
 
 const means = 'It is for one test.'
@@ -50,4 +50,22 @@ test('92: a part held open alone is told where it is now when what it is in was 
   expect(where).not.toEqual(first.where)
   await to('set', '/yard/machine/part-7', { at: { pos: [8, 0, 0] } })
   expect(JSON.stringify(later.slice(1))).not.toContain('"where"')
+})
+
+/** Where a point of the earth lies in metres from its middle, on WGS 84 itself: held against the formula, and not made of it. */
+const onEllipsoid = (lon: number, lat: number): readonly [number, number, number] => {
+  const f = 1 / 298.257223563, e2 = f * (2 - f), l = lon * Math.PI / 180, b = lat * Math.PI / 180, n = 6_378_137 / Math.sqrt(1 - e2 * Math.sin(b) ** 2)
+  return [n * Math.cos(b) * Math.cos(l), n * Math.cos(b) * Math.sin(l), n * (1 - e2) * Math.sin(b)]
+}
+test('102: 50 m to the east and 50 m to the north at 59 degrees north are so many on the earth, to the centimetre', async () => {
+  const { seen } = await atDesk('a/earth', [definition('a/part', means), scenario('a/earth', { site: { of: 'road/town', at: { lon: 10, lat: 59 }, contains: {
+    east: { of: 'a/part', at: { pos: [50, 0, 0] } }, north: { of: 'a/part', at: { pos: [0, 50, 0] } }, both: { of: 'a/part', at: { pos: [50, 50, 0] } } } } })])
+  const from59 = async (name: string): Promise<number> => {
+    const { lon, lat } = (await seen(`/site/${name}`)).where as { lon: number; lat: number }, a = onEllipsoid(10, 59), b = onEllipsoid(lon, lat)
+    return Math.hypot(...a.map((x, i) => x - b[i]!))
+  }
+  expect(Math.abs(await from59('east') - 50)).toBeLessThan(0.001)
+  expect(Math.abs(await from59('north') - 50)).toBeLessThan(0.001)
+  expect(Math.abs(await from59('both') - Math.hypot(50, 50))).toBeLessThan(0.001)
+  expect([Math.round(metresOfLat(59)), Math.round(metresOfLon(59))]).toEqual([111_395, 57_475])
 })

@@ -137,7 +137,7 @@ test('12: where a component is put is counted from what is around it, and where 
   expect(await seen('/town/amb')).toMatchObject({ at: pos(5, 0), variables: { at: pos(4, 0) }, where: pos(100, 4, 90) })
   const earth = await atDesk('a/two',
     [scenario('a/two', { site: { of: 'road/town', at: { lon: 10, lat: 60 },
-    contains: { yard: { of: 'road/town', at: { pos: [0, 111.31949, 0] } } } } })])
+    contains: { yard: { of: 'road/town', at: { pos: [0, 111.41229, 0] } } } } })])
   expect((await earth.seen('/site/yard')).where).toMatchObject({ lon: 10, lat: 60.001 })
   expect(checkDefinition(definition('a/b', means, { variables: { at: { sort: 'data', means } } })).faults).toBeDefined()
 })
