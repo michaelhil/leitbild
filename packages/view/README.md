@@ -22,3 +22,6 @@ const client = createClient({ transport: overTheNet(address, proof), ...ofThisPr
 - **A function**: a page of another site, which keeps its proof itself. It is asked for each message and each socket. With a message the proof
   is the same header; on a socket, where a browser sends no headers, it is the first text, `Bearer <proof>`, before any message. The server
   answers that text only to refuse it. While the function gives undefined, nothing is sent.
+
+`letIn(address, pageIn(window))` (`src/letting-in.ts`) asks `POST /letting-in` for a page and finds out which of the two it is. It gives the
+name, and `proof` where the page holds one: a page passes that to `overTheNet`, and to `askingWith` for what it asks beside the messages.
