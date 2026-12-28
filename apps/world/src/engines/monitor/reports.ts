@@ -33,7 +33,7 @@ export const boundsOf = ({ parameters: { west, south, east, north } }: ReadCompo
   [west, south, east, north].some(edge => typeof edge !== 'number') ? 'it does not say all four of its edges: set "west", "south", "east" and "north"'
     : (south as number) >= (north as number) ? 'its southern edge is not south of its northern one' : [west, south, east, north] as unknown as Bounds
 
-const timeOf = (one: Decoded): number => Date.parse(one.validAt ?? one.observedAt ?? one.publishedAt ?? one.validFrom ?? one.retrievedAt)
+const timeOf = (one: Decoded): number => Date.parse(saidTime(one) ?? one.retrievedAt)
 const measuresOf = (one: Decoded): Data => Object.fromEntries(one.measurements.map(({ id, value, unit }) => [id, { is: value, unit }]))
 
 /** The definition a report is of, by what its decoder found it to be. */
@@ -55,10 +55,14 @@ const placeOf = ({ geometry }: Decoded): { at?: Data; shape?: Data } => {
     : { is: geometry.type.endsWith('Polygon') ? 'area' : 'line', lines: linesIn(geometry.coordinates) }
   return { at: { lon: (west + east) / 2, lat: (south + north) / 2 }, shape }
 }
+/** When a report is of, as far as its source says: the hour a forecast is for, else when it was measured, given out, or holds from. */
+const saidTime = (one: Decoded): string | undefined => one.validAt ?? one.observedAt ?? one.publishedAt ?? one.validFrom
+/** The source gives numbers and no words. */
+const FORECAST = 'A forecast for this place. Nothing of it was measured. What is said of the next hours is counted from the hour it is a forecast for.'
 const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Report => {
   const details = Object.fromEntries(Object.entries(one.details).filter(([, said]) => said !== ''))
   const said = {
-    label: one.title, says: one.summary, link: one.url === address ? undefined : one.url, about: one.category, severity: one.severity,
+    label: one.title, says: one.kind === 'forecast' ? FORECAST : one.summary, link: one.url === address ? undefined : one.url, about: one.category, severity: one.severity, time: saidTime(one), event: details.situationId,
     'measured at': one.observedAt, 'published at': one.publishedAt, 'changed at': one.updatedAt, 'valid at': one.validAt, 'valid from': one.validFrom, 'valid until': one.validUntil,
     details: Object.keys(details).length > 0 ? details : undefined, measures: one.measurements.length > 0 ? measuresOf(one) : undefined,
     later: later.length > 0 ? { samples: later.map(each => ({ 'valid at': each.validAt!, measures: measuresOf(each) })) } : undefined,
