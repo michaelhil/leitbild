@@ -224,6 +224,7 @@ test('32, 37: the program of an engine starts when its code calls for it, once, 
   const held: EngineCode = async read => {
     const program = await read.program!('unit', ['quick'])
     expect((await read.program!()).send).toBe(program.send)
+    expect([read.program!.file, program.file]).toEqual(['a/program', 'a/program'])
     return { compute: async to => { await program.send(new TextEncoder().encode(String(to))); return { variables: { [read.engine]: { says: new TextDecoder().decode(await program.next()) } } } } }
   }
   const all = [definition('a/held', means, { engine: { code: 'held', moves: [], program: own }, variables: { says: { means, sort: 'text' } } }), definition('a/other', means, { engine: { code: 'other', moves: [], program: own } }),

@@ -30,13 +30,13 @@ const ask = ({ way: { port, shared } }: Here, asked: Asked): unknown => {
   return answer.gave
 }
 const readOf = (here: Here, plain: Plain): Read & ByServer => {
-  const read = new Map<string, ReadComponent | undefined>(), { hasProgram, ...more } = plain
+  const read = new Map<string, ReadComponent | undefined>(), { programFile: file, ...more } = plain
   return {
     ...more,
-    ...(hasProgram ? { program: async (which, sent) => {
+    ...(file === undefined ? {} : { program: Object.assign(async (which?: string, sent?: readonly string[]) => {
       ask(here, { what: 'program', which, sent })
-      return { send: async bytes => void ask(here, { what: 'send', bytes }), next: async () => ask(here, { what: 'next' }) as Uint8Array | undefined }
-    } } satisfies Pick<Read, 'program'> : {}),
+      return { file, send: async (bytes: Uint8Array) => void ask(here, { what: 'send', bytes }), next: async () => ask(here, { what: 'next' }) as Uint8Array | undefined }
+    }, { file }) } satisfies Pick<Read, 'program'>),
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
     file: async (name, from, to) => ask(here, { what: 'file', name, from, to }) as Uint8Array,
     [BY_SERVER]: async asked => ask(here, { what: 'of its files', asked }) as object,
