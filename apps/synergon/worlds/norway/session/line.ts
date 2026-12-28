@@ -95,11 +95,11 @@ export class Line {
     this.known.set(name, has); return has;
   }
 
-  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. A look tells a component
-   *  and what it contains, not what lies deeper: `at` names the components to hold a look on in place of the places the role sees, for what lies deeper. */
-  async watch(session: string, from: string, told: () => void, at?: readonly string[]): Promise<Watch> {
+  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. Held open, a look tells
+   *  everything in its component, however far in, each whole; a single look tells of what a component contains only what is directly in it. */
+  async watch(session: string, from: string, told: () => void): Promise<Watch> {
     const first = await this.send({ do: "look", session, from }); if (!first.done) throw new Error(saidBy(first));
-    const sees = at ?? (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");
+    const sees = (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");
     const places = sees.filter((p, i) => sees.indexOf(p) === i && !sees.some((o) => o !== p && within(p, o))).map((name) => ({ name, use: undefined as Use | undefined, is: "open" as Watch["is"], why: undefined as string | undefined, close: () => {} }));
     let time = first.time ?? 0, closed = false, components: ReadonlyMap<string, Held> = new Map();
     const tell = () => { const now = new Map<string, Held>(); for (const p of places) if (p.use) allIn(p.name, p.use, now); components = now; told(); };

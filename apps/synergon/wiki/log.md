@@ -4981,5 +4981,5 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 ## 2026-12-28 · A role that only sees rides along, and a train of a session is looked out of
 
 - **The Norway page in the lab finds what a role is for** (`worlds/norway/session/join.ts`): a cab with an action for hands is driven as before; any other role that sees something drawn rides along with it (`along.ts`, with `words.ts`), and N chooses the next component; a role in a train looks out of it (`on-line.ts`), drawn by the page's own told line with the stretch of track and the sight the session tells.
-- **A look tells one level.** A desk that sees the whole session is not told of a car on the roads by that look, so the page holds its look on the component the car lies in (`line.ts` `watch`, one more word).
+- **What a desk may go along with** is chosen from one look held open over what it sees: held open, a look tells everything in it, however far in, while a single look tells of what a component contains only what is directly in it.
 - **Still so:** ground that is built does not learn of a stretch of track that comes later; the plain cars stand on the ground; a train seen from the road is one stiff body.

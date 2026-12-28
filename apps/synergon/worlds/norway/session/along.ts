@@ -28,7 +28,7 @@ export class Along implements Way {
   async begin(world: World) {
     const mine = ++this.begun, { session, cab } = this.joined; this.cars.clear(); this.shapes.clear(); this.shown = -1; this.last = undefined; world.nearest = .2;
     // the role was left when somebody walked or flew on: it is taken again; where it is still this agent's, that is refused and changes nothing
-    await this.line.request(session, undefined, cab, "take"); if (mine !== this.begun) return; await this.words.open(session, cab, this.joined.looks); if (mine !== this.begun) return;
+    await this.line.request(session, undefined, cab, "take"); if (mine !== this.begun) return; await this.words.open(session, cab); if (mine !== this.begun) return;
     for (const until = performance.now() + 8000; ;) {
       const b = this.words.between(), it = b && (this.with === undefined ? b.b.all[0] : placed(this.with, b)); if (it) { this.with = it.name; this.at = spotOf(it.place); return; }
       if (this.words.is === "over") throw new Error(this.words.why ?? "The role is no longer yours."); if (performance.now() > until) throw new Error(this.with === undefined ? "This role sees nothing yet that the page can draw." : `The session has not said where ${this.with} is.`);

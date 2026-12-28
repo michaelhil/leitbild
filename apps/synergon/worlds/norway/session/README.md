@@ -73,9 +73,8 @@ whole edition as soon as the server of the sessions is given that folder.
   own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once. Lamps and indicators are not told.
 - **The plain cars stand on the ground**, also where the editions are the same: the page's own vehicle and every body drawn by itself are laid on
   their roads.
-- **A desk's own look does not reach a car.** A look tells a component and what it contains, not what lies deeper. For a ride from a role that
-  sees the whole session the page holds its look on the component the one it goes along with lies in: it sees that one and what lies beside it,
-  not the rest of the session.
+- **A ride from a desk is told the whole session.** A look held open tells everything in what the role sees, however far in, so a desk that sees
+  everything is told every car ten times a second. The page draws them all; it does not ask for less.
 - **A train seen from the road is one stiff body** (`shapes.ts`); only from a role in a train is the line drawn with its trains as they bend.
 - **Ground that is built does not learn of more track.** The first stretch of a line is asked before the first picture and the ground is built
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
