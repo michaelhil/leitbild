@@ -28,7 +28,7 @@
 </script>
 
 <main>
-  {#if definition === null}<p class="wrong" role="alert">{wrong ?? `There is no scenario ${scenario} for you.`}</p><p><a href="./">To the scenarios</a></p>
+  {#if definition === null}<p class="wrong" role="alert">{wrong ?? `There is no scenario ${scenario} for you.`}</p><p><a href={writeAddress({})}>To the scenarios</a></p>
   {:else if definition !== undefined}
     <h1>{labelOf(definition)}</h1>
     <p>{definition.means}</p>

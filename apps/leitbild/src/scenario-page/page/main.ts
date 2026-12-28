@@ -1,7 +1,7 @@
 // The page of the scenarios. Its address says what it shows (address.ts): the list, one scenario, one session, or the guide.
 import { mount } from 'svelte'
 import { AWAY, AWAY_WITH_NONE, askingWith, letIn, ofThisProgram, pageIn, untilAnswered } from '@leitbild/view'
-import { readAddress } from './address.ts'
+import { readAddress, themeIn } from './address.ts'
 import { givesProofs } from './for-frames.ts'
 import { createMessages, refusedBy } from './messages.ts'
 import './page.css'
@@ -9,6 +9,8 @@ import ScenarioPage from './ScenarioPage.svelte'
 
 const target = document.getElementById('page'), { lettingIn, messages, guide, view } = target?.dataset ?? {}
 if (target === null || lettingIn === undefined || messages === undefined || guide === undefined || view === undefined) throw new Error('the page does not say where it is let in, where messages go, where the guide lies, or which view it opens')
+const theme = themeIn(location.search)
+if (theme !== undefined) document.documentElement.dataset.theme = theme
 // Before the first message the visitor is let in (83): the browser then holds the proof of who it is, or the page does, in a frame of another site.
 // While the server is away the page says so, and comes again by itself.
 const address = readAddress(location.search), words = address.session === undefined ? AWAY_WITH_NONE : AWAY

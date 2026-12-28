@@ -45,5 +45,5 @@
   section, ul { display: grid; gap: 10px; } li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 12px 16px; border: 1px solid var(--lb-line); border-radius: 12px; background: var(--lb-surface); }
   li p { font-size: 13px; overflow-wrap: anywhere; } [role=group] { flex: 1 1 320px; display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px; }
   .is { padding: 1px 8px; border-radius: 99px; background: var(--lb-canvas); font-size: 12px; } .running { background: var(--lb-accent-100); color: var(--lb-accent); }
-  .button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--lb-accent); color: #fff; text-decoration: none; }
+  .button { display: inline-block; padding: 8px 14px; border-radius: 8px; background: var(--lb-accent); color: var(--lb-on-accent); text-decoration: none; }
 </style>

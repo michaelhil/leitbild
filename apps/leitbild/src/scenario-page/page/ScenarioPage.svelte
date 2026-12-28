@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { Address } from './address.ts'
+  import { type Address, writeAddress } from './address.ts'
   import type { Messages } from './messages.ts'
   import Guide from './Guide.svelte'
   import OneScenario from './OneScenario.svelte'
@@ -29,7 +29,7 @@
 <div class="page" class:whole={session !== undefined}>
   <header>
     <Wordmark href="/" tone="dark" compact label="Leitbild.ai home" />
-    <nav aria-label="This site"><a href="./" aria-current={address.guide || session !== undefined || scenario !== undefined ? undefined : 'page'}>Scenarios</a> <a href="?guide" aria-current={address.guide ? 'page' : undefined}>Guide</a></nav>
+    <nav aria-label="This site"><a href={writeAddress({})} aria-current={address.guide || session !== undefined || scenario !== undefined ? undefined : 'page'}>Scenarios</a> <a href={writeAddress({ guide: true })} aria-current={address.guide ? 'page' : undefined}>Guide</a></nav>
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
     {#if away !== undefined}<p role="alert">{away}</p>{/if}
   </header>

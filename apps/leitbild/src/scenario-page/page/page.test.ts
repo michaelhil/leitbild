@@ -2,7 +2,7 @@
 // a view, and the end of a session.
 import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
-import { readAddress, viewAddress, writeAddress } from './address.ts'
+import { readAddress, themeIn, viewAddress, writeAddress } from './address.ts'
 import { type Messages, createMessages, end, mineIn, take, takeAway } from './messages.ts'
 import { forAnother, rolesIn, rolesOf, scenariosFrom, whenLeftInWords, whomInWords } from './scenarios.ts'
 
@@ -91,6 +91,18 @@ test('what does not come back as an answer is said as one', async () => {
   for (const post of [async () => { throw new Error('away') }, async () => 'no JSON', async () => '{"other": 1}'])
     expect(await createMessages(post).send({ do: 'look' })).toMatchObject({ done: false, because: 'server' })
   expect([whenLeftInWords(undefined), whenLeftInWords({ 'when left': { it: 'runs on' } })]).toEqual(['Rests when nobody has looked for 30 seconds.', 'Runs on when nobody looks.'])
+})
+
+test('the colours an address says go along to every address of the page and to the view in its frame', () => {
+  expect(['?theme=dark', '?session=try-1&theme=light', '?theme=blue', ''].map(themeIn)).toEqual(['dark', 'light', undefined, undefined])
+  const page = globalThis as { document?: unknown }, before = page.document
+  page.document = { documentElement: { dataset: { theme: 'dark' } } }
+  try {
+    expect([{}, { guide: true } as const, { scenario: 'region' }, { session: 'try-1', role: '/desk' }].map(writeAddress)).toEqual(['?theme=dark', '?guide&theme=dark', '?scenario=region&theme=dark', '?session=try-1&role=/desk&theme=dark'])
+    expect(viewAddress('map', 'try-1', '/desk')).toBe('/views/map/?session=try-1&role=/desk&theme=dark')
+    // It is of the page and not of what the address shows.
+    expect([readAddress('?guide&theme=dark'), readAddress('?theme=dark')]).toEqual([{ guide: true }, {}])
+  } finally { page.document = before }
 })
 
 test('while the server is away a look is sent again until it is answered, and a request only once', async () => {
