@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { loadKnowledge } from '../packages/knowledge/src/index.ts'
 import { smokeLocalStack } from './local-stack-smoke.ts'
+import { makeKeys } from '../apps/leitbild/src/letting-in/make-keys.ts'
 import { PROVIDER_PROFILES } from '../apps/agents/src/llm/provider-catalog.ts'
 
 const repository = resolve(import.meta.dir, '..')
@@ -56,8 +57,12 @@ export const localRoutes = (caddy: string): ((path: string) => ModuleName) => {
   return path => patterns.find(([, pattern]) => pattern.test(path))?.[0] ?? 'host'
 }
 
+/** What `bun run build` makes, without which a program has no page to serve. */
+export const BUILT = ['apps/leitbild/src/ui/dist/index.html', 'apps/world/src/ui/dist/index.html', 'apps/agents/src/ui/dist/index.html', 'apps/agents/src/ui/dist/app.js', 'apps/agents/src/ui/dist.css', 'apps/planning/src/ui/dist/index.html',
+  'apps/leitbild/src/scenario-page/dist/index.html', 'apps/world/src/views/dist/scenario/index.html'] as const
+
 export const preflightLocalStack = async (root: string, expectedKnowledgeRevision?: string): Promise<string> => {
-  for (const path of ['apps/leitbild/src/ui/dist/index.html', 'apps/world/src/ui/dist/index.html', 'apps/agents/src/ui/dist/index.html', 'apps/agents/src/ui/dist/app.js', 'apps/agents/src/ui/dist.css', 'apps/planning/src/ui/dist/index.html']) {
+  for (const path of BUILT) {
     if (!await Bun.file(join(root, path)).exists()) throw new Error(`Missing ${path}; run bun run build before dev:stack`)
   }
   const { revision } = await loadKnowledge(join(root, 'knowledge/snapshot.json'))
@@ -148,11 +153,11 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
   const onSignal = () => { void stop().finally(() => process.exit(130)) }
   process.once('SIGINT', onSignal); process.once('SIGTERM', onSignal)
   try {
-    for (let index = 0; index < 4; index++) reservations.push(await reservePort())
-    const ports = { host: reservations[0]!.port, world: reservations[1]!.port, agents: reservations[2]!.port, planning: reservations[3]!.port }
+    for (let index = 0; index < 5; index++) reservations.push(await reservePort())
+    const ports = { host: reservations[0]!.port, world: reservations[1]!.port, agents: reservations[2]!.port, planning: reservations[3]!.port, sessions: reservations[4]!.port }
     proxy = startLocalProxy(route, ports, port)
     const origin = `http://${loopback}:${proxy.port}`
-    for (const folder of ['host', 'world', 'agents', 'planning', 'maps', 'reference']) await mkdir(join(directory, folder))
+    for (const folder of ['host', 'world', 'agents', 'planning', 'sessions', 'maps', 'reference']) await mkdir(join(directory, folder))
     // Allow-list environment, and disable Bun's implicit .env loading: never read
     // provider keys, user MCP configuration or a real deployment's data paths.
     const env = {
@@ -166,14 +171,20 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
       ...localModelEnvironment(models, process.env),
       WORKSPACE_MODULES: JSON.stringify((['world', 'agents', 'planning'] as const).map(moduleId => ({ moduleId, internalBaseUrl: `http://${loopback}:${ports[moduleId]}`, manifestPath: '/.well-known/workspace-module' }))),
     }
-    for (const [index, name] of (['host', 'world', 'agents', 'planning'] as const).entries()) {
+    // A pair of keys for this one start. Each program is given its own, as on the server, and none is written down.
+    const { signing, checking } = await makeKeys()
+    const only: Partial<Record<keyof typeof ports, Record<string, string>>> = {
+      host: { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: `http://${loopback}:${ports.sessions}` }, sessions: { LETTING_IN_CHECKING_KEY: checking },
+    }
+    for (const [index, name] of (['host', 'world', 'agents', 'planning', 'sessions'] as const).entries()) {
       if (stopped) throw new Error('Local stack startup interrupted')
       const logPath = join(directory, `${name}.log`)
       const log = await open(logPath, 'w'); logs.push(log)
       await reservations.shift()!.release()
-      const child = spawn(process.execPath, ['--no-env-file', 'run', name === 'agents' ? 'src/main.ts' : 'src/index.ts'], {
-        cwd: join(repository, 'apps', name === 'host' ? 'leitbild' : name),
-        env: { ...env, PORT: String(ports[name]), ...(name === 'world' && ld01Artifact !== undefined ? { LD01_UNIT_ARTIFACT: ld01Artifact } : {}), ...(name === 'world' && railway !== undefined ? { WORLD_RAILWAY_FOLDER: railway } : {}), ...(name === 'world' && places !== undefined ? { LEITBILD_PLACES_URL: places } : {}), ...(name === 'world' && placesPage !== undefined ? { LEITBILD_PLACES_PAGE: placesPage } : {}) }, stdio: ['ignore', log.fd, log.fd],
+      const program = name === 'sessions' ? ['src/session-server/main.ts', '--data', join(directory, 'sessions'), '--port', String(ports.sessions)] : [name === 'agents' ? 'src/main.ts' : 'src/index.ts']
+      const child = spawn(process.execPath, ['--no-env-file', 'run', ...program], {
+        cwd: join(repository, 'apps', name === 'host' ? 'leitbild' : name === 'sessions' ? 'world' : name),
+        env: { ...env, PORT: String(ports[name]), ...only[name], ...(name === 'world' && ld01Artifact !== undefined ? { LD01_UNIT_ARTIFACT: ld01Artifact } : {}), ...(name === 'world' && railway !== undefined ? { WORLD_RAILWAY_FOLDER: railway } : {}), ...(name === 'world' && places !== undefined ? { LEITBILD_PLACES_URL: places } : {}), ...(name === 'world' && placesPage !== undefined ? { LEITBILD_PLACES_PAGE: placesPage } : {}) }, stdio: ['ignore', log.fd, log.fd],
       })
       children.push(child)
       let spawnError: Error | undefined
@@ -185,7 +196,7 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
           void stop()
         }
       })
-      const startup = ['Workspace Host listening on', 'Leitbild running at', 'Leitbild Modules listening on', 'Planning Module listening on'][index]!
+      const startup = ['Workspace Host listening on', 'Leitbild running at', 'Leitbild Modules listening on', 'Planning Module listening on', 'sessions at http://'][index]!
       const deadline = Date.now() + 60_000
       for (;;) {
         if (spawnError || child.exitCode !== null || child.signalCode !== null) throw new Error(`${name} exited during startup; see ${logPath}`, { cause: spawnError })

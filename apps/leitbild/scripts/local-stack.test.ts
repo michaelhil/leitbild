@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { localModelEnvironment, localRoutes, localRoutingEnvironment, preflightLocalStack, preflightOsrm, startLocalProxy } from '../../../scripts/local-stack.ts'
+import { BUILT, localModelEnvironment, localRoutes, localRoutingEnvironment, preflightLocalStack, preflightOsrm, startLocalProxy } from '../../../scripts/local-stack.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -62,7 +62,7 @@ test('preflight refuses a prepared stack with the wrong wiki revision', async ()
   const root = await mkdtemp(join(tmpdir(), 'leitbild-preflight-wiki-'))
   const revision = 'a'.repeat(40)
   try {
-    for (const path of ['apps/leitbild/src/ui/dist/index.html', 'apps/world/src/ui/dist/index.html', 'apps/agents/src/ui/dist/index.html', 'apps/agents/src/ui/dist/app.js', 'apps/agents/src/ui/dist.css', 'apps/planning/src/ui/dist/index.html']) {
+    for (const path of BUILT) {
       await Bun.write(join(root, path), '')
     }
     await Bun.write(join(root, 'knowledge/snapshot.json'), JSON.stringify({ revision, documents: [] }))
