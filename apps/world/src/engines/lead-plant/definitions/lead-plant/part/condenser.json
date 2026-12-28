@@ -10,8 +10,12 @@
     "make-up-level": { "means": "Make-up water left in its tank.", "sort": "number", "unit": "%" },
     "make-up-flow": { "means": "Make-up water flow.", "sort": "number", "unit": "kg/s" },
     "make-up-runs": { "means": "Make-up pump runs.", "sort": "true or false" },
+    "make-up-stands": { "means": "Make-up pump stands though it is wanted.", "sort": "true or false" },
+    "make-up-fills": { "means": "Water runs into the make-up tank.", "sort": "true or false" },
     "make-up-automatic": { "means": "Make-up pump automatic.", "sort": "true or false" },
     "make-up-run": { "means": "Make-up pump run, by hand.", "sort": "true or false" },
+    "minutes-to-make-up-pump": { "means": "Minutes until the make-up pump can run again; 0: nobody is at it.", "sort": "number", "unit": "min" },
+    "minutes-to-make-up-water": { "means": "Minutes until water runs into the make-up tank; 0: nobody is at it.", "sort": "number", "unit": "min" },
     "minutes-to-intake": { "means": "Minutes until the sea water intake is clear; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
   "actions": {
@@ -23,7 +27,9 @@
       "means": "Make-up pump run, by hand: \"Run\" or \"Stop\".",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } }
     },
-    "press clear intake": { "means": "Have the sea water intake cleared: press the button." }
+    "press clear intake": { "means": "Have the sea water intake cleared: press the button." },
+    "press mend make up pump": { "means": "Have the make-up pump mended: press the button." },
+    "press fill make up tank": { "means": "Have the make-up tank filled: press the button." }
   },
   "visuals": {
     "text": {
@@ -35,8 +41,12 @@
         "make-up-level": "make-up-level",
         "make-up-flow": "make-up-flow",
         "make-up-runs": "make-up-runs",
+        "make-up-stands": "make-up-stands",
+        "make-up-fills": "make-up-fills",
         "make-up-automatic": "make-up-automatic",
         "make-up-run": "make-up-run",
+        "minutes-to-make-up-pump": "minutes-to-make-up-pump",
+        "minutes-to-make-up-water": "minutes-to-make-up-water",
         "minutes-to-intake": "minutes-to-intake"
       }
     },

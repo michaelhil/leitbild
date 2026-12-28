@@ -101,7 +101,7 @@
       "ref": "rt.temperature",
       "limits": [{ "at": 40, "says": "alarm high" }, { "at": 80, "says": "alarm high" }, { "at": 99, "says": "alarm high" }]
       },
-      { "label": "Water level · Relief tank", "quantity": "level", "unit": "%", "ref": "rt.level" },
+      { "label": "Water level · Relief tank", "quantity": "level", "unit": "%", "ref": "rt.level", "limits": [{ "at": 37, "says": "alarm low" }] },
       { "label": "Tank pressure · Relief tank", "quantity": "pressure", "unit": "Pa", "ref": "rt.pressure" }
       ]
       }

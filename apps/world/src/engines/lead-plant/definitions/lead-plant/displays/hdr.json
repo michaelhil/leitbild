@@ -437,8 +437,22 @@
       "turns": {},
       "traced": true
       },
+      {
+      "label": "Water in the steam line, of its volume · Main steam",
+      "quantity": "level",
+      "unit": "%",
+      "ref": "hdr.water-in-line",
+      "limits": [{ "at": 3, "says": "alarm high" }, { "at": 3, "says": "control high" }]
+      },
       { "label": "Steam temperature · Main steam", "quantity": "temperature", "unit": "degC", "ref": "hdr.temperature" },
-      { "label": "Steam flow · Main steam", "quantity": "flow", "unit": "kg/s", "ref": "hdr.flow" }
+      { "label": "Steam flow · Main steam", "quantity": "flow", "unit": "kg/s", "ref": "hdr.flow" },
+      { "label": "Drains of the steam line · Main steam", "quantity": "flow", "unit": "kg/s", "ref": "hdr.drain-flow" },
+      {
+      "label": "Minutes until the steam valve is free and shut; 0: nobody is at it · Main steam",
+      "quantity": "count",
+      "unit": "1",
+      "ref": "hdr.minutes-to-steam-valve"
+      }
       ]
       }
     }

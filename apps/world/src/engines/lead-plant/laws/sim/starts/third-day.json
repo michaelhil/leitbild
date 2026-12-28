@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
- "layout": 18,
- "plantVersion": "45c8a2c14c10e6ad2a176f91ccf338450b755edbf1a5a31c5bddfbd51ba88915",
+ "layout": 19,
+ "plantVersion": "a84b56afc6152bf06e716f3a22fde7174950a25c5e1e21ba5423187b314f8001",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -102,6 +102,10 @@
    "value": false
   },
   {
+   "path": "SG1.steamValveSticks",
+   "value": false
+  },
+  {
    "path": "SG1.tubeLeaks",
    "value": false
   },
@@ -139,6 +143,10 @@
   },
   {
    "path": "SG2.feedValveSticks",
+   "value": false
+  },
+  {
+   "path": "SG2.steamValveSticks",
    "value": false
   },
   {
@@ -182,6 +190,10 @@
    "value": false
   },
   {
+   "path": "SG3.steamValveSticks",
+   "value": false
+  },
+  {
    "path": "SG3.tubeLeaks",
    "value": false
   },
@@ -219,6 +231,10 @@
   },
   {
    "path": "SG4.feedValveSticks",
+   "value": false
+  },
+  {
+   "path": "SG4.steamValveSticks",
    "value": false
   },
   {
@@ -262,6 +278,10 @@
    "value": false
   },
   {
+   "path": "SG5.steamValveSticks",
+   "value": false
+  },
+  {
    "path": "SG5.tubeLeaks",
    "value": false
   },
@@ -299,6 +319,10 @@
   },
   {
    "path": "SG6.feedValveSticks",
+   "value": false
+  },
+  {
+   "path": "SG6.steamValveSticks",
    "value": false
   },
   {
@@ -342,6 +366,10 @@
    "value": false
   },
   {
+   "path": "SG7.steamValveSticks",
+   "value": false
+  },
+  {
    "path": "SG7.tubeLeaks",
    "value": false
   },
@@ -382,6 +410,10 @@
    "value": false
   },
   {
+   "path": "SG8.steamValveSticks",
+   "value": false
+  },
+  {
    "path": "SG8.tubeLeaks",
    "value": false
   },
@@ -404,6 +436,10 @@
   {
    "path": "LP8.speedDemand",
    "value": 100
+  },
+  {
+   "path": "HDR.freeSteamValve",
+   "value": false
   },
   {
    "path": "TG.trip",
@@ -431,6 +467,18 @@
   },
   {
    "path": "COND.makeUpRun",
+   "value": false
+  },
+  {
+   "path": "COND.makeUpPumpFails",
+   "value": false
+  },
+  {
+   "path": "COND.mendMakeUpPump",
+   "value": false
+  },
+  {
+   "path": "COND.fillMakeUpTank",
    "value": false
   },
   {
@@ -795,6 +843,7 @@
     "ventGPerS": 0,
     "reliefKgPerS": 0,
     "airKg": 0,
+    "lidKg": 0,
     "discsBurst": [
      false,
      false
@@ -1029,6 +1078,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1141,6 +1191,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1253,6 +1304,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1365,6 +1417,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1477,6 +1530,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1589,6 +1643,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1701,6 +1756,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1813,6 +1869,7 @@
      "steamValve": 1,
      "safetyOpen": false,
      "isolatedS": 0,
+     "steamToldS": 0,
      "tooCold": false,
      "valveLagsS": 0,
      "holeMm2": 0,
@@ -1935,7 +1992,8 @@
    "makeUp": {
     "kg": 50000,
     "runs": false,
-    "kgPerS": 0
+    "kgPerS": 0,
+    "fills": false
    },
    "safetyQuietS": 600,
    "shown": {
@@ -1968,6 +2026,10 @@
     "leftS": 0,
     "wrong": false
    },
+   "steamValve": {
+    "leftS": 0,
+    "wrong": false
+   },
    "seal": {
     "leftS": 0,
     "wrong": false
@@ -1985,6 +2047,14 @@
     "wrong": false
    },
    "condensatePump": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "makeUpPump": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "makeUpTank": {
     "leftS": 0,
     "wrong": false
    },
@@ -2253,6 +2323,12 @@
    },
    {
     "ruleId": "turbine-vacuum",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "turbine-line-water",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -3010,6 +3086,54 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-steam-valve-1",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-2",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-3",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-4",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-5",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-6",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-7",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-steam-valve-8",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-gas-low",
     "active": false,
     "latched": false,
@@ -3040,6 +3164,12 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-lid-blew",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-relief-tank-warm",
     "active": false,
     "latched": false,
@@ -3053,6 +3183,12 @@
    },
    {
     "ruleId": "alarm-relief-tank-boils",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-relief-tank-low",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -3162,6 +3298,12 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-line-water",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-feedwater-cold",
     "active": false,
     "latched": false,
@@ -3199,6 +3341,12 @@
    },
    {
     "ruleId": "alarm-make-up",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-make-up-pump",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -6584,6 +6732,222 @@
     "phase": "normal"
    },
    {
+    "id": "alarm:alarm-steam-valve-1:alarm",
+    "ruleId": "alarm-steam-valve-1",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 1 steam valve stuck",
+    "message": "Steam generator 1 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-2:alarm",
+    "ruleId": "alarm-steam-valve-2",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 2 steam valve stuck",
+    "message": "Steam generator 2 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-3:alarm",
+    "ruleId": "alarm-steam-valve-3",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 3 steam valve stuck",
+    "message": "Steam generator 3 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-4:alarm",
+    "ruleId": "alarm-steam-valve-4",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 4 steam valve stuck",
+    "message": "Steam generator 4 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-5:alarm",
+    "ruleId": "alarm-steam-valve-5",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 5 steam valve stuck",
+    "message": "Steam generator 5 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-6:alarm",
+    "ruleId": "alarm-steam-valve-6",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 6 steam valve stuck",
+    "message": "Steam generator 6 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-7:alarm",
+    "ruleId": "alarm-steam-valve-7",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 7 steam valve stuck",
+    "message": "Steam generator 7 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-steam-valve-8:alarm",
+    "ruleId": "alarm-steam-valve-8",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "SG 8 steam valve stuck",
+    "message": "Steam generator 8 was told to isolate, and its steam valve does not shut. Its feedwater is shut, but it stays on the steam header. If one of its tubes leaks, steam from the other seven blows on through that tube into the gas over the lead, for as long as the header has pressure, and the plant loses that water. Isolating it does not end such a leak: a search for a leak cannot clear this unit. Have the valve freed and shut by hand, on the card Main steam or of its pair. It takes about 30 minutes. Leave the unit isolated meanwhile, and see that the make-up pump runs, on the card of the condenser.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
     "id": "alarm:alarm-gas-low:alarm",
     "ruleId": "alarm-gas-low",
     "effectId": "alarm",
@@ -6697,7 +7061,34 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Bursting disc open",
-    "message": "The gas over the lead blew out to the relief tank, for less than a minute. A disc cannot be shut again: the unit stays shut down.",
+    "message": "The gas over the lead blew out to the relief tank. Steam follows it for as long as a tube leaks. A disc cannot be shut again: the unit stays shut down.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "gas",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-lid-blew:alarm",
+    "ruleId": "alarm-lid-blew",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Gas blew out at the lid",
+    "message": "The gas over the lead stood above 2.5 bar. The seals of the lid lifted, and gas went into the room over the lid, unfiltered: \"Gas blown out at the seals of the lid\", on the card Heating and gas, says how much. Below that pressure the seals sit again. Only a relief tank under pressure brings the gas so high: one that boils while steam generators are emptied into it. While the alarm \"Relief tank boils\" stands, isolate one steam generator at a time, and wait a minute before the next. This alarm stays until the scene begins anew.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6778,7 +7169,34 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Relief tank boils",
-    "message": "Its water is at 100 °C and condenses no more steam. Steam that still comes in blows off to the air, through the vent and filter of the tank. That takes pressure: the gas over the lead stands higher for it. Isolate the leaking steam generator now. If one of the alarms \"SG 1 tube broken\" to \"SG 8 tube broken\" stands, the plant has isolated that one by itself, and no more steam comes. The calculation leaves out the water that boils away.",
+    "message": "Its water is at 100 °C and condenses no more steam. Steam that still comes in blows off to the air, through the vent and filter of the tank. That takes pressure: the gas over the lead stands higher for it. Isolate the leaking steam generator now. If one of the alarms \"SG 1 tube broken\" to \"SG 8 tube broken\" stands, the plant has isolated that one by itself, and no more steam comes, unless its steam valve does not shut: an alarm of its own says that. Hot steam boils water away with it, and the level of the tank falls.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-relief-tank-low:alarm",
+    "ruleId": "alarm-relief-tank-low",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Relief tank: water low",
+    "message": "Hot steam has boiled water away: a third of a kilogram for each kilogram that came. The tank stands below 37 %. At 36 % the ends of the pipes from the discs stand free, and the level falls no further. From then on nothing washes or condenses what comes from the gas over the lead: it goes to the air through the filter of the tank alone. Nor does water hold the gas back any more: when little steam comes, or none, the argon supply blows on through the open pipe, about 20 kg an hour, and \"Gas pressure low\" comes though the supply is sound. Have the bottles changed in time, on the card Heating and gas. Nothing here fills the tank again. End the steam: see that the leaking steam generator is isolated and that its steam valve is shut.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -7262,6 +7680,33 @@
     "phase": "normal"
    },
    {
+    "id": "alarm:alarm-line-water:alarm",
+    "ruleId": "alarm-line-water",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Water in the steam line",
+    "message": "More than 3 % of the main steam line is water. Its drains have opened by themselves and take up to 90 kg/s, more than the feedwater pumps can bring, to the deaerator and on to the condenser: the line cannot fill. The turbine is tripped and the top heater's steam is shut; the trip cannot be reset while the water stands. The water comes from a steam generator whose feedwater does not boil and which has not isolated itself: its alarm \"SG 1 sends water\", or that of another, names it. Isolate that one by hand now, on its card. Its steam and its feedwater then shut together, and the drains empty the line within a minute. Do not wait: until then its water goes round and round, cools, and freezes the lead on its tubes. Not calculated: what the water does to the pipes on its way.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
     "id": "alarm:alarm-feedwater-cold:alarm",
     "ruleId": "alarm-feedwater-cold",
     "effectId": "alarm",
@@ -7451,12 +7896,39 @@
     "phase": "normal"
    },
    {
+    "id": "alarm:alarm-make-up-pump:alarm",
+    "ruleId": "alarm-make-up-pump",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Make-up pump does not run",
+    "message": "The condensate level or a person's hand asks for it, its tank holds water and a bus has power: so the pump has failed. Until it runs, nothing replaces the water the plant loses. Have it mended, on the card of the condenser. It takes about 30 minutes. Meanwhile find where the water goes, and end the loss.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
     "id": "alarm:alarm-make-up-low:alarm",
     "ruleId": "alarm-make-up-low",
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Make-up water low",
-    "message": "The tank of make-up water holds less than 20 % of its 50 t, and nothing here fills it again. When it is empty, nothing replaces the water the plant loses. End the loss now. If it cannot be ended, trip the reactor by hand while feedwater still flows: after a trip the plant needs far less water.",
+    "message": "The tank of make-up water holds less than 20 % of its 50 t. When it is empty, nothing replaces the water the plant loses. Have it filled, on the card of the condenser: after about 20 minutes 2.5 kg/s run into it, half of what the pump takes. That gains time and does not end the loss: end it now. If it cannot be ended, trip the reactor by hand while feedwater still flows: after a trip the plant needs far less water.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -7483,7 +7955,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Condensate level low",
-    "message": "The plant loses more water than the make-up pump brings, or that pump does not run: its switch stands by hand, its tank is empty, or no bus has power. Find where the water goes: a safety valve that stays open? When the condenser is empty, the deaerator falls, and at 10 % of its level the feedwater pumps stop.",
+    "message": "The plant loses more water than the make-up pump brings, or that pump does not run: it has failed, its switch stands by hand, its tank is empty, or no bus has power. Find where the water goes: a safety valve that stays open? When the condenser is empty, the deaerator falls, and at 10 % of its level the feedwater pumps stop.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",

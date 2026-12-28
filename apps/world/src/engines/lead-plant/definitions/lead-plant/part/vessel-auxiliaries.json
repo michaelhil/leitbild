@@ -17,6 +17,7 @@
     "argon-supply": { "means": "Argon supply open.", "sort": "number", "unit": "%" },
     "argon-vent": { "means": "Gas vent open.", "sort": "number", "unit": "%" },
     "argon-store": { "means": "Argon left in the bottles.", "sort": "number", "unit": "kg" },
+    "gas-lost-at-lid": { "means": "Gas blown out at the seals of the lid.", "sort": "number", "unit": "kg" },
     "minutes-to-argon-supply": { "means": "Minutes until the argon supply is mended; 0: nobody is at it.", "sort": "number", "unit": "min" },
     "minutes-to-bottles": { "means": "Minutes until full argon bottles are connected; 0: nobody is at it.", "sort": "number", "unit": "min" },
     "minutes-to-moisture-meter": { "means": "Minutes until the moisture meter is changed; 0: nobody is at it.", "sort": "number", "unit": "min" }
@@ -51,6 +52,7 @@
         "argon-supply": "argon-supply",
         "argon-vent": "argon-vent",
         "argon-store": "argon-store",
+        "gas-lost-at-lid": "gas-lost-at-lid",
         "minutes-to-argon-supply": "minutes-to-argon-supply",
         "minutes-to-bottles": "minutes-to-bottles",
         "minutes-to-moisture-meter": "minutes-to-moisture-meter"

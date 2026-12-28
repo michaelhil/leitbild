@@ -16,6 +16,10 @@
     "condensate-pump-runs": {
       "means": "Condensate pump 1 runs again. Its motor is sound again, and it runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on."
     },
+    "make-up-pump-fails": {
+      "means": "Make-up pump fails. Nothing shows it until the pump is wanted: when the plant has lost water and the condensate level is below 45 %, or when a person runs it by hand."
+    },
+    "make-up-pump-runs": { "means": "Make-up pump can run again. It is sound again, and it runs when it is wanted." },
     "feed-valve-sticks": { "means": "Feedwater valve 1 sticks. It stays as far open as it is, whatever is asked of it." },
     "feed-valve-free": { "means": "Feedwater valve 1 moves again. It goes where its controller wants it." },
     "self-isolation-lost": {
@@ -77,6 +81,10 @@
     "tube-breaks": {
       "means": "A tube breaks. A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew."
     },
+    "steam-valve-sticks": {
+      "means": "A steam valve sticks open. The steam valve of the steam generator whose tube leaks or is broken stays open, whatever it is told; with no such tube, that of steam generator 1. Isolated, that unit loses its feedwater but stays on the steam header: a leaking tube blows on for as long as the header has pressure. Only a valve that stands wide open sticks, and only one at a time. For \"A tube breaks\" press this one first: a few seconds after the break the valve has shut."
+    },
+    "steam-valve-free": { "means": "The steam valve moves again. It goes where it is told: shut, if its steam generator is isolated." },
     "moisture-meter-off": { "means": "Moisture meter drifts. It shows 40 ppm more with every minute, though no steam gets into the gas." },
     "moisture-meter-changed": { "means": "Moisture meter changed. It shows what is there again." },
     "argon-valve-sticks": { "means": "Argon valve sticks open. Argon flows in without end. The vent carries it off, and the bottles last about eleven hours." },
