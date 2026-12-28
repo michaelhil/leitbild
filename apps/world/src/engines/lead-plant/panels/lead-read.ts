@@ -31,9 +31,9 @@ export const unitOf = (held: Held, all: All): Held | undefined => {
 /** "The unit stands since 00:10:00: …", where the unit's engine stands: what a look at the session tells as the fault "this engine
  *  stands since …" of the unit, read where it comes from, in what the unit carries under `engine`. A panel that reads the unit says
  *  it at its top, and then shows nothing of the unit: what it held would be read as if it lived. */
-export const standsWords = (unit: Held | undefined, date?: string): string | undefined => {
+export const standsWords = (unit: Held | undefined, date?: string, now?: number): string | undefined => {
   const stands = unit?.engine?.stands
-  return stands === undefined ? undefined : `The unit stands since ${timeInWords(stands.time, date)}: ${asSentence(stands.why)}`
+  return stands === undefined ? undefined : `The unit stands since ${timeInWords(stands.time, date, now)}: ${asSentence(stands.why)}`
 }
 /** What stands where a reading is not set: never a 0. */
 export const NO_READING = 'no reading'

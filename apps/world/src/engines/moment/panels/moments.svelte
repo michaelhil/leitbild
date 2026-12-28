@@ -4,12 +4,12 @@
   import { timeInWords } from '../../../views/visuals.ts'
 
   /** What the moments tell now: what happened, since when, and the components it is about. Before the first there is nothing to show. */
-  const { held, follows, all, definitions, date, choose }: PanelGiven = $props()
+  const { held, follows, all, definitions, time, date, choose }: PanelGiven = $props()
   const points = $derived(namesFrom(held, follows.points).filter(name => all.has(name)))
 </script>
 
 {#if typeof follows['told at'] === 'number'}
-  <h2>{follows.label || 'Now'} <span class="quiet">{timeInWords(follows['told at'], date)}</span></h2>
+  <h2>{follows.label || 'Now'} <span class="quiet">{timeInWords(follows['told at'], date, time)}</span></h2>
   <p>{follows.say}</p>
   {#if points.length > 0}<p class="row"><span class="quiet">Look at</span> {#each points as name (name)}<button type="button" onclick={() => choose(name)}>{calledIn(all.get(name)!, definitionOf(all.get(name), definitions))}</button>{/each}</p>{/if}
 {/if}

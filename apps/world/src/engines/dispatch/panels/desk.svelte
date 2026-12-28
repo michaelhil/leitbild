@@ -15,7 +15,7 @@
   <section aria-label={said.word('calls', 'Calls')}>
     <h2>{said.word('calls', 'Calls')} <span class="quiet">{open.length}</span></h2>
     <ol>
-      {#each open as one (one.name)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> <span class="quiet">{one.is.does}, {timeInWords(Number(one.is['came in'] ?? 0), given.date)}</span></button></li>
+      {#each open as one (one.name)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> <span class="quiet">{one.is.does}, {timeInWords(Number(one.is['came in'] ?? 0), given.date, given.time)}</span></button></li>
       {:else}<li class="quiet">{said.word('noCalls', 'No calls waiting')}</li>{/each}
     </ol>
     {#if closed.length > 0}<details><summary>Closed: {closed.length}</summary><ol>{#each closed as one (one.name)}<li><button type="button" onclick={() => { chosen = one.name }}>{one.label}</button></li>{/each}</ol></details>{/if}

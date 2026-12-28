@@ -174,10 +174,11 @@ test('a component says by its own variable that it is off: its mark is called so
 test('a view opened while the server is away says so, and shows what it has as soon as it is answered', async () => {
   const away: Answer = { done: false, because: 'server', why: 'The server was not reached.', instead: 'Later.' }, waits: number[] = [], told: Alone[] = []
   const watch = { from: '/wall', places: ['/'], is: 'open', time: 7, n: 1, components: new Map([['/a', held('/a', 't/unit')]]), lines: [], faults: [], close: () => undefined }
-  const takes: Answer[] = [away, { done: true }, { done: true }], watches = [away, watch]
-  const client = { session: () => ({ request: async () => takes.shift(), watch: async () => watches.shift() }), definition: async () => undefined } as unknown as Client
+  const takes: Answer[] = [away, { done: true }, { done: true }, { done: true }], watches = [away, watch, watch]
+  const looks = [away, { done: true, seen: { name: '/', session: { time: 7, speed: 1, date: '2027-01-12T07:00:00+01:00' } } }]
+  const client = { session: () => ({ request: async () => takes.shift(), watch: async () => watches.shift(), look: async () => looks.shift() }), definition: async () => undefined } as unknown as Client
   const shown = new Promise<void>(resolve => { openAlone(client, { session: 'try-1', component: undefined, role: '/wall' }, { learns: false }, now => { told.push(now); if (!('why' in now)) resolve() }, async seconds => { waits.push(seconds) }) })
   await shown
-  expect(waits).toEqual([2, 4])
-  expect(told).toMatchObject([{ away: true, ended: false }, { away: true }, { time: 7, old: false }])
+  expect(waits).toEqual([2, 4, 8])
+  expect(told).toMatchObject([{ away: true, ended: false }, { away: true }, { away: true }, { time: 7, date: '2027-01-12T07:00:00+01:00', old: false }])
 })

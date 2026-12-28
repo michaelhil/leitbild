@@ -110,5 +110,7 @@ test('since when something is so is an hour of the scenario, or the time since i
   const tripped = { 'tripped since': 130, 'runs on': 70 }
   expect(said(tripped, '2026-07-12T04:00:00.000Z')).toEqual({ row: '04:02:10', lasts: 70, drawn: '04:02:10', ran: false })
   expect(said(tripped)).toEqual({ row: '00:02:10', lasts: 70, drawn: '00:02:10', ran: false })
+  // The time it is now is 200: of the day before it has its day.
+  expect(said({ ...tripped, 'tripped since': -10 * 3600 }, '2026-07-12T04:00:00.000Z')).toMatchObject({ row: '11 Jul 18:00:00', drawn: '11 Jul 18:00:00' })
   expect(said({ 'tripped since': null }, '2026-07-12T04:00:00.000Z')).toEqual({ row: null, lasts: null, drawn: 'not set', ran: false })
 })

@@ -235,6 +235,14 @@ test('a text whose session went on from an earlier time tells its lines again', 
 
 test('words for the time and for a line', () => {
   expect([timeInWords(3725), timeInWords(60, '2026-06-15T08:00:00Z'), timeInWords(0, '2027-01-12T00:30:00+01:00')]).toEqual(['01:02:05', '08:01:00', '00:30:00'])
+  // A time that is not now has its day where that is another than today's, in the zone that the scenario says.
+  const day = 86_400, tuesday = '2027-01-12T07:00:00+01:00', newYear = '2026-12-31T23:00:00-05:00'
+  expect(timeInWords(10, tuesday, 3 * day)).toBe('12 Jan 07:00:10')
+  expect(timeInWords(3 * day, tuesday, 3 * day + 60)).toBe('07:00:00')
+  // A stop after midnight, before and after it is midnight there; in Greenwich it is another day an hour later.
+  expect([timeInWords(17 * 3600 + 300, tuesday, 16 * 3600), timeInWords(17 * 3600 + 300, tuesday, 17 * 3600)]).toEqual(['13 Jan 00:05:00', '00:05:00'])
+  expect([timeInWords(0, newYear, 7200), timeInWords(7200, newYear, 0), timeInWords(0, newYear, 3599)]).toEqual(['31 Dec 2026 23:00:00', '1 Jan 2027 01:00:00', '23:00:00'])
+  expect(timeInWords(3 * day + 5, undefined, 0)).toBe('3 d 00:00:05')
   expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
 })
 

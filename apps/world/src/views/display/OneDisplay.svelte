@@ -16,7 +16,7 @@
   $effect(() => { const { close } = openAlone(client, at, ONE_DISPLAY, said => { now = said }); return close })
   const its = $derived(now === undefined || 'why' in now ? undefined : now), held = $derived(its?.held)
   const drawn = $derived(its?.definition?.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(its?.definition?.properties?.values?.is))
-  const readings = $derived(its === undefined || held === undefined ? [] : readingsOf(drawn, rows, shownBy(held), its.all, its.time, before, its.all.get('/')?.session?.date))
+  const readings = $derived(its === undefined || held === undefined ? [] : readingsOf(drawn, rows, shownBy(held), its.all, its.time, before, its.date))
   const ran = $derived((void readings, drawn === undefined || its === undefined ? undefined : ranOf(drawn, before, its.time)))
   /** The engine of what it shows stands: its numbers are of then. A screen has no word for that, so it is said here on a screen too. */
   const stands = $derived(its === undefined || held === undefined ? undefined : standsIn(shownBy(held), its.all)), engine = $derived(its?.all.get(stands?.engine ?? ''))
@@ -27,8 +27,8 @@
 <main aria-label={held === undefined ? undefined : String(held.parameters?.label ?? held.name)}>
   {#if now !== undefined && 'why' in now}<p role="alert">{now.why}</p>
   {:else if its !== undefined}
-    {#if its.old && screen === undefined}<p role="status">Old: this is what was so at {timeInWords(its.time, undefined)}. Nothing newer is told.</p>{/if}
-    {#if stands !== undefined}<p role="status">{engine === undefined ? stands.engine : calledIn(engine, its.definitions.get(engine.of ?? ''))} stands since {timeInWords(stands.time)}: {asSentence(stands.why)} What is shown is of then.</p>{/if}
+    {#if its.old && screen === undefined}<p role="status">Old: this is what was so at {timeInWords(its.time, its.date)}. Nothing newer is told.</p>{/if}
+    {#if stands !== undefined}<p role="status">{engine === undefined ? stands.engine : calledIn(engine, its.definitions.get(engine.of ?? ''))} stands since {timeInWords(stands.time, its.date, its.time)}: {asSentence(stands.why)} What is shown is of then.</p>{/if}
     <div class:old={(its.old && screen === undefined) || stands !== undefined} class:both={drawn !== undefined && rows.length > 0}>
       {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} time={its.time} />{/if}
       {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} fills />{/if}

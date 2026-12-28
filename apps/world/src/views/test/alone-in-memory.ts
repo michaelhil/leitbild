@@ -21,10 +21,10 @@ export const aloneOn = (session: Session, definitions: Awaited<ReturnType<typeof
       return { send: () => undefined, close: () => closes.abort() }
     },
   })
-  const opened = async (sort: Sort, component: string | undefined, role: string | undefined, person = 'person two') => {
+  const opened = async (sort: Sort, component: string | undefined, role: string | undefined, person = 'person two', clock?: () => number) => {
     const looks: string[] = [], told: Alone[] = [], client = createClient({ transport: transport(person, looks), wait: () => new Promise(() => undefined), newName: () => `name-${names += 1}` })
     let first = (): void => undefined
-    const came = new Promise<void>(resolve => { first = resolve }), one = openAlone(client, { session: 'try-1', component, role }, sort, now => { told.push(now); first() })
+    const came = new Promise<void>(resolve => { first = resolve }), one = openAlone(client, { session: 'try-1', component, role }, sort, now => { told.push(now); first() }, undefined, clock)
     await came
     const last = (): Alone => told.at(-1)!
     return { client, looks, close: one.close, last, shows: (): Showing => { const now = last(); if ('why' in now) throw new Error(now.why); return now } }

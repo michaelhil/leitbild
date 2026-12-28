@@ -3,13 +3,14 @@
 
   type Message = { readonly time: number; readonly from: string; readonly to: string; readonly text: string }
   /** What was said between the desk of a line and its trains, the newest first, and what may be said to whom. */
-  const { messages, own, to, ready, date, say }: {
+  const { messages, own, to, ready, now, date, say }: {
     readonly messages: readonly Message[]
     /** How whoever reads this is called in the messages. */
     readonly own: string
     readonly to: readonly string[]
     /** Sentences that are often needed. */
     readonly ready: readonly string[]
+    readonly now: number
     readonly date: string | undefined
     /** Says it, and tells whether it was said. */
     readonly say: (to: string, text: string) => Promise<boolean>
@@ -23,7 +24,7 @@
   <h3>Messages</h3>
   <ol aria-live="polite">
     {#each messages as one, n (messages.length - n)}
-      <li><span class="quiet">{timeInWords(one.time, date)}</span> <strong>{one.from === own ? `You${to.length > 1 ? ` to ${one.to}` : ''}` : one.from}:</strong> {one.text}</li>
+      <li><span class="quiet">{timeInWords(one.time, date, now)}</span> <strong>{one.from === own ? `You${to.length > 1 ? ` to ${one.to}` : ''}` : one.from}:</strong> {one.text}</li>
     {:else}<li class="quiet">None yet.</li>{/each}
   </ol>
   <div class="row">{#each ready as words (words)}<button type="button" onclick={() => send(words)}>{words}</button>{/each}</div>

@@ -8,7 +8,7 @@
    * and with `shows` who is on it. Whoever may only hear it has no field.
    * What was said is data that others wrote: it stands here as text and as nothing else.
    */
-  const { held, visual, follows, lines, date, may, request }: PanelGiven = $props()
+  const { held, visual, follows, lines, time, date, may, request }: PanelGiven = $props()
   const said = $derived(spoken(lines, held.name)), texts = (name: string): readonly string[] => (Array.isArray(follows[name]) ? follows[name].map(String) : [])
   const onIt = $derived(texts('on it')), there = $derived(texts('there')), speaks = $derived(follows['free at'] === undefined ? undefined : String(follows.by ?? ''))
   let words = $state(''), sends = $state(false), list = $state<HTMLElement>()
@@ -31,7 +31,7 @@
   <p class="quiet">On it: {#each onIt as name, i (i)}{i > 0 ? ', ' : ''}<span class:there={there.includes(name)} title={there.includes(name) ? 'somebody is there' : 'nobody is there'}>{name}</span>{:else}nobody{/each}</p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <ol bind:this={list} role="log" aria-label="What was said" tabindex="0">
-    {#each said as one (one.n)}<li><span class="quiet">{timeInWords(one.time, date)}</span> <b>{one.by}</b> {one.words}</li>{:else}<li class="quiet">Nothing was said yet.</li>{/each}
+    {#each said as one (one.n)}<li><span class="quiet">{timeInWords(one.time, date, time)}</span> <b>{one.by}</b> {one.words}</li>{:else}<li class="quiet">Nothing was said yet.</li>{/each}
   </ol>
   {#if speaks !== undefined}<p class="quiet">{speaks} is speaking.</p>{/if}
   {#if may(held.name, String(visual.action))}<form onsubmit={say}><input type="text" aria-label="Words to say" autocomplete="off" bind:value={words} /><button disabled={sends || words.trim() === ''}>Say</button></form>{/if}

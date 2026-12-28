@@ -61,10 +61,10 @@ export const turned = (x: Data, turns: Turns): 'on' | 'off' | 'between' | null =
   if (typeof x !== 'number') return null
   return x <= (turns['off to'] ?? 0) ? 'off' : x >= (turns['on from'] ?? 0) ? 'on' : 'between'
 }
-/** The scale of units says kelvin; a drawing for people says degrees Celsius. A time of the session is said as the hour it was, so a row and
+/** The scale of units says kelvin; a drawing for people says degrees Celsius. A time of the session is said as the hour it was, with its day where that is another, so a row and
  *  a drawing write the same words, and none of it runs as a line. */
-const drawnAs = (x: Data, { unit, quantity, turns, share }: Pick<Binding, 'unit' | 'quantity'> & ReadAs, date: string | undefined): Observation['value'] => {
-  if (quantity === 'time') return typeof x === 'number' ? timeInWords(x, date) : null
+const drawnAs = (x: Data, { unit, quantity, turns, share }: Pick<Binding, 'unit' | 'quantity'> & ReadAs, date: string | undefined, now: number): Observation['value'] => {
+  if (quantity === 'time') return typeof x === 'number' ? timeInWords(x, date, now) : null
   if (turns !== undefined) return turned(x, turns)
   if (share !== undefined) return typeof x === 'number' ? Math.min(1, Math.max(0, (x - share['none at']) / (share['all at'] - share['none at']))) : null
   return typeof x === 'number' ? (unit === 'degC' && quantity === 'temperature' ? x - 273.15 : x) : typeof x === 'boolean' || typeof x === 'string' ? x : null
@@ -100,7 +100,7 @@ export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown
     return `CMD ${wanted === 'between' ? `${Math.round(100 * Number(order))} %` : states?.find(state => state.value === wanted)?.label ?? wanted}`
   }
   return bindingsOf(drawn, rows).map(binding => {
-    const { ref } = binding, source = sourceOf(binding), value = drawnAs(read(source), binding, date), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
+    const { ref } = binding, source = sourceOf(binding), value = drawnAs(read(source), binding, date, time), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
     const why = unfollowed(binding, value) ?? (typeof says === 'string' ? says : undefined)
     if (typeof value === 'number' && !stands) {
       const had = before.ran.get(ref) ?? [], last = had.at(-1)

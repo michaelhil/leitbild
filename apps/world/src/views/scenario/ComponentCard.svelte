@@ -46,7 +46,7 @@
 <section aria-label={held.name}>
   <h2>{definition === undefined ? held.name : calledIn(held, definition)} <span class="quiet">{held.name}</span></h2>
   {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
-  {#each stands as { engine, time, why } (engine)}<p class="wrong">{engine === held.name ? 'It' : called(engine)} stands since {timeInWords(time, reach.date)}: {asSentence(why)}{engine === held.name ? '' : ' What is shown of it is of then.'}</p>{/each}
+  {#each stands as { engine, time, why } (engine)}<p class="wrong">{engine === held.name ? 'It' : called(engine)} stands since {timeInWords(time, reach.date, reach.time)}: {asSentence(why)}{engine === held.name ? '' : ' What is shown of it is of then.'}</p>{/each}
   {#if off !== undefined}<p class="off">{off}</p>{/if}
   {#if alarmed !== undefined}<p class="alarmed" data-alarm={alarmed.priority}>{alarmedInWords(alarmed)}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
@@ -62,7 +62,7 @@
   <details ontoggle={async event => { if (event.currentTarget.open) lines = await linesAt(held.name) }}>
     <summary>Its last lines</summary>
     {#if lines?.done === false}<p class="wrong">{saidBy(lines)}</p>{/if}
-    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
+    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date, reach.time)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
   </details>
 </section>
 

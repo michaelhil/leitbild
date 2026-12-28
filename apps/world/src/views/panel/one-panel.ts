@@ -22,10 +22,10 @@ export const panelAlone = ({ held, definition, all, definitions, watches }: Show
 }
 /** What the panel reaches the session through: the one role the address says, which mostly only sees. `isScreen`: it stands on a screen of another
  *  site, which was told that nobody can work it: then nothing is offered and nothing is sent, whatever the role may. */
-export const reachAlone = (client: Client, session: string, { watches, definitions, time, old }: Showing, all: ReadonlyMap<string, Held>, isScreen = false): Reach => {
+export const reachAlone = (client: Client, session: string, { watches, definitions, time, date, old }: Showing, all: ReadonlyMap<string, Held>, isScreen = false): Reach => {
   const its = client.session(session), from = (component: string, action: string): string | undefined => isScreen ? undefined : roleFor(watches as readonly Watch[], component, action)
   return {
-    all, definitions, time, lines: linesOf(watches), date: all.get('/')?.session?.date, broken: old ? 'the way to the server is lost' : undefined,
+    all, definitions, time, lines: linesOf(watches), date, broken: old ? 'the way to the server is lost' : undefined,
     may: (component, action) => from(component, action) !== undefined,
     request: async (component, action, sent?: Named<Data>) => {
       const role = from(component, action)

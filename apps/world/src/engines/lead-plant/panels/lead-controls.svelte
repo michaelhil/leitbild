@@ -14,8 +14,8 @@
    * under the panel. All that comes and goes stands in boxes of a fixed height, so that no button moves under a finger.
    * While the unit's engine stands the panel says so and shows nothing else: what it held would be read as if it lived.
    */
-  const { held, definition, visual, all, definitions, date, broken, may, request, choose }: PanelGiven = $props()
-  const stands = $derived(standsWords(held, date))
+  const { held, definition, visual, all, definitions, time, date, broken, may, request, choose }: PanelGiven = $props()
+  const stands = $derived(standsWords(held, date, time))
   const parts = $derived(partsIn(held, all)), orders = $derived(orderedIn(parts)), unit = $derived(held.variables ?? {})
   const protection = $derived(protectionIn(held, all)), now = $derived(unitNow(unit, protection?.variables))
   /** The plant that holds the parts: where its definition says so, its panel shows the hours to a limit. */
