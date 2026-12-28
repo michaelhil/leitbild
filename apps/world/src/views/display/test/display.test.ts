@@ -99,3 +99,16 @@ test('a difference of two temperatures is in kelvin and nothing is taken from it
   expect(text!.lines.slice(1).map(line => line.text)).toEqual(['400.0 °C', 'Temperature difference -2.5 K'])
   expect(text!.title).toEndWith(' · 400.0 °C · Temperature difference -2.5 K')
 })
+
+test('since when something is so is an hour of the scenario, or the time since its start, in a row and in a drawing; how long it is stays a number', () => {
+  const since: Row = { label: 'Tripped since', ref: 'protection.tripped since', unit: 's', quantity: 'time', traced: true }, lasts: Row = { label: 'Pumps run on for', ref: 'protection.runs on', unit: 's', quantity: 'duration' }
+  const box = { ...drawn.nodes.find(({ id }) => id === 'sgA')!, bindings: [{ role: 'value' as const, ref: since.ref, unit: 's', quantity: 'time' as const }] }, drawing = { ...drawn, edges: [], nodes: [box] }
+  const said = (variables: object, date?: string) => {
+    const past = nothingBefore(), readings = readingsOf(drawing, [since, lasts], '/plant', new Map([['/plant/protection', { name: '/plant/protection', contains: [], variables } as never]]), 200, past, date)
+    return { row: readings.find(({ ref }) => ref === since.ref)!.value, lasts: readings.find(({ ref }) => ref === lasts.ref)!.value, drawn: drawingOf(drawing, readings).texts[0]!.lines.at(-1)!.text, ran: past.ran.has(since.ref) }
+  }
+  const tripped = { 'tripped since': 130, 'runs on': 70 }
+  expect(said(tripped, '2026-07-12T04:00:00.000Z')).toEqual({ row: '04:02:10', lasts: 70, drawn: '04:02:10', ran: false })
+  expect(said(tripped)).toEqual({ row: '00:02:10', lasts: 70, drawn: '00:02:10', ran: false })
+  expect(said({ 'tripped since': null }, '2026-07-12T04:00:00.000Z')).toEqual({ row: null, lasts: null, drawn: 'not set', ran: false })
+})

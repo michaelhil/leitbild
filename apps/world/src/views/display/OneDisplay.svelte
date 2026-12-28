@@ -16,7 +16,7 @@
   $effect(() => { const { close } = openAlone(client, at, ONE_DISPLAY, said => { now = said }); return close })
   const its = $derived(now === undefined || 'why' in now ? undefined : now), held = $derived(its?.held)
   const drawn = $derived(its?.definition?.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(its?.definition?.properties?.values?.is))
-  const readings = $derived(its === undefined || held === undefined ? [] : readingsOf(drawn, rows, shownBy(held), its.all, its.time, before))
+  const readings = $derived(its === undefined || held === undefined ? [] : readingsOf(drawn, rows, shownBy(held), its.all, its.time, before, its.all.get('/')?.session?.date))
   const ran = $derived((void readings, drawn === undefined || its === undefined ? undefined : ranOf(drawn, before, its.time)))
   /** The engine of what it shows stands: its numbers are of then. A screen has no word for that, so it is said here on a screen too. */
   const stands = $derived(its === undefined || held === undefined ? undefined : standsIn(shownBy(held), its.all)), engine = $derived(its?.all.get(stands?.engine ?? ''))
