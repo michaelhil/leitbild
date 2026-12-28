@@ -37,6 +37,7 @@
         "load-set-by-trip": "load-set-by-trip",
         "load-set-by-person": "load-set-by-person"
       }
-    }
+    },
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }
 }

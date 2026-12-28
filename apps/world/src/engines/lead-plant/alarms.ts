@@ -52,7 +52,7 @@ export const alarmsOf = (unit: LfrUnit, id: string, secondOf: (elapsedMs: number
     },
     /** Those that came and that nobody has acknowledged. */
     unseen: (protection: Protection): readonly string[] => [...eachOf(protection.snapshot())].filter(([, one]) => asks(one)).map(([rule]) => rule),
-    /** Every alarm and trip as it is with what waits. */
+    /** Every alarm and trip as it is with what waits. "follows from" is the plant's name of the cause: the engine says its component. */
     each: ({ protection, roles }: { readonly protection: Protection; readonly roles: ReadonlyMap<string, string> }): ReadonlyMap<string, Named<Data>> => {
       const all = eachOf(protection.snapshot()), stands = (rule: string): boolean => all.get(rule)?.active === true
       /** The alarm that stands and that this one follows from, the first of them where one follows from another. */
@@ -67,7 +67,7 @@ export const alarmsOf = (unit: LfrUnit, id: string, secondOf: (elapsedMs: number
           standing: one.active, acknowledged, 'acknowledged from': came && acknowledged ? roles.get(rule) ?? null : null, why: came ? one.message : '',
           since: one.lastActiveElapsedMs === undefined ? null : secondOf(one.lastActiveElapsedMs),
           'gone at': one.active || one.lastClearedElapsedMs === undefined ? null : secondOf(one.lastClearedElapsedMs),
-          times: one.occurrenceCount, 'follows from': cause === undefined ? null : all.get(cause)!.title, ...(one.kind === 'trip' ? { 'came first': one.active && one.firstOut } : {}),
+          times: one.occurrenceCount, 'follows from': cause ?? null, ...(one.kind === 'trip' ? { 'came first': one.active && one.firstOut } : {}),
         }]
       }))
     },

@@ -58,6 +58,7 @@
         "missing-steam": "missing-steam",
         "tube-break": "tube-break"
       }
-    }
+    },
+    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
   }
 }

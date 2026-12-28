@@ -33,6 +33,7 @@
         "opened-by-springs": "opened-by-springs",
         "set-by-person": "set-by-person"
       }
-    }
+    },
+    "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] }
   }
 }

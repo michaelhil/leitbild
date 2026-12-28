@@ -46,6 +46,7 @@
         "argon-vent": "argon-vent",
         "argon-store": "argon-store"
       }
-    }
+    },
+    "3d": { "body": "lead-pool-vessel", "size": [6.4, 6.4, 10.1] }
   }
 }

@@ -130,6 +130,7 @@
         "inlet-from-bottom": "inlet-from-bottom",
         "rod-demand": "rod-demand"
       }
-    }
+    },
+    "3d": { "body": "lead-core-assembly", "size": [0.3, 0.2, 2.1] }
   }
 }

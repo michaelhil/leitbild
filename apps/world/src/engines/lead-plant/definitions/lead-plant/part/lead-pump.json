@@ -30,6 +30,7 @@
         "run": "run",
         "speed-demand": "speed-demand"
       }
-    }
+    },
+    "3d": { "body": "lead-coolant-pump", "size": [0.8, 0.8, 6.4] }
   }
 }

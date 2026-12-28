@@ -8,5 +8,8 @@
     "pressure": { "means": "Pressure.", "sort": "number", "unit": "MPa" },
     "level": { "means": "Level.", "sort": "number", "unit": "%" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "temperature": "temperature", "pressure": "pressure", "level": "level" } } }
+  "visuals": {
+    "text": { "shows": { "label": "label", "temperature": "temperature", "pressure": "pressure", "level": "level" } },
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
+  }
 }

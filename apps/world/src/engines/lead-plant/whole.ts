@@ -14,7 +14,7 @@ export const wholeOf = (unit: LfrUnit, id: string, secondOf: (elapsedMs: number)
   const now = (projectUnit(blank, unit, EPOCH, EPOCH).pluginData as unknown as { readonly projection: LfrProjection }).projection
   return {
     state: lfrStatusLabel(now), tripped: now.tripped, 'tripped by': now.firstCause ?? null, 'stood at trip': now.stoodAtTrip ?? null, 'shut down': now.shutDown, 'starting up': now.startingUp,
-    'steam generators': now.steamGenerators ?? null, lead: now.lead ?? null, outlets: now.outlets ?? null, inlets: now.inlets ?? null,
+    leading: list(now.fields.map(({ label, value }) => ({ label, value }))), 'steam generators': now.steamGenerators ?? null, lead: now.lead ?? null, outlets: now.outlets ?? null, inlets: now.inlets ?? null,
     first: now.first === undefined ? null : now.first.title === undefined ? now.first.text : `${now.first.title}: ${now.first.text}`,
     asks: list(now.asks), facts: list(now.facts), procedure: now.procedure === undefined ? null : `${now.procedure.id} ${now.procedure.title}`,
     sheet: list(unit.sheet().map(({ elapsedMs, ...line }) => ({ time: secondOf(elapsedMs), ...line }))),

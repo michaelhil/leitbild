@@ -7,5 +7,8 @@
     "heat": { "means": "Heat to the air.", "sort": "number", "unit": "kW" },
     "vessel-temperature": { "means": "Vessel wall temperature.", "sort": "number", "unit": "K" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "heat": "heat", "vessel-temperature": "vessel-temperature" } } }
+  "visuals": {
+    "text": { "shows": { "label": "label", "heat": "heat", "vessel-temperature": "vessel-temperature" } },
+    "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] }
+  }
 }

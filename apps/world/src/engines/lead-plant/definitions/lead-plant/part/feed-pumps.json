@@ -18,6 +18,7 @@
     "set feed demand": { "means": "Feedwater asked for, between 0 and 100 %.", "with": { "to": { "means": "Feedwater asked for.", "sort": "number", "unit": "%" } } }
   },
   "visuals": {
-    "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running", "feed-automatic": "feed-automatic", "feed-demand": "feed-demand" } }
+    "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running", "feed-automatic": "feed-automatic", "feed-demand": "feed-demand" } },
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }
 }

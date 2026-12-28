@@ -50,10 +50,10 @@
     "sea": { "of": "lead-plant/part/boundary", "parameters": { "part": "SEA", "label": "Sea water intake" } },
     "sp": { "of": "lead-plant/part/sea-pumps", "parameters": { "part": "SP", "label": "Sea water pumps" } },
     "outfall": { "of": "lead-plant/part/discharge", "parameters": { "part": "OUTFALL", "label": "Sea water outfall" } },
-    "air": { "of": "lead-plant/part/boundary", "parameters": { "part": "AIR", "label": "Outside air" } },
+    "air": { "of": "lead-plant/part/boundary of vessel-air-cooling", "parameters": { "part": "AIR", "label": "Outside air" } },
     "dmp": { "of": "lead-plant/part/dampers", "parameters": { "part": "DMP", "label": "Air dampers" } },
     "rvac": { "of": "lead-plant/part/vessel-cooling", "parameters": { "part": "RVAC", "label": "Air cooling of the vessel" } },
-    "stack": { "of": "lead-plant/part/discharge", "parameters": { "part": "STACK", "label": "Air stack" } },
+    "stack": { "of": "lead-plant/part/discharge of vessel-air-cooling", "parameters": { "part": "STACK", "label": "Air stack" } },
     "vessel": { "of": "lead-plant/part/vessel-auxiliaries", "parameters": { "part": "VESSEL", "label": "Lead heating and cover gas" } },
     "ox": { "of": "lead-plant/part/lead-oxygen", "parameters": { "part": "OX", "label": "Oxygen in the lead" } },
     "rt": { "of": "lead-plant/part/relief-tank", "parameters": { "part": "RT", "label": "Relief tank of the vessel" } },
@@ -66,5 +66,6 @@
     "bata": { "of": "lead-plant/part/battery", "parameters": { "part": "BATA", "label": "Battery A" } },
     "batb": { "of": "lead-plant/part/battery", "parameters": { "part": "BATB", "label": "Battery B" } },
     "prot": { "of": "lead-plant/part/protection", "parameters": { "part": "PROT", "label": "Reactor protection" } }
-  }
+  },
+  "visuals": { "panel": { "code": "lead-between" } }
 }

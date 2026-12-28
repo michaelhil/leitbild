@@ -10,6 +10,7 @@ import { COMMON, read } from '@shared/components'
 import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
 import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts } from '../../../plugins/lfr-1/model.ts'
 import type { Condition, Rule } from '../../../plugins/lfr-1/plant-kit.ts'
+import { sharedComponentOf } from '../../../plugins/lfr-1/shared-components.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { ALARMS as LISTS, ALARM as BASE_ALARM } from '../../alarms.ts'
@@ -41,13 +42,42 @@ const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...orde
 /** The readings of a part as a card shows them, each row by the name of its variable. */
 const shownOf = (part: Part): Named<string> => Object.fromEntries(part.variables.flatMap(said => { const word = words.get(part.kind)!.get(localOf(said.path)); return word === undefined ? [] : [[word.name, word.name] as const] }))
 
+/** The sorts of part of which some are a shared component's body and others are none, or another's: the air inlet among the boundaries. */
+const mixed = new Set(graph.components.filter(part => new Set(graph.components.filter(one => one.kind === part.kind).map(one => sharedComponentOf(String(one.id)))).size > 1).map(part => part.kind))
+/** The definition of a part: that of its sort, and one of its own where the sort alone does not say which body it is. */
+const sortOf = (part: Part): string => { const body = sharedComponentOf(String(part.id)); return mixed.has(part.kind) && body !== undefined ? `${definitionOf(part)} of ${body}` : definitionOf(part) }
 /** One part of each definition: those with the same definition have the same readings and controls, or none of this is written. */
 const sorts = new Map<string, Part>()
 for (const part of graph.components) {
-  const name = definitionOf(part), one = sorts.get(name) ?? part
+  const name = sortOf(part), one = sorts.get(name) ?? part
   const same = (of: Part): string => JSON.stringify([of.variables.map(said => localOf(said.path)).sort(), actionsOf(of)])
   if (same(one) !== same(part)) throw new Error(`${part.id} and ${one.id} are both ${name} and have not the same readings and controls`)
   sorts.set(name, one)
+}
+
+/** How long, wide and high each shared component is, in metres: what a view draws that has not got its body. Each from the component's
+ *  own facts (packages/components/src/common/<name>/component.toml), which are our own choice; the two marked are reckoned. */
+const SIZES: { readonly [component: string]: readonly [number, number, number] } = {
+  'lead-coolant-pump': [0.8, 0.8, 6.4],               // head-diameter, length
+  'lead-core-assembly': [0.3, 0.2, 2.1],              // one assembly: across corners, across-flats, length
+  'lead-oxygen-station': [0.4, 0.4, 4.4],             // flange-width, length
+  'lead-plant-reactor-building': [28, 24, 15.6],      // length, width, height over the ground
+  'lead-plant-turbine-hall': [108, 36, 20],           // length, width, height over the ground
+  'lead-pool-vessel': [6.4, 6.4, 10.1],               // guard-diameter, height from its lowest point to the top of the drives
+  'lead-relief-system': [3.2, 2, 3.7],                // reckoned: the tank (tank-inside, tank-height) with its filter beside it; the pipes to it are left out
+  'lead-shutdown-rods': [0.7, 0.3, 9.5],              // both rods side by side: drive-pitch and drive-width, length
+  'live-steam-feedwater-heater': [10.2, 1.1, 1.8],    // length, shell-diameter, height to the top of the shell
+  'spiral-tube-steam-generator': [1.2, 1.2, 5.5],     // flange-diameter, length
+  'vessel-air-cooling': [18.3, 14.3, 40.8],           // reckoned: the stack's top (28 m) over the pit's floor (12.8 m under the ground), the ducts as its drawing lays them
+}
+/** The shared component whose body a sort of part is, where one describes all its parts: the card of such a part opens it in 3D. */
+const bodyOf = (part: Part): { readonly '3d'?: { readonly body: string; readonly size: readonly [number, number, number] } } => {
+  const described = new Set(graph.components.filter(one => sortOf(one) === sortOf(part)).map(one => sharedComponentOf(String(one.id))))
+  const [body] = [...described]
+  if (described.size !== 1 || body === undefined) return {}
+  const size = SIZES[body]
+  if (size === undefined) throw new Error(`${body} is the body of ${part.id}, and this tool has no size of it`)
+  return { '3d': { body, size } }
 }
 
 /** The parts whose readings a rule judges. */
@@ -87,12 +117,14 @@ export const definitions: readonly Definition[] = [
   },
   ...[...sorts].map(([name, part]): Definition => ({
     form, name, of: PART, means: `A part of the lead-cooled plant: ${kebab(String(part.kind).replace(/^lfr/, '')).replaceAll('-', ' ')}. Its readings are told as its meters show them.`,
-    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: { shows: { label: 'label', ...shownOf(part) } } },
+    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: { shows: { label: 'label', ...shownOf(part) } }, ...bodyOf(part) },
   })),
   {
     form, name: 'lead-plant/plant',
     means: 'The plant of one lead-cooled unit with its parts, each a component of its own: the core, the pools of lead, eight steam generators and lead pumps, the turbine, the air cooling of the vessel. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',
-    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [nameOf(part), { of: definitionOf(part), parameters: { part: String(part.id), label: part.label } }])),
+    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [nameOf(part), { of: sortOf(part), parameters: { part: String(part.id), label: part.label } }])),
+    // The page between hot and frozen: how many hours the lead has to each limit, and the log sheet of every hour since the shutdown.
+    visuals: { panel: { code: 'lead-between' } },
   },
   {
     form, name: ALARM, of: BASE_ALARM, means: 'One alarm of a lead-cooled unit. It goes when what raised it is gone, and needs no reset. Its words say what is wrong and what to do.',
@@ -100,7 +132,7 @@ export const definitions: readonly Definition[] = [
       alarm: { means: 'Which alarm it is, by its name in the plant\'s own rules.', sort: 'text' },
       'part of': { means: 'The part of the plant it belongs to, as the alarm list groups them.', sort: 'text' },
     },
-    variables: { 'follows from': text('The alarm that stands and that this one follows from, by its label. Not set: it follows from none that stands.') },
+    variables: { 'follows from': { sort: 'name', means: 'The alarm or trip that stands and that this one follows from, the first of them where one follows from another: a list puts it under that one. Not set: it follows from none that stands.' } },
   },
   {
     form, name: TRIP, of: ALARM, means: 'One trip of a lead-cooled unit: what its protection does by itself, and why. All trips are reset together, by the list they stand in.',
@@ -121,6 +153,8 @@ export const definitions: readonly Definition[] = [
     form, name: EVENTS,
     means: `What can happen to a lead-cooled unit, for whoever leads an exercise: ${Object.values(lfrEventGroups).map(group => group[0]!.toLowerCase() + group.slice(1)).join('; ')}. It has no variable: what was let happen shows only in what the plant then does. Put it beside the unit, and leave it out of the role of whoever operates the plant.`,
     actions: Object.fromEntries(lfrEvents.map(({ id, label, what }) => [id, { means: `${sentence(label)} ${sentence(what)}` }])),
+    // It has no place on a map: its panel opens by itself for whoever sees it.
+    visuals: { panel: { code: 'lead-events', opens: 'by itself' } },
   },
   {
     form, name: 'lead-plant/unit',
@@ -137,6 +171,7 @@ export const definitions: readonly Definition[] = [
       'stood at trip': text('Which alarms stood when the trip came. Not set: no trip stands.'),
       'shut down': yes('Whether the reactor is shut down.'),
       'starting up': yes('Whether a start goes on.'),
+      leading: data('The few readings that say most of the unit as it stands now, others at power, shut down and in a start: a list of label and value, the value in words with its unit.'),
       'steam generators': text('Which of the eight are in service, which are isolated, and what an alarm has found wrong with one.'),
       lead: text('The coldest lead and where it is, and whether the lead gains or loses heat now.'),
       outlets: text('What the two thermometers at the core outlet read, and which the rods go by. Not set while the reactor is shut down.'),
@@ -153,9 +188,10 @@ export const definitions: readonly Definition[] = [
     visuals: {
       map: { symbol: 'atom', colour: '#5b6770', shows: { label: 'label' } },
       text: { shows: { label: 'label', state: 'state', 'tripped by': 'tripped by', first: 'first', 'steam generators': 'steam generators', lead: 'lead', procedure: 'procedure' } },
+      panel: { code: 'lead-controls' },
     },
     contains: {
-      plant: { of: 'lead-plant/plant' }, protection: { of: PROTECTION }, alarms: { of: LIST },
+      plant: { of: 'lead-plant/plant' }, protection: { of: PROTECTION }, alarms: { of: LIST }, procedures: { of: 'lead-plant/procedures' },
       log: { of: 'tools/log', parameters: { of: [...leading, 'protection.standing', 'alarms.standing', 'alarms.not acknowledged'], every: 5 } },
     },
   },

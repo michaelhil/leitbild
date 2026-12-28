@@ -18,6 +18,7 @@
         "steam-valve-position": "steam-valve-position",
         "shell-pressure": "shell-pressure"
       }
-    }
+    },
+    "3d": { "body": "live-steam-feedwater-heater", "size": [10.2, 1.1, 1.8] }
   }
 }

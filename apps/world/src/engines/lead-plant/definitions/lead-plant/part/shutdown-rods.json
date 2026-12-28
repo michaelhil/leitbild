@@ -26,6 +26,7 @@
         "light-rods-in": "light-rods-in",
         "draw": "draw"
       }
-    }
+    },
+    "3d": { "body": "lead-shutdown-rods", "size": [0.7, 0.3, 9.5] }
   }
 }

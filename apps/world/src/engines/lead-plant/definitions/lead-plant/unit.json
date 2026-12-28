@@ -22,6 +22,10 @@
     "stood at trip": { "means": "Which alarms stood when the trip came. Not set: no trip stands.", "sort": "text" },
     "shut down": { "means": "Whether the reactor is shut down.", "sort": "true or false" },
     "starting up": { "means": "Whether a start goes on.", "sort": "true or false" },
+    "leading": {
+      "means": "The few readings that say most of the unit as it stands now, others at power, shut down and in a start: a list of label and value, the value in words with its unit.",
+      "sort": "data"
+    },
     "steam generators": { "means": "Which of the eight are in service, which are isolated, and what an alarm has found wrong with one.", "sort": "text" },
     "lead": { "means": "The coldest lead and where it is, and whether the lead gains or loses heat now.", "sort": "text" },
     "outlets": { "means": "What the two thermometers at the core outlet read, and which the rods go by. Not set while the reactor is shut down.", "sort": "text" },
@@ -65,12 +69,14 @@
         "lead": "lead",
         "procedure": "procedure"
       }
-    }
+    },
+    "panel": { "code": "lead-controls" }
   },
   "contains": {
     "plant": { "of": "lead-plant/plant" },
     "protection": { "of": "lead-plant/protection" },
     "alarms": { "of": "lead-plant/alarms" },
+    "procedures": { "of": "lead-plant/procedures" },
     "log": {
       "of": "tools/log",
       "parameters": {

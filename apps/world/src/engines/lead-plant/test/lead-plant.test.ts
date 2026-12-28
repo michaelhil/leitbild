@@ -125,7 +125,7 @@ test('alarms: each says what it follows from; whoever acknowledges a cause has s
   await pass(30)
   const all = (await look(alarms)).seen.contains as { readonly [name: string]: { readonly variables: { readonly [name: string]: unknown } } }
   const standing = Object.entries(all).filter(([, alarm]) => alarm.variables.standing === true)
-  expect(standing.filter(([, alarm]) => alarm.variables['follows from'] === 'Bus A without power').map(([name]) => name)).toEqual(['alarm-pump-off-1', 'alarm-pump-off-3', 'alarm-pump-off-5', 'alarm-pump-off-7', 'alarm-sea-pump-a'])
+  expect(standing.filter(([, alarm]) => alarm.variables['follows from'] === `${alarms}/alarm-bus-a`).map(([name]) => name)).toEqual(['alarm-pump-off-1', 'alarm-pump-off-3', 'alarm-pump-off-5', 'alarm-pump-off-7', 'alarm-sea-pump-a'])
   expect(all['alarm-bus-a']!.variables).toMatchObject({ standing: true, acknowledged: false, 'follows from': null, times: 1 })
   const asking = (await variables(alarms))['not acknowledged'] as number
   expect(await act(`${alarms}/alarm-bus-a`, 'acknowledge')).toMatchObject({ done: true, now: { variables: { acknowledged: true, 'acknowledged from': '/desk' } } })

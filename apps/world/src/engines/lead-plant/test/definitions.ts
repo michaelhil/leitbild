@@ -8,11 +8,12 @@ import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as log } from '../../log/engine.ts'
 import { engine as moment } from '../../moment/engine.ts'
+import { engine as procedure } from '../../procedure/engine.ts'
 import { engine as leadPlant } from '../engine.ts'
 
 const source = join(import.meta.dir, '../../..')
 const folders = [join(source, 'scenarios'), ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(join(source, 'engines'))].map(file => join(source, 'engines', file.split(/[\\/]/)[0]!, 'definitions')))]
-export const code = { guide, log, moment, 'lead-plant': leadPlant }
+export const code = { guide, log, moment, procedure, 'lead-plant': leadPlant }
 export const files = filesIn([join(source, 'engines')])
 const form = 'definition/1' as const
 
@@ -30,7 +31,7 @@ export const thirdDay: Definition = {
 export const exercise: Definition = {
   form, name: 'tools/lead unit with a crew', means: 'One lead-cooled unit, a crew at its desk, and an instructor.',
   contains: {
-    crew: { of: 'people/desk', role: { sees: ['unit'], requests: ['unit'], changes: [] } },
+    crew: { of: 'people/desk', role: { sees: ['unit'], requests: ['unit'], changes: ['unit/procedures'] } },
     instructor: { of: 'people/desk', role: { for: ['person'] } },
     unit: { of: 'lead-plant/unit' }, events: { of: 'lead-plant/events' },
   },

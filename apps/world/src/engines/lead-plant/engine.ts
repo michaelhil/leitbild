@@ -129,7 +129,8 @@ export const engine: EngineCode = async started => {
         out[name] = said
       }
       const each = alarms.each(alarms.with(answeredIn(waits)))
-      for (const [id, name] of named) out[name] = each.get(id)!
+      // Under which one an alarm stands, by that one's component: a list puts followers under their cause by it.
+      for (const [id, name] of named) { const one = each.get(id)!, cause = one['follows from']; out[name] = typeof cause === 'string' ? { ...one, 'follows from': named.get(cause)! } : one }
       // The lists say of them what every list of alarms says.
       Object.assign(out, tellAlarms({ ...started, moves: [...listed.keys()], component: name => { const one = listed.get(name); return one === undefined ? undefined : { ...one, variables: { ...one.variables, ...out[name] } } } }, 0, {}))
       if (trips !== undefined) {

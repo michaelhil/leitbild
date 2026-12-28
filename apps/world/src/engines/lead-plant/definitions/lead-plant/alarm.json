@@ -8,6 +8,9 @@
     "part of": { "means": "The part of the plant it belongs to, as the alarm list groups them.", "sort": "text" }
   },
   "variables": {
-    "follows from": { "means": "The alarm that stands and that this one follows from, by its label. Not set: it follows from none that stands.", "sort": "text" }
+    "follows from": {
+      "sort": "name",
+      "means": "The alarm or trip that stands and that this one follows from, the first of them where one follows from another: a list puts it under that one. Not set: it follows from none that stands."
+    }
   }
 }

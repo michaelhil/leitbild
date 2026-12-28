@@ -71,5 +71,6 @@
     "air-stops": { "means": "The seal is tight again. No more air gets into the lead." },
     "oxygen-sensor-off": { "means": "Oxygen sensor 1 reads low. It shows about a third of the oxygen there is." },
     "oxygen-sensor-changed": { "means": "Oxygen sensor 1 changed. It shows what is there again." }
-  }
+  },
+  "visuals": { "panel": { "code": "lead-events", "opens": "by itself" } }
 }

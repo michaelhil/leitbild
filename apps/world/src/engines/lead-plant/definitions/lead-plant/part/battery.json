@@ -4,5 +4,5 @@
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: battery. Its readings are told as its meters show them.",
   "variables": { "charge": { "means": "Charge.", "sort": "number", "unit": "%" } },
-  "visuals": { "text": { "shows": { "label": "label", "charge": "charge" } } }
+  "visuals": { "text": { "shows": { "label": "label", "charge": "charge" } }, "3d": { "body": "lead-plant-reactor-building", "size": [28, 24, 15.6] } }
 }
