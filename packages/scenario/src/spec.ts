@@ -65,6 +65,8 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
   else if (Array.isArray(x)) x.forEach((item, i) => one(says[0], item, `${here}[${i}]`))
   else wrong(faults, here, `${show(x)} is not a list`)
 }
+/** For what an engine computed, when it gives it and when a session wrote it down: limits are for what agents say, and it may pass them. */
+export const withoutLimits = ({ limits: _limits, ...more }: Spec): Spec => more
 /** Data against what a definition says of it (6). */
 export const checkData = (spec: Spec, x: unknown): Checked<Data> => {
   const faults: Fault[] = []
@@ -82,15 +84,18 @@ const forEngine: Check<readonly ['engine']> = (x, here, faults) => {
   return ['engine']
 }
 // A unit is a text here: whoever writes definitions holds it to the table of units.
-export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
+const specBy = (byEngine: boolean): Shape<Spec> => shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
   known: dataWithNames, for: forEngine }, ['means'], (read, here, faults) => {
   const says = sortOf(read)
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')
   if (read.limits !== undefined && says !== 'number' && says[0] !== 'number') wrong(faults, under(here, "limits"), 'limits are for a number')
   const { 'one of': all, ...alone } = read
   all?.forEach((item, i) => fits({ ...alone, sort: typeof says === 'string' ? says : says[0] }, item, under(here, `one of[${i}]`), faults))
-  if (read.is !== undefined) fits(read, read.is, under(here, "is"), faults)
+  if (read.is !== undefined) fits(byEngine ? withoutLimits(read) : read, read.is, under(here, "is"), faults)
 })
+export const spec = specBy(false)
+/** Of a variable in a definition that a session wrote. */
+export const specKept = specBy(true)
 /** Of a property, a parameter and what is sent with an action, which are for all. */
 export const specForAll: Check<Spec> = (x, here, faults) => {
   const read = spec(x, here, faults)

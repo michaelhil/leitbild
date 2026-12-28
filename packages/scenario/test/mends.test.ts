@@ -1,6 +1,6 @@
 // What the model was found to say and the package did not do, each held by a test.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Done, type EngineCode, type Given, definitionsInMemory } from '../src/index.ts'
+import { type Answer, type Definition, type Done, type EngineCode, type Given, checkDefinition, definitionsInMemory } from '../src/index.ts'
 import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', deskOf = (role: object): object => definition('a/desk', means, { role: { for: ['person', 'engine'], ...role } })
@@ -267,4 +267,38 @@ test('5, 37: what an engine gives is held to "one of" as to its sort, of a list 
     expect(seen.engine.stands?.why).toBe(why as never)
     expect(seen.variables).toMatchObject(why === undefined ? variables : { lamps: [], shines: 'off' })
   }
+})
+
+test('6, 69: what an engine computed past a limit is kept, starts again, and goes on; what a person or an AI says is held to the limits', async () => {
+  const warm: EngineCode = () => ({ compute: (to, read) => ({ variables: { [read.engine]: { heat: to > 0 ? 12 + to / 100 : read.component(read.engine)!.variables.heat! } } }) })
+  const variables = { heat: { is: 1, limits: [0, 10], means } }, lamp = { code: 'warm', moves: [] }
+  const said = [deskOf({ sees: ['.'], requests: ['.'], changes: ['.'] }), definition('a/lamp', means, { engine: lamp, variables }), scenario('a/one', { lamp: { of: 'a/lamp' }, amb: { of: 'road/ambulance' } }),
+    // The scenario itself is an engine too: what it computed stands at the top of what is kept.
+    scenario('a/whole', { amb: { of: 'road/ambulance' } }, { engine: lamp, variables })]
+  for (const [name, where] of [['a/one', '/lamp'], ['a/whole', '/']] as const) {
+    const given = { code: { ...code, warm } }, { session, port } = await atDesk(name, said, given), heat = async (of: Awaited<ReturnType<typeof atDesk>>): Promise<unknown> => ((await of.look(where)) as unknown as { seen: { variables: { heat: number } } }).seen.variables.heat
+    await session.pass(1)
+    done(await session.request(ONE, { from, component: '/', action: 'keep', with: { as: 'agent/one/warm', means } }))
+    const again = await atDesk('agent/one/warm', [], { ...given, definitions: port, name: 'try-2' })
+    expect(await heat(again)).toBeCloseTo(12.01, 6)
+    await again.session.pass(1)
+    expect(await heat(again)).toBeGreaterThan(12)
+    // It is set back, rests and goes on.
+    await again.session.keepItself(5); await again.session.pass(2)
+    const { seen } = done(await again.session.look(ONE, { from, component: '/' })) as unknown as { seen: { session: { 'goes back to': number[] } } }
+    done(await again.session.request(ONE, { from, component: '/', action: 'set', with: { of: `session/try-2/time ${seen.session['goes back to'][0]}` } }))
+    await again.session.rest()
+    expect(await heat(again)).toBeGreaterThan(12)
+
+    // A scenario over what was kept, written by hand: it may leave the 12 as it is, and says no other past the limits.
+    const over = (heat?: number): object => ({ form: 'definition/1', name: 'a/over', means, contains: { instructor: { of: 'site/instructor' }, old: { of: 'agent/one/warm', ...(heat === undefined ? {} : where === '/' ? { variables: { heat } } : { contains: { lamp: { variables: { heat } } } }) } } })
+    for (const [heat, why] of [[undefined, undefined], [9, undefined], [11, 'heat: 11 is outside its limits']] as const) {
+      const kept = (await port.read('agent/one/warm'))!, { answer } = await begin('a/over', [...said, kept, over(heat)], { code: given.code, name: 'try-3' })
+      if (why === undefined) done(answer); else refused(answer, 'data', why)
+    }
+    refused(await session.request(ONE, { from, component: where, action: 'set', with: { variables: { heat: 11 } } }), 'data', 'heat: 11 is outside its limits')
+  }
+  // No file that people write passes for one a session wrote.
+  const by = (name: string, more: object): unknown => checkDefinition({ form: 'definition/1', name, means, variables: { heat: { is: 12, limits: [0, 10], means } }, ...more }).faults?.map(fault => fault.in)
+  expect([by('a/lamp', {}), by('a/lamp', { kept: true }), by('agent/one/lamp', {}), by('agent/one/lamp', { kept: true })]).toEqual([['variables.heat.is'], ['name'], ['variables.heat.is'], undefined])
 })

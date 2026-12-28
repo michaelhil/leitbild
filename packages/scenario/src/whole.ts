@@ -16,7 +16,9 @@ export const whoOf = (agent: Agent): Who => {
 }
 
 /** `ofs`: the names, with no numbers, of the definition and of every definition it is of: an engine that moves one moves it (7). */
-export type Whole = { readonly definition: Definition; readonly ofs: readonly string[] }
+export type Whole = { readonly definition: Definition; readonly ofs: readonly string[]
+  /** The definition as it is written, and every one it is of, each saying only what differs. */
+  readonly all: readonly Definition[] }
 export type Reader = {
   /** The definition of this name, or the one given, whole; or why there is none for this agent. With no agent, the session reads. */
   whole(name: string | Definition, who?: Who): Promise<Whole | string>
@@ -59,17 +61,16 @@ export const isFor = (definition: Pick<Definition, 'name' | 'for'>, keeps: strin
     && (keeps === whose || definition.for?.includes(keeps) === true))
 }
 
-type All = Whole & { readonly all: readonly Definition[] }
 export const readerOf = (definitions: Definitions, session: string): Reader => {
   // By name with its number: what is written under a number is never written again (8).
-  const held = new Map<string, All>()
+  const held = new Map<string, Whole>()
   const read = async (name: string): Promise<Definition | undefined> => held.get(name)?.all[0] ?? await definitions.read(name)
   const numbered = async <T extends Definition | Use>(said: T): Promise<T> => {
     const now = new Map<string, string>()
     for (const name of namesIn(said)) if (!name.includes('#') && !now.has(name)) now.set(name, await definitions.find(name) ?? name)
     return now.size === 0 ? said : naming(said, name => now.get(name) ?? name)
   }
-  const make = async (raw: Definition, chain: readonly string[]): Promise<All | string> => {
+  const make = async (raw: Definition, chain: readonly string[]): Promise<Whole | string> => {
     const found = held.get(raw.name), own = plainName(raw.name)
     if (found !== undefined) return found
     if (chain.includes(own)) return `the definition ${own} is of itself`
