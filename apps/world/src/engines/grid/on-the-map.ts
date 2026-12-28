@@ -36,13 +36,19 @@ const lineLook = (shown: Shown, pointed: boolean): Look | undefined => {
   if (isNone && !pointed) return undefined
   return { ...plain, of: isNone || stands === 'tripped' || stands === 'open' ? 'broken' : 'line', from: pointed || urgent || nominal >= 300 ? 0 : 5.5, colour: COLOURS[stands], size: widthOf(nominal) + (urgent ? 1 : 0) }
 }
+/** A unit of so many MW and more is seen from far away. */
+const LARGE = 300
 const pointLook = (shown: Shown): Look | undefined => {
   const { visual, follows } = shown, colour = colourIn(shown), of = 'point' as const
   switch (visual.as) {
     // One with no power is hollow.
     case 'bus': return follows.powered === false ? { of, from: 5.5, colour: WHITE, size: 2.5, fill: 1, edge: RED, wide: 1.5 } : { ...plain, of, from: numberIn(follows, 'nominal') >= 300 ? 0 : 5.5, colour, size: 2.5 }
-    case 'unit': return { of, from: 7, colour: follows.is === 'tripped' ? RED : follows.is === 'offline' ? GREY : colour, size: 4, fill: 1, edge: WHITE, wide: 1.5 }
-    case 'load': return { of, from: 8, colour, size: 3.5, fill: 1, edge: WHITE, wide: 1.5 }
+    // Its area is what it is built to give, and it is the fuller the more of that it gives.
+    case 'unit': {
+      const capacity = numberIn(follows, 'capacity'), isTripped = follows.is === 'tripped', now = isTripped ? RED : follows.is === 'offline' ? GREY : colour
+      return { of, from: isTripped || capacity >= LARGE ? 0 : 7, colour: now, size: 2 + 0.25 * Math.sqrt(capacity), fill: 0.2 + 0.8 * Math.min(1, Math.max(0, capacity === 0 ? 0 : numberIn(follows, 'output') / capacity)), edge: now, wide: 1.5 }
+    }
+    case 'load': return { of, from: 8, colour: numberIn(follows, 'served') < numberIn(follows, 'demand') - 0.05 ? RED : colour, size: 3.5, fill: 1, edge: WHITE, wide: 1.5 }
     default: return undefined
   }
 }

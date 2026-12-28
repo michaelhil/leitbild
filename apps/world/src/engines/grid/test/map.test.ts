@@ -44,5 +44,13 @@ test('a line is written the way its power flows, and says that nothing does wher
 test('a bus with no power is hollow', () => {
   const [on, off] = [true, false].map(powered => looks(of(bus, '/g/buses/b', { powered, nominal: 420 }))!)
   expect(off!.colour).not.toBe(on!.colour); expect(off!.wide).toBeGreaterThan(on!.wide)
-  expect([looks(of(generator, '/g/generators/u', { is: 'online' }))!.from, looks(of(load, '/g/loads/l', {}))!.from]).toEqual([7, 8])
+})
+
+test('a unit is as large as what it is built to give and as full as what it gives, and a load that is not served whole is red', () => {
+  const unit = (follows: Named<Data>) => looks(of(generator, '/g/generators/u', { is: 'online', capacity: 100, output: 50, ...follows }))!
+  expect(unit({ capacity: 1200 }).size).toBeGreaterThan(2 * unit({}).size); expect(unit({ output: 100 }).fill).toBe(1); expect(unit({ output: 0 }).fill).toBeLessThan(unit({}).fill)
+  expect([unit({}).from, unit({ capacity: 1200 }).from, unit({ is: 'tripped' }).from]).toEqual([7, 0, 0])
+  expect(new Set([unit({}), unit({ is: 'offline' }), unit({ is: 'tripped' })].map(({ colour }) => colour)).size).toBe(3)
+  const [whole, shed] = [20, 12].map(served => looks(of(load, '/g/loads/l', { demand: 20, served }))!)
+  expect(whole!.colour).toBe(load.visuals.map.colour); expect(shed!.colour).not.toBe(whole!.colour)
 })
