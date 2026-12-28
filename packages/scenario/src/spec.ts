@@ -27,7 +27,7 @@ export type Spec = {
 }
 export type ActionSpec = {
   readonly means: string; readonly with?: Named<Spec>; readonly tells?: Spec
-  /** What is lost by it, for whoever is about to request it: a view may ask first. It is told and never read by the session. */
+  /** What is lost by it, for whoever is about to request it: a view may say it first, and request only once that is confirmed. It is told and never read by the session. */
   readonly loses?: string
 }
 
