@@ -7,13 +7,14 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import { unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
+letGoWhenDone();
 
 type Library = Awaited<ReturnType<typeof loadEditions>>;
 const root = mkdtempSync(join(tmpdir(), "rooms-several-"));

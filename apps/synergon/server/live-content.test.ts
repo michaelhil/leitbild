@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "bun";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
 import { newRoom, openScene, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
 import { standingScenes } from "../scenes/standing.ts";
@@ -24,6 +24,7 @@ import {
   type AddressPolicy, type ContentContext, type LiveApp, type LiveApps, type SurfaceInfo,
 } from "../shared/room-content.ts";
 import { base32, appSession, newKey, sha256 } from "../shared/run-name.ts";
+letGoWhenDone();
 
 const SELF = "https://synergon.mightwork.ai";
 const NOCOOKIE = "https://www.youtube-nocookie.com", VIMEO = "https://player.vimeo.com";

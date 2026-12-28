@@ -5,10 +5,11 @@ import { join } from "node:path";
 import { formProblems } from "../shared/scene-rules.ts";
 import { runScript, ScriptRefusal, type Script } from "../tools/scene-script.ts";
 import { createRoomApi } from "./room-api.ts";
-import { loadEditions } from "./room-library.ts";
+import { letGoWhenDone, loadEditions } from "./test-library.ts";
 import { unpack } from "./test-stored.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { releaseId } from "../shared/room.ts";
+letGoWhenDone();
 
 let dir: string, api: ReturnType<typeof createRoomApi>, release: string;
 beforeAll(async () => {
