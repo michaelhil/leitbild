@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
   import Call from '../Call.svelte'
   import { callsIn, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn } from '../seen.ts'
 

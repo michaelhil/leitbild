@@ -12,7 +12,7 @@ import { inScenario, lastPart, nameFrom, plainName, readAgent, scenarioOf } from
 import { from, nearIn, through, variablesOf } from './near.ts'
 import { type Rights, hasTaken, places, rightsOf, seenNames, seenRole, toldTo } from './rights.ts'
 import { hasRoom, isScenario, notFor } from './take.ts'
-import { asText } from './text.ts'
+import { asText, timeInWords } from './text.ts'
 import { saysWhere, whereOf } from './where.ts'
 
 export const TELL = 'Request it from a role that may, or tell whoever gave you the task.'
@@ -66,7 +66,7 @@ export const seenFrom = (on: Inside, here: InCopy, rights: Rights, isLookedAt: b
 export const faultsNow = (on: Inside, sees: Rights['sees']): AnswerFault[] => {
   const standing = nearIn(on.copy).engines.flatMap((name): Wrong[] => {
     const stands = on.copy.get(name)!.engine!.stands
-    return stands === undefined ? [] : [{ component: name, why: `this engine stands since ${stands.time}: ${stands.why}` }]
+    return stands === undefined ? [] : [{ component: name, why: `this engine stands since ${timeInWords(stands.time, on.says.date, on.time)}: ${stands.why}` }]
   })
   return toldTo(sees, [...leadsNowhere(on.copy), ...standing])
 }

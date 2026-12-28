@@ -247,10 +247,17 @@ test('an engine that fails while the time runs stands, everything else goes on, 
   expect((await seen(session, '/other/unit/rcp-a'))).toMatchObject({ of: 'pwr/pump#1', 'moved by': '/other/unit', variables: { flow: 0 } })
   expect((await seen(session, PUMP)).variables).toMatchObject({ flow: 40 })
   expect(done(await session.look(ONE, { from, component: '/' })).faults).toEqual([{ component: '/other/unit',
-    why: 'this engine stands since 2: its code failed: division by zero' }])
+    why: 'this engine stands since 00:00:02: its code failed: division by zero' }])
   const why = refused(await session.request(ONE, { from, component: '/other/unit/rcp-a', action: 'stop' }), 'engine',
-    'The engine /other/unit stands since 2: its code failed: division by zero')
+    'The engine /other/unit stands since 00:00:02: its code failed: division by zero')
   expect(why.instead).toBe('Take the engine out, set its "of" to begin that part anew, or tell whoever gave you the task.')
+  // With the scenario's day it is the hour of that day, and has the day before it once that is over.
+  for (const [date, since] of [['2027-01-12T08:24:03+01:00', '08:24:05'], ['2027-01-12T23:59:57+01:00', '12 Jan 23:59:59']] as const) {
+    done(await session.request(ONE, { from, component: '/', action: 'set', with: { session: { date } } }))
+    expect(done(await session.look(ONE, { from, component: '/' })).faults).toEqual([{ component: '/other/unit',
+      why: `this engine stands since ${since}: its code failed: division by zero` }])
+    refused(await session.request(ONE, { from, component: '/other/unit/rcp-a', action: 'stop' }), 'engine', `The engine /other/unit stands since ${since}: its code`)
+  }
 })
 
 test('an engine whose code the server has not got stands from the start, and so does one that refuses what it is started on', async () => {

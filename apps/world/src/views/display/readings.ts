@@ -2,13 +2,12 @@
 // page of the session loads none.
 // A display names what it shows in a parameter, and is connected with nothing: a role that sees the display and not the plant is told
 // nothing of the plant. A display for such a role would need a link for each variable it draws; the overview has well over thirty.
-import { type Data, fullName, scenarioOf } from '@leitbild/scenario'
+import { type Data, fullName, scenarioOf, timeInWords } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { Held } from '@leitbild/view'
 import { type Priority, rankOf, standingIn } from '../at-a-glance.ts'
 import { type Stands, standsOf } from '../stands.ts'
-import { timeInWords } from '../visuals.ts'
 
 /** How a number or true and false is said as on, off or in between: off up to the one, on from the other. With neither, it is true or false. */
 export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }

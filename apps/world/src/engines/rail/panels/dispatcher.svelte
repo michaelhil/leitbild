@@ -1,9 +1,8 @@
 <script lang="ts">
-  import type { Data, Named } from '@leitbild/scenario'
+  import { type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { DispatcherView, LineView } from '../../../plugins/railway/run/views.ts'
   import TrackDiagram from '../../../plugins/railway/ui/TrackDiagram.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
   import Messages from '../Messages.svelte'
 
   /** The desk of a line: its diagram, on which routes are set from signal to signal, its trains, and what is said between it and them. */

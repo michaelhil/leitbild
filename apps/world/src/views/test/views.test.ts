@@ -2,14 +2,14 @@
 // and give it back.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import type { Answer, Definition, Done, Proven } from '@leitbild/scenario'
+import { type Answer, type Definition, type Done, type Proven, timeInWords } from '@leitbild/scenario'
 import { REAL, type Running, ada, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
 import { type Held, type Told, type Transport, type Watch, createClient, mineIn, namesIn, overTheNet } from '@leitbild/view'
 import { createTextView } from '../text-view.ts'
 import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { inWords, lineInWords, opensInWords, otherViews, timeInWords } from '../visuals.ts'
+import { inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>

@@ -20,6 +20,7 @@ import { type Rights, fullNames, seenNames } from './rights.ts'
 import { fitting, namesWrong, setOne, startedAgain } from './set.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
+import { timeInWords } from './text.ts'
 import { pointFrom } from './where.ts'
 import { sortOf, withIs } from './spec.ts'
 import type { Who } from './whole.ts'
@@ -165,7 +166,7 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
   // A refusal because of an engine that stands says what to do (38).
   if (stands !== undefined || runs?.engine.carryOut === undefined) return { ...refuse('engine',
     stands === undefined ? `${engineName(sees, engine)} carries out no action.`
-      : `${engineName(sees, engine)} stands since ${stands.time}: ${stands.why}`,
+      : `${engineName(sees, engine)} stands since ${timeInWords(stands.time, on.says.date, on.time)}: ${stands.why}`,
     'Take the engine out, set its "of" to begin that part anew, or tell whoever gave you the task.'), ...passed }
   // What is not sent is as this component says, and then as the one that a link leads to says (5).
   const own = withIs(spec.with, sent.with), ends = at === here ? {} : saidOf(at.definition.actions, last.name)?.with ?? {}

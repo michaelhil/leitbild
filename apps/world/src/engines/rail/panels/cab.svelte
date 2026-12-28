@@ -1,10 +1,9 @@
 <script lang="ts">
-  import type { Data, Named } from '@leitbild/scenario'
+  import { type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { DriverView } from '../../../plugins/railway/run/views.ts'
   import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../../../plugins/railway/ui/hand.ts'
   import Lamps from '../../../plugins/railway/ui/Lamps.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
   import Messages from '../Messages.svelte'
 
   /** The desk in the cab of a train: how fast it goes, the lamps in sight, what the train protection says, and the handle, by hand and by key. */

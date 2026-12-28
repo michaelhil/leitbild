@@ -1,9 +1,8 @@
 // The day of the scenario in a view that stands alone: a role that sees one component only is told it, and says the hours of the session's page.
 import { afterAll, expect, test } from 'bun:test'
-import type { Definition } from '@leitbild/scenario'
+import { type Definition, timeInWords } from '@leitbild/scenario'
 import { start, store } from '../../engines/plant/test/definitions.ts'
 import { ONE_PANEL, reachAlone } from '../panel/one-panel.ts'
-import { timeInWords } from '../visuals.ts'
 import { createTextView } from '../text-view.ts'
 import { aloneOn } from './alone-in-memory.ts'
 

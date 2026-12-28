@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import { untrack } from 'svelte'
   import type { Client, Screen } from '@leitbild/view'
   import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
@@ -6,7 +7,6 @@
   import { panelOf } from '../scenario/found.ts'
   import PanelOf from '../scenario/PanelOf.svelte'
   import type { Panel } from '../scenario/shown.ts'
-  import { timeInWords } from '../visuals.ts'
   import { ONE_PANEL, panelAlone, reachAlone } from './one-panel.ts'
 
   /** The panel of one component, as large as its frame, and nothing around it. */

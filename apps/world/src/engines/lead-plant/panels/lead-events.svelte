@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { LfrEvent } from '../../../plugins/lfr-1/model.ts'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
   import { EVENT_GROUPS, happenedIn } from './lead-events.ts'
   import { becameOf, standsWords, unitOf, type Became } from './lead-read.ts'
 

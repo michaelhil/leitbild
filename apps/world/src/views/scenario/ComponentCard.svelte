@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
+  import { type Answer, type Data, type Line, type Named, isIn, timeInWords } from '@leitbild/scenario'
   import { type Held, asSentence, saidBy } from '@leitbild/view'
   import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords } from '../visuals.ts'
+  import { dataOf, inWords, lineInWords, opensInWords, specOf } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'

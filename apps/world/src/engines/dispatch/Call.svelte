@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { Answer, Data, Named } from '@leitbild/scenario'
+  import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../views/panel.ts'
-  import { timeInWords } from '../../views/visuals.ts'
   import { type Call, doesOf, inMinutes, isBusy, labelOf, listIn, type Said, type Unit } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. */

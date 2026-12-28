@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
-  import { timeInWords } from '../../visuals.ts'
   import { folded } from '../followers.ts'
   import { namesFrom, partOfIn, togetherWith } from '../shown.ts'
 

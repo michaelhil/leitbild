@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { Answer, Definition, SessionForm } from '@leitbild/scenario'
+  import { type Answer, type Definition, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, otherViews, timeInWords } from '../visuals.ts'
+  import { lineInWords, otherViews } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'

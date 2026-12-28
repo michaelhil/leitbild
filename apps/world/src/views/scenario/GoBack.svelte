@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { timeInWords } from '../visuals.ts'
+  import { timeInWords } from '@leitbild/scenario'
   import { forward, offered } from './back.ts'
 
   /** Sets the session back, for everyone in it, to a time at which it kept itself; and says so where it was set back (76). */
