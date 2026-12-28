@@ -14,8 +14,8 @@ export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }
 /** How a variable is read where it does not stand in the drawing as it is. */
 export type ReadAs = {
   /** The variable it reads, where `ref` is a name of its own: a display that reads one variable in two ways, as how far a valve is open
-   *  and whether that is open or shut, has two readings, and the second says "ref": "valve.position in words", "of": "valve.position". */
-  readonly of?: string
+   *  and whether that is open or shut, has two readings, and the second says "ref": "valve.position in words", "variable": "valve.position". */
+  readonly variable?: string
   /** It is on, off or in between. */
   readonly turns?: Turns
   /** It is a share between two ends: how far a group of rods is in. */
@@ -35,12 +35,10 @@ type Binding = Drawn['nodes'][number]['bindings'][number]
 /** A value that a display writes in a row, from its property `values`. `traced`: with how it ran since the display was opened. */
 export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decades'> & ReadAs & { readonly label: string; readonly traced?: true; readonly limits?: readonly { readonly at: number; readonly says: string }[] }
 
-/** A difference of two temperatures is no temperature: it reads in kelvin, also where the definition says degrees Celsius. */
-export const inItsUnit = <T extends { readonly unit: string; readonly quantity: Binding['quantity'] }>(one: T): T => (one.quantity === 'temperature-difference' ? { ...one, unit: 'K' } : one)
 /** The rows that the property `values` of a display holds. */
-export const rowsOf = (values: Data | undefined): readonly Row[] => ((values as { readonly list?: readonly Row[] } | undefined)?.list ?? []).map(inItsUnit)
+export const rowsOf = (values: Data | undefined): readonly Row[] => (values as { readonly list?: readonly Row[] } | undefined)?.list ?? []
 /** The variable that a reading is of. */
-const sourceOf = ({ of, ref }: { readonly ref: string } & ReadAs): string => of ?? ref
+const sourceOf = ({ variable, ref }: { readonly ref: string } & ReadAs): string => variable ?? ref
 
 /** Everything a display reads, each reading once. */
 export const bindingsOf = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly (Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states'> & ReadAs)[] => {

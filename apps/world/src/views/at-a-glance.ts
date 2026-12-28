@@ -1,22 +1,25 @@
 // What is seen of a component before anything of it is read: that it is off, and that alarms stand about it. A card and a mark say both.
 // Neither asks whether a list of alarms shows them: one that is folded under what it follows from counts here as any other. Pure.
 //
-// That it is off, a component says itself, in its visual `text`:
+// That it is off, a component says itself, in its visual `text`: under `shows` the variable, under `off` at which of its values, and what is
+// said then. Without `says` the value itself is said. Every view reads it there: a card, a mark, a text.
 //
-//   "off": {"by": "powered", "when": false, "says": "No power"}      one variable, the value or the list of values, and what is said
-//   "off": {"by": "is", "when": ["open", "tripped"]}                 with no `says` the value itself is said
-import { type Data, type Definition, fullName, scenarioOf } from '@leitbild/scenario'
+//   "text": {"shows": {"label": "called", "off": "powered"}, "off": {"when": [false], "says": "No power"}}
+//   "text": {"shows": {"label": "called", "off": "is"}, "off": {"when": ["open", "tripped"]}}
+import { type Data, type Definition, type Named, fullName, scenarioOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { dataOf, visualOf } from './visuals.ts'
+import { followed, visualOf } from './visuals.ts'
 
 type All = ReadonlyMap<string, Held>
-/** What says that it is off now, in words; undefined while it is not, or while nothing says it. */
+/** What says that it is off now, in words; undefined while it is not, while the variable is not set, or where nothing says it. */
 export const offOf = (held: Held, definition: Definition | undefined): string | undefined => {
-  const off = visualOf(definition, 'text')?.off as { readonly by?: string; readonly when?: unknown; readonly says?: string } | undefined
-  if (typeof off?.by !== 'string') return undefined
-  const is = dataOf(held, off.by), when: readonly unknown[] = Array.isArray(off.when) ? off.when : [off.when]
-  return is !== undefined && is !== null && when.includes(is) ? off.says ?? String(is) : undefined
+  const visual = visualOf(definition, 'text'), is = visual === undefined ? undefined : followed(visual, held).off
+  const { when, says } = (visual?.off ?? {}) as { readonly when?: readonly unknown[]; readonly says?: string }
+  return is !== undefined && when?.includes(is) === true ? says ?? String(is) : undefined
 }
+/** What a visual `text` says in rows: not its label, which is its name, nor what says that it is off, which stands by itself. */
+export const rowsIn = (definition: Definition | undefined): readonly (readonly [name: string, of: string])[] =>
+  Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'label' && name !== 'off')
 
 /** How much an alarm presses, the least first. */
 export const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency'] as const

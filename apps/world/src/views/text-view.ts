@@ -7,6 +7,7 @@
 
 import { type Answer, type Data, type Definition, type Line, type Named, type Seen, type Spec, same } from '@leitbild/scenario'
 import { type Client, type Held, namesIn, placeOf, saidBy } from '@leitbild/view'
+import { offOf } from './at-a-glance.ts'
 import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
 
 export type TextView = {
@@ -23,13 +24,14 @@ const quoted = (text: string): string => JSON.stringify(text)
 
 /** One component as text: what it means, its data, what may be requested of it, what it contains, its lines (91, 109). */
 export const componentInText = (seen: Seen, definition: Definition | undefined): string => {
-  const held = { ...seen, contains: [] } as Held, shows = Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>)
+  const held = { ...seen, contains: [] } as Held, shows = Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'off'), off = offOf(held, definition)
   const all = [...Object.keys(definition?.variables ?? seen.variables ?? {}), ...Object.keys(definition?.parameters ?? seen.parameters ?? {})].map(name => [name, name] as const)
   const sent = (specs: Named<Spec> = {}): string => (Object.keys(specs).length === 0 ? '' : ` {${Object.entries(specs).map(([name, spec]) => `${quoted(name)}: ${spec.unit ?? spec.sort ?? 'data'}`).join(', ')}}`)
   const own = (seen['may be requested'] ?? []).map(action => `  ${seen.name}: ${action}${sent(definition?.actions?.[action]?.with)}  ${definition?.actions?.[action]?.means ?? ''}`)
   // Meanings and names were written by others: they are told as data, in marks of quotation (93).
   return [
     `${seen.name}, ${seen.of ?? 'of no definition told'}${definition === undefined ? '' : `: ${quoted(definition.means)}`}`,
+    ...(off === undefined ? [] : [`  ${off}`]),
     ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(placeOf(held) ?? dataOf(held, 'at'))}`]),
     ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
     ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),

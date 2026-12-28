@@ -11,6 +11,6 @@
   },
   "visuals": {
     "map": { "code": "grid-network", "colour": "#3b4754", "shows": { "powered": "powered" } },
-    "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island" }, "off": { "by": "powered", "when": false, "says": "No power" } }
+    "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island", "off": "powered" }, "off": { "when": [false], "says": "No power" } }
   }
 }

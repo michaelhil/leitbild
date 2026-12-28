@@ -9,6 +9,7 @@ import { orderOf } from '../scenario/order.ts'
 import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
 import { inLabels } from '../scenario/words.ts'
 import { standsOf } from '../stands.ts'
+import { componentInText } from '../text-view.ts'
 import { bodyOf } from '../3d/visual.ts'
 import bus from '../../engines/grid/definitions/grid/bus.json' with { type: 'json' }
 import line from '../../engines/grid/definitions/grid/line.json' with { type: 'json' }
@@ -135,9 +136,12 @@ test('a component whose alarms are all folded is still seen to be off and in ala
   expect(onMap(new Map(all), known)[0]).toBe(mark!)
   expect(onMap(seen(alarm('small', {}, '../pump', 'notice')), known)[0]).not.toHaveProperty('alarmed')
 })
-test('a component says by its own variable that it is off, and its mark is called so', () => {
+test('a component says by its own variable that it is off: its mark is called so, and a text says it, once', () => {
   const [ofBus, ofLine] = [bus, line] as unknown as readonly Definition[], is = (variables: object) => held('/grid/a', 'grid/bus', { variables })
   expect([false, true, null].map(powered => offOf(is({ powered }), ofBus))).toEqual(['No power', undefined, undefined])
   expect(['closed', 'open', 'tripped'].map(now => offOf(is({ is: now }), ofLine))).toEqual([undefined, 'open', 'tripped'])
   expect(nameOn({ name: '/grid/a', visual: {}, follows: { label: 'Bus A' }, at: undefined, means: '', off: 'No power' })).toBe('Bus A: No power')
+  const text = componentInText({ name: '/grid/a', variables: { powered: false } }, ofBus)
+  expect(text.split('\n').filter(row => /off|No power/.test(row))).toEqual(['  No power'])
+  expect(text).toContain('powered: no')
 })

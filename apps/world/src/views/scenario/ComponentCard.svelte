@@ -1,9 +1,9 @@
 <script lang="ts">
   import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
   import { type Held, asSentence, saidBy } from '@leitbild/view'
-  import { alarmedIn, alarmedInWords, offOf } from '../at-a-glance.ts'
+  import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
@@ -23,10 +23,10 @@
     readonly changes: Snippet
   } = $props()
   type Row = readonly [name: string, of: string]
-  const definition = $derived(definitionOf(held, reach.definitions)), visual = $derived(visualOf(definition, 'text'))
+  const definition = $derived(definitionOf(held, reach.definitions))
   /** How an alarm lies among the others: while nothing has tripped, and where its engine does not say it, that takes no row. */
   const ORDER = ['came first', 'follows from'], hasRow = (of: string): boolean => { const is = dataOf(held, of); return !ORDER.includes(of) || (is !== undefined && is !== null && is !== false) }
-  const rows = $derived(Object.entries((visual?.shows ?? {}) as Named<string>).filter(([name, of]) => name !== 'label' && hasRow(of)) as readonly Row[])
+  const rows = $derived(rowsIn(definition).filter(([, of]) => hasRow(of)))
   /** What is seen at a glance: that it is off, and what stands in alarm about it, also where the list of alarms folds that. */
   const off = $derived(offOf(held, definition)), alarmed = $derived(alarmedIn(reach.all).get(held.name))
   const all = $derived([...Object.keys(held.variables ?? {}), ...Object.keys(held.parameters ?? {})].map(name => [name, name] as const))

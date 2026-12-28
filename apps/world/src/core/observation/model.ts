@@ -28,7 +28,7 @@ export const quantityUnits = {
   pressure: ['MPa', 'Pa'],
   'pressure-difference': ['MPa', 'Pa'],
   temperature: ['degC'],
-  'temperature-difference': ['degC', 'K'],
+  'temperature-difference': ['degC'],
   'temperature-rate': ['degC/s'],
   frequency: ['Hz'],
   flow: ['kg/s'],
@@ -64,7 +64,7 @@ type UnitCode = (typeof quantityUnits)[Quantity][number]
  * with), else three significant digits; symbols for the codes that have one.
  */
 export const unitDecimals: Readonly<Partial<Record<UnitCode, number>>> = {
-  MPa: 2, Pa: 0, '%': 1, degC: 1, K: 1, 'kg/s': 0, MW: 0, kW: 0, Mvar: 0, Hz: 2, kV: 1, V: 0, A: 0, 'm/s': 1, 'mm/h': 1, m: 0, rpm: 0, ppm: 0, 'mSv/h': 3, cps: 0, '1': 2, deg: 0, s: 0,
+  MPa: 2, Pa: 0, '%': 1, degC: 1, 'kg/s': 0, MW: 0, kW: 0, Mvar: 0, Hz: 2, kV: 1, V: 0, A: 0, 'm/s': 1, 'mm/h': 1, m: 0, rpm: 0, ppm: 0, 'mSv/h': 3, cps: 0, '1': 2, deg: 0, s: 0,
   // A startup rate reads in hundredths of a decade a minute, so its noise reads 0.00, never -0.000003 (H9).
   DPM: 2,
 }

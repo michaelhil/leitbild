@@ -3,10 +3,10 @@ import { afterAll, expect, test } from 'bun:test'
 import { type Answer, type Data, type Definition, type EngineCode, type Use } from '@leitbild/scenario'
 import { start, store } from '../../../engines/plant/test/definitions.ts'
 import { tellAlarms } from '../../../engines/alarms.ts'
-import { numberText, unitSymbol } from '../../../core/observation/model.ts'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
 import { allIn, laidOver } from '@leitbild/view'
 import { drawingOf } from '../drawing-of.ts'
+import { numberIn, signOf } from '../kelvin.ts'
 import { sectionOf } from '../messages.ts'
 import { type Drawn, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy, standsIn, turned } from '../readings.ts'
 import overview from '../../../scenarios/definitions/displays/plant/overview.json'
@@ -83,7 +83,7 @@ test('an order that is not followed is said once the part had its time, and not 
 
 test('one variable is read in two ways, as a number and in words, and an alarm about its component marks both', () => {
   const share: Row = { label: 'Valve', ref: 'valve.position', unit: '%', quantity: 'level' }
-  const word: Row = { label: 'Valve, in words', ref: 'valve.position in words', of: 'valve.position', unit: '', quantity: 'state', states: [{ value: 'on', label: 'OPEN' }, { value: 'off', label: 'SHUT' }], turns: { 'off to': 1, 'on from': 99 } }
+  const word: Row = { label: 'Valve, in words', ref: 'valve.position in words', variable: 'valve.position', unit: '', quantity: 'state', states: [{ value: 'on', label: 'OPEN' }, { value: 'off', label: 'SHUT' }], turns: { 'off to': 1, 'on from': 99 } }
   const all = new Map([{ name: '/plant/valve', contains: [], variables: { position: 0.4 } }, { name: '/stuck', contains: [], parameters: { about: 'plant/valve', priority: 'warning' }, variables: { standing: true } }].map(one => [one.name, one as never]))
   expect(readingsOf(undefined, [share, word], '/plant', all, 1)).toMatchObject([{ ref: 'valve.position', value: 0.4, priority: 'warning' }, { ref: 'valve.position in words', value: 'off', priority: 'warning' }])
   expect(namedBy(undefined, [share, word])).toEqual(['valve.position'])
@@ -92,5 +92,10 @@ test('one variable is read in two ways, as a number and in words, and an alarm a
 test('a difference of two temperatures is in kelvin and nothing is taken from it, and a temperature is in degrees Celsius', () => {
   const rows = rowsOf({ list: [{ label: 'Lead', ref: 'pool.lead', unit: 'degC', quantity: 'temperature' }, { label: 'Lead, change in an hour', ref: 'pool.change', unit: 'degC', quantity: 'temperature-difference' }] })
   const readings = readingsOf(undefined, rows, '/plant', new Map([['/plant/pool', { name: '/plant/pool', contains: [], variables: { lead: 673.15, change: -2.5 } } as never]]), 1)
-  expect(rows.map((row, i) => `${numberText(readings[i]!.value as number, row.unit, row.quantity)} ${unitSymbol(row.unit)}`)).toEqual(['400.0 °C', '-2.5 K'])
+  expect(rows.map((row, i) => `${numberIn(readings[i]!.value as number, row)} ${signOf(row)}`)).toEqual(['400.0 °C', '-2.5 K'])
+  // In a drawing too, where the box of a part has both.
+  const box = drawn.nodes.find(({ id }) => id === 'sgA')!, both = rows.map(({ ref, unit, quantity }) => ({ role: 'value' as const, ref, unit, quantity }))
+  const [text] = drawingOf({ ...drawn, nodes: [{ ...box, bindings: both }] }, readings).texts
+  expect(text!.lines.slice(1).map(line => line.text)).toEqual(['400.0 °C', 'Temperature difference -2.5 K'])
+  expect(text!.title).toEndWith(' · 400.0 °C · Temperature difference -2.5 K')
 })
