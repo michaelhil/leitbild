@@ -67,3 +67,13 @@ test('a display that is taken out is said to be gone, and nothing is told after 
   for (let i = 0; i < 100 && !('why' in wall.last()); i += 1) await Bun.sleep(2)
   expect(wall.last()).toMatchObject({ why: expect.stringContaining(OVERVIEW) })
 }, 30_000)
+test('whoever leads a session opens a display in it, and makes a role that only sees for those it is shown to', async () => {
+  expect(await act('/unit/displays', 'take in', { name: 'core', of: 'displays/plant/core' })).toMatchObject({ done: true })
+  expect(await act('/', 'take in', { name: 'screens', of: 'people/desk', role: { for: ['person'], sees: ['unit'], requests: [], changes: [] } })).toMatchObject({ done: true })
+  for (const person of ['person four', 'person five']) {
+    const one = await opened('/unit/displays/core', '/screens', person)
+    expect(one.last()).toMatchObject({ old: false, held: { parameters: { label: 'Reactor Core' } } })
+    one.close()
+  }
+  expect(await session.request('person four', { from: '/screens', component: '/unit/plant/rcp-a', action: 'stop' })).toMatchObject({ done: false, because: 'role' })
+}, 30_000)
