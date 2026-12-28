@@ -77,6 +77,14 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'OX.hydrogen', label: 'Hydrogen through the lead', at: ['OX'], form: 'switch', on: 'On', off: 'Off' },
   { path: 'DGA.start', label: 'Start diesel A', at: ['DGA'], form: 'press', trips: false },
   { path: 'DGB.start', label: 'Start diesel B', at: ['DGB'], form: 'press', trips: false },
+  // Only while the grid carries its bus; the refusal says so.
+  { path: 'DGA.stop', label: 'Stop diesel A', at: ['DGA'], form: 'press', trips: false },
+  { path: 'DGB.stop', label: 'Stop diesel B', at: ['DGB'], form: 'press', trips: false },
+  // Automatic, it closes in the moment the turbine is at its speed, as it always did. By hand a person closes it, at that speed and onto a grid that is there, and may open it.
+  { path: 'GCB.automatic', label: 'Generator breaker', at: ['GCB'], ...byHand },
+  { path: 'GCB.close', label: 'Close the generator breaker', at: ['GCB'], form: 'press', trips: false },
+  // It takes the turbine off the grid, and the plant runs back to half load.
+  { path: 'GCB.open', label: 'Open the generator breaker', at: ['GCB'], form: 'press', trips: true },
   // People sent out into the plant (plant/repairs.ts): each takes its time, and the part says how many minutes are left. A faceplate's button has one line for these words.
   { path: 'VESSEL.mendArgonSupply', label: 'Have the argon supply mended', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToArgonSupply' },
   { path: 'VESSEL.changeBottles', label: 'Have the argon bottles changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToBottles' },
@@ -105,7 +113,7 @@ export const lfrEventGroups = {
 export interface LfrEvent { readonly id: string; readonly label: string; readonly what: string; readonly group?: keyof typeof lfrEventGroups; readonly back?: string }
 /** What an instructor lets happen to the unit, to see what it does: no operator's control, so it stands in the instructor's window alone. The trip and the pumps can be put right with the controls. */
 export const lfrEvents = [
-  { id: 'turbine-trip', label: 'Turbine trip', what: 'Its valves shut at once. The reactor runs back to half power by itself and stays on.', group: 'steam' },
+  { id: 'turbine-trip', label: 'Turbine trip', what: 'Its valves shut at once. The reactor runs back to half power by itself and stays on. Nothing takes this back: reset the trip, and the turbine runs up and takes its load again.', group: 'steam' },
   { id: 'top-heater-steam-lost', label: 'Heating steam lost', what: 'The top heater no longer warms the feedwater.', group: 'steam', back: 'top-heater-steam-back' },
   { id: 'top-heater-steam-back', label: 'Heating steam back', what: 'The top heater gets its steam again.' },
   { id: 'sea-water-lost', label: 'Sea water lost', what: 'The intake is blocked and both sea pumps stop. The condenser cannot take steam for long.', group: 'steam', back: 'sea-water-back' },
@@ -139,8 +147,8 @@ export const lfrEvents = [
   { id: 'core-inlet-back', label: 'Core inlet reads again', what: 'After 10 seconds feedwater and rods go by it again.' },
   { id: 'pool-bottom-silent', label: 'Bottom of the pool gives no reading', what: 'Nothing goes by it, unless a person chose it.', group: 'lead', back: 'pool-bottom-back' },
   { id: 'pool-bottom-back', label: 'Bottom of the pool reads again', what: 'It shows what is there again.' },
-  { id: 'grid-lost', label: 'Grid lost', what: 'The turbine trips. Both buses are dead until the diesels take them after 10 seconds.', group: 'power', back: 'grid-back' },
-  { id: 'grid-back', label: 'Grid back', what: 'It feeds both buses again. The diesels stop by themselves after 10 minutes.' },
+  { id: 'grid-lost', label: 'Grid lost', what: 'The turbine trips. Both buses are dead until the diesels take them after 10 seconds, and the lead pumps that slow down meanwhile trip the reactor. With both diesels running beforehand the buses keep their power, and the reactor stays on at half power.', group: 'power', back: 'grid-back' },
+  { id: 'grid-back', label: 'Grid back', what: 'It feeds both buses again. The diesels stop by themselves after 10 minutes, or by hand before. The turbine trip can be reset again.' },
   { id: 'all-power-lost', label: 'All power lost', what: 'The grid is lost and neither diesel runs. The batteries last four hours; then the air dampers can only be set by hand, on the spot.', group: 'power', back: 'diesels-back' },
   { id: 'diesels-back', label: 'Diesels can run again', what: 'Each starts by itself if its bus has no power.' },
   { id: 'heaters-lost', label: 'Half the lead heaters lost', what: 'The three rods on bus A get no current.', group: 'heat', back: 'heaters-back' },

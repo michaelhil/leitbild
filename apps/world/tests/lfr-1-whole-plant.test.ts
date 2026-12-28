@@ -195,8 +195,12 @@ test('the turbine trips and the reactor stays on at half power; reset, the turbi
   expect(mostPa).toBeLessThan(18.5)
   expect(read('COLD.coldestLead')).toBeGreaterThan(380)
   reset()
-  // Rods, pumps and feedwater come back at 5 % of the load a minute.
-  run(1_500)
+  // After half an hour the turbine has all but come to rest: just under 10 minutes up to 3,000 turns a minute, at 5 a second. Its breaker closes, and its valves open by 5 % of their
+  // full-load opening a minute: 3.2 kg/s more each minute, from 1.5 kg/s to the 28 kg/s that half load leaves for it (38 kg/s of feedwater less 10 for the top heater), 8.4 minutes.
+  // Only then rods, pumps and feedwater come back at 5 % of the load a minute, 10 minutes for the other half, and the output needs 3 more to settle: 31.5 minutes, 1,890 s.
+  run(1_100)
+  expect(is('GCB.closed')).toBe(true); expect(read('TG.electricPower')).toBeLessThan(35)
+  run(900)
   within(read('TG.electricPower'), 57.7, 1.5)
   expect(is('CORE.tripOrder')).toBe(false)
 })
@@ -207,8 +211,9 @@ const runbacks: Record<string, (plant: ReturnType<typeof operate>) => void> = {
     order('TG.trip', true)
     run(300)
     reset()
-    run(900)
-    expect(read('TG.electricPower')).toBeGreaterThan(30)
+    // 5 minutes after its trip the turbine still turns at 1,400: up again in 320 s, 8.4 minutes of taking up load, and then 6 minutes of the way from half load to all of it.
+    run(1_200)
+    expect(read('TG.electricPower')).toBeGreaterThan(30); expect(read('TG.electricPower')).toBeLessThan(50)
     order('TG.trip', true)
   },
   'the turbine trips at 40 % load': ({ order, run, read }) => { order('TG.loadDemand', 23.1); run(1_200); within(read('TG.electricPower'), 23.1, 1); order('TG.trip', true) },

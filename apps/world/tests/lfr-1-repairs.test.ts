@@ -41,7 +41,7 @@ const mends = (unit: Unit, id: typeof repairs[number]['id'], look: (unit: Unit) 
 }
 
 test('every piece of work that can be ordered is a pushbutton of the part that has the fault, takes the time the values give, and ends as the instructor\'s way back does', () => {
-  expect(repairs.map(({ order }) => order).sort()).toEqual(lfrControls.filter(control => control.form === 'press' && !control.trips && !/^DG[AB]\./u.test(control.path)).map(({ path }) => path).sort())
+  expect(repairs.map(({ order }) => order).sort()).toEqual(lfrControls.filter(control => control.form === 'press' && !control.trips && !/^(?:DG[AB]|GCB)\./u.test(control.path)).map(({ path }) => path).sort())
   for (const { id, order, left, minutes, faults, back } of repairs) {
     const part = order.slice(0, order.indexOf('.')), control = lfrControls.find(({ path }) => path === order)!
     expect(control.at, id).toContain(part); expect(left.startsWith(`${part}.minutesTo`), id).toBe(true); expect(control, id).toMatchObject({ left })

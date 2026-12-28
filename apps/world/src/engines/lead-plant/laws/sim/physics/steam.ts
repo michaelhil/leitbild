@@ -41,7 +41,7 @@ type Unit = z.infer<typeof unitSchema>
 export const steamSchema = z.object({
   units: z.array(unitSchema).length(8),
   cycle: cycleSchema,
-  valves: z.object({ turbine: share, /** The steady part of the turbine valves' order. */ turbineSteady: share, bypass: share, bypassSteady: share, /** Opening the bypass still owes to a turbine trip. */ bypassQuick: share, /** Shut by a bad vacuum. */ bypassBlocked: z.boolean(), top: share, topTrimKgPerS: z.number() }).strict(),
+  valves: z.object({ turbine: share, /** The steady part of the turbine valves' order. */ turbineSteady: share, /** How far the turbine valves may open: 1 unless the turbine is off the grid, or takes up load after it came back. */ turbineMost: share, bypass: share, bypassSteady: share, /** Opening the bypass still owes to a turbine trip. */ bypassQuick: share, /** Shut by a bad vacuum. */ bypassBlocked: z.boolean(), top: share, topTrimKgPerS: z.number() }).strict(),
   feed: z.object({ loadShare: z.number().nonnegative(), /** Added to the share, so that the output is the load asked for. */ loadTrim: z.number(), trim: z.number(), afterTrip: z.boolean(), coolToC: z.number(), coolSteadyKw: z.number() }).strict(),
   turbine: z.object({ rpm: z.number().nonnegative(), tripped: z.boolean() }).strict(),
   electrical: electricalSchema,
@@ -63,8 +63,8 @@ export const busesOf = (state: SteamState): FromSteam['buses'] => busesLive(stat
 const tubeC = ({ generator, shown }: Unit, cycle: Cycle): number => coldestTubeC(generator, shown.leadKgPerS, shown.feedKgPerS, cycle.pipe.at(-1)!)
 /** Steam that all broken tubes let into the lead, as the last step left it. */
 const leakOf = (state: SteamState): number => sum(state.units.map(unit => unit.shown.leakKgPerS))
-/** Without its turbine the plant runs back to half load. It may make more again once the turbine is back at speed. */
-const mostLoadOf = ({ turbine }: SteamState): number => turbine.tripped || turbine.rpm < valueOf('turbineSpeedRpm') ? valueOf('loadWithoutTurbinePercent') / 100 : 1
+/** Without its turbine the plant runs back to half load. It may make more again once the turbine is back on the grid and has taken up the steam that is there. */
+const mostLoadOf = ({ turbine, valves }: SteamState): number => turbine.tripped || turbine.rpm < valueOf('turbineSpeedRpm') || valves.turbineMost < 1 ? valueOf('loadWithoutTurbinePercent') / 100 : 1
 /** What lead frozen on the tubes takes from the lead pumps, as the last step left it. */
 export const frozenPaOf = (state: SteamState): FromSteam['frozenPa'] => eight(index => frozenLossPa(state.units[index]!.generator))
 
@@ -117,11 +117,12 @@ const askFeed = (state: SteamState, orders: Orders, given: FromLead, seconds: nu
     return { feed: { loadShare: asked, loadTrim: 0, trim: 0, afterTrip, coolToC, coolSteadyKw }, share: byHand ? hand : asked }
   }
   // A turbine trip brings the feedwater to half load in ten seconds; every other change goes by the load's own pace.
-  // Without its turbine there is no output to go by.
-  const trimmed = state.turbine.tripped ? 0 : feed.loadTrim
+  // Without its turbine there is no output to go by. Off the grid by hand is the same: it turns without load, and gives no steam to the heaters either.
+  const without = state.turbine.tripped || orders('GCB.automatic') === false && !state.electrical.breakerClosed
+  const trimmed = without ? 0 : feed.loadTrim
   const mostLoad = mostLoadOf(state), loadMw = Number(orders('TG.loadDemand')), goal = Math.min(mostLoad, Math.max(0, shareForLoad(loadMw) + trimmed)), loadShare = towards(feed.loadShare, goal, loadPerS, feed.loadShare > mostLoad ? runbackPerS : loadPerS, seconds)
   const over = inletInUse(given, orders) - valueOf('coreInletC'), leadShare = Math.max(0, sum(given.through.map(({ kgPerS }) => kgPerS)) / valueOf('leadFlowKgPerS'))
-  const most = Math.min(leadShare, state.turbine.tripped ? valueOf('feedWithoutBleedPercent') / 100 : Infinity)
+  const most = Math.min(leadShare, without ? valueOf('feedWithoutBleedPercent') / 100 : Infinity)
   const held = loadShare * (1 + feed.trim + trimPerK * over) >= most && over > 0
   // With the lead pumps by hand at more speed than the load needs, the lead warms by less in the core and comes back hotter than 420 °C, as it must. So the feedwater goes by the heat the load needs, and the temperature may only take some away, where the lead comes back colder.
   const pumpsFollow = orders('CORE.flowAutomatic') === true, trimUp = pumpsFollow ? trimMost : 0
@@ -129,8 +130,8 @@ const askFeed = (state: SteamState, orders: Orders, given: FromLead, seconds: nu
   const trim = byHand ? 0 : clamp(feed.trim + (held || inletOnHold(given, orders) ? 0 : trimPerK * over * seconds / trimS), -trimMost, trimUp)
   const forLoad = pumpsFollow ? loadShare : loadShare * 1_000 * valueOf('thermalPowerMw') / fullSteam / each
   const wanted = forLoad * (1 + clamp(trim + trimPerK * over, -trimMost, trimUp))
-  // Only once the load is reached, and never more than the lead can carry or the reactor can make.
-  const offMw = loadMw - state.shown.grossKw / 1_000, reached = !byHand && state.electrical.breakerClosed && Math.abs(goal - loadShare) < 0.005 && !(offMw > 0 && (wanted >= most || goal >= mostLoad))
+  // Only once the load is reached, and never more than the lead can carry or the reactor can make. A turbine that still takes up load gives less than the steam there is, and that is no reason for more feedwater.
+  const offMw = loadMw - state.shown.grossKw / 1_000, reached = !byHand && state.electrical.breakerClosed && state.valves.turbineMost >= 1 && Math.abs(goal - loadShare) < 0.005 && !(offMw > 0 && (wanted >= most || goal >= mostLoad))
   const loadTrim = reached ? clamp(trimmed + offMw / valueOf('grossPowerMw') * seconds / loadTrimS, -loadTrimMost, loadTrimMost) : trimmed
   return { feed: { loadShare, loadTrim, trim, afterTrip, coolToC: given.meanLeadC, coolSteadyKw: 0 }, share: byHand ? hand : Math.min(wanted, most) }
 }
@@ -194,18 +195,30 @@ const safetyShutsMpa = (100 - valueOf('safetyValveShutsPercent')) / 100 * valueO
 const safetyHoldsS = 60 * valueOf('safetyAlarmHoldsMin')
 const safetyPasses = (mpa: number): number => 1.1 * fullFeedKgPerS * Math.max(0, mpa - openAirMpa) / (valueOf('safetyValveMpa') - openAirMpa)
 const headerSetMpa = valueOf('steamPressureMpa'), bypassFromMpa = 16.8
-const steadyPerBarS = 0.006, turbineValveS = 0.3, bypassS = 0.5, runUpRpmPerS = 5
+const steadyPerBarS = 0.006, turbineValveS = 0.3, bypassS = 0.5
+/** From standstill to full speed in ten minutes, while there is steam. */
+const runUpRpmPerS = valueOf('turbineSpeedRpm') / (60 * valueOf('turbineRunUpMin'))
+/** On its way up, and turning without load, the turbine's valves stand this far open: some 1.5 kg/s of steam. */
+const noLoadPosition = 0.02
+/** Back on the grid, the valves may open further by so much a second: 5 % of their opening at full load a minute. */
+const loadingPerS = valueOf('turbineLoadingPercentPerMin') / 100 / 60 * turbineFullPosition
 const moveValves = (state: SteamState, orders: Orders, turbineTripped: boolean, afterTrip: boolean, seconds: number): { readonly valves: SteamState['valves']; readonly turbine: SteamState['turbine'] } => {
   const { valves, cycle } = state, full = valueOf('turbineSpeedRpm'), overBar = (cycle.header.mpa - headerSetMpa) * 10
   // Tripped it coasts down in about half an hour. Free again, it runs up by itself once the reactor makes power, and then takes the grid.
   const slowing = (state.turbine.rpm / full) ** 2 * full / 300 + 0.5, mayRun = !turbineTripped && !afterTrip && cycle.header.mpa > valueOf('headerLowMpa')
-  const rpm = turbineTripped ? Math.max(0, state.turbine.rpm - slowing * seconds) : state.turbine.rpm >= full ? full : mayRun ? Math.min(full, state.turbine.rpm + runUpRpmPerS * seconds) : Math.max(0, state.turbine.rpm - slowing * seconds)
-  const holds = !turbineTripped && rpm >= full
-  const steady = clamp(valves.turbineSteady + steadyPerBarS * overBar * seconds, 0, 1)
-  const turbineWanted = holds ? clamp(steady + 0.03 * overBar, 0, 1) : !turbineTripped && mayRun ? 0.02 : 0
-  // A trip opens the bypass at once for the steam the turbine leaves, and gives it back to the pressure over the seconds in which the feedwater runs back.
+  // With its breaker by hand the turbine is off the grid while the breaker is open, and from the step in which a person opens it. It then turns without load:
+  // at its speed while it has steam, with its valves where they stand on the way up, and the bypass has the rest. On the grid, the grid holds its speed.
+  const offGrid = orders('GCB.automatic') === false && (!state.electrical.breakerClosed || orders('GCB.open') === true)
+  const rpm = turbineTripped ? Math.max(0, state.turbine.rpm - slowing * seconds) : state.turbine.rpm >= full && !offGrid ? full : mayRun ? Math.min(full, state.turbine.rpm + runUpRpmPerS * seconds) : Math.max(0, state.turbine.rpm - slowing * seconds)
+  const holds = !turbineTripped && rpm >= full && !offGrid
+  // Back on the grid the turbine takes up load at its own pace: its valves may open so far, and further with every second, while the bypass
+  // keeps the rest of the steam. Once they hold the pressure with less than they may, the turbine has all the steam there is, and the limit is gone.
+  const most = !holds ? noLoadPosition : valves.turbineMost >= 1 ? 1 : Math.min(1, valves.turbineMost + loadingPerS * seconds)
+  const steady = clamp(valves.turbineSteady + steadyPerBarS * overBar * seconds, 0, most), wish = clamp(steady + 0.03 * overBar, 0, 1)
+  const turbineWanted = holds ? Math.min(wish, most) : !turbineTripped && mayRun ? noLoadPosition : 0
+  // A trip, or a breaker opened by hand, opens the bypass at once for the steam the turbine leaves, and gives it back to the pressure over the seconds in which the feedwater runs back.
   const left = valves.turbine / turbineFullPosition * fullTurbine / (valueOf('bypassShare') * fullSteam)
-  const bypassQuick = turbineTripped && !state.turbine.tripped ? Math.min(1, left) : Math.max(0, valves.bypassQuick - seconds / 4)
+  const bypassQuick = turbineTripped && !state.turbine.tripped || offGrid && state.electrical.breakerClosed ? Math.min(1, left) : Math.max(0, valves.bypassQuick - seconds / 4)
   const vacuumPa = condenserPa(cycle), bypassBlocked = vacuumPa > (valves.bypassBlocked ? valueOf('condenserHighPa') : valueOf('condenserTripPa'))
   const aboveBar = (cycle.header.mpa - bypassFromMpa) * 10, bypassSteady = bypassBlocked ? 0 : clamp(valves.bypassSteady + steadyPerBarS * aboveBar * seconds, 0, 1)
   const bypassWanted = bypassBlocked ? 0 : clamp(Math.max(bypassQuick, bypassSteady + 0.1 * aboveBar), 0, 1)
@@ -218,7 +231,7 @@ const moveValves = (state: SteamState, orders: Orders, turbineTripped: boolean, 
   return {
     turbine: { rpm, tripped: turbineTripped },
     valves: {
-      turbine: towards(valves.turbine, turbineWanted, 1, 1 / turbineValveS, seconds), turbineSteady: holds ? steady : 0,
+      turbine: towards(valves.turbine, turbineWanted, 1, 1 / turbineValveS, seconds), turbineSteady: holds ? steady : 0, turbineMost: holds && wish < most ? 1 : most,
       bypass: towards(valves.bypass, bypassWanted, 1 / bypassS, 1 / bypassS, seconds), bypassSteady, bypassQuick, bypassBlocked,
       top: lost ? Math.max(0, valves.top - seconds / 2) : towards(valves.top, clamp(topAsked, 0, 1), 1 / 5, 1 / 5, seconds), topTrimKgPerS,
     },
@@ -323,7 +336,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
   })
   if (round.cycle.header.mpa > 20) throw new Error('The main steam header passed 200 bar, and the calculation ends there')
   const grossKw = electrical.breakerClosed ? round.grossKw : 0
-  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seaPumpFails: orders('SP.aFails') === true, condensatePumpFails: orders('CP.oneFails') === true, seconds })
+  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], stopDiesel: [orders('DGA.stop') === true, orders('DGB.stop') === true], breaker: { byHand: orders('GCB.automatic') === false, close: orders('GCB.close') === true, open: orders('GCB.open') === true }, dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seaPumpFails: orders('SP.aFails') === true, condensatePumpFails: orders('CP.oneFails') === true, seconds })
   const loadsKw = busLoadsKw(supply, { feedKw: feedShaftKw(cycle, feedKgPerS, feedPumpMpa), condensateKw: condensateShaftKw(round.condensateKgPerS), leadPumpKw: given.leadPumpKw, heaterKw: given.heaterKw })
 
   const next: SteamState = {
@@ -383,7 +396,7 @@ const settle = (hotLeadC: number): SteamState => {
   const turbine = (fullSteam - topKgPerS) / turbineFlow(1, headerSetMpa, v)
   return {
     units: units.map(() => ({ ...unit, feedValve: feedValveOf(unit, feedMpa - generator.mpa, false, 10).feedValve })), cycle,
-    valves: { turbine, turbineSteady: turbine, bypass: 0, bypassSteady: 0, bypassQuick: 0, bypassBlocked: false, top: topKgPerS / topSteamFlow(1, cycle.header.mpa, v, boilingMpa(cycle.topShellC)), topTrimKgPerS: topKgPerS - topNeeds },
+    valves: { turbine, turbineSteady: turbine, turbineMost: 1, bypass: 0, bypassSteady: 0, bypassQuick: 0, bypassBlocked: false, top: topKgPerS / topSteamFlow(1, cycle.header.mpa, v, boilingMpa(cycle.topShellC)), topTrimKgPerS: topKgPerS - topNeeds },
     feed: { loadShare: 1, loadTrim: 0, trim: 0, afterTrip: false, coolToC: (valueOf('coreInletC') + valueOf('coreOutletC')) / 2, coolSteadyKw: 0 },
     turbine: { rpm: valueOf('turbineSpeedRpm'), tripped: false }, electrical,
     makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0 }, safetyQuietS: safetyHoldsS,
@@ -430,7 +443,7 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     'HDR.safetyValveOpened': state.safetyQuietS < safetyHoldsS || state.units.some((unit, index) => unit.safetyOpen || orders(`SG${units[index]}.safetyValveSticks`) === true),
     'HDR.pressure': cycle.header.mpa, 'HDR.temperature': waterAt(cycle.header.mpa, steamH).t, 'HDR.flow': shown.headerKgPerS,
     'TCV.position': travel(valves.turbine), 'TCV.flow': shown.turbineKgPerS, 'BYP.position': travel(valves.bypass), 'BYP.flow': shown.bypassKgPerS,
-    'TG.electricPower': shown.grossKw / 1_000, 'TG.exhaustFlow': shown.exhaustKgPerS, 'TG.speed': turbine.rpm, 'TG.tripped': turbine.tripped, 'TG.onLine': onLine,
+    'TG.electricPower': shown.grossKw / 1_000, 'TG.exhaustFlow': shown.exhaustKgPerS, 'TG.speed': turbine.rpm, 'TG.tripped': turbine.tripped, 'TG.onLine': onLine, 'TG.loading': onLine && valves.turbineMost < 1, 'TG.waitsForBreaker': !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm') && !electrical.breakerClosed && electrical.gridLive,
     'TG.shortOfLead': onLine && orders('FP.feedAutomatic') === true && Math.min(state.feed.loadShare, shareForLoad(Number(orders('TG.loadDemand')))) > leadShare + 0.03,
     'COND.pressure': condenserPa(cycle), 'COND.level': 100 * cycle.hotwellKg / hotwellFullKg, 'COND.heatToSea': shown.seaKw / 1_000,
     'COND.makeUpLevel': 100 * state.makeUp.kg / valueOf('makeUpTankKg'), 'COND.makeUpFlow': state.makeUp.kgPerS, 'COND.makeUpRuns': state.makeUp.runs,
