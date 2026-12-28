@@ -42,5 +42,9 @@ export const writeAddress = ({ guide, ...said }: Address): string => {
   const text = Object.entries({ ...said, ...(theme === undefined ? {} : { theme }) }).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')
   return text === '' ? './' : `?${text}`
 }
+/** Where the page of another site shows a session from a role. Nothing in it says who comes: that page is let in by itself, as a visitor of
+ *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */
+export const norwayAddress = (page: string, session: string, role: { readonly name: string; readonly 'at most'?: number | null | undefined }): string =>
+  `${page}?session=${encodeURIComponent(session)}${role['at most'] === 1 ? '' : `&role=${encodeURIComponent(role.name).replaceAll('%2F', '/')}`}`
 /** Where a view shows a session from a role. */
 export const viewAddress = (view: string, session: string, role: string): string => `/views/${encodeURIComponent(view)}/${writeAddress({ session, role })}`

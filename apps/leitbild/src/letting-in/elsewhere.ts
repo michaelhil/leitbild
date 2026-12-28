@@ -11,6 +11,12 @@ export const sitesIn = (text = ''): readonly string[] => text.split(/\s+/).filte
   return site
 })
 
+/** The site with the page that shows a session in 3D on the ground of Norway, and where on it that page lies. */
+const DESIGN_SITE = 'https://synergon.mightwork.ai', NORWAY = '/worlds/norway/session.html'
+/** Where that page is, if its site is on the list: a site that is not may not come, and its page could show no session of this Host.
+ *  `site`: another address of it, on a machine where somebody tries it out. */
+export const norwayIn = (sites: readonly string[], site = DESIGN_SITE): string | undefined => (sites.includes(site) ? site + NORWAY : undefined)
+
 /** The site on the list whose page this comes from. */
 export const listedSite = (request: Request, sites: readonly string[]): string | undefined => {
   const origin = request.headers.get('origin')

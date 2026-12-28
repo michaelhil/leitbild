@@ -2,7 +2,7 @@
 // a view, and the end of a session.
 import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
-import { readAddress, themeIn, viewAddress, writeAddress } from './address.ts'
+import { norwayAddress, readAddress, themeIn, viewAddress, writeAddress } from './address.ts'
 import { type Messages, createMessages, end, mineIn, take, takeAway } from './messages.ts'
 import { forAnother, rolesIn, rolesOf, scenariosFrom, whenLeftInWords, whomInWords } from './scenarios.ts'
 
@@ -41,6 +41,13 @@ test('an address gives a session, a role and a view, and is read as it was writt
   // No name that is none gets into a message or into the address of the frame.
   expect(readAddress('?session=../x&role=desk&view=//other.test')).toEqual({})
   expect(readAddress('?scenario=A B&view=..')).toEqual({})
+})
+
+test('the link to the page of another site says the session and the role, and nothing of who comes', () => {
+  const page = 'https://a.test/worlds/norway/session.html'
+  expect(norwayAddress(page, '7kq2-m4x9', { name: '/train a/desk' })).toBe(`${page}?session=7kq2-m4x9&role=/train%20a/desk`)
+  // Who opens it comes there as another visitor, who cannot have the one place this person has.
+  expect(norwayAddress(page, '7kq2-m4x9', { name: '/van/cab', 'at most': 1 })).toBe(`${page}?session=7kq2-m4x9`)
 })
 
 test('the scenarios are the definitions for all that say what holds when they are requested, also where the list is cut', async () => {

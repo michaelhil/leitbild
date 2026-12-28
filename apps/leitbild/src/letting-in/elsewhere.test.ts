@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeProof, proofKeys, whoIs } from '@leitbild/scenario'
-import { sitesIn } from './elsewhere.ts'
+import { norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
 import { type OfSocket, createPassOn, socketWith } from './pass-on.ts'
@@ -52,6 +52,21 @@ test('the list is of sites as a browser says them; a wrong one is an error, and 
   for (const text of [undefined, '', ' ']) expect(sitesIn(text)).toEqual([])
   for (const text of ['a.test', 'https://a.test/', 'https://a.test/page', 'https://*.a.test', '*', 'null', 'https://a.test,https://b.test', 'ftp://a.test', 'https://a.test;script-src']) expect(() => sitesIn(text)).toThrow('SITES_THAT_MAY_COME')
   await expect(switchedOnBy({ LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: OWN, SITES_THAT_MAY_COME: 'a.test' })).rejects.toThrow('SITES_THAT_MAY_COME')
+})
+
+test('the page of a session is told where Norway is shown in 3D only where that site is on the list', async () => {
+  const design = 'https://synergon.mightwork.ai', page = '<div id="page" data-view="scenario"></div>', own = await mkdtemp(join(tmpdir(), 'norway-'))
+  try {
+    await Bun.write(join(own, 'index.html'), page)
+    const told = async (sites: readonly string[]) => {
+      const { answers: gives } = await switchOn({ signing, sessions: OWN, sites, page: own, views: join(folder, 'views') })
+      return (await gives(new Request('http://127.0.0.1/scenarios/?session=one&role=/desk'), site as never))!.text()
+    }
+    expect(await told([LISTED, design])).toBe(`<div id="page" data-view="scenario" data-norway="${design}/worlds/norway/session.html"></div>`)
+    for (const sites of [[], [LISTED]]) expect(await told(sites)).toBe(page)
+  } finally { await rm(own, { recursive: true, force: true }) }
+  // Somebody who tries it on one machine says where that site runs; it too must be on the list.
+  expect([norwayIn(['http://localhost:4180'], 'http://localhost:4180'), norwayIn([design], 'http://localhost:4180')]).toEqual(['http://localhost:4180/worlds/norway/session.html', undefined])
 })
 
 test('a page of a listed site is given its proof in the answer and no cookie, and keeps its name with it', async () => {
