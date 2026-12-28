@@ -101,7 +101,14 @@ export const roadsOf = (visuals: Visuals | undefined): string | undefined => { c
 /** The action that hands request of it, if its visual names one. */
 export const actionOf = (visuals: Visuals | undefined): string | undefined => { const a = visuals?.["3d"]?.action; return typeof a === "string" ? a : undefined; };
 /** Which name the action takes each of the page's two hands under: `wheel`, 1 all the way to the left, and `go`, 1 ahead. */
-export const handsOf = (visuals: Visuals | undefined): { wheel: string; go: string } => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data } | undefined; return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go" }; };
+/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string }
+export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data } | undefined; return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}) }; };
+/** What the hands ask of a vehicle now, under those names: `wheel` 1 all the way to the left, `go` 1 ahead to -1. Where a brake is named, the stop key held is the
+ *  brake full on and no `go`; a vehicle whose visual names none has no brake a hand could hold, and the key asks nothing of it. */
+export const askedOf = (names: Levers, at: Readonly<Record<string, number>>): Record<string, number> => {
+  const { steer = 0, gas = 0, brake = 0, stop = 0, go: lever = 0 } = at, within = (x: number) => +Math.max(-1, Math.min(1, x)).toFixed(2) + 0, held = names.brake !== undefined && stop > 0;
+  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }) };
+};
 /** The actions of a component that the page offers by their names alone: those the look says may be requested that take nothing and tell no more
  *  than a sentence, in the order the look has them, which is that of the definition. */
 export const offeredOf = (held: Held | undefined, actions: Readonly<Record<string, Acts>> | undefined): string[] => (held?.["may be requested"] ?? []).filter((name) => { const a = actions?.[name]; return a !== undefined && a.with === undefined && a.tells === undefined; });

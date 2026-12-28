@@ -5093,3 +5093,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   page could stay empty (found by the team that built the dispatch units, reading the code). Now the page reads the look again when visuals come,
   for the same moment. And a place's `up` was followed only by a component that also tells a tilt: a helicopter that tells 150 m stood on the
   ground. It is now drawn that far above the ground, level. The first has a test; neither has been seen in a browser yet.
+- **The stop key holds a session vehicle's brake** (28 December 2026, on a branch): `worlds/norway/session` (`visual.ts` `askedOf`, `way.ts`).
+  In a session the key did nothing: the page sent `wheel` and `go` only, so a machine's brake lamps never lit under it. The page does not know
+  what a machine's brake is called; it sends one only where the "3d" visual names it beside `wheel` and `go` (`"hands": {"brake": …}`). No
+  definition names one yet: until one does, nothing changes. Tested as numbers; not seen in a browser.

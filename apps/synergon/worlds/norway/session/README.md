@@ -8,7 +8,9 @@ with its own houses. The engine on the server alone decides where everything is.
   A machine whose engine tells how it is tilted and where its arms, body and wheels are (the quarry's wheel loader and tipper truck) names
   `pitch` and `roll` and each joint under `shows` of its visual (`visual.ts`): the page puts it as told, so far above its own ground as the
   place's `up` says, and moves each joint of its body by the number told under the name the card of the shared component moves it by. `middle`
-  says how far ahead of its place the middle of its size lies. The hands go under the names its action takes (`hands`). Each action of a
+  says how far ahead of its place the middle of its size lies. The hands go under the names its action takes (`hands`). Where it also names a
+  `brake` there, the stop key held is that brake full on with no `go` (`visual.ts`, `askedOf`); a vehicle whose visual names none is asked nothing
+  by the key. Each action of a
   component in it that the look says may be requested, and that takes nothing and tells no more than a sentence (dig and empty), gets a key
   under its name, G and H; what that component says in a sentence is shown when it changes.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit

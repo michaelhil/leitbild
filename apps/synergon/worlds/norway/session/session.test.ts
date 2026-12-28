@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -260,4 +260,14 @@ test("visuals that come after the word: a session that stands is drawn without a
   give(UNIT); await Promise.resolve(); await Promise.resolve();
   expect(words.newest?.time).toBe(12.34); expect(words.newest?.all.map((x) => [x.name, x.label, x.size])).toEqual([["/exercise/truck-1", "Truck 1", [6.5, 2.2, 2.7]]]); expect(asked).toBe(1);
   expect(words.between()?.b.all.length).toBe(1);
+});
+
+test("the stop key holds the brake a visual names for hands, with no go; a vehicle that names none is asked nothing by it", () => {
+  const plain = handsOf({ "3d": { size: [4.5, 1.8, 1.5], hands: { action: "drive" } } }), braked = handsOf({ "3d": { size: [8, 3, 3.5], hands: { action: "move the levers", wheel: "turn", go: "go", brake: "brake" } } });
+  expect(plain).toEqual({ wheel: "wheel", go: "go" }); expect(braked).toEqual({ wheel: "turn", go: "go", brake: "brake" });
+  // W held and the wheel to the right, then Space with them, then every hand off
+  expect(askedOf(braked, { gas: 1, steer: .5 })).toEqual({ turn: -.5, go: 1, brake: 0 }); expect(askedOf(braked, { gas: 1, steer: .5, stop: 1 })).toEqual({ turn: -.5, go: 0, brake: 1 });
+  expect(Object.values(askedOf(braked, {})).every((v) => !v)).toBe(true); expect(Object.values(askedOf(braked, { stop: 1 })).every((v) => !v)).toBe(false);
+  // as before where no brake is named: the key changes nothing, a lever that stays and the pedals add up
+  expect(askedOf(plain, { gas: 1, stop: 1 })).toEqual({ wheel: 0, go: 1 }); expect(askedOf(plain, { go: -.4, gas: 0, brake: 1, steer: -2 })).toEqual({ wheel: 1, go: -1 }); expect(Object.values(askedOf(plain, {})).join(",")).toBe("0,0");
 });
