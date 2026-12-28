@@ -7,7 +7,7 @@ import { code, files, metres, written } from '../../../engines/traffic/test/defi
 import { type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
-import { type Order, createHands, orderOf } from '../hands.ts'
+import { type Order, createHands, orderOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
 import { EYE, bodyOf, eyeOf, eyeOver, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
@@ -167,4 +167,37 @@ test('the body is the one a use sets where the visual follows it, else the one t
   expect(bodyIn({ ...follows, body: 'try/van' }, {})?.of).toBe('try/van')
   expect(bodyIn({ ...follows, body: 'try/van' }, { body: '' })?.of).toBe('try/van')
   expect(bodyIn(follows, {})).toEqual({ long: 4, wide: 2, high: 1.5, colour: '#5b6472' })
+})
+
+test('the hands send the names and the limits of the action, as the visual says, and without that their own', () => {
+  const hands = { wheel: 'turn', go: 'go' }, limits = (least: number, most: number) => ({ sort: 'number', limits: [least, most], means: 'A lever.' }) as const
+  expect(sentBy({ wheel: 1, go: -1 }, { action: 'move', hands } as never)).toEqual({ turn: 1, go: -1 })
+  expect(sentBy({ wheel: -1, go: 1 }, { hands } as never, { turn: limits(-35, 40), go: limits(-0.5, 1) })).toEqual({ turn: -35, go: 1 })
+  expect(sentBy({ wheel: 0, go: -1 }, { hands } as never, { turn: limits(-35, 40), go: limits(-0.5, 1) })).toEqual({ turn: 0, go: -0.5 })
+  // Only the hands that are named send anything; with no word of hands both do, as before.
+  expect(sentBy({ wheel: 1, go: 1 }, { hands: { go: 'power', other: 'x' } } as never)).toEqual({ power: 1 })
+  expect(sentBy({ wheel: 1, go: 1 }, { action: 'steer' } as never)).toEqual({ wheel: 1, go: 1 })
+})
+
+test('a body lies with its middle ahead of its place, and is tilted as its engine tells; without that it lies flat', () => {
+  const loader = (shows: object) => ({ form: 'definition/1', name: 'loader', means: 'A loader.', visuals: { '3d': { size: [4, 2, 2], middle: 1.5, shows } } }) as unknown as Definition
+  const at = { lon: 11.39, lat: 59.125, turn: 0 }, drawnOf = (shows: object, pitch: number, roll: number) => {
+    const view = createShown()
+    view.hear(new Map([['/l', { name: '/l', of: 'loader', at, where: at, variables: { pitch, roll }, contains: [] }]]) as never, new Map([['loader', loader(shows)]]), 0, 0)
+    return view.at(0)[0]!
+  }
+  /** The most and the least to the east, to the north and up, of the hull without the lamps. */
+  const reach = (one: ReturnType<typeof drawnOf>) => { const all = cornersOf([one], { ...at, lat: 59.12 }); return [0, 1, 2].map(k => { const its = all.filter((_, i) => i % 6 === k).map(x => x - (k === 1 ? metresFrom({ ...at, lat: 59.12 }, at)[1] : 0)); return [Math.min(...its), Math.max(...its)].map(x => Math.round(x * 100) / 100 + 0) }) }
+  const both = { pitch: 'pitch', roll: 'roll' }
+  expect(drawnOf({}, 10, 5).place).toEqual(at)
+  expect(reach(drawnOf({}, 10, 5))).toEqual([[-1, 1], [-0.5, 3.5], [0.02, 2]])
+  // Its nose, 3.5 m ahead, goes down; its rear, half a metre behind its place, goes up.
+  const [, along, up] = reach(drawnOf(both, 30, 0))
+  expect([along![1]! < 4.05, Math.abs(up![0]! - (0.02 * Math.cos(Math.PI / 6) - 3.5 / 2)) < 0.02]).toEqual([true, true])
+  // Its left, which is west, goes up: the lowest corner is one on its right, to the east.
+  const all = cornersOf([drawnOf(both, 0, 30)], at), low = Math.min(...all.filter((_, i) => i % 6 === 2)), k = all.findIndex((z, i) => i % 6 === 2 && z === low)
+  expect([all[k - 2]! > 0.8, low < -0.4]).toEqual([true, true])
+  const way = createWay()
+  way.hear(1, { ...at, pitch: 2, roll: -4 }), way.hear(2, { ...at, pitch: 4, roll: 4 })
+  expect(way.at(1.5)).toEqual({ ...at, pitch: 3, roll: 0 })
 })

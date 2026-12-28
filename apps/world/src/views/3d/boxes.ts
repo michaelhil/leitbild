@@ -25,9 +25,9 @@ const SIDES = [
 type Box = { readonly back: number; readonly front: number; readonly right: number; readonly left: number; readonly low: number; readonly high: number; readonly colour: Colour }
 /** m: from farther off nobody sees its lamps. */
 const NEAR = 200
-const boxesOf = ({ body: { long, wide, high, colour } }: Drawn, isNear: boolean): readonly Box[] => {
+const boxesOf = ({ body: { long, wide, high, colour, middle = 0 } }: Drawn, isNear: boolean): readonly Box[] => {
   const a = long / 2, b = wide / 2, waist = high * 0.58, paint = colourOf(colour), lamp = { low: high * 0.36, high: high * 0.5 }
-  return [
+  const all: readonly Box[] = [
     { back: -a, front: a, right: -b, left: b, low: 0.02, high: 0.05, colour: SHADE },
     { back: -a, front: a, right: -b, left: b, low: high * 0.17, high: waist, colour: paint },
     { back: -a * 0.82, front: a * 0.32, right: -b * 0.86, left: b * 0.86, low: waist, high: high * 0.96, colour: GLASS },
@@ -37,6 +37,13 @@ const boxesOf = ({ body: { long, wide, high, colour } }: Drawn, isNear: boolean)
       return [{ back: a, front: a + 0.03, ...across, ...lamp, colour: FRONT }, { back: -a - 0.03, front: -a, ...across, ...lamp, colour: BACK }]
     }),
   ]
+  return middle === 0 ? all : all.map(box => ({ ...box, back: box.back + middle, front: box.front + middle }))
+}
+/** Where a corner of a body lies once that is tilted about its place: its left up by `roll`, then its nose down by `pitch`, in degrees. */
+const tilted = ({ pitch = 0, roll = 0 }: Drawn['place'], along: number, across: number, z: number): readonly [along: number, across: number, z: number] => {
+  if (pitch === 0 && roll === 0) return [along, across, z]
+  const p = pitch * Math.PI / 180, r = roll * Math.PI / 180, up = z * Math.cos(r) + across * Math.sin(r)
+  return [along * Math.cos(p) + up * Math.sin(p), across * Math.cos(r) - z * Math.sin(r), up * Math.cos(p) - along * Math.sin(p)]
 }
 /** All bodies as one list of corners, three for each triangle, in metres from `from`; behind what `out` has already. */
 export const cornersOf = (all: readonly Drawn[], from: LonLat, out: number[] = []): number[] => {
@@ -45,7 +52,7 @@ export const cornersOf = (all: readonly Drawn[], from: LonLat, out: number[] = [
     for (const { back, front, right, left, low, high, colour } of boxesOf(one, Math.hypot(east, north) < NEAR)) {
       const flat = [[back, right], [front, right], [front, left], [back, left]] as const
       // Its front is to the north at a turn of 0: `along` it is north, and to its left is west.
-      const corners = [low, high].flatMap(z => flat.map(([along, across]) => [east - sin * along - cos * across, north + cos * along - sin * across, z] as const))
+      const corners = [low, high].flatMap(z => flat.map(([k, l]) => { const [along, across, up] = tilted(one.place, k, l, z); return [east - sin * along - cos * across, north + cos * along - sin * across, up] as const }))
       for (const { corners: [a, b, c, d], light } of SIDES) for (const k of [a, b, c, a, c, d]) out.push(...corners[k]!, colour[0] * light, colour[1] * light, colour[2] * light)
     }
   }

@@ -9,10 +9,11 @@ import { type Body, bodyOf, momentOf, visual3d } from './visual.ts'
 
 export type Drawn = { readonly name: string; readonly body: Body; readonly place: Place }
 /** Where a component is now; one that says no place of its own is nowhere, and is not drawn, also where what it is in has one. A heading
- *  that its visual shows is how it is turned: to the right from north, as a vessel tells it. */
+ *  that its visual shows is how it is turned: to the right from north, as a vessel tells it. So with how it is tilted. */
 const standsAt = (held: Held, visual?: Visual): Place | undefined => {
-  const at: unknown = dataOf(held, 'at') === undefined ? undefined : placeOf(held), { heading } = visual === undefined ? {} : followed(visual, held)
-  return isLonLat(at) ? { lon: at.lon, lat: at.lat, turn: typeof heading === 'number' ? -heading : (at as { readonly turn?: number }).turn ?? 0 } : undefined
+  const at: unknown = dataOf(held, 'at') === undefined ? undefined : placeOf(held), { heading, pitch, roll } = visual === undefined ? {} : followed(visual, held)
+  return isLonLat(at) ? { lon: at.lon, lat: at.lat, turn: typeof heading === 'number' ? -heading : (at as { readonly turn?: number }).turn ?? 0,
+    ...(typeof pitch === 'number' ? { pitch } : {}), ...(typeof roll === 'number' ? { roll } : {}) } : undefined
 }
 
 export const createShown = (behind?: number) => {
