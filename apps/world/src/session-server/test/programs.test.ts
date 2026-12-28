@@ -321,7 +321,7 @@ test.each(['adder', 'adder apart'])('with the code "%s" one that says nothing ma
 
 test.each(['adder', 'adder apart'])('with the code "%s" what a program says is told to no agent, neither where its engine throws it nor where it does not fit', async code => {
   for (const [reads, why, log] of [['late', 'its code failed, and whoever runs the server is told why', 'its code failed: no sum: /home/somebody/work'],
-    ['gives it', 'what it gave of /a does not fit: "sum" is not of the sort its definition says', 'what it gave of /a does not fit: sum: "/home/somebody/work" is not a number']] as const) {
+    ['gives it', 'what it gave of /a does not fit: "sum" is not of the sort its definition says, or is none of its "one of"', 'what it gave of /a does not fit: sum: "/home/somebody/work" is not a number']] as const) {
     await running?.close()
     await define(code, undefined, { reads })
     const { session, look, request } = await begun()
