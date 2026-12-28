@@ -1,7 +1,16 @@
 {
   "form": "definition/1",
   "name": "quarry/driver",
-  "means": "The driver of a machine in a quarry, one at a time. Whoever has taken this role moves the levers of the machine it is in, and digs with it and empties it by its component \"stone-work\". When it is left, the machine brakes and stands.",
-  "role": { "for": ["person", "ai"], "sees": [".."], "requests": ["."], "at most": 1, "when left": { "it": "let go", "after": 30 } },
-  "visuals": { "panel": { "code": "levers" } }
+  "means": "The driver of a machine in a quarry, one at a time. Whoever has taken this role sees the whole quarry, moves the levers of the machine it is in, and digs with it and empties it by its component \"stone-work\". When it is left, the machine brakes and stands.",
+  "role": {
+    "for": ["person", "ai"],
+    "sees": [".."],
+    "requests": ["."],
+    "at most": 1,
+    "when left": { "it": "let go", "after": 30 }
+  },
+  "visuals": {
+    "panel": { "code": "levers" },
+    "3d": { "eye": { "back": 14, "up": 6, "ahead": 12 } }
+  }
 }

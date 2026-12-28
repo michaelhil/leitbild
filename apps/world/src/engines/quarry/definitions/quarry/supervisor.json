@@ -1,0 +1,17 @@
+{
+  "form": "definition/1",
+  "name": "quarry/supervisor",
+  "means": "A supervisor of a quarry. Whoever has taken this role sees the whole quarry from above and requests nothing: the drivers are guided by word.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Supervisor" },
+    "opens": { "means": "How a map or a 3D view opens from here: \"lon\", \"lat\" and \"up\", the height in metres it is seen from. Not set: the view decides.", "sort": "data" }
+  },
+  "role": {
+    "for": ["person", "ai"],
+    "sees": ["."]
+  },
+  "visuals": {
+    "map": { "shows": { "opens": "opens" } },
+    "3d": { "shows": { "opens": "opens" } }
+  }
+}

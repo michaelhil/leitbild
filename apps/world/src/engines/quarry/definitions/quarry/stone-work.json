@@ -1,14 +1,18 @@
 {
   "form": "definition/1",
   "name": "quarry/stone-work",
-  "means": "What the machine that contains this does with stone. Each action is requested by the driver of the machine, while the machine stands, and takes some seconds.",
+  "means": "What the machine that contains this does with stone. Each action is requested by the driver of the machine, while the machine stands. It then works its own levers and switches until it is done; a lever that the driver moves meanwhile ends it.",
   "variables": {
     "does": { "is": "stands", "one of": ["stands", "drives", "digs", "empties"], "means": "what is done with the machine now" },
-    "does for": { "is": 0, "unit": "s", "means": "for how long it has been digging or emptying" }
+    "does for": { "is": 0, "unit": "s", "means": "for how long it has been digging or emptying" },
+    "came to": { "sort": "text", "means": "what its last digging or emptying came to, in a sentence; not set while it digs or empties, and before the first" }
   },
   "actions": {
-    "dig": { "means": "fill the bucket of a wheel loader from the heap it stands at" },
-    "empty": { "means": "empty the machine. A wheel loader empties its bucket into a truck that stands beside it, as much as fits; else onto the heap it stands at, else onto the ground. A truck lets all of its stone out onto the ground where it stands" }
+    "dig": { "means": "fill the bucket of a wheel loader: it puts the bucket flat on the ground, drives straight into the heap ahead until the heap holds it, rolls the bucket back and lifts it to where it is carried. It takes about a quarter of a minute and ends some metres further on" },
+    "empty": { "means": "empty the machine. A wheel loader raises its bucket; where the truck stands before it, at most 12 metres off, it drives in over the truck's side, tips, and backs out, else it tips where it stands; what misses the truck falls on the ground. A truck raises its body until the stone has run out behind it, and lowers it; where the heap behind it holds stone back, some stays in" }
   },
-  "visuals": { "text": { "shows": { "does": "does", "for": "does for" } } }
+  "visuals": {
+    "text": { "shows": { "does": "does", "for": "does for", "came to": "came to" } },
+    "3d": { "buttons": { "dig": "Dig", "empty": "Empty" }, "shows": { "said": "came to" } }
+  }
 }

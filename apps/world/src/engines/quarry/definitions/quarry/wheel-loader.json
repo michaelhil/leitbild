@@ -2,13 +2,19 @@
   "form": "definition/1",
   "name": "quarry/wheel-loader",
   "of": "machine/wheel-loader",
-  "means": "A wheel loader at work in a quarry. It digs a bucketful from a heap it stands at and empties it into a truck it stands beside. It is moved by its driver, and stands while it has none.",
-  "parameters": {
-    "pace": { "is": 12, "unit": "km/h", "limits": [1, 36], "means": "how fast it goes with the lever \"go\" at its end; slower in a bend" }
+  "means": "A wheel loader at work in a quarry. Its driver moves it by its levers, or lets it dig and empty by itself (its component \"stone-work\"); with no driver its brake holds it. It goes by the laws of the design site's wheel loader.",
+  "variables": {
+    "pitch": { "sort": "number", "unit": "deg", "means": "how far its nose points down" },
+    "roll": { "sort": "number", "unit": "deg", "means": "how far its left side is up" },
+    "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" }
   },
   "visuals": {
     "map": { "symbol": "tractor", "colour": "#c58a00", "shows": { "label": "label" } },
-    "text": { "shows": { "load": "load", "speed": "speed" } }
+    "text": { "shows": { "load": "load", "speed": "speed" } },
+    "3d": { "body": "machine/wheel-loader", "size": [9.18, 3.4, 3.71], "colour": "#c58a00", "steps": 0.1, "stands": "told", "joints": "readings", "action": "move the levers", "hands": { "wheel": "turn", "go": "go" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll" } }
   },
-  "contains": { "stone-work": { "of": "quarry/stone-work" }, "driver": { "of": "quarry/driver" } }
+  "contains": {
+    "stone-work": { "of": "quarry/stone-work" },
+    "driver": { "of": "quarry/driver" }
+  }
 }
