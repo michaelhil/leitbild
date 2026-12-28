@@ -4,7 +4,7 @@
   "means": "What homes, businesses or one industrial site take from one bus.",
   "variables": {
     "called": { "means": "What it is called.", "sort": "text" },
-    "sort": { "means": "Who takes it.", "sort": "text", "one of": ["residential", "commercial", "industry"] },
+    "sort": { "means": "Who takes it.", "sort": "text", "one of": ["residential", "commercial", "industry", "data_center"] },
     "demand": { "means": "What is asked for.", "sort": "number", "unit": "MW" },
     "served": { "means": "What it gets.", "sort": "number", "unit": "MW" },
     "limit": { "means": "The most it is let have, where somebody shed a part of it.", "sort": "number", "unit": "MW" },

@@ -4,7 +4,7 @@
   "means": "A generating unit, or a station taken as one. It is connected with one bus.",
   "variables": {
     "called": { "means": "What it is called.", "sort": "text" },
-    "sort": { "means": "What drives it.", "sort": "text", "one of": ["hydro", "wind", "thermal"] },
+    "sort": { "means": "What drives it.", "sort": "text", "one of": ["hydro", "wind", "solar", "thermal", "nuclear"] },
     "capacity": { "means": "What it is built to give.", "sort": "number", "unit": "MW" },
     "is": { "means": "online, offline, starting or tripped.", "sort": "text" },
     "output": { "means": "What it gives.", "sort": "number", "unit": "MW" },
