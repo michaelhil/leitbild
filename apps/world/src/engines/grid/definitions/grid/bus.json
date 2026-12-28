@@ -10,7 +10,7 @@
     "island": { "means": "The island it is in, by its name in islands.", "sort": "text" }
   },
   "visuals": {
-    "map": { "code": "grid-network", "colour": "#3b4754", "shows": { "powered": "powered" } },
+    "map": { "code": "grid-network", "as": "bus", "colour": "#3b4754", "shows": { "powered": "powered", "nominal": "nominal" } },
     "text": { "shows": { "label": "called", "voltage": "voltage", "powered": "powered", "island": "island", "off": "powered" }, "off": { "when": [false], "says": "No power" } }
   }
 }

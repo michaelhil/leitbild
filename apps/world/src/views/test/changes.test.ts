@@ -93,8 +93,8 @@ test('the ground is the real map where the server has it, and a plain one that i
 })
 
 test('the grid is one picture: a line goes between the buses it is connected with, and what is drawn follows the grid', () => {
-  const definitions = new Map<string, Definition>([['g/bus#1', { form: 'definition/1', name: 'g/bus', means: 'A bus.', visuals: { map: { code: 'grid-network', shows: { powered: 'powered' } } } }],
-    ['g/line#1', { form: 'definition/1', name: 'g/line', means: 'A line.', visuals: { map: { code: 'grid-network', shows: { is: 'is', loading: 'loading' } } } }]])
+  const definitions = new Map<string, Definition>([['g/bus#1', { form: 'definition/1', name: 'g/bus', means: 'A bus.', visuals: { map: { code: 'grid-network', as: 'bus', shows: { powered: 'powered' } } } }],
+    ['g/line#1', { form: 'definition/1', name: 'g/line', means: 'A line.', visuals: { map: { code: 'grid-network', as: 'line', bands: { some: 70, high: 90, over: 100 }, shows: { is: 'is', loading: 'loading' } } } }]])
   const bus = (name: string, lon: number): Held => ({ name, of: 'g/bus#1', where: { lon, lat: 60 }, variables: { powered: true }, contains: [] })
   const line = (is: string, loading: number): Held => ({ name: '/l', of: 'g/line#1', connected: ['a', 'b'], variables: { is, loading }, contains: [] })
   const shownWith = (one: Held): readonly Shown[] => onMap(new Map([bus('/a', 10), bus('/b', 11), one].map(held => [held.name, held])), definitions)
@@ -113,7 +113,7 @@ test('the grid is one picture: a line goes between the buses it is connected wit
   picture.show(shownWith(line('closed', 130)), new Set(['/l']))
   expect(of().properties).toMatchObject({ of: 'line', pointed: true }); expect(of().properties.colour).not.toBe(colour)
   picture.show(shownWith(line('open', 0)), new Set())
-  expect(of().properties.of).toBe('open')
+  expect(of().properties.of).toBe('broken')
   click!({ point: { x: 1, y: 1 } })
   expect(chosen).toEqual(['/l'])
   picture.takeAway()

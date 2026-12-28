@@ -22,7 +22,7 @@
     "restore": { "means": "Serve it in full again." }
   },
   "visuals": {
-    "map": { "code": "grid-network", "colour": "#8a5a1f", "near": true },
+    "map": { "code": "grid-network", "as": "load", "colour": "#8a5a1f" },
     "text": { "shows": { "label": "called", "demand": "demand", "served": "served", "why": "why" } },
     "panel": { "action": "shed", "shows": { "demand": "demand", "served": "served", "why": "why" } }
   }
