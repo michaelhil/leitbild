@@ -196,10 +196,12 @@ test('a safety valve sticks open: an alarm names it, isolating the unit ends the
 
   const left = blowing(), seen = new Map<string, number>()
   let minute = 1
-  while (!left.is('CORE.tripOrder') && minute < 100) { left.run(60); minute++; for (const title of left.alarms()) if (!seen.has(title)) seen.set(title, minute) }
+  while (!left.is('CORE.tripOrder') && minute < 200) { left.run(60); minute++; for (const title of left.alarms()) if (!seen.has(title)) seen.set(title, minute) }
   expect(left.firstCause()).toBe('Feedwater lost')
-  // Nothing fills the plant up. Half of 40 t in the condenser and 18 t in the deaerator, from 60 % down to the 10 % at which the pumps stop, last 66 minutes at 9.5 kg/s.
-  within(minute, 66, 4)
+  // Half of 40 t in the condenser and 18 t in the deaerator, from 60 % down to the 10 % at which the pumps stop, lasted 66 minutes at 9.5 kg/s while nothing filled the plant up.
+  // Now the make-up pump brings 5 kg/s from the fourth minute on, and 4.5 kg/s are lost: 215 s + 17,000 kg / 4.5 + 17,950 kg / 4.5 = 7,983 s, 133 minutes (lfr-1-water.test.ts).
+  within(minute, 134, 5)
+  expect(seen.get('Make-up pump runs')).toBeLessThan(seen.get('Condensate level low')!)
   expect(seen.get('Condensate level low')).toBeLessThan(seen.get('Deaerator level low')!); expect(seen.get('Deaerator level low')).toBeLessThan(minute - 5)
 }, 120_000)
 

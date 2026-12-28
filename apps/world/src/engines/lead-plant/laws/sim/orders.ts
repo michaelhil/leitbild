@@ -24,6 +24,8 @@ const whereItStands: Readonly<Record<string, (read: Read) => ReadonlyArray<Order
   'FP.feedAutomatic': read => [order('FP.feedDemand', Math.min(100, Number(read('FP.flow')) / valueOf('steamFlowKgPerS') * 100))],
   // Dosing by hand starts from none: nobody doses oxygen without meaning to.
   'OX.dosersAutomatic': () => [order('OX.doserDemand', 0)],
+  // The make-up pump goes on as it is, running or standing, until a person says otherwise.
+  'COND.makeUpAutomatic': read => [order('COND.makeUpRun', read('COND.makeUpRuns') === true)],
   'VESSEL.heatersAutomatic': read => [order('VESSEL.heaterDemand', Number(read('VESSEL.heaterPower')) / (10 * valueOf('leadHeaterMw')))],
   // A pump that is stopped keeps the speed it was asked for, so that it starts to that speed.
   'CORE.flowAutomatic': read => {
@@ -47,6 +49,16 @@ const banksStay = (read: Read): string | undefined => {
 const rodsStay = (read: Read, asked: number): string | undefined => {
   if (asked > 0 && banksOf(read)) return 'The regulating rods stay in until both banks of shutdown rods are out'
   if (asked > valueOf('startRodsPercent') && read('CORE.starting') === true) return `Until the lead is hot no more than ${valueOf('startRodsPercent')} % can be asked for by hand: the reactor is critical near 50 %`
+  return undefined
+}
+/** Why the make-up pump is not switched by hand now, in words; undefined where it is. It can always be stopped. */
+const makeUpStays = (read: Read, run: boolean): string | undefined => {
+  if (read('COND.makeUpAutomatic') === true) return 'The make-up pump is automatic. Put it by hand first'
+  if (!run) return undefined
+  const level = Number(read('COND.level'))
+  if (!(Number(read('COND.makeUpLevel')) > 0)) return 'The tank of make-up water is empty: the pump has nothing to bring'
+  if (level >= valueOf('makeUpHighPercent')) return `The condensate level is at ${Math.floor(level)} %. From ${valueOf('makeUpHighPercent')} % on the make-up pump does not run, or the condenser would fill with water`
+  if (read('BUSA.energized') !== true && read('BUSB.energized') !== true) return 'No bus has power: the make-up pump cannot run'
   return undefined
 }
 const banksOf = (read: Read): boolean => Number(read('RODS.bankAInsertion')) > 0 || Number(read('RODS.bankBInsertion')) > 0
@@ -80,6 +92,7 @@ const ordersOf: OrdersOf = {
       return [order(path, true), ...(banksOf(read) ? [order('CORE.rodDemand', 0)] : [])]
     }
     if (value && read(path) !== true && path === 'CORE.rodsAutomatic' && Number(read('CORE.neutronPower')) < valueOf('rodsAutomaticPercent')) throw new Error(`The regulating rods hold the outlet temperature from ${valueOf('rodsAutomaticPercent')} % neutron power on. Bring the reactor there by hand first`)
+    if (path === 'COND.makeUpRun') { const stays = makeUpStays(read, value); if (stays !== undefined) throw new Error(stays) }
     // The protection holds both off: a press that is taken and does nothing would say that they run.
     const shutOff = units.find(unit => read(`SG${unit}.tubeBreak`) === true && (pump === unit || !value && path === `SG${unit}.isolate`))
     if (shutOff !== undefined) throw new Error(`${label} stays ${pump === undefined ? 'isolated' : 'off'}: a tube of steam generator ${shutOff} is broken`)

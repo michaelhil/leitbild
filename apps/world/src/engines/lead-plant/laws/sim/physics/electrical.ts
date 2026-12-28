@@ -23,7 +23,9 @@ export const startElectrical = (): Electrical => ({
 })
 
 /** Own settings: a diesel is at speed after 8 s and takes its bus after 10 s; not needed any more, it stops by itself after 10 minutes. The feedwater pumps stop at a tenth of the deaerator's level, and may run again from a fifth on. */
-const tankEmptyLevel = 0.1, tankBackLevel = 0.2
+const tankEmptyLevel = valueOf('feedPumpsStopPercent') / 100, tankBackLevel = valueOf('feedPumpsBackPercent') / 100
+/** The feedwater pumps are held off, before they run dry: the deaerator, from which they draw, stands too low. Its level is a share of full. */
+export const feedPumpsDry = ({ feedPumps }: Pick<Electrical, 'feedPumps'>, tankLevel: number): boolean => !(tankLevel > (running(feedPumps) > 0 ? tankEmptyLevel : tankBackLevel))
 const dieselSpeedS = 8, dieselTakesS = 10, dieselIdleS = 600
 export const dieselRpm = 1_500
 const batteryS = 4 * 3_600, chargingS = 8 * 3_600
@@ -79,7 +81,7 @@ export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, tur
   })
   // The reserve feedwater pump runs while one of the other two has no power; the second condensate pump also when one is not enough.
   // Without water they stop, before they run dry.
-  const hasWater = tankLevel > (running(from.feedPumps) > 0 ? tankEmptyLevel : tankBackLevel)
+  const hasWater = !feedPumpsDry(from, tankLevel)
   const firstTwo = [live[0]!, live[1]!], reserve = firstTwo.includes(false) && firstTwo.includes(true)
   const second = live[1]! && (!live[0]! || condensateKgPerS > 0.95 * condensatePumpKgPerS || from.condensatePumps[1]! > 0 && condensateKgPerS > 0.8 * condensatePumpKgPerS)
   return {

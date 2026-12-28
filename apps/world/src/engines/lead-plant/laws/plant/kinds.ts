@@ -203,12 +203,17 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['electricPower'], energy: [{ role: 'sink', circuit: 'steam', rate: 'electricPower' }], aspects: [aspect('running', { variable: 'onLine', reading: 'true' })] }),
   kind('lfrCondenser', 'Condenser', { steamInlet: into('steam', 'steam'), condensateOutlet: outOf('steam'), seaInlet: into('sea'), seaOutlet: outOf('sea') }, [
     pressure('pressure', 'Condenser pressure', 'Pa', kept), share('level', 'Condensate level', 'level'), reading('heatToSea', 'Heat to the sea', 'power', 'MW', 'thermal', { limits: bothWays(valueOf('thermalPowerMw')) }),
+    // Make-up water: a tank and a pump of its own, which bring into the condenser what the plant loses.
+    share('makeUpLevel', 'Make-up water left in its tank', 'level'), flow('makeUpFlow', 'Make-up water flow'), state('makeUpRuns', 'Make-up pump runs'),
+    order('makeUpAutomatic', 'Make-up pump automatic'), order('makeUpRun', 'Make-up pump run, by hand'),
     fault('seaWaterLost', 'Sea water lost'), ...sent('clearIntake', 'Have the sea water intake cleared', 'minutesToIntake', 'the sea water intake is clear'),
   ], { keyValues: ['pressure'], energy: [{ role: 'transfer', from: 'steam', to: 'sea' }], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
   kind('lfrPumps', 'Pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic')], { aspects: [runs] }),
   kind('lfrSeaPumps', 'Sea pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('aStands', 'Sea pump A stands'), state('bStands', 'Sea pump B stands')], { aspects: [runs] }),
   kind('lfrFeedPumps', 'Feedwater pumps', through(), [
     speed('speed', 'Mean speed'), flow('flow', 'Feedwater flow', kept), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'),
+    // The deaerator, from which they draw, stands too low: they are held off before they run dry.
+    state('shortOfWater', 'Stopped: too little water to draw'),
     order('feedAutomatic', 'Feedwater automatic'), demand('feedDemand', 'Feedwater asked for', 'ratio', 'percent', { min: 0, max: 100 }, 'flow'),
   ], { aspects: [runs] }),
   // The top heater's condensed steam goes into the shell of the high-pressure heaters, and from there on by itself.

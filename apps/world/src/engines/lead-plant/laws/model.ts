@@ -59,6 +59,9 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'RODS.draw', label: 'Shutdown rods', at: ['CORE'], form: 'switch', on: 'Draw out', off: 'Hold', offFirst: true },
   { path: 'FP.feedAutomatic', label: 'Feedwater', at: ['FP'], ...byHand },
   { path: 'FP.feedDemand', label: 'Feedwater asked for', at: ['FP'], ...percent, automatic: 'FP.feedAutomatic' },
+  // Make-up water (sim/physics/steam.ts): on automatic its pump goes by the condensate level; by hand a person starts and stops it.
+  { path: 'COND.makeUpAutomatic', label: 'Make-up pump', at: ['COND'], ...byHand },
+  { path: 'COND.makeUpRun', label: 'Make-up pump, by hand', at: ['COND'], form: 'switch', on: 'Run', off: 'Stop' },
   { path: 'CORE.flowAutomatic', label: 'Speed of all lead pumps', at: lanes.map(({ unit }) => `LP${unit}`), ...byHand },
   { path: 'CORE.flowDemand', label: 'Speed asked for, all lead pumps', at: lanes.map(({ unit }) => `LP${unit}`), ...percent, automatic: 'CORE.flowAutomatic', note: 'Sets all eight at once.' },
   ...lanes.flatMap(({ unit }): ReadonlyArray<LfrControl> => [

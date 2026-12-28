@@ -40,6 +40,8 @@ const pumpsSlow = units.map(unit => is(`LP${unit}.slow`))
 const levelLow = valueOf('leadLevelLowPercent'), levelVeryLow = valueOf('leadLevelVeryLowPercent')
 /** What the lead pumps have to do when the hot pool is low: the same words in each alarm of it. */
 const slowPumps = 'leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher'
+/** Make-up water, as its alarms say it. */
+const makeUp = { tank: valueOf('makeUpTankKg') / 1_000, pump: valueOf('makeUpPumpKgPerS'), start: valueOf('makeUpStartPercent'), stop: valueOf('makeUpStopPercent'), low: valueOf('makeUpLowPercent') }
 /** So many of one kind have one cause. */
 export const manyFrom = 3
 /** Every place whose lead is watched for freezing, with the words that name it. */
@@ -125,6 +127,7 @@ export const followsFrom: ReadonlyMap<string, ReadonlyArray<string>> = new Map<s
   ['alarm-hot-soon', ['alarm-heating-up', 'alarm-pool-too-hot']], ['alarm-heating-up', ['alarm-pool-too-hot']],
   ['alarm-relief-tank-warm', ['alarm-relief-tank-hot']], ['alarm-feedwater-cold', ['alarm-feedwater-freezing']],
   ['alarm-safety-valve', units.map(unit => `alarm-safety-stuck-${unit}`)],
+  ['alarm-deaerator-level', ['alarm-feed-pumps-dry']],
   ['alarm-outlet-a-silent', ['alarm-outlet-silent']], ['alarm-outlet-b-silent', ['alarm-outlet-silent']],
   ['alarm-level-low', ['alarm-lead-between-walls', 'alarm-level-very-low']], ['alarm-level-very-low', ['alarm-lead-between-walls']], ['alarm-gas-low', ['alarm-lead-between-walls']],
 ])
@@ -308,8 +311,12 @@ export const lfrAutomation = {
     alarm('feedwater-freezing', 'steam', 'high', 'Feedwater colder than freezing lead', 'It reaches the steam generators now. Cut it, on the card of the feed pumps.', 1, all(reads('FWH.temperature', '<', valueOf('coldFeedwaterUrgentC')), reads('FWH.flow', '>', 0.1))),
     ...(['A', 'B'] as const).map(pump => alarm(`sea-pump-${pump.toLowerCase()}`, 'steam', 'medium', `Sea pump ${pump} stopped`, `With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. ${takes('seaIntakeClearedMin')}.`, 0, is(`SP.${pump.toLowerCase()}Stands`))),
     alarm('vacuum', 'steam', 'medium', 'Condenser vacuum poor', 'The condenser pressure rises. Check the sea water.', 5, reads('COND.pressure', '>', valueOf('condenserHighPa'))),
-    alarm('deaerator-level', 'steam', 'medium', 'Deaerator level low', 'The feedwater pumps draw from this tank. At 10 % they stop.', 5, reads('DEA.level', '<', 25)),
-    alarm('condensate-level', 'steam', 'medium', 'Condensate level low', 'The plant loses water, and nothing fills it up here. Find where: a safety valve that stays open?', 5, reads('COND.level', '<', 30)),
+    // Water that the plant loses, in the order in which it shows: the make-up pump starts, the condenser falls all the same, the tank of make-up water runs low, the deaerator falls, and the feedwater pumps stop.
+    alarm('make-up', 'steam', 'medium', 'Make-up pump runs', `It brings ${makeUp.pump} kg/s into the condenser from a tank of ${makeUp.tank} t. On automatic it starts by itself when the condensate level is below ${makeUp.start} %, and stops at ${makeUp.stop} %: the plant loses water. Find where it goes. A safety valve that stays open blows more than the pump brings: isolate its steam generator, which ends that loss. The card of the condenser shows what is left in the tank.`, 5, is('COND.makeUpRuns')),
+    alarm('make-up-low', 'steam', 'medium', 'Make-up water low', `The tank of make-up water holds less than ${makeUp.low} % of its ${makeUp.tank} t, and nothing here fills it again. When it is empty, nothing replaces the water the plant loses. End the loss now. If it cannot be ended, trip the reactor by hand while feedwater still flows: after a trip the plant needs far less water.`, 5, reads('COND.makeUpLevel', '<', makeUp.low)),
+    alarm('condensate-level', 'steam', 'medium', 'Condensate level low', `The plant loses more water than the make-up pump brings, or that pump does not run: its switch stands by hand, its tank is empty, or no bus has power. Find where the water goes: a safety valve that stays open? When the condenser is empty, the deaerator falls, and at ${valueOf('feedPumpsStopPercent')} % of its level the feedwater pumps stop.`, 5, reads('COND.level', '<', valueOf('condensateLowPercent'))),
+    alarm('deaerator-level', 'steam', 'medium', 'Deaerator level low', `The feedwater pumps draw from this tank. At ${valueOf('feedPumpsStopPercent')} % they stop, and at power the reactor trips. If the plant loses water, end the loss, and see that the make-up pump runs, on the card of the condenser.`, 5, reads('DEA.level', '<', valueOf('deaeratorLowPercent'))),
+    alarm('feed-pumps-dry', 'steam', 'high', 'Feed pumps stopped: no water', `The deaerator stands below ${valueOf('feedPumpsStopPercent')} % of its level, and the feedwater pumps have stopped before they run dry. At power the reactor trips by "Feedwater lost". Until water is back, only the outside air cools the lead. Bring water back: end the loss, and see that the make-up pump runs, on the card of the condenser. At ${valueOf('feedPumpsBackPercent')} % the feedwater pumps start again by themselves.`, 0, is('FP.shortOfWater')),
 
     alarm('grid', 'electrical', 'high', 'Grid lost', 'The grid gives no power and takes none, so the turbine is shut. The buses have power only while their diesels run.', 0, reads('GRID.energized', '==', false)),
     ...(['A', 'B'] as const).map(bus => alarm(`bus-${bus.toLowerCase()}`, 'electrical', 'high', `Bus ${bus} without power`, `Lead pumps ${bus === 'A' ? '1, 3, 5 and 7' : '2, 4, 6 and 8'} and sea pump ${bus} get no power from it. The card of diesel ${bus} shows whether its diesel runs.`, 0, reads(`BUS${bus}.energized`, '==', false))),
