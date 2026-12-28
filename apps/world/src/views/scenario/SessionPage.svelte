@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { type Answer, type Definition, type SessionForm, timeInWords } from '@leitbild/scenario'
+  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { lineInWords, otherViews } from '../visuals.ts'
@@ -15,6 +15,8 @@
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
   import GoBack from './GoBack.svelte'
+  import GoOn from './GoOn.svelte'
+  import { GO_ON, hearsGoal } from './going-on.ts'
   import type { MapGround } from './ground.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
@@ -23,7 +25,7 @@
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, speedFrom, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -58,6 +60,8 @@
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
   const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
+  /** What lets it go on to a time, and the time it goes on to now, whoever let it. */
+  const goer = $derived((void told, speedFrom(watches, GO_ON))), goesTo = $derived([...all.values()].find(({ of }) => setsTheSpeed(of))?.variables?.['goes on to']), goal = $derived(typeof goesTo === 'number' ? goesTo : undefined)
   const others = $derived(setsSpeed || scenario === undefined ? [] : maySetSpeed(definitions.get(scenario), roles, definitions))
   const itStands = $derived((void told, top?.speed === 0 ? letsItPass(others, roles, role => holdersOf(role, all, watches, me)) : undefined))
   /** What the roles see that nothing else they see contains: where the list of components begins. */
@@ -150,11 +154,14 @@
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => {
-    if (change?.may.includes('set')) said = await session.request(change.from, '/', 'set', { session: { speed } })
+    // Set from the component for it, it no longer goes on to a time from then on; set at "/", only once the time passes again.
+    if (change?.may.includes('set') && (goal === undefined || clock === undefined)) said = await session.request(change.from, '/', 'set', { session: { speed } })
     else if (clock !== undefined) said = await reach.request(clock, 'set speed', { speed })
     // A role that does not see the whole is told the speed only when it looks again.
     looks += 1
   }
+  /** The line that it goes on says so: only a refusal is said beside it. */
+  const goOn = async (sent: Named<Data>): Promise<void> => { if (goer === undefined) return; const answer = await reach.request(goer, GO_ON, sent); said = answer.done ? undefined : answer }
   /** That it was done the sentence beside the buttons says, to everyone: it is not said twice. */
   const setBack = async (to: number): Promise<void> => { if (change === undefined) return; const answer = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); said = answer.done ? undefined : answer; await list() }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
@@ -193,6 +200,12 @@
   let stood = 0
   $effect(() => { const now = time; untrack(() => { if (now > stood && top?.speed === 0) looks += 1; stood = now }) })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
+  const isOtherGoal = hearsGoal()
+  // The speed is set right after the time was reached: a look that comes between the two still says the one before, so one more follows.
+  $effect(() => { if (!isOtherGoal(goal)) return; untrack(() => { looks += 1 }); const once = setTimeout(() => { looks += 1 }, 1_000); return () => clearTimeout(once) })
+  // As fast as the engines compute is told by a look, and may be another on the way.
+  const goes = $derived(goal !== undefined && top?.speed !== 0)
+  $effect(() => { if (!goes) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
     let old = false
@@ -218,6 +231,7 @@
       {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
+    <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
