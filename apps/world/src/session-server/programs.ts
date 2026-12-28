@@ -7,8 +7,8 @@
 // What it says of its faults goes to the log of this server, the last few lines of it, and to no agent: it may name whoever made it.
 
 import { readFileSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
-import { dirname, join, resolve, sep } from 'node:path'
+import { readFile, stat } from 'node:fs/promises'
+import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { expendableChild } from '@leitbild/module-runtime'
 import { type FileForm, type ProgramRuns } from '@leitbild/scenario'
 import { hashOf, once, readFilesOf } from './engine-code.ts'
@@ -43,8 +43,14 @@ const memoryOf = async (ids: readonly number[]): Promise<ReadonlyMap<number, num
   return await asked.exited !== 0 || all.size === 0 ? new Map() : new Map(ids.map(id => [id, all.get(id) ?? 0]))
 }
 
-/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. `asks`: how the memory of processes is asked for. */
-export const programsIn = (folder: string | undefined, tell: (words: string) => void, asks = memoryOf) => {
+/** Refuses a name that leads out of the folder of the list that says it, or may: with ".." in it, or from a root. */
+const staysIn = (name: string, file: string): void => {
+  if (name.split(/[\\/]/).includes('..') || isAbsolute(name) || /^(?:[\\/]|[a-z]:)/i.test(name)) throw new Error(`"${name}" leads out of the folder of the program "${file}", or may.`)
+}
+
+/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. `largest`: how many bytes a file may have that
+ *  an engine reads. `asks`: how the memory of processes is asked for. */
+export const programsIn = (folder: string | undefined, tell: (words: string) => void, largest: number, asks = memoryOf) => {
   /** What was last read of the memory of one, and whether it was told that nothing is said of it. */
   const running = new Map<number, ReturnType<typeof spawn> & { read?: number; unsaid?: true }>(), hashed = once(hashOf), listed = once(readFilesOf)
   /** The path of a file that is there with this checksum. */
@@ -65,6 +71,7 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
     }
     const files = await listed(path, file, is), within = file.slice(0, file.lastIndexOf('/') + 1)
     if (which === undefined || !Object.hasOwn(files, which)) throw new Error(`The list "${file}" of a program says no file "${which ?? ''}".`)
+    for (const name of Object.keys(files)) staysIn(name, file)
     await Promise.all(Object.entries(files).map(([name, hash]) => held(within + name, `sha256:${hash}`)))
     return join(dirname(path), which)
   }
@@ -101,6 +108,20 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
           await child.exited
         },
       }
+    },
+    /** A file that the list of a program says, for its engine to read: the bytes themselves are held to the checksum, each time. They lie in
+     *  the memory of the server, and count there. */
+    read: async ({ file, checksum, list }: FileForm, name: string): Promise<Uint8Array> => {
+      const { path, is } = await held(file, checksum), of = `of the program "${file}"`
+      staysIn(name, file)
+      const files = list ? await listed(path, file, is) : {}, hash = Object.hasOwn(files, name) ? files[name] : undefined
+      if (hash === undefined) throw new Error(list ? `The list ${of} says no file "${name}".` : `The program "${file}" is one file, and has no "${name}".`)
+      const at = join(dirname(path), name), there = await stat(at).catch(() => undefined)
+      if (!there?.isFile()) throw new Error(`This server has no file "${name}" ${of}.`)
+      if (there.size > largest) throw new Error(`The file "${name}" ${of} has ${there.size} bytes, and an engine reads one of at most ${largest}.`)
+      const bytes = await readFile(at), has = new Bun.CryptoHasher('sha256').update(bytes).digest('hex')
+      if (has !== hash) throw new Error(`The file "${name}" ${of} on this server is not the one its list says: it has the checksum sha256:${has}, and sha256:${hash} is said.`)
+      return new Uint8Array(bytes)
     },
     /** The bytes of memory that all that run have in use. Read when it is asked for: on Linux from /proc, elsewhere from another program. One that
      *  has just begun has little yet. One of which nothing is said counts with what was last read of it, and whoever runs the server is told. */

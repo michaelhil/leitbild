@@ -15,7 +15,7 @@ export type EngineTried = {
   readonly code: Named<EngineCode>
   /** A scenario with the engine in it. */
   readonly scenario: string
-  readonly files?: Given['files']; readonly programs?: Given['programs']
+  readonly files?: Given['files']; readonly programs?: Given['programs']; readonly 'program files'?: Given['program files']
   readonly step?: number
   /** The time it is kept at, and how many seconds both sessions go on. */
   readonly 'kept at': number; readonly further: number
@@ -80,6 +80,7 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
   const start = async (name: string, scenario: string, code = tried.code): Promise<Session | undefined> => {
     const { session, answer } = await startSession({
       definitions: port, code, name, by: BY, scenario, ...(tried.files ? { files: tried.files } : {}), ...(tried.programs ? { programs: tried.programs } : {}),
+        ...(tried['program files'] ? { 'program files': tried['program files'] } : {}),
         ...(tried.step ? { step: tried.step } : {}),
     })
     if (session === undefined) faults.push(`${scenario}: ${(answer as Refused).why}`)

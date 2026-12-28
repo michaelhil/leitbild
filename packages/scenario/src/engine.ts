@@ -82,7 +82,12 @@ export type Read = {
    *  every call gives the same one. `which`: the file of the list to run; `sent`: what is written behind its name when it starts. It
    *  runs in the folder it lies in. Where it is not there the engine stands and says so, unless the code says something else.
    *  Its `file` is the name the definition names it by, known before it starts, for an engine that has none to run on this server. */
-  readonly program?: ((which?: string, sent?: readonly string[]) => Promise<Program>) & { readonly file: string }
+  readonly program?: ((which?: string, sent?: readonly string[]) => Promise<Program>) & {
+    readonly file: string
+    /** One of the files that the list of the program says, whole, by the name it has there, as `which`. The program need not run. It fails,
+     *  in words that say why, where the list does not say it, where it is not there as the list says, and where it is too large. */
+    readonly read: (name: string) => Promise<Uint8Array>
+  }
 }
 /** Another program that does an engine's work (32). It has no `end`: it ends with its engine, whose own `end` may send it a last word.
  *  One that ends before, or says nothing for as long as an engine has, makes the engine stand (37). Send first, and then read until the

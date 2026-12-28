@@ -19,6 +19,8 @@ export type SessionsGiven = {
   readonly files: NonNullable<Given['files']>
   /** How a program that does an engine's work is started (32); left out: there is none here. */
   readonly programs?: Given['programs']
+  /** How a file that comes with such a program is read; left out: there is none here. */
+  readonly 'program files'?: Given['program files']
   /** Where the lines of the logs of a session lie while it runs. */
   readonly logs: (session: string) => LogLines
   readonly sessionLimits: Limits
@@ -127,7 +129,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: given.programs, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: given.programs, ...(given['program files'] && { 'program files': given['program files'] }), tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
     one.writtenAt = one.keptAt = one.passedTo = one.came = now()
