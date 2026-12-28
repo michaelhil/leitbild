@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Answer, Definition, SessionForm } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, asSentence, mineIn, saidBy, seenIn } from '@leitbild/view'
+  import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { lineInWords, otherViews, timeInWords } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
@@ -35,7 +35,7 @@
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   /** What came while the page was open, the newest first; and how a role was lost, as the session said it. */
   let came = $state.raw<readonly string[]>([]), gone = $state<string>()
-  let near = $state.raw<readonly Watch[]>([])
+  let near = $state.raw<readonly Watch[]>([]), away = $state(false), isOver = false
   let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
@@ -93,7 +93,7 @@
   const learnAll = (): void => { for (const { of } of seenBy(watches).values()) learn(of) }
   /** The address says the session and the roles this agent has in it, so that it can be opened again, or sent to another. */
   const readdress = (): void => history.replaceState(null, '', addressOf(session.name, [...watches].sort((a, b) => Number(asked.includes(b.from)) - Number(asked.includes(a.from))).map(({ from }) => from), themeHere()))
-  const watch = async (from: string, opens: boolean): Promise<void> => {
+  const watch = async (from: string, opens: boolean): Promise<Answer> => {
     let one: Watch | undefined
     const answer = await session.watch(from, now => {
       // The first telling is what the role sees, and not what came.
@@ -103,12 +103,13 @@
       told += 1
       learnAll()
     })
-    if ('done' in answer) { said = answer; return }
+    if ('done' in answer) return said = answer
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
     learnAll(), readdress()
     const role = answer.components.get(from)
     if (opens && role?.of !== undefined) void client.definition(role.of).then(definition => { const at = opensFrom(role, definition) ?? opensAround(from, answer.components); if (at !== undefined) drawn?.opensAt(at) })
+    return { done: true }
   }
   /** The list of the roles is no open look: it is looked at again when it is shown, and after a "take" that was refused. */
   const list = async (): Promise<Answer> => {
@@ -117,20 +118,26 @@
     for (const { of } of roles) learn(of)
     return answer
   }
-  const begin = async (): Promise<void> => {
-    const answer = await list()
-    if (!answer.done) { wrong = saidBy(answer); return }
+  /** All of it is done again where the server is away: a role that is watched already is left as it is. */
+  const tryToBegin = async (): Promise<Answer> => {
+    const answer = await list(), its = answer.done ? await client.mine() : answer, isAway = (one: Answer): boolean => !one.done && one.because === 'server'
+    if (!answer.done || isAway(its)) return its
     // Who opens this page is a person (83), and keeps under their own name.
-    const { sessions, under } = mineIn(await client.mine()), has = sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
+    const { sessions, under } = mineIn(its), has = sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
     me = under?.replace(/^agent\//, 'person ')
-    for (const role of has) if (!watches.some(each => each.from === role)) await watch(role, role === first)
-    for (const role of asked) if (!has.includes(role)) await take(role, role === first)
+    for (const role of new Set([...has, ...asked])) if (!hasRole(role)) { const came = await (has.includes(role) ? watch : take)(role, role === first); if (isAway(came)) return came }
+    return answer
+  }
+  const begin = async (): Promise<void> => {
+    const answer = await untilAnswered(tryToBegin, { wait: ofThisProgram.wait, isOver: () => isOver, away: is => { away = is; if (said?.done === false && said.because === 'server') said = undefined } })
+    if (isOver) return
+    if (!answer.done) { wrong = saidBy(answer); return }
     const held = all.get(component ?? ''), at = onEarth(held)
     if (component !== undefined && held === undefined) wrong = `None of your roles sees ${component}.`
     if (at !== undefined) drawn?.opensAt({ lon: at.lon, lat: at.lat, up: NEAR })
     begun = true
   }
-  const take = async (role: string, opens = true): Promise<void> => { gone = undefined; said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, opens); else await list() }
+  const take = async (role: string, opens = true): Promise<Answer> => { gone = undefined; const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
     if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
@@ -142,7 +149,7 @@
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
 
-  $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
+  $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
     const made = createScenarioMap({ element: place, style: ground.style, chosen: name => { chosen = name }, wrong: why => { wrong = why } })
@@ -187,7 +194,8 @@
     </header>
     {#if top !== undefined && others.length > 0}<p class="quiet">{top.speed === 0 ? 'Time stands. ' : ''}The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
-    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Trying again.</p>{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
@@ -211,7 +219,7 @@
     {/if}
     {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
     {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} />{/each}
-    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={(void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))).map(({ name }) => name)} />{/if}
+    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={(void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me))))} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />

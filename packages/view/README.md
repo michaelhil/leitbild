@@ -28,5 +28,8 @@ name, and `held` where the page holds a proof: `overTheNet(address, held?.proof)
 is refused, and `askingWith(held)` does both for what a page asks beside the messages. It is renewed in time by itself. In a frame of a page
 of the server, it is that page that gives it: a proof of the same person.
 
+`untilAnswered(ask, { wait, away, isOver })` (`src/answered.ts`) is for what a page does first: while nobody answers, or the server refuses with
+`because: "server"`, it is asked again after 2, 4, 8 and then every 15 seconds. `away` is told, so that the page says `AWAY` meanwhile.
+
 `screenIn(window, session, rests)` (`src/screen.ts`) is for a view that another site shows on a screen: it says there how the view is, and hears
 when nobody looks. `client.rest()` then tells the views nothing and after half a minute closes the looks; `client.wake()` opens them again.
