@@ -16,6 +16,8 @@ export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
   readonly code: Named<EngineCode>
   readonly files: NonNullable<Given['files']>
+  /** How a program that does an engine's work is started (32); left out: there is none here. */
+  readonly programs?: Given['programs']
   /** Where the lines of the logs of a session lie while it runs. */
   readonly logs: (session: string) => LogLines
   readonly sessionLimits: Limits
@@ -24,8 +26,8 @@ export type SessionsGiven = {
   readonly now: () => number
   /** Calls `does` after so many real seconds, unless what it gives is called before. */
   readonly after: RealTime['after']
-  /** The bytes of memory in use. */
-  readonly memory: () => number
+  /** The bytes of memory in use, with those of the programs that do the work of engines. Read anew before each session starts or goes on. */
+  readonly memory: () => number | Promise<number>
   /** Told what whoever runs the server should read. */
   readonly tell: (words: string) => void
 }
@@ -110,13 +112,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
-  const tooMany = (one: Known): Refused | undefined =>
-    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && given.memory() < limits.memory ? undefined
+  const tooMany = async (one: Known): Promise<Refused | undefined> =>
+    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && await given.memory() < limits.memory ? undefined
       : no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(() => { const full = tooMany(one); return full === undefined ? beginNow(one, who, scenario) : { answer: full } })
+    const began = lastBegan.then(async () => { const full = await tooMany(one); return full === undefined ? beginNow(one, who, scenario) : { answer: full } })
     lastBegan = began.catch(() => undefined)
     return began
   }
@@ -124,7 +126,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: given.programs }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
     one.writtenAt = one.passedTo = one.came = now()

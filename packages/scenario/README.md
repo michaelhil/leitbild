@@ -4,8 +4,8 @@
 and a session in memory that carries out all the model says of components, scenarios, engines, roles, requests and looks.
 
 The package is pure. It has no server, no page and no files, and it makes no time, no names and no chance of its own: those
-come in with the call. It imports no app and no other package (`bun run check:boundaries`). `src` has at most 4,100 lines: it was
-3,950 until files could be read by range and from a list, and names were looked at after the first computing.
+come in with the call. It imports no app and no other package (`bun run check:boundaries`). `src` has at most 4,200 lines: it was
+4,083 until another program could do the work of an engine.
 
 `concepts.json` holds the words of the model, its numbered statements, the names of the form and the words never to use for a
 concept. `src/guide.md` is what an AI agent is given. `test/words.test.ts` holds the comments, the names and the pages of this
@@ -40,6 +40,9 @@ export const pwr: EngineCode = read => ({
 
 What it gives is written as a file holds it, and only what differs is kept. A number that is not finite, a component it does
 not move or a variable that nothing names makes it stand, with the reason told; the session goes on.
+
+Its work may be done by another program, which its definition names under `engine` as `program`. `await read.program!()` starts it and
+gives `send` and `next`, and never an end: the session ends it with the engine. What the program holds, `carries` gives as variables.
 
 Try it alone with `readOf`, which makes up what an engine reads, and in a session with `startSession`. Before it is used it
 passes the standard check, which keeps it in the middle, starts it from that, lets both go on and compares:

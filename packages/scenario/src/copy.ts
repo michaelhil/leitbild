@@ -3,6 +3,7 @@
 
 import type { Data, Named } from './data.ts'
 import type { Engine } from './engine.ts'
+import type { HeldProgram } from './program.ts'
 import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, Stands } from './form.ts'
 import { inScenario, lastPart, plainName, scenarioOf } from './names.ts'
 
@@ -13,13 +14,14 @@ export type RoleInCopy = {
   readonly 'when left'?: LetGo; readonly 'at most'?: number; readonly 'taken by': readonly string[]
 }
 export type EngineInCopy = {
-  readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; readonly 'computed to': number
+  readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; readonly program?: FileForm
+  readonly 'computed to': number
   readonly stands?: Stands
   /** It starts on variables it left: then it waits until time passes (35). */
   readonly left?: true
 }
 /** The code that runs for an engine. `told`: the number of the last line it was told of. `reads`: it reads what was requested. */
-export type Runs = { readonly engine: Engine; told: number; reads: boolean }
+export type Runs = { readonly engine: Engine; readonly program?: HeldProgram; told: number; reads: boolean }
 /** A component in the copy. Its definition is whole. Names stand here as they were written. */
 export type InCopy = {
   readonly name: string; readonly of: string; readonly definition: Definition; readonly ofs: readonly string[]

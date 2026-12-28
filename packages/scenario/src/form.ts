@@ -22,10 +22,12 @@ export const inList = ({ file: said, list }: FileForm, name: string): string | u
   const folder = said.slice(0, said.lastIndexOf('/') + 1)
   return list && name !== said && name.startsWith(folder) ? name.slice(folder.length) : undefined
 }
-/** What stands under `engine`. `files` names the files its code reads: it is given those and no others. The last two are written
+/** What stands under `engine`. `files` names the files its code reads: it is given those and no others.
+ *  `program` names another program that does its work (32): it is run, and never read. The last two are written
  *  by the session only. */
 export type EngineForm = {
   readonly code?: string; readonly moves?: readonly string[]; readonly files?: readonly FileForm[]
+  readonly program?: FileForm
   readonly 'computed to'?: number; readonly stands?: Stands
 }
 /** The limits of a session (68): each a number, 0 or more, and the most. `carried`: the signs of all that one engine carries (39);
@@ -45,12 +47,14 @@ export type RoleForm = {
   readonly away?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
-/** What stands under `session`: it holds where the scenario is the one that was requested. The last three are written by the
+/** What stands under `session`: it holds where the scenario is the one that was requested. The last four are written by the
  *  session only: who started it, how fast the time runs now, and the number of the first line it wrote itself. */
 export type SessionForm = {
   readonly time?: number; readonly speed?: number; readonly date?: string; readonly 'when left'?: WhenLeft
   readonly 'keep writes'?: 'all' | 'none' | number; readonly limits?: Limits
   readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number
+  /** To which times, in seconds, it can be set back: of each it kept itself. */
+  readonly 'goes back to'?: readonly number[]
 }
 /** A use says only what differs from its definition (16). In `contains`, null says that a component is not there (17). */
 export type Use = {
@@ -121,10 +125,10 @@ const stands = shape<Stands>({ time: notBelow0, why: text }, ['time', 'why'])
 const file = shape<FileForm>({ file: text, checksum: text, list: yes }, ['file', 'checksum'], (read, here, faults) => {
   if (read.list && !read.file?.includes('/')) wrong(faults, here, 'a list lies in a folder with the files it says, and in no other: "map/list.json"')
 })
-const engineNames = { code: part, moves: listOf(definitionName), files: listOf(file) }, engineBySession = { 'computed to': notBelow0, stands }
+const engineNames = { code: part, moves: listOf(definitionName), files: listOf(file), program: file }, engineBySession = { 'computed to': notBelow0, stands }
 const engineIn = (definition: boolean, bySession: boolean): Check<EngineForm> =>
   definition || bySession ? shape<EngineForm>({ ...(definition ? engineNames : {}), ...(bySession ? engineBySession : {}) })
-  : refuse('under "engine" of a use only the session writes: no use changes "code", "moves" or "files" (23)')
+  : refuse('under "engine" of a use only the session writes: no use changes "code", "moves", "files" or "program" (23)')
 
 /** Whether the place `seen` holds the place `place`, both read from one scenario. Undefined: only a session can tell. */
 const holds = (seen: string, place: string): boolean | undefined => {
@@ -162,7 +166,7 @@ export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'),
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
 const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
-const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole }
+const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'goes back to': listOf(notBelow0) }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 
 const read4 = shape<Visual>({ file: text, checksum: text, list: yes, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {

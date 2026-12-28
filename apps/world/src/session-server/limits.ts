@@ -14,7 +14,7 @@ export type ServerLimits = {
   readonly sessions: number
   /** How many sessions may run at once. */
   readonly running: number
-  /** The bytes of memory the server has in use from which on it starts no session and wakes none. */
+  /** The bytes of memory the server has in use, with the programs that engines hold, from which on it starts no session and wakes none. */
   readonly memory: number
   /** After how many real seconds with no agent looking a session rests, whatever its scenario says; it says less, or this. By the clock: a
    *  session with slow engines counts its own seconds slower. An agent that holds a look open looks, a thinking AI in a role too. */

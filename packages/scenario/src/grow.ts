@@ -111,7 +111,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       parameters: startWith(name, 'parameters', definition.parameters, use.parameters),
       variables: startWith(name, 'variables', definition.variables, use.variables),
       engine: engine && tidy({
-        code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [],
+        code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [], program: engine.program,
           'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
         stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
       }),

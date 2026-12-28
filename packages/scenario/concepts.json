@@ -996,7 +996,8 @@
    "names": [
     "code",
     "moves",
-    "files"
+    "files",
+    "program"
    ]
   },
   {
@@ -1199,7 +1200,8 @@
    "names": [
     "started by",
     "runs at",
-    "first line"
+    "first line",
+    "goes back to"
    ]
   },
   {

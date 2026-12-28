@@ -2,7 +2,7 @@
 
 import type { Definitions } from './definitions.ts'
 import type { Named } from './data.ts'
-import type { EngineCode, Later } from './engine.ts'
+import type { EngineCode, Later, Program } from './engine.ts'
 import type { LogLines } from './lines.ts'
 import type { Answer, FileForm, Limits, Listed } from './form.ts'
 import type { LookMessage, RequestMessage } from './messages.ts'
@@ -26,6 +26,9 @@ export type RealTime = {
  *  fails, as `partOf` says it. `listed`: not the file itself is read, which is a list, but this one of those it says. */
 export type PartOfFile = { readonly from?: number; readonly to?: number; readonly listed?: string }
 
+/** `ended`: kept once it has ended, with the last line it said of its faults, and before `next` gives undefined. `end`: kept once it is gone. */
+export type ProgramRuns = Program & { readonly ended: Promise<string>; readonly end: () => Promise<void> }
+
 export type Given = {
   /** Where the definitions lie. */
   readonly definitions: Definitions
@@ -33,6 +36,9 @@ export type Given = {
   readonly code?: Named<EngineCode>
   /** How a file is read that an engine's definition names: the one with this checksum, or it fails. The session reads no file itself. */
   readonly files?: (file: FileForm, part?: PartOfFile) => Later<Uint8Array>
+  /** Starts a program that a definition names under `engine`, held to its checksum and, of a list, to that of each file; `which` of them
+   *  is run. It fails in the words the engine then stands with. Left out: the server has none. */
+  readonly programs?: (program: FileForm, which: string | undefined, sent: readonly string[]) => Promise<ProgramRuns>
   /** The name of the session: one part. The server gives it (55). */
   readonly name: string
   /** Who starts it (83). */

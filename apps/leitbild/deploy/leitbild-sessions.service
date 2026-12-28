@@ -14,13 +14,16 @@ Environment=LEITBILD_MAP_ROOT=/opt/leitbild/maps
 Environment=LEITBILD_REFERENCE_ROOT=/opt/leitbild/reference
 Environment=LEITBILD_ROUTING_PROVIDER=osrm
 Environment=LEITBILD_OSRM_URL=http://127.0.0.1:5000
-# LETTING_IN_CHECKING_KEY; without it the program does not start.
+# LETTING_IN_CHECKING_KEY; without it the program does not start. LEITBILD_PROGRAMS_ROOT, the folder of the programs that do the work of
+# engines; without it an engine that needs one stands and says so. What they take counts under the limit of memory below.
 EnvironmentFile=/etc/leitbild/sessions.env
 ExecStartPre=/bin/sh -c 'for attempt in $(seq 1 60); do /usr/bin/curl -fsS -o /dev/null "http://127.0.0.1:5000/route/v1/driving/10.7522,59.9139;10.7530,59.9145?overview=false" && exit 0; sleep 1; done; exit 1'
 # It listens on 127.0.0.1 only; the Host passes on what comes for it.
 ExecStart=/opt/leitbild/runtime/bun run src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583
-# Told to stop, it lets every session rest and writes it down.
+# Told to stop, it lets every session rest and writes it down. Only it is told: the programs that do the work of engines are asked first for
+# what they hold, and are ended by it. Those that are left when it is gone, also after a hard end, are ended by systemd.
 KillSignal=SIGTERM
+KillMode=mixed
 TimeoutStopSec=90
 Restart=on-failure
 RestartSec=5s

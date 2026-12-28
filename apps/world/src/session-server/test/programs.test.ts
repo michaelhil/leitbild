@@ -1,0 +1,177 @@
+// An engine whose work another program does (32): it is started for that engine alone, counted, and ended with it. The program here is
+// this Bun under another name, with a few lines of its own to run.
+import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { copyFile, link } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { Answer, Definition, Done, Named } from '@leitbild/scenario'
+import { type Running, one, start, temporary } from './room.ts'
+
+const RUN = process.platform === 'win32' ? 'run.exe' : 'run', LIST = 'try/adder-1/edition.json'
+/** It adds, and says the sum and its own number. */
+const LINES = `let sum = Number(process.argv[2] ?? 0), rest = ''
+if (process.argv.includes('stays')) setInterval(() => {}, 1000)
+for await (const bytes of process.stdin) {
+  const lines = (rest + new TextDecoder().decode(bytes)).split('\\n')
+  rest = lines.pop()
+  for (const line of lines) {
+    const [does, much] = line.split(' ')
+    if (does === 'add') { sum += Number(much); process.stdout.write(sum + ' ' + process.pid + '\\n') }
+    if (does === 'bye') await Bun.write('bye.txt', 'at ' + sum)
+    if (does === 'fall') { process.stderr.write('it starts\\nthe pump at ' + process.cwd() + ' is broken\\n'); process.exit(3) }
+  }
+}`
+const ENGINE = `const text = new TextEncoder(), words = new TextDecoder()
+export const engine = async read => {
+  const own = read.component(read.engine), program = await read.program(own.parameters.which, ['lines.ts', String(own.variables.carried ?? 0)])
+  let rest = ''
+  const says = async line => {
+    await program.send(text.encode(line + '\\n'))
+    while (!rest.includes('\\n')) {
+      const bytes = await program.next()
+      if (bytes === undefined) throw new Error('it is gone')
+      rest += words.decode(bytes)
+    }
+    const [sum, id] = rest.slice(0, rest.indexOf('\\n')).split(' ').map(Number)
+    rest = rest.slice(rest.indexOf('\\n') + 1)
+    return { sum, id }
+  }
+  return {
+    compute: async (to, now) => (to === now.computedTo ? {} : { variables: { [now.engine]: { ...await says((now.component(now.engine).parameters.says) + ' ' + (to - now.computedTo)), carried: null } } }),
+    carries: async () => ({ [read.engine]: { carried: (await says('add 0')).sum } }),
+    end: () => program.send(text.encode('bye\\n')),
+  }
+}`
+const sha256 = async (path: string): Promise<string> => new Bun.CryptoHasher('sha256').update(await Bun.file(path).bytes()).digest('hex')
+
+let place: Awaited<ReturnType<typeof temporary>>, running: Running | undefined, programs: string, checksum: string
+/** The list says the files as they are now. */
+const listed = async (): Promise<string> => {
+  const files = Object.fromEntries(await Promise.all([RUN, 'lines.ts'].map(async name => [name, await sha256(join(programs, 'try/adder-1', name))])))
+  await place.write(`programs/${LIST}`, JSON.stringify({ files }))
+  return `sha256:${await sha256(join(programs, LIST))}`
+}
+beforeEach(async () => {
+  place = await temporary(), programs = join(place.folder, 'programs')
+  await place.write('programs/try/adder-1/lines.ts', LINES)
+  await link(process.execPath, join(programs, 'try/adder-1', RUN)).catch(() => copyFile(process.execPath, join(programs, 'try/adder-1', RUN)))
+  checksum = await listed()
+  await place.write('engines/adder/engine.ts', ENGINE)
+  await place.write('engines/adder apart/engine.ts', ENGINE)
+  await place.write('engines/adder apart/in-a-worker.md', 'So that it is tried there too.')
+})
+afterEach(async () => { await running?.close(); running?.held.end(); running = undefined; await Bun.sleep(50); await place.clean() })
+
+const define = async (code: string, program: object = { file: LIST, checksum, list: true }): Promise<void> => {
+  const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'm', ...more })
+  const all = [
+    definition('try/adder', { engine: { code, moves: [], program },
+      parameters: { which: { is: RUN, means: 'the file to run' }, says: { is: 'add', means: 'what it is told' } },
+      variables: { sum: { is: 0, means: 'the sum' }, id: { is: 0, means: 'the number of its process' }, carried: { sort: 'number', for: ['engine'], means: 'the sum it goes on from' } } }),
+    definition('try/two adders', { session: { 'when left': { it: 'rests', after: 2 } }, contains: { a: { of: 'try/adder' }, b: { of: 'try/adder' }, count: { of: 'try/count' }, desk: { of: 'try/desk' } } }),
+  ]
+  for (const each of all) await place.write(`said/${each.name}.json`, JSON.stringify(each))
+}
+type Adder = { readonly variables: { readonly sum: number; readonly id: number }; readonly engine: { readonly stands?: { readonly why: string } } }
+const begun = async (folder: string | undefined = programs) => {
+  running = await start(place.folder, { engineHas: 2 }, undefined, false, undefined, folder)
+  const { session } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Done
+  await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+  return {
+    session: session!, look: async (component: string) => (await running!.send(one, { do: 'look', session: session!, from: '/desk', component }) as unknown as { seen: Adder }).seen,
+    request: (component: string, action: string, sent: Named<unknown> = {}): Promise<Answer> => running!.send(one, { do: 'request', session: session!, from: '/desk', component, action, with: sent as never }),
+  }
+}
+const isThere = (id: number): boolean => { try { process.kill(id, 0); return true } catch { return false } }
+
+test.each(['adder', 'adder apart'])('with the code "%s" each engine has a program of its own, which ends at rest, is started again from what was carried, and ends at the end', async code => {
+  await define(code)
+  const { session, look, request } = await begun()
+  await running!.pass(1)
+  const [a, b] = [await look('/a'), await look('/b')]
+  expect(a.engine.stands).toBeUndefined()
+  expect(a.variables.sum).toBeCloseTo(1)
+  expect(new Set([a.variables.id, b.variables.id, process.pid]).size).toBe(3)
+  expect([a, b].map(each => isThere(each.variables.id))).toEqual([true, true])
+  expect(await running!.held.memory()).toBeGreaterThan(10e6)
+
+  await running!.pass(3)
+  expect(await running!.send(one, { do: 'look' })).toMatchObject({ seen: [{ is: 'resting' }] })
+  expect([a, b].map(each => isThere(each.variables.id))).toEqual([false, false])
+  expect(await running!.held.memory()).toBe(0)
+  const rested = (await running!.definitions.read(`session/${session}`))!.contains!.a!.variables as { carried: number }
+  expect(rested.carried).toBeGreaterThan(1.9)
+  expect(await Bun.file(join(programs, 'try/adder-1/bye.txt')).text()).toBe(`at ${rested.carried}`)
+
+  await look('/a')
+  await running!.pass(1)
+  const again = await look('/a')
+  expect(again.variables.sum).toBeCloseTo(rested.carried + 1)
+  expect(again.variables.id).not.toBe(a.variables.id)
+  expect(await request('/', 'end')).toMatchObject({ done: true })
+  expect(isThere(again.variables.id)).toBe(false)
+}, 30_000)
+
+test('where the program is not there, or not the one that is named, the engine stands and says so, and the rest goes on', async () => {
+  const why = async (folder?: string): Promise<string | undefined> => {
+    await running?.close()
+    const { look } = await begun(folder)
+    await running!.pass(1)
+    expect((await look('/count') as unknown as { variables: { counted: number } }).variables.counted).toBeCloseTo(1)
+    expect(await running!.held.memory()).toBe(0)
+    return (await look('/a')).engine.stands?.why
+  }
+  await define('adder')
+  expect(await why(join(place.folder, 'nowhere'))).toBe(`This server has no program "${LIST}".`)
+  await define('adder apart')
+  expect(await why(join(place.folder, 'nowhere'))).toBe(`This server has no program "${LIST}".`)
+  await define('adder', { file: '../said/try/adder.json', checksum })
+  expect(await why()).toBe('This server has no program "../said/try/adder.json".')
+  await define('adder', { file: LIST, checksum: 'sha256:77ab03', list: true })
+  expect(await why()).toBe(`The program "${LIST}" on this server is not the one the definition names: it has the checksum ${checksum}, and sha256:77ab03 is named.`)
+  await define('adder')
+  const was = await sha256(join(programs, 'try/adder-1/lines.ts'))
+  await place.write('programs/try/adder-1/lines.ts', `${LINES}\n`)
+  expect(await why()).toBe(`The program "try/adder-1/lines.ts" on this server is not the one the definition names: it has the checksum sha256:${await sha256(join(programs, 'try/adder-1/lines.ts'))}, and sha256:${was} is named.`)
+}, 30_000)
+
+test.each(['adder', 'adder apart'])('with the code "%s" one that ends by itself or says nothing makes its engine stand, and is gone', async code => {
+  await define(code)
+  const { look, request } = await begun()
+  await running!.pass(1)
+  const [a, b] = [await look('/a'), await look('/b')]
+  await request('/a', 'set', { parameters: { says: 'fall' } })
+  await running!.pass(1)
+  // No path of this server is in it.
+  expect((await look('/a')).engine.stands?.why).toBe('Its program ended by itself: the pump at try' + (process.platform === 'win32' ? '\\' : '/') + 'adder-1 is broken')
+  expect((await look('/b')).engine.stands).toBeUndefined()
+  // An engine has 2 seconds here, and a call in a worker 3.
+  await request('/b', 'set', { parameters: { says: 'nothing' } })
+  await running!.pass(1)
+  expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
+  expect([a, b].map(each => isThere(each.variables.id))).toEqual([false, false])
+}, 30_000)
+
+test('its memory counts under the mark: with it in use up to there, no session starts', async () => {
+  await define('adder')
+  await begun()
+  await running!.close()
+  running = await start(place.folder, { memory: 15e6 }, undefined, false, undefined, programs)
+  expect((await running.send(one, { do: 'start', scenario: 'try/two adders' })).done).toBe(true)
+  expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+}, 30_000)
+
+test('when the server ends hard, its programs end with it', async () => {
+  // Windows ends them, whatever they do. Elsewhere their input ends, and the service of the server ends one that goes on all the same.
+  await place.write('server.ts', `import { programsIn } from ${JSON.stringify(join(import.meta.dir, '../programs.ts'))}
+const program = await programsIn(${JSON.stringify(programs)}).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
+await program.send(new TextEncoder().encode('add 1\\n'))
+process.stdout.write(await program.next())
+setInterval(() => {}, 1000)`)
+  const server = Bun.spawn([process.execPath, join(place.folder, 'server.ts')], { stdout: 'pipe', stderr: 'inherit', windowsHide: true })
+  const said = new TextDecoder().decode((await server.stdout.getReader().read()).value), id = Number(said.split(' ')[1])
+  expect(isThere(id)).toBe(true)
+  server.kill('SIGKILL')
+  await server.exited
+  for (let i = 0; i < 100 && isThere(id); i += 1) await Bun.sleep(50)
+  expect(isThere(id)).toBe(false)
+}, 30_000)

@@ -10,6 +10,7 @@ import { definitionsBeside, engineCodeIn, filesIn } from '../engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS, type ServerLimits } from '../limits.ts'
 import { logLinesOnDisk } from '../log-lines.ts'
 import { onFiles } from '../on-files.ts'
+import { programsIn } from '../programs.ts'
 import { MESSAGES, serve } from '../server.ts'
 import { holdSessions } from '../sessions.ts'
 
@@ -52,8 +53,8 @@ const slow = `export const engine = () => ({ compute: async (to, read) => {
 
 /** The folder in which the engines and the scenarios of this app lie. */
 export const REAL = join(import.meta.dir, '../..')
-/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
-export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0) => {
+/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
+export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string) => {
   let real = 0
   const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
@@ -66,15 +67,16 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   await mkdir(join(folder, 'data'), { recursive: true })
   const all = { ...SERVER_LIMITS, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell })
   const code = await engineCodeIn(engines, 3, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
+  const held = programsIn(programs)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory, tell,
+    definitions, code, files: filesIn([engines]), programs: held.start, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
-    definitions, sessions, told, at, work,
+    definitions, sessions, told, at, work, held,
     send: async (agent: Proven, message: Named<Data>): Promise<Answer> => {
       const back = await fetch(`http://${at}`, { method: 'POST', headers: { authorization: await proofOf(agent), 'content-type': 'application/json' }, body: JSON.stringify(message) })
       return await back.json() as Answer
