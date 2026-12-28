@@ -1,10 +1,10 @@
 // What a look tells of the line, of what stands on it and of its trains, worked out from the railway's own views of a run: what a
 // dispatcher does not know, and what a driver could not see, those views leave out.
 import type { Data, Named, Read, Variables } from '@leitbild/scenario'
-import { DISPATCHER, type LogEntry } from '../../plugins/railway/model.ts'
-import type { Run } from '../../plugins/railway/run/run.ts'
+import type { LogEntry } from '../../plugins/railway/model.ts'
 import { lineView } from '../../plugins/railway/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
+import { DISPATCHER, type Run } from './run.ts'
 import type { Train } from './trains.ts'
 
 /** How many messages a desk still has. */
@@ -13,7 +13,7 @@ type Alarm = { readonly text: string; readonly since: number }
 
 /** Every variable of the line and of all it moves. `from`: the time of the session at which the run began. Null: not set. */
 export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from: number): Variables => {
-  const { engine } = read, { railway } = run, { net, state } = railway, view = run.dispatcher(false), has = read.component(engine)!.variables
+  const { engine } = read, { railway } = run, { net, state } = railway, view = run.dispatcher(), has = read.component(engine)!.variables
   const time = (ms: number): number => Math.round(ms / 1_000 + from), metres = (km: number): number => Math.round(km * 1_000)
   const called = (at: string | undefined, other: string): string =>
     (at === DISPATCHER ? 'the dispatcher' : trains.find(train => train.id === at)?.label ?? other)
@@ -23,7 +23,7 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
       // A station that speaks for a train begins with its name, which stands under "from" already.
       return { time: time(t), from, to: called(to, ''), text: by === undefined && text.startsWith(`${from}: `) ? text.slice(from.length + 2) : text }
     }) })
-  const said = run.record(0).filter(({ what }) => what === 'message')
+  const said = run.messages()
   const signalNow = (id: string): Named<Data> => {
     const set = railway.interlocking.routeFrom(id), to = set === undefined ? null : `${engine}/signals/${net.route(set.id).to.id}`
     return { shows: railway.aspect(id), 'distant shows': railway.distant(id), route: set?.state ?? null, 'route to': to }
@@ -52,7 +52,7 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
     messages: messages(said.filter(({ from: by, to, who }) => by === id || to === id || (by === undefined && who === label)).slice(-MESSAGES)),
   })
   const trainNow = ({ id, name }: Train): Named<Data> => {
-    const x = state.trains[id]!, is = run.driver(id, false), { here, stuck, stop, lamps, next, board } = is
+    const x = state.trains[id]!, is = run.driver(id), { here, stuck, stop, lamps, next, board } = is
     const { track, at } = x.motion.head, back = x.direction === 'up', { station } = net.track(track)
     return {
       ...(here ? { at: placed(net, track, at, back) } : {}), heading: here ? rounded(headingOf(net, track, at, back), 1) : null,

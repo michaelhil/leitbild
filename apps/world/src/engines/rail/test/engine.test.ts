@@ -74,9 +74,7 @@ test('what is refused is refused in words, with what to do instead, and changes 
   await no(['/line/sections/skjeberg-ingedal', 'reopen', {}, DESK], '')
   await no(['/line/trains/train-8101', 'say', { text: ' ' }, DESK], '1 to 200 signs')
   await no(['/line/trains/train-8101', 'say', { text: 'x'.repeat(201) }, DESK], '1 to 200 signs')
-  /** How many entries the law has counted: the session writes the refusals down, so they are not kept here. */
-  const less = (kept: unknown): unknown => { const one = structuredClone(kept) as Named<{ run: { run: { logged?: number } } }>; delete one['/line']!.run.run.logged; return one }
-  expect(less(await line.keep())).toEqual(less(before))
+  expect(await line.keep()).toEqual(before)
 })
 
 test('a request that is only tried is answered as if it were done, and nothing is done', async () => {

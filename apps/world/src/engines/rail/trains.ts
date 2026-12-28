@@ -5,7 +5,7 @@ import { networkOf } from '../../plugins/railway/line/lines.ts'
 import { faceEachOther } from '../../plugins/railway/run/automatic.ts'
 import { beginsAt } from '../../plugins/railway/run/begins.ts'
 import { LINES, trainSettingsSchema, type TrainSettings } from '../../plugins/railway/model.ts'
-import type { RunTrain } from '../../plugins/railway/run/run.ts'
+import type { RunTrain } from './run.ts'
 
 /** A train: the name of its component, the id the law calls it by, the roles in it, from which it is driven, and what it says of itself. */
 export type Train = RunTrain & { readonly name: string; readonly cabs: readonly string[]; readonly said: string }
