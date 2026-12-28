@@ -4,7 +4,7 @@ import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
 import { type Data, type Fault, type Named, asHeld, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
-import { type Definition, checkVariableAt, inList } from './form.ts'
+import { type Definition, type Refused, checkVariableAt, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
@@ -106,6 +106,11 @@ export const end = async (on: Inside, all: Iterable<Runs>): Promise<void> => {
   }
 }
 
+/** Room for the programs of the engines that are to start: why there is none, or what is called once they have. */
+export const roomFor = async (on: Inside, names: readonly string[]): Promise<Refused | (() => void)> => {
+  const many = names.filter(name => on.copy.get(name)!.engine!.program !== undefined).length
+  return (many > 0 ? await on.given['room for programs']?.(many) : undefined) ?? (() => {})
+}
 /** Starts an engine on what its definition and the scenario say (40). One whose code the server has not got, or that refuses, stands. */
 export const startEngine = async (on: Inside, name: string): Promise<void> => {
   const says = on.copy.get(name)!.engine!.code, code = says === undefined ? undefined : saidOf(on.given.code, says)

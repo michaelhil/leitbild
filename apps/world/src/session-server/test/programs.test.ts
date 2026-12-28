@@ -18,7 +18,8 @@ for await (const bytes of process.stdin) {
     const [does, much] = line.split(' ')
     if (does === 'add' || does === 'thrice') { sum += Number(much) * (does === 'add' ? 1 : 3); process.stdout.write(sum + ' ' + process.pid + '\\n') }
     if (does === 'bye') await Bun.write('bye.txt', 'at ' + sum)
-    if (does === 'fall') { process.stderr.write('it goes on\\n'.repeat(20000) + 'made in /home/somebody/work\\n' + 'x'.repeat(9000) + '\\n'); process.exit(3) }
+    // It ends once its words are on their way: what a program still has to itself when it ends nobody can read.
+    if (does === 'fall') { process.stderr.write('it goes on\\n'.repeat(20000) + 'made in /home/somebody/work\\n' + 'x'.repeat(9000) + '\\n', () => process.exit(3)); await new Promise(() => {}) }
     if (does === 'private') process.stdout.write('/home/somebody/work\\n')
   }
 }`
@@ -252,6 +253,30 @@ test('where the program is not there, or not the one that is named, the engine s
   expect(await why()).toBe(`The program "try/adder-1/lines.ts" on this server is not the one the definition names: it has the checksum sha256:${await sha256(join(programs, 'try/adder-1/lines.ts'))}, and sha256:${was} is named.`)
 }, 30_000)
 
+/** A program that says much and then these words, and ends once they are on their way. `leaves`: it leaves another behind, which has the same way to say its faults. */
+const sayer = async () => {
+  await place.write('programs/try/says.ts', `const [, , how, words] = process.argv
+if (how === 'leaves') console.error('it is ' + Bun.spawn([process.execPath, '-e', 'setTimeout(() => {}, 8000)'], { stdin: 'ignore', stdout: 'ignore', stderr: 'inherit' }).pid)
+process.stderr.write('y'.repeat(30000) + '\\n' + words + '\\n', () => process.exit(4))`)
+  const told: string[] = [], held = programsIn(programs, words => void told.push(words), { programFileBytes: 0, programStartingBytes: 0 })
+  return { told, says: (...sent: string[]) => held.start({ file: LIST, checksum, list: true }, RUN, ['../says.ts', ...sent]) }
+}
+test('what a program said last is told whole, though nobody read it before the program was gone', async () => {
+  const { told, says } = await sayer(), runs = await says('ends', 'the last of it')
+  // This server does nothing else meanwhile, and so reads nothing.
+  for (const until = performance.now() + 1500; performance.now() < until;) { /* it works */ }
+  expect(await runs.ended).toBe('with exit code 4')
+  expect(told).toEqual([`the program "${LIST}" ended with exit code 4, and said last: ${'y'.repeat(500)} | the last of it`])
+}, 30_000)
+// Windows closes the way with the program, whoever else has it.
+test.skipIf(process.platform === 'win32')('where another process holds the way open on which a program says its faults, it is told how it ended and what was read by then', async () => {
+  const { told, says } = await sayer(), since = performance.now()
+  expect(await (await says('leaves', 'and more')).ended).toBe('with exit code 4')
+  expect(performance.now() - since).toBeLessThan(7000)
+  expect(told).toEqual([expect.stringMatching(/ ended with exit code 4, and said last, as far as it could be read: it is \d+ \| y{500} \| and more$/)])
+  process.kill(Number(/it is (\d+)/.exec(told[0]!)![1]), 'SIGKILL')
+}, 30_000)
+
 /** Neither a look at the whole nor anything that is written of the session holds what its program said. */
 const nowhereSaid = async (): Promise<void> => {
   const { seen: [{ name }] } = await running!.send(one, { do: 'look' }) as unknown as { seen: [{ name: string }] }
@@ -271,7 +296,7 @@ test.each(['adder', 'adder apart'])('with the code "%s" one that ends by itself 
   await running!.pass(1)
   expect((await look('/a')).engine.stands?.why).toBe('Its program ended by itself, with exit code 3.')
   // What it said of it is in the log of the server, the last few lines and no more, and nowhere else.
-  const log = running!.told.filter(words => words.includes('somebody'))
+  const log = running!.told.filter(words => words.startsWith(`the program "${LIST}" ended`))
   expect(log).toEqual([`the program "${LIST}" ended with exit code 3, and said last: it goes on | it goes on | it goes on | made in /home/somebody/work | ${'x'.repeat(500)}`])
   expect((await look('/b')).engine.stands).toBeUndefined()
   process.kill(b.variables.id, 'SIGKILL')
@@ -354,9 +379,75 @@ test('its memory counts under the mark: what the server has in use without it is
   expect((await starts()).done).toBe(true)
 }, 30_000)
 
+const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' }
+test.each(['adder', 'adder apart'])('with the code "%s" a program that has not answered yet counts with what is set for that, also before it is there, and from its first answer with what is read', async code => {
+  await define(code)
+  // No size of a program is taken for known: the figure is far more than any has, and the mark lies between two sessions' and three's.
+  const figure = 1e12, mark = 4.5 * figure
+  running = await start(place.folder, { memory: mark, programStartingBytes: figure }, undefined, false, undefined, programs)
+  const begin = () => running!.send(one, { do: 'start', scenario: 'try/two adders' }) as Promise<Done>, { held } = running
+  // Three in the same moment: the third is not started, and neither is a program of it.
+  const three = await Promise.all([begin(), begin(), begin()]), taken = three.filter(answer => answer.done)
+  expect(taken).toHaveLength(2)
+  expect(three.find(answer => !answer.done)).toMatchObject(FULL)
+  expect(await held.memory()).toBe(4 * figure)
+  // One without programs is under the mark, and starts.
+  expect((await running.send(one, { do: 'start', scenario: 'try/room' })).done).toBe(true)
+  // Once they have answered they count by what is read, and there is room again.
+  await running.pass(0.5)
+  const read = await held.memory()
+  expect(read).toBeGreaterThan(0)
+  expect(read).toBeLessThan(figure)
+  const fourth = await begin()
+  expect(fourth.done).toBe(true)
+  expect(await held.memory()).toBeGreaterThanOrEqual(2 * figure)
+  // One that ended counts nothing.
+  await Promise.all([...taken, fourth].map(async ({ session }) => {
+    await running!.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+    expect((await running!.send(one, { do: 'request', session: session!, component: '/', from: '/desk', action: 'end' })).done).toBe(true)
+  }))
+  expect(await held.memory()).toBe(0)
+}, 30_000)
+
+test('no program is started past the mark: not in a scenario that names too many, not at a change, and not where a session goes on', async () => {
+  await define('adder')
+  const figure = 1e12, limits = { programStartingBytes: figure }
+  running = await start(place.folder, { ...limits, memory: 1.5 * figure }, undefined, false, undefined, programs)
+  expect(await running.send(one, { do: 'start', scenario: 'try/two adders' })).toMatchObject(FULL)
+  expect(await running.held.memory()).toBe(0)
+  await running.close()
+
+  let server = 0
+  running = await start(place.folder, { ...limits, memory: 2.5 * figure }, undefined, false, () => server, programs)
+  const { session } = await running.send(one, { do: 'start', scenario: 'try/two adders' }) as Done
+  const from = { do: 'request', session: session!, from: '/desk' }, sum = async (): Promise<Adder> => (await running!.send(one, { do: 'look', session: session!, from: '/desk', component: '/a' }) as unknown as { seen: Adder }).seen
+  await running.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
+  await running.pass(1)
+  const { id } = (await sum()).variables, again = { ...from, component: '/', action: 'set', with: { contains: { c: { of: 'try/adder' } } } }
+  server = 2 * figure
+  expect(await running.send(one, again)).toMatchObject(FULL)
+  // It goes on as it was, with the program it had.
+  await running.pass(1)
+  expect((await sum()).variables.id).toBe(id)
+  expect((await sum()).engine.stands).toBeUndefined()
+  server = 0
+  expect((await running.send(one, again)).done).toBe(true)
+  await running.pass(1)
+
+  // It rests, and goes on once there is room for its three programs.
+  await running.close()
+  server = 0
+  running = await start(place.folder, { ...limits, memory: 3.5 * figure }, undefined, false, () => server, programs)
+  server = figure
+  expect(await running.send(one, { do: 'look', session: session!, from: '/desk', component: '/a' })).toMatchObject(FULL)
+  expect(await running.held.memory()).toBe(0)
+  server = 0
+  expect((await sum()).engine.stands).toBeUndefined()
+}, 30_000)
+
 test('of a program of which the system does not say its memory the last that was read counts, and whoever runs the server is told once', async () => {
   let says = true
-  const told: string[] = [], held = programsIn(programs, words => void told.push(words), 0, async ids => new Map(says ? ids.map(id => [id, 7_000_000]) : []))
+  const told: string[] = [], held = programsIn(programs, words => void told.push(words), { programFileBytes: 0, programStartingBytes: 0 }, async ids => new Map(says ? ids.map(id => [id, 7_000_000]) : []))
   const begin = () => held.start({ file: LIST, checksum, list: true }, RUN, ['lines.ts'])
   expect(await held.memory()).toBe(0)
   const first = await begin()
@@ -380,7 +471,7 @@ test('what each system says of the memory of a process is read, one that has end
 test('when the server ends hard, its programs end with it', async () => {
   // Windows ends them, whatever they do. Elsewhere their input ends, and the service of the server ends one that goes on all the same.
   await place.write('server.ts', `import { programsIn } from ${JSON.stringify(join(import.meta.dir, '../programs.ts'))}
-const program = await programsIn(${JSON.stringify(programs)}, () => {}, 0).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
+const program = await programsIn(${JSON.stringify(programs)}, () => {}, { programFileBytes: 0, programStartingBytes: 0 }).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
 await program.send(new TextEncoder().encode('add 1\\n'))
 process.stdout.write(await program.next())
 setInterval(() => {}, 1000)`)
