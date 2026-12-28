@@ -68,10 +68,10 @@
       "known": { "class": "assumed", "evidence": "[1] 2.003 m for a car 2 cm wider.", "made": "agent", "range": 0.03 }
     },
     "height": {
-      "means": "Height, with the rails on the roof",
-      "is": 1.47,
+      "means": "Height",
+      "is": 1.44,
       "unit": "m",
-      "known": { "class": "assumed", "evidence": "[1] 1.468 m. The roof itself is 1.435 m high, as [2] states for a car without rails.", "made": "agent", "range": 0.02 }
+      "known": { "class": "assumed", "evidence": "[2] 1.435 m. [1] 1.468 m, with rails that stand higher over the roof than ours.", "made": "agent", "range": 0.02 }
     },
     "top-speed": {
       "means": "Top speed",

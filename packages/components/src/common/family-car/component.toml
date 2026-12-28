@@ -31,7 +31,7 @@ gross-limit = { value = "1900 kg", label = "Highest weight allowed", class = "as
 length = { value = "4.67 m", label = "Length", class = "assumed", evidence = "[1] 4.689 m, [2] 4.650 m. Ours lies between them." }
 width = { value = "1.81 m", label = "Width without mirrors", class = "assumed", evidence = "[1] 1.829 m, [2] 1.790 m. Ours lies between them." }
 width-with-mirrors = { value = "1.98 m", range = 0.03, label = "Width with mirrors", class = "assumed", evidence = "[1] 2.003 m for a car 2 cm wider." }
-height = { value = "1.47 m", range = 0.02, label = "Height, with the rails on the roof", class = "assumed", evidence = "[1] 1.468 m. The roof itself is 1.435 m high, as [2] states for a car without rails." }
+height = { value = "1.44 m", range = 0.02, label = "Height", class = "assumed", evidence = "[2] 1.435 m. [1] 1.468 m, with rails that stand higher over the roof than ours." }
 top-speed = { value = "190 km/h", unit = "km/h", label = "Top speed", class = "assumed", evidence = "[1] 202 km/h, [2] 180 km/h. Ours lies between them." }
 power = { value = "85 kW", label = "Engine power", class = "assumed", evidence = "[1] 110 hp, [2] 122 hp: 81 and 90 kW. Ours lies between them. Petrol." }
 speeds-up = { value = "11 s", range = 1, label = "From 0 to 100 km/h", class = "document", evidence = "[1] 10.9 s, [2] 11.1 s." }

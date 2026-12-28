@@ -30,7 +30,7 @@ No single car was copied. Its sizes lie between those of two much-sold estate ca
 |---|---|---|
 | Length | 4.67 m | 4.65 and 4.69 m |
 | Width without mirrors | 1.81 m | 1.79 and 1.83 m |
-| Height, with roof rails | 1.47 m | 1.47 m |
+| Height | 1.44 m | 1.44 m, and 1.47 m with higher roof rails |
 | Between the axles | 2.69 m | 2.69 and 2.70 m |
 | Weight, nobody on board | 1,380 kg | 1,240 to 1,435 kg |
 | Top speed | 190 km/h | 180 and 202 km/h |
