@@ -1,0 +1,22 @@
+{
+  "form": "definition/1",
+  "name": "grid/alarm",
+  "of": "tools/alarm",
+  "means": "An alarm of a grid. It is there from when the grid raises it until its cause is gone and somebody has seen it. When it is raised again after that, it comes anew.",
+  "variables": {
+    "shelved until": { "means": "Until when it is put away. Not set: it is not.", "sort": "number", "unit": "s" }
+  },
+  "actions": {
+    "shelve": {
+      "means": "Put it away for a time. That acknowledges it too.",
+      "with": {
+        "seconds": { "means": "For how long.", "sort": "number", "unit": "s", "limits": [1, 86400] },
+        "why": { "means": "Why.", "is": "" }
+      }
+    },
+    "unshelve": { "means": "Bring it back before its time." }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "since": "since", "gone at": "gone at", "shelved until": "shelved until" } }
+  }
+}

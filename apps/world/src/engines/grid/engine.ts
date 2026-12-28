@@ -3,7 +3,8 @@
 // generating units, loads, links and neighbours. The law holds what it computes on while the session runs; "carried" is all of that, packed.
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
 import { dispatchGridFromLiveIslands } from '../../plugins/electric-grid/runtime/dispatch.ts'
-import { alarmOrder, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
+import { alarmOrders, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
+import { alarmsTold, LIST } from './alarms.ts'
 import { begin, copied, definitionOf, type Grid, hourAt, packed, STEP, type Started, step, stepsAt, unpacked } from './law.ts'
 import { assetsOf, inOurWords } from './names.ts'
 import { LEAVES_OUT, remedied, screened } from './tells.ts'
@@ -37,6 +38,7 @@ export const engine: EngineCode = first => {
   const byName = new Map<string, Parts['assets'][number]>()
   /** What the session has of each component, as it was last given: only what is otherwise is given again. */
   const has = new Map<string, Named<Data>>()
+  const secondOf = (date: string): number => Math.round((Date.parse(date) - started.from) / 100) / 10
   const inWords = (text: string): string => inOurWords(text, parts.nameById)
   /** What is read once, when it starts. What it is called may change. */
   const saidOf = (read: Read): string => { const { start, automation } = read.component(read.engine)!.parameters; return JSON.stringify([start, automation, read.date]) }
@@ -72,6 +74,14 @@ export const engine: EngineCode = first => {
     if (keep) has.set(name, { ...before, ...Object.fromEntries(other) })
     return [[fullName(name), Object.fromEntries(other)]]
   }))
+  /** Everything of a grid that the session has otherwise. `from`: the role of the request that is carried out. */
+  const tellsOf = (on: Grid, read: Read, keep = true, from?: string): Pick<Computed, 'variables' | 'takesIn' | 'takesOut'> => {
+    const now = new Map(variablesOf(on, parts)), alarms = alarmsTold(on, parts, read, has, secondOf, from)
+    for (const [name, variables] of alarms.variables) now.set(name, variables)
+    const variables = changed(now, keep)
+    if (keep) { for (const [name, use] of alarms.comes) has.set(name, use.variables!); for (const name of alarms.goes) has.delete(name) }
+    return { variables, takesIn: Object.fromEntries(alarms.comes), takesOut: alarms.goes.map(fullName) }
+  }
   /** What the stations give, read from the bays connected with the grid's own. The power they give is above 0. */
   const readStations = (read: Read): void => {
     for (const [name, id] of Object.entries(parts.bays)) {
@@ -111,12 +121,15 @@ export const engine: EngineCode = first => {
       for (let at = stepsAt(read.computedTo) + 1; at <= last; at++) step(grid, STEP, hourAt(started, at * STEP)), wentOnFrom = undefined
     }
     if (wentOnFrom) return { variables: { [read.engine]: { carried: null } } }
-    return { variables: { ...changed(variablesOf(grid, parts)), [read.engine]: { carried: null } } }
+    const tells = tellsOf(grid, read)
+    return { ...tells, variables: { ...tells.variables, [read.engine]: { carried: null } } }
   }
 
-  const ordered = (on: Grid, { component, action, with: sent }: Requested): Ordered | undefined => {
+  const ordered = (on: Grid, { component, action, with: sent }: Requested): readonly Ordered[] | string => {
     const name = inside(component), asset = byName.get(name)
-    return asset ? orderOf(asset, action, sent) : name === 'islands' ? stageOrder(on, action, sent) : name === 'alarms' ? alarmOrder(on, action, sent, parts.nameById) : undefined
+    if (name === LIST || name.startsWith(`${LIST}/`)) return alarmOrders(on, name, action, sent)
+    const order = asset ? orderOf(asset, action, sent) : name === 'islands' ? stageOrder(on, action, sent) : undefined
+    return order ? [order] : `it carries out no "${action}" of ${name}`
   }
   const carryOut = async (request: Requested, read: Read): Promise<CarriedOut | Refusal> => {
     try {
@@ -127,13 +140,13 @@ export const engine: EngineCode = first => {
         return { done: true, tells }
       }
       // On a copy, which takes the grid's place once all of it is worked out: whatever fails leaves the grid as it was.
-      const on = copied(started, grid, read.computedTo), order = ordered(on, request)
-      if (order === undefined) return refused(`it carries out no "${request.action}" of ${inside(request.component)}`)
-      carryOutOn(on, order)
+      const on = copied(started, grid, read.computedTo), orders = ordered(on, request)
+      if (typeof orders === 'string') return refused(orders)
+      for (const order of orders) carryOutOn(on, order)
       step(on, 0, hourAt(started, read.computedTo))
-      const variables = changed(variablesOf(on, parts), request.tried !== true)
+      const tells = tellsOf(on, read, request.tried !== true, request.from)
       if (!request.tried) grid = on, wentOnFrom = undefined
-      return { done: true, told: order.told, variables }
+      return { done: true, told: orders[0]!.told, ...tells }
     } catch (fault) { return refused(inWords(words(fault))) }
   }
   return { compute, carryOut, carries: read => ({ [read.engine]: { carried: wentOnFrom ? { ...wentOnFrom, time: read.computedTo } : packed(grid, read.computedTo) } }) }

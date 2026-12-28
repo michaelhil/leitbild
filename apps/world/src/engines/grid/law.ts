@@ -33,7 +33,7 @@ const connections = ({ definition, bays }: Started): ElectricalConnectionDefinit
 
 export const step = (grid: Grid, seconds: number, at: IsoTimestamp): void => {
   advanceGrid(grid, seconds, at)
-  // The law waits for somebody to take its signals. Here nobody does: every alarm and trip is in the variables.
+  // The law waits for somebody to take its signals. Here nobody does: its alarms say the same (alarms.ts).
   grid.signalQueue.length = 0
 }
 export const begin = (started: Started, time: number): Grid => {

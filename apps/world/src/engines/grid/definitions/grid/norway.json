@@ -4,7 +4,7 @@
   "means": "The Norwegian transmission grid from 132 kV up, with the code that works out its power flow, its frequency and its automatic controls. Every bus, line, generating unit and load is a component in it, with its own actions.",
   "engine": {
     "code": "grid",
-    "moves": ["grid/norway-transmission-grid", "grid/halden-four-unit-grid", "grid/bus", "grid/line", "grid/generator", "grid/load", "grid/link", "grid/neighbour", "grid/islands", "grid/alarms", "grid/balance", "grid/bay"]
+    "moves": ["grid/norway-transmission-grid", "grid/halden-four-unit-grid", "grid/bus", "grid/line", "grid/generator", "grid/load", "grid/link", "grid/neighbour", "grid/islands", "grid/alarms", "grid/alarm", "grid/balance", "grid/bay"]
   },
   "properties": {
     "model": { "means": "The network it works out, by its name in the grid's own files.", "is": "norway.transmission", "known": { "class": "sourced", "evidence": "open map data and public registries, with electrical values inferred by rules; the action leaves out tells more" } }

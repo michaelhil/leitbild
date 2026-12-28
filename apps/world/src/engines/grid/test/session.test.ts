@@ -59,7 +59,7 @@ test('the weak corridor is found, a remedy is tried, and with it the trip leaves
   expect((await alone.at(`${NORWAY}/balance`))['not-served'] as number).toBeGreaterThan(0); expect(await tripped(alone)).toBeGreaterThan(0)
 }, 60_000)
 
-test('units, loads, links, neighbours and alarms carry out what is requested, and refuse with a reason', async () => {
+test('units, loads, links and neighbours carry out what is requested, and refuse with a reason', async () => {
   const { at, act, pass } = await running('engineering-grid'), g = '/engineering', load = `${g}/loads/site-yara-porsgrunn`, unit = `${g}/generators/nve-hydro-222`
   expect(await act(unit, 'dispatch', { to: 900 })).toMatchObject({ done: true })
   expect(await act(unit, 'dispatch', { to: 9000 })).toMatchObject({ done: false, because: 'engine' })
@@ -67,9 +67,6 @@ test('units, loads, links, neighbours and alarms carry out what is requested, an
   expect(await act(load, 'shed', { to: 20, emergency: true })).toMatchObject({ done: true, now: { variables: { served: 20, limit: 20 } } })
   expect(await act(`${g}/links/nordlink`, 'order', { power: 1000 })).toMatchObject({ done: true })
   expect(await act(`${g}/neighbours/nordic-remainder`, 'order export', { to: 1000 })).toMatchObject({ done: true, now: { variables: { 'ordered export': 1000 } } })
-  const [alarm] = Object.keys((await at(`${g}/alarms`)).each as Named<Data>)
-  expect(await act(`${g}/alarms`, 'acknowledge', { alarms: [alarm!] })).toMatchObject({ done: true })
-  expect(await act(`${g}/alarms`, 'acknowledge', { alarms: ['none'] })).toMatchObject({ done: false, why: expect.stringContaining('no alarm "none"') })
   expect(await act(`${g}/islands`, 'restore stage', { island: 'none', stage: 'stage-1' })).toMatchObject({ done: false, why: expect.stringContaining('no island "none"') })
   await pass(180)
   const now = await at(unit); expect(now.output as number).toBeGreaterThan(850); expect(now.output as number).toBeLessThan(950)
@@ -88,7 +85,7 @@ test('an order that the law refuses leaves the grid as it was', async () => {
   }
   const before = await held('before'), shown = await at(unit), line = `${g}/lines/osm-ac345cb49df196e1`
   expect(before).toBeObject()
-  for (const [component, action, sent] of [[unit, 'dispatch', { to: 9000 }], [unit, 'reset', {}], [`${g}/loads/site-yara-porsgrunn`, 'shed', { to: 20 }], [`${g}/lines/osm-ac345cb49df196e1`, 'close', {}], [`${g}/links/nordlink`, 'order', { power: 90_000 }], [`${g}/alarms`, 'acknowledge', { alarms: ['none'] }]] as const)
+  for (const [component, action, sent] of [[unit, 'dispatch', { to: 9000 }], [unit, 'reset', {}], [`${g}/loads/site-yara-porsgrunn`, 'shed', { to: 20 }], [`${g}/lines/osm-ac345cb49df196e1`, 'close', {}], [`${g}/links/nordlink`, 'order', { power: 90_000 }]] as const)
     expect(await act(component, action, sent as Named<Data>)).toMatchObject({ done: false, because: 'engine' })
   // The law takes the order, and then the sums fail.
   const { advanceGrid } = solver, sums = spyOn(solver, 'advanceGrid').mockImplementation((grid, ...more) => {

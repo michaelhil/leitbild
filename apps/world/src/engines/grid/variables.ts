@@ -51,7 +51,6 @@ const OF: Of = {
     return { called: label, powered: now?.energized ?? null, 'ordered export': now ? tenth(-now.targetImportMw) : null, export: now ? tenth(-now.importMw) : null, helps: now ? { fcr: tenth(now.fcrMw), afrr: tenth(now.afrrMw) } : null }
   },
 }
-const seconds = (ms: number | null): number | null => (ms === null ? null : tenth(ms / 1000))
 const islandsOf = (grid: Grid): Data => {
   const { islands } = grid.projection
   return Object.fromEntries([...islands].sort((a, b) => b.loadMw - a.loadMw).map(island => [islandName(island.id), {
@@ -69,17 +68,6 @@ const stagesOf = (grid: Grid): Data => ({ list: [...grid.projection.islands].sor
     return { island: islandName(id), stage: stage.id, below: stage.thresholdHz, sheds: stage.shareOfLoad, is: status, off: tenth(off) }
   })
 }) })
-const alarmsOf = (grid: Grid, nameById: ReadonlyMap<string, string>, said: (text: string) => string): Data => Object.fromEntries([...grid.alarms.records.values()]
-  .sort((a, b) => a.priority - b.priority || b.raisedAtElapsedMs - a.raisedAtElapsedMs || (a.id < b.id ? -1 : 1))
-  .map(alarm => [alarmName(alarm.id, nameById), {
-    of: nameById.get(alarm.assetId) ?? `islands: ${islandName(alarm.assetId)}`, says: `${alarm.title}: ${said(alarm.message)}`, priority: alarm.priority, holds: alarm.active, acknowledged: alarm.acknowledged,
-    value: alarm.value === null ? null : fine(alarm.value), limit: alarm.limit, unit: alarm.unit, 'raised at': seconds(alarm.raisedAtElapsedMs), 'ended at': seconds(alarm.clearedAtElapsedMs), 'shelved until': seconds(alarm.shelvedUntilElapsedMs), times: alarm.occurrences,
-  }]))
-/** An alarm's name: the component it is of and what it says, as "lines/osm-1 loading-overload". */
-export const alarmName = (id: string, nameById: ReadonlyMap<string, string>): string => {
-  const cut = id.lastIndexOf(':'), of = id.slice(0, cut)
-  return `${nameById.get(of) ?? islandName(of)} ${id.slice(cut + 1)}`
-}
 const balanceOf = ({ projection: now }: Grid): Named<Data> => ({
   frequency: now.frequencyHz === null ? null : fine(now.frequencyHz), 'lowest-frequency': now.frequencyMinHz === null ? null : fine(now.frequencyMinHz), generation: tenth(now.totalGenerationMw), demand: tenth(now.totalLoadMw),
   'not-served': tenth(now.unservedLoadMw), reserve: tenth(now.reserveMarginMw), 'highest-loading': tenth(now.highestBranchLoadingPercent), islands: now.activeIslandCount, alarms: now.activeAlarmCount,
@@ -93,8 +81,8 @@ const bayOf = (grid: Grid, id: string): Named<Data> => {
 
 /** The components of one grid in a session, by their names in it. */
 export type Parts = { readonly assets: readonly Asset[]; readonly bays: Named<string>; readonly nameById: ReadonlyMap<string, string>; readonly said: (text: string) => string }
-export const variablesOf = (grid: Grid, { assets, bays, nameById, said }: Parts): ReadonlyMap<string, Named<Data>> => new Map([
+export const variablesOf = (grid: Grid, { assets, bays }: Parts): ReadonlyMap<string, Named<Data>> => new Map([
   ...assets.map((asset): [string, Named<Data>] => [asset.name, OF[asset.group](grid, asset)]),
-  ['balance', balanceOf(grid)], ['islands', { each: islandsOf(grid), stages: stagesOf(grid) }], ['alarms', { each: alarmsOf(grid, nameById, said) }],
+  ['balance', balanceOf(grid)], ['islands', { each: islandsOf(grid), stages: stagesOf(grid) }],
   ...Object.entries(bays).map(([name, id]): [string, Named<Data>] => [name, bayOf(grid, id)]),
 ])
