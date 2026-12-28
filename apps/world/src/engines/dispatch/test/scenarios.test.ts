@@ -36,6 +36,15 @@ test.each(Object.entries(SPOTS))('every unit of %s begins on a road, turned alon
   expect(lines.filter(({ stands }) => !all.some(({ at }) => metres(stands[0]!, at) < 2))).toEqual([])
   expect(all.filter(({ unit }) => usesOf(people.get(name)!).find(([one]) => one === unit)?.[1].parameters?.base !== undefined)).toEqual([])
 })
+test('a unit that no shared component shows is no car by its size: a view may draw a thing of that size as one', () => {
+  const units = [...people.keys()].map(whole).filter(one => one.parameters?.['mobility-mode'] !== undefined), without = units.filter(({ parameters }) => parameters!['described-by']?.is === undefined)
+  expect(without.map(({ name }) => name)).toEqual(expect.arrayContaining(['dispatch/air-ambulance', 'dispatch/helicopter', 'dispatch/recce', 'dispatch/tank', 'fire-desk/part-time-water-tanker']))
+  const isCar = ([long, wide, high]: readonly number[]): boolean => long! <= 7 && wide! <= 2.1 && high! <= 2
+  // A site shows nothing in 3D, and so has no size.
+  const sizes = without.flatMap(({ name, visuals }) => (visuals?.['3d']?.size === undefined ? [] : [{ name, size: visuals['3d'].size as readonly number[] }]))
+  expect(sizes.length).toBeGreaterThan(5)
+  expect(sizes.filter(({ size }) => isCar(size))).toEqual([])
+})
 /** The two long exercises: the one session of each is run in two cases, cut at this second of it. */
 const LONG = { 'halden-emergency': 600, 'ports-emergency': 1_200 }
 test.each(WITH_UNITS.filter(name => !Object.hasOwn(LONG, name)))('%s runs: every moment comes, and each guide leads from its first step to its end', runsThrough, 30_000)
