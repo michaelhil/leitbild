@@ -4955,3 +4955,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **The screens of the six-unit control room can be lit.** With LFR-01 on the list (the entry above), the list's layout now covers that room: *Simulation › Start new › LFR-01* puts the unit, as unit 3, on the middle desk, the supervisor's desk and the first wall display; every other screen stays dark ([live screen content](50-implementation/live-screen-content.md#simulations)). The room still opens dark: nothing runs in Leitbild until someone starts it. A test starts LFR-01 on the real room.
 - **The desks no longer say "dark: only unit 3 runs".** That was true only while a simulation ran, and no public visitor had one (`scenes/standing.ts`).
+
+## 2026-12-28 · The Norway page can be a view of a session, in the drive lab
+
+- **One more way of getting about in the lab: "Drive (session)".** The page takes the cab of a vehicle in a session of the scenario model, holds a look open and draws every component whose definition says a "3d" visual, on its own ground with its own houses. What the hands do goes to the session as one request held open; the engine on the server alone decides where the vehicle is (`worlds/norway/session/`, its README says how to try it on one computer).
+- **Not in the released page.** New files only; the page's own drive, the framed page and the street engine are unchanged. The engine and the page do not read the same roads yet, so a vehicle may stand beside the drawn road and has no height of its own on a bridge or in a tunnel.
