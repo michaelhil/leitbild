@@ -191,7 +191,7 @@ export const definitions: readonly Definition[] = [
       panel: { code: 'lead-controls' },
     },
     contains: {
-      plant: { of: 'lead-plant/plant' }, protection: { of: PROTECTION }, alarms: { of: LIST }, procedures: { of: 'lead-plant/procedures' },
+      plant: { of: 'lead-plant/plant' }, protection: { of: PROTECTION }, alarms: { of: LIST }, procedures: { of: 'lead-plant/procedures' }, displays: { of: 'lead-plant/displays' },
       log: { of: 'tools/log', parameters: { of: [...leading, 'protection.standing', 'alarms.standing', 'alarms.not acknowledged'], every: 5 } },
     },
   },

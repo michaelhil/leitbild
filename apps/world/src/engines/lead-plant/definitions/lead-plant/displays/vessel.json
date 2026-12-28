@@ -1,0 +1,155 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/vessel",
+  "of": "tools/display",
+  "means": "Lead heating and cover gas: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 8,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 18,
+      "height": 7,
+      "nodes": [
+      {
+      "id": "CORE",
+      "x": 7,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "HOT.argon": { "x": 7, "y": 2, "face": "left" }, "HOT.relief": { "x": 9, "y": 2, "face": "right" } },
+      "text": { "x": 6.25, "y": 3, "width": 3.5, "height": 3.3333333333333335, "lines": 4, "side": "bottom" }
+      },
+      {
+      "id": "RT",
+      "x": 11,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 11, "y": 2, "face": "left" } },
+      "text": { "x": 13, "y": 0.3333333333333333, "width": 4.125, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "VESSEL",
+      "x": 2,
+      "y": 1,
+      "width": 2,
+      "height": 2,
+      "ports": { "argon": { "x": 4, "y": 2, "face": "right" } },
+      "text": { "x": 0.875, "y": 3, "width": 4.25, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      }
+      ],
+      "edges": [{ "id": "HOT-RT.0", "points": [[9, 2], [11, 2]], "gaps": [] }, { "id": "VESSEL-HOT.0", "points": [[4, 2], [7, 2]], "gaps": [] }],
+      "crossings": 0,
+      "hash": "f796964ea63bc481535d111c3b1391e50022d7d9008417259d2de04f8f5307af"
+      },
+      "nodes": [
+      {
+      "id": "CORE",
+      "class": "source",
+      "label": "Reactor core",
+      "bindings": [
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
+      { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
+      { "role": "available", "ref": "hot.temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "cold.temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "Reactor",
+      "element": "core"
+      },
+      {
+      "id": "VESSEL",
+      "class": "transfer",
+      "label": "Lead heating and cover gas",
+      "bindings": [
+      { "role": "value", "ref": "vessel.heater-power", "quantity": "electric-power", "unit": "kW" },
+      { "role": "value", "ref": "vessel.cover-gas-pressure", "quantity": "pressure", "unit": "Pa" }
+      ],
+      "shortLabel": "Heating and gas",
+      "element": "vessel"
+      },
+      {
+      "id": "RT",
+      "class": "store",
+      "label": "Relief tank of the vessel",
+      "bindings": [
+      { "role": "value", "ref": "rt.temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "level", "ref": "rt.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Relief tank",
+      "element": "rt"
+      }
+      ],
+      "edges": [{ "id": "VESSEL-HOT", "mediumKind": "fluid", "bindings": [] }, { "id": "HOT-RT", "mediumKind": "fluid", "bindings": [] }]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Moisture in the gas · Heating and gas",
+      "quantity": "concentration",
+      "unit": "ppm",
+      "ref": "vessel.moisture",
+      "traced": true,
+      "limits": [{ "at": 100, "says": "alarm high" }, { "at": 1000, "says": "alarm high" }]
+      },
+      { "label": "Hydrogen in the gas · Heating and gas", "quantity": "concentration", "unit": "ppm", "ref": "vessel.hydrogen", "traced": true },
+      {
+      "label": "Gas pressure over the lead · Heating and gas",
+      "quantity": "pressure",
+      "unit": "Pa",
+      "ref": "vessel.cover-gas-pressure",
+      "traced": true,
+      "limits": [
+      { "at": 102000, "says": "alarm low" },
+      { "at": 111000, "says": "alarm high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 115000, "says": "control high" },
+      { "at": 130000, "says": "trip high" }
+      ]
+      },
+      { "label": "Gas vent open · Heating and gas", "quantity": "fraction", "unit": "%", "ref": "vessel.argon-vent" },
+      {
+      "label": "Power to the lead heaters · Heating and gas",
+      "quantity": "electric-power",
+      "unit": "kW",
+      "ref": "vessel.heater-power",
+      "limits": [{ "at": 0, "says": "alarm high" }]
+      },
+      {
+      "label": "Nitrogen in the gas, from air · Heating and gas",
+      "quantity": "concentration",
+      "unit": "ppm",
+      "ref": "vessel.nitrogen",
+      "limits": [{ "at": 300, "says": "alarm high" }]
+      },
+      {
+      "label": "Argon left in the bottles · Heating and gas",
+      "quantity": "mass",
+      "unit": "kg",
+      "ref": "vessel.argon-store",
+      "limits": [{ "at": 100, "says": "alarm low" }]
+      },
+      { "label": "Heaters to the cold pool · Heating and gas", "quantity": "thermal-power", "unit": "kW", "ref": "vessel.ring-heat" }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Lead heating and cover gas" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

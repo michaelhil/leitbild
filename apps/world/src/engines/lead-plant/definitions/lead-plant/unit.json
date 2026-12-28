@@ -77,6 +77,7 @@
     "protection": { "of": "lead-plant/protection" },
     "alarms": { "of": "lead-plant/alarms" },
     "procedures": { "of": "lead-plant/procedures" },
+    "displays": { "of": "lead-plant/displays" },
     "log": {
       "of": "tools/log",
       "parameters": {
