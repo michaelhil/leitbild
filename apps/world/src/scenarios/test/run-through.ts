@@ -1,5 +1,5 @@
 // What the tests of the prepared scenarios share: every definition people wrote, a session of a scenario, and a run of it from the first step
-// of its guides to their end. The scenarios with units are run by the test of the dispatch, all others by scenarios.test.ts.
+// of its guides to their end. The scenarios with units are run by the test of the dispatch, those with a plant by plants.test.ts, all others by scenarios.test.ts.
 
 import { afterAll, expect } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -40,6 +40,8 @@ export const hasUnits = (name: string): boolean => usesOf(people.get(name)!).som
 /** Whether a lead-cooled unit is in it. Its guides wait for what a person does at the plant, and for up to 48 hours of the plant: they are led
  *  in the tests of that engine (engines/lead-plant/test/scenarios.test.ts). */
 export const hasLeadUnit = (name: string): boolean => usesOf(people.get(name)!).some(([, use]) => codeOf(use.of) === 'lead-plant')
+/** Whether a unit of the plant is in it, which is computed second by second: the long ones. */
+export const hasPlant = (name: string): boolean => usesOf(people.get(name)!).some(([, use]) => codeOf(use.of) === 'plant')
 
 /** A plant and a grid compute long: with them a scenario runs until its guides have ended, and for so many seconds at least. The moments
  *  that come later are run in the tests of the engines they act on. */
@@ -50,9 +52,14 @@ const DOES: Named<readonly [component: string, action: string, sent?: Named<Data
   '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'], '/guide/arrival': ['/exercise/calls/field-kitchen', 'send', { units: ['/exercise/truck-3'] }],
 }
 
-/** Every moment of a scenario comes, and each of its guides leads from its first step to its end. */
-export const runsThrough = async (name: string): Promise<void> => {
-  const { session, act, look, at, uses, from } = await start(name, ENGINES)
+/** A session of a scenario on its way: `to` lets it go on up to a time, or to the end of its guides if that comes first; `ends` lets it go on
+ *  to the end of its guides and looks at what came. */
+export type Run = { readonly to: (until: number) => Promise<void>; readonly ends: () => Promise<void> }
+/** A scenario starts with no engine that stands, every moment of it comes, and each of its guides leads from its first step to its end. */
+export const runsThrough = async (name: string): Promise<void> => (await runOf(name)).ends()
+export const runOf = async (name: string): Promise<Run> => {
+  const { answer, session, said, act, look, at, uses, from } = await start(name, ENGINES)
+  expect(answer).toMatchObject({ done: true, seen: { of: `${name}#1`, session: { speed: said.session!.speed! } } })
   expect((await look('/')).faults).toBeUndefined()
   const inside = (scenario: string) => [...uses].filter(([one]) => dirname(one) === scenario)
   const moments = [...uses].filter(([, use]) => use.of === 'tools/moment'), guides = [...uses].filter(([, use]) => use.of === 'tools/guide').map(([one]) => one)
@@ -60,44 +67,54 @@ export const runsThrough = async (name: string): Promise<void> => {
   expect(guides.length).toBeGreaterThan(0)
   expect(await act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
   let time = 0, waits = true
-  while (waits ? time < 1_000 : time < last + 2) {
-    waits = false
-    for (const guide of guides) for (;;) {
-      const card = await at(`${guide}/card`), steps = went.get(guide)!
-      if (card.ended === true) break
-      const said = uses.get(`${guide}/${card.step}`)?.parameters ?? {}
-      if (card.step !== '' && card.step !== steps.at(-1)) {
-        steps.push(card.step as string)
-        expect(card).toMatchObject({ label: said.label!, say: said.say! })
-        const does = DOES[`${guide}/${card.step}`]
-        if (does !== undefined) expect(await act(...does)).toMatchObject({ done: true })
+  const to = async (until: number): Promise<void> => {
+    while (time < until && (waits ? time < 1_000 : time < last + 2)) {
+      waits = false
+      for (const guide of guides) for (;;) {
+        const card = await at(`${guide}/card`), steps = went.get(guide)!
+        if (card.ended === true) break
+        const step = uses.get(`${guide}/${card.step}`)?.parameters ?? {}
+        if (card.step !== '' && card.step !== steps.at(-1)) {
+          steps.push(card.step as string)
+          expect(card).toMatchObject({ label: step.label!, say: step.say! })
+          const does = DOES[`${guide}/${card.step}`]
+          if (does !== undefined) expect(await act(...does)).toMatchObject({ done: true })
+        }
+        if (card['left by go on'] !== true) { waits = true; break }
+        expect(await act(`${guide}/card`, 'go on')).toMatchObject({ done: true })
       }
-      if (card['left by go on'] !== true) { waits = true; break }
-      expect(await act(`${guide}/card`, 'go on')).toMatchObject({ done: true })
+      const step = waits ? 1 : 20
+      await session.pass(step)
+      time += step
     }
-    const step = waits ? 1 : 20
-    await session.pass(step)
-    time += step
   }
-  for (const guide of guides) {
-    const steps = inside(guide).filter(([, use]) => use.of === 'tools/guide/step').sort(([, a], [, b]) => (a.parameters!.number as number) - (b.parameters!.number as number))
-    expect(went.get(guide)).toEqual(steps.map(([one]) => one.slice(guide.length + 1)))
-    expect(await at(`${guide}/card`)).toMatchObject({ ended: true })
+  const ends = async (): Promise<void> => {
+    await to(Infinity)
+    for (const guide of guides) {
+      const steps = inside(guide).filter(([, use]) => use.of === 'tools/guide/step').sort(([, a], [, b]) => (a.parameters!.number as number) - (b.parameters!.number as number))
+      expect(went.get(guide)).toEqual(steps.map(([one]) => one.slice(guide.length + 1)))
+      expect(await at(`${guide}/card`)).toMatchObject({ ended: true })
+    }
+    for (const [one, { parameters }] of moments) {
+      if ((parameters!.time as number) > time) continue
+      const { 'came at': came, done } = await at(one)
+      expect({ one, came: (came as number) >= (parameters!.time as number) }).toEqual({ one, came: true })
+      if (parameters!.action !== undefined) expect({ one, done }).toEqual({ one, done: true })
+    }
+    expect((await look('/')).faults).toBeUndefined()
+    if (from === '/instructor') await deskSees({ act, look, uses, moments: moments.map(([one]) => one) })
+    // The next case of the file does not carry this one's engines along.
+    expect(await session.request('person one', { component: '/', action: 'end' })).toMatchObject({ done: true })
   }
-  for (const [one, { parameters }] of moments) {
-    if ((parameters!.time as number) > time) continue
-    const { 'came at': came, done } = await at(one)
-    expect({ one, came: (came as number) >= (parameters!.time as number) }).toEqual({ one, came: true })
-    if (parameters!.action !== undefined) expect({ one, done }).toEqual({ one, done: true })
-  }
-  expect((await look('/')).faults).toBeUndefined()
-  // Whoever takes part sees what is acted in and the cards, and nothing of what is to come.
-  if (from !== '/instructor') return
-  await act('/desk', 'take', undefined, from)
+  return { to, ends }
+}
+/** Whoever takes part sees what is acted in and the cards, and nothing of what is to come. */
+const deskSees = async ({ act, look, uses, moments }: Pick<Awaited<ReturnType<typeof start>>, 'act' | 'look' | 'uses'> & { readonly moments: readonly string[] }): Promise<void> => {
+  await act('/desk', 'take', undefined, '/instructor')
   // How a fire burns is not for the desk: it sees what the units report.
   const fires = uses.has('/exercise/fires')
   for (const seen of fires ? ['/exercise/calls', '/exercise/fires/reports'] : ['/exercise']) expect((await look(seen, '/desk')).done).toBe(true)
   for (const [faults] of [...uses].filter(([, use]) => use.of === 'plant/faults')) expect(await act(faults, 'turbine-trip', undefined, '/desk')).toMatchObject({ done: false, because: 'role' })
   for (const card of ['/guide/card', '/moments/card']) expect((await look(card, '/desk')).done).toBe(true)
-  for (const hidden of ['/guide', '/moments', ...(fires ? ['/exercise/fires'] : []), ...moments.map(([one]) => one)]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
+  for (const hidden of ['/guide', '/moments', ...(fires ? ['/exercise/fires'] : []), ...moments]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
 }
