@@ -28,18 +28,19 @@ export const sentBy = ({ wheel, go }: Order, visual: Visual | undefined, specs: 
   }))
 }
 
-/** `opens` holds the request open. It is sent at once with each change, and only then; with every hand off it is sent at rest, and ends.
+/** `says` makes of the hands what is sent, under the names of the action: at the opening and at every change alike. `opens` holds the request
+ *  open with that. It is sent at once with each change, and only then; with every hand off it is sent at rest, and ends.
  *  Where it was refused or the way to the server was lost, `refused` is told, and the next change of the hands opens another. */
-export const createHands = (opens: (order: Order, told: (answer: Answer) => void) => HeldRequest, refused: (answer: Answer) => void) => {
+export const createHands = (says: (order: Order) => Named<number>, opens: (sent: Named<number>, told: (answer: Answer) => void) => HeldRequest, refused: (answer: Answer) => void) => {
   let held: HeldRequest | undefined, last = REST
   const take = (order: Order): void => {
     if (order.wheel === last.wheel && order.go === last.go) return
     const rests = order.wheel === 0 && order.go === 0
     last = order
-    if (held !== undefined) held.change(order)
+    if (held !== undefined) held.change(says(order))
     else if (!rests) {
       let over = false
-      const one = opens(order, answer => { if (answer.done || over) return; over = true; if (held === one) held = undefined; one?.close(); refused(answer) })
+      const one = opens(says(order), answer => { if (answer.done || over) return; over = true; if (held === one) held = undefined; one?.close(); refused(answer) })
       held = over ? undefined : one
     }
     if (rests) held?.close(), held = undefined
