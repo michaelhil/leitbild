@@ -3,7 +3,7 @@
 import { expect, test } from 'bun:test'
 import { checkEngine, type Data, type Named } from '@leitbild/scenario'
 import { engine } from '../engine.ts'
-import { files, otherHeights, RAILS } from './country.ts'
+import { files, otherHeights, RAILS, twoOfAName } from './country.ts'
 import { alone, definitions, given, start, tripScenario } from './definitions.ts'
 
 const TRIP = { line: null, from: 'Vest', to: 'Øst' }, TRAIN = '/train-1', KNOWN = '/line/trains/train-1'
@@ -51,7 +51,9 @@ test('a train whose timetable ends on the way is expected no farther than there,
 test('what cannot be cut or run is refused in words when the line starts', async () => {
   const starts = (line: Named<Data>, train: Named<Data> = {}, more: Parameters<typeof alone>[1] = {}) => one(train, { line, ...more }).compute(0)
   await expect(starts({ line: null, from: 'Vest', to: 'Sør' })).rejects.toThrow('the railway has no station Sør')
-  await expect(starts({ line: null, from: 'Ves', to: 'Øst' })).rejects.toThrow('perhaps Vest')
+  await expect(starts({ line: null, from: 'Ves', to: 'Øst' })).rejects.toThrow('the railway has no station Ves | Perhaps Vest.')
+  // A name that several places have is refused with the ones it could be.
+  await expect(starts({ line: null, from: 'Vest', to: 'Nord' }, {}, { files: twoOfAName })).rejects.toThrow(/several places on the railway are called Nord.* \| It could be Nord at 60\.\d+ north, 10\.\d+ east; or Nord at 60\.\d+ north, 10\.\d+ east\./)
   await expect(starts({ from: 'Vest', to: 'Øst' })).rejects.toThrow('either "line"')
   await expect(starts({ line: null, from: 'Vest' })).rejects.toThrow('either "line"')
   await expect(starts(TRIP, { direction: 'up', from: 'ost-1' })).rejects.toThrow('on a trip every train runs down, from Vest towards Øst')

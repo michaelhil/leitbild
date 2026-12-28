@@ -24,5 +24,11 @@ const heights = (of: string): string => {
 /** The two files, by the names the definition of a line has for them. */
 export const RAILS = 'rail/norway-railway-20261008-whole/rails.json', HEIGHTS = 'rail/norway-railway-20261008-whole/rail-heights.json'
 export const files = { [RAILS]: bytes(rails), [HEIGHTS]: bytes(heights(sha256)) }
+/** The same country with a second place called Nord, 300 m east of Vest. */
+const twice = ((): string => {
+  const all = JSON.parse(rails) as { stations: { id: number; kind: string; name: string; at: [number, number] }[] }, vest = all.stations.find(({ name }) => name === 'Vest')!
+  return JSON.stringify({ ...all, stations: [...all.stations, { id: 99, kind: 'station', name: 'Nord', at: [vest.at[0] + 54_000, vest.at[1]] }] })
+})()
+export const twoOfAName = { [RAILS]: bytes(twice), [HEIGHTS]: bytes(heights(new Bun.CryptoHasher('sha256').update(twice).digest('hex'))) }
 /** Heights that say they belong to another file of rails. */
 export const otherHeights = { ...files, [HEIGHTS]: bytes(heights('0'.repeat(64))) }

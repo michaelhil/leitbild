@@ -35,6 +35,8 @@ export const rolesIn = (read: Read, name: string): readonly string[] =>
   read.component(name)!.contains.filter(inner => read.component(inner)?.taken !== undefined)
 /** The roles a train is driven from: its cabs, and not its seats. */
 export const cabsIn = (read: Read, name: string): readonly string[] => rolesIn(read, name).filter(role => read.component(role)!.ofs.includes('rail/cab'))
+/** The component in a train that tells how the track lies ahead of it. */
+export const trackOf = ({ name }: Pick<Train, 'name'>): string => `${name}/track`
 /** The roles that direct the trains: those in the line. */
 export const desksOf = (read: Read): readonly string[] => rolesIn(read, read.engine)
 export const isTaken = (read: Read, roles: readonly string[]): boolean => roles.some(role => read.component(role)?.taken === true)

@@ -1,9 +1,9 @@
 {
   "form": "definition/1",
   "name": "rail/line",
-  "means": "A railway line with its signals, sections, points and level crossings, and the trains that run on it by its signals: those in the same scenario. It is one of the lines that are ready, or a trip between any two stations of Norway. The tracks are real; the signals stand where our rule puts them, not where they stand in reality. It runs with the trains it began with.",
+  "means": "A railway line with its signals, sections, points and level crossings, and the trains that run on it by its signals: those in the same scenario. It is one of the lines that are ready, or a trip between any two stations of Norway. The tracks are real; the signals stand where our rule puts them, not where they stand in reality. It runs with the trains it began with. What stands on it is taken in when it first computes, in the groups signals, sections, points, crossings and trains, each under the name the line has for it, the same every time: a signal as signals/skjeberg-s1, a train as trains/ with the name of its component.",
   "engine": {
-    "code": "rail", "moves": ["rail/train", "rail/group", "rail/signal", "rail/section", "rail/points", "rail/crossing", "rail/train at the desk"],
+    "code": "rail", "moves": ["rail/train", "rail/group", "rail/signal", "rail/section", "rail/points", "rail/crossing", "rail/train at the desk", "rail/track ahead"],
     "files": [
       {"file": "rail/norway-railway-20261008-whole/rails.json", "checksum": "sha256:bc0fcf6a3e9963389fa35697ecd9c7667d7cb6a6612562f32a83e4ace68e47d7"},
       {"file": "rail/norway-railway-20261008-whole/rail-heights.json", "checksum": "sha256:f64160068e52c83c408fb89b65f17854cb6db48bd4d167ffa779d8a5632114da"}

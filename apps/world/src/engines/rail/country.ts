@@ -14,6 +14,9 @@ import { lineSchema } from '../../plugins/railway/line/schema.ts'
 import type { Shape } from '../../plugins/railway/line/shape.ts'
 import { cutTrip, type GroundOf } from '../../plugins/railway/line/trip.ts'
 
+/** What is wrong with what a line says, and what to say instead. */
+export class Wrong extends Error { constructor(why: string, readonly instead: string) { super(why) } }
+
 /** A line ready for running, and how it lies in the country: with heights, bridges, tunnels and platforms. */
 export type LineInUse = { readonly net: Network; readonly shape: Shape }
 
@@ -42,8 +45,10 @@ const countryOf = (rails: Uint8Array, heights: Uint8Array, mark: string): Countr
 const stationOf = ({ net }: Country, name: string): Station => {
   const found = findStation(net, name)
   if (found.is === 'one') return found.station
-  if (found.is === 'several') throw new Error(`several places on the railway are called ${name}; the map cannot tell which is meant`)
-  throw new Error(`the railway has no station ${name}${found.like.length === 0 ? '' : `; perhaps ${found.like.join(', ')}`}`)
+  const where = ({ name: is, code, lon, lat }: Station): string => `${is}${code === undefined ? '' : `, code ${code}`} at ${(lat / 1e7).toFixed(3)} north, ${(lon / 1e7).toFixed(3)} east`
+  if (found.is === 'several') throw new Wrong(`several places on the railway are called ${name}, and the map cannot tell which is meant`,
+    `It could be ${found.stations.map(where).join('; or ')}. Say the one that is meant by its code or by another of its names.`)
+  throw new Wrong(`the railway has no station ${name}`, found.like.length === 0 ? 'Say a station by its name on the map, as Oslo S.' : `Perhaps ${found.like.join(', ')}.`)
 }
 
 /** Countries and trips kept at hand; an older one is read or cut again when it is asked for. */

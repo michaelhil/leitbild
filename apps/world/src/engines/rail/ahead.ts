@@ -9,7 +9,7 @@ import { trackView, type TrackView } from '../../plugins/railway/run/sight.ts'
 import { toldTracks } from '../../plugins/railway/run/told-tracks.ts'
 
 /** m of track a stretch has at least, where the line has as much; so many tracks behind where a train is go with its first one. */
-const STRETCH_M = 25_000, BEHIND = 2
+const STRETCH_M = 50_000, BEHIND = 2
 type Whole = { readonly view: TrackView; readonly order: readonly string[]; readonly floorOn: ReadonlyMap<string, string> }
 const known = new WeakMap<Network, Whole>()
 const wholeOf = (net: Network, shape: Shape): Whole => {

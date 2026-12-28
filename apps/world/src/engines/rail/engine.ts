@@ -15,7 +15,7 @@ import { cabsIn, desksOf, isTaken, lineOf, lineSaid, type Train, trainsOf } from
 type Left = { readonly from: number; readonly trains: { readonly [name: string]: string }; readonly run: RunState }
 const saidBy = (trains: readonly Train[]): Left['trains'] => Object.fromEntries(trains.map(train => [train.name, train.said]))
 const alike = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
-const refused = (fault: unknown): Refusal => no((fault as Error).message, 'Mend what it names, and take the line in anew.')
+const refused = (fault: unknown): Refusal => no((fault as Error).message, (fault as { readonly instead?: string }).instead ?? 'Mend what it names, and take the line in anew.')
 const orRefuse = <T extends object>(does: () => T): T | Refusal => { try { return does() } catch (fault) { return refused(fault) } }
 
 /** Tells the law which roles are taken now: a train whose cab is left drives itself, and a line whose desk is left sets its own routes. */

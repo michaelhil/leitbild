@@ -6,6 +6,7 @@ import { lineView } from '../../plugins/railway/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
 import type { Shape } from '../../plugins/railway/line/shape.ts'
 import { sightView } from '../../plugins/railway/run/sight.ts'
+import { toldTracks } from '../../plugins/railway/run/told-tracks.ts'
 import { DISPATCHER, type Run } from './run.ts'
 import { tracksOn } from './tracks.ts'
 import type { Train } from './trains.ts'
@@ -56,14 +57,14 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
   })
   const trainNow = ({ id, name }: Train): Named<Data> => {
     const x = state.trains[id]!, is = run.driver(id), { here, stuck, stop, lamps, next, board } = is
-    const { track, at } = x.motion.head, back = x.direction === 'up', { station } = net.track(track)
+    const { track, at } = x.motion.head, back = x.direction === 'up', { station } = net.track(track), lies = toldTracks(net).place(track, at)
     return {
       ...(here ? { at: placed(net, track, at, back) } : {}), heading: here ? rounded(headingOf(net, track, at, back), 1) : null,
       does: !here ? 'not here yet' : stuck !== null ? 'stuck' : x.motion.speed > 0 ? 'runs' : 'stands', 'ran into': stuck,
       speed: is.speedKmh, 'speed allowed': is.limitKmh, handle: is.notch, brake: Math.min(1, is.brake), 'by hand': is.driver === 'hand',
       kilometre: is.km, station: !here || station === undefined ? null : net.stop(station).label,
       // The moment it is of goes by the run's own clock, which stands still with the session: whoever looks knows from the look whether it runs.
-      sight: here ? sightView(railway, shape, id, false) as unknown as Data : null,
+      sight: here ? sightView(railway, shape, id, false) as unknown as Data : null, on: here ? lies.track : null, along: here ? rounded(lies.m, 1) : null,
       'train stop': stop.state, 'held to': stop.shows, 'creeps at': stop.creepKmh, 'past a stop': stop.past, vigilance: is.awake,
       'may turn': is.turn !== null && is.turn.leftS === null, 'turned at': x.turnsUntil === undefined ? null : time(x.turnsUntil),
       'main signal': lamps.main, 'distant signal': lamps.distant,
