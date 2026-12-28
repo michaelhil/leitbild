@@ -47,7 +47,7 @@ test('a component with no panel says so; the map alone needs no component, and s
   expect(await why(ONE_PANEL, '/one', '/wall')).toBe('/one has no panel.')
   expect(await why(ONE_PANEL, undefined, '/wall')).toBe('The address of this view says a session, a component and a role.')
   const map = await opened({ learns: true }, undefined, '/wall'), { all, definitions: known, held } = map.shows()
-  expect([held, map.looks, all.has('/two/plant'), [...all.values()].every(({ of }) => of === undefined || known.has(of)), Array.isArray(onMap(all, known))]).toEqual([undefined, ['/'], true, true, true])
+  expect([held, map.looks, all.has('/two/plant'), [...all.values()].every(({ of }) => of === undefined || known.has(of)), Array.isArray(onMap(all, known, 0))]).toEqual([undefined, ['/'], true, true, true])
   map.close()
   expect(await why({ learns: true }, undefined, undefined)).toBe('The address of this view says a session and a role.')
   expect(await why({ learns: true }, '/one/plant', '/apart')).toBe('The role /apart does not see /one/plant.')

@@ -58,7 +58,7 @@ export const optionsOf = (component: string, read: Read, run: Run): Tells | Refu
     const sent = find(first), serves = sent ?? find(others), refused = find(not), found = serves ?? refused
     return { ...callIn(call, time), ...(found === undefined ? {} : { serves: serves !== undefined, suggested: sent !== undefined }), ...(found?.seconds === undefined ? {} : { 'there in': found.seconds }), ...(found?.why === undefined ? {} : { why: found.why }) }
   })
-  const best = options.filter(one => 'suggested' in one && one.suggested)
+  const best = own.filter((_, at) => { const one = options[at]!; return 'suggested' in one && one.suggested })
   return {
     tells: { does: doesOf(unit, said), free, ...(typeof unit.is.call === 'string' ? { call: unit.is.call } : {}), ...(typeof unit.is['free at'] === 'number' ? { 'free in': Math.round(unit.is['free at'] - time) } : {}), calls: options },
     told: !free ? `${unit.label} is not free: ${doesOf(unit, said)}.` : best.length === 0 ? `${unit.label} is free, and is suggested for no call now.` : `${unit.label} is suggested for ${best.map(({ label }) => label).join(', ')}.`,
