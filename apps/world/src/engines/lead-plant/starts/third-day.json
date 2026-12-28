@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
- "layout": 16,
- "plantVersion": "f1b25e65ccaa773142eb01d0623b906311a910f2a6f14b0da4ee889b8ca5b626",
+ "layout": 17,
+ "plantVersion": "e91cde3ed141151c5600022bd4b6f870f0a9d784f7d2f99a786ec8fd0e68313d",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -62,7 +62,19 @@
    "value": false
   },
   {
+   "path": "CORE.changeOutletThermometer",
+   "value": false
+  },
+  {
+   "path": "CORE.changeInletThermometer",
+   "value": false
+  },
+  {
    "path": "RODS.draw",
+   "value": false
+  },
+  {
+   "path": "COLD.vesselLeaks",
    "value": false
   },
   {
@@ -386,6 +398,10 @@
    "value": false
   },
   {
+   "path": "COND.clearIntake",
+   "value": false
+  },
+  {
    "path": "FP.feedAutomatic",
    "value": true
   },
@@ -442,6 +458,18 @@
    "value": false
   },
   {
+   "path": "VESSEL.mendArgonSupply",
+   "value": false
+  },
+  {
+   "path": "VESSEL.changeBottles",
+   "value": false
+  },
+  {
+   "path": "VESSEL.changeMoistureMeter",
+   "value": false
+  },
+  {
    "path": "OX.dosersAutomatic",
    "value": true
   },
@@ -459,6 +487,14 @@
   },
   {
    "path": "OX.sensorDrifts",
+   "value": false
+  },
+  {
+   "path": "OX.mendSeal",
+   "value": false
+  },
+  {
+   "path": "OX.changeSensor",
    "value": false
   },
   {
@@ -802,7 +838,8 @@
     ],
     "coldC": 397.9161129552928,
     "bottomC": 397.51801046360833,
-    "upperC": 397.71468243683967
+    "upperC": 397.71468243683967,
+    "gapKg": 0
    }
   },
   "steam": {
@@ -1824,6 +1861,40 @@
      225.52319931819386
     ]
    }
+  },
+  "work": {
+   "argonSupply": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "argonBottles": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "moistureMeter": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "seal": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "oxygenSensor": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "seaIntake": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "outletThermometer": {
+    "leftS": 0,
+    "wrong": false
+   },
+   "inletThermometer": {
+    "leftS": 0,
+    "wrong": false
+   }
   }
  },
  "protection": {
@@ -1885,6 +1956,12 @@
    },
    {
     "ruleId": "trip-spread",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "trip-level",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -2659,6 +2736,24 @@
    },
    {
     "ruleId": "alarm-cladding-hot",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-lead-between-walls",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-level-low",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
+    "ruleId": "alarm-level-very-low",
     "active": false,
     "latched": false,
     "firedCount": 0
@@ -5710,6 +5805,87 @@
     "phase": "normal"
    },
    {
+    "id": "alarm:alarm-lead-between-walls:alarm",
+    "ruleId": "alarm-lead-between-walls",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead between the vessel's walls",
+    "message": "The detector at the lowest point of the guard vessel stands in lead: the vessel leaks, and no hand can mend it. Trip the reactor, and leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher. Both pools fall until the lead outside the wall stands as high as they do, after about an hour. The guard vessel is close enough to leave the tubes of the steam generators under lead then, as long as the lead pumps run slowly or stand. The gas over the lead gets the room the lead leaves: the argon supply opens, and for about half an hour the gas pressure stands below its alarm all the same.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-level-low:alarm",
+    "ruleId": "alarm-level-low",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead level low",
+    "message": "The hot pool stands below 60 % of its gauge. A tight vessel never reads so little, whatever its lead pumps do: look whether lead stands between the vessel's walls. If the reactor is on, trip it, and leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher. Below 50 % the reactor trips by itself.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-level-very-low:alarm",
+    "ruleId": "alarm-level-very-low",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Lead level very low",
+    "message": "The hot pool stands below 50 % of its gauge, and the reactor trips by that. The steam generators take their lead from above their tubes, and 4 cm are left over them. Fast lead pumps draw the hot pool down: leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher, or stop them. With tubes that stand dry this calculation goes on as if they were covered: below 48 % it no longer shows what a real plant would do.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "lead",
+     "priority": "high",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
     "id": "alarm:alarm-tube-broken-1:alarm",
     "ruleId": "alarm-tube-broken-1",
     "effectId": "alarm",
@@ -6174,7 +6350,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Argon supply lost",
-    "message": "Nothing holds up the gas pressure when the lead cools. At power there is time; after a trip air may get in within hours. Bring the supply back, on the card Heating and gas.",
+    "message": "Nothing holds up the gas pressure when the lead cools. At power there is time; after a trip air may get in within hours. Have the supply mended, on the card Heating and gas. It takes about 30 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6201,7 +6377,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Air gets into the gas",
-    "message": "Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead: within hours it can be too much. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it.",
+    "message": "Nitrogen in the gas over the lead comes only from air, and its oxygen goes into the lead: within hours it can be too much. If the gas pressure is low, bring back the argon supply. If not, a seal leaks: stop dosing oxygen and send hydrogen through the lead. That slows it. Only a tight seal ends it: have it found and mended, on the card Lead chemistry. It takes about 60 minutes, and air gets in until then.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6228,7 +6404,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Little argon left",
-    "message": "When it is used up, nothing tops up the gas over the lead. The bottles cannot be changed from here.",
+    "message": "When it is used up, nothing tops up the gas over the lead. Have the bottles changed, on the card Heating and gas. It takes about 15 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6309,7 +6485,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Oxygen sensors disagree",
-    "message": "One is off by a factor of three. If three agree, believe them and change the fourth. Two against two: two places in the lead may truly differ.",
+    "message": "One is off by a factor of three. If three agree, believe them and have the fourth changed, on the card Lead chemistry. Two against two: two places in the lead may truly differ.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6474,7 +6650,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Steam pressure low",
-    "message": "At this pressure the top heater cannot hold the feedwater hot at full load.",
+    "message": "At this pressure the top heater cannot hold the feedwater hot at full load. No control here sets the steam pressure: the turbine valves and the bypass hold it by themselves. Watch the feedwater, on the card of the top heater.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6555,7 +6731,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Feedwater getting cold",
-    "message": "Feedwater leaves the top heater below its limit. Check its steam.",
+    "message": "Feedwater leaves the top heater below its limit. Its card shows whether heating steam still flows. If none does, no control here brings it back. At full load no lead freezes on the tubes then; with less load the feedwater gets colder. An alarm of its own says when tubes get cold.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6609,7 +6785,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump A stopped",
-    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip.",
+    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6636,7 +6812,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump B stopped",
-    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip.",
+    "message": "With one pump the condenser gets warmer. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -7274,6 +7450,34 @@
     "kind": "trip",
     "title": "Part of the core gets too little lead",
     "message": "Lead leaves one assembly more than 50 °C above the mean. The shutdown rods go in.",
+    "severity": "critical",
+    "annunciator": {
+     "system": "protection",
+     "firstOutGroup": "reactor-trip",
+     "priority": "urgent",
+     "role": "cause"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "trip:trip-level:reactor-trip",
+    "ruleId": "trip-level",
+    "effectId": "reactor-trip",
+    "kind": "trip",
+    "title": "Lead level too low",
+    "message": "The hot pool stands below 50 % of its gauge: little lead is left over the tubes of the steam generators. The shutdown rods go in.",
     "severity": "critical",
     "annunciator": {
      "system": "protection",
