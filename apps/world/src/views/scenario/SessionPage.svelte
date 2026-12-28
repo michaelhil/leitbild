@@ -15,7 +15,7 @@
   import Folded from './Folded.svelte'
   import type { MapGround } from './ground.ts'
   import { holdersOf } from './holders.ts'
-  import { type ScenarioMap, createScenarioMap } from './map.ts'
+  import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -32,8 +32,6 @@
     /** The component the address says: its card is open, and the map opens over it. */
     readonly component: string | undefined; readonly goes: (session?: string) => void
   } = $props()
-  /** From how high the map is seen over the component that the address says, in metres. */
-  const NEAR = 4000
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   /** What came while the page was open, the newest first; and the role that is this agent's no more, with what the session said. */

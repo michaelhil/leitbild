@@ -88,6 +88,17 @@ export const opensAround = (role: string, components: ReadonlyMap<string, Held>)
   return { lon: at.lon, lat: at.lat, up: far.length === 0 ? ALONE : Math.min(HIGHEST, Math.max(LOWEST, 10 * Math.min(...far))) }
 }
 
+/** How the map opens at a component: over its place, so near as `near` says; over all it contains where it has no place, as a grid has none; of a
+ *  role as that opens. Undefined: nothing says where it is. */
+export const opensOver = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions, near: number): (LonLat & { readonly up?: number }) | undefined => {
+  if (held.role !== undefined) return opensFrom(held, definitionOf(held, definitions)) ?? opensAround(held.name, all)
+  const own = placeOf(held)
+  if (own !== undefined) return { lon: own.lon, lat: own.lat, up: near }
+  const places = [...all.values()].filter(({ name }) => isIn(name, held.name)).flatMap(each => placeOf(each) ?? [])
+  if (places.length === 0) return undefined
+  const lons = places.map(({ lon }) => lon), lats = places.map(({ lat }) => lat), [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  return { lon: (west + east) / 2, lat: (south + north) / 2, up: Math.max(near, metres({ lon: west, lat: south }, { lon: east, lat: north })) }
+}
 /** Whether a role, or what it is in, is connected with a component (13), as a desk is with the net it speaks on: as far as any role of
  *  this agent sees it, for a role need not see itself. */
 const isConnected = (from: string, component: string, watches: readonly Watch[]): boolean => watches.some(({ components }) => {
