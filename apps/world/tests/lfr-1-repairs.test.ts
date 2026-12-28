@@ -51,13 +51,15 @@ test('every piece of work that can be ordered is a pushbutton of the part that h
     expect(back === undefined ? [] : eventOrders(() => false, back, ''), id).toEqual(faults.map(path => ({ path, value: false })) as never)
     expect(lfrEvents.filter(event => 'back' in event && event.back === back).length > 0, id).toBe(back !== undefined)
   }
-  expect([30, 15, 20, 60, 20, 45, 60, 60, 30, 20, 20, 20]).toEqual(repairs.map(({ minutes }) => valueOf(minutes)))
+  // The fourth is the steam valve that does not shut, 30 minutes (steamValveFreedMin).
+  expect([30, 15, 20, 30, 60, 20, 45, 60, 60, 30, 20, 20, 20]).toEqual(repairs.map(({ minutes }) => valueOf(minutes)))
 })
 
 test('with nothing to read that asks for it nobody is sent, and the answer is the same whether or not an instructor has just let it go wrong', () => {
   const said: Readonly<Record<typeof repairs[number]['id'], RegExp>> = {
     argonSupply: /^Argon flows to the vessel: the supply is not lost, and there is nothing to mend$/u, argonBottles: /^The bottles still hold (?:99|100) % of their argon\. They are changed at 80 % or less$/u,
-    moistureMeter: /^Moisture in the gas is not above 100 ppm: nothing says that the meter is off$/u, seal: /^Nitrogen in the gas is not above 300 ppm: nothing says that a seal leaks$/u,
+    moistureMeter: /^Moisture in the gas is not above 100 ppm: nothing says that the meter is off$/u, steamValve: /^No steam valve that was told to shut stands open: nothing says that one sticks$/u,
+    seal: /^Nitrogen in the gas is not above 300 ppm: nothing says that a seal leaks$/u,
     oxygenSensor: /^The four oxygen sensors agree: nothing says that one is off$/u, seaIntake: /^No sea pump stands while its bus has power: nothing says that the intake is blocked$/u,
     seaPump: /^No sea pump stands while its bus has power: nothing says that a pump has failed$/u, condensatePump: /^Condensate pump 1 does not stand while its bus has power: nothing says that it has failed$/u,
     makeUpPump: /^The make-up pump does not stand while it is wanted: nothing says that it has failed$/u, makeUpTank: /^The tank of make-up water still holds (?:99|100) %\. It is filled at 80 % or less$/u,
