@@ -1,7 +1,7 @@
 // The ferry in a session in memory: what a person or an AI sees and requests.
 import { expect, test } from 'bun:test'
-import type { Data, Named } from '@leitbild/scenario'
-import { definitions, scenario, start } from './definitions.ts'
+import { type Data, type Named, definitionsInMemory } from '@leitbild/scenario'
+import { definitions, scenario, start, written } from './definitions.ts'
 
 test('the scenario starts with no fault, nothing in it stands, and the ferry sails', async () => {
   const { session, answer, pass, variables } = await start()
@@ -10,6 +10,13 @@ test('the scenario starts with no fault, nothing in it stands, and the ferry sai
   expect(await session.look('person one', { from: '/desk', component: '/ferry' })).toMatchObject({ seen: { 'moved by': '/sea', 'may be requested': ['sail', 'wait', 'steer', 'way back', 'leaves out'] } })
   expect(await variables()).toMatchObject({ does: 'lies', berth: 'Horten', 'leaves at': 120 })
   expect(await pass(841)).toMatchObject({ does: 'sails', berth: 'Moss' })
+})
+
+test('a look tells the draught of the ferry, also where its scenario states none; one that no vessel has is refused', async () => {
+  const { session } = await start()
+  expect(await session.look('person one', { from: '/desk', component: '/ferry' })).toMatchObject({ seen: { parameters: { draught: 4.5 } } })
+  const withDraught = (draught: number) => definitionsInMemory([...written, { ...scenario, contains: { ...scenario.contains, ferry: { ...scenario.contains.ferry, parameters: { ...scenario.contains.ferry.parameters, draught } } } }])
+  for (const draught of [0, 41]) await expect(start(withDraught(draught))).rejects.toThrow('draught')
 })
 
 test('an AI takes the bridge and steers; it leaves, and the ferry sails on by itself; every request is a line', async () => {
