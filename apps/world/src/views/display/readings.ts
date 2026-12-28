@@ -16,6 +16,8 @@ export type ReadAs = {
   /** The variable it reads, where `ref` is a name of its own: a display that reads one variable in two ways, as how far a valve is open
    *  and whether that is open or shut, has two readings, and the second says "ref": "valve.position in words", "variable": "valve.position". */
   readonly variable?: string
+  /** How many digits it is written with after the point, from 0 to 6 (decimals.ts); left out, as many as its unit has in the table of the view. */
+  readonly decimals?: number
   /** It is on, off or in between. */
   readonly turns?: Turns
   /** It is a share between two ends: how far a group of rods is in. */

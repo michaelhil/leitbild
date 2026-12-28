@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { type Definition, type Definitions, type Named, checkDefinition, keptTime, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
 export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
@@ -38,17 +39,19 @@ const ifThere = (failure: unknown): undefined => { if ((failure as NodeJS.ErrnoE
 
 /** Reads what people wrote, by name. Every fault is told at once, each with its file. */
 export const writtenByPeople = async (folders: readonly string[]): Promise<Map<string, Definition>> => {
-  const all = new Map<string, Definition>(), faults: string[] = []
+  const all = new Map<string, Definition>(), files = new Map<string, string>(), faults: string[] = []
   for (const folder of folders) for await (const found of new Bun.Glob('**/*.{json,toml}').scan({ cwd: folder })) {
     const file = join(folder, found), path = found.replaceAll('\\', '/'), lies = path.replace(/^(?:.*\/)?definitions\//, '').replace(/\.(json|toml)$/, '')
     const fault = (why: string): void => void faults.push(`${file}: ${why}`)
     try {
       const raw = await readFile(file, 'utf8'), read = checkDefinition(path.endsWith('.toml') ? Bun.TOML.parse(raw) : JSON.parse(raw)), name = read.data?.name
       if (name === undefined) read.faults!.forEach(one => fault(`${one.in}: ${one.why}`))
-      else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!)
+      else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!), files.set(name, file)
       else fault(!byPeople(name) ? 'a file that people write says no "kept", and lies under no "session" and no "agent"' : all.has(name) ? `the definition ${name} is written in two files` : `it says it is ${name}, and lies at ${lies}`)
     } catch (failure) { fault(failure instanceof Error ? failure.message : String(failure)) }
   }
+  // What the form leaves to a display is checked once all are read: that it is one is said by what it is of.
+  for (const [name, one] of all) for (const wrong of decimalsWrong(one, of => all.get(of))) faults.push(`${files.get(name)}: ${wrong.in}: ${wrong.why}`)
   if (faults.length > 0) throw new Error(`definitions are refused:\n${faults.sort(inOrder).map(one => `  ${one}`).join('\n')}`)
   return all
 }

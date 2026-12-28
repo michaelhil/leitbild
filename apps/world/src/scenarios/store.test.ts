@@ -46,6 +46,17 @@ test('every fault of the files is told at once, each with its file', async () =>
   expect(why.split('\n')).toHaveLength(5)
 })
 
+test('a display that says digits which are no whole number from 0 to 6 is refused, when it is written and when it is changed', async () => {
+  const shows = { form: 'definition/1', name: 'tools/shows', means: 'A display.', visuals: { display: {} } }
+  const flow = (decimals: number) => ({ form: 'definition/1', name: 'tools/flow', of: 'tools/shows', means: 'A flow.', properties: { values: { means: 'Its rows.', is: { list: [{ ref: 'pump.flow', unit: 'kg/s', decimals }] } } } })
+  const { open, writeAll } = await folders({ 'tools/shows': shows, 'tools/flow': flow(1) })
+  expect((await open()).names('tools')).toEqual(['tools/flow#1', 'tools/shows#1'])
+  for (const decimals of [7, -1, 1.5]) {
+    await writeAll({ 'tools/flow': flow(decimals) })
+    expect(await open().then(() => '', (failure: Error) => failure.message)).toMatch(new RegExp(`flow\\.json: properties\\.values\\.is\\.list\\[0\\]: "decimals" is ${decimals}, and is a whole number from 0 to 6, or left out$`))
+  }
+})
+
 test('a file that is written again gets the next number, and so does what contains it', async () => {
   const { open, writeAll } = await folders({ 'pwr/pump': pump(), 'pwr/unit': unit })
   await open()
