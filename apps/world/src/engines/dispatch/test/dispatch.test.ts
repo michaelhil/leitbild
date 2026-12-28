@@ -102,3 +102,15 @@ test('ice and fog where a unit is slow it down', async () => {
   expect(fog['slowed by']).toEqual(expect.any(String))
   expect(fog['goes at'] as number).toBeLessThan(clear['goes at'] as number)
 })
+
+test('a unit that stands is turned as it was put, and once it went, as it went last', async () => {
+  const { act, at, session } = await start(scenario({ truck: { ...TRUCK, at: { lon: 11.38, lat: 59.13, turn: 90 } }, other: { ...TRUCK, at: { lon: 11.381, lat: 59.13 } } }))
+  expect(await at('/truck')).toMatchObject({ heading: 270, at: { lon: 11.38, lat: 59.13, turn: -270 } })
+  expect(await at('/other')).toMatchObject({ heading: 0, at: { turn: 0 } })
+  expect(await act('/truck', 'order', { stops: { list: [{ lon: 11.38, lat: 59.135 }, { lon: 11.39, lat: 59.135 }] } })).toMatchObject({ done: true })
+  for (let time = 0; time < 300; time += 10) { await session.pass(10); const { heading, at: where } = await at('/truck'); expect((where as { turn: number }).turn + (heading as number)).toBe(0) }
+  // It stands at its last stop, to the east of the first.
+  const { does, heading } = await at('/truck')
+  expect(does).toBe('holding')
+  expect(Math.abs((heading as number) - 90)).toBeLessThan(0.1)
+})

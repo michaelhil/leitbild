@@ -17,6 +17,8 @@ const bearing = (a: readonly number[], b: readonly number[]): number => {
   const east = (b[0]! - a[0]!) * Math.cos(((a[1]! + b[1]!) / 2) * Math.PI / 180), north = b[1]! - a[1]!
   return +(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360).toFixed(1)
 }
+/** How a unit is turned that goes no way now: as it went last, or as it was put before it was ever ordered (forms 5: counter-clockwise from north). */
+const facedBy = (read: Read, unit: string): number => { const here = read.component(unit), was = here?.variables.heading; return typeof was === 'number' ? was : (((-(here?.where?.turn ?? 0)) % 360) + 360) % 360 }
 /** The line of a leg, once for as long as it is the same leg. */
 const ways = new WeakMap<Leg, Data>()
 const wayOf = (leg: Leg): Data => {
@@ -52,12 +54,12 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
-  const heading = on === undefined ? undefined : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
+  const heading = on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
   return {
-    ...does, at: { ...lonLat(motion.point), ...(heading === undefined ? {} : { turn: -heading }) }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
+    ...does, at: { ...lonLat(motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
-    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, ...(heading === undefined ? {} : { heading }), lamps: lampsOf(run, unit),
+    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
     'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null,

@@ -1,8 +1,16 @@
 import { expect, test } from 'bun:test'
-import { hasUnits, inTwoCases, runsThrough, SCENARIOS } from '../../../scenarios/test/run-through.ts'
+import { definitionOver, type Definition } from '@leitbild/scenario'
+import { hasUnits, inTwoCases, people, runsThrough, SCENARIOS, usesOf } from '../../../scenarios/test/run-through.ts'
 
 const WITH_UNITS = SCENARIOS.filter(hasUnits)
 test('units are sent in five scenarios', () => expect(WITH_UNITS).toEqual(['fire-desk', 'halden-border', 'halden-emergency', 'ports-emergency', 'supply-run']))
+const whole = (name: string): Definition => { const own = people.get(name) as Definition; return own.of === undefined ? own : definitionOver(whole(own.of), own) }
+/** The units of a scenario that go somewhere, each where it is put; a site stays where it is and has no body. */
+const unitsOf = (name: string) => usesOf(people.get(name)!).flatMap(([unit, { of, at }]) => (of === undefined || whole(of).parameters?.['mobility-mode']?.is === undefined ? [] : [{ unit, at: at as { lon: number; lat: number; turn?: number } }]))
+test.each(WITH_UNITS)('every unit of %s says how it is turned at its start', name => {
+  expect(unitsOf(name).length).toBeGreaterThan(2)
+  expect(unitsOf(name).filter(({ at }) => at.turn === undefined)).toEqual([])
+})
 /** The two long exercises: the one session of each is run in two cases, cut at this second of it. */
 const LONG = { 'halden-emergency': 600, 'ports-emergency': 1_200 }
 test.each(WITH_UNITS.filter(name => !Object.hasOwn(LONG, name)))('%s runs: every moment comes, and each guide leads from its first step to its end', runsThrough, 30_000)
