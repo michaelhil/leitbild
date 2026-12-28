@@ -8,11 +8,11 @@
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
-  import { followed, inWords, isLonLat, specOf } from '../visuals.ts'
+  import { followed, isLonLat } from '../visuals.ts'
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, visual3d } from './visual.ts'
+  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, onCard, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
@@ -192,7 +192,7 @@
     {#if near !== undefined}
       <section aria-label="With">
         <h2>{calledIn(near, nearOf)}</h2>
-        <dl class="rows">{#each Object.keys(says).filter(name => name !== 'label' && name !== 'length') as name (name)}<div><dt>{name}</dt><dd>{inWords(says[name], specOf(nearOf, String((visual?.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)}</dd></div>{/each}</dl>
+        <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, words } (name)}<div><dt>{name}</dt><dd>{words}</dd></div>{/each}</dl>
         {#if offers.length > 0}<div class="many">{#each offers as { component, action, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{action}</button>{/each}</div>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>
       </section>

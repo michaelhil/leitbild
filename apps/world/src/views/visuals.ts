@@ -40,6 +40,7 @@ export const inWords = (data: Data | undefined, unit?: string): string => {
   if (typeof data === 'boolean') return data ? 'yes' : 'no'
   if (typeof data === 'string') return data
   if (isLonLat(data)) return `${data.lat.toFixed(4)}° north, ${data.lon.toFixed(4)}° east`
+  if (Array.isArray(data) && data.every(one => typeof one !== 'object' || one === null)) return data.length === 0 ? 'none' : `${data.map(one => inWords(one as Data)).join(', ')}${unit === undefined || UNITS[unit] === '' ? '' : ` ${UNITS[unit] ?? unit}`}`
   return JSON.stringify(data)
 }
 

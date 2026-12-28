@@ -23,7 +23,7 @@
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { followed, visualOf } from '../visuals.ts'
+import { followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
 
 export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string; /** The shared component whose body it is, by its name; not set: none, and the box is all there is. */ readonly of?: string; /** m: so far ahead of its place its middle lies; not set: 0. */ readonly middle?: number }
 export type Eye = { readonly back: number; readonly up: number; readonly ahead: number }
@@ -39,6 +39,23 @@ export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined
   if (!isLength(long) || !isLength(wide) || !isLength(high)) return undefined
   const of = [body, visual.body].find(name => typeof name === 'string' && name !== '') as string | undefined
   return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472', ...(of === undefined ? {} : { of }), ...(typeof visual.middle === 'number' ? { middle: visual.middle } : {}) }
+}
+/** What is for the picture, or stands over the card already: how it is drawn, and how long, and how a view opens over it. */
+const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens']
+const isPlain = (x: unknown): boolean => typeof x !== 'object' || x === null
+/** The rows of the card of what the view goes along with: what its visual shows, in words. Of data under names each is said by its name. What
+ *  no person can read is left out: numbers in a row, and data in data. */
+export const onCard = (visual: Visual | undefined, held: Held, definition: Definition | undefined): readonly { readonly name: string; readonly words: string }[] => {
+  if (visual === undefined) return []
+  const words = (data: Data, unit: string | undefined): string | undefined => {
+    if (isPlain(data) || isLonLat(data)) return inWords(data, unit)
+    if (Array.isArray(data)) return data.every(one => typeof one === 'string') ? inWords(data) : undefined
+    return Object.keys(data as object).length > 0 && Object.values(data as object).every(isPlain) ? Object.entries(data as object).map(([name, one]) => `${name} ${inWords(one as Data)}`).join(', ') : undefined
+  }
+  return Object.entries(followed(visual, held)).flatMap(([name, data]) => {
+    const said = NOT_ON_THE_CARD.includes(name) ? undefined : words(data, specOf(definition, String((visual.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)
+    return said === undefined ? [] : [{ name, words: said }]
+  })
 }
 /** The moment a place told at `time` is of. */
 export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)

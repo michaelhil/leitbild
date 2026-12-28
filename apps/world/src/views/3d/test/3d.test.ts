@@ -10,7 +10,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, onCard, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -355,4 +355,12 @@ test('a definition that comes moves nothing that is drawn, and a vehicle under w
   expect(drawn(0, 9)!.lon).toBeCloseTo(10.5 + 29e-5, 9)
   // Before anything was heard there is nothing to draw.
   const none = createShown(); none.learn(both); expect(none.at(1)).toEqual([])
+})
+
+test('the card says a list and data under names as words, and leaves out what is for the picture or no person can read', () => {
+  const shows = Object.fromEntries(['label', 'body', 'length', 'lamps', 'speed', 'main signal', 'sight', 'heights', 'on'].map(name => [name, name]))
+  const card = (variables: Named<unknown>) => onCard({ shows } as never, { name: '/it', contains: [], variables } as never, { form: 'definition/1', name: 'a/b', means: 'm', variables: { speed: { sort: 'number', unit: 'km/h', means: 'm' } } }).map(({ name, words }) => `${name}: ${words}`)
+  expect(card({ label: 'It', body: 'tipper-truck', length: 9, lamps: ['head', 'blue'], speed: 40, 'main signal': { label: 'A 12', aspect: 'proceed', size: 0.25 }, sight: { bodies: [{ id: 1 }] }, heights: [1, 2, 3], on: null })).toEqual([
+    'lamps: head, blue', 'speed: 40 km/h', 'main signal: label A 12, aspect proceed, size 0.25'])
+  expect(card({ lamps: [], speed: 0 })).toEqual(['lamps: none', 'speed: 0 km/h'])
 })
