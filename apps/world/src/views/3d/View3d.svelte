@@ -10,7 +10,7 @@
   import { KEYS, type Hands, createHands, orderOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { type Eye, bodyOf, eyeOf, eyeOver, visual3d } from './visual.ts'
+  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
@@ -38,7 +38,9 @@
     shown.hear(seen, definitions, watch.time, performance.now() / 1000)
     told += 1
   }
-  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, watches.map(({ from }) => from), themeHere()))
+  /** The role this view was opened from last: the address says that one alone. */
+  let openedFrom: string | undefined
+  const readdress = (): void => history.replaceState(null, '', addressOf(session.name, inLink(openedFrom, watches.map(({ from }) => from)), themeHere()))
   const watch = async (from: string, opens: boolean): Promise<Answer> => {
     let one: Watch | undefined
     const answer = await session.watch(from, () => {
@@ -50,6 +52,7 @@
     if ('done' in answer) return said = answer
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
+    if (opens) openedFrom = from
     hear(answer), readdress()
     about = seenIn(await session.look(from, { component: '/' }))?.session ?? about
     if (opens) await opensFrom(from, answer)
@@ -112,7 +115,7 @@
   $effect(() => {
     const name = nearName, action = steers, from = handsFrom, says = visual, specs = typeof action === 'string' ? nearOf?.actions?.[action]?.with : undefined
     if (name === undefined || typeof action !== 'string' || from === undefined) return
-    const now = createHands((order, hears) => session.hold(from, name, action, sentBy(order, says, specs), hears), answer => { said = answer })
+    const now = createHands(order => sentBy(order, says, specs), (sent, hears) => session.hold(from, name, action, sent, hears), answer => { said = answer })
     hands = now
     return () => { now.off(); hands = undefined }
   })

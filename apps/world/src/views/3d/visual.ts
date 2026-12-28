@@ -44,3 +44,7 @@ export const eyeOf = (visual: Visual | undefined): Eye | undefined => {
   const said = visual?.eye as { readonly [name: string]: Data } | undefined
   return said === undefined ? undefined : { ...EYE, ...Object.fromEntries(Object.entries(said).filter(([, x]) => typeof x === 'number')) }
 }
+
+/** The role that the address of this view says: the one it was opened from last, or where that is held no more the newest of those held. */
+export const inLink = (openedFrom: string | undefined, held: readonly string[]): readonly string[] =>
+  (openedFrom !== undefined && held.includes(openedFrom) ? [openedFrom] : held.slice(-1))

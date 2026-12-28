@@ -9,7 +9,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHands, orderOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -41,6 +41,8 @@ const begin = async (): Promise<Session> => {
   return session!
 }
 const definitions = new Map(all.map(one => [`${one.name}#1`, one])), placeOf = (watch: Watch, name = CAR): Place => watch.components.get(name)!.variables!.at as unknown as Place
+/** What the hands send where the visual says no `hands`, as a car's. */
+const asTheyAre = (order: Order): Named<number> => sentBy(order, undefined)
 const of = (watch: Watch, name: string): unknown => watch.components.get(CAR)!.variables![name]
 
 test('two views draw one car at one place: only where a look told it, or on the straight way between two such places', async () => {
@@ -48,7 +50,7 @@ test('two views draw one car at one place: only where a look told it, or on the 
   const cab = await driver.take(CAB), watch = await other.take('/desk'), views = [createShown(), createShown()], told: Place[] = []
   const drawnBy = (k: number, now: number) => views[k]!.at(now).find(({ name }) => name === CAR)?.place
   let now = 0, moved = 0, went: Place | undefined
-  const opens = (order: Order, hears: (answer: Answer) => void) => driver.session.hold(CAB, CAR, 'steer', order, hears), refused: Answer[] = [], hands = createHands(opens, answer => refused.push(answer))
+  const opens = (sent: Named<number>, hears: (answer: Answer) => void) => driver.session.hold(CAB, CAR, 'steer', sent, hears), refused: Answer[] = [], hands = createHands(asTheyAre, opens, answer => refused.push(answer))
   await session.pass(3)
   hands.take({ wheel: 0, go: 1 })
   for (let k = 0; k < 60; k += 1) {
@@ -81,7 +83,7 @@ test('two views draw one car at one place: only where a look told it, or on the 
 
 test('hands off, or a way to the server that is lost: the car is steered at rest, and the next key takes it again', async () => {
   const session = await begin(), driver = pageOf(session, 'person one'), watch = await driver.take(CAB), refused: Answer[] = []
-  const hands = createHands((order, told) => driver.session.hold(CAB, CAR, 'steer', order, told), answer => refused.push(answer))
+  const hands = createHands(asTheyAre, (sent, told) => driver.session.hold(CAB, CAR, 'steer', sent, told), answer => refused.push(answer))
   const orders = async () => { await session.pass(0.2); return [of(watch, 'ordered wheel'), of(watch, 'ordered go')] }
   await session.pass(1)
   hands.take({ wheel: 1, go: 1 })
@@ -177,6 +179,21 @@ test('the hands send the names and the limits of the action, as the visual says,
   // Only the hands that are named send anything; with no word of hands both do, as before.
   expect(sentBy({ wheel: 1, go: 1 }, { hands: { go: 'power', other: 'x' } } as never)).toEqual({ power: 1 })
   expect(sentBy({ wheel: 1, go: 1 }, { action: 'steer' } as never)).toEqual({ wheel: 1, go: 1 })
+})
+
+test('every change of the hands is sent under the names of the action, as the opening is: a second key, one let go, all let go', () => {
+  const visual = { action: 'move', hands: { wheel: 'turn', go: 'go' } }, specs = { turn: { limits: [-35, 40] }, go: { limits: [-0.5, 1] } }, opened: unknown[] = [], changed: unknown[] = []
+  let closed = 0
+  const hands = createHands(order => sentBy(order, visual as never, specs as never), sent => { opened.push(sent); return { change: now => { changed.push(now) }, close: () => { closed += 1 } } }, () => undefined)
+  for (const down of [['KeyW'], ['KeyW', 'KeyA'], ['KeyA'], ['KeyD', 'KeyS']]) hands.take(orderOf(down))
+  expect([opened, changed, closed]).toEqual([[{ turn: 0, go: 1 }], [{ turn: 40, go: 1 }, { turn: 40, go: 0 }, { turn: -35, go: -0.5 }], 0])
+  hands.off()
+  expect([opened.length, changed.at(-1), closed]).toEqual([1, { turn: 0, go: 0 }, 1])
+})
+
+test('the address says one role: the one the view was opened from last, else the newest that is held', () => {
+  const held = ['/supervisor', '/truck/driver', '/loader/driver']
+  expect([inLink('/truck/driver', held), inLink('/gone', held), inLink(undefined, held), inLink('/gone', [])]).toEqual([['/truck/driver'], ['/loader/driver'], ['/loader/driver'], []])
 })
 
 test('a body lies with its middle ahead of its place, and is tilted as its engine tells; without that it lies flat', () => {
