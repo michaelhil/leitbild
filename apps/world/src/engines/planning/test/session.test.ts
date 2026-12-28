@@ -1,5 +1,5 @@
 // Planning in a session in memory with its solver, which works in programs of its own as it does in service: its prepared scenario as it
-// lies on disk, and a plant that is made up, of which only the pumps are read.
+// lies on disk, and a plant that is made up, of which only the two pumps the schedule names are read.
 import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,7 +19,7 @@ const still: EngineCode = () => ({ compute: () => ({}) })
 let sessions = 0
 const begin = async (scenario = 'nuclear-maintenance-planning') => {
   const pumps = { runs: true }, asked: Asked[] = [], solver = { ended: false }
-  const plant: EngineCode = () => ({ compute: (_to, read) => ({ variables: Object.fromEntries(read.moves.filter(name => /pump-b$/.test(name)).map(name => [name, { running: pumps.runs }])) }) })
+  const plant: EngineCode = () => ({ compute: (_to, read) => ({ variables: Object.fromEntries(read.moves.filter(name => /\/(service-water|component-cooling-water)-pump-b$/.test(name)).map(name => [name, { running: pumps.runs }])) }) })
   /** The solver itself, and what was asked of it. */
   const planning = planningOver((): Solver => {
     const real = solverForEngine()
