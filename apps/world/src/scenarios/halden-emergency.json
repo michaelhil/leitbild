@@ -159,14 +159,14 @@
               "parameters": {
                 "label": "Taxi",
                 "leave": 20,
-                "from": { "lon": 11.41, "lat": 59.138 },
+                "from": { "lon": 11.40752, "lat": 59.1379 },
                 "to": { "lon": 11.384, "lat": 59.121 },
                 "via": { "list": [{ "lon": 11.392, "lat": 59.126, "waits": 40 }] }
               }
             },
             "visitor": {
               "of": "traffic/trip",
-              "parameters": { "label": "Visitor's car", "leave": 60, "from": { "lon": 11.384, "lat": 59.121 }, "to": { "lon": 11.41, "lat": 59.138 } }
+              "parameters": { "label": "Visitor's car", "leave": 60, "from": { "lon": 11.384, "lat": 59.121 }, "to": { "lon": 11.40752, "lat": 59.1379 } }
             }
           }
         },
