@@ -40,7 +40,7 @@ test('the option that is shown stands over time by crew and by item, with the sh
   expect(byCrew).toMatchObject({ now: 0, late: [], marks: [{ must: false, label: expect.stringContaining('aims at Wed 18 Nov 21:00') }, { must: true, label: expect.stringContaining('must be finished by Thu 19 Nov 15:00') }] })
   expect(byCrew.axis.days.map(day => day.label)).toEqual(['Wed 18 Nov', 'Thu 19 Nov'])
   expect(goalsIn(seen, schedule)).toEqual(['least late', 'least cost', 'finished first'])
-  expect(optionsOf(seen, schedule)).toMatchObject([{ recommended: true, shown: true, is: 'fits', cost: '24,000 NOK', finishes: 'Wed 18 Nov 20:00' }])
+  expect(optionsOf(seen, schedule)).toMatchObject([{ recommended: true, shown: true, is: 'fits', cost: '24,000 NOK', finishes: 'Wed 18 Nov 20:00' }, { label: 'With nobody more', recommended: false, shown: false, is: 'fits', cost: '0 NOK' }])
   const picked = pickedIn(seen, schedule, '/schedule/tasks/restore')!
   expect(picked.late).toBeUndefined()
   expect(picked.after.map(one => one.name)).toContain('/schedule/tasks/ready-to-test')

@@ -52,13 +52,16 @@ export type Row = { readonly task: string; readonly starts: string; readonly fin
 export type Option = {
   readonly key: string; readonly label: string; readonly is: 'fits' | 'cannot be done' | 'not found' | 'not worked out'; readonly says: string; readonly notes: readonly string[]
   readonly cost: number; readonly buys: readonly string[]; readonly rows: readonly Row[]; readonly held: Named<Data>
+  /** Which of the `variants` it answers. Not set: the schedule as it stands, or what was worked out before. */
+  readonly answers?: number
 }
 /** One thing tried beside the schedule as it stands: only these are bought, only so it is done, one rule more, one goal first. */
 export type WhatIf = {
   readonly label: string; readonly methods?: readonly Way[]; readonly buy?: readonly string[]; readonly also?: readonly [Longest | Due]
   readonly lead?: { readonly goal: number } | { readonly group: string }
 }
-/** `before`: what was worked out before, to begin from; `beside`: the new ones come beside those. */
+/** `before`: what was worked out before, to begin from. `beside`: only `variants` are worked out, and come beside those before; else the
+ *  schedule as it stands is, and `variants` with it. */
 export type Asked = { readonly inputs: Inputs; readonly seconds: number; readonly variants?: readonly WhatIf[]; readonly beside: boolean; readonly before: readonly Named<Data>[]; readonly worked?: string }
 export type Worked = { readonly options: readonly Option[]; readonly best?: string }
 export type Question = 'why it starts then' | 'what sets the finish' | 'why it cannot be done'

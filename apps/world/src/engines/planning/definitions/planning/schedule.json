@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "planning/schedule",
-  "means": "A schedule of work: the engine that works out when each task of it is done and by whom, so that every rule in it is kept. Everything it moves lies in it, in scenarios of its own as whoever plans likes. What it works out are its options; the one that is shown stands in the tasks.",
+  "means": "A schedule of work: the engine that works out when each task of it is done and by whom, so that every rule in it is kept. Everything it moves lies in it, in scenarios of its own as whoever plans likes. What it works out are its options; the one that is shown stands in the tasks. It looks for them in real time: an option is the best that was found before the seconds were over, so the same schedule can bring a better or a worse one another time.",
   "engine": {
     "code": "planning",
     "moves": [
@@ -18,6 +18,7 @@
       "planning/link",
       "planning/rule",
       "planning/goal",
+      "planning/try",
       "planning/option"
     ]
   },
@@ -28,7 +29,7 @@
     "time zone": { "means": "The time zone of whoever does the work.", "is": "Europe/Oslo" },
     "step": { "means": "The step in which it is planned: every duration is rounded up to it.", "is": "30 min", "one of": ["30 min", "30 s"] },
     "currency": { "means": "What costs are counted in.", "is": "NOK" },
-    "seconds": { "means": "How long it may look for the best options.", "is": 5, "unit": "s", "limits": [1, 5] }
+    "seconds": { "means": "How long it may look for the best options, all options of one request together.", "is": 5, "unit": "s", "limits": [1, 5] }
   },
   "variables": {
     "problems": { "means": "What stands in the way, and what whoever plans should know before the schedule is trusted.", "is": [], "sort": ["text"] },
@@ -39,7 +40,7 @@
   },
   "actions": {
     "work out": {
-      "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed. The server works out one plan at a time: while it does another it refuses and says so, and the place of whoever requested this is kept for some seconds.",
+      "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals, and with them each planning/try the schedule contains. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed. The server works out one plan at a time: while it does another it refuses and says so, and the place of whoever requested this is kept for some seconds.",
       "with": {
         "label": { "means": "What the option is called that is tried.", "sort": "text" },
         "buys": { "means": "Only these may be bought; an empty list: nothing.", "sort": ["name"] },

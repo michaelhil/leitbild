@@ -6,8 +6,8 @@ import { type CarriedOut, type Computed, type Data, type EngineCode, type Later,
 import { inTurn } from '../own-programs.ts'
 import { instantOf } from './hours.ts'
 import { type Said, keyIn, sameAs, saidOf } from './inputs.ts'
-import { optionsIn, otherwise, shownIn, tasksOf, toldOf, useOf, wholeOf } from './options.ts'
-import type { Problem, Question, Solver, WhatIf } from './solver.ts'
+import { type Wanted, inShort, optionsIn, otherwise, shownIn, tasksOf, toldOf, useOf, wantedOf, wholeOf } from './options.ts'
+import type { Option, Problem, Question, Solver, WhatIf } from './solver.ts'
 import { waitsFor } from './turn.ts'
 
 const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
@@ -59,6 +59,22 @@ const whatIfOf = (read: Read, { inputs }: Said, sent: Named<Data>): WhatIf | und
   }
 }
 
+type Tried = Wanted & { readonly whatIf: WhatIf }
+/** What the scenario tries with every working out: each `planning/try` as the solver reads it, and what is wrong with one. */
+const triesOf = (read: Read, said: Said): { readonly tries: readonly Tried[]; readonly wrong: readonly Problem[] } => {
+  const tries: Tried[] = [], wrong: Problem[] = []
+  for (const name of read.moves) {
+    const one = read.component(name)!
+    if (!one.ofs.includes('planning/try')) continue
+    const { label = name.slice(name.lastIndexOf('/') + 1), ...asks } = one.parameters
+    try {
+      if (Object.keys(asks).length === 0) throw new Error('it says nothing that is to be tried')
+      tries.push({ try: name, 'requested with': asks, whatIf: whatIfOf(read, said, { ...asks, label })! })
+    } catch (fault) { wrong.push({ about: [name], why: `The try "${label as string}": ${(fault as Error).message}.`, stops: true }) }
+  }
+  return { tries, wrong }
+}
+
 /** `begin`: is given what the solver tells the process of each program it starts. */
 export const planningOver = (begin: (began: (process: number) => void) => Solver): EngineCode => async started => {
   // Read once before a solver is begun: a schedule that cannot be read starts none.
@@ -85,15 +101,18 @@ export const planningOver = (begin: (began: (process: number) => void) => Solver
     ...atWork(said),
   })
 
+  /** The try an option answers, while that try is there. */
+  const lastingTry = (read: Read, option: string): string | null => { const name = wantedOf(read, option).try; return name !== undefined && read.moves.includes(name) ? name : null }
+
   const compute = (to: number, read: Read): Computed => {
     const said = saidOf(read), moment = momentOf(said)
     // While time passes nobody has changed the schedule: only the hour it is planned from and its conditions can be otherwise.
     if (to > read.computedTo && last?.now === moment.now && last.holds === moment.holds) return {}
     const top = read.component(read.engine)!, options = optionsIn(read), shown = top.variables.shown as string | null | undefined, best = top.variables.best as string | null | undefined
     const gone = shown !== undefined && shown !== null && !options.includes(shown)
-    const variables = changed(read, merged(found(read, said, problemsOf(said)), {
+    const variables = changed(read, merged(found(read, said, [...problemsOf(said), ...triesOf(read, said).wrong]), {
       [read.engine]: { shown: gone ? null : shown ?? null, best: best !== undefined && best !== null && options.includes(best) ? best : null },
-      ...Object.fromEntries(options.map(name => [name, { 'still holds': sameAs(wholeOf(read, name).inputs, said.inputs) }])),
+      ...Object.fromEntries(options.map(name => [name, { 'still holds': sameAs(wholeOf(read, name).inputs, said.inputs), try: lastingTry(read, name) }])),
       ...(gone ? shownIn(read, []) : {}),
     }))
     last = moment
@@ -101,15 +120,17 @@ export const planningOver = (begin: (began: (process: number) => void) => Solver
   }
 
   const workOut = async (read: Read, sent: Named<Data>, tried: boolean): Promise<CarriedOut | Refusal> => {
-    const said = saidOf(read), problems = problemsOf(said), stops = problems.filter(one => one.stops)
+    const said = saidOf(read), { tries, wrong } = triesOf(read, said), own = problemsOf(said), problems = [...own, ...wrong]
+    // A try that is wrong stops only what would work it out.
+    const byHand = Object.keys(sent).length > 0, stops = (byHand ? own : problems).filter(one => one.stops)
     if (said.inputs.jobs.length === 0) return no('there is no task in it', 'Take in a planning/task, in the schedule or in a scenario in it.')
     if (stops.length > 0) return no(stops.map(one => one.why).join(' '), 'Mend that first; "problems" of the schedule lists everything.')
-    const whatIf = whatIfOf(read, said, sent)
+    const { label: _label, ...asks } = sent, wanted: readonly Tried[] = byHand ? [{ 'requested with': asks, whatIf: whatIfOf(read, said, sent)! }] : tries
     // Tried, it says that it would be worked out: whoever wants to know what comes of it asks for it.
     if (tried) return { done: true, told: 'It can be worked out as it is.' }
     const loose = optionsIn(read).filter(name => (read.component(name)!.variables['held as'] ?? null) === null), wholes = new Map(loose.map(name => [name, wholeOf(read, name)])), fresh = [...wholes].filter(([, whole]) => sameAs(whole.inputs, said.inputs))
-    const top = read.component(read.engine)!, before = top.variables['worked out at'] as string | null | undefined
-    const worked = await solved(read, () => solver.workOut({ inputs: said.inputs, seconds: top.parameters.seconds as number, ...(whatIf === undefined ? {} : { variants: [whatIf] }), beside: whatIf !== undefined, before: fresh.map(([, { held }]) => held),
+    const top = read.component(read.engine)!, before = top.variables['worked out at'] as string | null | undefined, seconds = top.parameters.seconds as number
+    const worked = await solved(read, () => solver.workOut({ inputs: said.inputs, seconds, ...(wanted.length === 0 ? {} : { variants: wanted.map(one => one.whatIf) }), beside: byHand, before: fresh.map(([, { held }]) => held),
       ...(before === undefined || before === null ? {} : { worked: instantOf(before, 'worked out at') }) }))
     if (isRefusal(worked)) return worked
     const { options, best } = worked
@@ -123,13 +144,19 @@ export const planningOver = (begin: (began: (process: number) => void) => Solver
       while (used.has(`${read.engine}/option ${n}`)) n++
       names.set(key, `${read.engine}/option ${n}`), used.add(`${read.engine}/option ${n}`)
     }
-    const takesIn: { [name: string]: Use } = Object.fromEntries(options.map(one => [names.get(one.key)!.slice(read.engine.length + 1), useOf(said, one, one.key === best)]))
-    const bestName = best === undefined ? null : names.get(best)!, was = top.variables.shown as string | null | undefined, stays = was !== undefined && was !== null && whatIf !== undefined && (used.has(was)) ? was : bestName
+    const wantedWith = ({ key, answers }: Option): Wanted => {
+      // What was there before stays what it was, also where the same is requested again by hand.
+      if (byHand && fresh.some(([, was]) => was.key === key)) return wantedOf(read, names.get(key)!)
+      const { whatIf: _whatIf, ...asked } = answers === undefined ? ({} as Partial<Tried>) : wanted[answers]!
+      return { ...asked, 'looked for': seconds }
+    }
+    const takesIn: { [name: string]: Use } = Object.fromEntries(options.map(one => [names.get(one.key)!.slice(read.engine.length + 1), useOf(said, one, one.key === best, wantedWith(one))]))
+    const bestName = best === undefined ? null : names.get(best)!, was = top.variables.shown as string | null | undefined, stays = was !== undefined && was !== null && byHand && used.has(was) ? was : bestName
     const rows = options.find(one => names.get(one.key) === stays)
     const now = said.say(new Date(Date.parse(read.date!) + read.computedTo * 1000).toISOString())
     const heldRows = rows === undefined && stays !== null ? tasksOf(read, stays) : undefined
     return { done: true, takesOut: loose, takesIn, variables: merged(found(read, said, problems), { ...shownIn(read, rows === undefined ? heldRows ?? [] : toldOf(said, rows.rows)), [read.engine]: { best: bestName, shown: stays, 'worked out at': now } }),
-      told: options.map(one => `${names.get(one.key)!}${one.key === best ? ', recommended' : ''}: ${one.label}. ${one.says}`).join('\n') }
+      told: options.map(one => `${names.get(one.key)!}${one.key === best ? ', recommended' : ''}: ${one.label}. ${one.says}${inShort(said, one)}`).join('\n') }
   }
 
   const ofOption = async ({ component: name, action, with: sent }: Requested, read: Read): Promise<CarriedOut | Refusal> => {

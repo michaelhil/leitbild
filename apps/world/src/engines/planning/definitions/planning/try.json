@@ -1,0 +1,15 @@
+{
+  "form": "definition/1",
+  "name": "planning/try",
+  "means": "One question that is worked out with the schedule each time, so that its answer stands beside the others as an option. No rule of the schedule is changed by it. It says at least one thing beside its label.",
+  "parameters": {
+    "label": { "means": "What its option is called. Not set: its name.", "sort": "text" },
+    "buys": { "means": "Only these may be bought; an empty list: nothing. Not set: whatever the schedule allows.", "sort": ["name"] },
+    "ways": { "means": "Only in these ways. Not set: in every way.", "sort": ["name"] },
+    "task": { "means": "A task that must be finished by an hour: say \"by\" with it.", "sort": "name" },
+    "by": { "means": "The hour by which that task must be finished. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
+    "group": { "means": "A group of items that may be out so many hours at most: say \"hours\" with it.", "sort": "name" },
+    "hours": { "means": "For how long that group may be out at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
+    "first": { "means": "What comes before every other goal: a goal of the schedule, or a group that is to be out as short as possible.", "sort": "name" }
+  }
+}

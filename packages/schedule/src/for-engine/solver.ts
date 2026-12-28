@@ -5,7 +5,8 @@ import { createRealSolver } from '../api/wiring.ts'
 import { readiness } from '../plan/readiness.ts'
 import { optionSchema, planInputsSchema, type Plan, type PlanInputs } from '../plan/schema.ts'
 import { methodWords, nameOf, readinessText, sizeCautionWords, spanAndCost, statusSentence, timeWords, valueWords } from '../plan/summary.ts'
-import { CERTIFIED_SIZE, type GenerateInput } from '../solve/generate.ts'
+import { CERTIFIED_SIZE, type GenerateInput, MAX_SUB_SOLVES, variantsOf } from '../solve/generate.ts'
+import { methodCombinations, methodLabel } from '../solve/keys.ts'
 import { createSolverPool } from '../solve/pool.ts'
 import { expandCalendar } from '../time/calendar.ts'
 import { gridSlotMs } from '../time/units.ts'
@@ -18,6 +19,8 @@ type Held = { readonly [name: string]: Data }
 /** What the engine reads of the plant itself, and tells itself. */
 const NOT_ASKED = new Set(['link-scene', 'world-unread', 'world-unusable', 'world-duration', 'precondition-unmet', 'precondition-unread', 'options-stale'])
 const IS = { 'validated feasible': 'fits', 'proven infeasible': 'cannot be done', unresolved: 'not found', cancelled: 'not found', 'invalid input': 'not worked out', 'unsupported feature': 'not worked out' } as const
+/** What an option is called that asks nothing more than the schedule says, and in which there is no way to choose. */
+const AS_IT_STANDS = 'As the schedule stands'
 const QUESTIONS = { 'why it starts then': 'why-start', 'what sets the finish': 'finish', 'why it cannot be done': 'refusal' } as const
 
 const read = <T>(schema: z.ZodType<T>, given: unknown): T => {
@@ -82,11 +85,20 @@ export const solverForEngine = (began: (process: number) => void = () => {}) => 
     },
     workOut: async (asked: { readonly inputs: unknown; readonly seconds: number; readonly variants?: readonly unknown[]; readonly beside: boolean; readonly before: readonly unknown[]; readonly worked?: string }) => {
       const inputs = read(planInputsSchema, asked.inputs), before = asked.before.map(one => read(optionSchema, one))
+      // Not beside: the schedule as it stands, once for each way through it, comes before what is tried with it. All of it shares the seconds.
+      const own = (asked.variants ?? []) as readonly Variant[], plain = asked.beside ? [] : methodCombinations(inputs).map((methods): Variant => ({ label: (methodLabel(inputs, methods) || AS_IT_STANDS).slice(0, 160), methods }))
+      const variants = [...plain, ...own], found = variantsOf(inputs, { variants }), plans = found.reduce((sum, one) => sum + one.combos.length, 0)
+      if (plans > MAX_SUB_SOLVES) throw new Error(`${plans} plans would have to be worked out at once, one for each way and each try, and ${MAX_SUB_SOLVES} can be`)
+      const answers = new Map(found.slice(plain.length).map(({ key }, i) => [key, i]))
       const set = await solver.generate({
         inputs, inputsRevision: REVISION, seconds: asked.seconds, by, at: inputs.settings.dataDate!, signal: never, stored: before.length === 0 ? null : { at: asked.worked ?? inputs.settings.dataDate!, by, options: before },
-        variants: asked.variants as readonly Variant[] | undefined, ...(asked.beside ? { keep: true as const } : {}),
+        variants, ...(asked.beside ? { keep: true as const } : {}),
       })
-      return { options: set.options.map(option => toldOf(inputs, option)), ...(set.recommended === undefined ? {} : { best: set.recommended }) }
+      return { options: set.options.map(option => {
+        const answered = answers.get(option.key)
+        // A try that was there before and is as good stays; it is called as it is now.
+        return { ...toldOf(inputs, option), ...(answered === undefined ? {} : { answers: answered, ...(asked.beside ? {} : { label: own[answered]!.label ?? option.label }) }) }
+      }), ...(set.recommended === undefined ? {} : { best: set.recommended }) }
     },
     explain: async (asked: { readonly inputs: unknown; readonly held: unknown; readonly ask: keyof typeof QUESTIONS; readonly task?: string }) =>
       (await solver.explain({ inputs: read(planInputsSchema, asked.inputs), option: read(optionSchema, asked.held), ask: QUESTIONS[asked.ask], job: asked.task, cursor: undefined })).lines,

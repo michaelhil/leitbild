@@ -31,12 +31,22 @@ export const wholeOf = (read: Read, option: string): Whole => {
 }
 export const tasksOf = (read: Read, option: string): readonly Told[] => ((read.component(option)!.variables.tasks as unknown as { readonly list?: readonly Told[] } | null)?.list ?? [])
 
-export const useOf = (said: Said, option: Option, recommended: boolean): Use => {
+/** What an option was requested with: by a `planning/try`, or by hand, and for how many seconds was looked. */
+export type Wanted = { readonly try?: string; readonly 'requested with'?: Named<Data>; readonly 'looked for'?: number }
+export const wantedOf = (read: Read, option: string): Wanted =>
+  Object.fromEntries(['try', 'requested with', 'looked for'].flatMap(name => { const is = read.component(option)!.variables[name] ?? null; return is === null ? [] : [[name, is]] }))
+export const useOf = (said: Said, option: Option, recommended: boolean, wanted: Wanted): Use => {
   const tasks = toldOf(said, option.rows), finishes = lastOf(tasks), whole: Whole = { key: option.key, held: option.held, inputs: said.inputs }
   return { of: 'planning/option', variables: {
     label: option.label, is: option.is, recommended, says: option.says, notes: option.notes, buys: option.buys.map(said.nameOf), tasks: { list: tasks as unknown as Data },
-    ...(tasks.length === 0 ? {} : { starts: tasks[0]!.starts, finishes: finishes!, cost: option.cost }), whole: whole as unknown as Data,
+    ...(tasks.length === 0 ? {} : { starts: tasks[0]!.starts, finishes: finishes!, cost: option.cost }), whole: whole as unknown as Data, ...wanted,
   } }
+}
+
+/** An option in one sentence more than the solver says: when it is finished and what it costs beside the schedule. */
+export const inShort = ({ inputs, nameOf, say }: Said, { rows, cost, buys }: Option): string => {
+  const finishes = lastOf(rows)
+  return finishes === undefined ? '' : ` Finished ${say(finishes)}, ${cost} ${inputs.settings.currency} beside the schedule${buys.length === 0 ? '' : `, with ${buys.map(nameOf).join(' and ')}`}.`
 }
 
 /** What stands in the tasks and the items while these are shown. With none, nothing stands there. */
