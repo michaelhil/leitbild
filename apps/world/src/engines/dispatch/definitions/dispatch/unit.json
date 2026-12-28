@@ -128,9 +128,9 @@
         "places": "stops",
         "hint": "To send {this}, press a call, a site or a place on the map.",
         "ways": [
-          { "says": "Send {this} to {there}", "unless": ["call", "plan"] },
-          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" } },
-          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" } }
+          { "says": "Send {this} to {there}", "unless": ["call", "plan"], "done": "{this} goes to {there}", "arrives": "arrives at" },
+          { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" }, "done": "{this} goes to {there} after what it does now" },
+          { "says": "Send {this} to {there} now, and drop what it does", "if": ["call", "plan"], "with": { "when": "now" }, "from": { "drops": "call" }, "done": "{this} goes to {there}", "arrives": "arrives at" }
         ]
       }
     },

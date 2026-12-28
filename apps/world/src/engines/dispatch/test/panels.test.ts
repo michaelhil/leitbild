@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
+import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
@@ -51,7 +51,10 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
   const at = { lon: 11.39, lat: 59.13 }, [after, now, ...others] = waysTo((await senderIn(AMB))!, { at })
   expect([after!.sent, now!.sent, others]).toEqual([{ stops: { list: [at] }, when: 'after' }, { stops: { list: [at] }, when: 'now', drops: CALL }, []])
   expect(await act(AMB, 'order', after!.sent)).toMatchObject({ done: true })
-  expect(await act(AMB, 'order', now!.sent)).toMatchObject({ done: true })
+  const answer = await act(AMB, 'order', now!.sent)
+  expect(answer).toMatchObject({ done: true })
+  expect(sentInWords(sentBy(now!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toMatch(/^A4 goes to this place, there in \d+ (s|min)$/)
+  expect(sentInWords(sentBy(after!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toBe('A4 goes to this place after what it does now')
   expect((await held(AMB)).variables?.call).toBeNull()
 })
 

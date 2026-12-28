@@ -1,19 +1,21 @@
 // Sending something by pointing on the map: the component that is chosen has an action that takes where it is to go, and a mark or a
 // place on the map that is pressed is what is sent. Its visual `map` says so (drawing.ts), and nothing here knows what is sent or why.
 // The request is the same as a card sends. No page and no map in it.
-import { type ActionSpec, type Data, type Definition, type Named, sortOf } from '@leitbild/scenario'
+import { type ActionSpec, type Answer, type Data, type Definition, type Named, sortOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { type LonLat, dataOf, followed, visualOf } from '../visuals.ts'
+import { type LonLat, dataOf, followed, inMinutes, visualOf } from '../visuals.ts'
 import { stateOf } from './states.ts'
 
-type Way = { readonly says: string; readonly if?: readonly string[]; readonly unless?: readonly string[]; readonly with?: Named<Data>; readonly from?: Named<string> }
+type Way = { readonly says: string; readonly if?: readonly string[]; readonly unless?: readonly string[]; readonly with?: Named<Data>; readonly from?: Named<string>; readonly done?: string; readonly arrives?: string }
 /** As `pointing` in a visual `map` says it. */
 type Pointing = { readonly action: string; readonly goal: string; readonly hint: string; readonly component: string; readonly places?: string; readonly ways: readonly Way[] }
 /** A component that can be sent by pointing now, with what its definition says of the action. */
 export type Sender = { readonly held: Held; readonly pointing: Pointing; readonly spec: ActionSpec }
 /** What was pressed: a component, by its name, or a place. */
 export type Onto = { readonly name: string } | { readonly at: LonLat }
-export type Sending = { readonly says: string; readonly sent: Named<Data> }
+export type Sending = Pick<Way, 'says' | 'done' | 'arrives'> & { readonly sent: Named<Data> }
+/** What was sent where, in short, and the time at which it will be there. */
+export type Sent = { readonly says: string; readonly arrives?: number }
 
 /** Whether its state says that it is over: then it is sent nowhere, and nothing is sent to it. */
 const isOver = (held: Held, definition: Definition | undefined): boolean => {
@@ -42,7 +44,15 @@ export const waysTo = ({ held, pointing, spec }: Sender, onto: Onto): readonly S
   const takes = 'name' in onto ? spec.with?.[component] : places === undefined ? undefined : spec.with?.[places]
   if (takes === undefined) return []
   const goes: Named<Data> = 'name' in onto ? { [component]: Array.isArray(sortOf(takes)) ? [onto.name] : onto.name } : { [places!]: { list: [{ lon: onto.at.lon, lat: onto.at.lat }] } }
-  return ways.filter(way => (way.if === undefined || has(way.if)) && (way.unless === undefined || !has(way.unless))).map(({ says, with: more = {}, from = {} }) => ({
-    says, sent: { ...goes, ...more, ...Object.fromEntries(Object.entries(from).flatMap(([name, of]) => { const data = dataOf(held, of); return data === undefined || !isSet(data) ? [] : [[name, data]] })) },
+  return ways.filter(way => (way.if === undefined || has(way.if)) && (way.unless === undefined || !has(way.unless))).map(({ says, done, arrives, with: more = {}, from = {} }) => ({
+    says, ...(done === undefined ? {} : { done }), ...(arrives === undefined ? {} : { arrives }), sent: { ...goes, ...more, ...Object.fromEntries(Object.entries(from).flatMap(([name, of]) => { const data = dataOf(held, of); return data === undefined || !isSet(data) ? [] : [[name, data]] })) },
   }))
 }
+/** What is said of what was sent, by what the way says and what was answered. Undefined: it was not done, or the way has no words for it; then the answer says it. */
+export const sentBy = ({ done, arrives }: Sending, { held }: Sender, answer: Answer, called: string, there: string): Sent | undefined => {
+  if (!answer.done || done === undefined) return undefined
+  const time = arrives === undefined ? undefined : answer.now?.variables?.[arrives] ?? dataOf(held, arrives)
+  return { says: inCalled(done, called, there), ...(typeof time === 'number' ? { arrives: time } : {}) }
+}
+/** "A4 goes to this place, there in 8 min". Undefined: the time at which it was to be there is over, and it says so itself. */
+export const sentInWords = ({ says, arrives }: Sent, time: number): string | undefined => (arrives === undefined ? says : arrives > time ? `${says}, there in ${inMinutes(arrives - time)}` : undefined)

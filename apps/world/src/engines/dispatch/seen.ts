@@ -1,7 +1,9 @@
 // What the panels of the dispatch read of the components a role sees. No page and no session in it.
 import type { Data, Named } from '@leitbild/scenario'
 import type { PanelGiven } from '../../views/panel.ts'
-import { inWords, specOf, visualOf } from '../../views/visuals.ts'
+import { inMinutes, inWords, specOf, visualOf } from '../../views/visuals.ts'
+
+export { inMinutes }
 
 type Seen = Pick<PanelGiven, 'all' | 'definitions'>
 export type Found = { readonly name: string; readonly label: string; readonly is: Named<Data> }
@@ -90,4 +92,3 @@ export const carriesOf = ({ is, brings }: Unit, { carried }: Said): string => {
   const has = carried(is.load), most = is['carry-capacity']
   return [...(brings === '' ? [] : [brings]), ...(has === '' ? [] : [`${has} on board`]), ...(typeof most === 'number' ? [`carries up to ${most}`] : [])].join(', ')
 }
-export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)
