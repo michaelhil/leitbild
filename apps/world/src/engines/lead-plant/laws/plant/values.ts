@@ -49,6 +49,18 @@ export const plantValues = {
   legLossPa: calculated(60_000, 'Pa', 'Steam generator shells 0.35 bar, the rest in the leg'),
   poolLevelDifferenceM: calculated(0.7, 'm', 'Cold pool above hot pool at full flow'),
 
+  // The space between the vessel and its guard vessel, and a vessel that leaks into it. The reckoning stands in sim/physics/lead-circuit.ts.
+  vesselBottomM: decided(1.7, 'm', 'Own layout: the lowest point of the vessel below the middle of the core, with 6.0 m of lead over it up to the mean of the two pools'),
+  guardGapM: decided(0.15, 'm', 'Own layout: the guard vessel hangs this far round the wall of the vessel, as the air cooling reckons'),
+  guardGapM2: calculated(2.94, 'm²', 'A ring 0.15 m wide round a vessel of 6.0 m inside with 40 mm of steel'),
+  guardGapBottomM3: decided(1.5, 'm³', 'Own layout: under the bottom the guard vessel lies 5 cm from the vessel, closer than at the wall, so that a leak leaves the tubes of the steam generators under lead'),
+  steamGeneratorTubesTopM: calculated(3.46, 'm', 'Above the middle of the core: the middle of the steam generators at 2.5 m, and half of a coil 1.92 m high. Lead enters a generator above its tubes'),
+  vesselCrackCm2: decided(13, 'cm²', 'Own choice for the event: a crack 3 mm wide and 43 cm long at the lowest ring of the wall, so that the pools fall by 1 % of their gauges a minute at first and it shows within an exercise'),
+  crackFlowShare: decided(0.6, '', 'Of what its opening would pass without loss: a sharp-edged opening, a general figure'),
+  leadInGapKg: decided(100, 'kg', 'Own choice: so much lead at the lowest point of the guard vessel reaches the detector there, about nine litres'),
+  leadLevelLowPercent: decided(60, '%', 'Hot pool. A tight plant has never less than 67 %: that is on the third day with the lead pumps by hand at full speed'),
+  leadLevelVeryLowPercent: decided(50, '%', 'Hot pool: 4 cm of lead are left over the tubes of the steam generators. The reactor trips'),
+
   // Steam generators.
   steamGeneratorCount: published(8, '', 'An earlier published version of the same design family'),
   steamGeneratorAreaM2: calculated(95, 'm²', 'Clean tubes need 71 m²; the rest is allowance'),

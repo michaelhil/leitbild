@@ -138,6 +138,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrColdPool', 'Cold lead pool', { inlet: into('lead'), outlet: outOf('lead'), toDosers: outOf('lead'), fromDosers: into('lead') }, [
     temperature('temperature', 'Lead temperature', 900, kept),
     share('level', 'Lead level', 'level'),
+    // The vessel's wall stands in this pool, and the guard vessel hangs round it: what the space between the two tells is read here.
+    state('leadBetweenWalls', 'Lead between the vessel\'s walls'), reading('gapLevel', 'Lead between the walls, over the vessel\'s lowest point', 'length', 'm', 'hydraulic'), fault('vesselLeaks', 'The vessel leaks'),
     temperature('bottomTemperature', 'Lead at the bottom of the pool', 900, kept), temperature('standingTemperature', 'Lead above the pump outlets'),
     temperature('bottomOffPool', 'Bottom of the pool, how far from the cold pool', 900, kept), state('bottomInUse', 'Feedwater or rods automatic, by the bottom of the pool'), fault('bottomReadsHigh', 'Thermometer at the bottom of the pool reads high'),
     state('measuredAtBottom', 'Pool bottom gives a reading'), fault('bottomSilent', 'Thermometer at the bottom of the pool gives no reading'),
