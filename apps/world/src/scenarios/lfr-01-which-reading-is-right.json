@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that. Press LFR-01 beside \"Look at\" to open the card of the unit.",
+            "say": "Your task: find out each time which of two thermometers is right, and let the regulating rods follow that one. They try to bring the thermometer they follow to 550 °C. If it is wrong, they make the lead too hot or too cold, and no alarm says that. Press LFR-01 beside \"Look at\" to open the card of the unit. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../unit"]
           }
         },

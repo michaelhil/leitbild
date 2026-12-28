@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Your task: find out each time what is behind an alarm, and isolate a steam generator only if it leaks. Steam inside the tubes stands at 16.5 MPa (165 bar), and the lead around them at hardly any pressure. So a leaking tube blows steam into the reactor, and the gas over the lead shows it first. Press LFR-01 beside \"Look at\" to open the card of the unit.",
+            "say": "Your task: find out each time what is behind an alarm, and isolate a steam generator only if it leaks. Steam inside the tubes stands at 16.5 MPa (165 bar), and the lead around them at hardly any pressure. So a leaking tube blows steam into the reactor, and the gas over the lead shows it first. Press LFR-01 beside \"Look at\" to open the card of the unit. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../unit"]
           }
         },
