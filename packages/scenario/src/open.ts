@@ -17,23 +17,16 @@ import type { Who } from './whole.ts'
 type Tree = { [name: string]: unknown; contains?: { [name: string]: Tree | null } }
 type Entry = readonly [name: string, told: Tree | null, now?: ToldOnce]
 
-const movedAround = (on: Inside, name: string, before: ReadonlyMap<string, ToldOnce>): boolean => {
-  for (let at = name.lastIndexOf('/'); at > 0; at = name.lastIndexOf('/', at - 1)) {
-    const around = name.slice(0, at), last = before.get(around)?.here as InCopy | undefined, now = on.copy.get(around)
-    if (last !== undefined && last !== now && !same(last.variables.at, now?.variables.at)) return true
-  }
-  return false
-}
-/** Everything a role sees in a component, each as it is told now. What did not change since it was last told is not worked out again. */
+/** Everything a role sees in a component, each as it is told now. What did not change since it was last told is not worked out again.
+ *  The component looked at is, each time: it alone is told `where` it is, and that follows from what is around it. */
 const allNow = (on: Inside, name: string, rights: Rights, before: ReadonlyMap<string, ToldOnce>): Map<string, ToldOnce> => {
   const out = new Map<string, ToldOnce>(), { copy } = on
   const walk = (here: InCopy): void => {
     if (!rights.sees(here.name) && here.name !== '/') return
     const last = before.get(here.name), fresh = last?.here === here && last.shape === copy.shape && here.link === undefined
       // Who is away from a role changes with nothing in the copy.
-      && !here.role?.['taken by'].length && here.name !== '/'
-    // Where a component is follows from what is around it: that something around it was moved is seen by its own data.
-    out.set(here.name, fresh && !movedAround(on, here.name, before) ? last : { here, shape: copy.shape, use: seenFrom(on, here, rights) })
+      && !here.role?.['taken by'].length && here.name !== name
+    out.set(here.name, fresh ? last : { here, shape: copy.shape, use: seenFrom(on, here, rights, here.name === name) })
     if (rights.sees(here.name)) for (const inner of here.contains) walk(copy.get(inScenario(here.name, inner))!)
   }
   walk(copy.get(name)!)

@@ -9,6 +9,7 @@ const client = createClient({ transport: overTheNet(address, proof), ...ofThisPr
 
 - **One look held open**: `session.watch(role, told)`. It holds `components` by full name, `lines`, `time` and `faults` as they are now, and
   calls `told` with what came, went and changed. `is` says `open`, `broken` (it opens itself again) or `over` (the role is gone; see `why`).
+  Each component held says `where` it is. The server says it of the component looked at alone; the rest is worked out here.
 - **A request**: `session.request(role, component, action, sent)`. It goes with a name of its own, so that it is carried out once
   however often it is sent. `role` is undefined for `take`, for `leave` of a role of one's own, and for `end`.
 - **A request held open**: `session.hold(role, component, action, sent, told)`, while a hand is on something. `change(sent)` sends other data,
