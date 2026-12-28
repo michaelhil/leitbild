@@ -14,7 +14,7 @@ import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { directlyIn, nearIn, variablesOf } from './near.ts'
 import { type HeldProgram, holdProgram } from './program.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
-import { type SortOf, fits, sortOf } from './spec.ts'
+import { type SortOf, fits, sortOf, withoutLimits } from './spec.ts'
 import { whereOf } from './where.ts'
 import { thatCount } from './undone.ts'
 
@@ -127,13 +127,12 @@ const stand = async (on: Inside, name: string, time: number, why: string): Promi
   if (here?.engine !== undefined) on.copy.put({ ...here, engine: { ...here.engine, stands: { time, why } } })
 }
 
-/** What an engine gives is held to the sort and to `one of`. Its limits are for what agents say: what is computed may lie past them. */
-// MODEL: the forms name where data is checked, and what an engine gives is not among them (forms 3, statement 6).
+/** What an engine gives is held to the sort and to `one of`, and not to limits. */
 const notOfSort = (here: InCopy, name: string, x: unknown): string | undefined => {
   const spec = saidOf(here.definition.variables, name), faults: Fault[] = []
   if (x === null) return undefined
   if (name === 'at' && spec === undefined) return whereWrong(x)
-  if (spec !== undefined) fits({ means: spec.means, sort: sortOf(spec)!, ...(spec['one of'] && { 'one of': spec['one of'] }) }, x, name, faults)
+  if (spec !== undefined) fits(withoutLimits(spec), x, name, faults)
   return faults[0] && `${faults[0].in}: ${faults[0].why}`
 }
 const whereWrong = (x: unknown): string | undefined => { const { faults } = checkVariableAt(x); return faults

@@ -6,7 +6,7 @@ import { type Check, type Data, type Fault, type Named, type Shape, byName, chec
   notBelow0, number, oneOf, orNull, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
 import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
   readDefinitionName } from './names.ts'
-import { type ActionSpec, type Spec, action, spec, specForAll } from './spec.ts'
+import { type ActionSpec, type Spec, action, spec, specKept, specForAll } from './spec.ts'
 
 /** Where a component is put (12): metres from where the scenario around it is, or on the earth. `from` stands only in what is sent with an action. */
 export type At = ({ readonly pos: readonly [number, number, number] } | { readonly lon: number; readonly lat: number;
@@ -230,7 +230,7 @@ export const usedTwice = (read: Pick<Definition, (typeof LISTS)[number]>): reado
 const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   form, name: definitionName, means: text, of: definitionName, kept: yes,
   for: forAgents,
-  properties: byName(specForAll, isPart), parameters: byName(specForAll, isPart), variables: byName(spec, isPart), actions: byName(action, isPart),
+  properties: byName(specForAll, isPart), parameters: byName(specForAll, isPart), variables: byName(kept ? specKept : spec, isPart), actions: byName(action, isPart),
   visuals: byName(visual, isPart), takes: listOf(definitionName), engine: engineIn(true, kept), role: roleIn(kept, true),
     session: sessionIn(kept), at,
   contains: byName(orNull(kept ? insideBySession : inside), isPart, '/'), written: lines,
