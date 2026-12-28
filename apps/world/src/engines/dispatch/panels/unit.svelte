@@ -35,7 +35,7 @@
     {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
     {#if ordered !== undefined}<p class="quiet" aria-live="polite">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
     {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
-    {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
+    {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
     {#if unit.moves && unit.is.does !== 'destroyed'}
       {#if may('order')}
         <label>Send it to <select bind:value={to}><option value="" disabled>Choose</option>{#each places as place (place.name)}<option value={place.name}>{place.label}</option>{/each}</select></label>

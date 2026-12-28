@@ -26,7 +26,19 @@
     }
   },
   "visuals": {
-    "map": { "symbol": "flame", "colour": "#c0261c" },
+    "map": {
+      "symbol": "flame",
+      "colour": "#c0261c",
+      "shows": { "state": "stage" },
+      "states": {
+        "growing": { "says": "Fire grows", "sign": "▲", "colour": "#c0261c" },
+        "flared": { "says": "Fire has flared up again", "sign": "▲", "colour": "#e0360f" },
+        "falling": { "says": "Fire goes down", "sign": "▼", "colour": "#a85400" },
+        "held": { "says": "Fire is held", "sign": "=", "colour": "#8a6d00" },
+        "out": { "says": "Fire is out", "sign": "✓", "colour": "#4a4f57", "over": true },
+        "burnt out": { "says": "Fire has burnt out", "sign": "×", "colour": "#4a4f57", "over": true }
+      }
+    },
     "text": { "shows": { "stage": "stage", "heat": "heat", "area": "area" } },
     "panel": { "shows": { "stage": "stage", "heat": "heat", "area": "area", "water-flowing": "water-flowing", "water-left": "water-left" } }
   }

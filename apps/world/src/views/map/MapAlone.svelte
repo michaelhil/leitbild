@@ -31,7 +31,7 @@
       else if (role === undefined && at.session !== undefined && at.role !== undefined) void opensAs(client, at.session, at.role, all).then(its => { if (its !== undefined) map?.opensAt(its) })
       opened = true
     }
-    map.show(onMap(all, definitions), new Set())
+    map.show(onMap(all, definitions, its.time), new Set())
   })
   $effect(() => saysHow(screen, now, drawn))
 </script>

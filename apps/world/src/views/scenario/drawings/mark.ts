@@ -7,6 +7,7 @@ import { glide } from '../glide.ts'
 import { alarmedInWords } from '../../at-a-glance.ts'
 import type { DrawingCode } from '../../drawing.ts'
 import { stateOf } from '../states.ts'
+import { onwardIn } from '../shown.ts'
 import { wayOn } from '../way.ts'
 
 const COLOUR = '#475467'
@@ -15,7 +16,7 @@ let read: Promise<ReadonlyMap<string, string>> | undefined
 const symbols = () => (read ??= import('../../../core/map-symbols/catalog.json').then(({ default: { icons } }) => new Map(icons.map(icon => [icon.id, icon.body]))))
 
 export const draw: DrawingCode = (ground, chosen) => {
-  const mark = document.createElement('button'), marker = new Marker({ element: mark }), way = wayOn(ground), glides = glide(at => marker.setLngLat([at.lon, at.lat]))
+  const mark = document.createElement('button'), marker = new Marker({ element: mark }), way = wayOn(ground), onwards = wayOn(ground, 'not worked out'), glides = glide(at => marker.setLngLat([at.lon, at.lat]))
   mark.className = 'mark', mark.type = 'button'
   mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span></span><i hidden></i><b hidden></b><em class="sign" aria-hidden="true" hidden></em>'
   mark.addEventListener('click', chosen)
@@ -23,7 +24,7 @@ export const draw: DrawingCode = (ground, chosen) => {
   let on = false, drawn: string | undefined
   return {
     show: (shown, pointed) => {
-      const { name, visual, follows, at, means, off, alarmed } = shown, state = stateOf(shown), { heading, line, colour: hue = state?.colour ?? visual.colour, symbol: icon = visual.symbol } = follows, colour = typeof hue === 'string' ? hue : COLOUR
+      const { name, visual, follows, at, means, off, alarmed } = shown, state = stateOf(shown), { heading, line, onward, colour: hue = state?.colour ?? visual.colour, symbol: icon = visual.symbol } = follows, colour = typeof hue === 'string' ? hue : COLOUR
       if (at !== undefined) glides.to(at)
       if (at !== undefined && !on) marker.addTo(ground.map), on = true
       if (at === undefined && on) marker.remove(), on = false
@@ -39,7 +40,7 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
-      way.show(line, colour)
+      way.show(line, colour, visual.filled === true), onwards.show(onwardIn(onward), colour)
     },
     aside: aside => {
       const [x, y] = aside?.by ?? [0, 0]
@@ -48,6 +49,6 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.dataset.name = aside?.label ?? 'above'
     },
     dot: is => { mark.classList.toggle('dot', is) },
-    takeAway: () => { glides.end(); way.takeAway(); marker.remove() },
+    takeAway: () => { glides.end(); way.takeAway(); onwards.takeAway(); marker.remove() },
   }
 }

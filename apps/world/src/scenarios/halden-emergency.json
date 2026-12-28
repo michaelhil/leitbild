@@ -490,7 +490,7 @@
           "parameters": {
             "time": 1800,
             "label": "No more calls come",
-            "say": "The 30 minutes are over: no more calls come, and what is under way goes on. Click a call, also a closed one: it says when it came in and how soon the first unit was there. Compare that with what was to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12."
+            "say": "The 30 minutes are over: no more calls come, and what is under way goes on. Open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all. What was to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12."
           }
         }
       }
@@ -504,7 +504,7 @@
           "parameters": {
             "number": 1,
             "label": "Judge the 30 minutes",
-            "say": "Calls keep coming for 30 minutes. Whenever you stop, click a call: it says when it came in and how soon the first unit was there. Compare that with what is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. Time stands at the start: when you are ready, set Speed at the top to × 1. From the role /instructor the session is also kept, and a copy started to try it otherwise."
+            "say": "Calls keep coming for 30 minutes. Whenever you stop, open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all. What is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. Time stands at the start: when you are ready, set Speed at the top to × 1. From the role /instructor the session is also kept, and a copy started to try it otherwise."
           }
         }
       }

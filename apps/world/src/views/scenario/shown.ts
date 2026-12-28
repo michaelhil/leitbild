@@ -3,7 +3,7 @@ import { type Data, type Definition, type Line, type Visual, fullName, isIn, sce
 import { type Held, type Watch, placeOf } from '@leitbild/view'
 import { type Alarmed, alarmedIn, offOf, rankOf } from '../at-a-glance.ts'
 import type { Shown } from '../drawing.ts'
-import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
+import { type LonLat, dataOf, followed, inMinutes, isLonLat, visualOf } from '../visuals.ts'
 
 export type Definitions = ReadonlyMap<string, Definition>
 export const definitionOf = (held: Held | undefined, definitions: Definitions): Definition | undefined => definitions.get(held?.of ?? '')
@@ -54,10 +54,19 @@ const withAlarms = (shown: Shown, alarmed: Alarmed | undefined): Shown => {
   alarmedOf.set(shown, now)
   return now
 }
-/** The components that are on the map: those with a visual for it, and those that say a place on the earth. */
-export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Shown[] => {
+/** With how long it needs until it is there, where its visual says when it arrives. The same data while that is the same in words. */
+const arrivingOf = new WeakMap<Shown, Shown>()
+const withArrival = (shown: Shown, time: number): Shown => {
+  const { arrives } = shown.follows
+  if (typeof arrives !== 'number') return shown
+  const arrivesIn = inMinutes(arrives - time), has = arrivingOf.get(shown), now = has?.arrivesIn === arrivesIn ? has : { ...shown, arrivesIn }
+  arrivingOf.set(shown, now)
+  return now
+}
+/** The components that are on the map at that time: those with a visual for it, and those that say a place on the earth. */
+export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions, time: number): readonly Shown[] => {
   const alarmed = alarmedIn(all)
-  return [...all.values()].flatMap(held => { const shown = placed(held, all, definitions); return shown === undefined ? [] : [withAlarms(shown, alarmed.get(held.name))] })
+  return [...all.values()].flatMap(held => { const shown = placed(held, all, definitions); return shown === undefined ? [] : [withAlarms(withArrival(shown, time), alarmed.get(held.name))] })
 }
 const placed = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): Shown | undefined => {
   const definition = definitionOf(held, definitions)
@@ -84,6 +93,22 @@ export const linesIn = (said: Data | undefined): readonly (readonly Point[])[] =
     const name = nameIn(point) ?? Object.values(point).flatMap(x => (isHas(x) ? nameIn(x) ?? [] : []))[0]
     return [{ at: point.at, ...(name === undefined ? {} : { name }) }]
   })]
+}
+/** The areas inside these lines, each closed; a line of fewer than three points has nothing inside it. */
+export const areasOf = (lines: ReturnType<typeof linesIn>): [number, number][][][] => lines.flatMap(points => {
+  const ring = points.map(({ at }): [number, number] => [at.lon, at.lat]), first = ring[0], last = ring.at(-1)
+  if (first === undefined || last === undefined) return []
+  const closed = first[0] === last[0] && first[1] === last[1] ? ring : [...ring, first]
+  return closed.length < 4 ? [] : [[closed]]
+})
+/** Where it goes on to after its way now, as a line from there: the places of a list, in their order. The same data for the same list. */
+const onwards = new WeakMap<object, Data>()
+export const onwardIn = (said: Data | undefined): Data | undefined => {
+  const list = isHas(said) ? said.list : undefined
+  if (!Array.isArray(list)) return undefined
+  const line = onwards.get(list) ?? { points: list.filter(isLonLat).map(({ lon, lat }) => ({ at: { lon, lat } })) }
+  onwards.set(list, line)
+  return line
 }
 /** How the view opens from a role (111): its visual for the map says `opens`, or names under `shows` the parameter that does. */
 export const opensFrom = (role: Held, definition: Definition | undefined): (LonLat & { readonly up?: number }) | undefined => {

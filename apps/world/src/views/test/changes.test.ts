@@ -97,7 +97,7 @@ test('the grid is one picture: a line goes between the buses it is connected wit
     ['g/line#1', { form: 'definition/1', name: 'g/line', means: 'A line.', visuals: { map: { code: 'grid-network', as: 'line', bands: { some: 70, high: 90, over: 100 }, shows: { is: 'is', loading: 'loading' } } } }]])
   const bus = (name: string, lon: number): Held => ({ name, of: 'g/bus#1', where: { lon, lat: 60 }, variables: { powered: true }, contains: [] })
   const line = (is: string, loading: number): Held => ({ name: '/l', of: 'g/line#1', connected: ['a', 'b'], variables: { is, loading }, contains: [] })
-  const shownWith = (one: Held): readonly Shown[] => onMap(new Map([bus('/a', 10), bus('/b', 11), one].map(held => [held.name, held])), definitions)
+  const shownWith = (one: Held): readonly Shown[] => onMap(new Map([bus('/a', 10), bus('/b', 11), one].map(held => [held.name, held])), definitions, 0)
   let drawn: { features: { geometry: { type: string; coordinates: unknown }; properties: { name: string; colour: string; of: string; pointed: boolean } }[] } | undefined, click: ((at: object) => void) | undefined
   const layers = new Set<string>(), chosen: string[] = []
   const map = {
