@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
 
   /** What the units at the fires said, the last of each fire. */
   const { follows, time, date }: PanelGiven = $props()

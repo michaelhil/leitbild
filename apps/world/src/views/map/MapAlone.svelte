@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { Client, Screen } from '@leitbild/view'
   import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from '../scenario/map.ts'
   import { definitionOf, onMap, opensAround, opensFrom, opensOver } from '../scenario/shown.ts'
-  import { timeInWords } from '../visuals.ts'
 
   /** The map of a session as one role sees it, as large as its frame, and nothing around it. */
   const { client, at, screen, ground }: { readonly client: Client; readonly at: At; readonly screen: Screen | undefined; readonly ground: MapGround } = $props()

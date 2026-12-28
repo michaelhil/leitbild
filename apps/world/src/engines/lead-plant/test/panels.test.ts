@@ -5,12 +5,11 @@ import { plugin } from 'bun'
 import { join } from 'node:path'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
-import { type Answer, type AnswerFault, type Data, type Definition, definitionOver, type Line, type Named, type Seen } from '@leitbild/scenario'
+import { type Answer, type AnswerFault, type Data, type Definition, definitionOver, type Line, type Named, type Seen, timeInWords } from '@leitbild/scenario'
 import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../../../plugins/lfr-1/between.ts'
 import { lfrControls, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../../../plugins/lfr-1/model.ts'
 import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../../views/panel.ts'
-import { timeInWords } from '../../../views/visuals.ts'
 import { betweenIn, betweenWords, DASH, hoursIn, limitsWords as betweenLimits, whole } from '../panels/lead-between.ts'
 import { askedOf, GROUPS, hoursKept, limitsWords, numbered, offered, orderedIn, protectionIn, setWords, switched, unitNow, wordOf } from '../panels/lead-controls.ts'
 import { EVENT_GROUPS, happenedIn } from '../panels/lead-events.ts'
@@ -218,7 +217,7 @@ test('while the unit\'s engine stands every panel says so at its top and shows n
   await definitions.write(kept)
   const stood = await pageOf(await start(definitions, kept.name, 'stands')), unit = stood.all.get(UNIT)!, stands = unit.engine?.stands
   // The fault that a look at the session tells of the unit, and the sentence of the panels: the same time and the same reason.
-  expect(stood.faults).toEqual([{ component: UNIT, why: `this engine stands since ${stands?.time}: ${stands?.why}` }])
+  expect(stood.faults).toEqual([{ component: UNIT, why: `this engine stands since ${timeInWords(stands!.time)}: ${stands?.why}` }])
   expect(stands?.why).toContain('another edition of the lead-cooled plant')
   const sentence = `The unit stands since ${timeInWords(stands!.time)}: ${stands!.why}`
   for (const name of [UNIT, PLANT, EVENTS]) expect(standsWords(unitOf(stood.all.get(name)!, stood.all))).toBe(sentence)

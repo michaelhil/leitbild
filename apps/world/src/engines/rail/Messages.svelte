@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { timeInWords } from '../../views/visuals.ts'
+  import { timeInWords } from '@leitbild/scenario'
 
   type Message = { readonly time: number; readonly from: string; readonly to: string; readonly text: string }
   /** What was said between the desk of a line and its trains, the newest first, and what may be said to whom. */

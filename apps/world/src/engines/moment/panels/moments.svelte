@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { calledIn, definitionOf, namesFrom } from '../../../views/scenario/shown.ts'
-  import { timeInWords } from '../../../views/visuals.ts'
 
   /** What the moments tell now: what happened, since when, and the components it is about. Before the first there is nothing to show. */
   const { held, follows, all, definitions, time, date, choose }: PanelGiven = $props()

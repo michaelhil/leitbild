@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import { type Client, type Screen, asSentence } from '@leitbild/view'
   import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
   import { calledIn } from '../scenario/shown.ts'
-  import { timeInWords } from '../visuals.ts'
   import Drawing from './Drawing.svelte'
   import { ranOf } from './messages.ts'
   import { ONE_DISPLAY } from './one-display.ts'

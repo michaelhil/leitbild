@@ -340,8 +340,8 @@ test('38: an engine that stands is named by a look at "/", and is taken out or b
     { code: { pwr: code.pwr!, street: () =>
     ({ compute: (to, read) => { if (read.computedTo === 0 && to > 0) throw new Error('no road'); return {} } }) } })
   await session.pass(1)
-  expect((await look('/')).faults).toEqual([{ component: '/street', why: 'this engine stands since 0: its code failed: no road' }])
-  expect(refused(await tryTo('start', '/amb'), 'engine', 'stands since 0').instead).toContain('set its "of" to begin that part anew')
+  expect((await look('/')).faults).toEqual([{ component: '/street', why: 'this engine stands since 00:00:00: its code failed: no road' }])
+  expect(refused(await tryTo('start', '/amb'), 'engine', 'stands since 00:00:00').instead).toContain('set its "of" to begin that part anew')
   await to('set', '/amb', { parameters: { speed: 3 } })
   await to('set', '/street', { of: 'road/street' })
   expect((await look('/')).faults).toBeUndefined()

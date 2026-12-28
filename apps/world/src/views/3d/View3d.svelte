@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { type Answer, type Definition, type SessionForm, scenarioOf } from '@leitbild/scenario'
+  import { type Answer, type Definition, type SessionForm, scenarioOf, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { addressOf, themeHere } from '../scenario/address.ts'
   import { LOOKS_AGAIN, hearsEarlier } from '../scenario/back.ts'
@@ -8,7 +8,7 @@
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
-  import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
+  import { followed, inWords, isLonLat, specOf } from '../visuals.ts'
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'

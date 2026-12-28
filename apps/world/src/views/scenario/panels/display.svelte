@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../panel.ts'
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
-  import { timeInWords } from '../../visuals.ts'
   import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
   import { partOfIn } from '../shown.ts'

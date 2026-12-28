@@ -5,10 +5,10 @@
 //
 // No name has a colon, so a line reads one way.
 
-import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, same } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, same, timeInWords } from '@leitbild/scenario'
 import { type Client, type Held, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
-import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
+import { dataOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
 
 export type TextView = {
   /** What is typed, and what the view says to it. */
