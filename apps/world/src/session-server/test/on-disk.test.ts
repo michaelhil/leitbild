@@ -64,6 +64,16 @@ test('every list says what a definition means, and what the whole one says of a 
   expect(await seen({ name: 'try' })).toEqual([{ name: 'try/lamp#1', means: 'A lamp.' }])
 })
 
+test('every list says what a definition is called where it is shown: its own label, else that of what it is of, else none', async () => {
+  const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, session: { speed: 1 }, ...more }))
+  const label = (is: string): object => ({ parameters: { label: { means: 'What it is called.', is } } })
+  await say('crossing', label('The crossing')); await say('crossing-fog', { of: 'crossing', ...label('The crossing in fog') }); await say('crossing-night', { of: 'crossing' }); await say('harbour', {})
+  const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
+  const { seen } = await lookAtDefinitions(definitions, 'one', { do: 'look at definitions' }, 9) as unknown as { seen: { name: string; label?: string }[] }
+  expect(seen.map(each => [each.name, each.label])).toEqual([['crossing', 'The crossing'], ['crossing-fog', 'The crossing in fog'], ['crossing-night', 'The crossing'], ['harbour', undefined], ['try', undefined]])
+  expect(seen.filter(each => 'label' in each).length).toBe(3)
+})
+
 test('a session that rested for seven days is gone, with all under its name', async () => {
   const running = await start(join(place.folder, 'server'))
   for (const name of ['old', 'new']) { await running.definitions.write(kept(`session/${name}`)); await running.definitions.write(kept(`session/${name}/before`)) }
