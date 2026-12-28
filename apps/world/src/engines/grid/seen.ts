@@ -2,7 +2,7 @@
 import { type Data, type Named, timeInWords } from '@leitbild/scenario'
 import type { PanelGiven } from '../../views/panel.ts'
 import { definitionOf } from '../../views/scenario/shown.ts'
-import { visualOf } from '../../views/visuals.ts'
+import { inWords, visualOf } from '../../views/visuals.ts'
 
 type Held = PanelGiven['held']
 type All = PanelGiven['all']
@@ -14,13 +14,15 @@ const inSort = (all: All, grid: string, sort: string): readonly Held[] => all.ge
 export const labelOf = (all: All, name: string): string => { const called = all.get(name)?.variables?.called; return typeof called === 'string' ? called : name.slice(name.lastIndexOf('/') + 1) }
 export const inMW = (x: number): string => `${x.toLocaleString('en-GB', { maximumFractionDigits: Math.abs(x) < 100 ? 1 : 0 })} MW`
 
-/** The frequency as it is read where it matters: with as many decimals as the balance says on its own card, else three, and in which band about the one it is to have. The bands are said in
+/** The frequency as it is read where it matters: with as many decimals as the balance says on its own card, and in which band about the one it is to have. The bands are said in
  *  the visual: `"bands": {"about": 50, "near": 0.05, "far": 0.15}`. */
 export type Frequency = { readonly says: string; readonly band: 'none' | 'in' | 'near' | 'far'; readonly means: string; readonly change: string }
 type Given = Pick<PanelGiven, 'all' | 'definitions' | 'held' | 'visual'>
-const inHz = ({ all, definitions, held }: Given, x: number): string => {
-  const { frequency } = (visualOf(definitionOf(all.get(`${held.name}/balance`), definitions), 'text')?.decimals ?? {}) as { readonly frequency?: number }
-  return x.toFixed(frequency ?? 3)
+/** A number of the balance as its own card says it, by the decimals its visual `text` has for it; where that says none, as every view says a number. */
+const inHz = ({ all, definitions, held }: Given, variable: string, x: number): string => {
+  const visual = visualOf(definitionOf(all.get(`${held.name}/balance`), definitions), 'text'), row = Object.entries((visual?.shows ?? {}) as Named<string>).find(([, of]) => of === variable)?.[0]
+  const decimals = row === undefined ? undefined : ((visual?.decimals ?? {}) as Named<number>)[row]
+  return decimals === undefined ? inWords(x) : x.toFixed(decimals)
 }
 export const frequencyOf = (given: Given): Frequency => {
   const { all, held: { name: grid }, visual } = given, is = all.get(`${grid}/balance`)?.variables?.frequency, { about = 50, near = 0, far = 0 } = (visual.bands ?? {}) as { readonly about?: number; readonly near?: number; readonly far?: number }
@@ -28,7 +30,7 @@ export const frequencyOf = (given: Given): Frequency => {
   const off = Math.abs(is - about) - 1e-9, between = (by: number): string => `${(about - by).toFixed(2)} to ${(about + by).toFixed(2)} Hz`
   const change = Number(islandsIn(all, grid).find(({ is: { powered } }) => powered === true)?.is.change ?? 0)
   return {
-    says: inHz(given, is), band: off <= near ? 'in' : off <= far ? 'near' : 'far', means: off <= near ? `Within ${between(near)}` : `Outside ${between(off <= far ? near : far)}`,
+    says: inHz(given, 'frequency', is), band: off <= near ? 'in' : off <= far ? 'near' : 'far', means: off <= near ? `Within ${between(near)}` : `Outside ${between(off <= far ? near : far)}`,
     change: Math.abs(change) < 0.0005 ? 'steady' : `${change < 0 ? 'falls' : 'rises'} by ${Math.abs(change).toFixed(3)} Hz in a second`,
   }
 }
@@ -38,7 +40,7 @@ export const happenedIn = (given: Given & Pick<PanelGiven, 'date' | 'time'>): { 
   const is = given.all.get(`${given.held.name}/balance`)?.variables ?? {}, at = (time: Data | undefined): string | undefined => (typeof time === 'number' ? timeInWords(time, given.date, given.time) : undefined)
   const { 'lowest-since-loss': lowest, 'lowest-at': lowestAt, 'lost-at': lostAt, news, 'news-at': newsAt } = is
   return {
-    lowest: typeof lowest === 'number' ? `Lowest ${inHz(given, lowest)} Hz${at(lowestAt) === undefined ? '' : ` at ${at(lowestAt)}`}${at(lostAt) === undefined ? '' : `, since the loss at ${at(lostAt)}`}` : undefined,
+    lowest: typeof lowest === 'number' ? `Lowest ${inHz(given, 'lowest-since-loss', lowest)} Hz${at(lowestAt) === undefined ? '' : ` at ${at(lowestAt)}`}${at(lostAt) === undefined ? '' : `, since the loss at ${at(lostAt)}`}` : undefined,
     news: typeof news === 'string' && news !== '' ? `${at(newsAt) === undefined ? '' : `${at(newsAt)} `}${news}` : undefined,
   }
 }

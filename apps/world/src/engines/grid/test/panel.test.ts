@@ -34,7 +34,8 @@ test('the panel says the frequency to three decimals and in which band it is, th
 }, 60_000)
 
 const held = (name: string, variables: object, contains: readonly string[] = []) => [name, { name, contains, variables }] as unknown as [string, Held]
-const seen = (all: ReadonlyMap<string, Held>, visual = {}) => ({ all, definitions: new Map(), held: held('/g', {})[1], visual, date: '2026-01-12T07:00:00.000Z', time: 400 })
+const BALANCE = { form: 'definition/1', name: 'try/balance#1', means: 'A balance.', visuals: { text: { shows: { frequency: 'frequency', lowest: 'lowest-since-loss' }, decimals: { frequency: 3, lowest: 3 } } } }
+const seen = (all: ReadonlyMap<string, Held>, visual = {}, balance: object = BALANCE) => ({ all: new Map([...all].map(([name, its]) => [name, name === '/g/balance' ? { ...its, of: 'try/balance#1' } : its])), definitions: new Map([['try/balance#1', balance]]) as never, held: held('/g', {})[1], visual, date: '2026-01-12T07:00:00.000Z', time: 400 })
 
 test('a part with no power and what is not served stand out, and a grid that is dark says so', () => {
   const all = new Map([
@@ -50,6 +51,8 @@ test('a part with no power and what is not served stand out, and a grid that is 
   expect(notServed(all, '/g')).toEqual({ count: 1, rows: [{ name: '/g/loads/x', label: 'A works', says: '180 MW of 200 MW', wrong: true }] })
   const falls = new Map([...all, held('/g/balance', { frequency: 49.904 })])
   expect(frequencyOf(seen(falls, { bands: { about: 50, near: 0.05, far: 0.15 } }))).toEqual({ says: '49.904', band: 'near', means: 'Outside 49.95 to 50.05 Hz', change: 'falls by 0.123 Hz in a second' })
+  // How many decimals is said in the definition alone: without it the number is said as in every view.
+  expect(frequencyOf(seen(falls, {}, { ...BALANCE, visuals: { text: { shows: { frequency: 'frequency' } } } })).says).toBe('49.9')
 })
 
 test('how low the frequency fell since a loss, and what happened last, stand there from then on and not before', () => {
