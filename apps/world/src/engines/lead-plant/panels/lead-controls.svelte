@@ -28,7 +28,8 @@
   let waiting = 0, sent: Promise<unknown> = Promise.resolve()
   /** The trip pressed once: it takes a second press, so that a slip does not do it. */
   let sure = $state<string>()
-  /** The steam generator whose isolation the unit asked for twice, being the last in service: the next press on it says that it is meant. */
+  /** The steam generator whose isolation the unit asked for twice, being the last in service: the next press on it says that it is meant.
+   *  Its button asks in one short word, so that it stays as high as the others and none moves. */
   let meant = $state<string>()
   /** Numbers typed and not yet sent, by the path of their control. */
   let typed = $state<Record<string, number | undefined>>({})
@@ -70,7 +71,7 @@
   <div class="buttons four">
     {#each switches as one, index (one.control.path)}
       {@const control = one.control}{@const word = wordOf(control, orders)}{@const on = word === control.on}
-      <button type="button" aria-pressed={on} aria-label={`${control.label}: ${word}${word === NO_READING ? '' : `. Change to ${on ? control.off : control.on}`}`} disabled={word === NO_READING || !able(one)} onclick={() => void put(one, !on)} onblur={() => { if (meant === control.path) meant = undefined }}>{index + 1} <small>{meant === control.path ? 'Press again' : word}</small></button>
+      <button type="button" aria-pressed={on} aria-label={`${control.label}: ${word}${word === NO_READING ? '' : `. Change to ${on ? control.off : control.on}`}`} disabled={word === NO_READING || !able(one)} onclick={() => void put(one, !on)} onblur={() => { if (meant === control.path) meant = undefined }}>{index + 1} <small>{meant === control.path ? 'Sure?' : word}</small></button>
     {/each}
   </div>
 {/snippet}

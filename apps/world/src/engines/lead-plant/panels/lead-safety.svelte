@@ -8,8 +8,8 @@
    * own sentence for it, and what the plant asks for first. `held` is the plant's reactor protection; all that is shown the unit
    * tells in its variables. While the unit's engine stands the panel says so and shows none of it.
    */
-  const { held, all, date, broken }: PanelGiven = $props()
-  const unit = $derived(unitOf(held, all)), stands = $derived(standsWords(unit, date)), now = $derived(safetyIn(unit?.variables))
+  const { held, all, time, date, broken }: PanelGiven = $props()
+  const unit = $derived(unitOf(held, all)), stands = $derived(standsWords(unit, date, time)), now = $derived(safetyIn(unit?.variables))
 </script>
 
 <div class="safety">

@@ -201,7 +201,7 @@ export const engine: EngineCode = async started => {
       // water. So the engine asks for it twice, and says what follows.
       if (to.value === true && sent?.[SURE] !== true && isolates(control.path) && asked(control.path) !== true && asked('CORE.shutDown') !== true
         && !units.some(unit => `SG${unit}.isolate` !== control.path && asked(`SG${unit}.isolate`) !== true)) {
-        return no(`${control.label} is the last one in service. With it isolated no feedwater flows: above 10 % power the reactor trips after 5 seconds, and below that nothing takes its heat.`, `Send it again with "${SURE}": true to isolate it all the same.`)
+        return no(`${control.label} is the last one in service. With it isolated no feedwater flows: above 10 % power the reactor trips after 5 seconds, and below that nothing takes its heat.`, `To isolate it all the same, press it again, or send it again with "${SURE}": true.`)
       }
       return ordered(() => controlOrders(asked, control.path, to.value), 'person', 'Do first what the reason names, or request another action.')
     }
