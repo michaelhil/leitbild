@@ -7,7 +7,7 @@ import { createMessages, refusedBy } from './messages.ts'
 import './page.css'
 import ScenarioPage from './ScenarioPage.svelte'
 
-const target = document.getElementById('page'), { lettingIn, messages, guide, view } = target?.dataset ?? {}
+const target = document.getElementById('page'), { lettingIn, messages, guide, view, norway } = target?.dataset ?? {}
 if (target === null || lettingIn === undefined || messages === undefined || guide === undefined || view === undefined) throw new Error('the page does not say where it is let in, where messages go, where the guide lies, or which view it opens')
 const theme = themeIn(location.search)
 if (theme !== undefined) document.documentElement.dataset.theme = theme
@@ -24,4 +24,4 @@ if (its.held === undefined) {
 const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
 let says: (words: string | undefined) => void = () => undefined
 const again = { wait: ofThisProgram.wait, away: (is: boolean) => says(is ? words : undefined) }
-mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, view, guide, lettingIn, ask } })
+mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, view, norway, guide, lettingIn, ask } })

@@ -8,12 +8,14 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, hearsAway, address, view, guide, lettingIn, ask }: {
+  const { messages, hearsAway, address, view, norway, guide, lettingIn, ask }: {
     readonly messages: Messages; readonly address: Address
     /** Is told what to say while the server is away, and undefined when it is there again. */
     readonly hearsAway: (hear: (words: string | undefined) => void) => void
     /** The view an address opens that names none. */
     readonly view: string
+    /** Where another site shows a session in 3D. Undefined: that site may not come here, and nothing is offered. */
+    readonly norway: string | undefined
     /** Where the guide lies, and where an agent is let in. */
     readonly guide: string; readonly lettingIn: string
     /** Asks the server as this visitor. */
@@ -33,7 +35,7 @@
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
     {#if away !== undefined}<p role="alert">{away}</p>{/if}
   </header>
-  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} named={name => { called = name }} />
+  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} {norway} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
   {:else if address.guide}<Guide {guide} {lettingIn} {ask} />
   {:else}<ScenarioList {messages} />{/if}

@@ -14,6 +14,18 @@ export const apartInWords = (a: number, b: number): string => {
 /** The latest of the times after now: they are there from when a session was set back until it next keeps itself. */
 export const forward = (goesBackTo: readonly number[] = [], now: number): number | undefined => goesBackTo.findLast(time => time > now)
 
+/** Hears what `forward` gives and the time, and says whether going forward again was offered and is over: until the time comes to where it led,
+ *  or everything starts again. */
+export const hearsOver = (): ((later: number | undefined, time: number) => boolean) => {
+  let last: number | undefined, was = 0
+  return (later, time) => {
+    if (later !== undefined) last = later
+    else if (last !== undefined && (time >= last || time < was)) last = undefined
+    was = time
+    return later === undefined && last !== undefined
+  }
+}
+
 /** Hears the time each time it is told, and gives what it was where it is earlier now. Undefined: nothing is told now. */
 export const hearsEarlier = (): ((time: number | undefined) => number | undefined) => {
   let last: number | undefined

@@ -4,7 +4,8 @@
 //   LETTING_IN_SIGNING_KEY   the key that proofs are signed with (make-keys.ts); the Host alone has it
 //   SESSION_SERVER           where the server of the sessions answers, as http://127.0.0.1:4583
 //   ASK_AIS_IN               yes: a person may ask an AI in, which costs the use of a model. Anything else, or left out: /ais is not there
-//   SITES_THAT_MAY_COME      sites whose pages may come and may frame the new addresses, separated by spaces; left out or empty: none (elsewhere.ts)
+//   SITES_THAT_MAY_COME      sites whose pages may come and may frame the new addresses, separated by spaces; left out or empty: none (elsewhere.ts).
+//                            With the design site among them the page of a session offers its view of Norway in 3D
 //   ASK_THE_ASSISTANT        yes: a person may talk with the assistant outside a session, which costs the same. Else /conversations is not there
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
@@ -13,7 +14,7 @@
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
-import { forPagesElsewhere, framedBy, sitesIn } from './elsewhere.ts'
+import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
@@ -54,7 +55,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], page, views
   const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), passMap = createPassMap(sessions)
   const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites })
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
-  const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist') })
+  const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist'), norway: norwayIn(sites) })
   const forThePages = async (request: Request, pathname: string): Promise<Response> => {
     const back = await (isOfTheMap(pathname) ? passMap(request) : files(request)) ?? none()
     back.headers.set('content-security-policy', framedBy(sites))

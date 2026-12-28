@@ -268,3 +268,13 @@ test('72, 78: undone lines are written at rest as undone, and go forward again a
   expect(marks((await one.look('/', { since: 0 })).written).filter(([, by]) => by !== undefined).every(([n]) => n > back)).toBe(true)
   expect((await one.seen('/')).session).not.toHaveProperty('last line')
 })
+
+test('76: a speed that is set alone is told as a page writes it; with anything else, all that was set is told', async () => {
+  const { to, tryTo } = await running(), set = (speed: number) => ({ session: { speed } })
+  expect((await to('set', '/', set(60))).told).toBe('× 60 now. It was × 1.')
+  expect(done(await tryTo('set', '/', set(0), { tried: true })).told).toBe('It would stand. It is × 60 now.')
+  expect((await to('set', '/', set(0))).told).toBe('Stands now. It was × 60.')
+  expect(done(await tryTo('set', '/', set(10), { tried: true })).told).toBe('It would be × 10. It stands now.')
+  expect(await to('set', '/', set(10))).toMatchObject({ told: '× 10 now. It stood.', now: { session: { speed: 10 } }, was: { session: { speed: 0 } } })
+  expect((await to('set', '/', { session: { speed: 2, 'keep writes': 'all' } })).told).toContain('speed 2')
+})

@@ -2,7 +2,7 @@
 // and give it back.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { type Answer, type Definition, type Done, type Proven, timeInWords } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Done, type Line, type Named, type Proven, timeInWords } from '@leitbild/scenario'
 import { REAL, type Running, ada, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
 import { type Held, type Told, type Transport, type Watch, createClient, mineIn, namesIn, overTheNet } from '@leitbild/view'
 import { createTextView } from '../text-view.ts'
@@ -251,6 +251,14 @@ test('words for the time and for a line', () => {
   expect(lineInWords(to(500, 240), date, 500)).toBe('/: went forward again to 07:08:20, requested by person one from /instructor.')
   expect(lineInWords({ ...to(240, 500), tried: true }, date)).toContain('set with {"of"')
   expect(lineInWords({ ...goes, with: { of: 'site/town' }, answer: { done: true, now: { of: 'site/town#1' }, was: { of: 'site/town#1' } } })).toBe('/: started again, requested by person one from /instructor.')
+  // So is the speed, where nothing else was set with it.
+  const sets = (session: Named<Data>, more: Partial<Line> = {}) => lineInWords({ n: 10, time: 5, component: '/', by: 'person one', action: 'set', with: { session }, answer: { done: true }, ...more })
+  expect([sets({ speed: 60 }), sets({ speed: 0 })]).toEqual(['/: speed × 60, requested by person one.', '/: stands, requested by person one.'])
+  expect(sets({ speed: 60, 'keep writes': 'all' })).toContain('set with {"session"')
+  expect(sets({ speed: 60 }, { tried: true })).toContain('set with {"session"')
+  expect(sets({ speed: 900 }, { answer: { done: false, why: 'The time runs at most 60 times as fast as it is', instead: 'Send less.', because: 'limit' } })).toContain('Refused: The time runs')
+  expect(lineInWords({ ...goes, with: { of: 'session/ab/mine' }, answer: { done: true, now: { of: 'session/ab/mine#1', session: { time: 240 } }, was: { of: 'site/town#1', session: { time: 500 } } } }, date, 240))
+    .toBe('/: set to session/ab/mine#1, at 07:04:00, requested by person one from /instructor.')
 })
 
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })

@@ -31,8 +31,9 @@ curl -s ${site}/messages -H "authorization: Bearer <your proof>" -H "content-typ
 
 ${guide}`
 
-/** `page` and `views`: the folders in which the two were built. Any address that is not of these: undefined. */
-export const createScenarioPage = (built: { readonly page: string; readonly views: string }) => {
+/** `page` and `views`: the folders in which the two were built. `norway`: where another site shows a session in 3D; the page is told it, and
+ *  offers it. Any address that is not of these: undefined. */
+export const createScenarioPage = (built: { readonly page: string; readonly views: string; readonly norway?: string | undefined }) => {
   const folders = [[PAGE, resolve(built.page)], [VIEWS, resolve(built.views)]] as const
   return async (request: Request): Promise<Response | undefined> => {
     const { pathname, search } = new URL(request.url), found = folders.find(([under]) => pathname.startsWith(under))
@@ -43,6 +44,8 @@ export const createScenarioPage = (built: { readonly page: string; readonly view
     const [under, folder] = found, path = join(folder, pathname.slice(under.length), pathname.endsWith('/') ? 'index.html' : ''), file = Bun.file(path)
     if (!path.startsWith(folder + sep) || !await file.exists()) return new Response('There is nothing here.', { status: 404 })
     // A built file has its content in its name; the page that names it is read anew each time.
-    return new Response(file, { headers: { 'cache-control': path.endsWith('.html') ? 'no-store' : 'public, max-age=31536000, immutable' } })
+    const answer = new Response(file, { headers: { 'cache-control': path.endsWith('.html') ? 'no-store' : 'public, max-age=31536000, immutable' } }), { norway } = built
+    return norway === undefined || under !== PAGE || !path.endsWith('.html') ? answer
+      : new HTMLRewriter().on('#page', { element: page => { page.setAttribute('data-norway', norway) } }).transform(answer)
   }
 }

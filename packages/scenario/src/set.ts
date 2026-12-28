@@ -101,6 +101,15 @@ const setSession = ({ on }: Doing, sent: SessionForm, anew: boolean): Refused | 
     : [[name, x]] })) as SessionForm }
 }
 
+const atSpeed = (speed: number, stands: string, other = ''): string => (speed === 0 ? stands : `${other}× ${speed}`)
+/** Of a use that sets the speed and nothing else: what is said of it, done and tried. */
+const speedInWords = (use: Use, was = 1): Pick<Did, 'says'> => {
+  const speed = use.session?.speed
+  return speed === undefined || Object.keys(use).length > 1 || Object.keys(use.session!).length > 1 ? {} : { says: [
+    `${atSpeed(speed, 'Stands')} now. ${atSpeed(was, 'It stood', 'It was ')}.`,
+    `${atSpeed(speed, 'It would stand', 'It would be ')}. ${atSpeed(was, 'It stands', 'It is ')} now.`] }
+}
+
 /** Sets what a use names, of one component. */
 export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, scenario = scenarioOf(name) ?? '/'
@@ -153,7 +162,7 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   const over = tooMuch(copy, rights, now, here)
   if (over !== undefined) return refusedFor(() => true, [over], 'Send what the role has itself, or tell whoever gave you the task.')
   const told = wasTold(doing, here, was)
-  if (use.contains === undefined) return { now: use, was: told }
+  if (use.contains === undefined) return { now: use, was: told, ...speedInWords(use, was.session?.speed) }
   const inside: { [name: string]: Use | null } = {}, more: string[] = []
   for (const [inner, one] of Object.entries(use.contains)) {
     const there = copy.get(inScenario(name, inner))
@@ -189,8 +198,8 @@ const cameWith = (on: Inside, scenario: Definition): boolean => {
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
   const itself = top && keptTime(use.of!)?.session === on.name ? await on.reader.read(use.of!) : undefined
-  // Set back, it goes forward again to a later one, if at all: its line holds the two times, and not all that was.
-  const carried = itself ? '' : await withCarried(on, name), before = itself ? {} : await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
+  // Of "/", the answer and the line hold what it was set to and the times, and not all that was: that may be many thousand signs.
+  const carried = top ? '' : await withCarried(on, name), before = top ? {} : await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
   let own: Definition | undefined
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
@@ -239,13 +248,15 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   }
   const told = [...(carried === '' ? [] : [carried]), ...grown.told.map(one => `${one.component}: ${one.why}.`),
     ...left.map(role => `The role ${role} is not there any more: whoever had it has it no longer.`)].join(' ')
+  const till = beforeSession.time!, to = timeInWords(on.time, on.says.date)
   if (itself !== undefined) {
-    const at = (time: number): Use => ({ session: { time } })
-    const till = beforeSession.time!, to = timeInWords(on.time, on.says.date), from = timeInWords(till, beforeSession.date, on.time)
+    const at = (time: number): Use => ({ session: { time } }), from = timeInWords(till, beforeSession.date, on.time)
     const says = (tried: boolean): string => `${tried ? 'It would go' : 'Went'} ${on.time > till ? 'forward again' : 'back'} to ${to}. It ${tried ? 'is' : 'was'} ${from}.`
     return { now: at(on.time), was: at(till), says: [says(false), says(true)], ...(told === '' ? {} : { told }) }
   }
-  const now: Use = { ...use, of: grown.here[0]!.of }
-  return { now: top ? { ...now, session: { ...use.session, time: on.time, speed: on.speed } } : now, was: top
-    ? { ...before, session: beforeSession } : before, ...(told === '' ? {} : { told }) }
+  const { of } = grown.here[0]!, also = told === '' ? {} : { told }
+  if (!top) return { now: { ...use, of }, was: before, ...also }
+  const from = timeInWords(till, beforeSession.date, on.says.date === beforeSession.date ? on.time : undefined)
+  return { now: { of, session: { time: on.time, speed: on.speed } }, was: { of: here.of, session: { time: till, speed: beforeSession.speed! } }, ...also, says: [
+    `Set to ${of}, at ${to}. It was ${from}.`, `It would be set to ${of}, at ${to}. It is ${from}.`] }
 }
