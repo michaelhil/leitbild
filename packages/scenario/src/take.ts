@@ -5,14 +5,13 @@ import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from 
 import { same, tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused, Use } from './form.ts'
-import { asUse, grow } from './grow.ts'
+import { grow } from './grow.ts'
 import { type Inside, comes } from './inside.ts'
 import { takenOut } from './keep.ts'
 import { AROUND, mayNot, no } from './limits.ts'
 import type { TakeIn } from './messages.ts'
 import { fullName, inScenario, isIn, keptOut, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
 import { withNames } from './rights.ts'
-import { useOver } from './whole.ts'
 
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
  *  moves some, which may be in it (24). */
@@ -27,9 +26,9 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (use.of === undefined) return no('data', `${full} is not there, and what was sent says no "of".`, 'Say which definition it is of.')
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
   // What this session took out is the component it was, and is not of what was kept: that is let go of in time.
-  const { of, ...more } = use, { who: _who, ...itsOwn } = growing(doing), isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
+  const { of, ...more } = use, isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
   if (isOut && out === undefined) return no('name', `there is no definition ${of}: what was taken out is kept for a while, and no longer.`, 'Take it in from its definition.')
-  const grown = out === undefined ? await grow(growing(doing), full, use) : await grow(itsOwn, full, useOver(asUse(out), more)!)
+  const grown = out === undefined ? await grow(growing(doing), full, use) : await grow({ ...growing(doing), from: out }, full, more)
   const root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
   const not = takesNot(here, root.ofs)

@@ -6,7 +6,7 @@ import { type Wrong, copyWith } from './copy.ts'
 import { end, roomFor, round, startEngine } from './engines.ts'
 import type { Definition, Refused, SessionForm } from './form.ts'
 import type { Given } from './given.ts'
-import { asUse, grow } from './grow.ts'
+import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { cutLogs, logLinesInMemory } from './lines.ts'
@@ -35,7 +35,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   const limits = limitsOf(given.limits ?? {}, rests ? { ...says, limits: whole.definition.session?.limits ?? {} } : says)
   if (typeof limits === 'string') return refuse('limit', limits)
   const time = says.time ?? 0, growing = { reader, time, brings: true, ...(rests ? { goesOn: true } : { who, limits }) }
-  const grown = await grow(growing, '/', rested ? { ...asUse(rested) } : { of: whole.definition.name })
+  const grown = await grow({ ...growing, ...(rested ? { from: rested } : {}) }, '/', rested ? {} : { of: whole.definition.name })
   const copy = copyWith(grown.here), wrong = [...grown.refused, ...(rests ? [] : wrongIn(copy, grown.here.map(here => here.name)))]
   if (wrong.length > 0) return startsNot(given, wrong)
   const lines = unmarked(own.written ?? []), logs = given.logs ?? logLinesInMemory()

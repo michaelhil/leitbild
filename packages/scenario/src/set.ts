@@ -5,7 +5,7 @@ import { nameNowhere } from './check.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn, roleWith, takesNot } from './copy.ts'
 import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } from './data.ts'
 import type { Definition, Line, Refused, RoleForm, SessionForm, Use } from './form.ts'
-import { asUse, grow, variableFaults } from './grow.ts'
+import { grow, variableFaults } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { useNow } from './keep.ts'
 import { AROUND, limitsOf, no, tooFast } from './limits.ts'
@@ -17,7 +17,6 @@ import type { Spec } from './spec.ts'
 import { takeIn, takeOut, withCarried } from './take.ts'
 import { timeInWords } from './text.ts'
 import { type Undone, wentOver } from './undone.ts'
-import { useOver } from './whole.ts'
 
 const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
 
@@ -202,10 +201,10 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     if (set !== undefined && 'done' in set) return set
   }
   const gone = dropFrom(copy, name), at = top ? sent.at : sent.at ?? here.at
-  const { who, ...itsOwn } = growing(doing), { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
+  const { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
   if (itself !== undefined) doing.wasSo = true
   const grown = itself === undefined ? await grow(growing(doing), name, says)
-    : await grow({ ...itsOwn, goesOn: true }, name, useOver(asUse(itself), more)!)
+    : await grow({ ...growing(doing), from: itself, goesOn: true }, name, more)
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
   if (own !== undefined) {

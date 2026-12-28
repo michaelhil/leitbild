@@ -302,6 +302,34 @@ test('6, 69: what an engine computed past a limit is kept, starts again, and goe
     }
     refused(await session.request(ONE, { from, component: where, action: 'set', with: { variables: { heat: 11 } } }), 'data', 'heat: 11 is outside its limits')
   }
+  // What the session kept is taken in and set again as it was; what is said beside its name is held, further in too, and when it is set back.
+  const { session, port, look, to, tryTo } = await atDesk('a/one', [...said, scenario('a/yard', { lamp: { of: 'a/lamp' } })], { code: { ...code, warm: read => (read.component(read.engine)!.variables.heat === 12
+    ? { compute: () => ({}) } : warm(read)) } })
+  const heat = async (name: string): Promise<unknown> => ((await look(name)) as unknown as { seen: { variables: { heat: number } } }).seen.variables.heat
+  await to('take in', '/', { name: 'yard', of: 'a/yard' })
+  await session.pass(1)
+  for (const [out, lamp, over] of [['lamp', '/lamp', (heat: number) => ({ variables: { heat } })], ['yard', '/yard/lamp', (heat: number) => ({ contains: { lamp: { variables: { heat } } } })]] as const) {
+    const { was } = await to('take out', `/${out}`)
+    refused(await tryTo('take in', '/', { ...was, ...over(12) }), 'data', 'heat: 12 is outside its limits')
+    refused(await tryTo('take in', '/', { ...was, ...over(-1) }), 'data', 'heat: -1 is outside its limits')
+    await to('take in', '/', was as object)
+    expect(await heat(lamp)).toBeCloseTo(12.01, 6)
+    await to('keep', `/${out}`, { as: `session/try-1/${out}`, means })
+    refused(await tryTo('set', `/${out}`, { of: `session/try-1/${out}`, ...over(12) }), 'data', 'heat: 12 is outside its limits')
+    await to('set', `/${out}`, { of: `session/try-1/${out}` })
+    expect(await heat(lamp)).toBeCloseTo(12.01, 6)
+  }
+  await session.keepItself(5); await session.pass(2)
+  const { session: { 'goes back to': [time] } } = (await look('/') as unknown as { seen: { session: { 'goes back to': number[] } } }).seen, of = `session/try-1/time ${time}`
+  refused(await tryTo('set', '/', { of, contains: { lamp: { variables: { heat: 11 } } } }), 'data', 'heat: 11 is outside its limits')
+  await to('set', '/', { of })
+  expect(await heat('/lamp')).toBeCloseTo(12.01, 6)
+  // Beside what the session kept, a definition that is not for the agent is refused, as it is anywhere.
+  await port.write({ form: 'definition/1', name: 'agent/two/own', means, kept: true, of: 'road/ambulance' })
+  const hidden = { contains: { more: { of: 'agent/two/own' } } }, { was } = await to('take out', '/yard')
+  refused(await tryTo('take in', '/', { ...was, ...hidden }), 'name', 'agent/two/own#1 is not for person one')
+  refused(await tryTo('set', '/', { of, ...hidden }), 'name', 'agent/two/own#1 is not for person one')
+
   // No file that people write passes for one a session wrote.
   const by = (name: string, more: object): unknown => checkDefinition({ form: 'definition/1', name, means, variables: { heat: { is: 12, limits: [0, 10], means } }, ...more }).faults?.map(fault => fault.in)
   expect([by('a/lamp', {}), by('a/lamp', { kept: true }), by('agent/one/lamp', {}), by('agent/one/lamp', { kept: true })]).toEqual([['variables.heat.is'], ['name'], ['variables.heat.is'], undefined])
