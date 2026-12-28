@@ -56,3 +56,25 @@ test("three-cornered boards may be told: their corner up or down, two figures an
   const sign = { track: "one", m: 50, faces: 1, points: "down", says: "13", small: "5" }; expect(courseIn({ ...word, signs: [sign, { track: "one", m: 90, faces: -1, points: "down" }] })?.signs).toHaveLength(2); expect(courseIn(word)?.signs).toBeUndefined();
   for (const bad of [{ ...sign, track: "two" }, { ...sign, m: "50" }, { ...sign, faces: 0 }, { ...sign, points: "left" }, { ...sign, says: "135" }, { ...sign, says: "<b>" }, { ...sign, small: 5 }]) expect(courseIn({ ...word, signs: [bad] })).toBeUndefined();
 });
+// a line told a stretch at a time: the track "two" goes on straight from the end of "one"
+const end = course.spot("one", long), on = Array.from({ length: 81 }, (_, k) => place(end.e + end.de * k * 5, end.n + end.dn * k * 5, 48 + k / 20)).flat();
+const floorAt = (m: number) => [[0, 2.2], [40, 2.2], [40, 7], [0, 7]].flatMap(([a, o]) => { const s = { e: end.e + end.de * (m + a!), n: end.n + end.dn * (m + a!) }; return [...lonLat(...mercator(s.e + end.dn * o!, s.n - end.de * o!))]; });
+const more = () => courseIn({ type: "line", tracks: { two: { long: 400, at: on } }, spans: [["two", 100, 150, "tunnel"]], masts: [{ id: "b", track: "two", m: 300, faces: 1, boards: [["green", "red", "green"]] }], gates: [{ id: "h", track: "two", m: 200, shutsS: 25 }], signs: [{ track: "two", m: 50, faces: 1, points: "down", says: "13" }], gaps: [["two", 0]], floors: [{ id: "f2", up: .76, aside: 1.7, at: floorAt(250) }] })!;
+test("one more stretch of a line is taken: its tracks, and what stands on them, are there, and what was there stays as it was", () => {
+  const c = new Course(courseIn(word)!), before = c.spot("one", 400), came = c.take(more());
+  expect(came.tracks).toEqual(["two"]); expect(came.masts.map((m) => m.id)).toEqual(["b"]); expect(came.gates.map((g) => g.id)).toEqual(["h"]); expect(came.signs).toHaveLength(1); expect(came.floors.map((f) => f.id)).toEqual(["f2"]);
+  expect(c.spot("one", 400)).toEqual(before); const s = c.spot("two", 200); expect(Math.hypot(s.e - end.e, s.n - end.n)).toBeCloseTo(200, 1); expect(c.near(s.e + 3, s.n, 10)?.track.id).toBe("two");
+  expect(c.carried("two", 120)?.[3]).toBe("tunnel"); expect(c.carried("one", 310)?.[3]).toBe("bridge"); expect(c.gaps("two")).toEqual([0]); expect(c.floors.map((f) => f.id)).toEqual(["f2"]);
+  expect(Object.keys(c.word.tracks)).toEqual(["one", "two"]); expect(c.word.masts.map((m) => m.id)).toEqual(["a", "b"]); expect(c.word.gates.map((g) => g.id)).toEqual(["g", "h"]);
+  // told again, nothing comes twice
+  const again = c.take(more()); expect(again).toEqual({ tracks: [], masts: [], gates: [], signs: [], floors: [] }); expect(c.word.masts).toHaveLength(2); expect(c.word.spans).toHaveLength(2); expect(c.floors).toHaveLength(1);
+});
+test("tracks that lie far behind are dropped with all that stands on them, and the rest of the line is as it was", () => {
+  const c = new Course(courseIn(word)!); c.take(more()); const kept = c.spot("two", 200), old = c.spot("one", 400), went = c.drop(["one", "none"]);
+  expect(went.tracks).toEqual(["one"]); expect(went.masts.map((m) => m.id)).toEqual(["a"]); expect(went.gates.map((g) => g.id)).toEqual(["g"]); expect(went.floors).toEqual([]);
+  expect(c.tracks.has("one")).toBe(false); expect(c.near(old.e, old.n, 10)).toBeUndefined(); expect(c.spot("two", 200)).toEqual(kept); expect(c.near(kept.e, kept.n, 10)?.track.id).toBe("two");
+  expect(Object.keys(c.word.tracks)).toEqual(["two"]); expect(c.word.masts.map((m) => m.id)).toEqual(["b"]); expect(c.word.gates.map((g) => g.id)).toEqual(["h"]); expect(c.word.spans).toEqual([["two", 100, 150, "tunnel"]]); expect(c.floors.map((f) => f.id)).toEqual(["f2"]);
+  // a floor goes with the last track beside it, and a track that went may come again
+  const last = c.drop(["two"]); expect(last.floors.map((f) => f.id)).toEqual(["f2"]); expect(c.floors).toEqual([]); expect(c.word.floors).toEqual([]); expect(c.tracks.size).toBe(0);
+  expect(c.take(more()).tracks).toEqual(["two"]); expect(c.spot("two", 200)).toEqual(kept); expect(c.floors).toHaveLength(1);
+});
