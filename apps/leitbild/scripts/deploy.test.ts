@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { processPlantCatalog } from '../../world/src/plugins/process-plant/catalog-contributions.ts'
@@ -19,6 +19,8 @@ import {
 } from './deploy.ts'
 
 const workspaceRoot = resolve(import.meta.dir, '../../..')
+// On Windows Git's own shell, by its path: by name alone Windows may start another program that is called bash.
+const bash = process.platform === 'win32' ? resolve(dirname(await unixProgram('ssh')), '../../bin/bash.exe') : 'bash'
 const productionAppPaths = ['apps/leitbild', 'apps/world', 'apps/agents', 'apps/planning'] as const
 
 test('artifact tar excludes macOS metadata, states the modes on Windows and is plain on Linux', () => {
@@ -100,7 +102,7 @@ test('Module routing has one production owner and cannot be overridden by provid
   const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-routing-test-'))
   try {
     const check = async () => {
-      const proc = Bun.spawn(['bash', '-euc', moduleRoutingPreflight().replaceAll('/etc/leitbild', directory)], { stdout: 'pipe', stderr: 'pipe' })
+      const proc = Bun.spawn([bash, '-euc', moduleRoutingPreflight().replaceAll('/etc/leitbild', directory)], { stdout: 'pipe', stderr: 'pipe' })
       return { code: await proc.exited, error: await new Response(proc.stderr).text() }
     }
     await writeFile(resolve(directory, 'agents.env'), '# WORKSPACE_HOST_URL is service-owned\nOPENAI_API_KEY=test-secret-marker\n')
@@ -167,14 +169,14 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
     const bytes = Uint8Array.from({ length: 300_000 }, (_, index) => index % 251), numbers = ` ${[...bytes].join(' ')} `
     await writeFile(file, bytes)
     const { command, stdin } = await remoteInput(script, file)
-    const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
+    const child = Bun.spawn([bash, '-c', command], { stdin, stdout: 'pipe' })
     const came = await new Response(child.stdout).text()
     expect(came.length).toBe(`begin\n${numbers}end\n`.length)
     expect(came === `begin\n${numbers}end\n`).toBe(true)
     expect(await child.exited).toBe(0)
   } finally { await rm(root, { recursive: true, force: true }) }
   const { command } = await remoteInput('')
-  const cut = Bun.spawn(['bash', '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
+  const cut = Bun.spawn([bash, '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
   expect(await new Response(cut.stdout).text()).toBe('')
   expect(await cut.exited).not.toBe(0)
 })
@@ -200,7 +202,7 @@ test('what the server of the sessions, the Host and Agents read for the scenario
   expect(unit).toContain('src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583')
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/sessions')
   // Not installed or not running, it holds up neither of the two; and without its file of keys the Host starts as before.
-  expect(host).not.toMatch(/^Requires=.*sessions/m)
+  expect(host).not.toMatch(/^(Requires|After|Wants)=.*sessions/m)
   // What the machine lacks, the sessions lack first and not the site as it was.
   expect(unit).toMatch(/^OOMScoreAdjust=500$/m)
   expect(unit).toMatch(/^CPUWeight=50$/m)
@@ -222,7 +224,7 @@ test('a release leaves the server of the sessions out until it is installed, and
   for (const install of [false, true]) {
     const script = releaseActivation(install, 'a'.repeat(40))
     expect(script).toContain(`{ test ${install ? 1 : 0} -eq 1 && test -f /etc/leitbild/sessions.env; }`)
-    const shell = Bun.spawn(['bash', '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
+    const shell = Bun.spawn([bash, '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
     expect(await new Response(shell.stderr).text()).toBe('')
     expect(await shell.exited).toBe(0)
   }
@@ -243,7 +245,7 @@ test('Caddy root delegates site ownership and refuses unprovisioned shared layou
   const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-caddy-preflight-'))
   try {
     await writeFile(resolve(directory, 'Caddyfile'), 'another.example { respond "keep" }\n')
-    const proc = Bun.spawn(['bash', '-euc', caddySnippetPreflight().replaceAll('/etc/caddy', directory)], { stdout: 'pipe', stderr: 'pipe' })
+    const proc = Bun.spawn([bash, '-euc', caddySnippetPreflight().replaceAll('/etc/caddy', directory)], { stdout: 'pipe', stderr: 'pipe' })
     expect(await proc.exited).toBe(1)
     expect(await new Response(proc.stderr).text()).toContain('Existing host configuration will not be overwritten')
     expect(await readFile(resolve(directory, 'Caddyfile'), 'utf8')).toBe('another.example { respond "keep" }\n')

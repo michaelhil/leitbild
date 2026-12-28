@@ -86,6 +86,7 @@ curl() {
       test "$FAULT" != health || return 22
       if test "$FAULT" = planning-health && test "$url" = http://127.0.0.1:3102/health; then return 22; fi
       if test "$FAULT" = sessions-health && test "$url" = http://127.0.0.1:4583/health; then return 22; fi ;;
+    */letting-in) if test "$FAULT" = sessions-unsigned; then return 22; fi ;;
     */messages) if test "$FAULT" = sessions-keys; then return 22; else echo '{"done":true}'; fi ;;
     */ais) touch "$FIXTURE/asked-for-ais"; if test "$FAULT" = ais-key || test "$FAULT" = ais-off; then return 22; else echo '{"done":true,"ais":[]}'; fi ;;
     */api/workspaces) test "$FAULT" != workspace || return 22 ;;
@@ -279,7 +280,7 @@ const withoutSessions = async (f: Awaited<ReturnType<typeof fixture>>): Promise<
   await f.put(`state/${sessions}.enabled`, 'not-found\n')
   await f.put(`state/${sessions}.load`, 'not-found\n')
 }
-for (const fault of ['success', 'sessions-health', 'sessions-keys', 'ais-off', 'ais-key', 'public']) {
+for (const fault of ['success', 'sessions-health', 'sessions-unsigned', 'sessions-keys', 'ais-off', 'ais-key', 'public']) {
   test(`adding the server of the sessions once its key is there: ${fault}`, async () => {
     const f = await fixture(fault, true)
     try {
@@ -289,6 +290,9 @@ for (const fault of ['success', 'sessions-health', 'sessions-keys', 'ais-off', '
       const isThere = fault === 'success' || fault === 'ais-off', result = await f.run()
       expect(result.code, result.stderr).toBe(isThere ? 0 : fault === 'sessions-health' ? 22 : 1)
       expect(await readlink(join(f.root, 'deploy/current'))).toBe(isThere ? f.newRelease : f.oldRelease)
+      // What is wrong with the keys is said in words, and not only with curl's number.
+      if (fault === 'sessions-unsigned') expect(result.stderr).toContain('host.env holds the signing key')
+      if (fault === 'sessions-keys') expect(result.stderr).toContain('one pair of keys')
       // Off, as it is unless the Host is told otherwise, nobody looks for the AIs.
       expect(await Bun.file(join(f.root, 'asked-for-ais')).exists()).toBe(fault === 'ais-key')
       expect(await Bun.file(join(f.root, `systemd/${sessions}`)).exists()).toBe(isThere)

@@ -443,9 +443,13 @@ fi`
 /** As a visitor: let in by the Host, one message to the server of the sessions, which needs one pair of keys; and, only where
  *  the Host is told that AIs may be asked in, which AIs there are. */
 const sessionsAnswer = (): string => `if test "$with_sessions" -eq 1; then
+  # The release comes as a visitor and leaves nothing behind: it starts no session, a visitor's name is written down nowhere on the
+  # server, and its proof lies in this one file, which goes with the backup.
   visitor="$activation_backup/visitor"
-  curl -fsS -o /dev/null http://127.0.0.1:3100/scenarios/
-  curl -fsS -o /dev/null -c "$visitor" -X POST http://127.0.0.1:3100/letting-in
+  if ! curl -fsS -o /dev/null http://127.0.0.1:3100/scenarios/ || ! curl -fsS -o /dev/null -c "$visitor" -X POST http://127.0.0.1:3100/letting-in; then
+    echo "The Host lets no visitor in: check that host.env holds the signing key of the pair whose other key is in sessions.env" >&2
+    exit 1
+  fi
   if ! curl -fsS -b "$visitor" -H 'content-type: application/json' -d '{"do":"look"}' http://127.0.0.1:3100/messages | jq -e '.done == true' > /dev/null; then
     echo "The Host and the server of the sessions do not answer a visitor: check that host.env and sessions.env hold one pair of keys" >&2
     exit 1
