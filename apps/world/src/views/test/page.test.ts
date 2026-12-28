@@ -2,13 +2,16 @@
 import { expect, test } from 'bun:test'
 import type { Answer, Definition } from '@leitbild/scenario'
 import { type Held, saidBy } from '@leitbild/view'
-import { type Lies, fan } from '../scenario/fan.ts'
+import { alarmedIn, alarmedInWords, offOf } from '../at-a-glance.ts'
+import { type Lies, fan, nameOn } from '../scenario/fan.ts'
 import { folded } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
 import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
 import { inLabels } from '../scenario/words.ts'
 import { standsOf } from '../stands.ts'
 import { bodyOf } from '../3d/visual.ts'
+import bus from '../../engines/grid/definitions/grid/bus.json' with { type: 'json' }
+import line from '../../engines/grid/definitions/grid/line.json' with { type: 'json' }
 import ferry from '../../engines/sea/definitions/sea/car-ferry.json' with { type: 'json' }
 
 const lies = (name: string, x: number, y: number, more: Partial<Lies> = {}): Lies => ({ name, label: name, x, y, size: 34, pointed: false, ...more })
@@ -112,4 +115,29 @@ test('a panel says since when an engine stands: its own, that of the train its r
 
 test('the car ferry names the shared component whose body it is, and its size for a view that has not got it', () => {
   expect(bodyOf(ferry.visuals['3d'], held('/ferry', 'sea/car-ferry'))).toEqual({ long: 142.9, wide: 20.7, high: 23.5, colour: '#1f6f8b', of: 'double-ended-car-ferry' })
+})
+
+test('a component whose alarms are all folded is still seen to be off and in alarm, on its card and on the map', () => {
+  const alarm = (name: string, variables: object, about?: string, priority = 'alarm') => held(`/unit/alarms/${name}`, 't/alarm', { parameters: { label: name, priority, ...(about === undefined ? {} : { about }) }, variables: { standing: true, ...variables } })
+  const from = { 'follows from': '/unit/alarms/grid lost', since: 1 }
+  const unit = held('/unit', 'try/unit', { where: { lon: 10, lat: 60 }, parameters: { label: 'Unit 1' } })
+  const seen = (...alarms: readonly Held[]) => new Map([unit, held('/unit/pump', 't/pump'), held('/unit/alarms', 't/alarms', { variables: { standing: alarms.length } }), ...alarms].map(one => [one.name, one]))
+  const all = seen(alarm('pump slow', from, '../pump'), alarm('pump dry', from, '../pump'), alarm('grid lost', { 'came first': true, since: 2 }), alarm('seen', { standing: false }, '../pump'))
+  const alarmed = alarmedIn(all)
+  // The list shows one line, and the pump both of its own.
+  expect(folded([...all.values()].filter(({ of: its, variables }) => its === 't/alarm' && variables?.standing === true).map(alarm => ({ alarm })))).toHaveLength(1)
+  expect(alarmedInWords(alarmed.get('/unit/pump')!)).toBe('2 alarms stand. The first to look at: pump slow (alarm).')
+  expect(alarmed.get('/unit')).toEqual({ count: 3, priority: 'alarm', label: 'grid lost' })
+  expect([alarmed.has('/unit/alarms'), alarmedIn(seen()).size]).toEqual([false, 0])
+  // The mark of the unit has them too, and is the same data until they are others. A notice is no ring on the map.
+  const known = new Map([of('try/unit', { visuals: { map: { symbol: 'atom', shows: { label: 'label' } } } })].map(one => [one.name, one])), [mark] = onMap(all, known)
+  expect(mark).toMatchObject({ name: '/unit', alarmed: { count: 3 } })
+  expect(onMap(new Map(all), known)[0]).toBe(mark!)
+  expect(onMap(seen(alarm('small', {}, '../pump', 'notice')), known)[0]).not.toHaveProperty('alarmed')
+})
+test('a component says by its own variable that it is off, and its mark is called so', () => {
+  const [ofBus, ofLine] = [bus, line] as unknown as readonly Definition[], is = (variables: object) => held('/grid/a', 'grid/bus', { variables })
+  expect([false, true, null].map(powered => offOf(is({ powered }), ofBus))).toEqual(['No power', undefined, undefined])
+  expect(['closed', 'open', 'tripped'].map(now => offOf(is({ is: now }), ofLine))).toEqual([undefined, 'open', 'tripped'])
+  expect(nameOn({ name: '/grid/a', visual: {}, follows: { label: 'Bus A' }, at: undefined, means: '', off: 'No power' })).toBe('Bus A: No power')
 })

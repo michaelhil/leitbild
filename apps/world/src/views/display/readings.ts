@@ -6,6 +6,7 @@ import { type Data, fullName, scenarioOf } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { Held } from '@leitbild/view'
+import { type Priority, rankOf, standingIn } from '../at-a-glance.ts'
 import { type Stands, standsOf } from '../stands.ts'
 
 /** How a number or true and false is said as on, off or in between: off up to the one, on from the other. With neither, it is true or false. */
@@ -73,16 +74,10 @@ export type Before = { readonly unfollowed: Map<string, { readonly wanted: strin
 export const nothingBefore = (): Before => ({ unfollowed: new Map(), ran: new Map() })
 const WINDOW = 600
 
-const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency'] as const
 /** The highest priority of the alarms that stand, by the full name of the component each is about. */
-const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Observation['priority']> => {
-  const worst = new Map<string, Observation['priority']>()
-  for (const held of all.values()) {
-    const about = held.parameters?.about, priority = PRIORITIES.find(one => one === held.parameters?.priority)
-    if (held.variables?.standing !== true || typeof about !== 'string' || priority === undefined) continue
-    const name = fullName(scenarioOf(held.name) ?? '/', about)
-    if (name !== undefined && PRIORITIES.indexOf(priority) > PRIORITIES.indexOf(worst.get(name) as typeof priority)) worst.set(name, priority)
-  }
+const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Priority> => {
+  const worst = new Map<string, Priority>()
+  for (const { about, priority } of standingIn(all)) if (about !== undefined && rankOf(priority) > rankOf(worst.get(about))) worst.set(about, priority)
   return worst
 }
 

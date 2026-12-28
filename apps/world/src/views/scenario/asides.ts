@@ -1,5 +1,6 @@
 // Sets the marks on the map aside as fan.ts says, and draws the counts: a button that opens those behind it, and folds them again.
 import { type MapLibreMap, Marker } from '@shared/map'
+import { rankOf } from '../at-a-glance.ts'
 import type { Drawing, Shown } from '../drawing.ts'
 import { type Count, type Lies, fan, nameOn } from './fan.ts'
 
@@ -41,6 +42,8 @@ export const createAsides = (map: MapLibreMap): Asides => {
       marker.setLngLat([place.lon, place.lat]).addTo(map)
       button.style.translate = `${count.by[0]}px ${count.by[1]}px`
       button.textContent = count.open ? '−' : `+${count.names.length}`
+      // What stands in alarm behind it is seen on it.
+      button.dataset.alarm = count.open ? '' : count.names.map(name => byName.get(name)?.shown.alarmed?.priority ?? '').reduce((a, b) => (rankOf(b) > rankOf(a) ? b : a), '')
       button.title = count.open ? 'Fold them again' : called.join(', ')
       button.setAttribute('aria-expanded', String(count.open)), button.setAttribute('aria-label', count.open ? `Fold ${count.names.length} at this place` : `${count.names.length} more at this place: ${called.join(', ')}`)
     }

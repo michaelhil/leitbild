@@ -21,6 +21,6 @@
   },
   "visuals": {
     "map": { "code": "grid-network", "shows": { "is": "is", "loading": "loading" } },
-    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" } }
+    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why" }, "off": { "by": "is", "when": ["open", "tripped"] } }
   }
 }
