@@ -97,12 +97,16 @@ test('the engines of one session with the same code share a worker, each reads i
   const all = { counting: codeInWorker(pathToFileURL(join(place.folder, 'counting.ts')).href, 5) }, { counting } = forOneSession(all), { counting: other } = forOneSession(all)
   const names = ['/a', '/b', '/c', '/d'], engines = await Promise.all(names.map(async name => await counting!(reads(name)) as Engine))
   expect(await counting!(reads('/none'))).toMatchObject({ done: false, why: 'it does not want to' })
-  expect(await Promise.all(engines.map((engine, i) => engine.compute(1, reads(names[i]!))))).toEqual(names.map((name, i) => gives(name, i + 1, 4)))
+  // They were started at once, so the worker does not say which of them it started first: each has a number of its own.
+  const first = await Promise.all(engines.map((engine, i) => engine.compute(1, reads(names[i]!)))) as unknown as readonly { readonly variables: { readonly '/x': { readonly mine: number } } }[]
+  const mine = first.map(gave => gave.variables['/x'].mine)
+  expect([...mine].sort()).toEqual([1, 2, 3, 4])
+  expect(first as unknown).toEqual(names.map((name, i) => gives(name, mine[i]!, 4)))
   const apart = await other!(reads('/a')) as Engine
   expect(await apart.compute(1, reads('/a'))).toEqual(gives('/a', 1, 1))
   // Two of them end, one with something to end and one with nothing: the others go on in the same worker.
   await engines[0]!.end!(); await engines[1]!.end!()
-  expect(await engines[2]!.compute(2, reads('/c'))).toEqual(gives('/c', 3, 4))
+  expect(await engines[2]!.compute(2, reads('/c'))).toEqual(gives('/c', mine[2]!, 4))
   await expect((async () => engines[0]!.compute(2, reads('/a')))()).rejects.toThrow('it has ended')
   await Promise.all([engines[2]!, engines[3]!, apart].map(engine => engine.end!()))
   // The last one took the worker with it; what is started after that has a new one.
