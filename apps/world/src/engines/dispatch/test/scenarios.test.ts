@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { definitionOver, type Definition } from '@leitbild/scenario'
+import { geoPointFromLonLat, routeDistanceMeters } from '../../../core/model/index.ts'
 import { hasUnits, inTwoCases, people, runsThrough, SCENARIOS, usesOf } from '../../../scenarios/test/run-through.ts'
 
 const WITH_UNITS = SCENARIOS.filter(hasUnits)
@@ -10,6 +11,11 @@ const unitsOf = (name: string) => usesOf(people.get(name)!).flatMap(([unit, { of
 test.each(WITH_UNITS)('every unit of %s says how it is turned at its start', name => {
   expect(unitsOf(name).length).toBeGreaterThan(2)
   expect(unitsOf(name).filter(({ at }) => at.turn === undefined)).toEqual([])
+})
+test.each(WITH_UNITS)('no two units of %s begin within three metres of each other, or go back to one spot', name => {
+  const all = unitsOf(name).map(({ unit, at }) => ({ unit, spots: [at, usesOf(people.get(name)!).find(([one]) => one === unit)![1].parameters?.base as typeof at | undefined ?? at] }))
+  const near = all.flatMap((a, i) => all.slice(0, i).flatMap(b => [0, 1].filter(k => routeDistanceMeters(geoPointFromLonLat(a.spots[k]!.lon, a.spots[k]!.lat), geoPointFromLonLat(b.spots[k]!.lon, b.spots[k]!.lat)) < 3).map(k => ({ a: a.unit, b: b.unit, k }))))
+  expect(near).toEqual([])
 })
 /** The two long exercises: the one session of each is run in two cases, cut at this second of it. */
 const LONG = { 'halden-emergency': 600, 'ports-emergency': 1_200 }

@@ -107,13 +107,13 @@
             },
             "halden-engine-2": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
+              "at": { "lon": 11.3950698, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Halden engine 2" },
               "connected": ["../channel"]
             },
             "halden-engine-3": {
               "of": "ports-emergency/exercise-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
+              "at": { "lon": 11.3951397, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Halden engine 3" },
               "connected": ["../channel"]
             },
@@ -125,13 +125,13 @@
             },
             "halden-ambulance-2": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 11.392, "lat": 59.126, "turn": 0 },
+              "at": { "lon": 11.3920699, "lat": 59.126, "turn": 0 },
               "parameters": { "label": "Halden ambulance 2" },
               "connected": ["../channel"]
             },
             "halden-ambulance-3": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 11.392, "lat": 59.126, "turn": 0 },
+              "at": { "lon": 11.3921397, "lat": 59.126, "turn": 0 },
               "parameters": { "label": "Halden ambulance 3" },
               "connected": ["../channel"]
             },
@@ -155,13 +155,13 @@
             },
             "moss-ambulance-1": {
               "of": "ports-emergency/exercise-ambulance",
-              "at": { "lon": 10.675, "lat": 59.437, "turn": 0 },
+              "at": { "lon": 10.6750705, "lat": 59.437, "turn": 0 },
               "parameters": { "label": "Moss ambulance 1" },
               "connected": ["../channel"]
             },
             "moss-patrol-1": {
               "of": "ports-emergency/exercise-patrol-car",
-              "at": { "lon": 10.675, "lat": 59.437, "turn": 0 },
+              "at": { "lon": 10.675141, "lat": 59.437, "turn": 0 },
               "parameters": { "label": "Moss patrol 1" },
               "connected": ["../channel"]
             }

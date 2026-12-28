@@ -60,21 +60,21 @@
           "parameters": { "label": "EMS", "category": "Civil" },
           "contains": {
             "amb-1": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
-            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.3920699, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
             "amb-3": {
               "of": "halden-border/blue-ambulance",
               "at": { "lon": 11.387, "lat": 59.124, "turn": 0 },
-              "parameters": { "label": "A3", "base": { "lon": 11.392, "lat": 59.126 } },
+              "parameters": { "label": "A3", "base": { "lon": 11.3922096, "lat": 59.126 } },
               "connected": ["../channel"]
             },
             "amb-4": {
               "of": "halden-border/blue-ambulance",
-              "at": { "lon": 11.387, "lat": 59.124, "turn": 0 },
-              "parameters": { "label": "A4", "base": { "lon": 11.392, "lat": 59.126 } },
+              "at": { "lon": 11.3870698, "lat": 59.124, "turn": 0 },
+              "parameters": { "label": "A4", "base": { "lon": 11.3922794, "lat": 59.126 } },
               "connected": ["../channel"]
             },
-            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
-            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
+            "amb-5": { "of": "halden-border/blue-ambulance", "at": { "lon": 11.3921397, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A5" }, "connected": ["../channel"] },
+            "helo-1": { "of": "halden-border/blue-helicopter", "at": { "lon": 11.3916507, "lat": 59.126, "turn": 0 }, "parameters": { "label": "H1" }, "connected": ["../channel"] }
           }
         },
         "police": {

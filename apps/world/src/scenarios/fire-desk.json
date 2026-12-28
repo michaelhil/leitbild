@@ -46,7 +46,7 @@
             },
             "engine-2": {
               "of": "fire-desk/staffed-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
+              "at": { "lon": 11.3950698, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Engine 2" },
               "connected": ["../channel"]
             }
@@ -64,7 +64,7 @@
             },
             "tanker-1": {
               "of": "fire-desk/part-time-water-tanker",
-              "at": { "lon": 11.437, "lat": 59.128, "turn": 0 },
+              "at": { "lon": 11.4370699, "lat": 59.128, "turn": 0 },
               "parameters": { "label": "Tanker 1" },
               "connected": ["../channel"]
             }

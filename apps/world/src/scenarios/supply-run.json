@@ -42,7 +42,7 @@
         },
         "truck-4": {
           "of": "supply-run/payload-truck",
-          "at": { "lon": 11.3531, "lat": 59.1439, "turn": 0 },
+          "at": { "lon": 11.3531699, "lat": 59.1439, "turn": 0 },
           "parameters": { "label": "Truck 4", "payload": 1500 },
           "connected": ["channel"]
         },
