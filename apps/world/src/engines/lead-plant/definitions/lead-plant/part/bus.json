@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/bus",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: bus. Its readings are told as its meters show them.",
+  "variables": { "energized": { "means": "Has power.", "sort": "true or false" } },
+  "visuals": { "text": { "shows": { "label": "label", "energized": "energized" } }, "3d": { "body": "lead-plant-reactor-building", "size": [28, 24, 15.6] } }
+}

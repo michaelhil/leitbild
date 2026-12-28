@@ -1,0 +1,237 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-nopower",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-NOPOWER (abnormal response): for one LFR-01 unit, shut down for two days or more, with both buses dead.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-NOPOWER No power, hold the lead with the dampers" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure when the reactor has been shut down for two days or more and both buses are dead. It ends when a bus has power again and leads back to After a reactor trip. Decay heat warms the lead, and outside air cools the vessel. Without power there is no feedwater and no lead heater. The air dampers are the only control left, so they come first. The procedure does not know when power comes back. In the scene \"The third day\" the grid is back 48 hours after it was lost. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/no-power.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": { "means": "What holds in every step of it.", "is": ["Power is back. IF bus A or bus B has power, THEN go to Step 4 now."] }
+  },
+  "contains": {
+    "set-dampers": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Set the dampers so that no limit is near",
+        "does": [
+          "IF the batteries are empty and nobody has set the dampers since, THEN set \"Air dampers open\" to the figure for the day.",
+          "Open the page \"Hot or frozen\".",
+          "Coldest lead — AT LEAST 380°C.",
+          "Hottest lead outside the hot pool — AT MOST 480°C.",
+          "Hours until lead is too cold — AT LEAST 16.",
+          "Hours until lead is too hot — AT LEAST 16."
+        ],
+        "cautions": [
+          "The figure for the day is 74% three days after the trip, 46% after four and 32% after five. In between take the figure of the nearer day. Near it the lead keeps its temperature.",
+          "Half open still gives most of the cooling. Below 20% each step counts much more.",
+          "The page \"Hot or frozen\" says in words which limit comes first, and in how many hours; the other is further away. Where it says that the lead reaches neither limit in the next four days, both checks of hours hold.",
+          "While a battery lasts, a new setting lasts only until it is empty. Springs then open the dampers fully. The page's hours count on that."
+        ],
+        "otherwise": [
+          "1. IF the coldest lead is below 380°C, THEN set \"Air dampers open\" to 0%.",
+          "2. IF the hottest lead is above 480°C, THEN set \"Air dampers open\" to 100%.",
+          "3. IF the lead gets too cold first, THEN set \"Air dampers open\" to the figure for the day, or lower.",
+          "4. IF the lead gets too hot first, THEN set \"Air dampers open\" higher.",
+          "5. Wait until the dampers stand where you asked. By hand the full way takes 10 minutes.",
+          "6. Read the hours again one minute later. IF all four limits are met then, THEN go on.",
+          "7. IF the dampers do not move at all, THEN they are stuck. Tell the person in charge how many hours are left."
+        ],
+        "reads": {
+          "list": [
+            {
+              "label": "Hours until the batteries are empty and the springs open the dampers, 0 when they are empty, 99 when not in sight",
+              "variable": "dmp.hours-to-springs",
+              "unit": "h"
+            },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" },
+            { "label": "Hottest lead outside the hot pool", "variable": "cold.hottest-lead", "unit": "K" },
+            { "label": "Hours until lead is too cold, 99 when none is in sight", "variable": "cold.hours-to-cold", "unit": "h" },
+            { "label": "Hours until lead is too hot, 99 when none is in sight", "variable": "cold.hours-to-hot", "unit": "h" },
+            { "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" },
+            { "label": "Air dampers, position asked for", "variable": "dmp.position-demand", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "no-limit-within-16-hours": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "No limit within 16 hours", "to": "../check-power" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hottest lead outside the hot pool: at most 480 °C (753.15 K)", "variable": "hottest-lead", "unit": "K", "at most": 753.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hours until lead is too cold, 99 when none is in sight: at least 16 h", "variable": "hours-to-cold", "unit": "h", "at least": 16 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hours until lead is too hot, 99 when none is in sight: at least 16 h", "variable": "hours-to-hot", "unit": "h", "at least": 16 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "a-limit-is-nearer-and-the": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A limit is nearer, and the dampers can still be moved", "to": "../set-dampers" } },
+        "a-limit-is-nearer-and-the-too": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "A limit is nearer, and the dampers can do no more", "to": "../check-power" } },
+        "a-bus-has-power-again": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "A bus has power again", "to": "../power-back" } }
+      }
+    },
+    "check-power": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Check that both buses are dead",
+        "does": [
+          "IF you have not pressed it yet, THEN press \"Start diesel A\" once.",
+          "IF you have not pressed it yet, THEN press \"Start diesel B\" once.",
+          "Wait 15 seconds.",
+          "Both buses — DEAD."
+        ],
+        "cautions": ["A diesel that does not start says so only by its alarm and by its speed of 0 on its card."],
+        "otherwise": ["1. Go to Step 4."],
+        "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
+      },
+      "contains": {
+        "both-buses-dead": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Both buses dead", "to": "../wait" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus A: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/busa"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus B: no", "variable": "energized", "is true": false },
+              "connected": ["../../../../plant/busb"]
+            }
+          }
+        },
+        "a-bus-has-power": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A bus has power", "to": "../power-back" } }
+      }
+    },
+    "wait": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Wait, and look again",
+        "does": [
+          "Take the hours that the page \"Hot or frozen\" names for the limit that comes first. Wait half of them, and never more than 8 hours.",
+          "IF the page names no limit, THEN wait 8 hours.",
+          "IF a battery is not yet empty, THEN wait only until it is.",
+          "While you wait, look at the buses every half hour.",
+          "Buses — AT LEAST ONE POWERED."
+        ],
+        "cautions": [
+          "The springs open the dampers once, when both batteries are empty. Batteries last four hours. The page says how long they still last, and when they are empty."
+        ],
+        "otherwise": ["1. Go back to Step 1."],
+        "reads": {
+          "list": [
+            {
+              "label": "Hours until the batteries are empty and the springs open the dampers, 0 when they are empty, 99 when not in sight",
+              "variable": "dmp.hours-to-springs",
+              "unit": "h"
+            },
+            { "label": "Power on bus A", "variable": "busa.energized" },
+            { "label": "Power on bus B", "variable": "busb.energized" }
+          ]
+        }
+      },
+      "contains": {
+        "a-bus-has-power": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "A bus has power", "to": "../power-back" },
+          "contains": {
+            "checks-01": {
+              "of": "tools/procedure/checks",
+              "parameters": { "label": "One of these", "one is enough": true },
+              "contains": {
+                "check-01": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Power on bus A: yes", "variable": "energized", "is true": true },
+                  "connected": ["../../../../../plant/busa"]
+                },
+                "check-02": {
+                  "of": "tools/procedure/check",
+                  "parameters": { "label": "Power on bus B: yes", "variable": "energized", "is true": true },
+                  "connected": ["../../../../../plant/busb"]
+                }
+              }
+            }
+          }
+        },
+        "both-buses-still-dead": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Both buses still dead", "to": "../set-dampers" } }
+      }
+    },
+    "power-back": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Give the lead back to the plant",
+        "does": [
+          "IF \"Feedwater\" on the card \"Feed pumps\" stands by hand, THEN put it on \"Automatic\".",
+          "IF \"Lead heaters\" on the card \"Heating and gas\" stands by hand, THEN put it on \"Automatic\".",
+          "Set \"Air dampers open\" to 0%. Else the heaters soon work against the outside air.",
+          "Air dampers — AT MOST 20% OPEN.",
+          "Coldest lead — AT LEAST 380°C."
+        ],
+        "cautions": [
+          "On automatic, feedwater and lead heaters take over by themselves. The dampers stay where they are, and their motors obey again.",
+          "Lead below 400°C first warms without feedwater, for an hour or two. That is as it should be. Wait for the feedwater at Step 5 of LFR01-TRIP."
+        ],
+        "otherwise": [
+          "1. IF the dampers do not follow, THEN go on. Heaters and feedwater hold the lead with open dampers too.",
+          "2. IF the coldest lead is below 380°C, THEN wait. The heaters warm all lead by some 5°C an hour."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "dampers-shut-and-lead-warm-enough": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Dampers shut and lead warm enough", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-pumps" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Air dampers, how far open: at most 20 %", "variable": "position", "unit": "%", "at most": 20 },
+              "connected": ["../../../../plant/dmp"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "lead-still-too-cold": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Lead still too cold", "to": "../power-back" } },
+        "dampers-do-not-follow": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "Dampers do not follow", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-pumps" }
+        }
+      }
+    }
+  }
+}

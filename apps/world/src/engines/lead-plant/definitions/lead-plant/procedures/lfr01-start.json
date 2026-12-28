@@ -1,0 +1,838 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-start",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-START (normal operation): for one LFR-01 unit after a trip, with the shutdown rods in, the trip reset and the lead held at about 400 °C.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-START Start up again" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with 30 MW on the grid. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/start.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "The way back is always the same. IF something is not as a step says AND you do not know why, THEN trip the reactor: \"Reactor trip\". Go to LFR01-TRIP.",
+        "Reactor trips. IF the reactor trips, THEN go to LFR01-TRIP.",
+        "Rods stopped, too fast. IF this alarm comes, THEN draw them no further. Ask for 2% less than they are withdrawn. IF the neutrons rise even then, with the rods still, THEN go on with Step 8.",
+        "Core outlet warms too fast. IF this alarm comes, THEN put \"Regulating rods\" on \"Automatic\". IF that is refused, THEN ask for 2% less than the rods are withdrawn.",
+        "Never put the regulating rods back to 0%. Once the lead is hot, the feedwater does not expect it. Trip the reactor instead.",
+        "Core outlet: A and B differ. IF this alarm comes, THEN go by the reading \"By the assemblies\"."
+      ]
+    }
+  },
+  "contains": {
+    "ready": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check that the unit is ready",
+        "does": [
+          "Find the first cause of the trip and put it right.",
+          "Press \"Reset the trip\" in the panel, or slide it on the card \"Reactor\".",
+          "Set \"Air dampers open\" to 100%. A later trip then finds its cooling.",
+          "Reactor trip — GONE.",
+          "Both buses — POWERED.",
+          "All eight lead pumps, motor — ON.",
+          "All eight steam generators — IN SERVICE.",
+          "Coldest lead anywhere — AT LEAST 380°C.",
+          "Cold pool — 390 TO 410°C.",
+          "Air dampers — AT LEAST 95% OPEN.",
+          "Core inlet and bottom of the pool, how far they differ — AT MOST 5°C."
+        ],
+        "otherwise": [
+          "1. IF the reset is refused, THEN read why. It stands beside the button.",
+          "2. IF the core inlet and the bottom of the pool differ, THEN have the wrong one changed first. LFR01-INLET says which it is. With it in use the start may not end.",
+          "3. IF a steam generator is isolated, THEN find out why. Read the alarms. The button \"Log\" lists who isolated it.",
+          "4. IF nothing is wrong with it, THEN put it back on \"In service\".",
+          "5. IF one has to stay isolated, THEN go on without it. Step 12 then asks for a higher load.",
+          "6. IF two or more have to stay isolated, THEN do not start. Tell the person in charge, and go to LFR01-TRIP.",
+          "7. IF anything else is not so, THEN go to LFR01-TRIP. It brings the unit there."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Reactor trip stands", "variable": "core.trip-stands" },
+            { "label": "Power on bus A", "variable": "busa.energized" },
+            { "label": "Power on bus B", "variable": "busb.energized" },
+            { "label": "Lead pump 1, motor on", "variable": "lp1.driven" },
+            { "label": "Lead pump 2, motor on", "variable": "lp2.driven" },
+            { "label": "Lead pump 3, motor on", "variable": "lp3.driven" },
+            { "label": "Lead pump 4, motor on", "variable": "lp4.driven" },
+            { "label": "Lead pump 5, motor on", "variable": "lp5.driven" },
+            { "label": "Lead pump 6, motor on", "variable": "lp6.driven" },
+            { "label": "Lead pump 7, motor on", "variable": "lp7.driven" },
+            { "label": "Lead pump 8, motor on", "variable": "lp8.driven" },
+            { "label": "Steam generator 1, isolated", "variable": "sg1.isolated" },
+            { "label": "Steam generator 2, isolated", "variable": "sg2.isolated" },
+            { "label": "Steam generator 3, isolated", "variable": "sg3.isolated" },
+            { "label": "Steam generator 4, isolated", "variable": "sg4.isolated" },
+            { "label": "Steam generator 5, isolated", "variable": "sg5.isolated" },
+            { "label": "Steam generator 6, isolated", "variable": "sg6.isolated" },
+            { "label": "Steam generator 7, isolated", "variable": "sg7.isolated" },
+            { "label": "Steam generator 8, isolated", "variable": "sg8.isolated" },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" },
+            { "label": "Lead in the cold pool", "variable": "cold.temperature", "unit": "K" },
+            { "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" },
+            { "label": "Core inlet and bottom of the pool, how far they differ", "variable": "core.inlets-differ", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "ready-for-a-start": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Ready for a start", "to": "../shutdown-rods" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Reactor trip stands: no", "variable": "trip-stands", "is true": false },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus A: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busa"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus B: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busb"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 1, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp1"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 2, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp2"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 3, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp3"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 4, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp4"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 5, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp5"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 6, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp6"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 7, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp7"]
+            },
+            "check-11": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 8, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp8"]
+            },
+            "check-12": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 1, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg1"]
+            },
+            "check-13": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 2, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg2"]
+            },
+            "check-14": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 3, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg3"]
+            },
+            "check-15": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 4, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg4"]
+            },
+            "check-16": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 5, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg5"]
+            },
+            "check-17": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 6, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg6"]
+            },
+            "check-18": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 7, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg7"]
+            },
+            "check-19": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Steam generator 8, isolated: no", "variable": "isolated", "is true": false },
+              "connected": ["../../../../plant/sg8"]
+            },
+            "check-20": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-21": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead in the cold pool: at least 390 °C (663.15 K)", "variable": "temperature", "unit": "K", "at least": 663.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-22": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead in the cold pool: at most 410 °C (683.15 K)", "variable": "temperature", "unit": "K", "at most": 683.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-23": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Air dampers, how far open: at least 95 %", "variable": "position", "unit": "%", "at least": 95 },
+              "connected": ["../../../../plant/dmp"]
+            },
+            "check-24": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet and bottom of the pool, how far they differ: at most 5 °C", "variable": "inlets-differ", "unit": "dK", "at most": 5 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "one-steam-generator-stays-isolated-all": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "One steam generator stays isolated, all else is ready", "to": "../shutdown-rods" }
+        },
+        "not-ready": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Not ready", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "shutdown-rods": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Draw the shutdown rods out",
+        "does": [
+          "Put \"Regulating rods\" on \"By hand\".",
+          "Put \"Shutdown rods\" on \"Draw out\". This takes about 24 minutes.",
+          "Gravity bank, inserted — AT MOST 0%.",
+          "Spring bank, inserted — AT MOST 0%.",
+          "Regulating rods, withdrawn — AT MOST 1%.",
+          "Low-range count — BELOW 100 a second."
+        ],
+        "cautions": [
+          "The gravity bank goes first, then the spring bank. The regulating rods hold the reactor down meanwhile.",
+          "Once both are out, the lead pumps run faster by themselves. The core outlet then gets some degrees colder."
+        ],
+        "otherwise": [
+          "1. IF a bank is still on its way, THEN wait and look again.",
+          "2. IF \"Draw out\" is refused, THEN read why. It stands beside the switch.",
+          "3. IF the count is 100 a second or more, THEN trip the reactor. Something else than the rods adds neutrons."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Gravity bank inserted", "variable": "rods.bank-a-insertion", "unit": "%" },
+            { "label": "Spring bank inserted", "variable": "rods.bank-b-insertion", "unit": "%" },
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
+            { "label": "Low-range neutron count", "variable": "core.source-range", "unit": "counts a second" }
+          ]
+        }
+      },
+      "contains": {
+        "both-banks-out-count-low": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Both banks out, count low", "to": "../rods-30" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Gravity bank inserted: at most 0 %", "variable": "bank-a-insertion", "unit": "%", "at most": 0 },
+              "connected": ["../../../../plant/rods"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Spring bank inserted: at most 0 %", "variable": "bank-b-insertion", "unit": "%", "at most": 0 },
+              "connected": ["../../../../plant/rods"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 1 %", "variable": "rod-position", "unit": "%", "at most": 1 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: below 100 counts a second", "variable": "source-range", "unit": "counts a second", "below": 100 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "a-bank-is-on-its-way": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A bank is on its way", "to": "../shutdown-rods" } },
+        "the-count-is-too-high": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "The count is too high", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "rods-30": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Rods to 30%, and read the count",
+        "does": [
+          "Set \"Rods withdrawn, asked for\" to 30%. The rods need about 6 and a half minutes.",
+          "Wait until they have stood still for 2 minutes. Then read the low-range count.",
+          "Regulating rods, withdrawn — 29.5 TO 30.5%.",
+          "Regulating rods, standing still — AT LEAST 120 s.",
+          "Low-range count — 60 TO 85 a second."
+        ],
+        "cautions": ["Expect about 71 a second.", "While rods move, the start-up rate shows more than there is. Judge only with the rods still."],
+        "otherwise": [
+          "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
+          "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
+            { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
+            { "label": "Low-range neutron count", "variable": "core.source-range", "unit": "counts a second" }
+          ]
+        }
+      },
+      "contains": {
+        "count-as-expected": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Count as expected", "to": "../rods-40" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at least 29.5 %", "variable": "rod-position", "unit": "%", "at least": 29.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 30.5 %", "variable": "rod-position", "unit": "%", "at most": 30.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods, standing still for: at least 120 s", "variable": "rods-still-for", "unit": "s", "at least": 120 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at least 60 counts a second", "variable": "source-range", "unit": "counts a second", "at least": 60 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at most 85 counts a second", "variable": "source-range", "unit": "counts a second", "at most": 85 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-rods-have-not-stood-for": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The rods have not stood for 2 minutes yet", "to": "../rods-30" } },
+        "count-not-as-expected": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Count not as expected", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "rods-40": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Rods to 40%, and read the count",
+        "does": [
+          "Set \"Rods withdrawn, asked for\" to 40%. The rods need about 2 minutes.",
+          "Wait until they have stood still for 2 minutes. Then read the low-range count.",
+          "Regulating rods, withdrawn — 39.5 TO 40.5%.",
+          "Regulating rods, standing still — AT LEAST 120 s.",
+          "Low-range count — 105 TO 155 a second."
+        ],
+        "cautions": ["Expect about 127 a second."],
+        "otherwise": [
+          "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
+          "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
+            { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
+            { "label": "Low-range neutron count", "variable": "core.source-range", "unit": "counts a second" }
+          ]
+        }
+      },
+      "contains": {
+        "count-as-expected": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Count as expected", "to": "../rods-45" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at least 39.5 %", "variable": "rod-position", "unit": "%", "at least": 39.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 40.5 %", "variable": "rod-position", "unit": "%", "at most": 40.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods, standing still for: at least 120 s", "variable": "rods-still-for", "unit": "s", "at least": 120 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at least 105 counts a second", "variable": "source-range", "unit": "counts a second", "at least": 105 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at most 155 counts a second", "variable": "source-range", "unit": "counts a second", "at most": 155 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-rods-have-not-stood-for": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The rods have not stood for 2 minutes yet", "to": "../rods-40" } },
+        "count-not-as-expected": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Count not as expected", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "rods-45": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Rods to 45%, and read the count",
+        "does": [
+          "Set \"Rods withdrawn, asked for\" to 45%. The rods need about 1 minute.",
+          "Wait until they have stood still for 2 minutes. Then read the low-range count.",
+          "Regulating rods, withdrawn — 44.5 TO 45.5%.",
+          "Regulating rods, standing still — AT LEAST 120 s.",
+          "Low-range count — 190 TO 310 a second."
+        ],
+        "cautions": ["Expect about 240 a second."],
+        "otherwise": [
+          "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
+          "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
+            { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
+            { "label": "Low-range neutron count", "variable": "core.source-range", "unit": "counts a second" }
+          ]
+        }
+      },
+      "contains": {
+        "count-as-expected": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Count as expected", "to": "../rods-48" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at least 44.5 %", "variable": "rod-position", "unit": "%", "at least": 44.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 45.5 %", "variable": "rod-position", "unit": "%", "at most": 45.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods, standing still for: at least 120 s", "variable": "rods-still-for", "unit": "s", "at least": 120 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at least 190 counts a second", "variable": "source-range", "unit": "counts a second", "at least": 190 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at most 310 counts a second", "variable": "source-range", "unit": "counts a second", "at most": 310 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-rods-have-not-stood-for": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The rods have not stood for 2 minutes yet", "to": "../rods-45" } },
+        "count-not-as-expected": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Count not as expected", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "rods-48": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Rods to 48%, and read the count",
+        "does": [
+          "Set \"Rods withdrawn, asked for\" to 48%. The rods need about 40 seconds.",
+          "Wait until they have stood still for 2 minutes. Then read the low-range count.",
+          "Regulating rods, withdrawn — 47.5 TO 48.5%.",
+          "Regulating rods, standing still — AT LEAST 120 s.",
+          "Low-range count — 300 TO 1000 a second."
+        ],
+        "cautions": ["Expect about 480 a second.", "So near to critical the count goes on creeping up for many minutes."],
+        "otherwise": [
+          "1. IF the rods move, or have stood for less than 2 minutes, THEN wait.",
+          "2. IF the count is still not as expected then, THEN trip the reactor. It is not as it was reckoned."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" },
+            { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
+            { "label": "Low-range neutron count", "variable": "core.source-range", "unit": "counts a second" }
+          ]
+        }
+      },
+      "contains": {
+        "count-as-expected": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Count as expected", "to": "../critical" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at least 47.5 %", "variable": "rod-position", "unit": "%", "at least": 47.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 48.5 %", "variable": "rod-position", "unit": "%", "at most": 48.5 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods, standing still for: at least 120 s", "variable": "rods-still-for", "unit": "s", "at least": 120 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at least 300 counts a second", "variable": "source-range", "unit": "counts a second", "at least": 300 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Low-range neutron count: at most 1000 counts a second", "variable": "source-range", "unit": "counts a second", "at most": 1000 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-rods-have-not-stood-for": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The rods have not stood for 2 minutes yet", "to": "../rods-48" } },
+        "count-not-as-expected": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Count not as expected", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "critical": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Make the reactor critical",
+        "does": [
+          "Set \"Rods withdrawn, asked for\" to 51%.",
+          "Wait until the rods have stood still for 3 minutes.",
+          "Regulating rods, standing still — AT LEAST 180 s.",
+          "Start-up rate — AT LEAST 0.1.",
+          "Regulating rods, withdrawn — AT MOST 55%."
+        ],
+        "cautions": ["Critical means: the rods stand, and the neutrons go on rising by themselves."],
+        "otherwise": [
+          "1. IF the rods have stood for less than 3 minutes, THEN wait.",
+          "2. IF the rate is below 0.1 after that, THEN ask for 1% more. Wait 3 minutes again.",
+          "3. IF it is below 0.1 at 55% too, THEN trip the reactor. The reactor is not as it was reckoned."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods, standing still for", "variable": "core.rods-still-for", "unit": "s" },
+            { "label": "Start-up rate, powers of ten a minute", "variable": "core.startup-rate", "unit": "decades a minute" },
+            { "label": "Regulating rods withdrawn", "variable": "core.rod-position", "unit": "%" }
+          ]
+        }
+      },
+      "contains": {
+        "critical": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Critical", "to": "../rise" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods, standing still for: at least 180 s", "variable": "rods-still-for", "unit": "s", "at least": 180 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Start-up rate, powers of ten a minute: at least 0.1 decades a minute",
+                "variable": "startup-rate",
+                "unit": "decades a minute",
+                "at least": 0.1
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods withdrawn: at most 55 %", "variable": "rod-position", "unit": "%", "at most": 55 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "not-critical-yet": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not critical yet", "to": "../critical" } },
+        "not-critical-at-55": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Not critical at 55%", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "rise": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 8,
+        "label": "Let the neutrons rise to 0.3% power",
+        "does": [
+          "Remember where the rods stand: there the reactor was critical.",
+          "Ask for 2% more than that, 55% at most.",
+          "Wait until \"Neutrons, wide\" is at 0.3%. This takes about 20 minutes. Look every minute near the end.",
+          "Neutrons, wide — AT LEAST 0.3%.",
+          "Start-up rate — AT MOST 0.5."
+        ],
+        "cautions": ["The low-range count stops at 1000000 a second. From there on the wide range alone shows the rise."],
+        "otherwise": ["1. IF the rate is above 0.5 with the rods still, THEN ask for 1% less.", "2. IF the wide range is below 0.3%, THEN wait and look again."],
+        "reads": {
+          "list": [
+            { "label": "Neutron power, wide range", "variable": "core.wide-range", "unit": "%" },
+            { "label": "Start-up rate, powers of ten a minute", "variable": "core.startup-rate", "unit": "decades a minute" }
+          ]
+        }
+      },
+      "contains": {
+        "at-0-3-power": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "At 0.3% power", "to": "../hold" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Neutron power, wide range: at least 0.3 %", "variable": "wide-range", "unit": "%", "at least": 0.3 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Start-up rate, powers of ten a minute: at most 0.5 decades a minute",
+                "variable": "startup-rate",
+                "unit": "decades a minute",
+                "at most": 0.5
+              },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "still-rising": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Still rising", "to": "../rise" } }
+      }
+    },
+    "hold": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 9,
+        "label": "Slow the rise, then put the rods on automatic",
+        "does": [
+          "Put the rods back to where Step 7 found the reactor critical, as a rule 51%.",
+          "Wait until \"Neutrons, wide\" is at 1%. This takes 3 to 8 minutes.",
+          "Put \"Regulating rods\" on \"Automatic\".",
+          "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
+          "Core outlet, change in an hour — AT MOST 60°C."
+        ],
+        "cautions": ["From now on the rods let the lead that leaves the core warm by about 30°C an hour."],
+        "otherwise": [
+          "1. IF the rods are by hand and the start-up rate stays above 0.2, THEN ask for 1% less.",
+          "2. IF \"Automatic\" is refused, THEN power is below 1%. Wait. IF it no longer rises, THEN ask for 0.5% more.",
+          "3. IF the rods follow B AND \"By the assemblies\" agrees with A, THEN put \"Regulating rods follow\" on \"Thermometer A\".",
+          "4. IF the lead warms by more than 60°C an hour with the rods on automatic, THEN wait 10 minutes and look again."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods automatic, on thermometer A", "variable": "core.rods-on-a" },
+            { "label": "Core outlet, change in an hour", "variable": "core.outlet-change-per-hour", "unit": "dK" },
+            { "label": "Start-up rate, powers of ten a minute", "variable": "core.startup-rate", "unit": "decades a minute" },
+            { "label": "Core outlet, by the assemblies", "variable": "core.outlet-by-assemblies", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "on-automatic-warming-slowly": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "On automatic, warming slowly", "to": "../warm" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods automatic, on thermometer A: yes", "variable": "rods-on-a", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, change in an hour: at most 60 °C", "variable": "outlet-change-per-hour", "unit": "dK", "at most": 60 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "not-on-automatic-or-too-fast": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not on automatic, or too fast", "to": "../hold" } }
+      }
+    },
+    "warm": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 10,
+        "label": "Warm the lead until the unit follows the load",
+        "does": [
+          "Wait about 4 and a half hours. Look every half hour.",
+          "Core outlet, higher — AT LEAST 540°C.",
+          "Coldest lead anywhere — AT LEAST 380°C.",
+          "Hottest cladding — BELOW 600°C."
+        ],
+        "cautions": [
+          "The feedwater takes the heat by itself. The steam goes to the condenser through the bypass.",
+          "\"Load asked for\" stands at 15 MW since the trip. Leave it there."
+        ],
+        "otherwise": [
+          "1. IF the core outlet is below 540°C and warms by 20 to 40°C an hour, THEN wait.",
+          "2. IF the coldest lead falls below 380°C, THEN trip the reactor.",
+          "3. IF the hottest cladding reaches 600°C, THEN trip the reactor."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" },
+            { "label": "Hottest cladding", "variable": "core.cladding-temperature", "unit": "K" },
+            { "label": "Core outlet, change in an hour", "variable": "core.outlet-change-per-hour", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "the-lead-is-hot": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "The lead is hot", "to": "../grid" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, the higher of A and B: at least 540 °C (813.15 K)", "variable": "outlet-temperature", "unit": "K", "at least": 813.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hottest cladding: below 600 °C (873.15 K)", "variable": "cladding-temperature", "unit": "K", "below": 873.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-lead-warms-as-it-should": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The lead warms as it should", "to": "../warm" } },
+        "too-cold-or-too-hot": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Too cold or too hot", "goes on in": "LFR01-TRIP After a reactor trip" } }
+      }
+    },
+    "grid": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 11,
+        "label": "See the turbine take the steam",
+        "does": [
+          "Wait 10 to 20 minutes. The turbine runs up to 3000 turns a minute and goes on the grid by itself.",
+          "Generator — 12 TO 18 MW.",
+          "Core outlet, higher — 545 TO 555°C."
+        ],
+        "otherwise": ["1. IF the turbine is on its way up, THEN wait.", "2. IF it still stands after half an hour, THEN read the alarms of water and steam."],
+        "reads": {
+          "list": [
+            { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },
+            { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
+            { "label": "Speed of the turbine", "variable": "tg.speed", "unit": "rpm" }
+          ]
+        }
+      },
+      "contains": {
+        "on-the-grid-at-15-mw": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "On the grid at 15 MW", "to": "../load" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power of the generator: at least 12 MW", "variable": "electric-power", "unit": "MW", "at least": 12 },
+              "connected": ["../../../../plant/tg"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power of the generator: at most 18 MW", "variable": "electric-power", "unit": "MW", "at most": 18 },
+              "connected": ["../../../../plant/tg"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, the higher of A and B: at least 545 °C (818.15 K)", "variable": "outlet-temperature", "unit": "K", "at least": 818.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, the higher of A and B: at most 555 °C (828.15 K)", "variable": "outlet-temperature", "unit": "K", "at most": 828.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "not-yet": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not yet", "to": "../grid" } }
+      }
+    },
+    "load": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 12,
+        "label": "Raise the load to 30 MW",
+        "does": [
+          "Set \"Load asked for\" to 30 MW.",
+          "IF one steam generator is isolated, THEN set it to 34 MW instead. The generator then gives about a tenth less than asked.",
+          "Wait 5 to 15 minutes.",
+          "Generator — 28 TO 32 MW.",
+          "Core outlet, higher — 545 TO 555°C.",
+          "Coldest lead anywhere — AT LEAST 400°C."
+        ],
+        "otherwise": ["1. IF the load is still rising, THEN wait and look again.", "2. IF an alarm stands, THEN read what it asks for in the box \"The unit now\"."],
+        "reads": {
+          "list": [
+            { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },
+            { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "30-mw-on-the-grid": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "30 MW on the grid", "ends": true },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power of the generator: at least 28 MW", "variable": "electric-power", "unit": "MW", "at least": 28 },
+              "connected": ["../../../../plant/tg"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power of the generator: at most 32 MW", "variable": "electric-power", "unit": "MW", "at most": 32 },
+              "connected": ["../../../../plant/tg"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, the higher of A and B: at least 545 °C (818.15 K)", "variable": "outlet-temperature", "unit": "K", "at least": 818.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet, the higher of A and B: at most 555 °C (828.15 K)", "variable": "outlet-temperature", "unit": "K", "at most": 828.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 400 °C (673.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 673.15 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "not-yet": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not yet", "to": "../load" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/steam-generator",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: steam generator. Its readings are told as its meters show them.",
+  "variables": {
+    "heat": { "means": "Heat to the steam.", "sort": "number", "unit": "MW" },
+    "lead-outlet-temperature": { "means": "Lead leaving.", "sort": "number", "unit": "K" },
+    "coldest-tube-temperature": { "means": "Coldest tube surface.", "sort": "number", "unit": "K" },
+    "frozen-shut": { "means": "Lead side frozen shut.", "sort": "number", "unit": "%" },
+    "steam-temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
+    "pressure": { "means": "Steam pressure.", "sort": "number", "unit": "MPa" },
+    "feed-flow": { "means": "Feedwater flow.", "sort": "number", "unit": "kg/s" },
+    "steam-flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" },
+    "feed-valve-position": { "means": "Feedwater valve open.", "sort": "number", "unit": "%" },
+    "steam-valve-position": { "means": "Steam valve open.", "sort": "number", "unit": "%" },
+    "safety-valve-open": { "means": "Safety valve open.", "sort": "true or false" },
+    "isolated": { "means": "Isolated.", "sort": "true or false" },
+    "filling": { "means": "Fills with steam before its water.", "sort": "true or false" },
+    "feed-held-shut": { "means": "Held shut, lead too cold.", "sort": "true or false" },
+    "valve-stuck": { "means": "Valve does not follow.", "sort": "true or false" },
+    "stuck-behind-second": { "means": "Valve stuck, second one shut.", "sort": "true or false" },
+    "water-for-steam": { "means": "Water comes, not steam.", "sort": "true or false" },
+    "safety-valve-stuck": { "means": "Safety valve does not shut.", "sort": "true or false" },
+    "isolate": { "means": "Isolate.", "sort": "true or false" },
+    "missing-steam": { "means": "Water lost on the way.", "sort": "number", "unit": "kg/s" },
+    "tube-break": { "means": "Broken tube found.", "sort": "true or false" }
+  },
+  "actions": {
+    "set isolate": {
+      "means": "Isolate: \"Isolated\" or \"In service\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Isolated", "In service"] } }
+    }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "heat": "heat",
+        "lead-outlet-temperature": "lead-outlet-temperature",
+        "coldest-tube-temperature": "coldest-tube-temperature",
+        "frozen-shut": "frozen-shut",
+        "steam-temperature": "steam-temperature",
+        "pressure": "pressure",
+        "feed-flow": "feed-flow",
+        "steam-flow": "steam-flow",
+        "feed-valve-position": "feed-valve-position",
+        "steam-valve-position": "steam-valve-position",
+        "safety-valve-open": "safety-valve-open",
+        "isolated": "isolated",
+        "filling": "filling",
+        "feed-held-shut": "feed-held-shut",
+        "valve-stuck": "valve-stuck",
+        "stuck-behind-second": "stuck-behind-second",
+        "water-for-steam": "water-for-steam",
+        "safety-valve-stuck": "safety-valve-stuck",
+        "isolate": "isolate",
+        "missing-steam": "missing-steam",
+        "tube-break": "tube-break"
+      }
+    },
+    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
+  }
+}

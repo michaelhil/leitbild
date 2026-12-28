@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/lead-pump",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: lead pump. Its readings are told as its meters show them.",
+  "variables": {
+    "speed": { "means": "Speed.", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Lead flow.", "sort": "number", "unit": "kg/s" },
+    "driven": { "means": "Motor on.", "sort": "true or false" },
+    "runs-backwards": { "means": "Lead runs backwards, by more than 18 kg/s.", "sort": "true or false" },
+    "slow": { "means": "Far below speed asked for.", "sort": "true or false" },
+    "motor-load": { "means": "Motor load, of 30 kW.", "sort": "number", "unit": "%" },
+    "run": { "means": "Run.", "sort": "true or false" },
+    "speed-demand": { "means": "Speed asked for.", "sort": "number", "unit": "%" }
+  },
+  "actions": {
+    "set run": { "means": "Run: \"Run\" or \"Stop\".", "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } } },
+    "set speed demand": { "means": "Speed asked for, between 0 and 100 %.", "with": { "to": { "means": "Speed asked for.", "sort": "number", "unit": "%" } } }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "speed": "speed",
+        "flow": "flow",
+        "driven": "driven",
+        "runs-backwards": "runs-backwards",
+        "slow": "slow",
+        "motor-load": "motor-load",
+        "run": "run",
+        "speed-demand": "speed-demand"
+      }
+    },
+    "3d": { "body": "lead-coolant-pump", "size": [0.8, 0.8, 6.4] }
+  }
+}

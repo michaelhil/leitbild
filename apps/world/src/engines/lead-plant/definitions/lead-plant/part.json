@@ -1,0 +1,9 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part",
+  "means": "A part of the lead-cooled plant, whatever its sort. The engine of a unit moves all that are of it.",
+  "parameters": {
+    "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
+    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+  }
+}

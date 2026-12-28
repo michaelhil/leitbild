@@ -1,0 +1,14 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/sea-pumps",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: sea pumps. Its readings are told as its meters show them.",
+  "variables": {
+    "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
+    "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
+    "a-stands": { "means": "Sea pump A stands.", "sort": "true or false" },
+    "b-stands": { "means": "Sea pump B stands.", "sort": "true or false" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running", "a-stands": "a-stands", "b-stands": "b-stands" } } }
+}

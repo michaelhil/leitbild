@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/high-pressure-heater",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: high pressure heater. Its readings are told as its meters show them.",
+  "variables": { "outlet-temperature": { "means": "Water leaving.", "sort": "number", "unit": "K" } },
+  "visuals": { "text": { "shows": { "label": "label", "outlet-temperature": "outlet-temperature" } }, "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] } }
+}
