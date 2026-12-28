@@ -112,7 +112,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   })
   const tooMany = (one: Known): Refused | undefined =>
     [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && given.memory() < limits.memory ? undefined
-      : no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${Math.round(limits.runsOnAlone / 60)} minutes at the latest: try again then, or open one that is running.`)
+      : no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
@@ -127,7 +127,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       definitions: writingFor(one), code: forOneSession(given.code), files: given.files, logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
-    one.writtenAt = one.passedTo = now()
+    one.writtenAt = one.passedTo = one.came = now()
     return started
   }
 
@@ -176,7 +176,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       if (failure instanceof CannotGoOn) return failure.answer
       throw failure
     } finally {
-      one.busy -= 1
+      one.busy -= 1, one.came = now()
       const session = await one.held?.catch(() => undefined)
       if (session !== undefined) await settle(one, session)
     }

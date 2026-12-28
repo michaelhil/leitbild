@@ -24,10 +24,10 @@ KillSignal=SIGTERM
 TimeoutStopSec=90
 Restart=on-failure
 RestartSec=5s
-# Two sessions of a whole power plant at ten times the speed take 1.4 GB on a PC; not measured on this server yet. Of 1.4 GB on, the program
-# starts no more. Where the memory of the machine runs out before that, or its processors are all at work, the others go first:
-# the site as it was does not stand back for the sessions.
-MemoryMax=2G
+# For a server with 4 GB. Two sessions of a whole power plant at ten times the speed take 1.3 GB on a PC; not measured on this server yet.
+# Of 1.0 GB on, the program starts no more (`memory` in session-server/limits.ts). Where the memory of the machine runs out before that,
+# or its processors are all at work, the others go first: the site as it was does not stand back for the sessions.
+MemoryMax=1536M
 OOMScoreAdjust=500
 CPUWeight=50
 OOMPolicy=continue

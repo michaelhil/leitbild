@@ -97,8 +97,8 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
         },
       }
     },
-    /** Real seconds pass, in ticks as the program's. */
-    pass: async (seconds: number): Promise<void> => { for (let i = 0; i < Math.round(seconds * 10); i += 1) { real += 0.1; await sessions.tick() } },
+    /** Real seconds pass, in ticks as the program's; or in longer ones, as where the engines are slow. */
+    pass: async (seconds: number, tick = 0.1): Promise<void> => { for (let i = 0; i < Math.round(seconds / tick); i += 1) { real += tick; await sessions.tick() } },
     close: async (): Promise<void> => { clearInterval(ticks); await sessions.stop(); await server.stop(true); work.end() },
   }
 }

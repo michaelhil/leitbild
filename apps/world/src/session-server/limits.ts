@@ -15,8 +15,10 @@ export type ServerLimits = {
   readonly running: number
   /** The bytes of memory the server has in use from which on it starts no session and wakes none. */
   readonly memory: number
-  /** For how many real seconds a session runs on with nobody in it, and for how many a resting session is held. */
+  /** After how many real seconds with no agent looking a session rests, whatever its scenario says; it says less, or this. By the clock: a
+   *  session with slow engines counts its own seconds slower. An agent that holds a look open looks, a thinking AI in a role too. */
   readonly runsOnAlone: number
+  /** For how many real seconds a resting session is held. */
   readonly restsFor: number
   /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
   readonly writtenEvery: number
@@ -34,9 +36,9 @@ export type ServerLimits = {
 }
 /** Only totals over the whole server. Nobody is counted, by address or by name: a class of thirty sits behind one address, a name costs nothing to
  *  get anew, and one page may hold 40 frames. How many sockets there may be is the Host's to say: every page comes through it.
- *  `memory`: the unit has 2 GB. The largest session, four units of a power plant and the grid, begins with about 300 MB and takes about 650 at
- *  ten times the speed; so one started just below fits in too. Many begun slowly and then all sped up do not: then the unit's own limit ends
- *  the program, which starts again. */
+ *  `memory`: for a server with 4 GB, of which the unit takes 1.5. The largest session is four units of a power plant and the grid. On a PC the
+ *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
+ *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_400_000_000, runsOnAlone: 600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, filesHave: 8, filesHeld: 2, filesLetGo: 600, listed: 200, behind: 16_000_000,
 }

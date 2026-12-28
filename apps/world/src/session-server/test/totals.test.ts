@@ -11,7 +11,7 @@ beforeEach(async () => { place = await temporary() })
 afterEach(async () => { await running.close(); await place.clean() })
 const person = (name: string): typeof one => ({ name, sort: 'person' })
 const starts = (name: string, scenario = 'try/room'): Promise<Answer> => running.send(person(name), { do: 'start', scenario })
-const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.', instead: 'One that nobody looks at rests after 10 minutes at the latest: try again then, or open one that is running.' }
+const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.', instead: 'One that nobody looks at rests after 60 seconds at the latest: try again then, or open one that is running.' }
 
 test('thirty people at one address each start a session in two tabs, and none is refused', async () => {
   await begin()
@@ -72,10 +72,10 @@ test('where the memory is used up no session starts or wakes, those that run go 
   expect((await running.send(person('a'), { do: 'look', session: rests })).done).toBe(true)
 })
 
-test('a session whose scenario says that it runs on rests once nobody was in it for ten minutes, and goes on where it was', async () => {
-  expect(SERVER_LIMITS.runsOnAlone).toBe(600)
+test('a session whose scenario says that it runs on rests once nobody was in it for 60 seconds, and goes on where it was', async () => {
+  expect(SERVER_LIMITS.runsOnAlone).toBe(60)
   await place.write('said/try/long.json', JSON.stringify({ form: 'definition/1', name: 'try/long', means: 'It runs on.', of: 'try/room', session: { 'when left': { it: 'runs on' } } }))
-  await begin({ runsOnAlone: 60 })
+  await begin()
   const session = (await starts('one', 'try/long') as Done).session!
   const is = async (): Promise<unknown> => ((await running.send(one, { do: 'look' })) as unknown as { seen: { is: string }[] }).seen[0]!.is
   await running.pass(55)
@@ -93,4 +93,18 @@ test('a session whose scenario says that it runs on rests once nobody was in it 
   expect(back.done).toBe(true)
   // The 55 and 70 seconds, and the 60 alone.
   expect(back.time).toBeCloseTo(185, 0)
+})
+
+test('a session with slow engines rests after 60 seconds by the clock too, and not when its own count is full', async () => {
+  await place.write('said/try/thirty.json', JSON.stringify({ form: 'definition/1', name: 'try/thirty', means: 'It rests after 30 seconds.', of: 'try/room', session: { 'when left': { it: 'rests', after: 30 } } }))
+  await begin()
+  const session = (await starts('one', 'try/thirty') as Done).session!
+  const is = async (): Promise<unknown> => ((await running.send(person('one'), { do: 'look' })) as unknown as { seen: { is: string }[] }).seen[0]!.is
+  // Of each two seconds that a turn takes, the session counts a quarter of one: by its own count it would run on for four minutes.
+  await running.pass(56, 2)
+  expect(await is()).toBe('running')
+  await running.pass(8, 2)
+  expect(await is()).toBe('resting')
+  expect((await running.send(person('one'), { do: 'look', session })).done).toBe(true)
+  expect(await is()).toBe('running')
 })
