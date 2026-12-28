@@ -83,8 +83,13 @@ const unread = (on: Inside, engine: string, told: number, mayRead: (name: string
  *  engine whose program ended by itself. */
 export const call = async <T extends object>(on: Inside, does: () => Soon<T | Refusal>, program?: HeldProgram): Promise<T | Refusal> => {
   const orOver = (gave?: T | Refusal): T | Refusal | undefined => { const why = program?.over(); return why === undefined ? gave : { done: false, why } }
-  const runs = (async () => orOver() ?? does())().catch((failure: unknown): Refusal => ({ done: false, why: failure instanceof Error && failure.message === program?.notStarted() ? failure.message
-    : `its code failed: ${failure instanceof Error ? failure.message : String(failure)}` })).then(gave => orOver(gave)!)
+  const failed = (failure: unknown): Refusal => {
+    const words = failure instanceof Error ? failure.message : String(failure)
+    if (program !== undefined && words === program.notStarted()) return { done: false, why: words }
+    program?.tells(`its code failed: ${words}`)
+    return { done: false, why: program === undefined ? `its code failed: ${words}` : 'its code failed, and whoever runs the server is told why' }
+  }
+  const runs = (async () => orOver() ?? does())().catch(failed).then(gave => orOver(gave)!)
   const port = on.given['real time']
   if (port === undefined) return runs
   return new Promise(tell => {
@@ -104,7 +109,7 @@ export const end = async (on: Inside, all: Iterable<Runs>): Promise<void> => {
 export const startEngine = async (on: Inside, name: string): Promise<void> => {
   const says = on.copy.get(name)!.engine!.code, code = says === undefined ? undefined : saidOf(on.given.code, says)
   const none: Refusal = { done: false, why: says === undefined ? 'its definition names no code' : `the server has not got its code "${says}"` }
-  const named = on.copy.get(name)!.engine!.program, program = named && holdProgram(named, on.given.programs)
+  const named = on.copy.get(name)!.engine!.program, program = named && holdProgram(named, on.given)
   const started = code === undefined ? none : await call(on, () => code(readFor(on, name, program)), program), here = on.copy.get(name)!
   if (isRefusal(started)) await program?.end()
   on.copy.put(isRefusal(started) ? { ...here, engine: { ...here.engine!, stands: { time: on.time, why: started.why } } }
@@ -138,7 +143,11 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
       if (variable !== 'at' && saidOf(here.definition.variables, variable) === undefined)
         return `it gave "${variable}" of ${name}, and the definition ${here.of} has no such variable`
       const not = notOfSort(here, variable, x)
-      if (not !== undefined) return `what it gave of ${name} does not fit: ${not}`
+      if (not !== undefined) {
+        const program = copy.get(engine)!.runs?.program, words = `what it gave of ${name} does not fit: `
+        program?.tells(words + not)
+        return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says`)
+      }
       if (!same(x, here.variables[variable])) (now ??= { ...here.variables })[variable] = x
     }
     if (now !== undefined) copy.put({ ...here, variables: now })

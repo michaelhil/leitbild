@@ -17,7 +17,8 @@ for await (const bytes of process.stdin) {
     const [does, much] = line.split(' ')
     if (does === 'add' || does === 'thrice') { sum += Number(much) * (does === 'add' ? 1 : 3); process.stdout.write(sum + ' ' + process.pid + '\\n') }
     if (does === 'bye') await Bun.write('bye.txt', 'at ' + sum)
-    if (does === 'fall') { process.stderr.write('it starts\\nthe pump at ' + process.cwd() + ' is broken\\n'); process.exit(3) }
+    if (does === 'fall') { process.stderr.write('it goes on\\n'.repeat(20000) + 'made in /home/somebody/work\\n' + 'x'.repeat(9000) + '\\n'); process.exit(3) }
+    if (does === 'private') process.stdout.write('/home/somebody/work\\n')
   }
 }`
 /** It is told whole tenths: how real time is cut into steps differs in the last bit from one second to the next. */
@@ -36,6 +37,12 @@ export const engine = async read => {
       hasRead = true
       if (bytes === undefined) throw new Error('it is gone')
       rest += words.decode(bytes)
+    }
+    if (line.startsWith('private')) {
+      const words = rest.trim()
+      rest = ''
+      if (own.parameters.reads === 'gives it') return { sum: words }
+      throw new Error('no sum: ' + words)
     }
     const [sum, id] = rest.slice(0, rest.indexOf('\\n')).split(' ').map(Number)
     rest = rest.slice(rest.indexOf('\\n') + 1)
@@ -214,21 +221,61 @@ test('where the program is not there, or not the one that is named, the engine s
   expect(await why()).toBe(`The program "try/adder-1/lines.ts" on this server is not the one the definition names: it has the checksum sha256:${await sha256(join(programs, 'try/adder-1/lines.ts'))}, and sha256:${was} is named.`)
 }, 30_000)
 
-test.each(['adder', 'adder apart'])('with the code "%s" one that ends by itself or says nothing makes its engine stand, and is gone', async code => {
+/** Neither a look at the whole nor anything that is written of the session holds what its program said. */
+const nowhereSaid = async (): Promise<void> => {
+  const { seen: [{ name }] } = await running!.send(one, { do: 'look' }) as unknown as { seen: [{ name: string }] }
+  expect(JSON.stringify([await running!.send(one, { do: 'look', session: name, from: '/desk', component: '/' }), await running!.send(one, { do: 'look', session: name, from: '/desk', component: '/a' })])).not.toContain('somebody')
+  await running!.sessions.stop()
+  const written = await Promise.all([...new Bun.Glob('**/*').scanSync({ cwd: join(place.folder, 'data'), absolute: true })].map(path => Bun.file(path).text()))
+  expect(written.some(text => text.includes('"stands"'))).toBe(true)
+  expect(written.join('')).not.toContain('somebody')
+}
+
+test.each(['adder', 'adder apart'])('with the code "%s" one that ends by itself makes its engine stand, which says how it ended and not what it said', async code => {
   await define(code)
   const { look, request } = await begun()
   await running!.pass(1)
   const [a, b] = [await look('/a'), await look('/b')]
   await request('/a', 'set', { parameters: { says: 'fall' } })
   await running!.pass(1)
-  // No path of this server is in it.
-  expect((await look('/a')).engine.stands?.why).toBe('Its program ended by itself: the pump at try' + (process.platform === 'win32' ? '\\' : '/') + 'adder-1 is broken')
+  expect((await look('/a')).engine.stands?.why).toBe('Its program ended by itself, with exit code 3.')
+  // What it said of it is in the log of the server, the last few lines and no more, and nowhere else.
+  const log = running!.told.filter(words => words.includes('somebody'))
+  expect(log).toEqual([`the program "${LIST}" ended with exit code 3, and said last: it goes on | it goes on | it goes on | made in /home/somebody/work | ${'x'.repeat(500)}`])
   expect((await look('/b')).engine.stands).toBeUndefined()
+  process.kill(b.variables.id, 'SIGKILL')
+  while (isThere(b.variables.id)) await Bun.sleep(10)
+  await running!.pass(1)
+  // Windows knows no signal.
+  expect((await look('/b')).engine.stands?.why).toMatch(process.platform === 'win32' ? /^Its program ended by itself, with exit code \d+\.$/ : /^Its program ended by itself, by the signal SIGKILL\.$/)
+  await nowhereSaid()
+}, 30_000)
+
+test.each(['adder', 'adder apart'])('with the code "%s" one that says nothing makes its engine stand, and is gone', async code => {
+  await define(code)
+  const { look, request } = await begun()
+  await running!.pass(1)
+  const b = await look('/b')
   // An engine has 2 seconds here, and a call in a worker 3.
   await request('/b', 'set', { parameters: { says: 'nothing' } })
   await running!.pass(1)
   expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 2 seconds.')
-  expect([a, b].map(each => isThere(each.variables.id))).toEqual([false, false])
+  expect(isThere(b.variables.id)).toBe(false)
+}, 30_000)
+
+test.each(['adder', 'adder apart'])('with the code "%s" what a program says is told to no agent, neither where its engine throws it nor where it does not fit', async code => {
+  for (const [reads, why, log] of [['late', 'its code failed, and whoever runs the server is told why', 'its code failed: no sum: /home/somebody/work'],
+    ['gives it', 'what it gave of /a does not fit: "sum" is not of the sort its definition says', 'what it gave of /a does not fit: sum: "/home/somebody/work" is not a number']] as const) {
+    await running?.close()
+    await define(code, undefined, { reads })
+    const { session, look, request } = await begun()
+    await running!.pass(1)
+    await request('/a', 'set', { parameters: { says: 'private' } })
+    await running!.pass(1)
+    expect((await look('/a')).engine.stands?.why).toBe(why)
+    expect(running!.told).toContain(`an engine with the program "${LIST}" in the session ${session}: ${log}`)
+    await nowhereSaid()
+  }
 }, 30_000)
 
 test('its memory counts under the mark: with it in use up to there, no session starts', async () => {
@@ -243,7 +290,7 @@ test('its memory counts under the mark: with it in use up to there, no session s
 test('when the server ends hard, its programs end with it', async () => {
   // Windows ends them, whatever they do. Elsewhere their input ends, and the service of the server ends one that goes on all the same.
   await place.write('server.ts', `import { programsIn } from ${JSON.stringify(join(import.meta.dir, '../programs.ts'))}
-const program = await programsIn(${JSON.stringify(programs)}).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
+const program = await programsIn(${JSON.stringify(programs)}, () => {}).start({ file: '${LIST}', checksum: '${checksum}', list: true }, '${RUN}', ['lines.ts', '0', ${process.platform === 'win32' ? `'stays'` : ''}])
 await program.send(new TextEncoder().encode('add 1\\n'))
 process.stdout.write(await program.next())
 setInterval(() => {}, 1000)`)

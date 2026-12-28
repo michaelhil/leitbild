@@ -4,15 +4,18 @@
 // In that folder a program lies as its definition names it: `ld01/unit-12/edition.json` with `list` says under "files" the SHA-256 of every
 // file of that folder that belongs to it, and one of them is run. On Linux it must be allowed to run. It runs in the folder of the file
 // that is named, and is told nothing of this server. Its input ends when it is to end: then it has a second to do so by itself.
+// What it says of its faults goes to the log of this server, the last few lines of it, and to no agent: it may name whoever made it.
 
-import { readFileSync, realpathSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { expendableChild } from '@leitbild/module-runtime'
 import { type FileForm, type ProgramRuns } from '@leitbild/scenario'
 import { hashOf, once, readFilesOf } from './engine-code.ts'
 
-const ENDS_WITHIN = 1000, LONGEST_LINE = 500
+const ENDS_WITHIN = 1000, LONGEST_LINE = 500, LAST_LINES = 5
+/** Words that are not ours, for the log of this server: in one line, and no longer than that. */
+export const oneLine = (words: string): string => words.slice(0, LONGEST_LINE).replaceAll(/\p{Cc}+/gu, ' ').trim()
 const none = (file: string): Error => new Error(`This server has no program "${file}".`)
 
 /** What the system says of the memory these processes have in use, in bytes: one that is gone has none. */
@@ -30,8 +33,8 @@ const memoryOf = async (ids: readonly number[]): Promise<number> => {
   }, 0)
 }
 
-/** `folder`: where programs lie; left out, there are none. */
-export const programsIn = (folder: string | undefined) => {
+/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. */
+export const programsIn = (folder: string | undefined, tell: (words: string) => void) => {
   const running = new Map<number, ReturnType<typeof spawn>>(), hashed = once(hashOf), listed = once(readFilesOf)
   /** The path of a file that is there with this checksum. */
   const held = async (file: string, checksum: string): Promise<{ readonly path: string; readonly is: Awaited<ReturnType<typeof stat>> & { size: number; mtimeMs: number } }> => {
@@ -60,20 +63,20 @@ export const programsIn = (folder: string | undefined) => {
         try { return spawn(path, sent, cwd) } catch (failure) { throw new Error(`The program "${program.file}" does not run on this server: ${(failure as { code?: string }).code ?? 'it is no program here'}.`) }
       })()
       running.set(child.pid, child)
-      const said = lastLineOf(child.stderr), out = child.stdout.getReader()
+      const said = lastLinesOf(child.stderr), out = child.stdout.getReader()
       const ended = (async () => {
         const code = await child.exited
         running.delete(child.pid)
         // What it said of its faults may still be on its way; another process it left behind may hold that way open for ever.
         await Promise.race([said.whole, Bun.sleep(ENDS_WITHIN)])
-        // No path of this server is told to anybody: the folder is left out, however it is written.
-        const paths = [resolve(folder!), realpathSync(folder!)].flatMap(at => [at + sep, `${at.replaceAll('\\', '/')}/`]), last = paths.reduce((line, at) => line.replaceAll(at, ''), said.last())
-        return last === '' ? `it said nothing, and gave ${code}` : last
+        const how = child.signalCode ? `by the signal ${child.signalCode}` : `with exit code ${code}`, last = said.last()
+        if (last.length > 0) tell(`the program "${program.file}" ended ${how}, and said last: ${last.join(' | ')}`)
+        return how
       })()
       return {
         ended,
         send: async bytes => {
-          try { child.stdin.write(bytes); await child.stdin.flush() } catch (failure) { throw new Error(`its program takes nothing: ${await Promise.race([ended, Bun.sleep(ENDS_WITHIN).then(() => String(failure))])}`) }
+          try { child.stdin.write(bytes); await child.stdin.flush() } catch (failure) { await Promise.race([ended, Bun.sleep(ENDS_WITHIN)]); throw failure }
         },
         next: async () => {
           const { value, done } = await out.read()
@@ -100,16 +103,17 @@ const spawn = (path: string, sent: readonly string[], cwd: string) => {
   const env = Object.fromEntries(['PATH', 'SystemRoot', 'TEMP', 'TMPDIR'].flatMap(name => (process.env[name] === undefined ? [] : [[name, process.env[name]!]])))
   return Bun.spawn(expendableChild([path, ...sent]), { cwd, env, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe', windowsHide: true })
 }
-/** Reads all of it, and holds the last line that says something. */
-const lastLineOf = (stream: ReadableStream<Uint8Array>) => {
-  let line = '', last = ''
+/** Reads all of it, and holds the last lines that say something. */
+const lastLinesOf = (stream: ReadableStream<Uint8Array>) => {
+  let line = '', last: string[] = []
+  const held = (lines: readonly string[]): string[] => [...last, ...lines.map(oneLine).filter(one => one !== '')].slice(-LAST_LINES)
   const decoder = new TextDecoder()
   const whole = (async () => {
     for await (const bytes of stream) {
       const lines = (line + decoder.decode(bytes, { stream: true })).split(/\r?\n/)
       line = lines.pop()!.slice(-LONGEST_LINE)
-      last = lines.findLast(one => one.trim() !== '')?.trim().slice(0, LONGEST_LINE) ?? last
+      last = held(lines)
     }
   })().catch(() => undefined)
-  return { whole, last: () => line.trim() || last }
+  return { whole, last: (): readonly string[] => held([line]) }
 }

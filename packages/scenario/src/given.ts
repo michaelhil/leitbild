@@ -26,7 +26,8 @@ export type RealTime = {
  *  fails, as `partOf` says it. `listed`: not the file itself is read, which is a list, but this one of those it says. */
 export type PartOfFile = { readonly from?: number; readonly to?: number; readonly listed?: string }
 
-/** `ended`: kept once it has ended, with the last line it said of its faults, and before `next` gives undefined. `end`: kept once it is gone. */
+/** `ended`: kept once it has ended, and before `next` gives undefined, with how: `with exit code 3`, or `by the signal SIGSEGV`. Agents are
+ *  told it: no word of the program is in it. `end`: kept once it is gone. */
 export type ProgramRuns = Omit<Program, 'file'> & { readonly ended: Promise<string>; readonly end: () => Promise<void> }
 
 export type Given = {
@@ -39,6 +40,8 @@ export type Given = {
   /** Starts a program that a definition names under `engine`, held to its checksum and, of a list, to that of each file; `which` of them
    *  is run. It fails in the words the engine then stands with. Left out: the server has none. */
   readonly programs?: (program: FileForm, which: string | undefined, sent: readonly string[]) => Promise<ProgramRuns>
+  /** What only whoever runs the server is told: why an engine failed whose work a program does. */
+  readonly tells?: (words: string) => void
   /** The name of the session: one part. The server gives it (55). */
   readonly name: string
   /** Who starts it (83). */
