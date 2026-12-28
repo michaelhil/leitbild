@@ -1,7 +1,8 @@
 // The panel of a grid, from what a desk sees: how the grid is, and what a trip does to it.
 import { afterAll, expect, test } from 'bun:test'
 import { type Compared, type Outage, type Screened, besideEachOther, doesInWords, loadingInWords, lostInWords, remedyInWords, remedyOf, sentFor, sentToTry, sumsInWords } from '../outages.ts'
-import { balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
+import { stagesOf } from '../stages.ts'
+import { alarmsAlone, balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
 import { type Held, given, gridSeen, wordsOf } from './seen-by.ts'
 import { onDisk, sooner, start } from './start.ts'
 
@@ -114,4 +115,31 @@ test('an outage and a remedy are said in words, and before stands beside after',
   const sums = { screened: 1243, 'with overloads': 40, 'that split the grid': 7, overloads: 90, 'overloaded now': 3, 'loaded most now': line(131, 131) }
   expect(besideEachOther({ before: sums, after: { ...sums, 'with overloads': 12, 'overloaded now': 4, outages: [] } }, false).map(({ says, before, after, is }) => [says, before, after, is])).toEqual([
     ['Lines overloaded now', '3', '4', 'worse'], ['Loaded most now', '131 %', '131 %', 'the same'], ['Outages that overload a line', '40', '12', 'better'], ['Overloads over all outages', '90', '90', 'the same'], ['Outages that split the grid', '7', '7', 'the same']])
+})
+
+test('a stage of load shedding that has acted is served again and then made ready, with a button only where that may be requested', async () => {
+  const row = (stage: string, is: string, off = 0) => ({ island: 'a', stage, below: 48.8, sheds: 0.05, is, off })
+  const all = new Map([held('/g', {}), held('/g/buses/a', { called: 'Rana 420 kV' }), held('/g/islands', { stages: { list: [row('stage-1', 'operated', 1204), row('stage-2', 'disarmed'), row('stage-3', 'armed')] } })])
+  const stages = stagesOf({ all, may: () => true }, '/g')
+  expect(stages.map(({ stage, below, sheds, off, says, next }) => [stage, below, sheds, off, says, next?.says])).toEqual([['stage 1', '48.8 Hz', '5 %', '1,204 MW', 'has acted', 'Serve it again'], ['stage 2', '48.8 Hz', '5 %', '0 MW', 'not ready', 'Make it ready'], ['stage 3', '48.8 Hz', '5 %', '0 MW', 'ready', undefined]])
+  expect(stages.map(({ next }) => next && [next.action, next.sent])).toEqual([['restore stage', { island: 'a', stage: 'stage-1' }], ['rearm stage', { island: 'a', stage: 'stage-2' }], undefined])
+  expect(stagesOf({ all, may: () => false }, '/g').every(({ next }) => next === undefined)).toBe(true)
+  expect(stagesOf({ all: new Map(), may: () => true }, '/g')).toEqual([])
+  const drawn = (may: boolean) => wordsOf('Stages', { given: { ...seen(all), may: () => may } })
+  expect(await drawn(true)).toContain('Serve it again')
+  expect(await drawn(false)).not.toContain('Serve it again')
+})
+
+test('the alarms of the grid stand in the list of every engine, without those of the units beside it, and the map goes to what one is about', async () => {
+  const of = (name: string, its: string, more: object, contains: readonly string[] = []) => [name, { name, of: its, contains, ...more }] as unknown as [string, Held]
+  const alarm = (label: string, about: string) => ({ parameters: { label, priority: 'warning', about }, variables: { standing: true, acknowledged: false, since: 60, why: '112 % of its rating.' } })
+  const all = new Map([
+    held('/g', {}), of('/g/alarms', 't/alarms#1', { variables: { standing: 1, 'not acknowledged': 1 } }, ['/g/alarms/x']), of('/g/alarms/x', 't/alarm#1', alarm('A line carries too much', '/g/lines/a')), held('/g/lines/a', { called: 'A' }),
+    of('/unit/alarms', 't/alarms#1', {}, ['/unit/alarms/y']), of('/unit/alarms/y', 't/alarm#1', alarm('A pump stands', '/unit/pump')),
+  ])
+  const list = { form: 'definition/1', name: 't/alarms#1', means: 'Alarms.', visuals: { panel: { code: 'alarms' } } }, its = { ...seen(all), definitions: new Map([['t/alarms#1', list]]) as never, may: () => true }
+  expect([...alarmsAlone(its, '/g/alarms').keys()]).not.toContain('/unit/alarms')
+  const words = await wordsOf('AlarmList', { given: { ...its, toMap: (name: string) => (name === '/g/lines/a' ? () => undefined : undefined) } })
+  for (const says of ['1 open, 1 not acknowledged', 'A line carries too much', '112 % of its rating.', 'Acknowledge', 'On the map']) expect(words).toContain(says)
+  expect(words).not.toContain('A pump stands')
 })

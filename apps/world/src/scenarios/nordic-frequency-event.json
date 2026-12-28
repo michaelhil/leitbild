@@ -91,7 +91,7 @@
           "parameters": {
             "number": 3,
             "label": "Follow the fall",
-            "say": "Read the lowest frequency in the panel of the grid. For the time at which it was reached, read the lines of the log on its card, not what stood on the page for a moment."
+            "say": "In the panel of the grid, below the frequency, read how low it fell since the loss, and when."
           }
         },
         "restoration": {

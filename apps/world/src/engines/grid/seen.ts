@@ -4,6 +4,10 @@ import type { PanelGiven } from '../../views/panel.ts'
 import { definitionOf } from '../../views/scenario/shown.ts'
 import { inWords, visualOf } from '../../views/visuals.ts'
 
+/** All that is seen but the other lists of alarms: the panel of alarms gathers every list it is given. */
+export const alarmsAlone = ({ all, definitions }: Pick<PanelGiven, 'all' | 'definitions'>, list: string): PanelGiven['all'] =>
+  new Map([...all].filter(([name, held]) => name === list || visualOf(definitionOf(held, definitions), 'panel')?.code !== 'alarms'))
+
 type Held = PanelGiven['held']
 type All = PanelGiven['all']
 /** One component in a list: what it is called, and what is to be read of it there. */
