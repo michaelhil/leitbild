@@ -94,6 +94,13 @@ export const linesIn = (said: Data | undefined): readonly (readonly Point[])[] =
     return [{ at: point.at, ...(name === undefined ? {} : { name }) }]
   })]
 }
+/** The areas inside these lines, each closed; a line of fewer than three points has nothing inside it. */
+export const areasOf = (lines: ReturnType<typeof linesIn>): [number, number][][][] => lines.flatMap(points => {
+  const ring = points.map(({ at }): [number, number] => [at.lon, at.lat]), first = ring[0], last = ring.at(-1)
+  if (first === undefined || last === undefined) return []
+  const closed = first[0] === last[0] && first[1] === last[1] ? ring : [...ring, first]
+  return closed.length < 4 ? [] : [[closed]]
+})
 /** Where it goes on to after its way now, as a line from there: the places of a list, in their order. The same data for the same list. */
 const onwards = new WeakMap<object, Data>()
 export const onwardIn = (said: Data | undefined): Data | undefined => {

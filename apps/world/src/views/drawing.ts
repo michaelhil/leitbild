@@ -6,6 +6,7 @@
 //   symbol, colour   of the plain mark; each may stand under `shows` instead, and then follows a variable.
 //   shows   for the plain mark also `label`, `heading` in degrees from true north, and `line`: data as {"points": [{"at": {"lon", "lat"}}]},
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
+//           With `"filled": true` in the visual the line is the edge of an area, and what is inside has its colour too, thinly.
 //           `onward`: where it goes after that, as {"list": [{"lon", "lat"}, …]} with the place its `line` leads to first: thin and straight, for the
 //           way there is not worked out yet. `arrives`: the time at which it will be there, said after its name as "3 min".
 //   states  what the data says that `state` under `shows` follows: {"waits": {"says": "Call waits", "sign": "!", "colour": "#b3421f"}, …}. The plain

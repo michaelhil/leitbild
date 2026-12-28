@@ -40,7 +40,7 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
-      way.show(line, colour), onwards.show(onwardIn(onward), colour)
+      way.show(line, colour, visual.filled === true), onwards.show(onwardIn(onward), colour)
     },
     aside: aside => {
       const [x, y] = aside?.by ?? [0, 0]
