@@ -10,7 +10,7 @@
   import { KEYS, type Hands, createHands, orderOf } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { EYE, type Eye, bodyOf, eyeOf, visual3d } from './visual.ts'
+  import { type Eye, bodyOf, eyeOf, eyeOver, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
@@ -87,7 +87,8 @@
     if (watch === undefined || held === undefined) { wrong = `None of your roles sees ${name}.`; return }
     if (held.role !== undefined) return opensFrom(name, watch)
     const definition = held.of === undefined ? undefined : await client.definition(held.of)
-    if (bodyOf(visual3d(definition), held) !== undefined) along = { name, eye: EYE }
+    const body = bodyOf(visual3d(definition), held)
+    if (body !== undefined) along = { name, eye: eyeOver(body) }
   }
 
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
@@ -149,7 +150,7 @@
       </section>
     {/if}
     {#if others.some(({ name }) => name !== along?.name)}
-      <section aria-label="Go along with"><h2>Go along with</h2><div class="many">{#each others.filter(({ name }) => name !== along?.name) as one (one.name)}<button type="button" onclick={() => { along = { name: one.name, eye: EYE } }}>{one.label}</button>{/each}</div></section>
+      <section aria-label="Go along with"><h2>Go along with</h2><div class="many">{#each others.filter(({ name }) => name !== along?.name) as one (one.name)}<button type="button" onclick={() => { void opensAt(one.name) }}>{one.label}</button>{/each}</div></section>
     {/if}
     {#if roles.length > 0}<details open={watches.length === 0} ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>Roles</summary><Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} holders={role => (void told, holdersOf(role, all, watches))} /></details>{/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}

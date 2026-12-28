@@ -1,17 +1,18 @@
 // What the view holds of a session: the body of each component that is somewhere, and the places it was told of it. It is told by open
 // looks alone, and is asked for each picture what to draw. No page, no map and no session in it.
-import type { Definition } from '@leitbild/scenario'
+import type { Definition, Visual } from '@leitbild/scenario'
 import { type Held, placeOf } from '@leitbild/view'
 import { type Definitions, calledIn, definitionOf } from '../scenario/shown.ts'
-import { dataOf, isLonLat, visualOf } from '../visuals.ts'
+import { dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
 import { type Place, createMoment, createWay } from './between.ts'
 import { type Body, bodyOf, momentOf, visual3d } from './visual.ts'
 
 export type Drawn = { readonly name: string; readonly body: Body; readonly place: Place }
-/** Where a component is now; one that says no place of its own is nowhere, and is not drawn, also where what it is in has one. */
-const standsAt = (held: Held): Place | undefined => {
-  const at: unknown = dataOf(held, 'at') === undefined ? undefined : placeOf(held)
-  return isLonLat(at) ? { lon: at.lon, lat: at.lat, turn: (at as { readonly turn?: number }).turn ?? 0 } : undefined
+/** Where a component is now; one that says no place of its own is nowhere, and is not drawn, also where what it is in has one. A heading
+ *  that its visual shows is how it is turned: to the right from north, as a vessel tells it. */
+const standsAt = (held: Held, visual?: Visual): Place | undefined => {
+  const at: unknown = dataOf(held, 'at') === undefined ? undefined : placeOf(held), { heading } = visual === undefined ? {} : followed(visual, held)
+  return isLonLat(at) ? { lon: at.lon, lat: at.lat, turn: typeof heading === 'number' ? -heading : (at as { readonly turn?: number }).turn ?? 0 } : undefined
 }
 
 export const createShown = (behind?: number) => {
@@ -22,7 +23,7 @@ export const createShown = (behind?: number) => {
       moment.hear(time, now)
       for (const name of ways.keys()) if (!all.has(name)) ways.delete(name)
       for (const [name, held] of all) {
-        const visual = visual3d(definitionOf(held, definitions)), body = bodyOf(visual, held), place = body && standsAt(held)
+        const visual = visual3d(definitionOf(held, definitions)), body = bodyOf(visual, held), place = body && standsAt(held, visual)
         if (body === undefined || place === undefined) { ways.delete(name); continue }
         const way = ways.get(name)?.way ?? createWay()
         way.hear(momentOf(visual, time), place)

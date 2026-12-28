@@ -4,6 +4,7 @@
 //   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
 //     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`
 //     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first
+//     heading under `shows`: how it is turned, to the right from north, where its place does not say it
 //     colour  its paint
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
 //     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
@@ -31,6 +32,8 @@ export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined
 }
 /** The moment a place told at `time` is of. */
 export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)
+/** The same, from so much farther away as the component is longer than a car or a van: else the eye would be inside a ship. */
+export const eyeOver = (body: Body | undefined): Eye => { const times = Math.max(1, (body?.long ?? 0) / 10); return { back: EYE.back * times, up: EYE.up * times, ahead: EYE.ahead * times } }
 export const eyeOf = (visual: Visual | undefined): Eye | undefined => {
   const said = visual?.eye as { readonly [name: string]: Data } | undefined
   return said === undefined ? undefined : { ...EYE, ...Object.fromEntries(Object.entries(said).filter(([, x]) => typeof x === 'number')) }

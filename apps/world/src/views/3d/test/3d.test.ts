@@ -9,7 +9,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHands, orderOf } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { eyeOf, visual3d } from '../visual.ts'
+import { EYE, eyeOf, eyeOver, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -149,4 +149,13 @@ test('keys are orders, two against each other are none; each corner of a body li
   expect(metresFrom(from, ahead).map(x => Math.round(x * 100) / 100 + 0)).toEqual([-10, 0])
   const corners = cornersOf([{ name: 'a', body: { long: 4, wide: 2, high: 1.5, colour: '#ff0000' }, place: { ...from, turn: 90 } }], from), xs = corners.filter((_, i) => i % 6 === 0), ys = corners.filter((_, i) => i % 6 === 1)
   expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map(x => Math.round(x * 10) / 10)).toEqual([-2, 2, -1, 1])
+})
+
+test('what tells a heading is drawn turned so: the heading goes to the right from north, and a turn to the left', () => {
+  const ship = { form: 'definition/1', name: 'ship', means: 'A ship.', visuals: { '3d': { size: [140, 20, 14], shows: { heading: 'heading' } } } } as unknown as Definition
+  const view = createShown(), at = { lon: 10.5, lat: 59.4 }
+  view.hear(new Map([['/ship', { name: '/ship', of: 'ship', at, where: at, variables: { heading: 90 }, contains: [] }]]) as never, new Map([['ship', ship]]), 0, 0)
+  expect(view.at(0)[0]).toMatchObject({ name: '/ship', body: { long: 140, wide: 20, high: 14 }, place: { ...at, turn: -90 } })
+  expect(eyeOver(view.at(0)[0]!.body).back).toBeGreaterThan(140)
+  expect(eyeOver({ long: 4.5, wide: 1.8, high: 1.5, colour: '#000000' })).toEqual(EYE)
 })
