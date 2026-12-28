@@ -46,5 +46,12 @@ export const writeAddress = ({ guide, ...said }: Address): string => {
  *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */
 export const norwayAddress = (page: string, session: string, role: { readonly name: string; readonly 'at most'?: number | null | undefined }): string =>
   `${page}?session=${encodeURIComponent(session)}${role['at most'] === 1 ? '' : `&role=${encodeURIComponent(role.name).replaceAll('%2F', '/')}`}`
+/** The names of the views this page leads to. `ordinary`: the one an address opens that names none. */
+export type Views = { readonly ordinary: string; readonly in3d: string }
+/** From the view that shows to the other one: the same session, from the same role. */
+export const otherView = (views: Views, { view, session, role }: { readonly view: string; readonly session: string; readonly role: string | undefined }): { readonly words: string; readonly address: string } => {
+  const is3d = view === views.in3d
+  return { words: is3d ? 'In the ordinary view' : 'In 3D', address: writeAddress({ session, ...(role === undefined ? {} : { role }), view: is3d ? views.ordinary : views.in3d }) }
+}
 /** Where a view shows a session from a role. */
 export const viewAddress = (view: string, session: string, role: string): string => `/views/${encodeURIComponent(view)}/${writeAddress({ session, role })}`
