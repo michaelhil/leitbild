@@ -124,7 +124,7 @@ const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-st
   'heaters-lost': order('VESSEL.heatersLost', true), 'heaters-back': order('VESSEL.heatersLost', false),
   'tube-breaks': order('SG1.tubeBroken', true),
   'air-gets-in': order('OX.airLeak', true), 'air-stops': order('OX.airLeak', false),
-  'slag-loosens': order('CORE.slagLoosens', true),
+  'slag-loosens': order('CORE.slagLoosens', true), 'vessel-leaks': order('COLD.vesselLeaks', true),
   'oxygen-sensor-off': order('OX.sensorDrifts', true), 'oxygen-sensor-changed': order('OX.sensorDrifts', false),
   'argon-lost': order('VESSEL.argonLost', true), 'argon-back': order('VESSEL.argonLost', false),
   'argon-valve-sticks': order('VESSEL.argonValveSticks', true), 'argon-valve-free': order('VESSEL.argonValveSticks', false),
