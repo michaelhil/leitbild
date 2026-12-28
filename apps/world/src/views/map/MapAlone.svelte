@@ -28,7 +28,7 @@
       if (opens !== undefined) map.opensAt(opens)
       opened = true
     }
-    map.show(onMap(all, definitions), new Set())
+    map.show(onMap(all, definitions, its.time), new Set())
   })
   $effect(() => saysHow(screen, now, drawn))
 </script>

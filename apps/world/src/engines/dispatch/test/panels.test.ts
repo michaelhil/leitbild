@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
+import { nameOn } from '../../../views/scenario/fan.ts'
+import { linesIn, onMap, onwardIn } from '../../../views/scenario/shown.ts'
 import { stateOf } from '../../../views/scenario/states.ts'
 import { followed, visualOf } from '../../../views/visuals.ts'
 import { marksIn } from '../drawings/marks.ts'
@@ -264,4 +266,21 @@ test('how it went is counted for each priority: in time, late, still waiting, an
   expect([all.calls, all.inTime + all.late + all.waits + all.missed]).toEqual([6, 6])
   expect(each.map(outcomeInWords)).toEqual(['5 calls: 1 reached in time, 1 late, 2 still wait (1 overdue), 1 closed with no unit there; first unit there after 7:00 on average, 10:00 at most', '1 call: 1 reached; first unit there after 15:00'])
   expect(outcomeInWords(outcomesOf([], 0).all)).toBe('0 calls: 0 reached')
+})
+test('on the map a unit says after its name in how long it is there, and where it goes on to is a line from there', async () => {
+  const { session, act, look } = await start('halden-emergency', '/instructor'), AMB = '/exercise/ambulance/amb-4', CALL = '/exercise/calls/tistedal-fall', CLINIC = '/exercise/halden-clinic'
+  const drawn = async (time: number) => { const { contains: _, ...own } = (await look(AMB)).seen as unknown as Seen; return onMap(new Map([[AMB, { ...own, name: AMB, contains: [] } as Held]]), new Map([[own.of!, whole(own.of!)]]), time)[0]! }
+  expect(nameOn(await drawn(0))).toBe('A4'); expect((await drawn(0)).follows.onward === undefined || linesIn(onwardIn((await drawn(0)).follows.onward))[0]!.length === 0).toBe(true)
+  expect(await act(AMB, 'order', { to: [CALL, CLINIC], stops: { list: [{ lon: 11.39, lat: 59.13 }] } })).toMatchObject({ done: true })
+  await session.pass(5)
+  const now = await drawn(5), [way] = linesIn(now.follows.line), [onward] = linesIn(onwardIn(now.follows.onward))
+  expect(nameOn(now)).toMatch(/^A4 · \d+ (s|min)$/)
+  // It begins where the way under way ends: the call, then the site, then the mere place.
+  expect(onward).toHaveLength(3); expect(onward!.at(-1)!.at).toEqual({ lon: 11.39, lat: 59.13 })
+  expect([Math.abs(onward![0]!.at.lon - way!.at(-1)!.at.lon) < 1e-4, Math.abs(onward![0]!.at.lat - way!.at(-1)!.at.lat) < 1e-4]).toEqual([true, true])
+  // The same data while it is the same in words, so that nothing is drawn again for it.
+  const { arrives } = now.follows, held = { name: AMB, of: 'one', contains: [], variables: { at: { lon: 11, lat: 59 }, 'arrives at': arrives! } } as unknown as Held, at = (time: number) => onMap(new Map([[AMB, held]]), new Map([['one', whole('dispatch/unit')]]), time)[0]!
+  const far = Number(arrives) - 600
+  expect(at(far)).toBe(at(far + 1)); expect([at(far).arrivesIn, at(far + 300).arrivesIn, at(far + 580).arrivesIn, at(far + 700).arrivesIn]).toEqual(['10 min', '5 min', '20 s', '0 s'])
+  expect(onwardIn(now.follows.onward)).toBe(onwardIn(now.follows.onward)); expect(onwardIn({ points: [] })).toBeUndefined()
 })

@@ -6,6 +6,8 @@
 //   symbol, colour   of the plain mark; each may stand under `shows` instead, and then follows a variable.
 //   shows   for the plain mark also `label`, `heading` in degrees from true north, and `line`: data as {"points": [{"at": {"lon", "lat"}}]},
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
+//           `onward`: where it goes after that, as {"list": [{"lon", "lat"}, …]} with the place its `line` leads to first: thin and straight, for the
+//           way there is not worked out yet. `arrives`: the time at which it will be there, said after its name as "3 min".
 //   states  what the data says that `state` under `shows` follows: {"waits": {"says": "Call waits", "sign": "!", "colour": "#b3421f"}, …}. The plain
 //           mark has that colour and that sign, a letter or a shape, and the page says what the signs mean (scenario/states.ts). `over`:
 //           it is done with, and its mark is faint. `if`: names under `shows`; while one of those data is set it is in this state, whatever
@@ -38,7 +40,9 @@ export type Shown = { readonly name: string; readonly visual: Visual; readonly f
   readonly ends?: readonly LonLat[]
   /** What says that it is off, as "No power", and what stands in alarm about it or about something in it (at-a-glance.ts). A drawing
    *  shows both so that they are seen without a click. */
-  readonly off?: string; readonly alarmed?: Alarmed }
+  readonly off?: string; readonly alarmed?: Alarmed
+  /** How long it needs until it is where it goes, as "3 min". */
+  readonly arrivesIn?: string }
 /** `pointed`: something on the page points at it now, as a guide does. */
 export type Drawing = {
   show(shown: Shown, pointed: boolean): void; takeAway(): void

@@ -110,7 +110,7 @@
   },
   "visuals": {
     "map": {
-      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "state": "does", "by hand": "by hand", "stopped": "stopped" },
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "onward": "plan", "arrives": "arrives at", "state": "does", "by hand": "by hand", "stopped": "stopped" },
       "colour": "#1f6f8b",
       "states": {
         "driven": { "says": "Unit is driven by its crew", "sign": "H", "colour": "#00697a", "if": ["by hand"] },
