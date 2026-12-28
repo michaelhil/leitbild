@@ -9,7 +9,7 @@ import { builtOn } from './built.ts'
 import { carriedOut, no } from './orders.ts'
 import { createRun, DISPATCHER, type Run, type RunState } from './run.ts'
 import { variablesOf } from './told.ts'
-import { desksOf, isTaken, lineOf, lineSaid, rolesIn, type Train, trainsOf } from './trains.ts'
+import { cabsIn, desksOf, isTaken, lineOf, lineSaid, type Train, trainsOf } from './trains.ts'
 
 /** What the engine leaves when it is kept: when its run began, what each train said then, and the run. */
 type Left = { readonly from: number; readonly trains: { readonly [name: string]: string }; readonly run: RunState }
@@ -33,7 +33,7 @@ export const engine: EngineCode = async started => {
   const line = await lineOf(started).catch(refused)
   return isRefusal(line) ? line : orRefuse(() => begunOn(started, line))
 }
-const begunOn = (started: Read, { net, trip }: Awaited<ReturnType<typeof lineOf>>): Engine => {
+const begunOn = (started: Read, { net, shape, trip }: Awaited<ReturnType<typeof lineOf>>): Engine => {
   const said = lineSaid(started), left = started.component(started.engine)!.variables.run as unknown as Left | null | undefined
   const from = left?.from ?? started.computedTo, trains = trainsOf(started, net, from, trip)
   if (left && !alike(left.trains, saidBy(trains))) throw new Error('its run is of other trains than there are now')
@@ -43,7 +43,7 @@ const begunOn = (started: Read, { net, trip }: Awaited<ReturnType<typeof lineOf>
   const now = begun(left?.run)
   let isBuilt = Boolean(left)
   /** The trains with the cabs they have now. */
-  const present = (read: Read): readonly Train[] => trains.map(train => ({ ...train, cabs: rolesIn(read, train.name) }))
+  const present = (read: Read): readonly Train[] => trains.map(train => ({ ...train, cabs: cabsIn(read, train.name) }))
   /** Why the engine cannot go on with what was changed: the run is of the line and the trains it began with. */
   const changed = (read: Read): Refusal | undefined => {
     const anew = no('A line runs with the trains it began with.', 'Take the line out, and take it in again with the trains as they should be: it then begins anew.')
@@ -61,7 +61,7 @@ const begunOn = (started: Read, { net, trip }: Awaited<ReturnType<typeof lineOf>
       const all = present(read), until = Math.floor((to - from) * 1_000 / STEP_MS + 1e-6) * STEP_MS
       tellRoles(now, read, all)
       while (now.railway.state.t < until) now.step()
-      const variables = variablesOf(now, all, read, from)
+      const variables = variablesOf(now, all, read, from, shape)
       if (isBuilt) return { variables }
       isBuilt = true
       // What is not there yet gets its first variables with being taken in.
@@ -74,8 +74,9 @@ const begunOn = (started: Read, { net, trip }: Awaited<ReturnType<typeof lineOf>
       // What is only tried is carried out on a run of its own, which is then let go.
       const all = present(read), run = request.tried ? begun(structuredClone(now.save())) : now
       tellRoles(run, read, all)
-      const did = carriedOut(request, read, run, all)
-      return 'done' in did ? did : { done: true, told: `${did.told}.`, variables: variablesOf(run, all, read, from) }
+      const did = carriedOut(request, read, run, all, shape)
+      // An action that only tells changes nothing.
+      return 'done' in did ? did : did.tells !== undefined ? { done: true, told: `${did.told}.`, tells: did.tells } : { done: true, told: `${did.told}.`, variables: variablesOf(run, all, read, from, shape) }
     },
     // As a file holds it.
     carries: read => ({ [read.engine]: { run: JSON.parse(JSON.stringify({ from, trains: saidBy(trains), run: now.save() })) as Data } }),

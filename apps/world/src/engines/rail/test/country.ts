@@ -12,7 +12,7 @@ const country: Drawing = {
     { through: 'b2 q', speed: 130 }, { through: 'p u v q', speed: 100 }, { through: 'q w z', track: '1' }, { through: 'w n1 n2 n', speed: 40 },
   ],
   stations: { Vest: [200, 10], Ås: [8_200, 10], Haug: [9_600, 10, 'halt'], Øst: [17_800, 10], Nord: [15_050, 330] },
-  platforms: [{ rail: 0, side: 'right', from: 100, to: 300, ref: '3A' }, { rail: 3, side: 'left', from: 3_100, to: 3_300 }, { rail: 4, side: 'right', from: 1_150, to: 1_250 }, { rail: 8, side: 'right', from: 700, to: 900 }],
+  platforms: [{ rail: 0, side: 'right', from: 100, to: 300, ref: '3A' }, { rail: 3, side: 'left', from: 3_100, to: 3_300, kind: 'area', drawn: [[8_100, 2], [8_300, 2], [8_300, 5], [8_100, 5]] }, { rail: 4, side: 'right', from: 1_150, to: 1_250 }, { rail: 8, side: 'right', from: 700, to: 900 }],
 }
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text)
 const rails = JSON.stringify(drawn(country)), sha256 = new Bun.CryptoHasher('sha256').update(rails).digest('hex')

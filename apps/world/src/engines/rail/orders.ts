@@ -1,13 +1,15 @@
 // What is requested of the line's components and of its trains, carried out by the railway's law: what it told, or why not and what
 // to do instead.
-import { isIn, type Read, type Refusal, type Requested } from '@leitbild/scenario'
+import { type Data, isIn, type Read, type Refusal, type Requested } from '@leitbild/scenario'
+import type { Shape } from '../../plugins/railway/line/shape.ts'
 import type { Refusal as Refused } from '../../plugins/railway/engine/interlocking.ts'
+import { trackAhead } from './ahead.ts'
 import { atTheDesk, lastOf } from './built.ts'
 import { DISPATCHER, type Run } from './run.ts'
-import { desksOf, isTaken, type Train } from './trains.ts'
+import { desksOf, isTaken, rolesIn, type Train } from './trains.ts'
 
-/** What was done, in a sentence without its full stop. */
-export type Did = { readonly told: string }
+/** What was done, in a sentence without its full stop; `tells`: the data of an action that only tells. */
+export type Did = { readonly told: string; readonly tells?: Data }
 export const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
 
 const INSTEAD: { readonly [code: string]: string } = {
@@ -19,7 +21,14 @@ const INSTEAD: { readonly [code: string]: string } = {
 const done = (refused: Refused | undefined, told: string): Did | Refusal => (refused === undefined ? { told } : no(`${refused.reason}.`, INSTEAD[refused.code]))
 
 /** A request of a train: from its cab, by whoever drives it. */
-const ofTheTrain = ({ id, label, cabs }: Train, { action, with: sent, from }: Requested, says: string, desk: string, run: Run): Did | Refusal => {
+const ofTheTrain = ({ id, name, label, cabs }: Train, { action, with: sent, from }: Requested, says: string, desk: string, run: Run, read: Read, shape: Shape): Did | Refusal => {
+  if (action === 'track ahead') {
+    if (from === undefined || !rolesIn(read, name).includes(from)) return no(`How the track lies ahead of ${label} is told to whoever is in it.`, `Take ${cabs[0] ?? `a role in ${name}`} or a seat in it, and request it from there.`)
+    const x = run.railway.state.trains[id]!, asked = typeof sent.from === 'string' && sent.from !== '' ? sent.from : undefined
+    if (x.stands !== 'here' && asked === undefined) return no(`${label} is not on the line yet.`, 'Request it again when it is, or say "from", the track to begin with.')
+    const tells = trackAhead(run.railway.net, shape, { from: asked, on: x.motion.head, direction: x.direction })
+    return tells === undefined ? no(`The line has no track ${asked}.`, 'Leave "from" out, or say what the last answer named under "next".') : { told: `The track ahead of ${label}`, tells }
+  }
   if (from === undefined || !cabs.includes(from)) return no(`${label} is driven from its cab only.`,
     `${cabs[0] === undefined ? 'It has no cab, and drives itself.' : `Take ${cabs[0]}, and request it from there.`} Its driver is told something with "say" of ${desk}.`)
   const { railway } = run
@@ -49,11 +58,11 @@ const ofASignal = (id: string, { action, with: sent }: Requested, engine: string
     : `From here a route leads to ${ways.map(route => `${engine}/signals/${route.to.id}`).join(' or ')}.`)
 }
 /** Carries a request out on a run. Where it is refused, the run is as it was. */
-export const carriedOut = (request: Requested, read: Read, run: Run, trains: readonly Train[]): Did | Refusal => {
+export const carriedOut = (request: Requested, read: Read, run: Run, trains: readonly Train[], shape: Shape): Did | Refusal => {
   const { component, action, with: sent, from } = request, { engine } = read, id = lastOf(component), says = String(sent.text ?? '').trim()
   if (action === 'say' && (says === '' || says.length > 200)) return no('A message has 1 to 200 signs.', 'Say it in fewer words, or in two messages.')
   const driven = trains.find(train => train.name === component)
-  if (driven !== undefined) return ofTheTrain(driven, request, says, atTheDesk(engine, driven), run)
+  if (driven !== undefined) return ofTheTrain(driven, request, says, atTheDesk(engine, driven), run, read, shape)
   const desks = desksOf(read), sits = isTaken(read, desks), known = trains.find(train => atTheDesk(engine, train) === component)
   if (sits && !desks.some(desk => desk === from))
     return no('The trains are directed from the desk of the line while somebody has it.', `Take ${desks[0]} when it is free, or tell whoever has it.`)

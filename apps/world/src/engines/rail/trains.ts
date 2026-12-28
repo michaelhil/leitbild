@@ -33,17 +33,21 @@ export const lineOf = async (read: Read): Promise<LineInUse & { readonly trip?: 
 
 export const rolesIn = (read: Read, name: string): readonly string[] =>
   read.component(name)!.contains.filter(inner => read.component(inner)?.taken !== undefined)
+/** The roles a train is driven from: its cabs, and not its seats. */
+export const cabsIn = (read: Read, name: string): readonly string[] => rolesIn(read, name).filter(role => read.component(role)!.ofs.includes('rail/cab'))
 /** The roles that direct the trains: those in the line. */
 export const desksOf = (read: Read): readonly string[] => rolesIn(read, read.engine)
 export const isTaken = (read: Read, roles: readonly string[]): boolean => roles.some(role => read.component(role)?.taken === true)
 
-const NOT_OF_THE_LAW = new Set(['label', 'described-by', 'timetable'])
+const NOT_OF_THE_LAW = new Set(['label', 'timetable'])
 /** What a train says, checked; every fault is told in words with the train's name. */
 const settingsOf = (name: string, parameters: { readonly [name: string]: Data }, net: Network): TrainSettings => {
   const wrong = (why: string): never => { throw new Error(`${name}: ${why}`) }
   const own = Object.fromEntries(Object.entries(parameters).filter(([one, is]) => !NOT_OF_THE_LAW.has(one) && is !== null))
   const list = (parameters.timetable as { readonly list?: Data } | null | undefined)?.list
-  const read = trainSettingsSchema.safeParse({ ...own, ...(list === undefined ? {} : { timetable: list }) })
+  // The law knows the body that shows a train by its name within the library's railway.
+  const shows = typeof own['described-by'] === 'string' ? { 'described-by': own['described-by'].split('/').at(-1)! } : {}
+  const read = trainSettingsSchema.safeParse({ ...own, ...shows, ...(list === undefined ? {} : { timetable: list }) })
   if (!read.success) return wrong(read.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`).join('; '))
   const { timetable, ready, comes, driver, 'on-the-way': way } = read.data, stops = net.stops.map(stop => stop.id)
   for (const { station } of timetable) if (!stops.includes(station)) wrong(`the line has no station ${station}; it has ${stops.join(', ')}`)
@@ -77,5 +81,5 @@ export const trainsOf = (read: Read, net: Network, from: number, trip?: { readon
       ...said, comes: later(said.comes), ready: [later(said.ready[0]), later(said.ready[1])],
       timetable: said.timetable.map(stop => (stop.at === undefined ? stop : { ...stop, at: stop.at - from })),
     }
-    return { name, id: `train-${n + 1}`, label: String(parameters.label), settings, cabs: rolesIn(read, name), said: JSON.stringify(said) }
+    return { name, id: `train-${n + 1}`, label: String(parameters.label), settings, cabs: cabsIn(read, name), said: JSON.stringify(said) }
   }), net)

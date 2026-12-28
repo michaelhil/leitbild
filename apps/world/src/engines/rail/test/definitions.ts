@@ -8,7 +8,7 @@ import { files as country } from './country.ts'
 
 const folder = Bun.fileURLToPath(new URL('../definitions/rail/', import.meta.url))
 /** In the order in which one names another. */
-const NAMES = ['cab', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line']
+const NAMES = ['cab', 'seat', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line']
 export const files = (await Array.fromAsync(new Bun.Glob('*.json').scan({ cwd: folder }))).sort()
 export const written = await Promise.all(NAMES.map(async (name): Promise<Definition> => await Bun.file(`${folder}${name}.json`).json()))
 const { desk: people, line, 'train-8101': south, 'train-8104': north, 'train-8103': third } = prepared.contains
@@ -50,7 +50,7 @@ export const alone = (trains: Named<Named<Data>>, given: { readonly variables?: 
       '/line': { ofs: ['rail/line'], parameters: { line: 'sarpsborg-halden', ...given.line }, variables: own['/line'] ?? {}, contains: ['/line/dispatcher'] }, '/line/dispatcher': { taken: taken.has('/line/dispatcher') },
       ...Object.fromEntries(built.map(name => [name, { variables: own[name] ?? {} }])),
     }
-    for (const name of names) { all[name] = { ofs: ['rail/train'], parameters: { ...is, ...trains[name.slice(1)] }, variables: own[name] ?? {}, contains: [`${name}/cab`] }; all[`${name}/cab`] = { taken: taken.has(`${name}/cab`) } }
+    for (const name of names) { all[name] = { ofs: ['rail/train'], parameters: { ...is, ...trains[name.slice(1)] }, variables: own[name] ?? {}, contains: [`${name}/cab`, `${name}/seat`] }; all[`${name}/cab`] = { ofs: ['rail/cab'], taken: taken.has(`${name}/cab`) }; all[`${name}/seat`] = { ofs: ['rail/seat'], taken: taken.has(`${name}/seat`) } }
     return readOf('/line', all, { moves: [...names, ...built], computedTo: time, ...(given.files ? { files: given.files } : {}) })
   }
   const engineNow = async (): Promise<Engine> => {

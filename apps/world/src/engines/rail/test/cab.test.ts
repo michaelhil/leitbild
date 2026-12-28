@@ -1,0 +1,102 @@
+// What a picture from a train is made of: what can be seen from it, as a variable, and how the track lies ahead, told a stretch at
+// a time to whoever is in the train. A seat rides and drives nothing.
+import { expect, test } from 'bun:test'
+import type { Data, Named } from '@leitbild/scenario'
+import type { SightView, TrackView } from '../../../plugins/railway/run/sight.ts'
+import { files } from './country.ts'
+import { alone, definitions, start, tripScenario } from './definitions.ts'
+
+const TRAIN = '/train-1', CAB = '/train-1/cab', SEAT = '/train-1/seat'
+const trip = (train: Named<Data> = {}) => alone({ 'train-1': { label: '1', direction: 'down', from: 'vest-3a', ...train } }, { line: { line: null, from: 'Vest', to: 'Øst' }, files })
+type Stretch = TrackView & { readonly next: string | null }
+const sight = (line: ReturnType<typeof alone>, train = TRAIN): SightView => line.own[train]!.sight as unknown as SightView
+
+test('a train tells what can be seen from it: itself on its tracks, the lamps in reach, and nothing before it is on the line', async () => {
+  const line = trip({ timetable: { list: [{ station: 'as', stands: 60 }] } })
+  await line.compute(0)
+  const first = sight(line), own = first.bodies.find(({ id }) => id === 'train-1')!
+  expect(own).toMatchObject({ speed: 0, long: 105.5, model: 'electric-regional-train' })
+  expect(own.way.map(([track]) => track)).toContain('vest-3a')
+  expect(Object.keys(first.lit)).toContain('vest-s3a')
+  await line.pass(120, 1)
+  const later = sight(line), runs = later.bodies.find(({ id }) => id === 'train-1')!
+  expect(later.when).toBe(120_000)
+  expect(runs.speed).toBeGreaterThan(10)
+  expect(runs.run).toBeGreaterThan(own.run)
+  // Small enough to be told ten times a second.
+  expect(JSON.stringify(later).length).toBeLessThan(2_000)
+  const late = alone({ 'train-8101': { direction: 'down', from: 'skjeberg-1', comes: 600 } })
+  await late.compute(0)
+  expect(late.own['/train-8101']!.sight).toBeNull()
+})
+
+test('the track ahead is told from the cab or a seat: the tracks from a little behind the train, with what stands on them', async () => {
+  const line = trip()
+  await line.compute(0)
+  for (const from of [CAB, SEAT]) {
+    const gave = await line.request(TRAIN, 'track ahead', {}, from)
+    expect(gave).toMatchObject({ done: true, told: 'The track ahead of 1.' })
+    expect(gave).not.toHaveProperty('variables')
+    const told = (gave as { tells: Data }).tells as unknown as Stretch
+    // The whole made-up country is shorter than one stretch.
+    expect(Object.keys(told.tracks)).toEqual(['vest-3a', 'vest-as', 'as-2', 'as-ost', 'ost-1'])
+    expect(told.next).toBeNull()
+    expect(told.tracks['vest-as']!.at.length % 3).toBe(0)
+    expect(told.masts.map(({ id }) => id)).toContain('vest-s3a')
+    expect(told.spans.map(([, , , kind]) => kind).sort()).toEqual(['bridge', 'tunnel'])
+    expect(told.gates.length).toBeGreaterThan(0)
+    expect(told.floors.length).toBeGreaterThan(0)
+    // Every track and mast that sight names is one the stretch told.
+    const seen = sight(line)
+    for (const { way } of seen.bodies) for (const [track] of way) expect(Object.keys(told.tracks)).toContain(track)
+    for (const mast of Object.keys(seen.lit)) expect(told.masts.map(({ id }) => id)).toContain(mast)
+  }
+})
+
+test('a stretch begins with the track that is asked for, and the next one with the track the last one named', async () => {
+  const line = alone({ 'train-8101': { direction: 'down', from: 'skjeberg-1' }, 'train-8104': { direction: 'up', from: 'halden-2' } })
+  await line.compute(0)
+  const ask = async (train: string, from?: string) => (await line.request(train, 'track ahead', from === undefined ? {} : { from }, `${train}/cab`) as { tells: Data }).tells as unknown as Stretch
+  const all = Object.keys((line.own['/line']!.layout as { tracks: { id: string }[] }).tracks.map(({ id }) => id)).length
+  for (const train of ['/train-8101', '/train-8104']) {
+    const first = await ask(train), names = Object.keys(first.tracks)
+    expect(names.length).toBeGreaterThan(1)
+    // The track the train stands on is in it.
+    expect(names).toContain(sight(line, train).bodies.find(({ id }) => id === (train === '/train-8101' ? 'train-1' : 'train-2'))!.way[0]![0])
+    const told = new Set(names)
+    for (let next = first.next, turns = 0; next !== null; turns++) {
+      expect(turns).toBeLessThan(all)
+      const more = await ask(train, next)
+      expect(Object.keys(more.tracks)[0]).toBe(next)
+      for (const name of Object.keys(more.tracks)) { expect(told.has(name)).toBe(false); told.add(name) }
+      for (const { track } of more.masts) expect(Object.keys(more.tracks)).toContain(track)
+      next = more.next
+    }
+  }
+  expect(await line.request('/train-8101', 'track ahead', { from: 'nowhere' }, '/train-8101/cab')).toMatchObject({ done: false, why: 'The line has no track nowhere.' })
+})
+
+test('a seat rides: it is told the track, drives nothing, and a train whose seat is taken still drives itself', async () => {
+  const line = trip({ timetable: { list: [{ station: 'as', stands: 60 }] } })
+  await line.compute(0)
+  line.take(SEAT)
+  expect(await line.request(TRAIN, 'set handle', { notch: 3 }, SEAT)).toMatchObject({ done: false, why: '1 is driven from its cab only.', instead: expect.stringContaining(CAB) })
+  expect(await line.request(TRAIN, 'track ahead', {}, '/desk')).toMatchObject({ done: false, instead: expect.stringContaining('a seat') })
+  await line.pass(120, 1)
+  expect(line.own[TRAIN]).toMatchObject({ does: 'runs', 'by hand': false })
+  expect(line.own['/line/trains/train-1']).toMatchObject({ driven: 'by itself' })
+})
+
+test('in a session a rider takes a seat, sees what the driver sees, and is told the track; the desk is not', async () => {
+  const scenario = tripScenario({ timetable: { list: [{ station: 'as', stands: 60 }] } }, 'ride'), { session, pass, look, does } = await start(definitions([scenario]), scenario.name)
+  expect(await session.request('person two', { component: SEAT, action: 'take' })).toMatchObject({ done: true })
+  expect(await session.request('person three', { component: SEAT, action: 'take' })).toMatchObject({ done: true })
+  await pass(60, ['person two', SEAT])
+  const seen = await look(TRAIN, SEAT, 'person two')
+  expect((seen.seen!.variables.sight as unknown as SightView).bodies[0]).toMatchObject({ id: 'train-1' })
+  const gave = await does('person two', SEAT)(TRAIN, 'track ahead') as { done: boolean; tells?: Data }
+  expect(gave.done).toBe(true)
+  expect(Object.keys((gave.tells as unknown as Stretch).tracks)).toContain('vest-as')
+  expect(await does('person two', SEAT)(TRAIN, 'set handle', { notch: 2 })).toMatchObject({ done: false })
+  expect((await session.look('person one', { from: '/desk', component: TRAIN }) as { seen: { variables: Named<Data> } }).seen.variables).toMatchObject({ 'by hand': false })
+}, 30_000)

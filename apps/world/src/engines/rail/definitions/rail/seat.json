@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "rail/seat",
+  "means": "A seat in a train, for any number of people at a time: whoever takes it rides along and sees what the driver sees. Nothing is driven from here; the only request it makes of the train is \"track ahead\".",
+  "parameters": {"label": {"is": "Seat", "means": "what it is called where it is shown"}},
+  "role": {"for": ["person"], "sees": ["."], "requests": ["."], "when left": {"it": "let go", "after": 30}},
+  "visuals": {"text": {"shows": {"label": "label"}}}
+}

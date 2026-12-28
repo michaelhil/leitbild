@@ -4,6 +4,8 @@ import type { Data, Named, Read, Variables } from '@leitbild/scenario'
 import type { LogEntry } from '../../plugins/railway/model.ts'
 import { lineView } from '../../plugins/railway/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
+import type { Shape } from '../../plugins/railway/line/shape.ts'
+import { sightView } from '../../plugins/railway/run/sight.ts'
 import { DISPATCHER, type Run } from './run.ts'
 import { tracksOn } from './tracks.ts'
 import type { Train } from './trains.ts'
@@ -13,7 +15,7 @@ const MESSAGES = 30
 type Alarm = { readonly text: string; readonly since: number }
 
 /** Every variable of the line and of all it moves. `from`: the time of the session at which the run began. Null: not set. */
-export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from: number): Variables => {
+export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from: number, shape: Shape): Variables => {
   const { engine } = read, { railway } = run, { net, state } = railway, view = run.dispatcher(), has = read.component(engine)!.variables
   const time = (ms: number): number => Math.round(ms / 1_000 + from), metres = (km: number): number => Math.round(km * 1_000)
   const called = (at: string | undefined, other: string): string =>
@@ -60,6 +62,8 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
       does: !here ? 'not here yet' : stuck !== null ? 'stuck' : x.motion.speed > 0 ? 'runs' : 'stands', 'ran into': stuck,
       speed: is.speedKmh, 'speed allowed': is.limitKmh, handle: is.notch, brake: Math.min(1, is.brake), 'by hand': is.driver === 'hand',
       kilometre: is.km, station: !here || station === undefined ? null : net.stop(station).label,
+      // The moment it is of goes by the run's own clock, which stands still with the session: whoever looks knows from the look whether it runs.
+      sight: here ? sightView(railway, shape, id, false) as unknown as Data : null,
       'train stop': stop.state, 'held to': stop.shows, 'creeps at': stop.creepKmh, 'past a stop': stop.past, vigilance: is.awake,
       'may turn': is.turn !== null && is.turn.leftS === null, 'turned at': x.turnsUntil === undefined ? null : time(x.turnsUntil),
       'main signal': lamps.main, 'distant signal': lamps.distant,
