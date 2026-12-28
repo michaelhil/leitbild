@@ -10,6 +10,7 @@
     "mobility-mode": { "means": "How it moves: road or direct", "sort": "text" },
     "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "sort": "number", "unit": "1" },
     "speed": { "means": "Speed in a straight line", "sort": "number", "unit": "m/s" },
+    "cruising height": { "means": "How high above the ground it flies while it goes somewhere: it rises over the first 1200 m of its way and sinks over the last. Not set: it stays on the ground", "sort": "number", "unit": "m", "limits": [0, 3000] },
     "mobilize-time": { "means": "Time from alert to moving", "sort": "number", "unit": "s" },
     "provides": { "means": "Services it brings", "sort": ["text"] },
     "on-scene-time": { "means": "Time spent at a task", "sort": "number", "unit": "s" },

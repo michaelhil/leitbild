@@ -13,7 +13,9 @@ const WORDS = ['icon', 'tags', 'public', 'mobility-mode', 'speed-factor', 'speed
   'return-after-idle', 'rules-of-engagement', 'withdraw-when-damaged', 'described-by', 'lexicon', 'on-step-lost'] as const
 /** Whether a unit has blue lights: nothing the law judges by, and told as its lamps (told.ts). */
 export const BLUE_LIGHTS = 'blue lights'
-const OF_ITS_OWN = new Set<string>([...WORDS, 'label', 'base', 'accepting', BLUE_LIGHTS])
+/** How high it flies: told with its place (told.ts). */
+export const CRUISING_HEIGHT = 'cruising height'
+const OF_ITS_OWN = new Set<string>([...WORDS, 'label', 'base', 'accepting', BLUE_LIGHTS, CRUISING_HEIGHT])
 
 export type UnitSaid = {
   readonly name: string; readonly label: string; readonly type: string; readonly side?: string; readonly at: GeoJsonPoint; readonly base?: GeoJsonPoint

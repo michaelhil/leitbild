@@ -16,6 +16,8 @@
     "carry-capacity": { "means": "Loads it carries at once", "is": 2, "unit": "count", "known": { "class": "unsourced" } },
     "carry-classes": { "means": "Load classes it carries", "is": ["P1", "P2", "P3"], "known": { "class": "unsourced" } },
     "deliver-rule": { "means": "Where it takes its loads", "is": "nearest-accepting", "known": { "class": "unsourced" } },
-    "return-after-idle": { "means": "Idle time before it returns to base", "is": 120, "unit": "s", "known": { "class": "unsourced" } }
-  }
+    "return-after-idle": { "means": "Idle time before it returns to base", "is": 120, "unit": "s", "known": { "class": "unsourced" } },
+    "cruising height": { "means": "How high above the ground it flies", "is": 150, "unit": "m", "known": { "class": "unsourced" } }
+  },
+  "visuals": { "3d": { "size": [11, 2.2, 3.5], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
 }
