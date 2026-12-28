@@ -33,7 +33,7 @@ export const inList = (list: string, windows: boolean): Map<number, number> => n
   return parts.length > 1 && id > 0 && digits !== '' ? [[id, 1024 * Number(digits)] as const] : []
 }))
 /** What the system says of the memory these processes have in use, in bytes: one that is gone has none, and one of which it says nothing is left out. */
-const memoryOf = async (ids: readonly number[]): Promise<ReadonlyMap<number, number>> => {
+export const memoryOf = async (ids: readonly number[]): Promise<ReadonlyMap<number, number>> => {
   if (process.platform === 'linux') return new Map(ids.flatMap(id => {
     try { const has = inStatus(readFileSync(`/proc/${id}/status`, 'utf8')); return has === undefined ? [] : [[id, has] as const] }
     catch (failure) { return ['ENOENT', 'ESRCH'].includes((failure as { code?: string }).code ?? '') ? [[id, 0] as const] : [] }

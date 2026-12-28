@@ -10,6 +10,7 @@ import { definitionsBeside, engineCodeIn, filesIn } from '../engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS, type ServerLimits } from '../limits.ts'
 import { logLinesOnDisk } from '../log-lines.ts'
 import { onFiles } from '../on-files.ts'
+import { ownProgramsIn } from '../own-programs.ts'
 import { programsIn } from '../programs.ts'
 import { MESSAGES, serve } from '../server.ts'
 import { holdSessions } from '../sessions.ts'
@@ -66,19 +67,19 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   }
   await mkdir(join(folder, 'data'), { recursive: true })
   // A start counts nothing here unless a test says so: the memory in use is a number the test sets.
-  const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell })
+  const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell }), own = ownProgramsIn(all, () => performance.now() / 1000)
   // The engines of this app have in a worker what the server gives them: the traffic takes seconds to start.
-  const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
+  const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), collects: () => void collected.push(Math.round(real)), tell,
+    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: () => void collected.push(Math.round(real)), tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
-    definitions, sessions, told, at, work, held,
+    definitions, sessions, told, at, work, held, own,
     /** The real seconds at which the server collected, one after the other. */
     collected,
     /** From now on what is not done is given up after so many real seconds, whatever the limit says: for a test that has all it needs and waits for what never comes. */

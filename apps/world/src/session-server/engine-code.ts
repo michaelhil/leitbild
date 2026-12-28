@@ -7,9 +7,11 @@ import { open, readFile, stat } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Engine, type EngineCode, type FileForm, type Named, type PartOfFile, type Read, isPart, isRefusal, partOf } from '@leitbild/scenario'
-import { codeInOneWorker, codeInWorker } from './in-worker.ts'
+import { OWN_PROGRAMS } from '../engines/own-programs.ts'
+import { type Reads, codeInOneWorker, codeInWorker } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { type OnFiles, askingOn, heldTo } from './on-files.ts'
+import type { OwnProgramsHere } from './own-programs.ts'
 
 /** From how many real seconds on, and how often at most, it is told that an engine worked and let nothing else run. */
 const HELD = 0.25, TOLD_EVERY = 60
@@ -30,19 +32,24 @@ const watched = (name: string, tell: (words: string) => void): ((engine: Engine)
 }
 
 /** The engine, with what it reads as `reads` makes it. */
-const reading = (engine: Engine, reads: (read: Read) => Read): Engine => ({
+const reading = (engine: Engine, reads: Reads): Engine => ({
   ...engine, compute: (to, read) => engine.compute(to, reads(read)),
   ...(engine.carryOut && { carryOut: (request, read) => engine.carryOut!(request, reads(read)) }),
   ...(engine.carries && { carries: read => engine.carries!(reads(read)) }),
+  end: async () => { try { await engine.end?.() } finally { reads.gone?.() } },
 })
 
-/** The code by its name; `work` does what it works out of its large files. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
-export const engineCodeIn = async (folder: string, limits: Pick<ServerLimits, 'engineHas' | 'engineHasToBegin'>, tell: (words: string) => void, work: OnFiles): Promise<Named<EngineCode>> => {
+/** The code by its name; `work` does what it works out of its large files, and `own` holds the programs that code starts by itself to the server's numbers. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
+export const engineCodeIn = async (folder: string, limits: Pick<ServerLimits, 'engineHas' | 'engineHasToBegin'>, tell: (words: string) => void, work: OnFiles, own: OwnProgramsHere): Promise<Named<EngineCode>> => {
   const found: { [name: string]: EngineCode } = {}
   for await (const path of new Bun.Glob('*/engine.ts').scan({ cwd: folder })) {
     const name = path.split(/[\\/]/)[0]!
     if (!isPart(name)) throw new Error(`the folder ${name} in ${folder} is no name of code: small letters, digits, and inside it single spaces and hyphens`)
-    const large = resolve(folder, name, 'from-files.ts'), asking = askingOn(work, existsSync(large) ? pathToFileURL(large).href : undefined)
+    const large = resolve(folder, name, 'from-files.ts'), ofFiles = askingOn(work, existsSync(large) ? pathToFileURL(large).href : undefined)
+    const asking = (): Reads => {
+      const files = ofFiles(), its = own.forOne()
+      return Object.assign((read: Read) => Object.defineProperty(files(read), OWN_PROGRAMS, { value: its, enumerable: true }), { gone: its.gone })
+    }
     // Less than an engine has: a session is told in time that its engine is started again.
     if (existsSync(join(folder, name, 'one-for-all-sessions.md'))) { found[name] = codeInOneWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas * 0.8, asking, limits.engineHasToBegin); continue }
     if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas, asking, limits.engineHasToBegin); continue }

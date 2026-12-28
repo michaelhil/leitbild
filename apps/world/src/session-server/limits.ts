@@ -49,6 +49,11 @@ export type ServerLimits = {
   readonly programFileBytes: number
   /** The bytes a program counts with that was started and has not answered yet: what the system reads of it then is less than it will take. */
   readonly programStartingBytes: number
+  /** The programs that the code of engines starts by itself (`own-programs.ts`): how many are at work at once over all sessions; for how many real
+   *  seconds the place of one that waits is kept while it does not ask again; and the bytes each counts with at least. */
+  readonly ownPrograms: number
+  readonly ownProgramKeepsPlace: number
+  readonly ownProgramBytes: number
   /** How many definitions one answer lists. */
   readonly listed: number
   /** How many signs may wait to be sent on one socket. One that falls further behind is cut off, and is told everything anew when it comes back. */
@@ -65,7 +70,9 @@ export type ServerLimits = {
  *  left above `memory`. A program itself is larger, and is there to be run.
  *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'
  *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
- *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again. */
+ *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again.
+ *  `ownPrograms`: a plan is worked out in 8 seconds at most, on a server with two processors, one of which computes every session.
+ *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
 }

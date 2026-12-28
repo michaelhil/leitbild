@@ -3,6 +3,7 @@
 import { receiveMessageOnPort } from 'node:worker_threads'
 import { type Engine, type EngineCode, type Line, type Read, type ReadComponent, type Requested, isRefusal } from '@leitbild/scenario'
 import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
+import { type MayStart, OWN_PROGRAMS } from '../engines/own-programs.ts'
 import type { Asked, Call, Gave, Plain, Sign, Way, Whose } from './in-worker.ts'
 
 type Here = {
@@ -29,7 +30,7 @@ const ask = ({ way: { port, shared } }: Here, asked: Asked): unknown => {
   if ('failed' in answer) throw new Error(answer.failed)
   return answer.gave
 }
-const readOf = (here: Here, plain: Plain): Read & ByServer => {
+const readOf = (here: Here, plain: Plain): Read & ByServer & MayStart => {
   const read = new Map<string, ReadComponent | undefined>(), { programFile: file, ...more } = plain
   return {
     ...more,
@@ -40,6 +41,7 @@ const readOf = (here: Here, plain: Plain): Read & ByServer => {
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
     file: async (name, from, to) => ask(here, { what: 'file', name, from, to }) as Uint8Array,
     [BY_SERVER]: async asked => ask(here, { what: 'of its files', asked }) as object,
+    [OWN_PROGRAMS]: { turn: () => ask(here, { what: 'turn' }) as number, began: process => void ask(here, { what: 'began', process }), over: () => void ask(here, { what: 'over' }) },
     get written() { return ask(here, { what: 'written' }) as readonly Line[] },
     get requested() { return ask(here, { what: 'requested' }) as Read['requested'] },
   }
