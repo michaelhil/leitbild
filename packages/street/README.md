@@ -53,6 +53,8 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
     stopped; `test/engine.test.ts` keeps and begins a busy drive again every ten seconds and compares;
   - what happens to a unit (a route and why, arrived, blocked, turned) is a fact in `facts`, and `left` says what is left of its way.
   A refused command returns its reason.
+- `net.ts`: the lanes, meeting places and router of some roads, made once for many drives (`netOf`, given as `TrafficSetup.net`). No drive writes to
+  it: closed roads, vehicles and places held are each drive's own, a drive on it takes no more roads, and each grip needs a net of its own.
 - `engine.ts`: the street as one engine of a playing scene. The scene begins it (roads, seed, number of cars, its things, or how it
   stood), steps it ten times a second with what was said and where everything else is, and gets back a row for every vehicle, what was
   born and ended, what happened, and an answer to every word (taken, or refused and why). It plays things of the role `road-vehicle`.
