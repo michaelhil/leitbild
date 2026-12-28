@@ -15,6 +15,14 @@ test('every definition has no fault of the form, and lies in the file of its nam
   for (const definition of [...written, scenario]) expect(checkDefinition(definition).faults).toBeUndefined()
 })
 
+test('a vessel that a view draws in 3D shows its draught, and states one: so it lies in the water and not on the ground', () => {
+  type Written = { name: string; of?: string; parameters?: Named<{ is?: Data }>; visuals?: { '3d'?: { shows?: Named<string> } } }
+  const all = new Map((written as readonly Written[]).map(each => [each.name, each])), isVessel = ({ name, of }: Written): boolean => name === 'sea/vessel' || (of !== undefined && isVessel(all.get(of)!))
+  const drawn = [...all.values()].filter(each => isVessel(each) && each.visuals?.['3d'] !== undefined)
+  expect(drawn.map(({ name }) => name)).toEqual(['sea/car-ferry'])
+  for (const { visuals, parameters } of drawn) expect([visuals!['3d']!.shows!.draught, typeof parameters!.draught!.is]).toEqual(['draught', 'number'])
+})
+
 test('the ferry sails from Horten to Moss and back, 34 minutes each way, and says what it does', async () => {
   const one = alone(), did: Data[] = []
   expect(await one.compute(0)).toMatchObject({ does: 'lies', berth: 'Horten', speed: 0, heading: 149.3, waits: 'no', 'leaves at': 120, 'next point': 0 })
