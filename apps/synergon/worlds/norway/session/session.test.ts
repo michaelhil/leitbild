@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, visualsOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, visualsOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { handedOn } from "./told.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -278,4 +278,23 @@ test("what a definition says for one sort of view stands in place of its parent'
   expect(site).toEqual({ "3d": {}, map: { mark: "dot" } }); expect(truck["3d"]).toEqual({ size: [8.7, 2.55, 3.1] }); expect(visualsOver(unit, undefined)).toEqual(unit); expect(visualsOver(undefined, { map: {} })).toEqual({ map: {} });
   const held: Held = { name: "/exercise/brekke-depot", of: "dispatch/depot", contains: [], parameters: { label: "Brekke depot" }, variables: { at: { lon: 11.3944, lat: 59.1229, turn: 0 } } };
   expect(shownOf(held, site)).toBeUndefined(); expect(shownOf(held, unit)?.size).toEqual([6.5, 2.2, 2.7]);
+});
+
+test("the next one to go along with: those with a body of their own first, then the plain ones, each by name", () => {
+  const all = [{ name: "/roads/car 7" }, { name: "/exercise/air-ambulance/air-1" }, { name: "/exercise/police/patrol-1", body: "patrol-car" }, { name: "/exercise/ambulance/amb-1", body: "ambulance" }], names = all.map((s) => s.name), first = bodied(all);
+  expect([...first].sort()).toEqual(["/exercise/ambulance/amb-1", "/exercise/police/patrol-1"]);
+  // a role that looks on begins with a vehicle one knows, not with a plain box that sorts before it
+  expect(nextOf(names, undefined, false, first)).toBe("/exercise/ambulance/amb-1"); expect(nextOf(names, "/exercise/ambulance/amb-1", false, first)).toBe("/exercise/police/patrol-1");
+  expect(nextOf(names, "/exercise/police/patrol-1", false, first)).toBe("/exercise/air-ambulance/air-1"); expect(nextOf(names, "/exercise/air-ambulance/air-1", false, first)).toBe("/roads/car 7");
+  // after the last: the first again, or the view from above where the role has one
+  expect(nextOf(names, "/roads/car 7", false, first)).toBe("/exercise/ambulance/amb-1"); expect(nextOf(names, "/roads/car 7", true, first)).toBeUndefined();
+  // with nobody put first it is the order of the names, as before
+  expect(nextOf(names, undefined)).toBe("/exercise/air-ambulance/air-1"); expect(nextOf(names, undefined, false, new Set())).toBe("/exercise/air-ambulance/air-1");
+  // a role's view opens from a height meant for a map as well: above what this page can show it begins with a component
+  expect(HIGHEST).toBeLessThan(8100); expect(HIGHEST).toBeGreaterThan(100);
+});
+
+test("what a release tells the page of its files is handed on whole, without the site of the sessions", () => {
+  const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test" };
+  expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
 });

@@ -5102,3 +5102,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   clinic or a depot, which says an empty "3d" and is of a unit, got the unit's size and stood as a vehicle-sized box, once inside a truck. Of the
   1,971 definitions the server reads, seven come out differently in "3d", all of them sites (and one in "map", which this page does not read).
   Found by the team that built the dispatch units. Tested; the look in a browser showed the boxes before the mend, not their absence after it.
+- **The live Norway page of a session showed haze and then dark ground** (28 December 2026, on a branch; found on the live site by the release
+  session an hour after the design site was let in): `worlds/norway/session/{shapes,along,told,page}.ts`. Three faults of the page. What stood
+  where the ground was not built yet was laid only at the session's next word, and a session whose time stands says none: it was never drawn.
+  The eye of a role that went along with such a component was put at the height of the sea, under the ground. And the released page did not
+  hand on where the files of the places with things of their own lie, so it asked for `places/<name>` and got 404. Besides, a role whose view
+  opens from 10 km (a height for a map) looked down from there on haze. Now: laid when the ground has come; the eye waits over the place; above
+  900 m the page begins with a vehicle; all a release tells of its files is handed on, held by the release's own test. No look on this PC had
+  shown it: each began with a unit the page had waited for, or with a clock that ran.

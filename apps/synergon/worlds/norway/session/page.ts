@@ -6,13 +6,13 @@
 // session says that is. A release holds it as session.html beside the visitor's page (../release.ts); the lab builds it with its own commands (../lab/session/page.ts).
 import { workedPlaces } from "../../../packages/place/files.ts" with { type: "macro" };
 import { Drive } from "../drive.ts"; import { Folk } from "../folk.ts"; import { named, show } from "../register.ts"; import { settings } from "../settings.ts"; import { Among, Streets } from "../streets.ts"; import { ABOUT, BELOW, MOST, MOST_BELOW } from "../traffic.ts"; import { Fly, visit, Walk } from "../visit.ts";
-import { Along } from "./along.ts"; import { join } from "./join.ts"; import { Line } from "./line.ts"; import { OnLine } from "./on-line.ts"; import { InSession } from "./way.ts";
+import { Along } from "./along.ts"; import { join } from "./join.ts"; import { Line } from "./line.ts"; import { OnLine } from "./on-line.ts"; import { handedOn } from "./told.ts"; import { InSession } from "./way.ts";
 
 // A release (../release.ts) tells the page where its files lie and where the sessions are (window.PUBLIC); the lab's program says the files in the address,
 // and passes the messages on from its own address.
 const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: Omit<Parameters<typeof visit>[0], "level" | "places" | "told"> & { /** The site that lets agents in and takes their messages. */ sessions: string; sets: Record<string, string> } }).PUBLIC,
   places = Object.values(workedPlaces(false)).map((p) => ({ earth: p.scene.place!, heights: new URL(told?.sets[p.entry.works.heights] ?? `places/${p.entry.works.heights}`, location.href).href })),
-  files = told ? { facts: told.facts, heights: told.heights, builder: told.builder, people: told.people, atlas: told.atlas, level: settings.heightLevel, places, told: false }
+  files = told ? handedOn(told, settings.heightLevel, places)
     : { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", builder: "builder.js", people: { bin: "people/people.bin", f: "people/skin-f.jpg", m: "people/skin-m.jpg" }, atlas: { style: "/map/style.json", script: "atlas-map.js", worker: "map-worker.mjs" }, level: Number(ask.get("level") ?? settings.heightLevel), places, told: false },
   sessions = told?.sessions ?? "";
 show(named((ask.get("sets") ?? "").split(",").filter(Boolean)));

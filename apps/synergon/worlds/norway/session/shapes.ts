@@ -10,7 +10,7 @@ import { Carried, type Values } from "./carried.ts"; import { onStone } from "./
 /** `low`: m above the sea at the point `ahead` metres ahead of its place: at its place where its engine told how it is tilted, and under the
  *  middle of its size where the page laid it on its own ground. */
 interface Stand extends Place { low?: number; ahead: number; pitch: number; roll: number; ms: number; says: Says; /** The lamps its engine says are lit, where it tells them. */ lamps?: readonly string[] }
-interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; /** m ahead of its place: the middle of its size. */ middle: number; was: Stand; now: Stand; /** Which of its joints goes by which name, once its card has come. */ joints?: Joints; /** The stone it holds and lets fall, where its card says a bucket or a tipping body. */ carried?: Carried; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number } }
+interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; /** m ahead of its place: the middle of its size. */ middle: number; was: Stand; now: Stand; /** Which of its joints goes by which name, once its card has come. */ joints?: Joints; /** The stone it holds and lets fall, where its card says a bucket or a tipping body. */ carried?: Carried; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number }; /** What the last word said of it: one that had no ground under it then is laid again when the ground has come. */ told?: Shown }
 const TURN = 2 * Math.PI;
 interface Card { joints: Joints; values?: Values }
 const cards = new Map<string, Promise<Card>>();
@@ -29,17 +29,24 @@ export class Shapes {
    *  told any more is gone. `usual`: the one that is drawn as the page's usual vehicle where it names no body: a plain car somebody rides along with.
    *  One that names no body and is no car by its size stays a box of that size, also when somebody rides along with it. */
   hear(world: World, shown: readonly Shown[], lay: (s: Shown) => Stepper | undefined, usual?: string) {
-    const named = new Set<string>(), c = world.country;
+    const named = new Set<string>(); this.lay = lay;
     for (const s of shown) {
-      named.add(s.name); const had = this.all.get(s.name), reach = Math.min(s.size[0] / 4, 2), h = under(world, lay(s), s.name, s.place, (had?.now.low === undefined ? c.height(...c.into(s.place.east, s.place.north)) ?? 0 : had.now.low - (s.tilt ? 0 : s.up)) + .5), here = s.tilt ? onStone(world, s.place, h(0, 0)) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
+      named.add(s.name); const had = this.all.get(s.name), now = this.stood(world, s, had);
+      if (had) { had.was = had.now; had.now = now; had.middle = s.middle; had.told = s; continue; }
+      const one: One = { size: s.size, middle: s.middle, was: now, now, told: s, ...(s.body === undefined ? {} : { asset: s.body }) }; this.all.set(s.name, one); this.make(world, one, s, s.name === usual && !isBody(s));
+    }
+    for (const [name, o] of this.all) if (!named.has(name)) { this.drop(o); this.all.delete(name); }
+  }
+  private lay: (s: Shown) => Stepper | undefined = () => undefined;
+  /** How one stands after a word, on the ground as it is built now. No `low`: no ground is there yet. A session whose time stands says its one word
+   *  before the ground far from the eye is built, so `show` asks this again for whatever has no ground under it yet. */
+  private stood(world: World, s: Shown, had: One | undefined): Stand {
+      const c = world.country, reach = Math.min(s.size[0] / 4, 2), h = under(world, this.lay(s), s.name, s.place, (had?.now.low === undefined ? c.height(...c.into(s.place.east, s.place.north)) ?? 0 : had.now.low - (s.tilt ? 0 : s.up)) + .5), here = s.tilt ? onStone(world, s.place, h(0, 0)) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
       // tilted as its engine told, so far above the ground at its place, with the loose stone that lies there; or laid on the ground under the middle of its size,
       // and so far above it as its place says (`up`: one that flies)
       const lamps = s.lamps ? { lamps: s.lamps } : {}, now: Stand = s.tilt ? { ...s.place, ms: s.speed, ahead: 0, pitch: s.tilt.pitch, roll: s.tilt.roll, says: s.says, ...lamps, ...(here === undefined ? {} : { low: here + s.up }) }
         : { ...s.place, ms: s.speed, ahead: s.middle, pitch: 0, roll: 0, says: s.says, ...lamps, ...(back === undefined || front === undefined ? {} : { low: (back + front) / 2 + s.up, pitch: s.up > 0 ? 0 : Math.atan2(front - back, 2 * reach) }) };
-      if (had) { had.was = had.now; had.now = now; had.middle = s.middle; continue; }
-      const one: One = { size: s.size, middle: s.middle, was: now, now, ...(s.body === undefined ? {} : { asset: s.body }) }; this.all.set(s.name, one); this.make(world, one, s, s.name === usual && !isBody(s));
-    }
-    for (const [name, o] of this.all) if (!named.has(name)) { this.drop(o); this.all.delete(name); }
+      return now;
   }
   /** Its body of the library, as soon as that has come; until then, and where the library has none, its box. */
   private make(world: World, one: One, s: Shown, usual: boolean) {
@@ -58,6 +65,7 @@ export class Shapes {
   show(world: World, part: number, dt: number) {
     if (this.all.size && !this.group.parent) world.scene.add(this.group); this.t += dt;
     for (const o of this.all.values()) {
+      if (o.now.low === undefined && o.told) { const again = this.stood(world, o.told, o); if (again.low !== undefined) { if (o.was.low === undefined || o.was === o.now) o.was = again; o.now = again; world.moved = true; } }
       const { was: a, now: b } = o; if (b.low === undefined) { delete o.drawn; if (o.body) o.body.root.visible = false; if (o.box) o.box.visible = false; continue; }
       let d = b.yaw - a.yaw; d -= Math.round(d / TURN) * TURN; const on = (x: number, y: number) => x + (y - x) * part, yaw = a.yaw + d * part, east = on(a.east, b.east), north = on(a.north, b.north), low = on(a.low ?? b.low, b.low), pitch = on(a.pitch, b.pitch), roll = on(a.roll, b.roll), ms = on(a.ms, b.ms);
       o.drawn = { low, pitch };
