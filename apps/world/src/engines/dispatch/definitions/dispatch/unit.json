@@ -87,6 +87,13 @@
         "drops": { "sort": "name", "means": "With \"now\": the call it drops, which is the one it is at or on its way to." }
       }
     },
+    "options": {
+      "means": "Ask where it could go: the open calls, the most urgent first. Nothing is sent.",
+      "tells": {
+        "sort": "data",
+        "means": "What it does, whether it is \"free\" or in how many seconds it is, and the \"calls\" of its side: of a free one whether it \"serves\" each, whether it is \"suggested\" for it, the seconds it needs (\"there in\"), or \"why\" it does not serve."
+      }
+    },
     "recall": { "means": "Send it back to its base. Its plan is dropped." },
     "undo": { "means": "Take its last order back, as long as nothing of it was carried out." },
     "remove stop": { "means": "Take one stop out of its plan.", "with": { "stop": { "sort": "text", "means": "The \"id\" of the stop in \"plan\"." } } },

@@ -14,7 +14,7 @@
       "parameters": { "opens": { "lon": 11.402, "lat": 59.1235, "up": 10000 } },
       "role": {
         "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "guide/card", "moments/card", "moments/speed"],
-        "requests": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "guide/card", "moments/card", "moments/speed"]
+        "requests": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "guide/card", "moments/card", "moments/speed"]
       },
       "connected": ["exercise/channel"]
     },
@@ -23,7 +23,7 @@
       "connected": ["exercise/channel"],
       "role": {
         "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "moments/card"],
-        "requests": ["exercise/calls", "exercise/channel"]
+        "requests": ["exercise/calls", "exercise/channel", "exercise/dispatch"]
       }
     },
     "instructor": {
