@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, visualsOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -270,4 +270,12 @@ test("the stop key holds the brake a visual names for hands, with no go; a vehic
   expect(Object.values(askedOf(braked, {})).every((v) => !v)).toBe(true); expect(Object.values(askedOf(braked, { stop: 1 })).every((v) => !v)).toBe(false);
   // as before where no brake is named: the key changes nothing, a lever that stays and the pedals add up
   expect(askedOf(plain, { gas: 1, stop: 1 })).toEqual({ wheel: 0, go: 1 }); expect(askedOf(plain, { go: -.4, gas: 0, brake: 1, steer: -2 })).toEqual({ wheel: 1, go: -1 }); expect(Object.values(askedOf(plain, {})).join(",")).toBe("0,0");
+});
+
+test("what a definition says for one sort of view stands in place of its parent's whole: a site with an empty 3d is not drawn", () => {
+  const unit: Visuals = { "3d": { size: [6.5, 2.2, 2.7], colour: "#1f6f8b", shows: { label: "label", heading: "heading" } }, map: { mark: "dot" } };
+  const site = visualsOver(unit, { "3d": {} }), truck = visualsOver(unit, { "3d": { size: [8.7, 2.55, 3.1] } });
+  expect(site).toEqual({ "3d": {}, map: { mark: "dot" } }); expect(truck["3d"]).toEqual({ size: [8.7, 2.55, 3.1] }); expect(visualsOver(unit, undefined)).toEqual(unit); expect(visualsOver(undefined, { map: {} })).toEqual({ map: {} });
+  const held: Held = { name: "/exercise/brekke-depot", of: "dispatch/depot", contains: [], parameters: { label: "Brekke depot" }, variables: { at: { lon: 11.3944, lat: 59.1229, turn: 0 } } };
+  expect(shownOf(held, site)).toBeUndefined(); expect(shownOf(held, unit)?.size).toEqual([6.5, 2.2, 2.7]);
 });

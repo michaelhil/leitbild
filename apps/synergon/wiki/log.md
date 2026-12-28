@@ -5097,3 +5097,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   In a session the key did nothing: the page sent `wheel` and `go` only, so a machine's brake lamps never lit under it. The page does not know
   what a machine's brake is called; it sends one only where the "3d" visual names it beside `wheel` and `go` (`"hands": {"brake": …}`). No
   definition names one yet: until one does, nothing changes. Tested as numbers; not seen in a browser.
+- **A site of the dispatch is not drawn** (28 December 2026, on a branch): `worlds/norway/session/line.ts` (`visualsOver`). The page laid a
+  definition's visuals of one sort over its parent's of the same sort, part by part; by the model they stand in place of the parent's whole. So a
+  clinic or a depot, which says an empty "3d" and is of a unit, got the unit's size and stood as a vehicle-sized box, once inside a truck. Of the
+  1,971 definitions the server reads, seven come out differently in "3d", all of them sites (and one in "map", which this page does not read).
+  Found by the team that built the dispatch units. Tested; the look in a browser showed the boxes before the mend, not their absence after it.

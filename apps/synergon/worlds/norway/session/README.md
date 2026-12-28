@@ -110,6 +110,9 @@ whole edition as soon as the server of the sessions is given that folder.
   (`isBody`: 7 m, 2.1 m, 2 m), is a box of its size in its colour, as in the model's own view, also when somebody rides along with it: a unit
   of the dispatch that says no body is such a box, not a car. A car that names none is one of this page's plain cars, and where it is the page's
   own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once.
+- **A definition's own visuals stand in place of its parent's.** What a definition says for one sort of view replaces all that the definition it is
+  of says for that sort (`line.ts`, `visualsOver`), as the model has it: a site of the dispatch says an empty "3d" and is not drawn, though it is
+  of a unit that is. A sort it does not name is its parent's.
 - **One that flies is drawn as high as its place says.** A component whose visual follows no tilt is laid on the ground under the middle of its size;
   where its place tells `up`, it is drawn so many metres above that, level (`shapes.ts`). Nothing is taken for flying by its kind.
 - **A session that stands is drawn too.** The visuals of a definition are asked for when a component of it is first told. In a session whose time

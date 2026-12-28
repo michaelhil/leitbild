@@ -79,6 +79,9 @@ const newName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b)
 
 /** What a role sees, held as it is now. `is`: "broken" while the way to the server is lost (what is held is what was last told, and the look is opened
  *  again by itself), "over" when the role is no longer the agent's or the session has ended. */
+/** A definition's visuals over those of the definition it is of. What it says for one sort of view stands in place of all its parent says for that sort, as the
+ *  model has it (packages/scenario, `definitionOver`): an empty "3d" is a thing that is not drawn, whatever its parent's "3d" says. A sort it does not name is its parent's. */
+export const visualsOver = (base: Visuals | undefined, own: Visuals | undefined): Visuals => ({ ...base, ...own });
 export interface Watch { readonly is: "open" | "broken" | "over"; readonly why?: string; /** The session's time, as last told. */ readonly time: number; readonly components: ReadonlyMap<string, Held>; close(): void }
 /** A request that stays open: the engine follows what is sent until it is closed, or until the way to the server is lost. */
 export interface HeldRequest { change(sent: Named<Data>): void; close(): void }
@@ -126,14 +129,12 @@ export class Line {
     has = this.send({ do: "look at definitions", name }).then((a) => { const d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as Defined : undefined; if (!d && a.because === "server") this.defined.delete(name); return d; });
     this.defined.set(name, has); return has;
   }
-  /** The visuals of a definition with those of every definition it is of; what it says itself counts first. Nothing: not there, or not for this agent. */
+  /** The visuals of a definition with those of every definition it is of (`visualsOver`). Nothing: not there, or not for this agent. */
   visuals(name: string): Promise<Visuals | undefined> {
     let has = this.known.get(name); if (has) return has;
     has = (async () => {
       const d = await this.definition(name); if (!d) { if (!this.defined.has(name)) this.known.delete(name); return undefined; }
-      const base = d.of === undefined ? undefined : await this.visuals(d.of), all: Record<string, Named<Data>> = { ...base };
-      for (const [sort, own] of Object.entries(d.visuals ?? {})) all[sort] = { ...base?.[sort], ...own };
-      return all;
+      return visualsOver(d.of === undefined ? undefined : await this.visuals(d.of), d.visuals);
     })();
     this.known.set(name, has); return has;
   }
