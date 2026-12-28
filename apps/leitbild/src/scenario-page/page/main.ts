@@ -2,6 +2,7 @@
 import { mount } from 'svelte'
 import { askingWith, letIn, pageIn } from '@leitbild/view'
 import { readAddress } from './address.ts'
+import { givesProofs } from './for-frames.ts'
 import { createMessages, refusedBy } from './messages.ts'
 import './page.css'
 import ScenarioPage from './ScenarioPage.svelte'
@@ -11,5 +12,10 @@ if (target === null || lettingIn === undefined || messages === undefined || guid
 // Before the first message the visitor is let in (83): the browser then holds the proof of who it is, or the page does, in a frame of another site.
 const its = await letIn(lettingIn, pageIn(window))
 if (!its.done) { target.textContent = refusedBy(its); throw new Error('not let in') }
-const ask = askingWith(its.proof), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
+// A page of another site in a frame here is the same person: this page can say so only where its browser holds the proof.
+if (its.held === undefined) {
+  const gives = givesProofs({ lettingIn, isFrame: source => [...document.querySelectorAll('iframe')].some(({ contentWindow }) => contentWindow !== null && contentWindow === source) })
+  window.addEventListener('message', heard => void gives(heard))
+}
+const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
 mount(ScenarioPage, { target, props: { messages: createMessages(post), address: readAddress(location.search), view, guide, lettingIn, ask } })

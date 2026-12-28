@@ -24,4 +24,6 @@ const client = createClient({ transport: overTheNet(address, proof), ...ofThisPr
   answers that text only to refuse it. While the function gives undefined, nothing is sent.
 
 `letIn(address, pageIn(window))` (`src/letting-in.ts`) asks `POST /letting-in` for a page and finds out which of the two it is. It gives the
-name, and `proof` where the page holds one: a page passes that to `overTheNet`, and to `askingWith` for what it asks beside the messages.
+name, and `held` where the page holds a proof: `overTheNet(address, held?.proof)` sends it, `renewing(transport, held)` has it renewed where it
+is refused, and `askingWith(held)` does both for what a page asks beside the messages. It is renewed in time by itself. In a frame of a page
+of the server, it is that page that gives it: a proof of the same person.
