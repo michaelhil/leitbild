@@ -12,6 +12,7 @@ import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { expendableChild } from '@leitbild/module-runtime'
 import { type FileForm, type ProgramRuns } from '@leitbild/scenario'
 import { hashOf, once, readFilesOf } from './engine-code.ts'
+import type { ServerLimits } from './limits.ts'
 
 const ENDS_WITHIN = 1000, LONGEST_LINE = 500, LAST_LINES = 5
 /** Words that are not ours, for the log of this server: in one line, and no longer than that. */
@@ -48,11 +49,11 @@ const staysIn = (name: string, file: string): void => {
   if (name.split(/[\\/]/).includes('..') || isAbsolute(name) || /^(?:[\\/]|[a-z]:)/i.test(name)) throw new Error(`"${name}" leads out of the folder of the program "${file}", or may.`)
 }
 
-/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server. `largest`: how many bytes a file may have that
- *  an engine reads. `asks`: how the memory of processes is asked for. */
-export const programsIn = (folder: string | undefined, tell: (words: string) => void, largest: number, asks = memoryOf) => {
-  /** What was last read of the memory of one, and whether it was told that nothing is said of it. */
-  const running = new Map<number, ReturnType<typeof spawn> & { read?: number; unsaid?: true }>(), hashed = once(hashOf), listed = once(readFilesOf)
+/** `folder`: where programs lie; left out, there are none. `tell`: writes into the log of this server.
+ *  `asks`: how the memory of processes is asked for. */
+export const programsIn = (folder: string | undefined, tell: (words: string) => void, { programFileBytes: largest, programStartingBytes: starting }: Pick<ServerLimits, 'programFileBytes' | 'programStartingBytes'>, asks = memoryOf) => {
+  /** What was last read of the memory of one, whether it was told that nothing is said of it, and whether it has said anything yet. */
+  const running = new Map<number, ReturnType<typeof spawn> & { read?: number; unsaid?: true; hasAnswered?: true }>(), hashed = once(hashOf), listed = once(readFilesOf)
   /** The path of a file that is there with this checksum. */
   const held = async (file: string, checksum: string): Promise<{ readonly path: string; readonly is: Awaited<ReturnType<typeof stat>> & { size: number; mtimeMs: number } }> => {
     const path = folder === undefined ? undefined : resolve(folder, file)
@@ -80,7 +81,8 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
       const path = await find(program, which), cwd = dirname(resolve(folder!, program.file)), child = (() => {
         try { return spawn(path, sent, cwd) } catch (failure) { throw new Error(`The program "${program.file}" does not run on this server: ${(failure as { code?: string }).code ?? 'it is no program here'}.`) }
       })()
-      running.set(child.pid, child)
+      const known: NonNullable<ReturnType<typeof running.get>> = child
+      running.set(child.pid, known)
       const said = lastLinesOf(child.stderr), out = child.stdout.getReader()
       const ended = (async () => {
         const code = await child.exited
@@ -98,7 +100,7 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
         },
         next: async () => {
           const { value, done } = await out.read()
-          if (!done) return value
+          if (!done) { known.hasAnswered = true; return value }
           await ended
           return undefined
         },
@@ -124,14 +126,16 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
       return new Uint8Array(bytes)
     },
     /** The bytes of memory that all that run have in use. Read when it is asked for: on Linux from /proc, elsewhere from another program. One that
-     *  has just begun has little yet. One of which nothing is said counts with what was last read of it, and whoever runs the server is told. */
+     *  has not answered yet has little and soon takes much: it counts with at least what is set for that. One of which nothing is said counts with
+     *  what was last read of it, and whoever runs the server is told. */
     memory: async (): Promise<number> => {
       const all = [...running], said = all.length === 0 ? new Map<number, number>() : await asks(all.map(([id]) => id))
       return all.reduce((sum, [id, child]) => {
+        if (!running.has(id)) return sum
         const has = said.get(id)
         if (has !== undefined) child.read = has
-        else if (running.has(id) && !child.unsaid) child.unsaid = true, tell(`the system does not say how much memory the program with the process ${id} has in use: it counts with ${child.read === undefined ? 'nothing, for nothing was read of it before' : `the ${child.read} bytes that were read last`}`)
-        return running.has(id) ? sum + (child.read ?? 0) : sum
+        else if (!child.unsaid) child.unsaid = true, tell(`the system does not say how much memory the program with the process ${id} has in use: once it has answered it counts with ${child.read === undefined ? 'nothing, for nothing was read of it before' : `the ${child.read} bytes that were read last`}`)
+        return sum + Math.max(child.read ?? 0, child.hasAnswered ? 0 : starting)
       }, 0)
     },
     /** The server ends: none is left behind. */

@@ -3,7 +3,7 @@
 import { namesWrongIn, wrongIn } from './check.ts'
 import { refusedFor } from './change.ts'
 import { type Wrong, copyWith } from './copy.ts'
-import { end, round, startEngine } from './engines.ts'
+import { end, roomFor, round, startEngine } from './engines.ts'
 import type { Definition, Refused, SessionForm } from './form.ts'
 import type { Given } from './given.ts'
 import { asUse, grow } from './grow.ts'
@@ -60,11 +60,15 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
 }
 /** Starts every engine, each on what its definition and the scenario say (40); one that stood when the session rested stands still. Then
  *  each computes once, with no time passed, but those that go on from variables they left (35). Then the names in parameters are
- *  looked at, but in a session that goes on: where one leads nowhere nothing has started, and why is given back (11). */
+ *  looked at, but in a session that goes on: where one leads nowhere nothing has started, and why is given back (11). So it is, and no engine
+ *  was started, where there is no room for their programs. */
 export const startEngines = async (on: Inside): Promise<Refused | undefined> => {
   const names = goesOn(on.given) ? [] : [...on.copy.all()].map(here => here.name)
-  for (const name of nearIn(on.copy).engines) if (on.copy.get(name)!.engine!.stands === undefined) await startEngine(on, name)
+  const starts = nearIn(on.copy).engines.filter(name => on.copy.get(name)!.engine!.stands === undefined), room = await roomFor(on, starts)
+  if (typeof room !== 'function') { on.logs.drop(); return room }
+  for (const name of starts) await startEngine(on, name)
   await round(on, on.time, 'started')
+  room()
   const wrong = namesWrongIn(on.copy, names)
   if (wrong.length > 0) {
     await end(on, [...on.copy.all()].flatMap(here => here.runs ?? []))

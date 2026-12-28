@@ -39,7 +39,7 @@ const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell, work), l
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
-const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT, tell, SERVER_LIMITS.programFileBytes)
+const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT, tell, SERVER_LIMITS)
 // However this program ends, unless it is killed: then the input of each ends, and its service or Windows ends it.
 process.on('exit', programs.end)
 const sessions = await holdSessions({

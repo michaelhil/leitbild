@@ -4,7 +4,7 @@ import type { Definitions } from './definitions.ts'
 import type { Named } from './data.ts'
 import type { EngineCode, Later, Program } from './engine.ts'
 import type { LogLines } from './lines.ts'
-import type { Answer, FileForm, Limits, Listed } from './form.ts'
+import type { Answer, FileForm, Limits, Listed, Refused } from './form.ts'
 import type { LookMessage, RequestMessage } from './messages.ts'
 
 /** Who an agent is, as the server says (83): `person one`, or `{ agent: 'ai ada', for: 'one' }` for an AI and the person it comes
@@ -40,6 +40,9 @@ export type Given = {
   /** Starts a program that a definition names under `engine`, held to its checksum and, of a list, to that of each file; `which` of them
    *  is run. It fails in the words the engine then stands with. Left out: the server has none. */
   readonly programs?: (program: FileForm, which: string | undefined, sent: readonly string[]) => Promise<ProgramRuns>
+  /** Asked before so many programs are started together: when a session starts or goes on, and at a change. It gives why not, and then none is
+   *  started; or keeps room for them until what it gives is called. Left out: there is room for any. */
+  readonly 'room for programs'?: (many: number) => Promise<Refused | (() => void)>
   /** Reads a file that the list of a program says, held to its checksum as the list is to its own. Left out: the server has none. */
   readonly 'program files'?: (program: FileForm, name: string) => Promise<Uint8Array>
   /** What only whoever runs the server is told: why an engine failed whose work a program does. */
