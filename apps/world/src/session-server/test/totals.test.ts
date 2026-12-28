@@ -72,6 +72,36 @@ test('where the memory is used up no session starts or wakes, those that run go 
   expect((await running.send(person('a'), { do: 'look', session: rests })).done).toBe(true)
 })
 
+test('the server collects once a session ended or rests, and before it says that there is no room: it reads the memory anew then, and not every time', async () => {
+  let garbage = 0, held = 0
+  await begin()
+  await running.close()
+  running = await start(place.folder, { collectsAgain: 5 }, undefined, false, () => held + (running.collected.includes('at once') ? 0 : garbage))
+  const a = (await starts('a') as Done).session!, b = (await starts('b') as Done).session!
+  await running.pass(1)
+  expect(running.collected).toEqual([])
+  for (const [name, session] of [['a', a], ['b', b]] as const) {
+    await running.send(person(name), { do: 'request', session, component: '/desk', action: 'take' })
+    expect((await running.send(person(name), { do: 'request', session, from: '/desk', component: '/', action: 'end' })).done).toBe(true)
+  }
+  // Two that ended before the next tick are one collection, and nothing more follows.
+  await running.pass(1); await running.pass(1)
+  expect(running.collected).toEqual(['soon'])
+  await starts('a')
+  await running.pass(70); await running.pass(1); await running.pass(1)
+  expect(running.collected).toEqual(['soon', 'soon'])
+  // What is held no more makes no session wait.
+  garbage = SERVER_LIMITS.memory
+  expect((await starts('c')).done).toBe(true)
+  expect(running.collected.slice(2)).toEqual(['at once'])
+  held = SERVER_LIMITS.memory
+  expect(await starts('d')).toEqual(FULL as Answer)
+  expect(running.collected.slice(2)).toEqual(['at once'])
+  await running.pass(6)
+  expect(await starts('d')).toEqual(FULL as Answer)
+  expect(running.collected.filter(when => when === 'at once')).toEqual(['at once', 'at once'])
+})
+
 test('a session whose scenario says that it runs on rests once nobody was in it for 60 seconds, and goes on where it was', async () => {
   expect(SERVER_LIMITS.runsOnAlone).toBe(60)
   await place.write('said/try/long.json', JSON.stringify({ form: 'definition/1', name: 'try/long', means: 'It runs on.', of: 'try/room', session: { 'when left': { it: 'runs on' } } }))

@@ -30,6 +30,8 @@ export type SessionsGiven = {
   readonly after: RealTime['after']
   /** The bytes of memory in use, with those of the programs that do the work of engines. Read anew before each session starts or goes on. */
   readonly memory: () => number | Promise<number>
+  /** Collects what is held no more, so that `memory` does not count it. `at once`: it is done when this comes back; else as soon as may be, and nothing waits for it. */
+  readonly collects: (when: 'soon' | 'at once') => void
   /** Told what whoever runs the server should read. */
   readonly tell: (words: string) => void
 }
@@ -138,11 +140,23 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const full = (): Refused => no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
   /** The memory in use, and what the programs will take that are about to start. One that starts while it is read counts twice, and never not at all. */
   const inUse = async (): Promise<number> => { const soon = [...known.values()].reduce((sum, one) => sum + one.starting, 0); return await given.memory() + soon * limits.programStartingBytes }
+  /** The runtime lets go of what is held no more in its own time, which may never come, and the memory in use counts it until then. So the server
+   *  collects itself: at the next tick after a session ended or was let go of to rest, once for all of them; and before it says that there is no
+   *  room, where it then reads the memory anew. That one stops every session for as long as it takes, so not again within `collectsAgain` seconds. */
+  let isToCollect = false, collectedAt = -Infinity
+  const isRoomFor = async (many = 0): Promise<boolean> => {
+    const isRoom = async (): Promise<boolean> => await inUse() + many * limits.programStartingBytes < limits.memory
+    if (await isRoom()) return true
+    if (now() - collectedAt < limits.collectsAgain) return false
+    given.collects('at once')
+    collectedAt = now()
+    return isRoom()
+  }
   /** One asks for room after the other: what the first was given the second finds taken. */
   let lastAsked: Promise<unknown> = Promise.resolve()
   const roomIn = (one: Known) => (many: number): Promise<Refused | (() => void)> => {
     const asked = lastAsked.then(async () => {
-      if (await inUse() + many * limits.programStartingBytes >= limits.memory) return full()
+      if (!await isRoomFor(many)) return full()
       one.starting = many
       return () => { one.starting = 0 }
     })
@@ -154,7 +168,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     try { return await start(...which) } finally { one.starting = Math.max(0, one.starting - 1) }
   }
   const tooMany = async (one: Known): Promise<Refused | undefined> =>
-    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && await inUse() < limits.memory ? undefined : full()
+    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && await isRoomFor() ? undefined : full()
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
@@ -173,14 +187,14 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return started
   }
 
-  const forget = async (one: Known): Promise<void> => { known.delete(one.name); await definitions.takeAway(`session/${one.name}`) }
+  const forget = async (one: Known): Promise<void> => { known.delete(one.name), isToCollect = true; await definitions.takeAway(`session/${one.name}`) }
   /** After anything was done in a session: one that ended is gone with all it kept for itself, one that rests is let go of once it is on disk. */
   const settle = async (one: Known, session: Session): Promise<void> => {
     if (known.get(one.name) !== one) return
     if (session.is === 'ended') return forget(one)
     if (session.is !== 'resting') return
     const rested = await definitions.read(`session/${one.name}`)
-    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined
+    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined, isToCollect = true
   }
 
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
@@ -310,6 +324,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   return {
     send,
     tick: async () => {
+      if (isToCollect) isToCollect = false, given.collects('soon')
       const all = [...known.values()].filter(one => one.held !== undefined && !one.passing), due = toWrite(all), turn = { isTaken: false }
       await Promise.all(all.map(async one => {
         one.passing = true
