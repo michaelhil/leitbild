@@ -9,12 +9,14 @@
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt, changes }: {
+  const { held, reach, may, panel, standsAlready, linesAt, changes, views }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
     /** Its own last lines, which of a log no other look tells (forms 9). */
     readonly linesAt: (component: string) => Promise<Answer>
+    /** The other views that show it, each with its address at this component. */
+    readonly views: readonly { readonly name: string; readonly address: string }[]
     /** How the scenario is changed here, where a role of this agent may. */
     readonly changes: Snippet
   } = $props()
@@ -37,6 +39,7 @@
   {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
   {#if held.engine?.stands}<p class="wrong">It stands since {timeInWords(held.engine.stands.time, reach.date)}: {held.engine.stands.why}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
+  {#if views.length > 0}<p>{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener">Open in the view “{name}”</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
   <div class="actions">{#each may.filter(action => action !== requests) as action (action)}<ActionForm {action} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}

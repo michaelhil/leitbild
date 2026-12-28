@@ -17,6 +17,11 @@ export const calledIn = (held: Held, definition: Definition | undefined): string
   return held.name === '/' ? held.of?.replace(/#\d+$/, '') ?? '/' : held.name.slice(held.name.lastIndexOf('/') + 1)
 }
 
+/** Where a component is on the earth: as its engine says it, or else where it was put. */
+export const placeOf = (held: Held): LonLat | undefined => {
+  const own: unknown = dataOf(held, 'at'), where: unknown = held.where
+  return isLonLat(own) ? own : isLonLat(where) ? where : undefined
+}
 /** What was worked out of a component once is given again while the component is the same data. */
 const worked = new WeakMap<Held, { readonly by: Definition; readonly shown: Shown | undefined }>()
 const shownOf = (held: Held, definition: Definition): Shown | undefined => {
@@ -25,7 +30,7 @@ const shownOf = (held: Held, definition: Definition): Shown | undefined => {
   if (held.role !== undefined || name === '/') return undefined
   // With no visual for the map it is still shown where it says itself that it is on the earth, plainly, with what it means (110).
   if (visual === undefined) return at === undefined || held.engine !== undefined ? undefined : { name, visual: {}, follows: {}, at, means }
-  const follows = followed(visual, held), where: unknown = held.where, place = at ?? (isLonLat(where) ? where : undefined)
+  const follows = followed(visual, held), place = placeOf(held)
   // One that says no heading and moves points as it is turned: a turn is counted the other way round than a heading (12).
   const turn = (at as { readonly turn?: unknown } | undefined)?.turn, points = typeof turn === 'number' && follows.heading === undefined ? { heading: (360 - turn) % 360 } : {}
   return { name, visual, follows: { ...follows, ...points }, at: place, means }

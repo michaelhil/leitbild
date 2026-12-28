@@ -9,10 +9,10 @@
   import { KEYS, type Hands, createHands, orderOf } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { EYE, type Eye, eyeOf, visual3d } from './visual.ts'
+  import { EYE, type Eye, bodyOf, eyeOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
-  const { client, session, from: asked, ground }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; readonly ground: MapGround } = $props()
+  const { client, session, from: asked, component, ground }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
@@ -75,6 +75,15 @@
     for (const { of } of roles) learn(of)
     const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
     for (const role of [...new Set([...has, ...asked])]) if (has.includes(role)) await watch(role, role === first); else { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, role === first) }
+    if (component !== undefined) await opensAt(component)
+  }
+  /** Along with a component that has a body; from a role, as from any other. */
+  const opensAt = async (name: string): Promise<void> => {
+    const watch = watches.find(({ components }) => components.has(name)), held = watch?.components.get(name)
+    if (watch === undefined || held === undefined) { wrong = `None of your roles sees ${name}.`; return }
+    if (held.role !== undefined) return opensFrom(name, watch)
+    const definition = held.of === undefined ? undefined : await client.definition(held.of)
+    if (bodyOf(visual3d(definition), held) !== undefined) along = { name, eye: EYE }
   }
 
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })

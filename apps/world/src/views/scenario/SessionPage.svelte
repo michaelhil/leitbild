@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Answer, Definition, RoleForm, SessionForm } from '@leitbild/scenario'
   import { type Client, type InSession, type Watch, asSentence, mineIn, saidBy, seenIn } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, timeInWords } from '../visuals.ts'
-  import { addressOf } from './address.ts'
+  import { lineInWords, otherViews, timeInWords } from '../visuals.ts'
+  import { addressAt, addressOf } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
@@ -19,22 +20,26 @@
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Roles from './Roles.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, placeOf, pointedAt, requestable, roleFor, seenBy, standing, unheard } from './shown.ts'
   import { mayChangeAll } from './who.ts'
   import { goneInWords, inLabels } from './words.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
-  const { client, ais, session, from: asked, ground, goes }: {
+  const { client, ais, session, from: asked, component, ground, goes }: {
     readonly client: Client; readonly ais: AIs; readonly session: InSession; readonly ground: MapGround
     /** The roles the address says: they are taken where this agent may, and the view opens from the first. */
-    readonly from: readonly string[]; readonly goes: (session?: string) => void
+    readonly from: readonly string[]
+    /** The component the address says: its card is open, and the map opens over it. */
+    readonly component: string | undefined; readonly goes: (session?: string) => void
   } = $props()
+  /** From how high the map is seen over the component that the address says, in metres. */
+  const NEAR = 4000
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   /** What came while the page was open, the newest first; and the role that is this agent's no more, with what the session said. */
   let came = $state.raw<readonly string[]>([]), gone = $state.raw<{ readonly role: string; readonly why: string }>()
   let near = $state.raw<readonly Watch[]>([])
-  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>(), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
+  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
   const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
@@ -119,6 +124,9 @@
     me = under?.replace(/^agent\//, 'person ')
     for (const role of has) if (!watches.some(each => each.from === role)) await watch(role, role === first)
     for (const role of asked) if (!has.includes(role)) await take(role, role === first)
+    const held = all.get(component ?? ''), at = held === undefined ? undefined : placeOf(held)
+    if (component !== undefined && held === undefined) wrong = `None of your roles sees ${component}.`
+    if (at !== undefined) drawn?.opensAt({ lon: at.lon, lat: at.lat, up: NEAR })
     begun = true
   }
   const take = async (role: string, opens = true): Promise<void> => { gone = undefined; said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, opens) }
@@ -129,7 +137,9 @@
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => { if (change !== undefined) said = await session.request(change.from, '/', 'set', { session: { speed } }) }
-  const linesAt = (component: string): Promise<Answer> => session.look([...watches].reverse().find(each => each.components.has(component))?.from ?? '', { component })
+  const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
+  const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name)) }))
+  const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
 
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
   $effect(() => {
@@ -181,7 +191,7 @@
 
     {#if gone !== undefined}<p role="status">{goneInWords(gone.role, gone.why, me, lines)}</p>{/if}
     {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt}>
+    {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} views={viewsAt(card.name)}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}{/if}

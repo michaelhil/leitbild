@@ -11,4 +11,4 @@
 </script>
 
 {#if address.session === undefined}<SessionList {client} scenario={address.scenario} {goes} />
-{:else}<SessionPage {client} {ais} {ground} session={client.session(address.session)} from={address.roles} {goes} />{/if}
+{:else}<SessionPage {client} {ais} {ground} session={client.session(address.session)} from={address.roles} component={address.component} {goes} />{/if}

@@ -1,14 +1,15 @@
 // The one client and the view as text, on the server of the sessions with the real ferry: a person and a text sail it, take it over
 // and give it back.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { Answer, Definition, Done, Proven } from '@leitbild/scenario'
 import { REAL, type Running, ada, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
 import { type Held, type Told, type Transport, type Watch, createClient, mineIn, namesIn, overTheNet } from '@leitbild/view'
 import { createTextView } from '../text-view.ts'
-import { addressOf, readAddress } from '../scenario/address.ts'
+import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { inWords, lineInWords, timeInWords } from '../visuals.ts'
+import { inWords, lineInWords, otherViews, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -195,9 +196,20 @@ test('panels: a role that is taken, one that opens by itself, one that is chosen
 test('the address says a session and its roles; and ways are read from data', () => {
   const address = addressOf('7kq2', ['/desk', '/ferry/bridge'])
   expect(address).toBe('?session=7kq2&role=/desk&role=/ferry/bridge')
-  expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'] })
+  expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'], component: undefined })
   const at = { lon: 10, lat: 59 }
   expect(linesIn({ lines: [{ points: [{ at, name: 'A' }, { at, stop: { name: 'B' } }, { at }] }, { points: 3 }] })).toEqual([[{ at, name: 'A' }, { at, name: 'B' }, { at }]])
+})
+
+test('a component is opened in another view that its definition has a visual for, and every such view is there', async () => {
+  const at = addressAt('3d', '7kq2', '/exercise/lorry', '/desk')
+  expect(at).toBe('../3d/?session=7kq2&component=/exercise/lorry&role=/desk')
+  expect(readAddress(at.slice(at.indexOf('?')))).toMatchObject({ session: '7kq2', roles: ['/desk'], component: '/exercise/lorry' })
+  const written = [...new Bun.Glob('{scenarios,engines}/**/*.json').scanSync(REAL)], sorts = new Set<string>()
+  for (const file of written) { const said = await Bun.file(join(REAL, file)).json().catch(() => undefined) as Definition | undefined; if (said?.form === 'definition/1') for (const view of otherViews(said)) sorts.add(view) }
+  expect(sorts).toContain('display')
+  for (const view of sorts) expect({ view, is: await Bun.file(join(REAL, 'views', view, 'index.html')).exists() }).toEqual({ view, is: true })
+  expect(otherViews(undefined)).toEqual([])
 })
 
 test('no two panels, and no two drawings, have one name', () => {

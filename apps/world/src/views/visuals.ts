@@ -8,6 +8,11 @@ import { type Held, asSentence } from '@leitbild/view'
 export const visualOf = (definition: Definition | undefined, sort: string): Visual | undefined =>
   definition?.visuals !== undefined && Object.hasOwn(definition.visuals, sort) ? definition.visuals[sort] : undefined
 
+/** The sorts of visuals that the page with the map shows itself, and `text`, which is for a view in words. */
+const HERE: readonly string[] = ['map', 'panel', 'text']
+/** The other views that a definition has a visual for: a visual has the name of the view it is for. */
+export const otherViews = (definition: Definition | undefined): readonly string[] => Object.keys(definition?.visuals ?? {}).filter(sort => !HERE.includes(sort))
+
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put (12). */
 export const dataOf = (held: Held, name: string): Data | undefined =>
   held.variables?.[name] ?? held.parameters?.[name] ?? (name === 'at' ? (held.at as Data | undefined) : undefined)
