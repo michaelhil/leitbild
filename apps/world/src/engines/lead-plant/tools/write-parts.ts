@@ -5,22 +5,22 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { checkDefinition, type ActionSpec, type Data, type Definition, type Named, type Spec, type Use } from '@leitbild/scenario'
+import { checkDefinition, type ActionSpec, type Data, type Definition, type Named, type Spec, type Use, type Visual } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
-import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
-import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts } from '../../../plugins/lfr-1/model.ts'
-import type { Condition, Rule } from '../../../plugins/lfr-1/plant-kit.ts'
-import { sharedComponentOf } from '../../../plugins/lfr-1/shared-components.ts'
+import { compileLfr } from '../laws/definition.ts'
+import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts } from '../laws/model.ts'
+import type { Condition, Rule } from '../laws/plant-kit.ts'
+import { sharedComponentOf } from '../laws/shared-components.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { ALARMS as LISTS, ALARM as BASE_ALARM } from '../../alarms.ts'
 import { ALARM, alarmRules, isTrip, LIST, PROTECTION, TRIP } from '../alarms.ts'
 import { STARTS } from '../engine.ts'
-import { definitionOf, EVENTS, kebab, localOf, nameOf, ordersOf, PART, sentence, wordsOf, type Part, type Word } from '../words.ts'
+import { definitionOf, EVENTS, isolates, kebab, localOf, nameOf, ordersOf, PART, sentence, SURE, wordsOf, type Part, type Word } from '../words.ts'
 
 const plant = compileLfr('unit'), { graph } = plant
 const words = wordsOf(graph), form = 'definition/1' as const
-const meant = ({ said, inWords }: Word): string => sentence(`${said.label}${inWords === undefined ? '' : `, in ${inWords}`}`)
+const meant = ({ label, inWords }: Word): string => sentence(`${label}${inWords === undefined ? '' : `, in ${inWords}`}`)
 const some = <T extends object>(name: string, x: T | undefined): object => (x === undefined || Object.keys(x).length === 0 ? {} : { [name]: x })
 const described = (part: Part, path: string) => part.variables.find(said => String(said.path) === path)!
 
@@ -32,14 +32,20 @@ const variablesOf = (part: Part): Named<Spec> => Object.fromEntries(part.variabl
 const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...ordersOf(part)].map(([action, control]): [string, ActionSpec] => {
   const { label } = described(part, control.path)
   if (control.form === 'press') return [action, { means: `${label}: press the button.` }]
-  if (control.form === 'switch') return [action, { means: `${label}: "${control.on}" or "${control.off}".`, with: { to: { means: 'Which of the two.', sort: 'text', 'one of': [control.on, control.off] } } }]
+  if (control.form === 'switch') return [action, {
+    means: `${label}: "${control.on}" or "${control.off}".`,
+    with: {
+      to: { means: 'Which of the two.', sort: 'text', 'one of': [control.on, control.off] },
+      // The last steam generator in service is isolated only when that is said to be meant: the unit asks for it then, and not before.
+      ...(isolates(control.path) ? { [SURE]: { means: 'That it is meant, where the unit asks for it: it is the last steam generator in service and the reactor is on.', sort: 'true or false', is: false } } : {}),
+    },
+  }]
   // No limits here: below the least the plant says why in its own sentence, which a limit of the form would say first and worse.
   return [action, {
     means: `${label}, between ${control.min} and ${control.max} ${control.unit}.${control.note === undefined ? '' : ` ${control.note}`}`,
     with: { to: { means: sentence(label), sort: 'number', unit: control.unit } },
   }]
 }))
-/** The readings of a part as a card shows them, each row by the name of its variable. */
 /** The one variable by which a part of a sort is off, and the words for it: so its card and its mark say so at a glance, also where
  *  all its alarms stand folded under another. A sort that is not here shows its alarms only. */
 const OFF: { readonly [sort: string]: { readonly variable: string; readonly when: readonly Data[]; readonly says: string } } = {
@@ -47,14 +53,31 @@ const OFF: { readonly [sort: string]: { readonly variable: string; readonly when
   bus: { variable: 'energized', when: [false], says: 'No power' },
   grid: { variable: 'energized', when: [false], says: 'No power' },
   breaker: { variable: 'closed', when: [false], says: 'Open' },
+  // What came of the order, not the order: no water goes in and no steam comes out.
+  'steam-generator': { variable: 'isolated', when: [true], says: 'Isolated' },
+  'turbine-generator': { variable: 'tripped', when: [true], says: 'Tripped' },
+  core: { variable: 'shut-down', when: [true], says: 'Shut down' },
+  // How many of them run: none.
+  pumps: { variable: 'running', when: [0], says: 'Stopped' },
+  'feed-pumps': { variable: 'running', when: [0], says: 'Stopped' },
+  'sea-pumps': { variable: 'running', when: [0], says: 'Stopped' },
+  // It stands by for as long as its bus has power: that is no fault, and so it is not said to be stopped.
+  diesel: { variable: 'speed', when: [0], says: 'Not running' },
 }
 const offOf = (name: string, part: Part): { readonly shows: Named<string>; readonly off?: Data } => {
   const off = OFF[name.slice(name.lastIndexOf('/') + 1)]
   if (off === undefined) return { shows: {} }
-  if (!(off.variable in shownOf(part))) throw new Error(`${name} is to be off by ${off.variable}, which it does not tell`)
+  if (!Object.values(shownOf(part)).includes(off.variable)) throw new Error(`${name} is to be off by ${off.variable}, which it does not tell`)
   return { shows: { off: off.variable }, off: { when: [...off.when], says: off.says } }
 }
-const shownOf = (part: Part): Named<string> => Object.fromEntries(part.variables.flatMap(said => { const word = words.get(part.kind)!.get(localOf(said.path)); return word === undefined ? [] : [[word.name, word.name] as const] }))
+/** Names that do not say of what they are: a card calls such a row by its words. */
+const BARE: ReadonlySet<string> = new Set(['temperature', 'pressure', 'level', 'flow', 'position', 'heat', 'power'])
+/** The readings of a part as a card shows them: each row by the name of its variable, or by its words where the name is bare or words.ts
+ *  has words of its own for it. */
+const shownOf = (part: Part): Named<string> => Object.fromEntries(part.variables.flatMap(said => {
+  const word = words.get(part.kind)!.get(localOf(said.path))
+  return word === undefined ? [] : [[word.label === said.label && !BARE.has(word.name) ? word.name : word.label[0]!.toLowerCase() + word.label.slice(1), word.name] as const]
+}))
 
 /** The sorts of part of which some are a shared component's body and others are none, or another's: the air inlet among the boundaries. */
 const mixed = new Set(graph.components.filter(part => new Set(graph.components.filter(one => one.kind === part.kind).map(one => sharedComponentOf(String(one.id)))).size > 1).map(part => part.kind))
@@ -94,6 +117,10 @@ const bodyOf = (part: Part): { readonly '3d'?: { readonly body: string; readonly
   return { '3d': { body, size } }
 }
 
+/** The mode of the unit and its safety functions are read first, so their panel opens by itself for whoever sees the unit. It hangs on
+ *  the reactor protection among the parts: the list of trips has the panel of every list of alarms already. */
+const panelOf = (part: Part): { readonly panel?: Visual } => (String(part.id) === 'PROT' ? { panel: { code: 'lead-safety', opens: 'by itself' } } : {})
+
 /** The parts whose readings a rule judges. */
 const partsIn = (condition: Condition): readonly string[] => {
   const paths: string[] = []
@@ -101,12 +128,45 @@ const partsIn = (condition: Condition): readonly string[] => {
   return [...new Set(paths.map(path => path.slice(0, path.indexOf('.'))))]
 }
 const byId = new Map(graph.components.map(part => [String(part.id), part]))
+/** The part of an alarm or a trip whose rule judges several: the one to look at first when it stands, and why that one. A view marks it. */
+export const LOOK_FIRST: { readonly [rule: string]: { readonly part: string; readonly because: string } } = {
+  'trip-pumps': { part: 'CORE', because: 'It is any two of the eight pumps. The core has the lead flow they give together, and the speed asked of all of them.' },
+  'trip-feedwater': { part: 'FP', because: 'No water flows: the feed pumps show whether one runs and what is asked of them.' },
+  'trip-vacuum': { part: 'COND', because: 'The pressure in the condenser is what is too high. The rest says only that the reactor was on.' },
+  'alarm-bank-a': { part: 'RODS', because: 'The bank that is not in is one of the shutdown rods. The rest says only that the reactor has tripped.' },
+  'alarm-bank-b': { part: 'RODS', because: 'As for the other bank.' },
+  'alarm-lead-action': { part: 'COLD', because: 'It is the coldest lead anywhere, which the cold pool tells, or a cold tube, which has an alarm of its own at its pair.' },
+  'alarm-heating-the-air': { part: 'DMP', because: 'The alarm asks for the dampers to be shut: they stand open while the heaters work.' },
+  'alarm-no-feedwater': { part: 'FWH', because: 'No feedwater flows through the header, and it counts the valves that are held shut.' },
+  'alarm-little-heat': { part: 'COLD', because: 'The lead in the cold pool is what is too hot: by it one sees that too little heat was taken.' },
+  'alarm-safety-valve': { part: 'HDR', because: 'It is any of the eight, and the steam pressure they share opens the valves. One that sticks open has an alarm of its own at its steam generator.' },
+  'alarm-battery-a': { part: 'BATA', because: 'The battery is what is low. That its bus has no power has an alarm of its own.' },
+  'alarm-battery-b': { part: 'BATB', because: 'As for the other battery.' },
+  'alarm-battery-empty-a': { part: 'BATA', because: 'The battery is what is empty.' },
+  'alarm-battery-empty-b': { part: 'BATB', because: 'As for the other battery.' },
+}
+const aboutOf = (rule: Rule): Part => {
+  const id = String(rule.id), judged = partsIn(rule.condition), first = LOOK_FIRST[id]?.part
+  if ((judged.length === 1) !== (first === undefined)) throw new Error(`${id} judges ${judged.join(', ')}, and the table of what to look at first ${first === undefined ? 'has no part for it' : 'has a part for it that it does not need'}`)
+  const part = byId.get(first ?? judged[0]!)
+  if (part === undefined) throw new Error(`${id} is to be about ${first ?? judged[0]}, and the plant has no such part`)
+  return part
+}
+
+/** The parts that pipes and cables lead to from each, and those they come from, by their names in the plant. */
+const joined = (part: Part, leaves: boolean): readonly string[] => [...new Set(graph.links.flatMap(link => {
+  const [from, to] = [link.fromComponentIndex, link.toComponentIndex].map(index => graph.components[index]!)
+  return (leaves ? from : to)!.id === part.id ? [nameOf((leaves ? to : from)!)] : []
+}))]
+const joinedTo = (part: Part): { readonly feeds?: readonly string[]; readonly 'fed by'?: readonly string[] } => {
+  const feeds = joined(part, true), fedBy = joined(part, false)
+  return { ...(feeds.length === 0 ? {} : { feeds }), ...(fedBy.length === 0 ? {} : { 'fed by': fedBy }) }
+}
 const alarmOf = (rule: Rule): Use => {
   const tells = rule.effects.flatMap(effect => (effect.type === 'writeSignal' ? [] : [effect]))[0]!, system = plant.automation.annunciatorSystems.find(one => one.id === tells.annunciator?.system)
-  const judged = partsIn(rule.condition), about = judged.length === 1 ? byId.get(judged[0]!) : undefined
   return { of: isTrip(rule) ? TRIP : ALARM, parameters: {
     alarm: String(rule.id), label: tells.title, priority: isTrip(rule) ? 'alarm' : tells.annunciator?.priority === 'high' ? 'warning' : 'caution',
-    ...(system === undefined ? {} : { 'part of': system.label }), ...(about === undefined ? {} : { about: `../plant/${nameOf(about)}` }),
+    ...(system === undefined ? {} : { 'part of': system.label }), about: `../plant/${nameOf(aboutOf(rule))}`,
   } }
 }
 const listOf = (trips: boolean): Named<Use> => Object.fromEntries(alarmRules(plant).filter(rule => isTrip(rule) === trips).map(rule => [String(rule.id), alarmOf(rule)]))
@@ -127,16 +187,18 @@ export const definitions: readonly Definition[] = [
     parameters: {
       part: { means: 'Which part it is, by its name in the plant\'s own model.', sort: 'text' },
       label: { means: 'What it is called where it is shown.', sort: 'text' },
+      feeds: { means: 'The parts it gives lead, water, steam, gas, air or electric power to, by a pipe or a cable that leads there from it. None: no pipe or cable leads on from it. The pipes of a single steam generator are told by its pair.', sort: ['name'], is: [] },
+      'fed by': { means: 'The parts that feed it: each of them names it under "feeds".', sort: ['name'], is: [] },
     },
   },
   ...[...sorts].map(([name, part]): Definition => ({
     form, name, of: PART, means: `A part of the lead-cooled plant: ${kebab(String(part.kind).replace(/^lfr/, '')).replaceAll('-', ' ')}. Its readings are told as its meters show them.`,
-    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: (off => ({ shows: { label: 'label', ...shownOf(part), ...off.shows }, ...(off.off === undefined ? {} : { off: off.off }) }))(offOf(name, part)), ...bodyOf(part) },
+    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: (off => ({ shows: { label: 'label', ...shownOf(part), ...off.shows }, ...(off.off === undefined ? {} : { off: off.off }) }))(offOf(name, part)), ...bodyOf(part), ...panelOf(part) },
   })),
   {
     form, name: 'lead-plant/plant',
     means: 'The plant of one lead-cooled unit with its parts, each a component of its own: the core, the pools of lead, eight steam generators and lead pumps, the turbine, the air cooling of the vessel. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',
-    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [nameOf(part), { of: sortOf(part), parameters: { part: String(part.id), label: part.label } }])),
+    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [nameOf(part), { of: sortOf(part), parameters: { part: String(part.id), label: part.label, ...joinedTo(part) } }])),
     // The page between hot and frozen: how many hours the lead has to each limit, and the log sheet of every hour since the shutdown.
     visuals: { panel: { code: 'lead-between' } },
   },
@@ -178,6 +240,8 @@ export const definitions: readonly Definition[] = [
     },
     variables: {
       state: text('What the unit is doing, in a word or two.'),
+      mode: text('The mode the unit is in: a start, at power, or shut down with how its lead stands. Not set: none that the plant knows.'),
+      'safety functions': data('What must hold whatever happened, as the plant judges it now: a list of label, status and meaning, the plant\'s own sentence for that status. The status is green, yellow, orange or red, from good to worst; unknown where it cannot be judged from what is read; and not-monitored where it is not judged now.'),
       tripped: yes('Whether a trip stands.'),
       'tripped by': text('The trip that came first, of those that stand. Not set: none stands.'),
       'stood at trip': text('Which alarms stood when the trip came. Not set: no trip stands.'),

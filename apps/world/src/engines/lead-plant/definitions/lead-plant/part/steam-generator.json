@@ -5,7 +5,7 @@
   "means": "A part of the lead-cooled plant: steam generator. Its readings are told as its meters show them.",
   "variables": {
     "heat": { "means": "Heat to the steam.", "sort": "number", "unit": "MW" },
-    "lead-outlet-temperature": { "means": "Lead leaving.", "sort": "number", "unit": "K" },
+    "lead-outlet-temperature": { "means": "Lead leaving it.", "sort": "number", "unit": "K" },
     "coldest-tube-temperature": { "means": "Coldest tube surface.", "sort": "number", "unit": "K" },
     "frozen-shut": { "means": "Lead side frozen shut.", "sort": "number", "unit": "%" },
     "steam-temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
@@ -17,31 +17,38 @@
     "safety-valve-open": { "means": "Safety valve open.", "sort": "true or false" },
     "isolated": { "means": "Isolated.", "sort": "true or false" },
     "filling": { "means": "Fills with steam before its water.", "sort": "true or false" },
-    "feed-held-shut": { "means": "Held shut, lead too cold.", "sort": "true or false" },
-    "valve-stuck": { "means": "Valve does not follow.", "sort": "true or false" },
-    "stuck-behind-second": { "means": "Valve stuck, second one shut.", "sort": "true or false" },
-    "water-for-steam": { "means": "Water comes, not steam.", "sort": "true or false" },
+    "feed-held-shut": { "means": "Feedwater valve held shut by cold lead.", "sort": "true or false" },
+    "valve-stuck": { "means": "Feedwater valve does not follow.", "sort": "true or false" },
+    "stuck-behind-second": { "means": "Feedwater valve stuck with the second one shut.", "sort": "true or false" },
+    "water-for-steam": { "means": "Water leaves it instead of steam.", "sort": "true or false" },
     "safety-valve-stuck": { "means": "Safety valve does not shut.", "sort": "true or false" },
     "isolate": { "means": "Isolate.", "sort": "true or false" },
-    "missing-steam": { "means": "Water lost on the way.", "sort": "number", "unit": "kg/s" },
+    "missing-steam": { "means": "Water lost between feedwater and steam.", "sort": "number", "unit": "kg/s" },
     "tube-break": { "means": "Broken tube found.", "sort": "true or false" }
   },
   "actions": {
     "set isolate": {
       "means": "Isolate: \"Isolated\" or \"In service\".",
-      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Isolated", "In service"] } }
+      "with": {
+        "to": { "means": "Which of the two.", "sort": "text", "one of": ["Isolated", "In service"] },
+        "sure": {
+          "means": "That it is meant, where the unit asks for it: it is the last steam generator in service and the reactor is on.",
+          "sort": "true or false",
+          "is": false
+        }
+      }
     }
   },
   "visuals": {
     "text": {
       "shows": {
         "label": "label",
-        "heat": "heat",
-        "lead-outlet-temperature": "lead-outlet-temperature",
+        "heat to the steam": "heat",
+        "lead leaving it": "lead-outlet-temperature",
         "coldest-tube-temperature": "coldest-tube-temperature",
         "frozen-shut": "frozen-shut",
         "steam-temperature": "steam-temperature",
-        "pressure": "pressure",
+        "steam pressure": "pressure",
         "feed-flow": "feed-flow",
         "steam-flow": "steam-flow",
         "feed-valve-position": "feed-valve-position",
@@ -49,15 +56,17 @@
         "safety-valve-open": "safety-valve-open",
         "isolated": "isolated",
         "filling": "filling",
-        "feed-held-shut": "feed-held-shut",
-        "valve-stuck": "valve-stuck",
-        "stuck-behind-second": "stuck-behind-second",
-        "water-for-steam": "water-for-steam",
+        "feedwater valve held shut by cold lead": "feed-held-shut",
+        "feedwater valve does not follow": "valve-stuck",
+        "feedwater valve stuck with the second one shut": "stuck-behind-second",
+        "water leaves it instead of steam": "water-for-steam",
         "safety-valve-stuck": "safety-valve-stuck",
         "isolate": "isolate",
-        "missing-steam": "missing-steam",
-        "tube-break": "tube-break"
-      }
+        "water lost between feedwater and steam": "missing-steam",
+        "tube-break": "tube-break",
+        "off": "isolated"
+      },
+      "off": { "when": [true], "says": "Isolated" }
     },
     "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
   }

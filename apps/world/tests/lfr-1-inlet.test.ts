@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { eventOrders } from '../src/plugins/lfr-1/sim/orders.ts'
+import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 
 // Two thermometers stand in the lead before the core: at the core inlet, and at the bottom of the cold pool. Feedwater and

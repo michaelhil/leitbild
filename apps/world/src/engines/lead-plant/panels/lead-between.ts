@@ -1,9 +1,9 @@
 // "Hot or frozen": how the lead of a shut-down unit stands between its two limits, in the words the plant's own page has
-// (plugins/lfr-1/between.ts). This file only gives those words what they read: the readings of the parts as variables tell them, a
+// (laws/between.ts). This file only gives those words what they read: the readings of the parts as variables tell them, a
 // temperature in degrees Celsius again, and the unit's log sheet as hours ago. Pure.
 import type { Data, Definition } from '@leitbild/scenario'
-import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../../../plugins/lfr-1/between.ts'
-import { valueOf } from '../../../plugins/lfr-1/plant/values.ts'
+import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../laws/between.ts'
+import { valueOf } from '../laws/plant/values.ts'
 import { listIn, numberIn, placeOf, type Parts } from './lead-read.ts'
 
 /** The two limits of lead after a trip, and where it freezes, in degrees Celsius. */

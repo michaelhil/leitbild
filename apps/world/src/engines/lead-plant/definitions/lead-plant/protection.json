@@ -30,12 +30,18 @@
       "of": "lead-plant/trip",
       "parameters": { "alarm": "trip-outlet", "label": "Core outlet lead too hot", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/core" }
     },
-    "trip-pumps": { "of": "lead-plant/trip", "parameters": { "alarm": "trip-pumps", "label": "Lead pumps slow", "priority": "alarm", "part of": "Reactor protection" } },
+    "trip-pumps": {
+      "of": "lead-plant/trip",
+      "parameters": { "alarm": "trip-pumps", "label": "Lead pumps slow", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/core" }
+    },
     "trip-gas": {
       "of": "lead-plant/trip",
       "parameters": { "alarm": "trip-gas", "label": "Gas pressure high", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/vessel" }
     },
-    "trip-feedwater": { "of": "lead-plant/trip", "parameters": { "alarm": "trip-feedwater", "label": "Feedwater lost", "priority": "alarm", "part of": "Reactor protection" } },
+    "trip-feedwater": {
+      "of": "lead-plant/trip",
+      "parameters": { "alarm": "trip-feedwater", "label": "Feedwater lost", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/fp" }
+    },
     "trip-outlet-lost": {
       "of": "lead-plant/trip",
       "parameters": { "alarm": "trip-outlet-lost", "label": "Core outlet not measured", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/core" }
@@ -52,7 +58,7 @@
     },
     "trip-vacuum": {
       "of": "lead-plant/trip",
-      "parameters": { "alarm": "trip-vacuum", "label": "Condenser vacuum lost", "priority": "alarm", "part of": "Reactor protection" }
+      "parameters": { "alarm": "trip-vacuum", "label": "Condenser vacuum lost", "priority": "alarm", "part of": "Reactor protection", "about": "../plant/cond" }
     }
   }
 }

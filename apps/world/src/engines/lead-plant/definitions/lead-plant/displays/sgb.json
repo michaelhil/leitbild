@@ -218,7 +218,7 @@
       "class": "source",
       "label": "Reactor core",
       "bindings": [
-      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MWt" },
       { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
@@ -234,8 +234,8 @@
       "label": "Steam generators 3 and 4",
       "bindings": [
       { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 3+4",
       "element": "sgb"
@@ -509,7 +509,7 @@
       { "label": "Isolated · SG 3", "quantity": "state", "unit": "", "ref": "sg3.isolated", "turns": {}, "traced": true },
       { "label": "Isolated · SG 4", "quantity": "state", "unit": "", "ref": "sg4.isolated", "turns": {} },
       { "label": "Coldest lead leaving · SG 3+4", "quantity": "temperature", "unit": "degC", "ref": "sgb.lead-outlet-temperature", "traced": true },
-      { "label": "Heat to the steam · SG 3+4", "quantity": "thermal-power", "unit": "MW", "ref": "sgb.heat", "traced": true },
+      { "label": "Heat to the steam · SG 3+4", "quantity": "thermal-power", "unit": "MWt", "ref": "sgb.heat", "traced": true },
       {
       "label": "Coldest tube surface · SG 3+4",
       "quantity": "temperature",

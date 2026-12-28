@@ -336,7 +336,7 @@
       "steamOutlet": { "x": 20, "y": 3, "face": "right" },
       "feedwaterInlet": { "x": 20, "y": 4, "face": "right" }
       },
-      "text": { "x": 17, "y": 5, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      "text": { "x": 17, "y": 5, "width": 4.708333333333333, "height": 3, "lines": 4, "side": "bottom" }
       },
       {
       "id": "SVA",
@@ -379,7 +379,7 @@
       "steamOutlet": { "x": 20, "y": 11, "face": "right" },
       "feedwaterInlet": { "x": 20, "y": 12, "face": "right" }
       },
-      "text": { "x": 17, "y": 13, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      "text": { "x": 17, "y": 13, "width": 4.708333333333333, "height": 3, "lines": 4, "side": "bottom" }
       },
       {
       "id": "SVB",
@@ -422,7 +422,7 @@
       "steamOutlet": { "x": 20, "y": 19, "face": "right" },
       "feedwaterInlet": { "x": 20, "y": 20, "face": "right" }
       },
-      "text": { "x": 17, "y": 21, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      "text": { "x": 17, "y": 21, "width": 4.708333333333333, "height": 3, "lines": 4, "side": "bottom" }
       },
       {
       "id": "SVC",
@@ -465,7 +465,7 @@
       "steamOutlet": { "x": 20, "y": 27, "face": "right" },
       "feedwaterInlet": { "x": 20, "y": 28, "face": "right" }
       },
-      "text": { "x": 17, "y": 29, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      "text": { "x": 17, "y": 29, "width": 4.708333333333333, "height": 3, "lines": 4, "side": "bottom" }
       },
       {
       "id": "SVD",
@@ -484,6 +484,42 @@
       "height": 2,
       "ports": { "inlet": { "x": 25, "y": 30, "face": "right" }, "outlet": { "x": 23, "y": 30, "face": "left" } },
       "text": { "x": 22.5625, "y": 31, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "LP1-SPEED",
+      "x": 10.541666666666666,
+      "y": 3.666666666666667,
+      "width": 4.916666666666667,
+      "height": 1.3333333333333333,
+      "ports": {},
+      "text": { "x": 10.541666666666666, "y": 3.666666666666667, "width": 4.916666666666667, "height": 1.3333333333333333, "lines": 3, "side": "top" }
+      },
+      {
+      "id": "LP3-SPEED",
+      "x": 10.541666666666666,
+      "y": 11.666666666666666,
+      "width": 4.916666666666667,
+      "height": 1.3333333333333333,
+      "ports": {},
+      "text": { "x": 10.541666666666666, "y": 11.666666666666666, "width": 4.916666666666667, "height": 1.3333333333333333, "lines": 3, "side": "top" }
+      },
+      {
+      "id": "LP5-SPEED",
+      "x": 10.541666666666666,
+      "y": 19.666666666666668,
+      "width": 4.916666666666667,
+      "height": 1.3333333333333333,
+      "ports": {},
+      "text": { "x": 10.541666666666666, "y": 19.666666666666668, "width": 4.916666666666667, "height": 1.3333333333333333, "lines": 3, "side": "top" }
+      },
+      {
+      "id": "LP7-SPEED",
+      "x": 10.541666666666666,
+      "y": 27.666666666666668,
+      "width": 4.916666666666667,
+      "height": 1.3333333333333333,
+      "ports": {},
+      "text": { "x": 10.541666666666666, "y": 27.666666666666668, "width": 4.916666666666667, "height": 1.3333333333333333, "lines": 3, "side": "top" }
       }
       ],
       "edges": [
@@ -554,7 +590,7 @@
       "class": "source",
       "label": "Reactor core",
       "bindings": [
-      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MWt" },
       { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
@@ -569,9 +605,25 @@
       "class": "transfer",
       "label": "Steam generators 1 and 2",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sg1.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 1 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
+      {
+      "role": "value",
+      "ref": "sg2.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 2 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
       { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 1+2",
       "element": "sga"
@@ -627,9 +679,25 @@
       "class": "transfer",
       "label": "Steam generators 3 and 4",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sg3.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 3 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
+      {
+      "role": "value",
+      "ref": "sg4.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 4 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
       { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 3+4",
       "element": "sgb"
@@ -685,9 +753,25 @@
       "class": "transfer",
       "label": "Steam generators 5 and 6",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sg5.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 5 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
+      {
+      "role": "value",
+      "ref": "sg6.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 6 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
       { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 5+6",
       "element": "sgc"
@@ -743,9 +827,25 @@
       "class": "transfer",
       "label": "Steam generators 7 and 8",
       "bindings": [
+      {
+      "role": "conducting",
+      "ref": "sg7.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 7 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
+      {
+      "role": "value",
+      "ref": "sg8.isolated",
+      "quantity": "state",
+      "unit": "",
+      "turns": {},
+      "states": [{ "value": "on", "label": "SG 8 ISOLATED", "active": true }, { "value": "off", "label": "" }]
+      },
       { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 7+8",
       "element": "sgd"
@@ -1314,6 +1414,46 @@
       "label": "from Sea",
       "bindings": [],
       "stop": { "direction": "in", "lines": ["from Sea"], "far": [{ "id": "SEA", "label": "Sea", "element": "sea", "bindings": [] }] }
+      },
+      {
+      "id": "LP1-SPEED",
+      "class": "junction",
+      "label": "Speed of lead pumps 1 and 2",
+      "shortLabel": "",
+      "bindings": [
+      { "role": "value", "ref": "lp1.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 1" },
+      { "role": "value", "ref": "lp2.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 2" }
+      ]
+      },
+      {
+      "id": "LP3-SPEED",
+      "class": "junction",
+      "label": "Speed of lead pumps 3 and 4",
+      "shortLabel": "",
+      "bindings": [
+      { "role": "value", "ref": "lp3.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 3" },
+      { "role": "value", "ref": "lp4.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 4" }
+      ]
+      },
+      {
+      "id": "LP5-SPEED",
+      "class": "junction",
+      "label": "Speed of lead pumps 5 and 6",
+      "shortLabel": "",
+      "bindings": [
+      { "role": "value", "ref": "lp5.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 5" },
+      { "role": "value", "ref": "lp6.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 6" }
+      ]
+      },
+      {
+      "id": "LP7-SPEED",
+      "class": "junction",
+      "label": "Speed of lead pumps 7 and 8",
+      "shortLabel": "",
+      "bindings": [
+      { "role": "value", "ref": "lp7.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 7" },
+      { "role": "value", "ref": "lp8.speed", "quantity": "rotational-speed", "unit": "rpm", "word": "Pump 8" }
+      ]
       }
       ],
       "edges": [
@@ -1474,7 +1614,7 @@
       "traced": true,
       "limits": [{ "at": 590, "says": "trip high" }]
       },
-      { "label": "Reactor heat · Reactor", "quantity": "thermal-power", "unit": "MW", "ref": "core.thermal-power", "traced": true },
+      { "label": "Reactor heat · Reactor", "quantity": "thermal-power", "unit": "MWt", "ref": "core.thermal-power", "traced": true },
       {
       "label": "Coldest lead anywhere · Cold pool",
       "quantity": "temperature",

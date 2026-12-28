@@ -17,6 +17,11 @@
   },
   "variables": {
     "state": { "means": "What the unit is doing, in a word or two.", "sort": "text" },
+    "mode": { "means": "The mode the unit is in: a start, at power, or shut down with how its lead stands. Not set: none that the plant knows.", "sort": "text" },
+    "safety functions": {
+      "means": "What must hold whatever happened, as the plant judges it now: a list of label, status and meaning, the plant's own sentence for that status. The status is green, yellow, orange or red, from good to worst; unknown where it cannot be judged from what is read; and not-monitored where it is not judged now.",
+      "sort": "data"
+    },
     "tripped": { "means": "Whether a trip stands.", "sort": "true or false" },
     "tripped by": { "means": "The trip that came first, of those that stand. Not set: none stands.", "sort": "text" },
     "stood at trip": { "means": "Which alarms stood when the trip came. Not set: no trip stands.", "sort": "text" },

@@ -35,8 +35,10 @@
         "trip-order": "trip-order",
         "load-demand": "load-demand",
         "load-set-by-trip": "load-set-by-trip",
-        "load-set-by-person": "load-set-by-person"
-      }
+        "load-set-by-person": "load-set-by-person",
+        "off": "tripped"
+      },
+      "off": { "when": [true], "says": "Tripped" }
     },
     "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }

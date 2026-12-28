@@ -1,11 +1,12 @@
 <script lang="ts">
   import type { Data, Named } from '@leitbild/scenario'
-  import type { NumberControl, SwitchControl } from '../../../plugins/lfr-1/model.ts'
+  import type { NumberControl, SwitchControl } from '../laws/model.ts'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { calledIn } from '../../../views/scenario/shown.ts'
   import { visualOf } from '../../../views/visuals.ts'
   import { askedOf, GROUPS, hoursKept, limitsWords, numbered, orderedIn, protectionIn, setByController, setWords, standsIn, switched, unitNow, wordOf, type Offered, type Said } from './lead-controls.ts'
   import { around, becameOf, NO_READING, partsIn, standsWords, type Became } from './lead-read.ts'
+  import { SURE } from './lead-controls.ts'
 
   /**
    * What a person does on a lead-cooled unit, beside how the unit stands now: what trips it and the reset, the eight lead pumps, and
@@ -27,14 +28,17 @@
   let waiting = 0, sent: Promise<unknown> = Promise.resolve()
   /** The trip pressed once: it takes a second press, so that a slip does not do it. */
   let sure = $state<string>()
+  /** The steam generator whose isolation the unit asked for twice, being the last in service: the next press on it says that it is meant.
+   *  Its button asks in one short word, so that it stays as high as the others and none moves. */
+  let meant = $state<string>()
   /** Numbers typed and not yet sent, by the path of their control. */
   let typed = $state<Record<string, number | undefined>>({})
 
   const at = ({ part }: Offered): string | undefined => parts.get(part)?.name
   /** Whether it may be requested now. What the page holds is old while nothing is told: then nothing is ordered by it. */
   const able = (one: Offered): boolean => { const name = at(one); return name !== undefined && broken === undefined && may(name, one.action) }
-  const press = async (component: string | undefined, action: string, words: string, data?: Named<Data>, done?: string): Promise<boolean> => {
-    if (component === undefined) return false
+  const press = async (component: string | undefined, action: string, words: string, data?: Named<Data>, done?: string): Promise<{ readonly done: boolean; readonly instead?: string } | undefined> => {
+    if (component === undefined) return undefined
     if (waiting === 0) answers = []
     waiting += 1
     const mine = sent.then(() => request(component, action, data))
@@ -43,16 +47,21 @@
       const answer = await mine
       // What was not done is read first.
       answers = [...answers, becameOf(words, answer, done)].sort((one, other) => Number(other.refused) - Number(one.refused))
-      return answer.done
+      return answer
     } finally { waiting -= 1 }
   }
   /** An order waits until time next passes: the unit tells nothing of its own to it. */
   const ORDERED = 'ordered.'
   const push = (one: Offered): void => { void press(at(one), one.action, one.control.label, undefined, ORDERED) }
-  const put = (one: Offered<SwitchControl>, to: boolean): void => { const { sent: data, words } = switched(one.control, to); void press(at(one), one.action, words, data, ORDERED) }
+  const put = async (one: Offered<SwitchControl>, to: boolean): Promise<void> => {
+    const { sent: data, words } = switched(one.control, to), key = one.control.path, again = meant === key
+    meant = undefined
+    const answer = await press(at(one), one.action, words, again ? { ...data, [SURE]: true } : data, ORDERED)
+    if (answer !== undefined && !answer.done && answer.instead?.includes(`"${SURE}"`) === true) meant = key
+  }
   const set = async (one: Offered<NumberControl>, value: number): Promise<void> => {
     const { sent: data, words } = numbered(one.control, value)
-    if (await press(at(one), one.action, words, data, ORDERED)) typed[one.control.path] = undefined
+    if ((await press(at(one), one.action, words, data, ORDERED))?.done === true) typed[one.control.path] = undefined
   }
   const resets = $derived(protection !== undefined && broken === undefined && protection.variables?.['can be reset'] === true && may(protection.name, 'reset'))
 </script>
@@ -62,7 +71,7 @@
   <div class="buttons four">
     {#each switches as one, index (one.control.path)}
       {@const control = one.control}{@const word = wordOf(control, orders)}{@const on = word === control.on}
-      <button type="button" aria-pressed={on} aria-label={`${control.label}: ${word}${word === NO_READING ? '' : `. Change to ${on ? control.off : control.on}`}`} disabled={word === NO_READING || !able(one)} onclick={() => put(one, !on)}>{index + 1} <small>{word}</small></button>
+      <button type="button" aria-pressed={on} aria-label={`${control.label}: ${word}${word === NO_READING ? '' : `. Change to ${on ? control.off : control.on}`}`} disabled={word === NO_READING || !able(one)} onclick={() => void put(one, !on)} onblur={() => { if (meant === control.path) meant = undefined }}>{index + 1} <small>{meant === control.path ? 'Sure?' : word}</small></button>
     {/each}
   </div>
 {/snippet}
@@ -109,7 +118,7 @@
             <!-- Both its words, the one it stands in pressed: a press on the other puts it there. -->
             {#each control.offFirst ? [false, true] : [true, false] as to (to)}
               {@const here = word === (to ? control.on : control.off)}
-              <button type="button" aria-pressed={here} disabled={!able(one)} onclick={() => { if (!here) put(one as Offered<SwitchControl>, to) }}>{to ? control.on : control.off}</button>
+              <button type="button" aria-pressed={here} disabled={!able(one)} onclick={() => { if (!here) void put(one as Offered<SwitchControl>, to) }}>{to ? control.on : control.off}</button>
             {/each}
           </div>
         {:else if control.form === 'number'}

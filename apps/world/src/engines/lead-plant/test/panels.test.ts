@@ -6,14 +6,19 @@ import { join } from 'node:path'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Answer, type AnswerFault, type Data, type Definition, definitionOver, type Line, type Named, type Seen, timeInWords } from '@leitbild/scenario'
-import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../../../plugins/lfr-1/between.ts'
-import { lfrControls, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../../../plugins/lfr-1/model.ts'
+import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../laws/between.ts'
+import { compileLfr } from '../laws/definition.ts'
+import { lfrControls, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../laws/model.ts'
+import { leadStates } from '../laws/plant/after-trip.ts'
+import { safetyFunctionStatusWords } from '../../../plugins/process-plant/safety-functions.ts'
 import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../../views/panel.ts'
+import { standing } from '../../../views/scenario/shown.ts'
 import { betweenIn, betweenWords, DASH, hoursIn, limitsWords as betweenLimits, whole } from '../panels/lead-between.ts'
 import { askedOf, GROUPS, hoursKept, limitsWords, numbered, offered, orderedIn, protectionIn, setWords, switched, unitNow, wordOf } from '../panels/lead-controls.ts'
 import { EVENT_GROUPS, happenedIn } from '../panels/lead-events.ts'
 import { becameOf, NO_READING, partsIn, standsWords, unitOf } from '../panels/lead-read.ts'
+import { NOTHING_FIRST, safetyIn, STATUSES } from '../panels/lead-safety.ts'
 import { actionOf, ordersOf } from '../words.ts'
 import { alone, start, store, thirdDay } from './definitions.ts'
 
@@ -21,7 +26,7 @@ plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ },
 
 const { definitions, clear } = await store(alone, thirdDay)
 afterAll(clear)
-const UNIT = '/unit', PLANT = `${UNIT}/plant`, EVENTS = '/events', PROTECTION = `${UNIT}/protection`
+const UNIT = '/unit', PLANT = `${UNIT}/plant`, PROT = `${PLANT}/prot`, EVENTS = '/events', PROTECTION = `${UNIT}/protection`
 type Running = Awaited<ReturnType<typeof start>>
 const running = async (...given: Parameters<typeof start> extends [unknown, ...infer Rest] ? Rest : never): Promise<Running> => {
   const one = await start(definitions, ...given)
@@ -32,7 +37,8 @@ const running = async (...given: Parameters<typeof start> extends [unknown, ...i
 const over = async (name: string): Promise<Definition> => { const own = await definitions.read(name) as Definition; return own.of === undefined ? own : definitionOver(await over(own.of), own) }
 /** What a page holds of a session: every component the desk sees, their definitions, what was written down, and what is wrong. */
 type Page = { readonly all: Map<string, Held>; readonly definitions: Map<string, Definition>; readonly lines: readonly Line[]; readonly time: number; readonly faults: readonly AnswerFault[] }
-const pageOf = async ({ look, session }: Running): Promise<Page> => {
+/** `sees`: what the desk's role names, where it does not see everything: then a look at "/" does not tell it. */
+const pageOf = async ({ look, session }: Running, sees: readonly string[] = []): Promise<Page> => {
   const all = new Map<string, Held>(), known = new Map<string, Definition>()
   const collect = async (name: string): Promise<void> => {
     const { contains = {}, ...own } = (await look(name)).seen as unknown as Seen, inner = Object.keys(contains).map(one => (name === '/' ? `/${one}` : `${name}/${one}`))
@@ -40,7 +46,7 @@ const pageOf = async ({ look, session }: Running): Promise<Page> => {
     if (own.of !== undefined && !known.has(own.of)) known.set(own.of, await over(own.of))
     for (const one of inner) await collect(one)
   }
-  await collect('/')
+  for (const name of ['/', ...sees]) await collect(name)
   const told = await session.look('person one', { from: '/desk', since: 0 }) as unknown as { readonly written?: readonly Line[]; readonly time?: number }
   // What is wrong in the session, a look at "/" tells.
   return { all, definitions: known, lines: [...told.written ?? []].reverse(), time: told.time ?? 0, faults: (await look('/')).faults ?? [] }
@@ -67,7 +73,7 @@ const control = <Form extends 'switch' | 'number'>(path: string, _form: Form) =>
 test('the names of the panels are theirs alone among all engines and the page', () => {
   const names = [...new Bun.Glob('*/panels/*.svelte').scanSync(join(import.meta.dir, '../..')), ...new Bun.Glob('*.svelte').scanSync(join(import.meta.dir, '../../../views/scenario/panels'))].map(file => file.replace(/^.*[\\/]|\.svelte$/g, ''))
   expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
-  expect(names.filter(name => name.startsWith('lead-')).sort()).toEqual(['lead-between', 'lead-controls', 'lead-events'])
+  expect(names.filter(name => name.startsWith('lead-')).sort()).toEqual(['lead-between', 'lead-controls', 'lead-events', 'lead-safety'])
 })
 
 test('the controls panel offers every control of the plant once, in its groups, by the action of its part, in its own words', async () => {
@@ -207,6 +213,66 @@ test('between hot and frozen says the hours to a limit and the hours looked back
   expect(betweenWords(reads.now, hoursIn(atPower.all.get(UNIT)!.variables!.sheet, atPower.time))).toMatchObject({ says: 'The reactor makes heat. This page is for the time after a trip, while it makes none.', lookBack: undefined })
 }, 60_000)
 
+test('the mode and the five safety functions read as the plant judges them, at power, after a trip by hand and on the third day', async () => {
+  const { safetyFunctions, operatingModes } = compileLfr('unit').automation
+  type Tree = (typeof safetyFunctions)[number]['tree']
+  const ends = (tree: Tree): readonly { readonly status: string; readonly meaning: string }[] => ('question' in tree ? [...ends(tree.yes), ...ends(tree.no)] : [tree])
+  /** The first sentence the plant has for a status of a function; where it has several, the one that holds a word. */
+  const says = (id: string, status: string, holds = ''): string => ends(safetyFunctions.find(one => one.id === id)!.tree).find(end => end.status === status && end.meaning.includes(holds))!.meaning
+  const modeOf = (id: string): string => operatingModes.find(one => one.id === id)!.label
+  const labels = safetyFunctions.map(({ label }) => label)
+  expect(labels).toEqual(['Reactor shut down', 'Fuel cooled', 'Heat removed from the lead', 'Lead stays liquid', 'Electrical supply'])
+  for (const [status, { word }] of Object.entries(STATUSES)) expect(word).toBe(safetyFunctionStatusWords(status as keyof typeof STATUSES) as typeof word)
+  const nowOf = (page: Page) => safetyIn(page.all.get(UNIT)!.variables)!, judged = (page: Page) => nowOf(page).functions.map(({ status, meaning }) => [status, meaning])
+  const others = [['green', says('fuel-cooling', 'green')], ['green', says('heat-removal', 'green', 'Feedwater flows')], ['green', says('lead-liquid', 'green')], ['green', says('supply', 'green')]]
+
+  // At power four are good, and the plant does not judge whether the reactor is shut down: it makes heat by design.
+  const one = await running(), power = await pageOf(one), otherwise = safetyFunctions[0]!.monitored!.otherwise
+  expect(nowOf(power)).toMatchObject({ mode: modeOf('power'), first: NOTHING_FIRST })
+  expect(nowOf(power).functions.map(({ label }) => label)).toEqual(labels)
+  expect(judged(power)).toEqual([['not-monitored', otherwise], ...others])
+  const atPower = await drawn('lead-safety', power, PROT)
+  expect(atPower.words).toBe(['Mode and safety functions', 'At power', ...nowOf(power).functions.map(({ label, sign, word, meaning }) => `${label} ${sign} ${word} ${meaning}`), 'First', NOTHING_FIRST].join(' '))
+  expect([atPower.body.match(/class="status green/g)?.length, atPower.body.match(/class="status not-monitored/g)?.length]).toEqual([4, 1])
+
+  // A trip by hand: until the rods are in, that one is lost and is what to look at first; then it is good, and the others stay so.
+  expect(await one.act(PROT, 'press manual trip')).toMatchObject({ done: true })
+  await one.pass(0.5)
+  const falls = await pageOf(one)
+  expect(judged(falls)).toEqual([['red', says('shutdown', 'red')], ...others])
+  expect(nowOf(falls).first).toBe('A bank of shutdown rods is not in.')
+  expect((await drawn('lead-safety', falls, PROT)).words).toContain(`Reactor shut down ■ RED ${says('shutdown', 'red')}`)
+  await one.pass(4.5)
+  const tripped = await pageOf(one)
+  expect(judged(tripped)).toEqual([['green', says('shutdown', 'green')], ...others])
+  expect(nowOf(tripped)).toMatchObject({ mode: modeOf('settles'), first: 'The trip stands.' })
+  expect((await drawn('lead-safety', tripped, PROT)).words).toStartWith(`Mode and safety functions ${leadStates.settles.label} Reactor shut down ● GREEN`)
+
+  // The scenario of the third day.
+  const third = await pageOf(await start(definitions, 'lfr-01-third-day', 'safety-third'), [UNIT])
+  expect(judged(third)).toEqual([['green', says('shutdown', 'green')], others[0]!, ['green', `No feedwater flows. ${leadStates.steady.meaning}`], ...others.slice(2)])
+  expect(nowOf(third)).toMatchObject({ mode: modeOf('between'), first: 'The trip stands.' })
+  expect((await drawn('lead-safety', third, PROT)).words).toContain(leadStates.between.label)
+
+  // What is not told is not good, and what may be old is said to be.
+  expect(safetyIn({})).toBeUndefined()
+  expect(safetyIn({ mode: 'At power', 'safety functions': { list: [{ label: 'Fuel cooled', status: 'fine', meaning: '' }] } })?.functions[0]).toMatchObject({ status: 'unknown', word: 'UNKNOWN' })
+  const untold = withOther(power, UNIT, { variables: { mode: null, 'safety functions': null } })
+  expect((await drawn('lead-safety', untold, PROT)).words).toBe('Mode and safety functions The unit tells nothing of itself now.')
+  const noMode = withOther(power, UNIT, { variables: { mode: null } })
+  expect((await drawn('lead-safety', noMode, PROT)).words).toStartWith(`Mode and safety functions ${NO_READING} Reactor shut down`)
+}, 60_000)
+
+test('the panel of the mode and the safety functions stands by itself at the desk in every scenario of the unit', async () => {
+  const names = [...new Bun.Glob('lfr-01*.json').scanSync(join(import.meta.dir, '../../../scenarios'))].map(file => file.replace(/\.json$/, '')).sort()
+  expect(names).toHaveLength(5)
+  for (const name of names) {
+    const page = await pageOf(await start(definitions, name, `stands-${name}`), [UNIT])
+    expect(standing(page.all, page.definitions, []).filter(({ visual }) => visual.code === 'lead-safety').map(({ held }) => held.name), name).toEqual([PROT])
+    expect(safetyIn(page.all.get(UNIT)!.variables)?.functions, name).toHaveLength(5)
+  }
+}, 60_000)
+
 test('while the unit\'s engine stands every panel says so at its top and shows nothing of the unit as if it lived', async () => {
   // A unit that stands from its beginning: what it kept is of another edition of the plant.
   const first = await running()
@@ -220,7 +286,7 @@ test('while the unit\'s engine stands every panel says so at its top and shows n
   expect(stood.faults).toEqual([{ component: UNIT, why: `this engine stands since ${timeInWords(stands!.time)}: ${stands?.why}` }])
   expect(stands?.why).toContain('another edition of the lead-cooled plant')
   const sentence = `The unit stands since ${timeInWords(stands!.time)}: ${stands!.why}`
-  for (const name of [UNIT, PLANT, EVENTS]) expect(standsWords(unitOf(stood.all.get(name)!, stood.all))).toBe(sentence)
+  for (const name of [UNIT, PLANT, EVENTS, PROT]) expect(standsWords(unitOf(stood.all.get(name)!, stood.all))).toBe(sentence)
 
   // And one that ran and then stands holds numbers that are old: none of them is shown.
   const ran = await pageOf(first), old = withOther(ran, UNIT, { engine: { ...ran.all.get(UNIT)!.engine, stands: { time: 600, why: 'Its code failed: a number is no number any more.' } } })
@@ -231,6 +297,7 @@ test('while the unit\'s engine stands every panel says so at its top and shows n
     const between = await drawn('lead-between', page, PLANT)
     expect(between.words).toBe(`${says} Hot or frozen ${betweenLimits} The hours to a limit are not shown while the unit stands: they would be old.`)
     expect(between.body).not.toContain('<table')
+    expect((await drawn('lead-safety', page, PROT)).words).toBe(`${says} Mode and safety functions They are not shown while the unit stands: they would be old.`)
     const events = await drawn('lead-events', page, EVENTS)
     expect(events.words).toStartWith(`${says} Instructor: faults`)
     expect(events.body.match(/<button[^>]* disabled/g)?.length).toBe(events.body.match(/<button/g)!.length)

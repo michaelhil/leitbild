@@ -2,13 +2,16 @@
 // the tests of its own law (apps/world/tests/lfr-1-*); here stands what the engine adds: names, orders, alarms, keeping.
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { checkEngine } from '@leitbild/scenario'
-import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
-import { lfrControls } from '../../../plugins/lfr-1/model.ts'
-import { thirdDayFile } from '../../../plugins/lfr-1/sim/starts.ts'
+import { checkEngine, type Definition, type Use } from '@leitbild/scenario'
+import type { Held } from '@leitbild/view'
+import { compileLfr } from '../laws/definition.ts'
+import { lfrControls } from '../laws/model.ts'
+import { thirdDayFile } from '../laws/sim/starts.ts'
 import { codeInWorker, forOneSession } from '../../../session-server/in-worker.ts'
+import { offOf } from '../../../views/at-a-glance.ts'
+import { alarmRules } from '../alarms.ts'
 import { STARTS } from '../engine.ts'
-import { definitions as parts, faultsOf, FOLDER, written } from '../tools/write-parts.ts'
+import { definitions as parts, faultsOf, FOLDER, LOOK_FIRST, written } from '../tools/write-parts.ts'
 import { actionOf, localOf, wordsOf } from '../words.ts'
 import { alone, code, files, start, store, thirdDay } from './definitions.ts'
 
@@ -32,6 +35,52 @@ test('the definitions are those the tool writes from the plant, each with a mean
   // The state a unit can begin in is the plant's own, byte for byte, until the plant's code moves here.
   expect(Buffer.compare(await Bun.file(join(import.meta.dir, '../..', STARTS['third-day']!)).bytes(), await Bun.file(thirdDayFile).bytes())).toBe(0)
 })
+
+const definitionNamed = (name: string): Definition => parts.find(one => one.name === name)!
+const inPlant = (): { readonly [name: string]: Use } => definitionNamed('lead-plant/plant').contains as { readonly [name: string]: Use }
+
+test('every alarm and trip is about a part of the plant: the one its rule judges, or the one the table says to look at first', () => {
+  const all = Object.values({ ...definitionNamed('lead-plant/alarms').contains, ...definitionNamed('lead-plant/protection').contains }) as readonly Use[], there = inPlant()
+  expect(all.length).toBe(alarmRules(compileLfr('unit')).length); expect(all.length).toBe(161)
+  expect(all.filter(({ parameters }) => !(String(parameters!.about).replace('../plant/', '') in there)).map(({ parameters }) => parameters!.alarm)).toEqual([])
+  // Those whose rule judges several parts, each with the one to look at first.
+  const about = new Map(all.map(({ parameters }) => [String(parameters!.alarm), parameters!.about]))
+  expect(Object.keys(LOOK_FIRST).length).toBe(14)
+  for (const [rule, { part }] of Object.entries(LOOK_FIRST)) expect({ rule, about: about.get(rule) }).toEqual({ rule, about: `../plant/${part.toLowerCase()}` })
+})
+
+test('each part names the parts it feeds and those that feed it: the two are each other\'s mirror, and as many as the plant\'s own lines', async () => {
+  const there = inPlant(), pairs = (under: 'feeds' | 'fed by') => Object.entries(there).flatMap(([name, { parameters }]) => ((parameters![under] ?? []) as readonly string[]).map(other => ({ name, other })))
+  const feeds = pairs('feeds'), fedBy = pairs('fed by'), { graph } = compileLfr('unit')
+  expect([...feeds, ...fedBy].filter(({ other }) => !(other in there))).toEqual([])
+  expect(fedBy.map(({ name, other }) => `${other} > ${name}`).sort()).toEqual(feeds.map(({ name, other }) => `${name} > ${other}`).sort())
+  expect(new Set(feeds.map(({ name, other }) => `${name} > ${other}`))).toEqual(new Set(graph.links.map(link => [link.fromComponentIndex, link.toComponentIndex].map(index => String(graph.components[index]!.id).toLowerCase()).join(' > '))))
+  // A role follows the lead from part to part, round the plant, by what a look tells it.
+  const { look } = await running(), next = async (part: string) => (await look(`${plant}/${part}`)).seen.parameters!.feeds as readonly string[]
+  expect(await next('core')).toEqual(['hot']); expect(await next('hot')).toContain('sga'); expect(await next('sga')).toContain('lp1')
+  expect(await next('lp1')).toEqual(['cold']); expect(await next('cold')).toContain('core'); expect(await next('sg1')).toEqual([])
+})
+
+test('a part that is off says so: a steam generator once it is isolated, and not when that is only ordered; the pumps and the turbine without power', async () => {
+  const { act, look, pass } = await running()
+  const off = async (part: string): Promise<string | undefined> => {
+    const { seen } = await look(`${plant}/${part}`)
+    return offOf(seen as unknown as Held, definitionNamed(inPlant()[part]!.of!))
+  }
+  const now = async (...names: readonly string[]) => Object.fromEntries(await Promise.all(names.map(async name => [name, await off(name)] as const)))
+  await pass(2)
+  expect(await now('sg1', 'sg2', 'tg', 'core', 'cp', 'fp', 'sp', 'dga')).toEqual({ sg1: undefined, sg2: undefined, tg: undefined, core: undefined, cp: undefined, fp: undefined, sp: undefined, dga: 'Not running' })
+  expect(await act(`${plant}/sg1`, 'set isolate', { to: 'Isolated' })).toMatchObject({ done: true })
+  expect(await off('sg1')).toBeUndefined()
+  await pass(30)
+  expect(await now('sg1', 'sg2')).toEqual({ sg1: 'Isolated', sg2: undefined })
+  expect(await act('/events', 'grid-lost')).toMatchObject({ done: true })
+  await pass(60)
+  expect(await off('dga')).toBeUndefined()
+  expect(await act('/events', 'all-power-lost')).toMatchObject({ done: true })
+  await pass(60)
+  expect(await now('tg', 'core', 'cp', 'fp', 'sp', 'dga')).toEqual({ tg: 'Tripped', core: 'Shut down', cp: 'Stopped', fp: 'Stopped', sp: 'Stopped', dga: 'Not running' })
+}, 30_000)
 
 test('a unit begins at full power and runs; every control of the plant is an action of its part', async () => {
   const { answer, look, pass, variables } = await running()
@@ -73,6 +122,28 @@ test('an order shows at once and acts when time passes; one that is only tried l
   await pass(1)
   expect(await variables(core)).toMatchObject({ 'rods-automatic': false, 'rod-demand': 55 })
 }, 30_000)
+
+test('the last steam generator in service is isolated only when that is said to be meant, while the reactor is on; any other, and any after a trip, at once', async () => {
+  const { act, pass, variables } = await running(), sg = (unit: number) => `${plant}/sg${unit}`
+  await pass(2)
+  // Seven of eight go like the first: nothing is asked. All in one moment, so that the plant has not answered yet when the last is asked for.
+  for (let unit = 1; unit <= 7; unit++) expect(await act(sg(unit), 'set isolate', { to: 'Isolated' }), `steam generator ${unit}`).toMatchObject({ done: true })
+  const refused = await act(sg(8), 'set isolate', { to: 'Isolated' })
+  expect(refused).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('Steam generator 8 is the last one in service. With it isolated no feedwater flows'), instead: expect.stringContaining('"sure": true') })
+  expect((await variables(sg(8))).isolate).toBe(false)
+  // Said not to be meant is as not said; one put back in service makes the eighth an ordinary one again.
+  expect(await act(sg(8), 'set isolate', { to: 'Isolated', sure: false })).toMatchObject({ done: false, because: 'engine' })
+  expect(await act(sg(1), 'set isolate', { to: 'In service' })).toMatchObject({ done: true })
+  expect(await act(sg(8), 'set isolate', { to: 'Isolated' }, true)).toMatchObject({ done: true })
+  expect(await act(sg(1), 'set isolate', { to: 'Isolated' })).toMatchObject({ done: true })
+  // Meant, it is taken, and the plant does what the sentence said: no feedwater, and the reactor trips.
+  expect(await act(sg(8), 'set isolate', { to: 'Isolated', sure: true })).toMatchObject({ done: true, now: { variables: { isolate: true } } })
+  await pass(30)
+  expect(await variables('/unit')).toMatchObject({ tripped: true, 'tripped by': 'Feedwater lost' })
+  // After the trip the reactor is shut down: nothing is asked a second time. Back in service and isolated again goes at once.
+  expect(await act(sg(8), 'set isolate', { to: 'In service' })).toMatchObject({ done: true })
+  expect(await act(sg(8), 'set isolate', { to: 'Isolated' })).toMatchObject({ done: true })
+}, 60_000)
 
 test('a trip by hand: the unit says what tripped it and which procedure fits; all trips are reset together, once the plant allows it', async () => {
   const { act, pass, variables } = await running(), protection = `${unit}/protection`

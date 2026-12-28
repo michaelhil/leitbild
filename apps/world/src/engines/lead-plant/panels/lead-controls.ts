@@ -1,10 +1,12 @@
-// The controls of a lead-cooled unit as its panel offers them: the plant's own list of controls (plugins/lfr-1/model.ts) in the groups
+// The controls of a lead-cooled unit as its panel offers them: the plant's own list of controls (laws/model.ts) in the groups
 // and the words its page has always had, each with the part it is ordered of and the action that orders it. And how the unit stands
 // now, in the words it tells itself. Pure: the panel reads the page through it and requests what it names.
 import type { Data, Named } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type SwitchControl } from '../../../plugins/lfr-1/model.ts'
-import { actionOf } from '../words.ts'
+import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type SwitchControl } from '../laws/model.ts'
+import { actionOf, SURE } from '../words.ts'
+
+export { SURE }
 import { listIn, NO_READING, numberIn, placeOf, readIn, type All, type Parts } from './lead-read.ts'
 
 /** A control with where it is requested: the part by its name in the plant's model, and the action of that part. */

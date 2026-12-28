@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { COMMON, read, resolve } from '@shared/components'
-import { compileLfr } from '../src/plugins/lfr-1/definition.ts'
-import { plantValues, type PlantValueName } from '../src/plugins/lfr-1/plant/values.ts'
-import { lfrBuildingOf, lfrInBuildings } from '../src/plugins/lfr-1/model.ts'
-import { lfrSharedComponents, sharedComponentOf } from '../src/plugins/lfr-1/shared-components.ts'
+import { compileLfr } from '../src/engines/lead-plant/laws/definition.ts'
+import { plantValues, type PlantValueName } from '../src/engines/lead-plant/laws/plant/values.ts'
+import { lfrBuildingOf, lfrInBuildings } from '../src/engines/lead-plant/laws/model.ts'
+import { lfrSharedComponents, sharedComponentOf } from '../src/engines/lead-plant/laws/shared-components.ts'
 import { referenceSharedComponents } from '../src/plugins/process-plant/shared-components.ts'
 
 // A shared component with a table `[carried.leitbild.lfr-1]` says which parts of LFR-01 it describes, and which of its numbers the plant states too.

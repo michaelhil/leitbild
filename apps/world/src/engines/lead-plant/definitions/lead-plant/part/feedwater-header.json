@@ -4,9 +4,9 @@
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: feedwater header. Its readings are told as its meters show them.",
   "variables": {
-    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
-    "temperature": { "means": "Temperature.", "sort": "number", "unit": "K" },
+    "flow": { "means": "Feedwater flow.", "sort": "number", "unit": "kg/s" },
+    "temperature": { "means": "Feedwater temperature.", "sort": "number", "unit": "K" },
     "feeds-held": { "means": "Feedwater valves held shut.", "sort": "number", "unit": "count" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "flow": "flow", "temperature": "temperature", "feeds-held": "feeds-held" } } }
+  "visuals": { "text": { "shows": { "label": "label", "feedwater flow": "flow", "feedwater temperature": "temperature", "feeds-held": "feeds-held" } } }
 }

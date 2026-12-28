@@ -101,8 +101,8 @@
       "label": "Steam generators 1 and 2",
       "bindings": [
       { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 1+2",
       "element": "sga"

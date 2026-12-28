@@ -218,7 +218,7 @@
       "class": "source",
       "label": "Reactor core",
       "bindings": [
-      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MWt" },
       { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
@@ -234,8 +234,8 @@
       "label": "Steam generators 7 and 8",
       "bindings": [
       { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 7+8",
       "element": "sgd"
@@ -509,7 +509,7 @@
       { "label": "Isolated · SG 7", "quantity": "state", "unit": "", "ref": "sg7.isolated", "turns": {}, "traced": true },
       { "label": "Isolated · SG 8", "quantity": "state", "unit": "", "ref": "sg8.isolated", "turns": {} },
       { "label": "Coldest lead leaving · SG 7+8", "quantity": "temperature", "unit": "degC", "ref": "sgd.lead-outlet-temperature", "traced": true },
-      { "label": "Heat to the steam · SG 7+8", "quantity": "thermal-power", "unit": "MW", "ref": "sgd.heat", "traced": true },
+      { "label": "Heat to the steam · SG 7+8", "quantity": "thermal-power", "unit": "MWt", "ref": "sgd.heat", "traced": true },
       {
       "label": "Coldest tube surface · SG 7+8",
       "quantity": "temperature",

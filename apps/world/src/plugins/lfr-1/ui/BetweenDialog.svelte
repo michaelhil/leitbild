@@ -4,9 +4,9 @@
   import type { SceneId } from '../../../core/model/index.ts'
   import { querySceneCapability } from '../../../ui/scene-client.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../between.ts'
-  import { lfrLogSheetId, lfrSignalsReadId } from '../model.ts'
-  import { valueOf } from '../plant/values.ts'
+  import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../../../engines/lead-plant/laws/between.ts'
+  import { lfrLogSheetId, lfrSignalsReadId } from '../../../engines/lead-plant/laws/model.ts'
+  import { valueOf } from '../../../engines/lead-plant/laws/plant/values.ts'
 
   // How the lead of a shut-down unit stands between its two limits: which comes first if nobody does anything, what
   // heats and cools it, and a line for each hour since the shutdown. It reads again every two seconds while open.

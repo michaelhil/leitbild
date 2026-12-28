@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { LfrProjection } from '../model.ts'
+  import type { LfrProjection } from '../../../engines/lead-plant/laws/model.ts'
 
   // How the unit stands now: after a trip its facts and the one procedure that says what to do, at power what each alarm
   // says and asks for. The panel shows it, and the display window over the picture (WindowTools.svelte).

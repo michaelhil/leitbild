@@ -4,7 +4,7 @@
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: dampers. Its readings are told as its meters show them.",
   "variables": {
-    "position": { "means": "Position.", "sort": "number", "unit": "%" },
+    "position": { "means": "Dampers open.", "sort": "number", "unit": "%" },
     "flow": { "means": "Air flow.", "sort": "number", "unit": "kg/s" },
     "position-demand": { "means": "Position asked for.", "sort": "number", "unit": "%" },
     "stuck": { "means": "Dampers stuck.", "sort": "true or false" },
@@ -22,8 +22,8 @@
     "text": {
       "shows": {
         "label": "label",
-        "position": "position",
-        "flow": "flow",
+        "dampers open": "position",
+        "air flow": "flow",
         "position-demand": "position-demand",
         "stuck": "stuck",
         "by-hand": "by-hand",

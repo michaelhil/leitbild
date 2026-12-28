@@ -3,9 +3,9 @@
 // desk have the same role, and so read the same.
 import { afterAll, expect, test } from 'bun:test'
 import type { Data, Named } from '@leitbild/scenario'
-import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
-import { lfrEvents, type LfrEventId } from '../../../plugins/lfr-1/model.ts'
-import { eventOrders } from '../../../plugins/lfr-1/sim/orders.ts'
+import { compileLfr } from '../laws/definition.ts'
+import { lfrEvents, type LfrEventId } from '../laws/model.ts'
+import { eventOrders } from '../laws/sim/orders.ts'
 import { kebab, localOf } from '../words.ts'
 import { exercise, start, store } from './definitions.ts'
 

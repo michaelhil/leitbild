@@ -3,7 +3,7 @@
   import { Play, Undo2, X } from 'lucide-svelte'
   import type { SceneId } from '../../../core/model/index.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { lfrEventGroups, lfrEvents, type LfrEvent } from '../model.ts'
+  import { lfrEventGroups, lfrEvents, type LfrEvent } from '../../../engines/lead-plant/laws/model.ts'
   import { whatHappened, type Happened } from './send.ts'
 
   // What an instructor can let happen to the unit, in groups, each fault with what takes it back beside it. None of it is an operator's control.

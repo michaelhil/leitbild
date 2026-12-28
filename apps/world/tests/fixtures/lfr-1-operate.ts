@@ -1,13 +1,13 @@
 import type { ActorId, IsoTimestamp, SceneId } from '../../src/core/model/index.ts'
-import { compileLfr } from '../../src/plugins/lfr-1/definition.ts'
-import { leadState } from '../../src/plugins/lfr-1/list.ts'
-import { lfrControls } from '../../src/plugins/lfr-1/model.ts'
-import { validatePlantWrite, type ProcessVariableValue, type VariablePath } from '../../src/plugins/lfr-1/plant-kit.ts'
-import { alarmsAsk, followersOf, unitAlerts } from '../../src/plugins/lfr-1/projection.ts'
-import { lfrRuntimeId } from '../../src/plugins/lfr-1/sim/constants.ts'
-import { controlOrders, resetTrip, tripReset } from '../../src/plugins/lfr-1/sim/orders.ts'
-import { unitSaveSchema, type UnitSave } from '../../src/plugins/lfr-1/sim/saves.ts'
-import { createLfrUnit } from '../../src/plugins/lfr-1/sim/unit.ts'
+import { compileLfr } from '../../src/engines/lead-plant/laws/definition.ts'
+import { leadState } from '../../src/engines/lead-plant/laws/list.ts'
+import { lfrControls } from '../../src/engines/lead-plant/laws/model.ts'
+import { validatePlantWrite, type ProcessVariableValue, type VariablePath } from '../../src/engines/lead-plant/laws/plant-kit.ts'
+import { alarmsAsk, followersOf, unitAlerts } from '../../src/engines/lead-plant/laws/projection.ts'
+import { lfrRuntimeId } from '../../src/engines/lead-plant/laws/sim/constants.ts'
+import { controlOrders, resetTrip, tripReset } from '../../src/engines/lead-plant/laws/sim/orders.ts'
+import { unitSaveSchema, type UnitSave } from '../../src/engines/lead-plant/laws/sim/saves.ts'
+import { createLfrUnit } from '../../src/engines/lead-plant/laws/sim/unit.ts'
 
 // One LFR-01 unit without its page, operated as a person and an instructor operate it.
 

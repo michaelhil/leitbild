@@ -1,11 +1,11 @@
 // The alarms and trips of a unit: what the plant's own rules hold, as variables of a component for each, and what can be requested of
 // them. Which come, what follows from which and when a trip can be reset is the plant's own code, which this file only calls.
 import type { Data, Named } from '@leitbild/scenario'
-import { followsFrom } from '../../plugins/lfr-1/plant/automation.ts'
-import { createProtection, type CompiledPlant, type ProtectionSnapshot, type Rule } from '../../plugins/lfr-1/plant-kit.ts'
-import { followersOf } from '../../plugins/lfr-1/projection.ts'
-import { lfrRuntimeId } from '../../plugins/lfr-1/sim/constants.ts'
-import type { LfrUnit } from '../../plugins/lfr-1/sim/unit.ts'
+import { followsFrom } from './laws/plant/automation.ts'
+import { createProtection, type CompiledPlant, type ProtectionSnapshot, type Rule } from './laws/plant-kit.ts'
+import { followersOf } from './laws/projection.ts'
+import { lfrRuntimeId } from './laws/sim/constants.ts'
+import type { LfrUnit } from './laws/sim/unit.ts'
 
 export const ALARM = 'lead-plant/alarm', TRIP = 'lead-plant/trip', LIST = 'lead-plant/alarms', PROTECTION = 'lead-plant/protection'
 type Protection = LfrUnit['instance']['protection']

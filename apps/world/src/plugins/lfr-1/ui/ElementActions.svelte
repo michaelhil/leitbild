@@ -13,7 +13,7 @@
   import { embeddedDisplayFrame } from '../../../ui/embed/view-host.ts'
   import { querySceneCapability } from '../../../ui/scene-client.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import { fillsWords, lfrBuildingOf, lfrControls, lfrControlWriteId, lfrProjectionSchema, lfrResetAt, lfrStatusId, lfrTripResetId, whoSet, type LfrControl, type LfrProjection, type NumberControl } from '../model.ts'
+  import { fillsWords, lfrBuildingOf, lfrControls, lfrControlWriteId, lfrProjectionSchema, lfrResetAt, lfrStatusId, lfrTripResetId, whoSet, type LfrControl, type LfrProjection, type NumberControl } from '../../../engines/lead-plant/laws/model.ts'
   import CardFacts from './CardFacts.svelte'
   import { listen } from './listen.ts'
   import { send, type Answer } from './send.ts'

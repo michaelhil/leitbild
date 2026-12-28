@@ -7,14 +7,14 @@ import type { PluginRuntimeQuery, PluginRuntimeRecordedHistory } from '../../sim
 import {
   lfrAcknowledgeId, lfrAlarmsStatusId, lfrObservationIds, plantInputSchema, procedureAssessmentsInputSchema, procedureSignalsInputSchema, procedureTagsInputSchema, signalsReadInputSchema,
  } from './capabilities.ts'
-import { lfrEventsLogId, lfrLogSheetId, lfrOperationsLogId, lfrProjectionOf, lfrSignalsReadId, lfrStatusId, lfrStatusLabel } from './model.ts'
-import { answerPlantObservation, answerPlantSignals, plantObservationIds, readableSignal, signalQuality } from './plant-kit.ts'
-import { lfrProcedureQueryIds } from './procedures.ts'
-import { haltSentence, leadSignals, unitAlerts } from './projection.ts'
-import { declareOnScreen, drawOnScreen } from './screen.ts'
-import { asShown } from './sim/meters.ts'
-import { byInstructor, type SheetLine, type UnitHalt } from './sim/saves.ts'
-import type { LfrUnit } from './sim/unit.ts'
+import { lfrEventsLogId, lfrLogSheetId, lfrOperationsLogId, lfrProjectionOf, lfrSignalsReadId, lfrStatusId, lfrStatusLabel } from '../../engines/lead-plant/laws/model.ts'
+import { answerPlantObservation, answerPlantSignals, plantObservationIds, readableSignal, signalQuality } from '../../engines/lead-plant/laws/plant-kit.ts'
+import { lfrProcedureQueryIds } from '../../engines/lead-plant/laws/procedures.ts'
+import { haltSentence, leadSignals, unitAlerts } from '../../engines/lead-plant/laws/projection.ts'
+import { declareOnScreen, drawOnScreen } from '../../engines/lead-plant/laws/screen.ts'
+import { asShown } from '../../engines/lead-plant/laws/sim/meters.ts'
+import { byInstructor, type SheetLine, type UnitHalt } from '../../engines/lead-plant/laws/sim/saves.ts'
+import type { LfrUnit } from '../../engines/lead-plant/laws/sim/unit.ts'
 
 /** A person acknowledges an alarm on a display through this plugin's own command. */
 const acknowledge = { capabilityId: lfrAcknowledgeId, input: {}, objectField: 'plantId', alertField: 'lifecycleId' }

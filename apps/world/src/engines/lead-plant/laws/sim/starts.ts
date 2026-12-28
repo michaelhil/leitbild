@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { SceneId } from '../../../core/model/index.ts'
+import type { SceneId } from '../../../../core/model/index.ts'
 import { compileLfr } from '../definition.ts'
 import type { LfrStart } from '../model.ts'
 import { unitSaveSchema, type UnitSave } from './saves.ts'

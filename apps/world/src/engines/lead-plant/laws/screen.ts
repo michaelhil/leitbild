@@ -1,5 +1,5 @@
-import type { ObservationDeclaration } from '../../core/observation/capabilities.ts'
-import type { TopologyGraph } from '../../core/observation/topology.ts'
+import type { ObservationDeclaration } from '../../../core/observation/capabilities.ts'
+import type { TopologyGraph } from '../../../core/observation/topology.ts'
 import { lfrBuildingOf } from './model.ts'
 import type { CompiledPlant } from './plant-kit.ts'
 import { drawnItems, drawnLines, unitPlaces } from './places.ts'

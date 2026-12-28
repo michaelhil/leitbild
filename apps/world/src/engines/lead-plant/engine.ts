@@ -1,22 +1,22 @@
 // The lead-cooled plant behind the engine's face. What it computes, what it allows and every sentence it says is the plant's own code
-// (plugins/lfr-1: plant/, sim/, list.ts), which this file only calls: it runs the unit up to a time, tells its readings as variables of
+// (laws/: plant/, sim/, list.ts), which this file only calls: it runs the unit up to a time, tells its readings as variables of
 // its parts as the meters show them, and passes on what is ordered of them.
 //
 // The unit holds its numbers itself while it runs. Between two computings nothing is changed in it: an order waits in the variable
 // "ordered" until time next passes, so an order that is only tried, or that is refused elsewhere, leaves no trace in here.
 import type { CarriedOut, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Variables } from '@leitbild/scenario'
-import { compileLfr } from '../../plugins/lfr-1/definition.ts'
-import { validatePlantWrite, type VariablePath } from '../../plugins/lfr-1/plant-kit.ts'
-import { stepMs } from '../../plugins/lfr-1/plant/graph.ts'
-import { controlOrders, eventOrders, tripReset } from '../../plugins/lfr-1/sim/orders.ts'
-import { unitSaveSchema } from '../../plugins/lfr-1/sim/saves.ts'
-import { keptStart } from '../../plugins/lfr-1/sim/starts.ts'
-import { createLfrUnit, type LfrUnit } from '../../plugins/lfr-1/sim/unit.ts'
-import { plantVersion } from '../../plugins/lfr-1/sim/version.ts'
+import { compileLfr } from './laws/definition.ts'
+import { validatePlantWrite, type VariablePath } from './laws/plant-kit.ts'
+import { stepMs, units } from './laws/plant/graph.ts'
+import { controlOrders, eventOrders, tripReset } from './laws/sim/orders.ts'
+import { unitSaveSchema } from './laws/sim/saves.ts'
+import { keptStart } from './laws/sim/starts.ts'
+import { createLfrUnit, type LfrUnit } from './laws/sim/unit.ts'
+import { plantVersion } from './laws/sim/version.ts'
 import { ALARMS as LISTS, tellAlarms } from '../alarms.ts'
 import { ALARM, alarmsOf, PROTECTION, type Answered } from './alarms.ts'
 import { wholeOf } from './whole.ts'
-import { EVENTS, isEvent, localOf, orderedOf, ordersOf, PART, sentence, wordsOf } from './words.ts'
+import { EVENTS, isEvent, isolates, localOf, orderedOf, ordersOf, PART, sentence, SURE, wordsOf } from './words.ts'
 
 const ID = 'unit'
 /** Where a unit can begin that is not worked out as it starts: the plant's own state, kept in a file of this engine. */
@@ -197,6 +197,12 @@ export const engine: EngineCode = async started => {
       if (control === undefined) return no(`Nothing carries out "${action}" of it.`, 'Request one of the actions that a look at it tells.')
       const to = orderedOf(control, sent?.to)
       if ('why' in to) return no(to.why, 'Send "to" as the action says it.')
+      // The last steam generator in service is isolated like the first by the plant's own rules: a slip there leaves the reactor without
+      // water. So the engine asks for it twice, and says what follows.
+      if (to.value === true && sent?.[SURE] !== true && isolates(control.path) && asked(control.path) !== true && asked('CORE.shutDown') !== true
+        && !units.some(unit => `SG${unit}.isolate` !== control.path && asked(`SG${unit}.isolate`) !== true)) {
+        return no(`${control.label} is the last one in service. With it isolated no feedwater flows: above 10 % power the reactor trips after 5 seconds, and below that nothing takes its heat.`, `To isolate it all the same, press it again, or send it again with "${SURE}": true.`)
+      }
       return ordered(() => controlOrders(asked, control.path, to.value), 'person', 'Do first what the reason names, or request another action.')
     }
 

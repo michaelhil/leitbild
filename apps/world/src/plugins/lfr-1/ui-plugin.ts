@@ -2,9 +2,9 @@ import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField, pluginStatus } from '../../core/plugins/presentation.ts'
 import type { PluginObjectPresentation, PluginObjectStatusTone, WorldPluginView } from '../../core/plugins/protocol.ts'
 import { createWorldPluginDescriptor } from '../../core/plugins/protocol.ts'
-import { lfrCategoryId, lfrPluginId, lfrProjectionOf, lfrStatusLabel } from './model.ts'
-import { lfrProcedures } from './procedures.ts'
-import { lfrRuntimeId } from './sim/constants.ts'
+import { lfrCategoryId, lfrPluginId, lfrProjectionOf, lfrStatusLabel } from '../../engines/lead-plant/laws/model.ts'
+import { lfrProcedures } from '../../engines/lead-plant/laws/procedures.ts'
+import { lfrRuntimeId } from '../../engines/lead-plant/laws/sim/constants.ts'
 
 const colors: Readonly<Record<PluginObjectStatusTone, string>> = { ready: '#0f915f', working: '#c17a13', error: '#c7352b', idle: '#6e788c' }
 

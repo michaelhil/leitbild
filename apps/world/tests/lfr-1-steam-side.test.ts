@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
-import { eight, leadHeatCapacity, leadHeatKw, type FromLead } from '../src/plugins/lfr-1/sim/physics/contract.ts'
-import { startingOrders } from '../src/plugins/lfr-1/sim/physics/plant.ts'
-import { guessCycle, headerH, headerOf, stepCycle, topSteamFlow, type Cycle } from '../src/plugins/lfr-1/sim/physics/steam-cycle.ts'
-import { coldestTubeC, frozenLossPa, wayShut, finish, fullLeadKgPerS, generatorKj, guessGenerator, isDry, prepare, steamC, type Generator } from '../src/plugins/lfr-1/sim/physics/steam-generator.ts'
+import { eight, leadHeatCapacity, leadHeatKw, type FromLead } from '../src/engines/lead-plant/laws/sim/physics/contract.ts'
+import { startingOrders } from '../src/engines/lead-plant/laws/sim/physics/plant.ts'
+import { guessCycle, headerH, headerOf, stepCycle, topSteamFlow, type Cycle } from '../src/engines/lead-plant/laws/sim/physics/steam-cycle.ts'
+import { coldestTubeC, frozenLossPa, wayShut, finish, fullLeadKgPerS, generatorKj, guessGenerator, isDry, prepare, steamC, type Generator } from '../src/engines/lead-plant/laws/sim/physics/steam-generator.ts'
 import {
   boilingAt, boilingCByFormula, boilingMpa, boilingMpaByFormula, denseByDensity, denseByFormula, steamByFormula, waterAt, waterByFormula, waterOfTemperature,
-} from '../src/plugins/lfr-1/sim/physics/steam-properties.ts'
-import { readSteam, startSteam, steamSchema, stepSteam, type SteamState } from '../src/plugins/lfr-1/sim/physics/steam.ts'
+} from '../src/engines/lead-plant/laws/sim/physics/steam-properties.ts'
+import { readSteam, startSteam, steamSchema, stepSteam, type SteamState } from '../src/engines/lead-plant/laws/sim/physics/steam.ts'
 
 // The steam side alone, against the numbers of the notes pages "Steam generators" and "Top heater". The lead side is
 // a stand-in that exists only here: a core whose power is given, a hot and a cold pool, and pumps that run down.

@@ -9,15 +9,15 @@ import type {
 import { savedStateRefusal } from '../../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
 import { acknowledgeInputSchema, controlWriteInputSchema, eventInputSchema, lfrAcknowledgeId, lfrCapabilities, plantInputSchema } from '../capabilities.ts'
-import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrPluginDataSchema, lfrPluginId, lfrTripResetId } from '../model.ts'
-import { createPlantRecordingPlan, signalQuality, validatePlantWrite, type VariablePath } from '../plant-kit.ts'
-import { followersOf, haltSentence, projectionKey, projectUnit } from '../projection.ts'
+import { lfrControls, lfrControlWriteId, lfrEventId, lfrEvents, lfrPluginDataSchema, lfrPluginId, lfrTripResetId } from '../../../engines/lead-plant/laws/model.ts'
+import { createPlantRecordingPlan, signalQuality, validatePlantWrite, type VariablePath } from '../../../engines/lead-plant/laws/plant-kit.ts'
+import { followersOf, haltSentence, projectionKey, projectUnit } from '../../../engines/lead-plant/laws/projection.ts'
 import { answerLfrQuery } from '../queries.ts'
-import { lfrAdapterId, lfrRuntimeId } from './constants.ts'
-import { controlOrders, eventOrders, resetTrip, type Order } from './orders.ts'
-import { anotherVersion, byInstructor, lfrStateSchema, type LfrState } from './saves.ts'
-import { startUnit } from './starts.ts'
-import type { LfrUnit } from './unit.ts'
+import { lfrAdapterId, lfrRuntimeId } from '../../../engines/lead-plant/laws/sim/constants.ts'
+import { controlOrders, eventOrders, resetTrip, type Order } from '../../../engines/lead-plant/laws/sim/orders.ts'
+import { anotherVersion, byInstructor, lfrStateSchema, type LfrState } from '../../../engines/lead-plant/laws/sim/saves.ts'
+import { startUnit } from '../../../engines/lead-plant/laws/sim/starts.ts'
+import type { LfrUnit } from '../../../engines/lead-plant/laws/sim/unit.ts'
 
 const wallTickMs = 1_000
 const provenance = { source: 'simulator', adapterId: lfrAdapterId } as const

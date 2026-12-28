@@ -1,5 +1,5 @@
 import { heldWords, hoursWords, mixesForH, mixesWords, noneInSight, ordinaryWords } from './between.ts'
-import { numberText } from '../../core/observation/model.ts'
+import { numberText } from '../../../core/observation/model.ts'
 import { evaluateCondition, operatingMode, type PlantInstance, type VariablePath } from './plant-kit.ts'
 import { afterTripProcedures, celsius, dampersGoodForH, dampersHoldFromH, heatersAgainstAir, leadStates, partTooHotAlarm, type LeadState } from './plant/after-trip.ts'
 import { fillsWords, lfrControls, named, whoSet, type NumberControl } from './model.ts'

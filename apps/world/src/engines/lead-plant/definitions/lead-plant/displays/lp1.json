@@ -83,7 +83,7 @@
       "class": "source",
       "label": "Reactor core",
       "bindings": [
-      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MWt" },
       { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
       { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
@@ -99,8 +99,8 @@
       "label": "Steam generators 1 and 2",
       "bindings": [
       { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 1+2",
       "element": "sga"

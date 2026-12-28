@@ -2,8 +2,8 @@
 // plant's own model says its parts, their numbers and its controls; this file only gives them words, by one rule, so the definitions
 // (tools/write-parts.ts) and the engine always say the same.
 import type { Data } from '@leitbild/scenario'
-import { lfrControls, lfrEvents, type LfrControl } from '../../plugins/lfr-1/model.ts'
-import type { CompiledPlant } from '../../plugins/lfr-1/plant-kit.ts'
+import { lfrControls, lfrEvents, type LfrControl } from './laws/model.ts'
+import type { CompiledPlant } from './laws/plant-kit.ts'
 
 export type Part = CompiledPlant['graph']['components'][number]
 type Described = Part['variables'][number]
@@ -33,15 +33,38 @@ export const nameOf = (part: Pick<Part, 'id'>): string => String(part.id).toLowe
 /** A pushbutton is pressed for one step and let go: it is requested, and nobody reads it. */
 const pressed: ReadonlySet<string> = new Set(lfrControls.filter(control => control.form === 'press').map(control => control.path))
 
+/** What a reading is called where the plant's own label does not say of what it is to somebody who sees one part alone: by the sort of
+ *  the part and the reading's name in the plant's model. The name of the variable stays. A card names its row by it, so it is written as a name can be, with no comma. The procedures keep the plant's own label. */
+const LABELS: { readonly [kind: string]: { readonly [reading: string]: string } } = {
+  lfrSteamGenerator: {
+    leadOutletTemperature: 'Lead leaving it', feedHeldShut: 'Feedwater valve held shut by cold lead', valveStuck: 'Feedwater valve does not follow',
+    stuckBehindSecond: 'Feedwater valve stuck with the second one shut', waterForSteam: 'Water leaves it instead of steam', missingSteam: 'Water lost between feedwater and steam',
+  },
+  lfrSteamGeneratorPair: { leadOutletTemperature: 'Coldest lead leaving them' },
+  lfrValve: { position: 'Feedwater valves open', flow: 'Feedwater flow' },
+  lfrSteamValve: { position: 'Steam valves open', flow: 'Steam flow' },
+  lfrPumps: { flow: 'Condensate flow' },
+  lfrSeaPumps: { flow: 'Sea water flow' },
+  lfrHeater: { outletTemperature: 'Condensate leaving them' },
+  lfrHighPressureHeater: { outletTemperature: 'Feedwater leaving them' },
+  lfrDeaerator: { pressure: 'Pressure in the tank', level: 'Water level' },
+  lfrFeedwaterHeader: { flow: 'Feedwater flow', temperature: 'Feedwater temperature' },
+  lfrDampers: { position: 'Dampers open' },
+  lfrDiesel: { power: 'Electric output' },
+  lfrLeadOxygen: { shareOfLimit: 'Oxygen as a share of that at which slag falls out' },
+}
+
 export type Word = {
+  /** What it is called in words: the plant's own label, or the one of the table above. */
+  readonly label: string
   readonly name: string; readonly said: Described; readonly unit?: string; readonly inWords?: string
   /** A reading as a look tells it: kelvin for degrees Celsius. */
   readonly tell: (x: Data) => Data
 }
-const wordOf = (said: Described): Word => {
+const wordOf = (kind: string, said: Described): Word => {
   const local = localOf(said.path), { unit } = said, differs = said.quantity === 'temperatureDelta' || DIFFERENCES.has(local), warm = unit === 'degC' && !differs
   return {
-    name: kebab(local), said,
+    name: kebab(local), said, label: LABELS[kind]?.[local] ?? said.label,
     ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : unit === 'count' && local.startsWith('hoursTo') ? { unit: 'h' } : UNITS[unit] ?? { unit }),
     // Adding zero turns the zero with a minus into a plain one.
     tell: x => (typeof x === 'number' ? (warm ? +(x + TEMPERATURE).toFixed(2) : x + 0) : x),
@@ -55,7 +78,7 @@ export const wordsOf = (graph: CompiledPlant['graph']): Words => {
   for (const part of graph.components) {
     const all = sorts.get(part.kind) ?? new Map<string, Word>()
     sorts.set(part.kind, all)
-    for (const said of part.variables) if (said.actuation !== 'faultInjection' && !pressed.has(String(said.path))) all.set(localOf(said.path), wordOf(said))
+    for (const said of part.variables) if (said.actuation !== 'faultInjection' && !pressed.has(String(said.path))) all.set(localOf(said.path), wordOf(part.kind, said))
   }
   return sorts
 }
@@ -73,4 +96,9 @@ export const orderedOf = (control: LfrControl, to: Data | undefined): { readonly
 
 /** What an instructor can let happen, each an action of this definition. */
 export const EVENTS = 'lead-plant/events'
+/** What is sent with the order that isolates the last steam generator in service while the reactor is on: that it is meant. The
+ *  engine asks for it, and the panel of the controls sends it at the second press. */
+export const SURE = 'sure'
+/** The switches that isolate a steam generator. */
+export const isolates = (path: string): boolean => /^SG\d\.isolate$/u.test(path)
 export const isEvent = (action: string): action is (typeof lfrEvents)[number]['id'] => lfrEvents.some(({ id }) => id === action)

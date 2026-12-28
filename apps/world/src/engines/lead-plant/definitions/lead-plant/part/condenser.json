@@ -9,7 +9,7 @@
     "heat-to-sea": { "means": "Heat to the sea.", "sort": "number", "unit": "MW" }
   },
   "visuals": {
-    "text": { "shows": { "label": "label", "pressure": "pressure", "level": "level", "heat-to-sea": "heat-to-sea" } },
+    "text": { "shows": { "label": "label", "condenser pressure": "pressure", "condensate level": "level", "heat-to-sea": "heat-to-sea" } },
     "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }
 }

@@ -5,11 +5,11 @@
   "means": "A part of the lead-cooled plant: deaerator. Its readings are told as its meters show them.",
   "variables": {
     "temperature": { "means": "Water temperature.", "sort": "number", "unit": "K" },
-    "pressure": { "means": "Pressure.", "sort": "number", "unit": "MPa" },
-    "level": { "means": "Level.", "sort": "number", "unit": "%" }
+    "pressure": { "means": "Pressure in the tank.", "sort": "number", "unit": "MPa" },
+    "level": { "means": "Water level.", "sort": "number", "unit": "%" }
   },
   "visuals": {
-    "text": { "shows": { "label": "label", "temperature": "temperature", "pressure": "pressure", "level": "level" } },
+    "text": { "shows": { "label": "label", "water temperature": "temperature", "pressure in the tank": "pressure", "water level": "level" } },
     "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
   }
 }
