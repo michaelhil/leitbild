@@ -69,7 +69,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   const code = await engineCodeIn(engines, 3, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), programs: held.start, 'program files': held.read, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), tell,
+    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })

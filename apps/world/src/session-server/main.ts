@@ -4,7 +4,7 @@
 //   --files <folder>        one more folder of files that engines read; may be said again
 // Told to stop (SIGTERM, or Ctrl+C on its console), it lets every session rest and ends with 0; a second time, it ends at once.
 // LETTING_IN_CHECKING_KEY is the key that proofs of who an agent is are checked with. It signs none, and is never in the repository.
-// LEITBILD_PROGRAMS_ROOT is the folder of the programs that do the work of engines. Left out, there is none, and such an engine stands.
+// LEITBILD_PROGRAMS_ROOT is the folder of the programs that do the work of engines. Left out, there is none, and a scenario with such an engine is not offered.
 // LEITBILD_MAP_ROOT is the folder of the map. Where it has no map, there is none, and a page draws a plain ground.
 
 import { rm } from 'node:fs/promises'
@@ -43,7 +43,7 @@ const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT, tell, SERVER_LIM
 // However this program ends, unless it is killed: then the input of each ends, and its service or Windows ends it.
 process.on('exit', programs.end)
 const sessions = await holdSessions({
-  definitions, code, files: filesIn(folders), programs: programs.start, 'program files': programs.read, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
+  definitions, code, files: filesIn(folders), programs, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
   now: () => Math.round(performance.now()) / 1000, memory: async () => process.memoryUsage().rss + await programs.memory(), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()

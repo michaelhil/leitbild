@@ -10,14 +10,15 @@ import { readFileSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { expendableChild } from '@leitbild/module-runtime'
-import { type FileForm, type ProgramRuns } from '@leitbild/scenario'
+import type { FileForm, Named, ProgramRuns } from '@leitbild/scenario'
 import { hashOf, once, readFilesOf } from './engine-code.ts'
 import type { ServerLimits } from './limits.ts'
 
 const ENDS_WITHIN = 1000, LONGEST_LINE = 500, LAST_LINES = 5
 /** Words that are not ours, for the log of this server: in one line, and no longer than that. */
 export const oneLine = (words: string): string => words.slice(0, LONGEST_LINE).replaceAll(/\p{Cc}+/gu, ' ').trim()
-const none = (file: string): Error => new Error(`This server has no program "${file}".`)
+export const noProgram = (file: string): string => `This server has no program "${file}".`
+const none = (file: string): Error => new Error(noProgram(file))
 
 const MEMORY = /^VmRSS:\s+(\d+) kB$/m, OVER = /^State:\s+[ZX]/m
 /** The bytes that Linux says one process has in use, from its `status`: one that has ended has none. Undefined: it does not say. */
@@ -64,19 +65,27 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
     if (has !== checksum) throw new Error(`The program "${file}" on this server is not the one the definition names: it has the checksum ${has}, and ${checksum} is named.`)
     return { path, is }
   }
-  const find = async ({ file, checksum, list }: FileForm, which: string | undefined): Promise<string> => {
+  /** Where a program lies that is there whole: with every file its list says, each with its checksum. */
+  const whole = async ({ file, checksum, list }: FileForm): Promise<{ readonly path: string; readonly files?: Named<string> }> => {
     const { path, is } = await held(file, checksum)
-    if (!list) {
+    if (!list) return { path }
+    const files = await listed(path, file, is), within = file.slice(0, file.lastIndexOf('/') + 1)
+    for (const name of Object.keys(files)) staysIn(name, file)
+    await Promise.all(Object.entries(files).map(([name, hash]) => held(within + name, `sha256:${hash}`)))
+    return { path, files }
+  }
+  const find = async (program: FileForm, which: string | undefined): Promise<string> => {
+    const { path, files } = await whole(program), { file } = program
+    if (files === undefined) {
       if (which !== undefined && which !== file) throw new Error(`The program "${file}" is one file, and has no "${which}".`)
       return path
     }
-    const files = await listed(path, file, is), within = file.slice(0, file.lastIndexOf('/') + 1)
     if (which === undefined || !Object.hasOwn(files, which)) throw new Error(`The list "${file}" of a program says no file "${which ?? ''}".`)
-    for (const name of Object.keys(files)) staysIn(name, file)
-    await Promise.all(Object.entries(files).map(([name, hash]) => held(within + name, `sha256:${hash}`)))
     return join(dirname(path), which)
   }
   return {
+    /** Why this server has not got a program whole, or not the one that is named; undefined: it has. Nothing is started for it. */
+    hasNot: (program: FileForm): Promise<string | undefined> => whole(program).then(() => undefined, failure => (failure as Error).message),
     start: async (program: FileForm, which: string | undefined, sent: readonly string[]): Promise<ProgramRuns> => {
       const path = await find(program, which), cwd = dirname(resolve(folder!, program.file)), child = (() => {
         try { return spawn(path, sent, cwd) } catch (failure) { throw new Error(`The program "${program.file}" does not run on this server: ${(failure as { code?: string }).code ?? 'it is no program here'}.`) }

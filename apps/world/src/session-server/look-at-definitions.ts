@@ -2,6 +2,7 @@
 
 import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
+import type { WhyNot } from './can-run.ts'
 
 /** The definitions under a name that the agent may see, each read. */
 export const seenBy = async (definitions: DefinitionsHeld, keeper: string, under: string): Promise<Definition[]> => {
@@ -11,6 +12,7 @@ export const seenBy = async (definitions: DefinitionsHeld, keeper: string, under
 export const noDefinition = (name: string): Refused =>
   no('name', `There is no definition ${name} for you.`, 'Look at the definitions with no name, or for a word, and take the name from that look.')
 
+const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
 /** What a word is looked for in: the name of a definition, what it is of, what it means, and the label it is shown under. */
 const wordsOf = ({ name, of = '', means, parameters }: Definition): string => {
   const label = (parameters?.label as { readonly is?: unknown } | undefined)?.is
@@ -24,7 +26,14 @@ const sessionOf = async (definitions: DefinitionsHeld, keeper: string, { name, o
   return below === undefined ? session : { ...below, ...session }
 }
 
-export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: string, sent: LookAtDefinitionsMessage, listed: number): Promise<Answer> => {
+/** Without the scenarios this server cannot run, and without what is filed under one of them. */
+const withoutThose = async (definitions: DefinitionsHeld, keeper: string, all: readonly Definition[], whyNot: WhyNot): Promise<readonly Definition[]> => {
+  const not = (await Promise.all(all.map(async one => (await whyNot(one.name) !== undefined && await sessionOf(definitions, keeper, one) !== undefined ? [plain(one)] : [])))).flat()
+  return not.length === 0 ? all : all.filter(one => !not.some(name => plain(one) === name || plain(one).startsWith(`${name}/`)))
+}
+
+/** A list leaves out what this server cannot run (`whyNot`); one that is named is told as it is written. */
+export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: string, sent: LookAtDefinitionsMessage, listed: number, whyNot: WhyNot = async () => undefined): Promise<Answer> => {
   const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
@@ -33,12 +42,11 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
     const seen = one.kept ? await toldKept(definitions, one) : one
     return { done: true, seen, ...(same(seen, one) ? {} : { told: 'What is for an engine alone is left out.' }) }
   }
-  const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
   const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => {
     const session = await sessionOf(definitions, keeper, definition)
     return { name: as, means: definition.means, ...(session === undefined ? {} : { session }) }
   }
-  let all = await seenBy(definitions, keeper, name ?? '')
+  let all = await withoutThose(definitions, keeper, await seenBy(definitions, keeper, name ?? ''), whyNot)
   if (word !== undefined) {
     const words = word.toLowerCase().split(/\s+/).filter(each => each !== '')
     all = all.filter(definition => { const text = wordsOf(definition); return words.every(each => text.includes(each)) })
