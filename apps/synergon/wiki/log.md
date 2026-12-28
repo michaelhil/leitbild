@@ -5060,3 +5060,18 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   drives a machine, the buttons dig and empty, "Go along with the next one", the view and the zoom answer. One mend, in `worlds/norway/page.html`
   for every page built from it: under 1100 px of width the bar's sentence lies under the name of the place, where it lay over it. Left as it is:
   on a phone on its side the bar covers more than half the picture until somebody makes it smaller at its corner.
+
+
+## 2026-12-28 · A family car for the library, one family with the patrol car
+
+- **Why:** the session pages draw every steered vehicle from the library by the body its scenario names, and for an ordinary car the library had
+  nothing.
+- **What:** `family-car`, the Grovberg TUR-190: an estate car with five doors, 4.67 m long, with a driver's eye, wheels that roll and steer, lamps
+  and a lighter version from 40 m on. Its sizes lie between those of two much-sold estate cars; no maker's car is copied
+  ([its page](87-family-car/overview.md)).
+- **One family:** it is drawn by the patrol car's functions (`assets/police-patrol-car/src`), with its own numbers. For that the patrol car's body
+  takes how a car is dressed (`Dress`: the material of its paint and of its guards, and whether it bears band and word); the patrol car's own model
+  is the same file as before, byte for byte. The numbers are the patrol car's shapes brought to the smaller car's sizes.
+- **Not a base:** their facts are two components. They differ in every size, and a component with a base may not state parts of its own.
+- **Paints:** four, as the fact `paints` and the offer `paint`; all that is painted is the one material `paint`. No page repaints a copy yet.
+- **Not built:** a practice road of its own on the component page. On the Norway page it drives as every road vehicle.
