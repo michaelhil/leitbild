@@ -137,6 +137,8 @@ const bleedHeater = (t: number, holds: number, passes: number, kgPerS: number, a
 // Condenser: 82 MW at 31 °C with 3,000 kg/s of sea water at 15 °C ask for 6.8 MW/K; its steel and tubes hold 20 MJ/K.
 const condenserPasses = 6_800, condenserHolds = 20_000, waterKjPerKgK = 4.19, seaKjPerKgK = 4
 export const hotwellFullKg = 40_000, tankM3 = 40
+/** What the deaerator must keep, kg: below it the feedwater pumps find nothing to draw. */
+export const tankLeastKg = 1_000
 const seaKwOf = (condenserC: number, seaKgPerS: number): number => {
   if (seaKgPerS <= 0) return 0
   const carries = seaKgPerS * seaKjPerKgK
@@ -162,10 +164,12 @@ export interface Through {
   readonly feedKgPerS: number; readonly feedMpa: number; readonly feedPumpMpa: number
   /** The most the condensate pumps can move now. */ readonly condensateMostKgPerS: number
   readonly seaKgPerS: number; readonly seconds: number
+  /** Make-up water into the condenser, from its tank outside the cycle. */ readonly makeUpKgPerS: number
 }
 export interface CycleStep {
   readonly cycle: Cycle; readonly turbineKw: number; readonly grossKw: number; readonly seaKw: number; readonly pumpKw: number
   readonly condensateKgPerS: number; readonly exhaustKgPerS: number
+  /** The heat the make-up water brings, counted from 0 °C as the condensate's is. */ readonly makeUpKw: number
 }
 
 /** The top heater's drain goes to the high-pressure heaters while the turbine feeds these with bleed steam, else to the deaerator. */
@@ -217,14 +221,16 @@ export const stepCycle = (from: Cycle, through: Through): CycleStep => {
 
   // Tanks.
   const intoTankKw = drains.kw * (1 - over) + separated * tankLine.waterH + reheating * inletWaterH + tankBleed * at.tank.h + condensate * low.leavingH
+  // It cannot run empty: the feedwater pumps stop at a tenth of its level (electrical.ts), and never draw more than it holds (steam.ts).
   const tankKg = from.tankKg + seconds * (intoTank + condensate - feed)
-  if (tankKg < 1_000) throw new Error('The deaerator ran empty, so the feedwater pumps have no water')
   const tankH = (from.tankKg * from.tankH + seconds * (intoTankKw - feed * from.tankH)) / tankKg
   const seaKw = seaKwOf(from.condenserC, through.seaKgPerS)
   const intoCondenser = exhaust + low.steamKgPerS + lowest.steamKgPerS + bypassKgPerS + drains.kgPerS * over
   const intoCondenserKw = exhaust * stages.exhaustH + low.drain.kgPerS * low.drain.h + lowest.drain.kgPerS * lowest.drain.h + bypassKgPerS * steamH + drains.kw * over
-  const hotwellKg = from.hotwellKg + seconds * (intoCondenser - condensate)
-  const condenserC = ((condenserHolds + waterKjPerKgK * from.hotwellKg) * from.condenserC + seconds * (intoCondenserKw - condensate * waterKjPerKgK * from.condenserC - seaKw)) / (condenserHolds + waterKjPerKgK * hotwellKg)
+  // Make-up water comes into the condenser, where its air is drawn off with the rest.
+  const makeUpKw = through.makeUpKgPerS * waterKjPerKgK * valueOf('makeUpC')
+  const hotwellKg = from.hotwellKg + seconds * (intoCondenser - condensate) + seconds * through.makeUpKgPerS
+  const condenserC = ((condenserHolds + waterKjPerKgK * from.hotwellKg) * from.condenserC + seconds * (intoCondenserKw - condensate * waterKjPerKgK * from.condenserC - seaKw) + seconds * makeUpKw) / (condenserHolds + waterKjPerKgK * hotwellKg)
 
   if (steamH <= boilingAt(from.header.mpa).waterH && from.header.kg > 0.97 * headerM3 / boilingAt(from.header.mpa).waterV) throw new Error('The main steam line has filled with water from a steam generator that should have been isolated, and the calculation ends there')
   const leaving = turbineKgPerS + bypassKgPerS + topKgPerS, kg = from.header.kg + seconds * (through.steamKgPerS - leaving), kj = from.header.kj + seconds * (through.steamKw - leaving * steamH)
@@ -234,7 +240,7 @@ export const stepCycle = (from: Cycle, through: Through): CycleStep => {
       topCells, topShellC, pipe, tankKg, tankH, condenserC, hotwellKg,
     },
     turbineKw, grossKw: turbineKw * generatorShare * (1 - leakShare), seaKw, pumpKw: feed * (pumpedFeedH - from.tankH) + condensateShaftKw(condensate),
-    condensateKgPerS: condensate, exhaustKgPerS: exhaust,
+    condensateKgPerS: condensate, exhaustKgPerS: exhaust, makeUpKw,
   }
 }
 

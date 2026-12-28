@@ -133,7 +133,7 @@ const circuit = (seconds: number, topKgPerS: (cycle: Cycle) => number, headerMpa
   let cycle = guessCycle(3_378)
   for (let k = 0; k < seconds * 10; k++) {
     cycle = stepCycle({ ...cycle, header: headerOf(headerMpa, 3_378) }, {
-      steamKgPerS: 77.5, steamKw: 77.5 * 3_378, turbineKgPerS: 63.5, bypassKgPerS: 0, topKgPerS: topKgPerS(cycle), feedKgPerS: 77.5, feedMpa: 18.2, feedPumpMpa: 19, condensateMostKgPerS: 90, seaKgPerS: 3_000, seconds: 0.1,
+      steamKgPerS: 77.5, steamKw: 77.5 * 3_378, turbineKgPerS: 63.5, bypassKgPerS: 0, topKgPerS: topKgPerS(cycle), feedKgPerS: 77.5, feedMpa: 18.2, feedPumpMpa: 19, condensateMostKgPerS: 90, seaKgPerS: 3_000, makeUpKgPerS: 0, seconds: 0.1,
     }).cycle
   }
   return cycle

@@ -3,16 +3,16 @@ import { units } from '../../plant/graph.ts'
 import { missingSteamKgPerS, valueOf } from '../../plant/values.ts'
 import { eight, inletInUse, inletOnHold, leadHeatKw, shareForLoad, type FromLead, type FromSteam, type HeatBook, type Orders, type Readings } from './contract.ts'
 import {
-  busLoadsKw, busesLive, condensateMostKgPerS, dampersDrivenS, dieselKw, dieselSpeed, electricalSchema, feedMostKgPerS, fromGridKw, meanSpeed, running, seaKgPerS, startElectrical, stepElectrical,
+  busLoadsKw, busesLive, condensateMostKgPerS, dampersDrivenS, dieselKw, dieselSpeed, electricalSchema, feedMostKgPerS, feedPumpsDry, fromGridKw, meanSpeed, running, seaKgPerS, startElectrical, stepElectrical,
 } from './electrical.ts'
 import {
-  bypassFlow, condenserPa, condensateShaftKw, cycleKj, cycleSchema, feedShaftKw, fullSteam, fullTurbine, guessCycle, headerH, headerKgPerMpa, hotwellFullKg, seaWarmedC, stepCycle, tankLevel, tankMpa,
+  bypassFlow, condenserPa, condensateShaftKw, cycleKj, cycleSchema, feedShaftKw, fullSteam, fullTurbine, guessCycle, headerH, headerKgPerMpa, hotwellFullKg, seaWarmedC, stepCycle, tankLeastKg, tankLevel, tankMpa,
   topSteamFlow, turbineFlow, turbineFullPosition, type Cycle,
 } from './steam-cycle.ts'
 import {
   coldestTubeC, finish, finishFitting, fullFeedKgPerS, fullLeadKgPerS, frozenLossPa, wayShut, generatorKj, generatorSchema, guessGenerator, inletLoss, isDry, outletLoss, prepare, steamC, type Coming, type Finished, type Prepared,
 } from './steam-generator.ts'
-import { boilingC, boilingMpa, waterAt, waterOfTemperature } from './steam-properties.ts'
+import { boilingAt, boilingC, boilingMpa, waterAt, waterOfTemperature } from './steam-properties.ts'
 
 // The steam side: eight steam generators with the lead inside them, turbine, condenser, feedwater and electrical supply,
 // and the controllers that hold them. In a step the controllers move the valves by what stood before; then the header and
@@ -45,6 +45,10 @@ export const steamSchema = z.object({
   feed: z.object({ loadShare: z.number().nonnegative(), /** Added to the share, so that the output is the load asked for. */ loadTrim: z.number(), trim: z.number(), afterTrip: z.boolean(), coolToC: z.number(), coolSteadyKw: z.number() }).strict(),
   turbine: z.object({ rpm: z.number().nonnegative(), tripped: z.boolean() }).strict(),
   electrical: electricalSchema,
+  /** Since a safety valve last blew, s: counted no further than the time its alarm stands. */
+  safetyQuietS: z.number().nonnegative(),
+  /** Make-up water: what its tank still holds, whether its pump runs, and what it brought in the last step. */
+  makeUp: z.object({ kg: z.number().nonnegative(), runs: z.boolean(), kgPerS: z.number().nonnegative() }).strict(),
   shown: z.object({
     headerKgPerS: z.number(), turbineKgPerS: z.number(), bypassKgPerS: z.number(), topKgPerS: z.number(), feedKgPerS: z.number(), feedPumpMpa: z.number(),
     condensateKgPerS: z.number(), exhaustKgPerS: z.number(), grossKw: z.number(), seaKw: z.number(), loadsKw: z.array(z.number()).length(2),
@@ -85,8 +89,11 @@ const askFeed = (state: SteamState, orders: Orders, given: FromLead, seconds: nu
   // From a trip on the feedwater holds the lead, and follows no load. That lasts through a start until the lead leaves the core almost as hot as at power.
   const afterTrip = tripOrder || feed.afterTrip && (given.shutDown || given.coreOutletC < valueOf('coreOutletC') - valueOf('nearlyHotK')), begins = afterTrip && !feed.afterTrip
   const byHand = orders('FP.feedAutomatic') !== true, hand = Number(orders('FP.feedDemand')) / 100
-  /** Heat that a kilogram of feedwater takes up on its way to the header. */
-  const each = headerH(state.cycle.header) - waterOfTemperature(17.5, Math.min(350, state.cycle.pipe.at(-1)!)).h
+  /**
+   * Heat that a kilogram of feedwater takes up on its way to the header: it has boiled at the least. A header that was blown empty holds a little wet steam that is
+   * colder than the feedwater, and going by that the feedwater would ask for none for ever, also once the pumps have water again.
+   */
+  const each = Math.max(headerH(state.cycle.header), boilingAt(state.cycle.header.mpa).steamH) - waterOfTemperature(17.5, Math.min(350, state.cycle.pipe.at(-1)!)).h
   if (afterTrip && !given.shutDown && !tripOrder) {
     // A start: the cold pool goes from standby to its temperature at power, in step with the lead that leaves the core. The feedwater takes what the reactor makes, and what the pool is off by.
     const standby = valueOf('standbyLeadC'), full = valueOf('coreInletC'), wantedC = standby + (full - standby) * clamp((given.coreOutletC - standby) / (valueOf('coreOutletC') - valueOf('nearlyHotK') - standby), 0, 1)
@@ -182,7 +189,9 @@ const leakWater = (holeMm2: number, opened: boolean, feedMpa: number): number =>
 // Steam: turbine valves hold the header at 165 bar, the bypass opens above 168. Own settings, for a header that stores
 // about 3 kg for each bar: turbine 3 % for each bar, bypass 10 %, and both 0.6 % a second for each bar until the pressure is back.
 /** A safety valve that has opened shuts again 5 % lower, unless it sticks. It blows into the open air. */
-const safetyShutsMpa = 0.95 * valueOf('safetyValveMpa'), openAirMpa = 0.1
+const safetyShutsMpa = (100 - valueOf('safetyValveShutsPercent')) / 100 * valueOf('safetyValveMpa'), openAirMpa = 0.1
+/** How long the alarm of the safety valves stands after the last blow, s. */
+const safetyHoldsS = 60 * valueOf('safetyAlarmHoldsMin')
 const safetyPasses = (mpa: number): number => 1.1 * fullFeedKgPerS * Math.max(0, mpa - openAirMpa) / (valueOf('safetyValveMpa') - openAirMpa)
 const headerSetMpa = valueOf('steamPressureMpa'), bypassFromMpa = 16.8
 const steadyPerBarS = 0.006, turbineValveS = 0.3, bypassS = 0.5, runUpRpmPerS = 5
@@ -242,6 +251,18 @@ const headerTogether = (cycle: Cycle, lines: readonly Line[], outlets: (mpa: num
   return mpa
 }
 
+// Make-up water (values.ts): a tank of demineralised water and one pump into the condenser. On automatic the pump goes by the
+// condensate level alone, whatever takes the water away: it starts below one level and stops at the usual one. By hand it runs
+// while a person asks for it. It needs a bus with power and water in its tank, and it never fills the condenser to the top.
+type MakeUp = SteamState['makeUp']
+const moveMakeUp = ({ makeUp, cycle, electrical }: SteamState, orders: Orders, seconds: number): MakeUp => {
+  const level = 100 * cycle.hotwellKg / hotwellFullKg
+  const asked = orders('COND.makeUpAutomatic') === true ? level < valueOf(makeUp.runs ? 'makeUpStopPercent' : 'makeUpStartPercent') : orders('COND.makeUpRun') === true
+  const runs = asked && makeUp.kg > 0 && level < valueOf('makeUpHighPercent') && busesLive(electrical).includes(true)
+  const kgPerS = runs ? Math.min(valueOf('makeUpPumpKgPerS'), makeUp.kg / seconds) : 0
+  return { kg: Math.max(0, makeUp.kg - seconds * kgPerS), runs, kgPerS }
+}
+
 /** Of steam as warm as the lead it bubbles through, at the pressure under the lid, kJ/kg. */
 const steamInLeadH = (celsius: number): number => 2_490 + 1.98 * celsius
 
@@ -258,7 +279,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
   const opened = asking.map((unit, index) => feedValveOf(unit, feedMpa - unit.generator.mpa, orders(`SG${index + 1}.feedValveSticks`) === true, seconds))
   const holesMm2 = asking.map((unit, index) => growHole(unit.holeMm2, orders(`SG${index + 1}.tubeLeaks`) === true, orders(`SG${index + 1}.tubeBroken`) === true, seconds))
   const leakingWater = opened.map((valve, index) => leakWater(holesMm2[index]!, valve.feedKgPerS > 0, feedMpa))
-  const wantedKgPerS = sum(opened.map(({ feedKgPerS }) => feedKgPerS)) + sum(leakingWater), pumped = Math.min(1, feedMostKgPerS(electrical) / Math.max(1e-9, wantedKgPerS)), feedKgPerS = wantedKgPerS * pumped
+  const wantedKgPerS = sum(opened.map(({ feedKgPerS }) => feedKgPerS)) + sum(leakingWater), feedMost = Math.min(feedMostKgPerS(electrical), Math.max(0, cycle.tankKg - tankLeastKg) / seconds), pumped = Math.min(1, feedMost / Math.max(1e-9, wantedKgPerS)), feedKgPerS = wantedKgPerS * pumped
   const feedH = waterOfTemperature(feedMpa, cycle.pipe.at(-1)!).h, feedPumpMpa = feedMpa + heatersLossMpa * (feedKgPerS / fullSteam) ** 2
 
   // Generators and header.
@@ -295,13 +316,14 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
 
   // The rest of the circuit, and the electrical supply.
   const steamKgPerS = sum(done.map(unit => unit.steamKgPerS)), seaFlow = seaKgPerS(electrical), safetyKw = sum(done.map(unit => unit.safetyKw)), leakKw = sum(done.map(unit => unit.leakKw)), blownKw = sum(done.map(unit => unit.blownKw))
+  const makeUp = moveMakeUp(state, orders, seconds)
   const round = stepCycle(cycle, {
     steamKgPerS, steamKw: sum(done.map(unit => unit.finished.steamKw)) - safetyKw - leakKw - blownKw, turbineKgPerS: out.turbine, bypassKgPerS: out.bypass, topKgPerS: out.top,
-    feedKgPerS, feedMpa, feedPumpMpa, condensateMostKgPerS: condensateMostKgPerS(electrical), seaKgPerS: seaFlow, seconds,
+    feedKgPerS, feedMpa, feedPumpMpa, condensateMostKgPerS: condensateMostKgPerS(electrical), seaKgPerS: seaFlow, seconds, makeUpKgPerS: makeUp.kgPerS,
   })
   if (round.cycle.header.mpa > 20) throw new Error('The main steam header passed 200 bar, and the calculation ends there')
   const grossKw = electrical.breakerClosed ? round.grossKw : 0
-  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seconds })
+  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seaPumpFails: orders('SP.aFails') === true, condensatePumpFails: orders('CP.oneFails') === true, seconds })
   const loadsKw = busLoadsKw(supply, { feedKw: feedShaftKw(cycle, feedKgPerS, feedPumpMpa), condensateKw: condensateShaftKw(round.condensateKgPerS), leadPumpKw: given.leadPumpKw, heaterKw: given.heaterKw })
 
   const next: SteamState = {
@@ -312,7 +334,8 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
         shown: { leadKgPerS: given.through[index]!.kgPerS, leavingC: prepared.leavingC, feedKgPerS: prepared.coming.feedKgPerS + lines[index]!.leakWaterKgPerS, steamKgPerS: steam, heatKw: finished.toWaterKw, meanV: finished.meanV, leakKgPerS: lines[index]!.leakKgPerS + lines[index]!.leakWaterKgPerS },
       }
     }),
-    cycle: round.cycle, valves, feed, turbine, electrical: supply,
+    cycle: round.cycle, valves, feed, turbine, electrical: supply, makeUp,
+    safetyQuietS: done.some(({ safetyKgPerS }) => safetyKgPerS > 0) ? 0 : Math.min(safetyHoldsS, state.safetyQuietS + seconds),
     shown: {
       headerKgPerS: steamKgPerS, turbineKgPerS: out.turbine, bypassKgPerS: out.bypass, topKgPerS: out.top, feedKgPerS, feedPumpMpa,
       condensateKgPerS: round.condensateKgPerS, exhaustKgPerS: round.exhaustKgPerS, grossKw, seaKw: round.seaKw, loadsKw: [...loadsKw],
@@ -325,8 +348,8 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
     state: next, back: { leavingKw, buses: busesOf(next), dampersDrivenS: dampersDrivenS(next.electrical), feedKgPerS, frozenPa: frozenPaOf(next), loadShare: next.feed.loadShare, holdsLead: next.feed.afterTrip, leakKgPerS: leakOf(next), blownKgPerS: sum(lines.map(line => line.blownKgPerS)), blownKw, coldestTubeC: Math.min(...next.units.map(unit => tubeC(unit, next.cycle))) },
     book: {
       storedKj: sum(next.units.map(unit => generatorKj(unit.generator))) + cycleKj(next.cycle),
-      // Lead, and the work of the feedwater and condensate pumps; against lead, sea, generator output, what turbine and generator lose, safety valves, and what leaks or is emptied into the tank.
-      inKw: sum(given.through.map(({ kgPerS, enteringC }) => leadHeatKw(kgPerS, enteringC))) + round.pumpKw,
+      // Lead, the work of the feedwater and condensate pumps, and what make-up water brings; against lead, sea, generator output, what turbine and generator lose, safety valves, and what leaks or is emptied into the tank.
+      inKw: sum(given.through.map(({ kgPerS, enteringC }) => leadHeatKw(kgPerS, enteringC))) + round.pumpKw + round.makeUpKw,
       outKw: sum(leavingKw) + round.seaKw + grossKw + (round.turbineKw - grossKw) + safetyKw + leakKw + blownKw + sum(boiledKw) + feedH * sum(lines.map(line => line.leakWaterKgPerS)),
     },
   }
@@ -347,7 +370,7 @@ const settle = (hotLeadC: number): SteamState => {
   let cycle = guessCycle(steamH), topKgPerS = valueOf('topHeaterSteamKgPerS')
   const circuit = () => stepCycle(cycle, {
     steamKgPerS: fullSteam, steamKw: fullSteam * steamH, turbineKgPerS: fullSteam - topKgPerS, bypassKgPerS: 0, topKgPerS, feedKgPerS: fullSteam, feedMpa, feedPumpMpa: feedMpa + heatersLossMpa,
-    condensateMostKgPerS: condensateMostKgPerS(startElectrical()), seaKgPerS: valueOf('seaFlowKgPerS'), seconds: 0.4,
+    condensateMostKgPerS: condensateMostKgPerS(startElectrical()), seaKgPerS: valueOf('seaFlowKgPerS'), seconds: 0.4, makeUpKgPerS: 0,
   })
   let round = circuit()
   for (let n = 0; n < 9_000; n++) { cycle = round.cycle; topKgPerS += 0.01 * (valueOf('feedwaterC') - cycle.topCells.at(-1)!); round = circuit() }
@@ -363,6 +386,7 @@ const settle = (hotLeadC: number): SteamState => {
     valves: { turbine, turbineSteady: turbine, bypass: 0, bypassSteady: 0, bypassQuick: 0, bypassBlocked: false, top: topKgPerS / topSteamFlow(1, cycle.header.mpa, v, boilingMpa(cycle.topShellC)), topTrimKgPerS: topKgPerS - topNeeds },
     feed: { loadShare: 1, loadTrim: 0, trim: 0, afterTrip: false, coolToC: (valueOf('coreInletC') + valueOf('coreOutletC')) / 2, coolSteadyKw: 0 },
     turbine: { rpm: valueOf('turbineSpeedRpm'), tripped: false }, electrical,
+    makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0 }, safetyQuietS: safetyHoldsS,
     shown: {
       headerKgPerS: fullSteam, turbineKgPerS: fullSteam - topKgPerS, bypassKgPerS: 0, topKgPerS, feedKgPerS: fullSteam, feedPumpMpa, condensateKgPerS: round.condensateKgPerS, exhaustKgPerS: round.exhaustKgPerS,
       grossKw: round.grossKw, seaKw: round.seaKw,
@@ -403,17 +427,19 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
   const leadShare = sum(state.units.map(unit => unit.shown.leadKgPerS)) / valueOf('leadFlowKgPerS'), onLine = electrical.breakerClosed && !turbine.tripped
   const surplusKw = shown.grossKw - fromGridKw(electrical, loads)
   return {
+    'HDR.safetyValveOpened': state.safetyQuietS < safetyHoldsS || state.units.some((unit, index) => unit.safetyOpen || orders(`SG${units[index]}.safetyValveSticks`) === true),
     'HDR.pressure': cycle.header.mpa, 'HDR.temperature': waterAt(cycle.header.mpa, steamH).t, 'HDR.flow': shown.headerKgPerS,
     'TCV.position': travel(valves.turbine), 'TCV.flow': shown.turbineKgPerS, 'BYP.position': travel(valves.bypass), 'BYP.flow': shown.bypassKgPerS,
     'TG.electricPower': shown.grossKw / 1_000, 'TG.exhaustFlow': shown.exhaustKgPerS, 'TG.speed': turbine.rpm, 'TG.tripped': turbine.tripped, 'TG.onLine': onLine,
     'TG.shortOfLead': onLine && orders('FP.feedAutomatic') === true && Math.min(state.feed.loadShare, shareForLoad(Number(orders('TG.loadDemand')))) > leadShare + 0.03,
     'COND.pressure': condenserPa(cycle), 'COND.level': 100 * cycle.hotwellKg / hotwellFullKg, 'COND.heatToSea': shown.seaKw / 1_000,
-    'CP.speed': 1_480 * meanSpeed(electrical.condensatePumps), 'CP.flow': shown.condensateKgPerS, 'CP.running': running(electrical.condensatePumps), 'LPH.outletTemperature': cycle.lowHeaters[1]!,
+    'COND.makeUpLevel': 100 * state.makeUp.kg / valueOf('makeUpTankKg'), 'COND.makeUpFlow': state.makeUp.kgPerS, 'COND.makeUpRuns': state.makeUp.runs,
+    'CP.speed': 1_480 * meanSpeed(electrical.condensatePumps), 'CP.flow': shown.condensateKgPerS, 'CP.running': running(electrical.condensatePumps), 'CP.oneStands': buses[0] === true && orders('CP.oneFails') === true, 'LPH.outletTemperature': cycle.lowHeaters[1]!,
     'DEA.temperature': boilingC(tankMpa(cycle)), 'DEA.pressure': tankMpa(cycle), 'DEA.level': 100 * tankLevel(cycle),
-    'FP.speed': feedPumps === 0 ? 0 : feedSpeed(shown.feedPumpMpa - tankMpa(cycle), shown.feedKgPerS / feedPumps / (fullSteam / 2)), 'FP.flow': shown.feedKgPerS, 'FP.running': feedPumps, 'HPH.outletTemperature': cycle.highHeaters[1]!,
+    'FP.speed': feedPumps === 0 ? 0 : feedSpeed(shown.feedPumpMpa - tankMpa(cycle), shown.feedKgPerS / feedPumps / (fullSteam / 2)), 'FP.flow': shown.feedKgPerS, 'FP.running': feedPumps, 'FP.shortOfWater': feedPumpsDry(electrical, tankLevel(cycle)), 'HPH.outletTemperature': cycle.highHeaters[1]!,
     'TOP.outletTemperature': cycle.topCells.at(-1)!, 'TOP.steamFlow': shown.topKgPerS, 'TOP.steamValvePosition': travel(valves.top), 'TOP.shellPressure': boilingMpa(cycle.topShellC),
     'FWH.flow': shown.feedKgPerS, 'FWH.temperature': pipeC,
-    'SEA.temperature': valueOf('seaC'), 'SP.speed': 590 * meanSpeed(electrical.seaPumps), 'SP.flow': sea, 'SP.running': running(electrical.seaPumps), 'SP.aStands': !buses[0] || orders('COND.seaWaterLost') === true, 'SP.bStands': !buses[1] || orders('COND.seaWaterLost') === true, 'OUTFALL.temperature': seaWarmedC(shown.seaKw, sea),
+    'SEA.temperature': valueOf('seaC'), 'SP.speed': 590 * meanSpeed(electrical.seaPumps), 'SP.flow': sea, 'SP.running': running(electrical.seaPumps), 'SP.aStands': !buses[0] || orders('COND.seaWaterLost') === true || orders('SP.aFails') === true, 'SP.bStands': !buses[1] || orders('COND.seaWaterLost') === true, 'OUTFALL.temperature': seaWarmedC(shown.seaKw, sea),
     'GCB.closed': electrical.breakerClosed, 'GRID.energized': electrical.gridLive, 'GRID.netPower': surplusKw / 1_000, 'GRID.importPower': Math.max(0, -surplusKw),
     'BUSA.energized': buses[0], 'BUSB.energized': buses[1], 'DGA.stands': !buses[0] && !electrical.diesels[0]!.runs, 'DGB.stands': !buses[1] && !electrical.diesels[1]!.runs,
     'DGA.speed': dieselSpeed(electrical, 0), 'DGA.power': dieselKw(electrical, 0, loads), 'DGB.speed': dieselSpeed(electrical, 1), 'DGB.power': dieselKw(electrical, 1, loads),

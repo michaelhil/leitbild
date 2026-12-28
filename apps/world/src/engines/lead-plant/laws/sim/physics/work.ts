@@ -14,7 +14,7 @@ const oneSchema = z.object({
   wrong: z.boolean(),
 }).strict()
 export const workSchema = z.object({
-  argonSupply: oneSchema, argonBottles: oneSchema, moistureMeter: oneSchema, seal: oneSchema, oxygenSensor: oneSchema, seaIntake: oneSchema, outletThermometer: oneSchema, inletThermometer: oneSchema,
+  argonSupply: oneSchema, argonBottles: oneSchema, moistureMeter: oneSchema, seal: oneSchema, oxygenSensor: oneSchema, seaIntake: oneSchema, seaPump: oneSchema, condensatePump: oneSchema, outletThermometer: oneSchema, inletThermometer: oneSchema,
 } satisfies Record<RepairId, typeof oneSchema>).strict()
 export type WorkState = z.infer<typeof workSchema>
 

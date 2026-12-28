@@ -59,6 +59,9 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'RODS.draw', label: 'Shutdown rods', at: ['CORE'], form: 'switch', on: 'Draw out', off: 'Hold', offFirst: true },
   { path: 'FP.feedAutomatic', label: 'Feedwater', at: ['FP'], ...byHand },
   { path: 'FP.feedDemand', label: 'Feedwater asked for', at: ['FP'], ...percent, automatic: 'FP.feedAutomatic' },
+  // Make-up water (sim/physics/steam.ts): on automatic its pump goes by the condensate level; by hand a person starts and stops it.
+  { path: 'COND.makeUpAutomatic', label: 'Make-up pump', at: ['COND'], ...byHand },
+  { path: 'COND.makeUpRun', label: 'Make-up pump, by hand', at: ['COND'], form: 'switch', on: 'Run', off: 'Stop' },
   { path: 'CORE.flowAutomatic', label: 'Speed of all lead pumps', at: lanes.map(({ unit }) => `LP${unit}`), ...byHand },
   { path: 'CORE.flowDemand', label: 'Speed asked for, all lead pumps', at: lanes.map(({ unit }) => `LP${unit}`), ...percent, automatic: 'CORE.flowAutomatic', note: 'Sets all eight at once.' },
   ...lanes.flatMap(({ unit }): ReadonlyArray<LfrControl> => [
@@ -81,6 +84,8 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'OX.mendSeal', label: 'Have the leaking seal mended', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSeal' },
   { path: 'OX.changeSensor', label: 'Have the wrong oxygen sensor changed', at: ['OX'], form: 'press', trips: false, left: 'OX.minutesToSensor' },
   { path: 'COND.clearIntake', label: 'Have the sea water intake cleared', at: ['COND', 'SP'], form: 'press', trips: false, left: 'COND.minutesToIntake' },
+  { path: 'SP.mendPump', label: 'Have the sea pump that stands mended', at: ['SP', 'COND'], form: 'press', trips: false, left: 'SP.minutesToPump' },
+  { path: 'CP.mendPump', label: 'Have condensate pump 1 mended', at: ['CP', 'COND'], form: 'press', trips: false, left: 'CP.minutesToPump' },
   { path: 'CORE.changeOutletThermometer', label: 'Have an outlet thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToOutletThermometer' },
   { path: 'CORE.changeInletThermometer', label: 'Have the inlet or pool thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToInletThermometer' },
 ]
@@ -105,6 +110,10 @@ export const lfrEvents = [
   { id: 'top-heater-steam-back', label: 'Heating steam back', what: 'The top heater gets its steam again.' },
   { id: 'sea-water-lost', label: 'Sea water lost', what: 'The intake is blocked and both sea pumps stop. The condenser cannot take steam for long.', group: 'steam', back: 'sea-water-back' },
   { id: 'sea-water-back', label: 'Sea water back', what: 'The intake is clear and the sea pumps run again.' },
+  { id: 'sea-pump-stops', label: 'Sea pump A stops', what: 'Its motor fails. Pump B runs on, and the condenser gets warmer. Both pumps always run: there is no third to start.', group: 'steam', back: 'sea-pump-runs' },
+  { id: 'sea-pump-runs', label: 'Sea pump A runs again', what: 'Its motor is sound again, and it runs if its bus has power.' },
+  { id: 'condensate-pump-stops', label: 'Condensate pump 1 stops', what: 'Its motor fails. Pump 2, which stands in reserve, starts by itself if bus B has power.', group: 'steam', back: 'condensate-pump-runs' },
+  { id: 'condensate-pump-runs', label: 'Condensate pump 1 runs again', what: 'Its motor is sound again, and it runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on.' },
   { id: 'feed-valve-sticks', label: 'Feedwater valve 1 sticks', what: 'It stays as far open as it is, whatever is asked of it.', group: 'steam', back: 'feed-valve-free' },
   { id: 'feed-valve-free', label: 'Feedwater valve 1 moves again', what: 'It goes where its controller wants it.' },
   { id: 'self-isolation-lost', label: 'Steam generator 1 cannot isolate itself', what: 'It no longer shuts itself off when water comes instead of steam. With a stuck feedwater valve and a trip, the crew then has about six minutes.', group: 'steam', back: 'self-isolation-back' },
