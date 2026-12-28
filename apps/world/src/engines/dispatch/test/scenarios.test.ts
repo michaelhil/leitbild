@@ -12,10 +12,29 @@ test.each(WITH_UNITS)('every unit of %s says how it is turned at its start', nam
   expect(unitsOf(name).length).toBeGreaterThan(2)
   expect(unitsOf(name).filter(({ at }) => at.turn === undefined)).toEqual([])
 })
+type At = { readonly lon: number; readonly lat: number; readonly turn?: number }
+/** Those that a moment takes in later, where they are put then. */
+const comeLater = (name: string) => usesOf(people.get(name)!).flatMap(([, { parameters: said }]) => {
+  const { name: unit, of, at } = (said?.with ?? {}) as { readonly name?: string; readonly of?: string; readonly at?: At }
+  return said?.action !== 'take in' || of === undefined || at === undefined || whole(of).parameters?.['mobility-mode']?.is === undefined ? [] : [{ unit: unit!, at }]
+})
+const metres = (a: At, b: At): number => routeDistanceMeters(geoPointFromLonLat(a.lon, a.lat), geoPointFromLonLat(b.lon, b.lat))
 test.each(WITH_UNITS)('no two units of %s begin within three metres of each other, or go back to one spot', name => {
-  const all = unitsOf(name).map(({ unit, at }) => ({ unit, spots: [at, usesOf(people.get(name)!).find(([one]) => one === unit)![1].parameters?.base as typeof at | undefined ?? at] }))
-  const near = all.flatMap((a, i) => all.slice(0, i).flatMap(b => [0, 1].filter(k => routeDistanceMeters(geoPointFromLonLat(a.spots[k]!.lon, a.spots[k]!.lat), geoPointFromLonLat(b.spots[k]!.lon, b.spots[k]!.lat)) < 3).map(k => ({ a: a.unit, b: b.unit, k }))))
+  const uses = new Map(usesOf(people.get(name)!)), all = [...unitsOf(name), ...comeLater(name)].map(({ unit, at }) => ({ unit, spots: [at, uses.get(unit)?.parameters?.base as At | undefined ?? at] }))
+  const near = all.flatMap((a, i) => all.slice(0, i).flatMap(b => [0, 1].filter(k => metres(a.spots[k]!, b.spots[k]!) < 3).map(k => ({ a: a.unit, b: b.unit, k }))))
   expect(near).toEqual([])
+})
+/** Spots on a road, with the heading along it, to the right of true north. Units of one site stand on it one behind the other, 10 m apart. */
+const SPOTS = {
+  'halden-emergency': [[11.39212, 59.12579, 223], [11.40766, 59.14177, 236], [11.43694, 59.12829, 265], [11.43033, 59.10794, 293], [11.38773, 59.12376, 118], [11.42919, 59.13143, 226], [11.39648, 59.12263, 262], [11.36946, 59.14469, 300]],
+  'supply-run': [[11.39474, 59.12275, 261], [11.35335, 59.14271, 18]],
+} as const
+test.each(Object.entries(SPOTS))('every unit of %s begins on a road, turned along it, and goes back there', (name, spots) => {
+  const lines = spots.map(([lon, lat, heading]) => ({ heading, stands: [0, 10, 20].map(back => ({ lon: lon - back * Math.sin(heading * Math.PI / 180) / (111_320 * Math.cos(lat * Math.PI / 180)), lat: lat - back * Math.cos(heading * Math.PI / 180) / 110_540 })) }))
+  const all = [...unitsOf(name), ...comeLater(name)], off = all.filter(({ at }) => !lines.some(({ heading, stands }) => at.turn === 360 - heading && stands.some(one => metres(one, at) < 2)))
+  expect(off).toEqual([])
+  expect(lines.filter(({ stands }) => !all.some(({ at }) => metres(stands[0]!, at) < 2))).toEqual([])
+  expect(all.filter(({ unit }) => usesOf(people.get(name)!).find(([one]) => one === unit)?.[1].parameters?.base !== undefined)).toEqual([])
 })
 /** The two long exercises: the one session of each is run in two cases, cut at this second of it. */
 const LONG = { 'halden-emergency': 600, 'ports-emergency': 1_200 }

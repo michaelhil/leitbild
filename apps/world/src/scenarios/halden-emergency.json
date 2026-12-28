@@ -34,10 +34,10 @@
           "of": "dispatch/group",
           "parameters": { "label": "Ambulances", "category": "Medical" },
           "contains": {
-            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.392, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
-            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.3920699, "lat": 59.126, "turn": 0 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
-            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.41, "lat": 59.14, "turn": 0 }, "parameters": { "label": "A3" }, "connected": ["../channel"] },
-            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.437, "lat": 59.128, "turn": 0 }, "parameters": { "label": "A4" }, "connected": ["../channel"] }
+            "amb-1": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.39212, "lat": 59.12579, "turn": 137 }, "parameters": { "label": "A1" }, "connected": ["../channel"] },
+            "amb-2": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.3922391, "lat": 59.1258557, "turn": 137 }, "parameters": { "label": "A2" }, "connected": ["../channel"] },
+            "amb-3": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.40766, "lat": 59.14177, "turn": 124 }, "parameters": { "label": "A3" }, "connected": ["../channel"] },
+            "amb-4": { "of": "halden-emergency/halden-ambulance", "at": { "lon": 11.43694, "lat": 59.12829, "turn": 95 }, "parameters": { "label": "A4" }, "connected": ["../channel"] }
           }
         },
         "air-ambulance": {
@@ -46,7 +46,7 @@
           "contains": {
             "air-1": {
               "of": "dispatch/air-ambulance",
-              "at": { "lon": 11.43, "lat": 59.108, "turn": 0 },
+              "at": { "lon": 11.43033, "lat": 59.10794, "turn": 67 },
               "parameters": { "label": "H1" },
               "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } },
               "connected": ["../channel"]
@@ -59,19 +59,19 @@
           "contains": {
             "patrol-1": {
               "of": "halden-emergency/halden-patrol-car",
-              "at": { "lon": 11.388, "lat": 59.124, "turn": 0 },
+              "at": { "lon": 11.38773, "lat": 59.12376, "turn": 242 },
               "parameters": { "label": "Patrol 1" },
               "connected": ["../channel"]
             },
             "patrol-2": {
               "of": "halden-emergency/halden-patrol-car",
-              "at": { "lon": 11.3880698, "lat": 59.124, "turn": 0 },
+              "at": { "lon": 11.3875758, "lat": 59.1238021, "turn": 242 },
               "parameters": { "label": "Patrol 2" },
               "connected": ["../channel"]
             },
             "patrol-3": {
               "of": "halden-emergency/halden-patrol-car",
-              "at": { "lon": 11.43, "lat": 59.131, "turn": 0 },
+              "at": { "lon": 11.42919, "lat": 59.13143, "turn": 134 },
               "parameters": { "label": "Patrol 3" },
               "connected": ["../channel"]
             }
@@ -83,20 +83,20 @@
           "contains": {
             "engine-1": {
               "of": "halden-emergency/halden-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
+              "at": { "lon": 11.39648, "lat": 59.12263, "turn": 98 },
               "parameters": { "label": "Engine 1" },
               "connected": ["../channel"]
             },
             "engine-2": {
               "of": "halden-emergency/halden-fire-engine",
-              "at": { "lon": 11.365, "lat": 59.143, "turn": 0 },
+              "at": { "lon": 11.36946, "lat": 59.14469, "turn": 60 },
               "parameters": { "label": "Engine 2", "water": 1500 },
               "connected": ["../channel"]
             }
           }
         },
         "halden-clinic": { "of": "dispatch/clinic", "at": { "lon": 11.384, "lat": 59.121 }, "parameters": { "label": "Halden emergency clinic — exercise" } },
-        "remmen-triage": { "of": "dispatch/triage-post", "at": { "lon": 11.41, "lat": 59.138 }, "parameters": { "label": "Remmen triage post — exercise" } },
+        "remmen-triage": { "of": "dispatch/triage-post", "at": { "lon": 11.40752, "lat": 59.1379 }, "parameters": { "label": "Remmen triage post — exercise" } },
         "calls": {
           "of": "dispatch/calls",
           "contains": {
