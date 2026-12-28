@@ -16,6 +16,7 @@ import { type HeldProgram, holdProgram } from './program.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
 import { type SortOf, fits, sortOf } from './spec.ts'
 import { whereOf } from './where.ts'
+import { thatCount } from './undone.ts'
 
 export const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
@@ -68,7 +69,7 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
       if (to !== undefined && gave.length !== to - (from ?? 0)) throw new Error(`its file "${file}" was not given from ${from ?? 0} to ${to}`)
       return gave
     },
-    get written() { return on.logs.read(engine) },
+    get written() { return thatCount(on.undone, on.logs.read(engine)) },
     get requested() {
       const runs = copy.get(engine)?.runs
       if (runs !== undefined) runs.reads = true

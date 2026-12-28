@@ -4,7 +4,7 @@ import { tooMuch } from './check.ts'
 import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
-import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
+import type { Definition, Line, Refused, RoleForm, SessionForm, Use } from './form.ts'
 import { asUse, grow, variableFaults } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { useNow } from './keep.ts'
@@ -15,6 +15,8 @@ import { endRequests } from './open.ts'
 import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
 import { takeIn, takeOut, withCarried } from './take.ts'
+import { timeInWords } from './text.ts'
+import { type Undone, wentOver } from './undone.ts'
 import { useOver } from './whole.ts'
 
 type Mutable = { -readonly [name in keyof Use]: Use[name] }
@@ -174,6 +176,14 @@ export const startedAgain = (on: Inside, of: string, till: number): void => {
   on.heard = [], on.keptAt = on.time
   if (back !== undefined) on.carriedOut = [...back.carriedOut]
 }
+/** Whether the lines that came with the scenario this session was started from are those of the scenario it is set to: then it is that one
+ *  again, and they count (73). */
+const cameWith = (on: Inside, scenario: Definition): boolean => {
+  const all = ({ written = [], contains = {} }: Use): readonly Line[] => [...written, ...Object.values(contains).flatMap(use => (use === null ? [] : all(use)))]
+  const brings = new Map(all(scenario as Use).map(line => [line.n, line])), came = on.lines.filter(line => line.n < on.firstLine)
+  for (const log of nearIn(on.copy).engines) for (const line of on.logs.read(log)) { if (line.n >= on.firstLine) break; came.push(line) }
+  return came.every(({ n, time, component, action }) => { const is = brings.get(n); return is?.time === time && is.component === component && is.action === action })
+}
 /** A new copy of a definition stands where the component was (75). Of "/", the session starts again (76), or is set back to what it kept
  *  of itself: then it is of the scenario it was of, and not of what it kept, which is let go in time. */
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
@@ -181,13 +191,17 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   const itself = top && keptTime(use.of!)?.session === on.name ? await on.reader.read(use.of!) : undefined
   // Set back, it goes forward again to a later one, if at all: its line holds the two times, and not all that was.
   const carried = itself ? '' : await withCarried(on, name), before = itself ? {} : await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
+  let own: Definition | undefined
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
     const said = await on.reader.whole(itself ?? use.of!, itself ? undefined : doing.who)
     if (typeof said === 'string') return no('name', `${said}.`, 'Look at the definitions you may see.')
-    const says = said.definition.session ?? {}, { time: _time, speed: _speed, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
+    own = said.definition
+    const says = own.session ?? {}, { time: _time, speed: _speed, 'last line': _lastLine, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
     if (typeof limits === 'string') return no('limit', `${said.definition.name}: ${limits}.`, 'Mend the definition.')
-    on.says = rest, on.limits = limits, on.time = says.time ?? 0, on.speed = says.speed ?? 1, on.runsAt = on.speed
+    on.says = rest, on.limits = limits, on.time = says.time ?? 0
+    // Set back, everything is as it was then but the speed: whoever goes back may have slowed down to act, and it stays so.
+    on.speed = itself ? Math.min(on.speed, limits.speed ?? Infinity) : says.speed ?? 1, on.runsAt = on.speed
     const set = session === undefined ? undefined : setSession(doing, session, true)
     if (set !== undefined && 'done' in set) return set
   }
@@ -198,6 +212,13 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     : await grow({ ...growsBy, goesOn: true }, name, useOver(asUse(itself), more)!)
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
+  if (own !== undefined) {
+    // Kept under the session's name it says its last line. Another scenario's lines say nothing of this session's.
+    const isOwn = plainName(use.of!).startsWith(`session/${on.name}/`), was: Undone = on.undone
+    doing.over = { was, kept: (isOwn ? own.session?.['last line'] : undefined) ?? (cameWith(on, own) ? on.firstLine - 1 : -1) }
+    // An engine that starts now reads the lines that count from here on.
+    on.undone = wentOver(doing.over, on.lines, on.count, on.count + 1)
+  }
   const takenNot = around && takesNot(around, grown.here[0]!.ofs)
   if (takenNot !== undefined) return no('data', `${takenNot}.`, 'Set "of" to one of these.')
   const left: string[] = []
@@ -219,8 +240,10 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   const told = [...(carried === '' ? [] : [carried]), ...grown.told.map(one => `${one.component}: ${one.why}.`),
     ...left.map(role => `The role ${role} is not there any more: whoever had it has it no longer.`)].join(' ')
   if (itself !== undefined) {
-    const isOther = on.speed !== beforeSession.speed, at = (time: number, speed: number): Use => ({ session: { time, ...(isOther ? { speed } : {}) } })
-    return { now: at(on.time, on.speed), was: at(beforeSession.time!, beforeSession.speed!), ...(told === '' ? {} : { told }) }
+    const at = (time: number): Use => ({ session: { time } })
+    const till = beforeSession.time!, to = timeInWords(on.time, on.says.date), from = timeInWords(till, beforeSession.date, on.time)
+    const says = (tried: boolean): string => `${tried ? 'It would go' : 'Went'} ${on.time > till ? 'forward again' : 'back'} to ${to}. It ${tried ? 'is' : 'was'} ${from}.`
+    return { now: at(on.time), was: at(till), says: [says(false), says(true)], ...(told === '' ? {} : { told }) }
   }
   const now: Use = { ...use, of: grown.here[0]!.of }
   return { now: top ? { ...now, session: { ...use.session, time: on.time, speed: on.speed } } : now, was: top

@@ -2,8 +2,9 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type Answer, type Data, type Definition, type Done, type Named, type Seen, keptTime } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Done, type Line, type Named, type Seen, keptTime } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../scenarios/store.ts'
+import { happenedIn } from '../../engines/lead-plant/panels/lead-events.ts'
 import { alone, start as startPlant, store } from '../../engines/lead-plant/test/definitions.ts'
 import { type Running, one, start, temporary } from './room.ts'
 
@@ -66,6 +67,9 @@ test('while its time stands it does not keep itself, and one that was set back i
   await running.pass(130)
   expect(await backTo(session)).toEqual([60])
   expect((await setBack(session, 60)).done).toBe(true)
+  // It stood still, and does so till somebody lets it run.
+  expect((await seen(session)).session!.speed).toBe(0)
+  await request(session, '/', 'set', { session: { speed: 1 } })
   await running.pass(70)
   const written = await running.definitions.read(`session/${session}`)
   expect([written!.of, written!.session!.time]).toEqual(['try/engine room#1', expect.any(Number)])
@@ -127,6 +131,10 @@ test('a lead-cooled unit is set back a minute: its variables are those of that m
     expect(await units()).not.toEqual(later[1])
     expect(await act('/', 'set', { of: 'session/try-1/time 20' })).toMatchObject({ done: true, now: { session: { time: 20 } }, was: { session: { time: 39 } } })
     expect([await all(), await units()]).toEqual([then, unitThen])
+    // What was let happen after that minute never happened now: the panel's list has it not, and a look that wants to know is told it, marked.
+    const lines = async (more: object): Promise<readonly Line[]> => (await session.look('person one', { from, component: '/events', ...more }) as Done).written ?? []
+    const undone = (await lines({ undone: true })).filter(line => line.action === 'all-lead-pumps-stop')
+    expect([happenedIn(await lines({}), '/events'), undone.map(line => typeof line.undone), (await lines({ since: 0 })).map(line => line.undone)]).toEqual([[], ['number'], [undone[0]!.undone]])
     await session.pass(5)
     expect([await all(), await units()]).toEqual(later)
   } finally { await clear() }

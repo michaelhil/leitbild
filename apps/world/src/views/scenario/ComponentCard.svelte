@@ -62,7 +62,7 @@
   <details ontoggle={async event => { if (event.currentTarget.open) lines = await linesAt(held.name) }}>
     <summary>Its last lines</summary>
     {#if lines?.done === false}<p class="wrong">{saidBy(lines)}</p>{/if}
-    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date, reach.time)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
+    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date, reach.time)}</span> {lineInWords(line, reach.date, reach.time)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
   </details>
 </section>
 

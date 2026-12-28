@@ -111,7 +111,7 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   const faults = here.name === '/' ? faultsNow(on, rights.sees) : []
   const seen = tidy<Seen>({ ...seenOf(on, here, rights, true), contains: here.contains.length > 0
     ? inside(on, here, rights.sees) as Seen['contains'] : undefined })
-  return cutOne(on, sent, { ...base, seen, written: linesTold(on, role, rights.sees, here.name, sent.since),
+  return cutOne(on, sent, { ...base, seen, written: linesTold(on, role, rights.sees, here.name, sent.since, sent.undone),
     ...(faults.length > 0 ? { faults } : {}) })
 }
 

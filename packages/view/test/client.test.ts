@@ -135,3 +135,21 @@ test('a refusal is two sentences, also where the engine gave no full stop', () =
   const refused = (why: string): string => saidBy({ done: false, because: 'engine', why, instead: 'Wait.' })
   expect([refused('It is busy'), refused('It is busy.'), refused('Is it busy?')]).toEqual(['It is busy. Wait.', 'It is busy. Wait.', 'Is it busy? Wait.'])
 })
+
+test('lines told again since the session was set back stand in the place of the old ones, and a view is given those that count unless it asked for all', async () => {
+  const line = (n: number, undone?: number) => ({ n, time: n, component: '/a', variables: { on: true }, ...(undone === undefined ? {} : { undone }) }), told: Told[] = []
+  for (const asks of [undefined, true] as const) {
+    const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 })), watching = client.session('s').watch('/desk', each => told.push(each), undefined, asks)
+    await settle()
+    expect((open[0]!.look as { undone?: true }).undone).toBe(asks)
+    open[0]!.told({ done: true, seen: { name: '/a', of: 'x/y#1' }, written: [line(3), line(4)], n: 4, time: 4 })
+    const watch = await watching as Watch
+    open[0]!.told({ done: true, written: [line(4, 5), line(5)], n: 5, time: 3 })
+    expect([told.at(-1)!.written, watch.lines]).toEqual([[line(5)], asks ? [line(3), line(4, 5), line(5)] : [line(3), line(5)]])
+    // Broken while the session goes forward again: the line that is held is the same line, and it counts.
+    open[0]!.broken('lost')
+    await settle()
+    open[1]!.told({ done: true, seen: { name: '/a', of: 'x/y#1' }, written: [line(3), line(4), line(5), line(6)], n: 6, time: 6 })
+    expect([told.at(-1)!.written, watch.lines, open.length]).toEqual([[line(6)], [line(3), line(4), line(5), line(6)], 2])
+  }
+})

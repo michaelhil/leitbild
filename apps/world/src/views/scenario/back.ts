@@ -1,20 +1,23 @@
 // Setting a session back, as a page offers it (76): which of the times it kept itself a button takes, and when the page is told an
 // earlier time than before. No page and no session in it.
 
-export type Offered = { readonly minutes: number; readonly to: number }
-/** What the buttons take: the latest time that is at least so many minutes before now. Where two would take the same time there is one,
- *  that of the most minutes. */
-export const offered = (goesBackTo: readonly number[] = [], now: number): readonly Offered[] => {
-  const all = [1, 5, 10].flatMap(minutes => { const to = goesBackTo.findLast(time => time <= now - minutes * 60); return to === undefined ? [] : [{ minutes, to }] })
-  return all.filter((one, i) => all[i + 1]?.to !== one.to)
+/** What the buttons take, the latest first: of each of 1, 5 and 10 minutes, the latest time that is at least so far before now. */
+export const offered = (goesBackTo: readonly number[] = [], now: number): readonly number[] =>
+  [...new Set([1, 5, 10].flatMap(minutes => goesBackTo.findLast(time => time <= now - minutes * 60) ?? []))]
+/** How far apart two times of the session are, in round words: true, and not what a button was for. By the session's time, and not by the
+ *  clock on the wall: so "earlier", and not "ago". */
+export const apartInWords = (a: number, b: number): string => {
+  const seconds = Math.round(Math.abs(a - b)), minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60), rest = minutes % 60
+  const many = (x: number, one: string): string => `${x} ${one}${x === 1 ? '' : 's'}`
+  return seconds < 60 ? many(seconds, 'second') : minutes < 60 ? many(minutes, 'minute') : rest === 0 ? many(hours, 'hour') : `${many(hours, 'hour')} ${many(rest, 'minute')}`
 }
 /** The latest of the times after now: they are there from when a session was set back until it next keeps itself. */
 export const forward = (goesBackTo: readonly number[] = [], now: number): number | undefined => goesBackTo.findLast(time => time > now)
 
-/** Hears the time each time it is told, and says whether it is earlier than before. Undefined: nothing is told now. */
-export const hearsEarlier = (): ((time: number | undefined) => boolean) => {
+/** Hears the time each time it is told, and gives what it was where it is earlier now. Undefined: nothing is told now. */
+export const hearsEarlier = (): ((time: number | undefined) => number | undefined) => {
   let last: number | undefined
-  return time => { const is = time !== undefined && last !== undefined && time < last; last = time; return is }
+  return time => { const was = last; last = time; return time !== undefined && was !== undefined && time < was ? was : undefined }
 }
 /** After so many milliseconds a page looks at "/" again: it tells every role the day and the speed (58), and is not held open by all. */
 export const LOOKS_AGAIN = 60_000

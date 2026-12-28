@@ -31,7 +31,7 @@ test('69: a session keeps itself for each minute of its time, as many as are hel
   expect((await look('/')).written!.map(line => line.action)).toEqual(['take'])
   const kept = (await port.read('session/try-1/time 240'))!
   expect(checkDefinition(kept).faults).toBeUndefined()
-  expect([kept.of, kept.kept, kept.session, kept.written, JSON.stringify(kept).includes('taken by')]).toEqual(['site/town#1', true, { time: 240 }, undefined, false])
+  expect([kept.of, kept.kept, kept.session, kept.written, JSON.stringify(kept).includes('taken by')]).toEqual(['site/town#1', true, { time: 240, 'last line': 1 }, undefined, false])
 })
 
 test('76: set back, the session is as it was at that minute, whoever has a role has it, and the line says both times and no more', async () => {
@@ -44,8 +44,9 @@ test('76: set back, the session is as it was at that minute, whoever has a role 
   await pass(100)
   const { answer: _answer, ...before } = { answer: 0, of: (await seen('/')).of }
   const answer = await to('set', '/', at(60))
-  expect(answer).toMatchObject({ now: { session: { time: 60, speed: 1 } }, was: { session: { time: 260, speed: 2 } } })
-  expect(answer.time).toBe(60)
+  expect(answer).toMatchObject({ told: 'Went back to 00:01:00. It was 00:04:20.', now: { session: { time: 60 } }, was: { session: { time: 260 } } })
+  // How fast somebody watches is not part of what happened: the speed stays.
+  expect([answer.time, (await itself()).speed]).toEqual([60, 2])
   expect([await variables(PUMP), await variables(UNIT), await variables('/amb')]).toEqual(then)
   expect((await seen(PUMP)).parameters).toEqual({ capacity: 40 })
   expect((await seen('/room')).contains).toHaveProperty('gauge')
@@ -55,15 +56,18 @@ test('76: set back, the session is as it was at that minute, whoever has a role 
   expect((await itself()).time).toBe(60)
   const line = (await look('/')).written!.at(-1)!
   expect(line).toEqual({ n: answer.n!, time: 260, component: '/', by: ONE, from, action: 'set', with: at(60) as never,
-    answer: { done: true, told: expect.any(String) as never, now: { session: { time: 60, speed: 1 } }, was: { session: { time: 260, speed: 2 } } } } as Line)
+    answer: { done: true, told: expect.any(String) as never, now: { session: { time: 60 } }, was: { session: { time: 260 } } } } as Line)
   expect(JSON.stringify(line).length).toBeLessThan(500)
   // An open look stays, and is told the earlier time with what changed and the line.
-  expect(told.at(-1)).toMatchObject({ time: 60, seen: { session: { time: 60 }, contains: { amb: { variables: { along: 0 } } } }, written: [{ action: 'set' }] })
+  expect(told.at(-1)).toMatchObject({ time: 60, seen: { session: { time: 60 }, contains: { amb: { variables: { along: 0 } } } } })
+  expect(told.at(-1)!.written!.at(-1)).toMatchObject({ action: 'set', n: answer.n! })
   // Till the next minute it goes forward again; then the later ones are gone.
   expect(await backTo()).toEqual([60, 180, 260])
-  await to('set', '/', at(260))
-  expect([(await seen(PUMP)).parameters, (await variables('/amb')).along, (await itself()).speed]).toEqual([{ capacity: 77 }, 100, 2])
+  await to('set', '/', { session: { speed: 3 } })
+  expect((await to('set', '/', at(260))).told).toBe('Went forward again to 00:04:20. It was 00:01:00.')
+  expect([(await seen(PUMP)).parameters, (await variables('/amb')).along, (await itself()).speed]).toEqual([{ capacity: 77 }, 100, 3])
   await to('set', '/', { ...at(60), session: { speed: 1 } })
+  expect((await itself()).speed).toBe(1)
   await pass(60)
   expect(await backTo()).toEqual([60, 120])
   refused(await session.request(ONE, { from, component: '/', action: 'set', with: at(260) as never }), 'name', 'there is no definition session/try-1/time 260')
@@ -89,7 +93,7 @@ test('100: a request that is to be carried out later is as the engine had it the
   // Refused, set back, and refused again: each time it is told.
   await to('set', '/', at(2)); await to('set', '/amb', { variables: { along: 100 } }); await session.keepItself(HELD); await session.pass(2)
   await to('set', '/', at(2)); await session.pass(2)
-  expect((await look('/amb')).written!.filter(line => line.refuses !== undefined)).toMatchObject([{ refuses: n!, time: 3 }, { refuses: n!, time: 3 }])
+  expect((await look('/amb', { undone: true })).written!.filter(line => line.refuses !== undefined)).toMatchObject([{ refuses: n!, time: 3 }, { refuses: n!, time: 3 }])
 })
 test('100: what was requested after that is undone, with no line that refuses it', async () => {
   const { pass, to, variables, look } = await running()
@@ -105,8 +109,8 @@ test('105: every request that stays open ends first, at the time it was; tried, 
   await pass(90)
   const helm = { from, component: PUMP, action: 'drive', with: { turns: 200 }, once: 'hand', open: true } as const, gone = new AbortController()
   done(await session.request(ONE, helm, gone.signal))
-  const lines = async (): Promise<Line[]> => (await look('/')).written as Line[]
-  expect((await to('set', '/', at(60), { tried: true })).told).toContain('It would be')
+  const lines = async (): Promise<Line[]> => (await look('/', { undone: true })).written as Line[]
+  expect((await to('set', '/', at(60), { tried: true })).told).toBe('It would go back to 00:01:00. It is 00:01:30.')
   expect((await lines()).some(line => line.once === 'hand')).toBe(false)
   await to('set', '/', at(60))
   expect((await lines()).slice(-2)).toMatchObject([{ once: 'hand', time: 90, action: 'drive' }, { action: 'set', time: 90 }])
@@ -186,4 +190,81 @@ test('76: what led nowhere when it was kept holds nothing up, nor does a definit
   done(await session.request(TWO, { component: '/lead', action: 'take' }))
   done(await session.request(TWO, { from: '/lead', component: '/', action: 'set', with: at(60) as never }))
   expect([Object.keys((await seen('/')).contains!).includes('mine'), (await seen('/it')).parameters]).toEqual([true, { to: '/gauge' }])
+})
+
+/** The numbers of the lines, and what made each undone. */
+const marks = (lines: readonly Line[] | undefined): (readonly [number, number | undefined])[] => (lines ?? []).map(line => [line.n, line.undone])
+/** At 60 it kept itself; then the pump was stopped and started, and at 120 it kept itself again. */
+const twice = async () => {
+  const hand = await running(), { pass, to } = hand
+  await to('stop', PUMP); await pass(60)
+  const start = (await to('start', PUMP)).n!, set = (await to('set', PUMP, { parameters: { capacity: 77 } })).n!
+  await pass(60)
+  return { ...hand, start, set, stop: start - 1 }
+}
+
+test('62, 76: lines the session was set back over are left out of a look, told where it asks, and marked where it names a line', async () => {
+  const { to, look, start, set, stop } = await twice(), back = (await to('set', '/', at(60))).n!
+  expect(marks((await look(PUMP)).written)).toEqual([[stop, undefined]])
+  expect(marks((await look(PUMP, { undone: true })).written)).toEqual([[stop, undefined], [start, back], [set, back]])
+  expect(marks((await look('/', { since: start - 1 })).written)).toEqual([[start, back], [set, back], [back, undefined]])
+  // Forward again they count, and what was done between does not. The lines by which it went always do.
+  const between = (await to('start', '/amb')).n!, forth = (await to('set', '/', at(120))).n!
+  expect(marks((await look('/', { since: stop })).written)).toEqual([[start, undefined], [set, undefined], [back, undefined], [between, forth], [forth, undefined]])
+  // Back once more, what was undone before stays so, by the same line.
+  const again = (await to('set', '/', at(60))).n!
+  expect(marks((await look('/', { since: stop })).written)).toEqual([[start, again], [set, again], [back, undefined], [between, forth], [forth, undefined], [again, undefined]])
+})
+
+test('76: tried or refused, nothing is undone', async () => {
+  const { to, tryTo, look, start } = await twice()
+  await to('set', '/', at(60), { tried: true })
+  refused(await tryTo('set', '/', at(7)), 'name', 'time 7')
+  expect(marks((await look('/', { since: 0 })).written).filter(([, by]) => by !== undefined)).toEqual([])
+  expect((await look(PUMP)).written!.some(line => line.n === start)).toBe(true)
+})
+
+test('92: a look held open is sent again the lines whose mark is another, under their numbers, and no other', async () => {
+  const { to, told, start, set } = await twice(), last = (): readonly Line[] => told.at(-1)!.written!
+  const back = (await to('set', '/', at(60))).n!
+  expect(marks(last())).toEqual([[start, back], [set, back], [back, undefined]])
+  const forth = (await to('set', '/', at(120))).n!
+  expect(marks(last())).toEqual([[start, undefined], [set, undefined], [forth, undefined]])
+  const next = (await to('stop', PUMP)).n!
+  expect(marks(last())).toEqual([[next, undefined]])
+})
+
+test('73, 76: started again every line before is undone, but those that came with the scenario; so it is of a role that does not see "/"', async () => {
+  const { to, session, look, port, start } = await twice()
+  done(await session.request(TWO, { component: '/room/operator', action: 'take' }))
+  await to('keep', '/', { as: 'agent/one/mine', means, written: 'all' })
+  const reset = (await to('set', '/', { of: 'site/town' })).n!
+  const all = (await look('/', { since: 0 })).written!
+  expect(all.every(line => line.undone === (line.n === reset ? undefined : reset))).toBe(true)
+  const two = handOf(session, TWO, '/room/operator')
+  expect((await two.look('/room/operator')).written).toEqual([])
+  expect((await two.look('/room/operator', { undone: true })).written!.map(line => line.undone)).toContain(reset)
+  // A session of what was kept has the lines, and they count again when it is started again as that.
+  const other = await begin('agent/one/mine', [], { definitions: port }), one = handOf(other.session)
+  done(await other.session.request(ONE, { component: from, action: 'take' }))
+  const later = (await one.to('stop', PUMP)).n!, anew = (await one.to('set', '/', { of: 'agent/one/mine' })).n!
+  const lines = marks((await one.look('/', { since: 0 })).written)
+  expect(lines).toContainEqual([start, undefined])
+  expect(lines).toContainEqual([later, anew])
+  expect(lines.filter(([, by]) => by !== undefined).every(([n]) => n >= other.answer.n!)).toBe(true)
+})
+
+test('72, 78: undone lines are written at rest as undone, and go forward again after it; a keep takes them along only with all', async () => {
+  const { to, session, port, start, set } = await twice(), back = (await to('set', '/', at(60))).n!
+  await to('keep', '/', { as: 'agent/one/all', means, written: 'all' }); await to('keep', '/', { as: 'agent/one/some', means, written: 1000 })
+  const written = async (name: string) => marks((await port.read(name))!.written).filter(([n]) => n >= start && n <= back)
+  expect(await written('agent/one/all')).toEqual([[start, back], [set, back], [back, undefined]])
+  expect(await written('agent/one/some')).toEqual([[back, undefined]])
+  await session.rest()
+  expect(await written('session/try-1')).toEqual([[start, back], [set, back], [back, undefined]])
+  const one = handOf((await begin('session/try-1', [], { definitions: port })).session)
+  expect(marks((await one.look('/', { undone: true })).written)).toContainEqual([start, back])
+  await one.to('set', '/', at(120))
+  expect(marks((await one.look('/', { since: 0 })).written).filter(([, by]) => by !== undefined).every(([n]) => n > back)).toBe(true)
+  expect((await one.seen('/')).session).not.toHaveProperty('last line')
 })

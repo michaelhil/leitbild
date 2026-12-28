@@ -1095,6 +1095,7 @@
     "once",
     "tried",
     "refuses",
+    "undone",
     "variables"
    ]
   },
@@ -1115,6 +1116,7 @@
     "tried",
     "open",
     "since",
+    "undone",
     "as"
    ]
   },
@@ -1201,6 +1203,7 @@
     "started by",
     "runs at",
     "first line",
+    "last line",
     "goes back to"
    ]
   },

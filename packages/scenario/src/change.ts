@@ -13,6 +13,7 @@ import { no } from './limits.ts'
 import { nearIn } from './near.ts'
 import { type Rights, type Sees, seenUse, toldTo } from './rights.ts'
 import type { Who } from './whole.ts'
+import type { Over } from './undone.ts'
 
 /** What the change brought about beside what was requested (99). */
 export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[];
@@ -35,13 +36,13 @@ export const engineName = (sees: Sees, engine: string): string => (sees(engine) 
 
 export const change = async (on: Inside, does: () => Promise<Refused | undefined>, { tried, sees, settled, wasSo }: Changing):
   Promise<Refused | Changed> => {
-  const { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits } = on,
+  const { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits, undone } = on,
     waits = on.later.length
   let asked: string[] = []
   const undo = async (): Promise<void> => {
     const fresh = started(on, journal.before)
     journal.back(), on.later.length = waits
-    Object.assign(on, { time, speed, says, limits })
+    Object.assign(on, { time, speed, says, limits, undone })
     await end(on, fresh)
     // Those that computed on what is not so any more compute once more on what was. What they give then is as it was.
     for (const name of asked) if (running(on, name) !== undefined) await computeOnce(on, name, copy.get(name)!.engine!['computed to'])
@@ -96,14 +97,18 @@ const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !
 
 /** Who requests a change, from a role with these rights. `leftOut`: something of what was is not told, since the role may not see it.
  *  `wasSo`: the session is set back to what it kept of itself (76). */
-export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true; wasSo?: true }
+export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true; wasSo?: true
+  /** What a `set` of "/" to a definition goes back over (76). */
+  over?: Over }
 /** What a component was, as the role that changes it is told (48). */
 export const wasTold = (doing: Doing, here: InCopy, was: Use): Use => {
   const told = seenUse(here, was, doing.rights.sees)
   if (!same(told, was)) doing.leftOut = true
   return told
 }
-export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string }
+export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string
+  /** The words for it where "now" and "was" do not say it: done, and tried. */
+  readonly says?: readonly [done: string, tried: string] }
 /** How what the change brings grows into the copy. */
 export const growing = ({ on, who }: Pick<Doing, 'on' | 'who'>): Growing =>
   ({ reader: on.reader, who, time: on.time, limits: on.limits, already: on.copy.size })

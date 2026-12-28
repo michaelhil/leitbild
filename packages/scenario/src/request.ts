@@ -23,6 +23,7 @@ import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
 import { timeInWords } from './text.ts'
 import { pointFrom } from './where.ts'
 import { sortOf, withIs } from './spec.ts'
+import { type Over, wentOver } from './undone.ts'
 import type { Who } from './whole.ts'
 
 /** What is needed of a request to carry it out. An engine's comes from no message. */
@@ -30,7 +31,9 @@ export type Request = Omit<RequestSent, 'open'>
 
 /** What carrying out gives beside the answer: where a link passed it on to, and which engine did it. */
 type Carried = { readonly answer: Answer; readonly through?: string; readonly carriedBy?: string; readonly request?: Requested;
-  readonly notWritten?: true }
+  readonly notWritten?: true
+  /** What a `set` of "/" went back over, and up to which line. */
+  readonly over?: Over & { readonly till: number } }
 const isSame = (line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
   && same(line.with ?? {}, sent.with ?? {}) && line.tried === sent.tried
 
@@ -51,6 +54,7 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
     component: sent.component, by: who.agent, from: sent.from, action: sent.action, with: sent.with ?? {}, answer: done.answer,
       once: sent.once, tried: sent.tried, through: done.through,
   }), time)
+  if (done.over !== undefined) on.undone = wentOver(done.over, on.lines, done.over.till, line.n)
   heardOf(on, line, done)
   await requestsOfEngines(on)
   return shorter(on, { ...done.answer, n: line.n, time: done.answer.time ?? on.time })
@@ -98,8 +102,10 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
-    return only(await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
-      name === '/' && of !== undefined ? () => startedAgain(on, of, till) : undefined))
+    let upTo: number | undefined
+    const answer = await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
+      name === '/' && of !== undefined ? () => { startedAgain(on, of, till); upTo = on.count } : undefined)
+    return upTo === undefined || doing.over === undefined ? only(answer) : { answer, over: { ...doing.over, till: upTo } }
   }
   if (action === 'take out') return only(await changed(doing, name, tried, () => takeOut(doing, on.copy.get(name)!)))
   const what = sent.with as unknown as TakeIn, full = name === '/' ? `/${what.name}` : `${name}/${what.name}`
@@ -112,21 +118,21 @@ const LEFT_OUT = ' What this role may not see is left out of what was.'
 const changed = async (doing: Doing, name: string, tried: boolean, does: () => Promise<Refused | Did>,
   settled?: () => void): Promise<Answer> => {
   const { on, rights } = doing
-  let did: Did | undefined
+  let did: Did | undefined, date: string | undefined
   const logs = nearIn(on.copy).engines
-  const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x; return undefined }, {
+  const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return undefined }, {
     tried, sees: rights.sees, wasSo: () => doing.wasSo === true,
     // A log that went takes its lines along.
     settled: () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) },
   })
   if (isRefused(made)) return made
-  const { now, was, told } = did!, moved = new Map<string, string[]>()
+  const { now, was, told, says } = did!, moved = new Map<string, string[]>()
   for (const [component, engine] of made.moved)
     moved.set(engine !== undefined && rights.sees(engine) ? engine : '', [...moved.get(engine ?? '') ?? [], component])
   const by = [...moved].map(([engine, all]) =>
     ` Moved now by ${engine === '' ? 'no engine this role sees' : engine}: ${all.slice(0, 20).join(', ')}${all.length > 20 ? ` and ${all.length - 20} more` : ''}.`).join('')
   const is = tried ? 'It would be' : 'Now', it = tried ? 'can be' : 'is'
-  const what = now === null ? `${name} ${it} taken out.` : was === null ? `${name} ${it} taken in.` : inWords(is, now, was)
+  const what = says !== undefined ? says[tried ? 1 : 0] : now === null ? `${name} ${it} taken out.` : was === null ? `${name} ${it} taken in.` : inWords(is, now, was, date)
   const text = `${what}${told === undefined ? '' : ` ${told}`}${doing.leftOut ? LEFT_OUT : ''}${by}`
   return { done: true, told: text, now, was, ...(made.faults.length > 0 ? { faults: made.faults } : {}) }
 }

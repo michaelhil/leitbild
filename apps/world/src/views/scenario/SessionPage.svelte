@@ -3,7 +3,7 @@
   import { type Answer, type Definition, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, otherViews } from '../visuals.ts'
+  import { lineInWords, otherViews, wentTo } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
@@ -40,7 +40,7 @@
   let near = $state.raw<readonly Watch[]>([]), away = $state(false), isOver = false
   let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
-  const all = $derived((void told, seenBy(watches))), lines = $derived((void told, linesOf([...watches, ...near]))), shown = $derived(onMap(all, definitions))
+  const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined)), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
@@ -105,7 +105,7 @@
       if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; readdress(); void list() }
       told += 1
       learnAll()
-    })
+    }, undefined, true)
     if ('done' in answer) return said = answer
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
@@ -173,9 +173,17 @@
   $effect(() => { drawn?.show(shown, pointed) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when an earlier time is told, and once a minute. And the time the session went back to. */
-  let looks = $state(0), went = $state<number>()
+  let looks = $state(0), went = $state.raw<{ readonly to: number; readonly was: number }>()
   const earlier = hearsEarlier()
-  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) { went = time; untrack(() => { looks += 1 }) } })
+  $effect(() => { const was = earlier(watches.length === 0 ? undefined : time); if (was !== undefined) { went = { to: time, was }; untrack(() => { looks += 1 }) } })
+  /** Who sees "/" is told the line that did it, which says it of going forward again too; from one that was there when the page was opened nothing is said. */
+  let heard: number | undefined
+  $effect(() => {
+    if (watches.length === 0) return
+    const last = lines.find(line => wentTo(line) !== undefined), isNew = heard !== undefined && last !== undefined && last.n > heard
+    heard = last?.n ?? 0
+    if (isNew) { went = wentTo(last); untrack(() => { looks += 1 }) }
+  })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
   $effect(() => {
@@ -238,7 +246,7 @@
     {#if watches.length > 0}
       <section aria-label="Written down">
         <h2>Written down</h2>
-        <ol class="lines">{#each lines.slice(0, 50) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, top?.date, time)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
+        <ol class="lines">{#each written.slice(0, 50) as line (line.n)}<li class:undone={line.undone !== undefined}>{#if line.undone !== undefined}<b>undone</b> {/if}<span class="quiet">{timeInWords(line.time, top?.date, time)}</span> {lineInWords(line, top?.date, time)}</li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
       </section>
     {/if}
   </aside>
