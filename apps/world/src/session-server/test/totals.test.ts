@@ -11,6 +11,10 @@ beforeEach(async () => { place = await temporary() })
 afterEach(async () => { await running.close(); await place.clean() })
 const person = (name: string): typeof one => ({ name, sort: 'person' })
 const starts = (name: string, scenario = 'try/room'): Promise<Answer> => running.send(person(name), { do: 'start', scenario })
+const ends = async (name: string, session: string): Promise<void> => {
+  await running.send(person(name), { do: 'request', session, component: '/desk', action: 'take' })
+  expect((await running.send(person(name), { do: 'request', session, from: '/desk', component: '/', action: 'end' })).done).toBe(true)
+}
 const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.', instead: 'One that nobody looks at rests after 60 seconds at the latest: try again then, or open one that is running.' }
 
 test('thirty people at one address each start a session in two tabs, and none is refused', async () => {
@@ -77,10 +81,6 @@ test('the server collects before a session starts or wakes, and once some ended 
   await begin()
   await running.close()
   running = await start(place.folder, { collectsAgain: 5 }, undefined, false, () => (running.collected.length > known ? 0 : garbage))
-  const ends = async (name: string, session: string): Promise<void> => {
-    await running.send(person(name), { do: 'request', session, component: '/desk', action: 'take' })
-    expect((await running.send(person(name), { do: 'request', session, from: '/desk', component: '/', action: 'end' })).done).toBe(true)
-  }
   // Two that start one after the other are one collection, and so are two that end before it may collect again.
   const a = (await starts('a') as Done).session!, b = (await starts('b') as Done).session!
   expect(running.collected).toEqual([0])
@@ -101,6 +101,35 @@ test('the server collects before a session starts or wakes, and once some ended 
   known = Infinity
   for (let i = 0; i < 3; i += 1) expect(await starts('d')).toEqual(FULL as Answer)
   expect(running.collected.length).toBe(5)
+})
+
+test('a scenario starts beside others only where there is room for what it took before: no second large one, a small one is let in, and after an end there is room again', async () => {
+  for (const name of ['try/large', 'try/small']) await place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: 'It runs on.', of: 'try/room', session: { 'when left': { it: 'runs on' } } }))
+  await begin({ memory: 1000, startCounts: { any: 100, component: 0, worker: 0, listed: 0 } })
+  const large = (await starts('a', 'try/large') as Done).session!
+  used = 840
+  await running.pass(12)
+  const small = await starts('b', 'try/small') as Done
+  expect(small.done).toBe(true)
+  used = 890
+  expect(await starts('c', 'try/large')).toEqual(FULL as Answer)
+  await ends('a', large)
+  used = 50
+  const again = (await starts('c', 'try/large') as Done).session!
+  used = 890
+  // One that wakes takes what its scenario takes.
+  await running.pass(70)
+  await ends('b', small.session!)
+  used = 200
+  expect((await starts('b', 'try/small')).done).toBe(true)
+  expect(await running.send(person('c'), { do: 'look', session: again })).toEqual(FULL as Answer)
+})
+
+test('one that takes more than there is room for starts where it is alone', async () => {
+  await begin({ memory: 1000, startCounts: { any: 2000, component: 0, worker: 0, listed: 0 } })
+  used = 300
+  expect((await starts('a')).done).toBe(true)
+  expect(await starts('b')).toEqual(FULL as Answer)
 })
 
 test('a session whose scenario says that it runs on rests once nobody was in it for 60 seconds, and goes on where it was', async () => {

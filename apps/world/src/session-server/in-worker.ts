@@ -86,9 +86,10 @@ const opened = () => {
 }
 /** `anew`: the same code, and what is started with it shares no worker with what was started with this. */
 export type InWorker = EngineCode & { readonly anew: () => InWorker }
+export const isInWorker = (code: EngineCode | undefined): code is InWorker => code !== undefined && 'anew' in code
 /** The code for one session: its engines with the same code share a worker, and no other session is held up or stopped with them. */
 export const forOneSession = (code: Named<EngineCode>): Named<EngineCode> =>
-  Object.fromEntries(Object.entries(code).map(([name, one]) => [name, 'anew' in one ? (one as InWorker).anew() : one]))
+  Object.fromEntries(Object.entries(code).map(([name, one]) => [name, isInWorker(one) ? one.anew() : one]))
 
 /** The code at `path`, in one worker for all engines that are started with it: they compute one after another, and its code and what it
  *  sets aside are there once. `has`: how many real seconds an engine has for a call, with what it waits for the others. `asking`: gives,

@@ -8,11 +8,12 @@ import {
   type Refused, type RequestMessage, type Seen, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
-import { canRun } from './can-run.ts'
+import { canRun, insideOf } from './can-run.ts'
 import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { noProgram, oneLine } from './programs.ts'
 import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
+import { carefulFigure, whatStartsTake } from './what-a-start-takes.ts'
 
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
@@ -93,7 +94,7 @@ const restedAs = ({ form, name, means, of, session, ...more }: Definition): Defi
 
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
-  const whyNot = canRun(definitions, given.programs?.hasNot ?? (async ({ file }) => noProgram(file)))
+  const inside = insideOf(definitions), whyNot = canRun(inside, given.programs?.hasNot ?? (async ({ file }) => noProgram(file)))
   let stopping = false
   const know = (name: string): Known => {
     const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false, starting: 0 }
@@ -155,6 +156,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const isRoom = async (): Promise<boolean> => await inUse() + many * limits.programStartingBytes < limits.memory
     return await isRoom() || collect() && isRoom()
   }
+  const takes = whatStartsTake({ careful: carefulFigure(inside, given.code, limits.startCounts), memory: async () => given.memory(), now })
   /** One asks for room after the other: what the first was given the second finds taken. */
   let lastAsked: Promise<unknown> = Promise.resolve()
   const roomIn = (one: Known) => (many: number): Promise<Refused | (() => void)> => {
@@ -170,15 +172,21 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const programsFor = (one: Known, start: NonNullable<Given['programs']>): NonNullable<Given['programs']> => async (...which) => {
     try { return await start(...which) } finally { one.starting = Math.max(0, one.starting - 1) }
   }
-  const tooMany = async (one: Known): Promise<Refused | undefined> => {
-    if ([...known.values()].filter(other => other !== one && other.held !== undefined).length >= limits.running) return full()
-    collect()
-    return await inUse() < limits.memory ? undefined : full()
+  const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
+  /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start. */
+  const tooMany = async (one: Known, scenario: string): Promise<Refused | undefined> => {
+    const others = held().filter(other => other !== one).length
+    if (others >= limits.running) return full()
+    // One that wakes takes what the scenario takes that it was started from.
+    const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse()
+    if (stands + (others === 0 ? 0 : await takes.of(name)) >= limits.memory) return full()
+    if (isRead && others === 0) takes.watch(one.name, name, stands)
+    return undefined
   }
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(async () => { const not = await tooMany(one); return not === undefined ? beginNow(one, who, scenario) : { answer: not } })
+    const began = lastBegan.then(async () => { const not = await tooMany(one, scenario); return not === undefined ? beginNow(one, who, scenario) : { answer: not } })
     lastBegan = began.catch(() => undefined)
     return began
   }
@@ -331,13 +339,15 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     send,
     tick: async () => {
       if (isToCollect) collect()
-      const all = [...known.values()].filter(one => one.held !== undefined && !one.passing), due = toWrite(all), turn = { isTaken: false }
+      const all = held().filter(one => !one.passing), due = toWrite(all), turn = { isTaken: false }
+      const isRead = takes.read(held().map(one => one.name)).catch(failure => tell(`the memory in use could not be read: ${String(failure)}`))
       await Promise.all(all.map(async one => {
         one.passing = true
         try { await passIn(one, one === due, turn) }
         catch (failure) { tell(`the session ${one.name} failed while its time ran: ${String(failure)}`) }
         finally { one.passing = false }
       }))
+      await isRead
     },
     sweep: async () => {
       const last = new Map<string, number>()
