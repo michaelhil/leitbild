@@ -1,38 +1,12 @@
-// Planning in a session in memory with its solver, which works in programs of its own as it does in service: its prepared scenario as it
-// lies on disk, and a plant that is made up, of which only the two pumps the schedule names are read.
-import { afterAll, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { MARGIN, solverForEngine } from '@leitbild/schedule'
-import { type Answer, type Data, type EngineCode, type Named, checkEngine, startSession } from '@leitbild/scenario'
-import { definitionsOnDisk } from '../../../scenarios/store.ts'
+// Planning in a session in memory with its solver, which works in programs of its own as it does in service: its prepared
+// scenario as people wrote it, and a plant that is made up, of which only the two pumps the schedule names are read.
+import { expect, test } from 'bun:test'
+import { MARGIN } from '@leitbild/schedule'
+import { type Answer, type Data, type Named, checkEngine } from '@leitbild/scenario'
 import { engine as guide } from '../../guide/engine.ts'
-import { engine, planningOver } from '../engine.ts'
-import type { Asked, Solver } from '../solver.ts'
+import { engine } from '../engine.ts'
+import { begin, definitions, still } from './tried.ts'
 
-const WORLD = join(import.meta.dir, '../../..'), data = await mkdtemp(join(tmpdir(), 'planning-'))
-afterAll(() => rm(data, { recursive: true, force: true }))
-const definitions = await definitionsOnDisk(data, [join(WORLD, 'scenarios'), ...['guide', 'log', 'moment', 'plant', 'grid', 'planning'].map(name => join(WORLD, 'engines', name, 'definitions'))])
-const still: EngineCode = () => ({ compute: () => ({}) })
-
-let sessions = 0
-const begin = async (scenario = 'nuclear-maintenance-planning') => {
-  const pumps = { runs: true }, asked: Asked[] = [], solver = { ended: false }
-  const plant: EngineCode = () => ({ compute: (_to, read) => ({ variables: Object.fromEntries(read.moves.filter(name => /\/(service-water|component-cooling-water)-pump-b$/.test(name)).map(name => [name, { running: pumps.runs }])) }) })
-  /** The solver itself, and what was asked of it. */
-  const planning = planningOver((): Solver => {
-    const real = solverForEngine()
-    return { ...real, workOut: sent => { asked.push(sent); return real.workOut(sent) }, end: async () => { await real.end(); solver.ended = true } }
-  })
-  const { session, answer } = await startSession({ definitions, code: { guide, log: still, plant, planning }, name: `planning-${++sessions}`, by: 'person one', scenario })
-  if (session === undefined) throw new Error(JSON.stringify(answer))
-  const act = (component: string, action: string, sent?: Named<Data>, more: object = {}): Promise<Answer> => session.request('person one', { from: '/desk', component, action, ...(sent && { with: sent }), ...more })
-  const seen = async (component: string): Promise<Named<Data>> => (await session.look('person one', { from: '/desk', component }) as unknown as { seen: { variables: Named<Data> } }).seen.variables
-  await session.request('person one', { component: '/desk', action: 'take' })
-  return { session, answer, act, seen, pumps, asked, solver, options: async () => Object.keys((await session.look('person one', { from: '/desk', component: '/schedule' }) as unknown as { seen: { contains: object } }).seen.contains).filter(name => name.startsWith('option')).sort(),
-    ai: async (component: string, action: string, sent?: Named<Data>) => session.request({ agent: 'ai ada', for: 'one' }, { from: '/ai-desk', component, action, ...(sent && { with: sent }) }) }
-}
 type Row = { readonly task: string; readonly starts: string; readonly finishes: string; readonly by: readonly string[] }
 const rowsOf = (option: Named<Data>): ReadonlyMap<string, Row> => new Map((option.tasks as unknown as { list: readonly Row[] }).list.map(row => [row.task.split('/').at(-1)!, row]))
 const done = async (answer: Promise<Answer>): Promise<Answer> => { const one = await answer; expect(one).toMatchObject({ done: true }); return one }

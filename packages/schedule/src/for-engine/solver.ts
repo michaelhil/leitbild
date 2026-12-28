@@ -7,6 +7,8 @@ import { optionSchema, planInputsSchema, type Plan, type PlanInputs } from '../p
 import { methodWords, nameOf, readinessText, sizeCautionWords, spanAndCost, statusSentence, timeWords, valueWords } from '../plan/summary.ts'
 import { CERTIFIED_SIZE, type GenerateInput } from '../solve/generate.ts'
 import { createSolverPool } from '../solve/pool.ts'
+import { expandCalendar } from '../time/calendar.ts'
+import { gridSlotMs } from '../time/units.ts'
 
 type Option = NonNullable<Plan['options']>['options'][number]
 type Variant = NonNullable<GenerateInput['variants']>[number]
@@ -23,7 +25,25 @@ const read = <T>(schema: z.ZodType<T>, given: unknown): T => {
   if (found.success) return found.data
   throw new Error(found.error.issues.slice(0, 3).map(issue => `${issue.path.join(' ')}: ${issue.message}`).join('; '))
 }
-const rowsOf = (rows: Option['rows']) => rows.map(row => ({ task: row.job, starts: row.start, finishes: row.finish, by: [...new Set(row.uses.map(use => use.resource))], spare: row.float.workingHours }))
+const rowsOf = (rows: Option['rows']) => rows.map(row => ({ task: row.job, starts: row.start, finishes: row.finish, by: [...new Set(row.uses.map(use => use.resource))], spare: row.float.workingHours,
+  hours: row.uses.map(use => ({ by: use.resource, from: use.from, to: use.to, bought: use.purchase !== undefined })) }))
+
+/** When each crew and tool is at work while the schedule lasts, by its shifts, with nothing bought. */
+const atWorkOf = ({ settings, calendars, resources }: PlanInputs) => {
+  const slotMs = gridSlotMs[settings.grid], window = settings.window!, origin = Math.floor(Date.parse(window.start) / slotMs) * slotMs, slots = Math.ceil((Date.parse(window.end) - origin) / slotMs)
+  const hour = (slot: number): string => new Date(origin + slot * slotMs).toISOString()
+  return resources.map(({ key, calendar }) => {
+    const found = expandCalendar(calendars.find(one => one.key === calendar)!, { zone: settings.timeZone, slotMs, origin, slots }), hours: { start: string; end: string }[] = []
+    // Hours that do not fit the steps of the schedule are among its problems.
+    if (found.ok) for (let slot = 0; slot < slots; slot++) {
+      if (found.work[slot] !== 1) continue
+      const first = slot
+      while (slot < slots && found.work[slot] === 1) slot++
+      hours.push({ start: hour(first), end: hour(slot) })
+    }
+    return { by: key, hours }
+  })
+}
 
 /** What becomes of an option if every task takes its longest, where that was worked out. */
 const longest = (inputs: PlanInputs, option: Option): readonly string[] => {
@@ -53,6 +73,7 @@ export const solverForEngine = () => {
   /** The engine gives a new number for no change: it hands over earlier options only where the schedule is as it was. */
   const REVISION = 1
   return {
+    atWork: (given: unknown) => atWorkOf(read(planInputsSchema, given)),
     check: (given: unknown) => {
       const inputs = read(planInputsSchema, given), at = inputs.settings.dataDate ?? new Date(0).toISOString()
       const plan: Plan = { id: '00000000-0000-4000-8000-000000000000', workspaceId: 'schedule' as Plan['workspaceId'], revision: REVISION, createdAt: at, updatedAt: at, inputs, options: null, baselines: [], changes: [], droppedChanges: 0 }

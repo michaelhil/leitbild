@@ -20,7 +20,7 @@
     "held as": { "means": "The name under which it was agreed. Not set: it goes when the options are worked out anew.", "sort": "text" },
     "held note": { "means": "What was said when it was agreed.", "sort": "text" },
     "tasks": {
-      "means": "When each task starts and finishes and by whom: {\"list\": [{\"task\", \"starts\", \"finishes\", \"by\", \"spare\"}]}.",
+      "means": "When each task starts and finishes and by whom: {\"list\": [{\"task\", \"starts\", \"finishes\", \"by\", \"spare\", \"hours late\", \"hours\": [{\"by\", \"from\", \"to\", \"bought\"}]}]}.",
       "sort": "data"
     },
     "whole": { "means": "What the solver holds of it, and what it was worked out from. Only its engine reads it.", "sort": "data", "for": ["engine"] }
