@@ -127,11 +127,13 @@ const stand = async (on: Inside, name: string, time: number, why: string): Promi
   if (here?.engine !== undefined) on.copy.put({ ...here, engine: { ...here.engine, stands: { time, why } } })
 }
 
+/** What an engine gives is held to the sort and to `one of`. Its limits are for what agents say: what is computed may lie past them. */
+// MODEL: the forms name where data is checked, and what an engine gives is not among them (forms 3, statement 6).
 const notOfSort = (here: InCopy, name: string, x: unknown): string | undefined => {
   const spec = saidOf(here.definition.variables, name), faults: Fault[] = []
   if (x === null) return undefined
   if (name === 'at' && spec === undefined) return whereWrong(x)
-  if (spec !== undefined) fits({ means: spec.means, sort: sortOf(spec)! }, x, name, faults)
+  if (spec !== undefined) fits({ means: spec.means, sort: sortOf(spec)!, ...(spec['one of'] && { 'one of': spec['one of'] }) }, x, name, faults)
   return faults[0] && `${faults[0].in}: ${faults[0].why}`
 }
 const whereWrong = (x: unknown): string | undefined => { const { faults } = checkVariableAt(x); return faults
@@ -152,7 +154,7 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
       if (not !== undefined) {
         const program = copy.get(engine)!.runs?.program, words = `what it gave of ${name} does not fit: `
         program?.tells(words + not)
-        return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says`)
+        return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says, or is none of its "one of"`)
       }
       if (!same(x, here.variables[variable])) (now ??= { ...here.variables })[variable] = x
     }

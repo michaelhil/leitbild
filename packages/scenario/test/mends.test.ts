@@ -252,3 +252,19 @@ test('32, 37: the program of an engine starts when its code calls for it, once, 
   const none = await atDesk('a/one', all, { code: given.code })
   expect((await none.seen('/it')).engine!.stands?.why).toBe('This server has no program "a/program".')
 })
+
+test('5, 37: what an engine gives is held to "one of" as to its sort, of a list each item; limits are for what agents say, and it may pass them', async () => {
+  const gives = (variables: object): Partial<Given> => ({ code: { ...code, lamp: () => ({ compute: (to: number, read: { engine: string }) => ({ variables: { [read.engine]: to > 0 ? variables : {} } }) }) } as never })
+  const said = [deskOf({ sees: ['.'], changes: ['.'] }), definition('a/lamp', means, { engine: { code: 'lamp', moves: [] }, variables: {
+    lamps: { sort: ['text'], is: [], 'one of': ['head', 'fog'], means }, shines: { is: 'off', 'one of': ['off', 'on'], means }, heat: { is: 1, limits: [0, 10], means } } }),
+  scenario('a/one', { lamp: { of: 'a/lamp' }, amb: { of: 'road/ambulance' }, hand: { of: 'a/desk' } })]
+  for (const [variables, why] of [
+    [{ lamps: ['head', 'horn'] }, 'what it gave of /lamp does not fit: lamps[1]: "horn" is none of "head", "fog"'], [{ shines: 'broken' }, 'what it gave of /lamp does not fit: shines: "broken" is none of "off", "on"'],
+    [{ lamps: ['head', 7] }, 'what it gave of /lamp does not fit: lamps[1]: 7 is not a text'], [{ lamps: ['fog', 'fog'], shines: 'on' }, undefined], [{ lamps: [], shines: null }, undefined], [{ heat: 12 }, undefined]] as const) {
+    const { session, look } = await atDesk('a/one', said, gives(variables))
+    await session.pass(1)
+    const { seen } = await look('/lamp') as unknown as { seen: { variables: object; engine: { stands?: { why: string } } } }
+    expect(seen.engine.stands?.why).toBe(why as never)
+    expect(seen.variables).toMatchObject(why === undefined ? variables : { lamps: [], shines: 'off' })
+  }
+})
