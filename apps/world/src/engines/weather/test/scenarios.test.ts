@@ -22,7 +22,7 @@ const start = async (scenario: string, role: string) => {
   const { answer, session } = await startSession({ definitions, code, name: 'one', by: 'person one', scenario })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   await session.request('person one', { component: role, action: 'take' })
-  // The prepared scenarios begin with time standing still.
+  // One of the two begins with time standing still.
   expect(await session.request('person one', { from: role, component: '/', action: 'set', with: { session: { speed: 1 } } })).toMatchObject({ done: true })
   const look = (component: string) => session.look('person one', { from: role, component }) as Promise<Seen>
   /** Someone looks every 20 seconds, at little: a session that is left rests. */

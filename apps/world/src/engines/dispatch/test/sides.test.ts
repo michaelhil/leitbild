@@ -8,6 +8,8 @@ test('each desk of halden-border sees and requests what its role lists, and of t
   for (const desk of DESKS) {
     expect(await take(desk, 'person two')).toMatchObject({ done: true })
     for (const hidden of ['/red', '/red/red-armour/red-tank-1', '/moments']) expect({ desk, hidden, done: (await look(hidden, desk, 'person two')).done }).toEqual({ desk, hidden, done: false })
+    // Whoever sits at one of them alone lets the time pass, and sees nothing of what is to come.
+    for (const speed of [0, 1]) expect(await act('/moments/speed', 'set speed', { speed }, desk, 'person two')).toMatchObject({ done: true })
     expect(JSON.stringify(await look('/blue', desk, 'person two'))).not.toMatch(/red-tank|red-recce/)
   }
   const order = { stops: { list: [{ lon: 11.46, lat: 59.135 }] } }

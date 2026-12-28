@@ -24,8 +24,8 @@
       "parameters": { "label": "Blue (one person)", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card", "moments/speed"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card", "moments/speed"],
         "changes": []
       }
     },
@@ -35,8 +35,8 @@
       "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card", "moments/speed"],
+        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card", "moments/speed"],
         "changes": []
       }
     },
@@ -46,8 +46,8 @@
       "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card"],
-        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card"],
+        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card", "moments/speed"],
+        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card", "moments/speed"],
         "changes": []
       }
     },
@@ -178,6 +178,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "call-1": {
           "of": "tools/moment",
           "parameters": {
@@ -788,7 +789,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "Let time stand while everybody takes a role and looks at what it sees. Each tells you when ready. Set the speed when all are."
+            "say": "Let time stand while everybody takes a role and looks at what it sees. Each tells you when ready. When all are, set Speed at the top to × 1."
           }
         },
         "control": {
@@ -796,7 +797,7 @@
           "parameters": {
             "number": 2,
             "label": "Before you let time pass",
-            "say": "See that every role you need is taken: the list of the roles says so. Then set the speed. Tell nobody what is still to come or what another role sees."
+            "say": "See that every role you need is taken: the list of the roles says so. Then set Speed at the top to × 1. Tell nobody what is still to come or what another role sees."
           }
         },
         "perspective": {
@@ -826,7 +827,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "This guide is for whoever leads all of Blue alone. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for whoever leads all of Blue alone. Time stands at the start: look at what you see, and when you are ready, set Speed at the top to × 1. If somebody is the controller, leave that to them, and tell them when you are ready. That you go on here tells nobody that you are."
           }
         },
         "civil": {
@@ -882,7 +883,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "This guide is for the civil desks. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for the civil desks. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready; with no controller, one of you sets Speed at the top to × 1. That you go on here tells nobody that you are."
           }
         },
         "civil": {
@@ -920,7 +921,7 @@
           "parameters": {
             "number": 1,
             "label": "Begin together",
-            "say": "This guide is for Blue’s military. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready. That you go on here tells nobody that you are."
+            "say": "This guide is for Blue’s military. Let time stand while everybody takes a role and looks at what it sees. Tell the controller when you are ready; with no controller, one of you sets Speed at the top to × 1. That you go on here tells nobody that you are."
           }
         },
         "blue-recce": {

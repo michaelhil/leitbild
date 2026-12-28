@@ -3,7 +3,7 @@
   "name": "halden-normal-operation",
   "means": "Four fictional nuclear units at Halden run at full power on a summer night, and nothing is about to happen. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the same Norwegian grid as in the scenario where they lose that connection. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
+  "session": { "time": 0, "speed": 1, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Halden: normal operation" },
     "objectives": {
@@ -139,7 +139,7 @@
           "parameters": {
             "number": 1,
             "label": "Find a unit",
-            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. Whatever you look at changes nothing for others. Then set Speed at the top to × 1: time passes for everybody in the session.",
+            "say": "Press Unit 1 below, or click it on the map: its card opens on the left. Whatever you look at changes nothing for others. Time passes from the start, for everybody in the session: Speed at the top lets it stand, or pass faster.",
             "show": ["../halden-1"]
           }
         },

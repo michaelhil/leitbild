@@ -27,7 +27,7 @@
           "parameters": {
             "number": 1,
             "label": "Keep, copy and compare",
-            "say": "Read the numbers of the unit. Under “This session”, keep it and start a copy from what you kept. In the copy, control the plant as you want to try it, let the same time pass in both, and compare. Note with each number its time, and what was refused."
+            "say": "Read the numbers of the unit. Under “This session”, keep it and start a copy from what you kept. In the copy, control the plant as you want to try it, let the same time pass in both, and compare: time stands until you set Speed at the top to × 1. Note with each number its time, and what was refused."
           }
         },
         "explore": {
