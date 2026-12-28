@@ -10,21 +10,18 @@
   const { call, units, said, given }: { call: Call; units: readonly Unit[]; said: Said; given: PanelGiven } = $props()
   const is = $derived(call.is), needs = $derived(listIn<{ what: string; count: number; sent: number; there: number; done: number }>(is.needs)), names = (x: unknown): readonly string[] => (Array.isArray(x) ? x.map(String) : [])
   const sendable = $derived(units.filter(unit => unit.moves && unit.is.does !== 'destroyed' && unit.is.call !== call.name))
-  let byHand = $state.raw<readonly string[]>(), told = $state(''), why = $state(''), isSending = $state(false), sentLast = $state.raw<readonly string[]>([])
+  let byHand = $state.raw<readonly string[]>(), why = $state(''), isSending = $state(false), sentLast = $state.raw<readonly string[]>([])
   const offers = $derived(offersFrom(is['would send'])), suggested = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && goesAtOnce(unit)).map(({ name }) => name)), chosen = $derived(byHand ?? suggested)
   const busy = $derived(sendable.find(unit => chosen.includes(unit.name) && !goesAtOnce(unit))), closed = $derived(is.does === 'closed')
   const may = (action: string): boolean => given.may(call.name, action)
-  const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await given.request(call.name, action, sent); told = answer.done ? answer.told ?? '' : ''; sentLast = []; return answer }
+  /** What it changed the card shows itself; what is refused is said around the panel. */
+  const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await given.request(call.name, action, sent); sentLast = []; return answer }
   /** Of the units sent here last, those whose order can still be taken back. */
   const backs = $derived(units.filter(({ name, is: its }) => sentLast.includes(name) && its['can be taken back'] === true && given.may(name, 'undo')))
   const takeBack = async (): Promise<void> => {
     const those = backs
     isSending = true
-    try {
-      const taken: string[] = []
-      for (const { name, label } of those) { if (!(await given.request(name, 'undo')).done) break; taken.push(label) }
-      if (taken.length > 0) told = `The last order to ${taken.join(', ')} was taken back.`
-    } finally { isSending = false }
+    try { for (const { name } of those) if (!(await given.request(name, 'undo')).done) return } finally { isSending = false }
   }
   const send = async (when?: 'now' | 'after'): Promise<void> => {
     const drops = when === 'now' ? busy?.is.call : undefined, those = chosen
@@ -46,8 +43,10 @@
   {#each names(is.alerts) as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
   {#if is['told advice']}<p class="advice">Advice: {is['told advice']}</p>{/if}
   {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}
+  <div class="units" aria-live="polite">
   {#if names(is.there).length > 0}<p>There: {names(is.there).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   {#if names(is['on the way']).length > 0}<p>On the way: {names(is['on the way']).map(name => labelOf(given, name)).join(', ')}</p>{/if}
+  </div>
   {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} />{/each}
   {#each listIn<{ text: string; answer?: string }>(is.asked) as one (one.text)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}
   {#if !closed}
@@ -67,12 +66,11 @@
     {/if}
     {#if may('close')}<div class="row"><input bind:value={why} maxlength="200" placeholder="Why" aria-label="Why it is closed" />{#if closing}<button type="button" class="send" onclick={close}>{frees.length === 0 ? 'Yes, close it' : `Close it and free ${frees.join(', ')}`}</button><button type="button" onclick={() => { closing = false }}>Leave it open</button>{:else}<button type="button" onclick={() => { closing = true }}>{said.word('close', 'Close call')}</button>{/if}</div>{/if}
   {/if}
-  <p class="quiet" aria-live="polite">{told}</p>
   {#if backs.length > 0}<div class="row"><button type="button" disabled={isSending} onclick={takeBack}>Take the last order back: {backs.map(({ label }) => label).join(', ')}</button></div>{/if}
 </section>
 
 <style>
-  section { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ul { margin: 0; } ul { padding-left: 18px; }
+  section, .units { display: grid; gap: 8px; min-width: 0; } h2 { font-size: 16px; } h2, p, ul { margin: 0; } ul { padding-left: 18px; }
   .row { display: flex; flex-wrap: wrap; gap: 6px; } fieldset { display: grid; gap: 2px; max-height: 240px; overflow: auto; margin: 0; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 6px; }
   button, input:not([type='checkbox']), select { min-height: 32px; } .unit { min-height: 28px; display: flex; align-items: center; gap: 6px; } .send { font-weight: 600; }
   .late, .alert { color: var(--wrong); font-weight: 600; } .advice { padding: 6px 10px; border-left: 4px solid var(--edge); }

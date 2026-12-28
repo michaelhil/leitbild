@@ -16,9 +16,10 @@
   const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
   const ordered = $derived(unit?.is['last order'] as { readonly by: string; readonly what: string } | null | undefined ?? undefined)
   const site = $derived(sitesIn(units).find(one => one.name === name))
-  let to = $state(''), contact = $state(''), told = $state('')
+  let to = $state(''), contact = $state('')
   const may = (action: string): boolean => given.may(name, action)
-  const tell = async (action: string, sent?: Named<Data>): Promise<void> => { const answer = await given.request(name, action, sent); told = answer.done ? answer.told ?? '' : '' }
+  /** What it changed the card shows itself; what is refused is said around the panel. */
+  const tell = async (action: string, sent?: Named<Data>): Promise<void> => { await given.request(name, action, sent) }
   const order = (when?: 'now' | 'after'): Promise<void> => tell('order', { to: [to], ...(when === undefined ? {} : { when }), ...(when === 'now' && typeof unit?.is.call === 'string' ? { drops: unit.is.call } : {}) })
 </script>
 
@@ -31,7 +32,7 @@
       {#if carriesOf(unit, said)}<p>{carriesOf(unit, said)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
-    {#if ordered !== undefined}<p class="quiet">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
+    {#if ordered !== undefined}<p class="quiet" aria-live="polite">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
     {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
     {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
     {#if unit.moves && unit.is.does !== 'destroyed'}
@@ -50,7 +51,6 @@
         {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}
       {/if}
     {/if}
-    <p class="quiet" aria-live="polite">{told}</p>
   </div>
 {/if}
 
