@@ -1,0 +1,60 @@
+// What a start is taken to need of the server's memory: learned from the start before it, and read from the definitions until then.
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import type { EngineForm } from '@leitbild/scenario'
+import { definitionsOnDisk } from '../../scenarios/store.ts'
+import { insideOf } from '../can-run.ts'
+import { definitionsBeside, engineCodeIn } from '../engine-code.ts'
+import { SERVER_LIMITS } from '../limits.ts'
+import { onFiles } from '../on-files.ts'
+import { carefulFigure, whatStartsTake } from '../what-a-start-takes.ts'
+import { REAL, temporary } from './room.ts'
+
+test('until a scenario was started its figure is read from what is in it: small ones are small, and what reads the roads of a town or holds four units is not', async () => {
+  const place = await temporary(), engines = join(REAL, 'engines')
+  const work = onFiles({ folders: [engines], has: 1, held: 1, letGo: 1, tell: () => {} }), code = await engineCodeIn(engines, SERVER_LIMITS, () => {}, work)
+  const inside = insideOf(await definitionsOnDisk(place.folder, definitionsBeside(REAL, code))), figure = carefulFigure(inside, code, SERVER_LIMITS.startCounts)
+  const mb = async (scenario: string): Promise<number> => await figure(scenario) / 1e6
+  expect((await inside('horten-moss-ferry')).components).toBeGreaterThan(5)
+  for (const small of ['horten-moss-ferry', 'halden-quarry', 'two-trains-one-track', 'fire-desk']) expect([small, await mb(small) < 120]).toEqual([small, true])
+  expect(await mb('lfr-01')).toBeGreaterThan(200)
+  expect(await mb('halden-emergency')).toBeGreaterThan(600)
+  // Beside one like it, which stands at 840, there is no room for it.
+  expect(await mb('halden-normal-operation')).toBeGreaterThan(400)
+  work.end()
+  await place.clean()
+})
+
+test('each code counts once, and one of which nothing is there counts as one that works here', async () => {
+  const engine = (form: EngineForm): EngineForm => form, list = { file: 'a/list.json', checksum: '', list: true } as const
+  const inside = async () => ({ components: 7, engines: [engine({ code: 'map', files: [list] }), engine({ code: 'map', files: [{ ...list, file: 'b/list.json' }] }), engine({ code: 'log', files: [{ file: 'c.json', checksum: '' }] }), engine({ code: 'gone' })] })
+  expect(await carefulFigure(inside, {}, { any: 1000, component: 1, worker: 100_000, listed: 10_000 })('it')).toBe(11_007)
+})
+
+test('the highest that was read counts, not before some seconds, and only of a session that nobody is beside', async () => {
+  let now = 0, used = 100
+  const takes = whatStartsTake({ careful: async () => 7, memory: async () => used, now: () => now }), read = (held: string[], seconds: number, is: number) => { now += seconds, used = is; return takes.read(held) }
+  takes.watch('a', 'large', 100)
+  await read(['a'], 2, 900); await read(['a'], 2, 700)
+  expect(await takes.of('large')).toBe(7)
+  await read(['a'], 7, 700)
+  expect(await takes.of('large')).toBe(800)
+  await read(['a'], 60, 950)
+  expect(await takes.of('large')).toBe(850)
+  // Where one reading takes long the next is left out.
+  const slow = { asked: 0, tells: (_: number): void => {} }, waits = whatStartsTake({ careful: async () => 7, memory: () => { slow.asked += 1; return new Promise<number>(tell => { slow.tells = tell }) }, now: () => now })
+  waits.watch('a', 'slow', 0)
+  now += 11
+  const first = waits.read(['a'])
+  now += 5
+  await waits.read(['a'])
+  expect(slow.asked).toBe(1)
+  slow.tells(300); await first
+  expect(await waits.of('slow')).toBe(300)
+  // Another beside it: nothing is learned any more, also when that one is gone.
+  await read(['a', 'b'], 2, 2000); await read(['a'], 2, 2000)
+  expect(await takes.of('large')).toBe(850)
+  // What a later start takes less does not make it less.
+  takes.watch('c', 'large', 100); await read(['c'], 11, 200)
+  expect([await takes.of('large'), await takes.of('small')]).toEqual([850, 7])
+})

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { type Address, type Views, writeAddress } from './address.ts'
+  import { type Address, type Views, insideIn, writeAddress } from './address.ts'
   import type { Messages } from './messages.ts'
   import Guide from './Guide.svelte'
   import OneScenario from './OneScenario.svelte'
@@ -8,13 +8,15 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, hearsAway, address, views, norway, guide, lettingIn, ask }: {
+  const { messages, hearsAway, address, views, norway, showsInside, guide, lettingIn, ask }: {
     readonly messages: Messages; readonly address: Address
     /** Is told what to say while the server is away, and undefined when it is there again. */
     readonly hearsAway: (hear: (words: string | undefined) => void) => void
     readonly views: Views
     /** Where another site shows a session in 3D. Undefined: that site may not come here, and nothing is offered. */
     readonly norway: string | undefined
+    /** Whether this page can give a frame of that site a proof of the same person: the picture from inside a vehicle is shown only so. */
+    readonly showsInside: boolean
     /** Where the guide lies, and where an agent is let in. */
     readonly guide: string; readonly lettingIn: string
     /** Asks the server as this visitor. */
@@ -34,7 +36,7 @@
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
     {#if away !== undefined}<p role="alert">{away}</p>{/if}
   </header>
-  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} named={name => { called = name }} />
+  {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
   {:else if address.guide}<Guide {guide} {lettingIn} {ask} />
   {:else}<ScenarioList {messages} />{/if}

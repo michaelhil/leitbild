@@ -1,7 +1,7 @@
 // The page of a session as a release holds it (../release.ts): beside the visitor's page, told where the sessions are, with the grounds its
 // sessions may name under their checksums. The visitor's page is told nothing of the sessions.
 import { afterAll, expect, test } from "bun:test"; import { createHash } from "node:crypto"; import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-import { placeForEngine, placesWorkedIn } from "../../../packages/place/for-engine.ts"; import { buildNorway, PAGE, PUBLIC } from "../release.ts"; import { fileOf } from "./ground.ts";
+import { placeForEngine, placesWorkedIn } from "../../../packages/place/for-engine.ts"; import { buildNorway, PAGE, PUBLIC } from "../release.ts"; import { fileOf } from "./ground.ts"; import { handedOn } from "./told.ts";
 
 const out = mkdtempSync(join(tmpdir(), "norway-release-")), dir = join(out, PAGE); afterAll(() => rmSync(out, { recursive: true, force: true }));
 /** What a page of the release is told, and the script it loads. */
@@ -15,6 +15,12 @@ test("a release holds the page of a session beside the visitor's page: told wher
   expect(session.told.sessions).toBe(PUBLIC.sessions); expect(new URL(PUBLIC.sessions).pathname).toBe("/"); expect(PUBLIC.sessions.endsWith("/")).toBe(false);
   expect(visitor.told).not.toHaveProperty("sessions"); expect(session.told).not.toHaveProperty("line"); expect(visitor.told.line).toBe("/api/places/");
   for (const key of ["facts", "heights", "builder", "people", "atlas", "sets"]) expect(session.told[key]).toEqual(visitor.told[key]);
+  // what the page hands on to the visitor's page of what it is told (./page.ts): all of it but the site of the sessions. So too the files of the places
+  // with things of their own, each under the name the release gave it, which the release holds; left out, the page asked for places/<name>, which no
+  // release holds (two 404 on the live site, 28 December 2026)
+  const files = handedOn(session.told as { sessions: string; sets: Record<string, string> }, 1, []); expect(files).not.toHaveProperty("sessions"); expect(files.sets).toEqual(session.told.sets as Record<string, string>); expect(Object.keys(files.sets).length).toBeGreaterThan(0);
+  for (const key of Object.keys(session.told)) if (key !== "sessions") expect(files).toHaveProperty(key);
+  expect(existsSync(join(dir, "places"))).toBe(false); for (const as of Object.values(files.sets)) expect(existsSync(as.startsWith("/") ? join(out, as) : join(dir, as))).toBe(true);
   // the script is the session's page and nothing of the lab (whose settings are kept for the tab); the visitor's has nothing of the session's
   const script = readFileSync(join(dir, session.script), "utf8"); expect(script).toContain("/letting-in"); expect(script).not.toContain("sessionStorage"); expect(readFileSync(join(dir, visitor.script), "utf8")).not.toContain("/letting-in");
   // every place that is worked in has its file where a session's ground looks for it, and the file is the one an engine reads

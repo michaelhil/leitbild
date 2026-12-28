@@ -35,17 +35,17 @@ if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
 const folders = [engines, ...said.files.map(folder => resolve(folder))]
 const work = onFiles({ folders, has: SERVER_LIMITS.filesHave, held: SERVER_LIMITS.filesHeld, letGo: SERVER_LIMITS.filesLetGo, tell })
-const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell, work), lines = join(resolve(said.data), 'lines')
+const code = await engineCodeIn(engines, SERVER_LIMITS, tell, work), lines = join(resolve(said.data), 'lines')
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
 const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT, tell, SERVER_LIMITS)
 // However this program ends, unless it is killed: then the input of each ends, and its service or Windows ends it.
 process.on('exit', programs.end)
-// Bun.gc(false) asks for a collection that is not waited for, Bun.gc(true) collects before it comes back: only after that does the memory in use say what is left.
+// Not Bun.gc(false): after a session ended it came back in 2 ms and left it all standing (about 600 MB, on a PC); this takes 17 to 35 ms and left 230.
 const sessions = await holdSessions({
   definitions, code, files: filesIn(folders), programs, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
-  now: () => Math.round(performance.now()) / 1000, memory: async () => process.memoryUsage().rss + await programs.memory(), collects: when => Bun.gc(when === 'at once'), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
+  now: () => Math.round(performance.now()) / 1000, memory: async () => process.memoryUsage().rss + await programs.memory(), collects: () => Bun.gc(true), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)

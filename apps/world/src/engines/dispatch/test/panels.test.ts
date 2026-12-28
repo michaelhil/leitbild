@@ -5,7 +5,7 @@ import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/
 import { marksIn } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
-import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -112,7 +112,7 @@ test('of two that serve the nearer stands first, one that does not serve last wi
   expect([offers.of.get('/a'), offers.of.get('/d')]).toEqual([{ serves: false, why: 'payload 300, needs 500' }, { serves: true, why: 'no road leads there' }])
   expect(offersFrom(undefined)).toEqual({ says: '', suggested: [], of: new Map() })
   const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
-  expect([isFree(unit({ does: 'returning', call: null, load: {} })), isFree(unit({ call: '/c' })), isFree(unit({ load: { acute: 1 } })), isFree(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
+  expect([goesAtOnce(unit({ does: 'returning', call: null, load: {} })), goesAtOnce(unit({ call: '/c' })), goesAtOnce(unit({ load: { acute: 1 } })), goesAtOnce(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
 })
 
 test('"now" is refused from more urgent work and once the unit is there, in the words of the engine, and nothing changes; "after" is done', async () => {
@@ -202,6 +202,20 @@ test('one line counts the open calls by how far they are, the longest wait, the 
   const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], 'takes in': true }), unit(false, { accepts: ['acute'], 'takes in': false }), unit(false, {})]
   expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
   expect(countsOf([], [], said, 400)).toBe('No calls waiting')
+})
+
+test('a unit is counted free where its row and the sign on the map say so: one sent to a mere place is not, and it can still be sent to a call at once', async () => {
+  const { act, look } = await start('halden-emergency', '/instructor'), AMB = '/exercise/ambulance/amb-4'
+  const now = async () => {
+    const { contains: _, ...own } = (await look(AMB)).seen as unknown as Seen, given = { all: new Map([[AMB, { ...own, name: AMB, contains: [] } as Held]]), definitions: new Map([[own.of!, whole(own.of!)]]) }
+    const said = saidByDispatch(given), units = unitsIn(given), states = whole(own.of!).visuals!.map!.states as unknown as { readonly [is: string]: { readonly says: string } }
+    return [isFree(units[0]!), doesOf(units[0]!, said) === 'free', states[String(units[0]!.is.does)]!.says === 'Unit is free', countsOf([], units, said, 0), goesAtOnce(units[0]!)]
+  }
+  expect(await now()).toEqual([true, true, true, 'No calls waiting · 1 of 1 units free', true])
+  expect(await act(AMB, 'order', { stops: { list: [{ lon: 11.39, lat: 59.13 }] } })).toMatchObject({ done: true })
+  expect(await now()).toEqual([false, false, false, 'No calls waiting · 0 of 1 units free', true])
+  const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
+  expect([isFree(unit({ does: 'returning' })), isFree(unit({ does: 'available', stopped: true })), isFree(unit({ does: 'available', 'by hand': true })), isFree(unit({}))]).toEqual([false, false, false, true])
 })
 
 test('a call is new until it was opened here or somebody was sent to it', () => {

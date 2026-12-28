@@ -2,9 +2,10 @@
 import type { Data, Named } from '@leitbild/scenario'
 import type { CommandEnvelope } from '../../core/model/index.ts'
 import { applyGridCommand } from '../../plugins/electric-grid/runtime/apply-command.ts'
+import { alarmName, LIST } from './alarms.ts'
 import type { Grid } from './law.ts'
 import type { Asset, Group } from './names.ts'
-import { alarmName, islandName } from './variables.ts'
+import { islandName } from './variables.ts'
 
 type Order = { readonly is: string; readonly told: string; readonly sends?: (sent: Named<Data>) => Named<unknown> }
 const ORDERS: { readonly [group in Group]?: Named<Order> } = {
@@ -50,16 +51,17 @@ export const stageOrder = (grid: Grid, action: string, { island, stage }: Named<
   return { kind: `world.electric-grid.${action === 'restore stage' ? 'restore' : 'rearm'}-lfdd-stage`, payload: { islandId: found.id, stageId: stage },
     told: action === 'restore stage' ? 'What this stage shed is served again. The stage does not act until it is made ready again.' : 'The stage is ready to act again.' }
 }
-/** Of the alarms, each by its name in the list. */
-export const alarmOrder = (grid: Grid, action: string, { alarms, seconds, why }: Named<Data>, nameById: ReadonlyMap<string, string>): Ordered => {
-  const byName = new Map([...grid.alarms.records.keys()].map(id => [alarmName(id, nameById), id]))
-  const alarmIds = (alarms as string[] | undefined ?? []).map(name => {
-    const id = byName.get(name)
-    if (id === undefined) throw new Error(`there is no alarm "${name}"; the variable "each" names them`)
-    return id
-  })
-  return { kind: 'world.electric-grid.alarm.lifecycle', payload: { alarmIds, action, ...(seconds === undefined ? {} : { shelveSeconds: seconds }), ...(why === undefined ? {} : { reason: why }) },
-    told: { acknowledge: 'They are acknowledged.', shelve: 'They are shelved.', unshelve: 'They are no longer shelved.' }[action]! }
+/** The law takes so many alarms in one order. */
+const MOST = 100
+/** Of one alarm, or of all of them that nobody has acknowledged; or why there is nothing to do. */
+export const alarmOrders = (grid: Grid, name: string, action: string, { seconds, why }: Named<Data>): readonly Ordered[] | string => {
+  const all = [...grid.alarms.records.values()], isList = name === LIST, mine = all.filter(one => (isList ? !one.acknowledged : `${LIST}/${alarmName(one)}` === name))
+  if (mine.length === 0) return isList ? 'none of them asks for attention' : 'the grid does not hold this alarm any more'
+  if (action === 'acknowledge' && mine[0]!.acknowledged) return 'it is acknowledged already'
+  if (action === 'unshelve' && mine[0]!.shelvedUntil === null) return 'it is not shelved'
+  const does = isList ? 'acknowledge' : action, told = isList ? 'They are acknowledged.' : { acknowledge: 'It is acknowledged.', shelve: 'It is shelved.', unshelve: 'It is no longer shelved.' }[does]!
+  const more = { ...(does === 'shelve' ? { shelveSeconds: seconds } : {}), ...(typeof why === 'string' && why.trim() !== '' ? { reason: why } : {}) }
+  return Array.from({ length: Math.ceil(mine.length / MOST) }, (_, n) => ({ kind: 'world.electric-grid.alarm.lifecycle', payload: { alarmIds: mine.slice(n * MOST, (n + 1) * MOST).map(({ id }) => id), action: does, ...more }, told }))
 }
 
 /** Carries an order out. It fails with the law's reason. */

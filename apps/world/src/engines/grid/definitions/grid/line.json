@@ -4,7 +4,9 @@
   "means": "A line, a cable or a transformer between two buses, with the breakers at its ends. It is connected with both. Its protection opens it where it carries too much.",
   "variables": {
     "called": { "means": "What it is called.", "sort": "text" },
-    "sort": { "means": "What it is.", "sort": "text", "one of": ["line", "cable", "transformer"] },
+    "sort": { "means": "What it is; equivalent: no line that stands there, but what stands for a grid of lower voltage that is not in the model.", "sort": "text", "one of": ["line", "cable", "transformer", "equivalent"] },
+    "nominal": { "means": "The voltage it is built for; of a transformer the higher one.", "sort": "number", "unit": "kV" },
+    "powered": { "means": "Whether the grid has power at one of its ends.", "sort": "true or false" },
     "rating": { "means": "What it may carry for as long as one likes.", "sort": "number", "unit": "MW" },
     "is": { "means": "Whether its breakers are closed; tripped: its protection opened them.", "sort": "text", "one of": ["closed", "open", "tripped"] },
     "usable": { "means": "The share of its rating that may be used.", "sort": "number", "unit": "1" },
@@ -13,14 +15,14 @@
     "why": { "means": "Where it tripped, why.", "sort": "text" }
   },
   "actions": {
-    "open": { "means": "Open its breakers." },
+    "open": { "means": "Open its breakers.", "loses": "Nothing flows over it until it is closed again. What it carries now goes over other lines, and may be too much for them." },
     "close": { "means": "Close its breakers. Refused where the two ends are too far apart in frequency or in angle." },
     "derate": { "means": "Let it carry only a share of its rating.", "with": { "to": { "means": "The share.", "sort": "number", "unit": "1", "limits": [0.05, 1] } } },
     "clear derating": { "means": "Let it carry its full rating again." },
     "reset": { "means": "Reset its protection after a trip. It stays open until it is closed." }
   },
   "visuals": {
-    "map": { "code": "grid-network", "shows": { "is": "is", "loading": "loading" } },
+    "map": { "code": "grid-network", "as": "line", "bands": { "some": 70, "high": 90, "over": 100 }, "shows": { "is": "is", "loading": "loading", "flow": "flow", "nominal": "nominal", "powered": "powered", "sort": "sort" } },
     "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why", "off": "is" }, "off": { "when": ["open", "tripped"] } }
   }
 }

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
-  import { AWAY, type Client, type InSession, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
+  import { AWAY, type Client, type InSession, type Inside, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
+  import Find from '../Find.svelte'
   import type { Reach } from '../panel.ts'
   import { lineInWords, otherViews } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
@@ -14,6 +15,7 @@
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
+  import { signsOn } from './found.ts'
   import GoBack from './GoBack.svelte'
   import GoOn from './GoOn.svelte'
   import { GO_ON, hearsGoal } from './going-on.ts'
@@ -21,6 +23,7 @@
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
+  import { insideFrom, insideOf } from './inside.ts'
   import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -28,18 +31,19 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
-  import { legendOf } from './states.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
   /** One session of any scenario: its map, its roles, the panels that stand by themselves, a card for the component that is chosen, and what was written down. */
-  const { client, ais, session, from: asked, component, ground, goes }: {
+  const { client, ais, session, from: asked, component, ground, goes, inside }: {
     readonly client: Client; readonly ais: AIs; readonly session: InSession; readonly ground: MapGround
     /** The roles the address says: they are taken where this agent may, and the view opens from the first. */
     readonly from: readonly string[]
     /** The component the address says: its card is open, and the map opens over it. */
     readonly component: string | undefined; readonly goes: (session?: string) => void
+    /** Has the page around this one show the picture from inside a vehicle. Undefined: nothing is offered. */
+    readonly inside: ((from: Inside) => void) | undefined
   } = $props()
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), begun = $state(false)
   /** What came while the page was open, the newest first; and how a role was lost, as the session said it. */
@@ -68,9 +72,17 @@
   const goer = $derived((void told, speedFrom(watches, GO_ON))), goesTo = $derived([...all.values()].find(({ of }) => setsTheSpeed(of))?.variables?.['goes on to']), goal = $derived(typeof goesTo === 'number' ? goesTo : undefined)
   const others = $derived(setsSpeed || scenario === undefined ? [] : maySetSpeed(definitions.get(scenario), roles, definitions))
   const itStands = $derived((void told, top?.speed === 0 ? letsItPass(others, roles, role => holdersOf(role, all, watches, me)) : undefined))
+  /** More components than these are looked for by their names, and not only in the list. */
+  const MANY = 20
   /** What the roles see that nothing else they see contains: where the list of components begins. */
   const outermost = $derived.by(() => { const inner = new Set([...all.values()].flatMap(held => held.contains)); return [...all.keys()].filter(name => !inner.has(name)) })
 
+  /** What was looked for on the map last. */
+  let sought = $state.raw<{ readonly name: string; readonly at: { readonly lon: number; readonly lat: number } }>()
+  const toMap = (name: string): (() => void) | undefined => {
+    const held = all.get(name), at = held === undefined || held.role !== undefined ? undefined : opensOver(held, all, definitions, NEAR)
+    return at === undefined || drawn === undefined ? undefined : () => { sought = { name, at }; drawn?.opensAt(at) }
+  }
   /** The components that were opened here since the session began. */
   let opened = $state.raw<ReadonlySet<string>>(new Set())
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
@@ -82,7 +94,7 @@
       return role === undefined ? { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' } : inLabels(await session.request(role, component, action, sent), component, action, all, definitions)
     },
     hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
-    choose: component => { chosen = component }, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
+    choose: component => { chosen = component }, toMap, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
 
@@ -94,12 +106,16 @@
   const onto = $derived(sender === undefined || pressed === undefined || ('name' in pressed && aim === undefined) ? undefined : pressed)
   /** A mark was pressed: it is chosen, or what is chosen can be sent to it. */
   const press = (name: string): void => {
+    sought = undefined
     const to = all.get(name)
     if (sender !== undefined && to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions))) pressed = { name }
     else chosen = name
   }
   $effect(() => { const now = chosen; untrack(() => { pressed = undefined; if (now !== undefined) reach.opens(now) }) })
-  $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : undefined) })
+  $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
+  /** Whatever chose a component, its card is seen: a list may lie far below it. */
+  let cardAt = $state<HTMLElement>()
+  $effect(() => { void chosen; const top = cardAt?.getBoundingClientRect().top, around = cardAt?.closest('aside')?.getBoundingClientRect(); if (top !== undefined && around !== undefined && (top < around.top || top > around.bottom - 80)) cardAt?.scrollIntoView({ block: 'start' }) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -187,6 +203,7 @@
   const setBack = async (to: number): Promise<void> => { if (change === undefined) return; const answer = await session.request(change.from, '/', 'set', { of: `session/${session.name}/time ${to}` }); said = answer.done ? undefined : answer; await list() }
   const seesIt = (name: string): string => [...watches].reverse().find(each => each.components.has(name))?.from ?? ''
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
+  const ride = $derived((void told, inside === undefined || card === undefined ? undefined : insideOf(card.name, watches.map(({ from }) => from), seesIt(card.name), all, definitions)))
   const linesAt = (component: string): Promise<Answer> => session.look(seesIt(component), { component })
 
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
@@ -206,7 +223,7 @@
     })
     return () => { over = true, near = []; for (const each of open) each.close() }
   })
-  $effect(() => { drawn?.show(shown, aim === undefined ? pointed : new Set([...pointed, aim.name])) })
+  $effect(() => { drawn?.show(shown, aim === undefined && sought === undefined ? pointed : new Set([...pointed, ...[aim?.name, sought?.name].filter(name => name !== undefined)])) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
@@ -263,10 +280,10 @@
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
     {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#if card !== undefined}{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} views={viewsAt(card.name)}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
-    </ComponentCard>{/key}{/if}
+    </ComponentCard>{/key}</div>{/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if back !== undefined}<div><button type="button" onclick={() => { if (back !== undefined) void changeIt(back) }}>Take it back</button> <span class="quiet">{back.component}</span></div>{/if}
     {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
@@ -274,7 +291,8 @@
     {#if roles.length > 0}
       <section aria-label="Roles">
         <h2>Roles</h2>
-        {#snippet listed(some: readonly Role[])}<Roles roles={some} {definitions} has={hasRole} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut} />{/snippet}
+        {#snippet listed(some: readonly Role[])}<Roles roles={some} {definitions} has={hasRole} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut}
+          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} {inside} />{/snippet}
         {#if folds}{@render listed(roles.filter(({ name }) => hasRole(name)))}<details ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>The others <span class="quiet">{roles.length - watches.length}</span></summary>{@render listed(roles.filter(({ name }) => !hasRole(name)))}</details>
         {:else}{@render listed(roles)}{/if}
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
@@ -283,7 +301,7 @@
     {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
     {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} />{/each}
     {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
-    {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
+    {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2>{#if all.size > MANY}<Find {reach} {chosen} picks={reach.choose} />{/if}<Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
 
@@ -297,7 +315,7 @@
   <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
-    <Legend states={legendOf(shown)} />
+    <Legend states={signsOn(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>

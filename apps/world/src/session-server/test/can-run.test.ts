@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Answer, Definition, FileForm } from '@leitbild/scenario'
-import { programsOf } from '../can-run.ts'
+import { insideOf, programsOf } from '../can-run.ts'
 import { REAL, type Running, ada, one, start, temporary } from './room.ts'
 
 const FILE = 'try/pump-1/edition.json', hash = (text: string): string => new Bun.CryptoHasher('sha256').update(text).digest('hex')
@@ -25,7 +25,7 @@ const all = [
 test('one that is of itself, or has itself in it, holds up nothing', async () => {
   const said = new Map([definition('a', { of: 'b' }), definition('b', { of: 'a' }), definition('c', { contains: { pump, inner: { of: 'c' }, other: { of: 'd' } } }), definition('d', { contains: { inner: { of: 'c', contains: { inner: { contains: { lamp: { of: 'try/lamp' } } } } } } }),
     ...all].map(each => [each.name, each]))
-  const needs = programsOf({ read: async name => said.get(name), find: name => (said.has(name) ? name : undefined) })
+  const needs = programsOf(insideOf({ read: async name => said.get(name), find: name => (said.has(name) ? name : undefined) }))
   expect([await needs('a'), await needs('c'), await needs('d'), await needs('none')]).toEqual([[], [program], [program], []])
 })
 
@@ -82,6 +82,6 @@ test('every scenario of today is offered by a server with no program at all, and
   const { seen } = await running.send(one, { do: 'look at definitions' }) as unknown as { seen: { name: string; session?: object }[] }
   expect(seen.filter(each => each.session !== undefined).map(each => each.name).sort()).toEqual(scenarios)
   expect(scenarios).toHaveLength(22)
-  const needs = programsOf(running.definitions)
+  const needs = programsOf(insideOf(running.definitions))
   for (const name of scenarios) expect([name, await needs(name)]).toEqual([name, []])
 }, 30_000)

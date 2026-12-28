@@ -13,6 +13,16 @@ test('a button that asks before it does says so with dots, and has not asked yet
   expect(text).toMatch(/^<button type="button"[^>]*>End this session …<\/button>$/)
 })
 
+test('an action that says what is lost by it asks before it is requested, with or without a field, and another does not', async () => {
+  const Form = await import('../scenario/ActionForm.svelte') as Drawable, form = (spec: object): string => drawn(Form, { action: 'open', spec: { means: 'Open it.', ...spec }, request: async () => undefined })
+  const field = { with: { to: { means: 'How far.', sort: 'number' } } }
+  for (const more of [{}, field]) {
+    expect(form(more)).toMatch(/<button[^>]*title="Open it\."[^>]*>open<\/button>/)
+    const asks = form({ ...more, loses: 'Nothing flows over it.' })
+    expect(asks).toMatch(/<button type="button"[^>]*>open …<\/button>/); expect(asks.match(/<button/g)).toHaveLength(1); expect(asks).not.toContain('Nothing flows')
+  }
+})
+
 test('the speeds are buttons, the one in force is marked, and none goes above the limit of the session', async () => {
   const Speed = await import('../scenario/Speed.svelte') as Drawable
   const buttons = (speed: number | undefined, limit?: number): string[] =>

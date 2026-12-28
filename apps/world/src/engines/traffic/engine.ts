@@ -48,7 +48,10 @@ export const engine: EngineCode = async started => {
   /** As the law names a component: its own cars are car0, car1 and so on, and any other name begins with a sign no name of its own has. */
   const idOf = (name: string): string => { const last = name.slice(inside.length); return !isInside(name) ? name : OWN.test(last) ? last.replace('-', '') : `:${last}` }
   const cabTaken = (here: ReadComponent, read: Read): boolean => here.contains.some(inner => read.component(inner)?.taken === true)
-  const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => read.component(name)!.ofs.includes(definition))
+  /** Its own cars, by their names. What they are of is not read again at each step: it took them in itself, `unfit` holds everybody else off
+   *  them, and in a worker each component that is read is waited for. */
+  let ours: ReadonlySet<string> = new Set()
+  const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => (ours.has(name) ? definition === CAR : read.component(name)!.ofs.includes(definition)))
   /** Where it is, and on which road of the edition and how far along it: a view that draws the same edition lays it on that road. */
   const placed = (car: Car): Named<Data> => {
     const { id, x, y, h, v, free } = car
@@ -61,7 +64,7 @@ export const engine: EngineCode = async started => {
   /** What does not fit is refused when it is changed. When the engine starts it is told by the component instead, and all others drive. */
   const unfit = (read: Read): Refusal | undefined => {
     if (saidOf(read.component(read.engine)!.parameters) !== said) return no('Its level, its area and its seed are read when it starts.', 'Take the engine out, and take it in again with what you want.')
-    const cars = new Set(isOf(read, CAR))
+    const cars = new Set(read.moves.filter(name => read.component(name)!.ofs.includes(CAR)))
     // What only this engine takes in and out it refuses by itself: a definition says what may be taken in, and not by whom (28, 36).
     for (const car of law.cars) if (!car.unit && !cars.has(`${inside}${car.id.replace('car', 'car-')}`)) return no(`The car ${car.id.replace('car', 'car-')} comes and goes with the traffic, and only the engine takes it out.`, 'Take the engine in with a lower level.')
     for (const name of read.moves) {
@@ -125,16 +128,16 @@ export const engine: EngineCode = async started => {
     for (const { name, here, taken, not } of driven) variables[name] = vehicleNow(name, here, taken, not)
     for (const [id, trip] of trips) { const car = law.car(id); variables[tripNames.get(id)!] = { ...doneBy(trip), ...(car ? placed(car) : nowhere) } }
     // The law's own cars: a component comes with each that came, and goes with each that went.
-    const takesIn: { [name: string]: Use } = {}, there = new Set(cars)
-    let many = 0
+    const takesIn: { [name: string]: Use } = {}, there = new Set(cars), now = new Set<string>()
     for (const car of law.cars) if (!car.unit) {
       const name = car.id.replace('car', 'car-')
-      many++
+      now.add(inside + name)
       if (there.delete(inside + name)) variables[inside + name] = placed(car)
       else takesIn[name] = { of: CAR, variables: placed(car) }
     }
+    ours = now
     const gone = [...trips].flatMap(([id, trip]) => (isGone(trip) && isInside(tripNames.get(id)!) ? [tripNames.get(id)!] : []))
-    return { variables: { ...variables, ...itself(many) }, takesIn, takesOut: [...there, ...gone] }
+    return { variables: { ...variables, ...itself(now.size) }, takesIn, takesOut: [...there, ...gone] }
   }
 
   const carryOut = ({ component, action, from, with: sent }: Requested, read: Read): CarriedOut | Refusal => {

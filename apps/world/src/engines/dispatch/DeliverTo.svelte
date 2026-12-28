@@ -1,15 +1,15 @@
 <script lang="ts">
-  import type { PanelGiven } from '../../views/panel.ts'
+  import type { PanelGiven, Reach } from '../../views/panel.ts'
   import { deliveryOf, inDistance, sitesIn } from './deliver.ts'
   import type { Unit } from './seen.ts'
 
   /** Where one unit brings its load, and the sites it can be told to bring it to instead. */
-  const { unit, units, given }: { unit: Unit; units: readonly Unit[]; given: PanelGiven } = $props()
+  const { unit, units, given, request }: { unit: Unit; units: readonly Unit[]; given: PanelGiven; request: Reach['request'] } = $props()
   const delivery = $derived(deliveryOf(given, unit, sitesIn(units))), sites = $derived(given.may(unit.name, 'order') ? (delivery?.sites ?? []) : [])
   let asked = $state(false)
   const bring = async (requests: (typeof sites)[number]['requests']): Promise<void> => {
     asked = true
-    try { for (const { action, sent } of requests) if (!(await given.request(unit.name, action, sent)).done) return } finally { asked = false }
+    try { for (const { action, sent } of requests) if (!(await request(unit.name, action, sent)).done) return } finally { asked = false }
   }
 </script>
 

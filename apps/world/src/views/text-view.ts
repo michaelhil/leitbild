@@ -8,7 +8,7 @@
 import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, timeInWords } from '@leitbild/scenario'
 import { type Client, type Held, isLine, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
-import { dataOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
+import { dataOf, decimalsOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
 
 export type TextView = {
   /** What is typed, and what the view says to it. */
@@ -28,13 +28,13 @@ export const componentInText = (seen: Seen, definition: Definition | undefined, 
   const held = { ...seen, contains: [] } as Held, shows = Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'off'), off = offOf(held, definition)
   const all = [...Object.keys(definition?.variables ?? seen.variables ?? {}), ...Object.keys(definition?.parameters ?? seen.parameters ?? {})].map(name => [name, name] as const)
   const sent = (specs: Named<Spec> = {}): string => (Object.keys(specs).length === 0 ? '' : ` {${Object.entries(specs).map(([name, spec]) => `${quoted(name)}: ${spec.unit ?? spec.sort ?? 'data'}`).join(', ')}}`)
-  const own = (seen['may be requested'] ?? []).map(action => `  ${seen.name}: ${action}${sent(definition?.actions?.[action]?.with)}  ${definition?.actions?.[action]?.means ?? ''}`)
+  const own = (seen['may be requested'] ?? []).map(action => `  ${seen.name}: ${action}${sent(definition?.actions?.[action]?.with)}  ${definition?.actions?.[action]?.means ?? ''}${definition?.actions?.[action]?.loses === undefined ? '' : ` Lost by it: ${definition.actions[action].loses}`}`)
   // Meanings and names were written by others: they are told as data, in marks of quotation (93).
   return [
     `${seen.name}, ${seen.of ?? 'of no definition told'}${definition === undefined ? '' : `: ${quoted(definition.means)}`}`,
     ...(off === undefined ? [] : [`  ${off}`]),
     ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(placeOf(held) ?? dataOf(held, 'at'))}`]),
-    ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
+    ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}`),
     ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),
     ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${timeInWords(seen.engine.stands.time, date, now)}: ${seen.engine.stands.why}`]),
     ...(Object.keys(seen.contains ?? {}).length === 0 ? [] : [`  contains: ${Object.entries(seen.contains!).map(([name, use]) => `${name} (${use?.of ?? ''})`).join(', ')}`]),

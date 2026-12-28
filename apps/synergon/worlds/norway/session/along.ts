@@ -12,8 +12,15 @@ const NEXT: Control = { signal: "next", label: "Go along with the next one", end
 const told = (on: On | undefined) => on && ({ where: () => on } as Pick<Stepper, "where"> as Stepper);
 /** The one after `now` among those drawn, in the order of their names; the first where `now` is not among them. Nothing where nothing is drawn; and,
  *  where the role can look from `above`, after the last of them: then the eye goes back up. */
-export function nextOf(drawn: readonly string[], now: string | undefined, above = false): string | undefined { const all = [...new Set(drawn)].sort(); return all.length ? all[(now === undefined ? -1 : all.indexOf(now)) + 1] ?? (above ? undefined : all[0]) : undefined; }
+export function nextOf(drawn: readonly string[], now: string | undefined, above = false, first?: ReadonlySet<string>): string | undefined { const all = [...new Set(drawn)].sort((a, b) => +!!first?.has(b) - +!!first?.has(a) || (a < b ? -1 : a > b ? 1 : 0)); return all.length ? all[(now === undefined ? -1 : all.indexOf(now)) + 1] ?? (above ? undefined : all[0]) : undefined; }
 /** Degrees the eye opens when it looks down from above. */ const WIDE = 50;
+/** From so many metres above the ground at most the page looks down: higher, it draws haze and a square of ground with nothing to make out on it. A role
+ *  says the height its view opens from for a map as well (8 km, 20 km): where it says more than this, the page begins with the first component
+ *  and not from above, and N comes to the view from above, at this height, after the last. */
+export const HIGHEST = 900;
+/** m above the land, as it is drawn from afar, from which the eye looks down on a component whose ground has not come yet. */ const COMING = 250;
+/** Those drawn with a body of their own: they come first when the next one is chosen, before a plain box and the cars of the town. */
+export const bodied = (all: readonly Pick<Shown, "name" | "body">[]): Set<string> => new Set(all.filter((s) => s.body !== undefined).map((s) => s.name));
 
 export class Along implements Way {
   readonly title = "Ride (session)"; readonly road = false; readonly controls: readonly Control[] = [NEXT, ...LOOK]; at: Spot;
@@ -34,7 +41,7 @@ export class Along implements Way {
     // the role was left when somebody walked or flew on: it is taken again; where it is still this agent's, that is refused and changes nothing
     await this.line.request(session, undefined, cab, "take"); if (mine !== this.begun) return; await this.words.open(session, cab); if (mine !== this.begun) return;
     for (const until = performance.now() + 8000; ;) {
-      const b = this.words.between(); if (b && this.with === undefined && this.joined.above) return; const it = b && (this.with === undefined ? b.b.all[0] : placed(this.with, b)); if (it) { this.with = it.name; this.at = spotOf(it.place); return; }
+      const b = this.words.between(); if (b && this.with === undefined && this.joined.above && this.joined.above.up <= HIGHEST) return; const first = b && this.with === undefined ? nextOf(b.b.all.map((s) => s.name), undefined, false, bodied(b.b.all)) : undefined, it = b && (this.with === undefined ? b.b.all.find((s) => s.name === first) : placed(this.with, b)); if (it) { this.with = it.name; this.at = spotOf(it.place); return; }
       if (this.words.is === "over") throw new Error(this.words.why ?? "The role is no longer yours."); if (performance.now() > until) throw new Error(this.with === undefined ? "This role sees nothing yet that the page can draw." : `The session has not said where ${this.with} is.`);
       await new Promise((r) => setTimeout(r, 20)); if (mine !== this.begun) return;
     }
@@ -44,9 +51,9 @@ export class Along implements Way {
 
   private rows(w: Word): Row[] { return w.all.filter((s) => !isBody(s)).map((s) => [s.name, s.place, [Math.abs(s.speed)]]); }
   /** The next component that is drawn is the one the eye goes along with from now on. */
-  private next(all: readonly Shown[]) { const name = nextOf(all.map((s) => s.name), this.with, !!this.joined.above); if (name === this.with) return; this.with = name; this.shown = -1; this.last = undefined; this.chase.ahead(); this.chose(name ?? ""); this.tell(name === undefined ? "From above." : `With ${all.find((s) => s.name === name)?.label ?? name}.`); }
+  private next(all: readonly Shown[]) { const name = nextOf(all.map((s) => s.name), this.with, !!this.joined.above, bodied(all)); if (name === this.with) return; this.with = name; this.shown = -1; this.last = undefined; this.chase.ahead(); this.chose(name ?? ""); this.tell(name === undefined ? "From above." : `With ${all.find((s) => s.name === name)?.label ?? name}.`); }
   /** Looking down from where the role says its view opens: north at the top. */
-  private fromAbove(world: World): Look { const { east, north, up } = this.joined.above!, [x, z] = world.country.into(east, north), low = world.country.height(x, z) ?? this.floor ?? 0; this.floor = low; this.at = { east, north, turn: 0 }; return { eye: [x, low + up, z], aim: [x, low, z - up * .02], fov: WIDE, note: this.said }; }
+  private fromAbove(world: World): Look { const { east, north } = this.joined.above!, up = Math.min(this.joined.above!.up, HIGHEST), [x, z] = world.country.into(east, north), low = world.country.height(x, z) ?? this.floor ?? 0; this.floor = low; this.at = { east, north, turn: 0 }; return { eye: [x, low + up, z], aim: [x, low, z - up * .02], fov: WIDE, note: this.said }; }
   private floor?: number;
   step(world: World, dt: number, h: Hands): Look {
     this.t += dt; const b = this.words.between(), c = world.country, stay = (): Look => { const p = world.camera.position, d = world.camera.getWorldDirection(p.clone()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: this.words.is === "open" ? this.said : this.words.why ?? "The way to the server of the sessions is lost; it is tried again." }; };
@@ -60,8 +67,11 @@ export class Along implements Way {
     const part = Math.min(1, b.part); this.cars.show(world, part, dt); this.shapes.show(world, part, dt);
     if (this.with === undefined && this.joined.above) return this.fromAbove(world);
     const it = this.with === undefined ? undefined : placed(this.with, b); if (!it) { if (this.with !== undefined && !this.said) this.tell(`${this.with} is not in what this role sees any more. N goes along with another.`); return stay(); }
-    const [x, z] = c.into(it.place.east, it.place.north), stand = this.shapes.stand(it.name); this.at = spotOf(it.place);
-    this.last = { x, z, y: stand?.low ?? this.last?.y ?? c.height(x, z) ?? 0, yaw: it.place.yaw, up: Math.tan(stand?.pitch ?? 0), length: stand?.length ?? it.size[0], high: stand?.high ?? it.size[2] };
+    const [x, z] = c.into(it.place.east, it.place.north), stand = this.shapes.stand(it.name), ground = stand?.low ?? this.last?.y ?? c.height(x, z); this.at = spotOf(it.place);
+    // the ground there has not come yet (a component far from where the eye was): the eye waits over its place, above the land as it is drawn from afar,
+    // and never at the height of the sea under the ground. What stands there is laid when the ground has come (./shapes.ts)
+    if (ground === undefined) { const h = world.horizon, { east, north } = it.place, far = h?.round(east, north, 3000) ? h.up(east, north) : this.floor ?? 0; return { eye: [x, far + COMING, z], aim: [x, far, z - COMING * .02], fov: WIDE, note: `Coming to ${it.label ?? it.name} …` }; }
+    this.last = { x, z, y: ground, yaw: it.place.yaw, up: Math.tan(stand?.pitch ?? 0), length: stand?.length ?? it.size[0], high: stand?.high ?? it.size[2] };
     return { ...this.chase.step(world, dt, this.it, it.place.yaw, h, Math.abs(it.speed)), note: this.said };
   }
   private get said() { return this.t < this.noteUntil ? this.note : ""; }

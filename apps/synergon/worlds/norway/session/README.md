@@ -110,6 +110,15 @@ whole edition as soon as the server of the sessions is given that folder.
   (`isBody`: 7 m, 2.1 m, 2 m), is a box of its size in its colour, as in the model's own view, also when somebody rides along with it: a unit
   of the dispatch that says no body is such a box, not a car. A car that names none is one of this page's plain cars, and where it is the page's
   own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once.
+- **What has no ground under it yet is laid when the ground has come.** A session whose time stands says one word, and the ground far from the eye
+  is built after it: `shapes.ts` asks again in every picture for whatever has no ground yet, so it is drawn without another word. Until then the eye
+  of a role that goes along (`along.ts`) waits 250 m over the component's place, above the land as it is drawn from afar, and says "Coming to …";
+  it is never put at the height of the sea, under the ground.
+- **A view that opens from higher than this page can show begins with a vehicle.** A role says where its view opens, for a map as well (8 km and
+  more). From more than 900 m (`HIGHEST`) the page shows haze, so there it begins with the first component and comes to the view from above, at
+  900 m, after the last. The next one is chosen among those with a body of their own first, then the plain boxes and the cars, each by name.
+- **A release tells the page where its files lie, and the page hands all of it on** (`told.ts`), but the site of the sessions: so too the files of
+  the places with things of their own, under the names the release gave them.
 - **A definition's own visuals stand in place of its parent's.** What a definition says for one sort of view replaces all that the definition it is
   of says for that sort (`line.ts`, `visualsOver`), as the model has it: a site of the dispatch says an empty "3d" and is not drawn, though it is
   of a unit that is. A sort it does not name is its parent's.

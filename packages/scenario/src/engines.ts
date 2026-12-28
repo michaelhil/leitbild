@@ -76,7 +76,8 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
 
 /** Calls an engine's code and waits for it, for so many real seconds at most (37). Code that fails has refused (36), and so has an
  *  engine whose program ended by itself. */
-export const call = async <T extends object>(on: Inside, does: () => Soon<T | Refusal>, program?: HeldProgram): Promise<T | Refusal> => {
+export const call = async <T extends object>(on: Inside, does: () => Soon<T | Refusal>, program?: HeldProgram,
+  has: 'an engine has' | 'an engine has to begin' = 'an engine has'): Promise<T | Refusal> => {
   const orOver = (gave?: T | Refusal): T | Refusal | undefined => { const why = program?.over(); return why === undefined ? gave : { done: false, why } }
   const failed = (failure: unknown): Refusal => {
     const words = failure instanceof Error ? failure.message : String(failure)
@@ -88,7 +89,7 @@ export const call = async <T extends object>(on: Inside, does: () => Soon<T | Re
   const port = on.given['real time']
   if (port === undefined) return runs
   return new Promise(tell => {
-    const most = port['an engine has'], stop = port.after(most, () => tell({ done: false,
+    const most = port[has], stop = port.after(most, () => tell({ done: false,
       why: program?.isWaitedFor() ? `Its program did not answer within ${most} seconds.` : `it was not done within ${most} seconds` }))
     void runs.then(gave => { stop(); tell(gave) })
   })
@@ -110,7 +111,7 @@ export const startEngine = async (on: Inside, name: string): Promise<void> => {
   const says = on.copy.get(name)!.engine!.code, code = says === undefined ? undefined : saidOf(on.given.code, says)
   const none: Refusal = { done: false, why: says === undefined ? 'its definition names no code' : `the server has not got its code "${says}"` }
   const named = on.copy.get(name)!.engine!.program, program = named && holdProgram(named, on.given)
-  const started = code === undefined ? none : await call(on, () => code(readFor(on, name, program)), program), here = on.copy.get(name)!
+  const started = code === undefined ? none : await call(on, () => code(readFor(on, name, program)), program, program === undefined ? 'an engine has to begin' : 'an engine has'), here = on.copy.get(name)!
   if (isRefusal(started)) await program?.end()
   if (isRefusal(started)) return letStand(on, name, started.why)
   on.copy.put({ ...here, runs: { engine: started, ...(program && { program }), told: on.count, reads: false } })
@@ -155,9 +156,11 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
   }
   if (out.length > 0) dropFrom(copy, ...out)
   for (const [name, use] of Object.entries(gave.takesIn ?? {})) {
-    const full = inScenario(engine, name)
-    if (!isPart(name) || use.of === undefined || copy.has(full))
+    const full = inScenario(engine, name), around = scenarioOf(full)!
+    if (!name.split('/').every(isPart) || use.of === undefined || copy.has(full))
       return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
+    // Into itself, or into what it moves in itself.
+    if (around !== engine && (near.movedBy.get(around) !== engine || !copy.has(around))) return `it takes in "${name}" where nothing is that it moves`
     const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits,
       already: copy.size + fresh.length }, full, use), wrong = grown.refused[0]
     if (wrong !== undefined) return `it takes in "${name}": ${wrong.component}: ${wrong.why}`

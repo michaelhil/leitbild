@@ -29,6 +29,9 @@ name, and `held` where the page holds a proof: `overTheNet(address, held?.proof)
 is refused, and `askingWith(held)` does both for what a page asks beside the messages. It is renewed in time by itself. In a frame of a page
 of the server, it is that page that gives it: a proof of the same person.
 
+`asksInside(window)` (`src/inside.ts`) is for a view in a frame of a page of the server that can show the picture from inside a vehicle beside it: the
+view asks that page for it. Undefined where the page around it did not say in the view's address that it can.
+
 `untilAnswered(ask, { wait, away, isOver })` (`src/answered.ts`) is for what a page does first: while nobody answers, or the server refuses with
 `because: "server"`, it is asked again after 2, 4, 8 and then every 15 seconds. `away` is told, so that the page says `AWAY` meanwhile.
 

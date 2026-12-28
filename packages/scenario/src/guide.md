@@ -90,4 +90,4 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## Everything else
 
-A look at a definition tells its parameters, its actions with what each is sent, and what each means. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.
+A look at a definition tells its parameters, its actions with what each is sent, and what each means. Where an action says `loses`, that is what is lost by it: weigh it before you request it, because the request is carried out at once. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.

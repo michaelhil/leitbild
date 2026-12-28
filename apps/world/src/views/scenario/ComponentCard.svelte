@@ -1,17 +1,18 @@
 <script lang="ts">
   import { type Answer, type Data, type Line, type Named, isIn, timeInWords } from '@leitbild/scenario'
-  import { type Held, asSentence, saidBy } from '@leitbild/view'
+  import { type Held, type Inside, asSentence, saidBy } from '@leitbild/view'
   import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, opensInWords, specOf } from '../visuals.ts'
+  import { dataOf, decimalsOf, inWords, lineInWords, opensInWords, specOf, visualOf } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
+  import type { Offer } from './inside.ts'
   import PanelOf from './PanelOf.svelte'
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt, changes, views }: {
+  const { held, reach, may, panel, standsAlready, linesAt, changes, views, ride, inside }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
@@ -19,6 +20,8 @@
     readonly linesAt: (component: string) => Promise<Answer>
     /** The other views that show it, each with its address at this component. */
     readonly views: readonly { readonly name: string; readonly address: string }[]
+    /** The picture from inside it, where it is a vehicle, and what has it shown. */
+    readonly ride?: Offer | undefined; readonly inside?: ((from: Inside) => void) | undefined
     /** How the scenario is changed here, where a role of this agent may. */
     readonly changes: Snippet
   } = $props()
@@ -40,7 +43,7 @@
 </script>
 
 {#snippet data(shown: readonly Row[])}
-  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit)}</dd></div>{/each}</dl>
+  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}</dd></div>{/each}</dl>
 {/snippet}
 
 <section aria-label={held.name}>
@@ -50,7 +53,7 @@
   {#if off !== undefined}<p class="off">{off}</p>{/if}
   {#if alarmed !== undefined}<p class="alarmed" data-alarm={alarmed.priority}>{alarmedInWords(alarmed)}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
-  {#if views.length > 0}<p class="views">{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
+  {#if views.length > 0 || ride !== undefined}<p class="views">{#if ride !== undefined}<button type="button" onclick={() => inside?.(ride.from)}>{ride.words}</button> {/if}{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
   <div class="actions">{#each may.filter(action => action !== requests) as action (action)}<ActionForm {action} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}

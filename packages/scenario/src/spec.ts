@@ -25,7 +25,11 @@ export type Spec = {
   /** How the data is known. It is carried and never read. */
   readonly known?: Named<Data>
 }
-export type ActionSpec = { readonly means: string; readonly with?: Named<Spec>; readonly tells?: Spec }
+export type ActionSpec = {
+  readonly means: string; readonly with?: Named<Spec>; readonly tells?: Spec
+  /** What is lost by it, for whoever is about to request it: a view may say it first, and request only once that is confirmed. It is told and never read by the session. */
+  readonly loses?: string
+}
 
 const sort: Check<SortOf> = (x, here, faults) => {
   const one: unknown = Array.isArray(x) && x.length === 1 ? x[0] : x
@@ -95,4 +99,4 @@ export const specForAll: Check<Spec> = (x, here, faults) => {
   if (read.for !== undefined) wrong(faults, under(here, 'for'), 'only a variable is for the engine alone')
   return read
 }
-export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, with: byName(specForAll, isPart), tells: specForAll }, ['means'])
+export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, with: byName(specForAll, isPart), tells: specForAll, loses: text }, ['means'])

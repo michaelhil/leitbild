@@ -8,6 +8,7 @@ import { dirname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Engine, type EngineCode, type FileForm, type Named, type PartOfFile, type Read, isPart, isRefusal, partOf } from '@leitbild/scenario'
 import { codeInWorker } from './in-worker.ts'
+import type { ServerLimits } from './limits.ts'
 import { type OnFiles, askingOn, heldTo } from './on-files.ts'
 
 /** From how many real seconds on, and how often at most, it is told that an engine worked and let nothing else run. */
@@ -36,13 +37,13 @@ const reading = (engine: Engine, reads: (read: Read) => Read): Engine => ({
 })
 
 /** The code by its name; `work` does what it works out of its large files. It is loaded when a session first starts an engine with it; code that cannot be loaded has failed, and that engine stands (37). */
-export const engineCodeIn = async (folder: string, engineHas: number, tell: (words: string) => void, work: OnFiles): Promise<Named<EngineCode>> => {
+export const engineCodeIn = async (folder: string, limits: Pick<ServerLimits, 'engineHas' | 'engineHasToBegin'>, tell: (words: string) => void, work: OnFiles): Promise<Named<EngineCode>> => {
   const found: { [name: string]: EngineCode } = {}
   for await (const path of new Bun.Glob('*/engine.ts').scan({ cwd: folder })) {
     const name = path.split(/[\\/]/)[0]!
     if (!isPart(name)) throw new Error(`the folder ${name} in ${folder} is no name of code: small letters, digits, and inside it single spaces and hyphens`)
     const large = resolve(folder, name, 'from-files.ts'), asking = askingOn(work, existsSync(large) ? pathToFileURL(large).href : undefined)
-    if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, engineHas, asking); continue }
+    if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas, asking, limits.engineHasToBegin); continue }
     const watches = watched(name, tell)
     found[name] = async read => {
       const { engine } = await import(pathToFileURL(resolve(folder, path)).href) as { readonly engine?: EngineCode }
