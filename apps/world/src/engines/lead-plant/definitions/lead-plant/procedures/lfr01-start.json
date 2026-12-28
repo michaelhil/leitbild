@@ -34,7 +34,7 @@
         "label": "Check that the unit is ready",
         "does": [
           "Find the first cause of the trip and put it right.",
-          "Press \"Reset the trip\" in the panel, or slide it on the card \"Reactor\".",
+          "Press \"Reset the trip\" on the card of the unit.",
           "Set \"Air dampers open\" to 100%. A later trip then finds its cooling.",
           "Reactor trip — GONE.",
           "Both buses — POWERED.",
@@ -48,7 +48,7 @@
         "otherwise": [
           "1. IF the reset is refused, THEN read why. It stands beside the button.",
           "2. IF the core inlet and the bottom of the pool differ, THEN have the wrong one changed first. LFR01-INLET says which it is. With it in use the start may not end.",
-          "3. IF a steam generator is isolated, THEN find out why. Read the alarms. The button \"Log\" lists who isolated it.",
+          "3. IF a steam generator is isolated, THEN find out why. Read the alarms. \"Its last lines\" on the card of the unit lists who isolated one by hand.",
           "4. IF nothing is wrong with it, THEN put it back on \"In service\".",
           "5. IF one has to stay isolated, THEN go on without it. Step 12 then asks for a higher load.",
           "6. IF two or more have to stay isolated, THEN do not start. Tell the person in charge, and go to LFR01-TRIP.",
@@ -587,7 +587,7 @@
         "does": [
           "Remember where the rods stand: there the reactor was critical.",
           "Ask for 2% more than that, 55% at most.",
-          "Wait until \"Neutrons, wide\" is at 0.3%. This takes about 20 minutes. Look every minute near the end.",
+          "Wait until \"Neutron power, wide range\" is at 0.3%. This takes about 20 minutes. Look every minute near the end.",
           "Neutrons, wide — AT LEAST 0.3%.",
           "Start-up rate — AT MOST 0.5."
         ],
@@ -632,7 +632,7 @@
         "label": "Slow the rise, then put the rods on automatic",
         "does": [
           "Put the rods back to where Step 7 found the reactor critical, as a rule 51%.",
-          "Wait until \"Neutrons, wide\" is at 1%. This takes 3 to 8 minutes.",
+          "Wait until \"Neutron power, wide range\" is at 1%. This takes 3 to 8 minutes.",
           "Put \"Regulating rods\" on \"Automatic\".",
           "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
           "Core outlet, change in an hour — AT MOST 60°C."
@@ -641,7 +641,7 @@
         "otherwise": [
           "1. IF the rods are by hand and the start-up rate stays above 0.2, THEN ask for 1% less.",
           "2. IF \"Automatic\" is refused, THEN power is below 1%. Wait. IF it no longer rises, THEN ask for 0.5% more.",
-          "3. IF the rods follow B AND \"By the assemblies\" agrees with A, THEN put \"Regulating rods follow\" on \"Thermometer A\".",
+          "3. IF the rods follow B AND \"Core outlet, by the assemblies\" agrees with A, THEN put \"Regulating rods follow\" on \"Thermometer A\".",
           "4. IF the lead warms by more than 60°C an hour with the rods on automatic, THEN wait 10 minutes and look again."
         ],
         "reads": {

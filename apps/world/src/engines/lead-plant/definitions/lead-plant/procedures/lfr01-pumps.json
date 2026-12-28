@@ -175,9 +175,7 @@
           "Start all that can start, one straight after the other.",
           "All eight lead pumps, motor — ON."
         ],
-        "cautions": [
-          "The eight switches \"Lead pump 1\" to \"Lead pump 8\" stand together in the panel \"LFR-01 controls\", under \"Lead pumps\". Each also stands on the card of its pump pair."
-        ],
+        "cautions": ["The eight switches \"Lead pump 1\" to \"Lead pump 8\" stand together on the card of the unit, under \"Lead pumps\"."],
         "otherwise": [
           "1. IF a start is refused, THEN read why. The lead behind that steam generator is below 350°C.",
           "2. Leave that pump off until its lead is warmer. Then try again.",

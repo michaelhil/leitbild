@@ -148,7 +148,7 @@
           "Feedwater or rods automatic — BY THE CORE INLET.",
           "Core inlet, how far from the cold pool — AT MOST 4°C."
         ],
-        "cautions": ["The switch stands on the card \"Reactor\", under \"Controls\". IF it stands so already, THEN leave it."],
+        "cautions": ["The switch stands on the card of the unit, under \"All controls\". IF it stands so already, THEN leave it."],
         "otherwise": [
           "1. IF the core inlet is not within 4°C of the cold pool, THEN go to Step 1. Nothing must go by it.",
           "2. IF feedwater and rods are both by hand, THEN put \"Feedwater\" and \"Regulating rods\" on \"Automatic\"."
@@ -190,7 +190,7 @@
           "Feedwater or rods automatic — BY THE BOTTOM OF THE POOL.",
           "Bottom of the pool, how far from the cold pool — AT MOST 4°C."
         ],
-        "cautions": ["The switch stands on the card \"Reactor\", under \"Controls\". IF it stands so already, THEN leave it."],
+        "cautions": ["The switch stands on the card of the unit, under \"All controls\". IF it stands so already, THEN leave it."],
         "otherwise": [
           "1. IF the bottom of the pool is not within 4°C of the cold pool, THEN go to Step 1. Nothing must go by it.",
           "2. IF feedwater and rods are both by hand, THEN put \"Feedwater\" and \"Regulating rods\" on \"Automatic\"."
