@@ -2,11 +2,11 @@
 // of a signal as they burn. Nothing is worked out here, and a screen nobody says anything of stays dark. Where the screens are the model says (S_cab_front_screen_left, _right).
 import * as THREE from "three"; import type { Colour } from "./course.ts";
 
-export interface Row { says: string; is: string; more?: string; /** From the top down, and of each one letter: d dark, l lit, b blinks. */ lamps?: { colours: Colour[]; lit: string }; /** It asks for the eye. */ marked?: true }
+export interface Row { says: string; is: string; more?: string; /** From the top down, and of each one letter: d dark, l lit, b blinks. */ lamps?: { colours: Colour[]; lit: string }; /** It asks for the eye. */ marked?: true; /** Its figure goes dim and comes back, once a second. */ flashes?: true }
 export type Desk = [left: Row[], right: Row[]];
 const text = (v: unknown, most: number): v is string => typeof v === "string" && v.length <= most, LAMPS: ReadonlySet<unknown> = new Set<Colour>(["red", "yellow", "green"]);
 function row(v: unknown): v is Row {
-  const r = v as Partial<Row> | null; if (!r || typeof r !== "object" || !text(r.says, 60) || !text(r.is, 60) || r.more !== undefined && !text(r.more, 60) || r.marked !== undefined && r.marked !== true) return false;
+  const r = v as Partial<Row> | null; if (!r || typeof r !== "object" || !text(r.says, 60) || !text(r.is, 60) || r.more !== undefined && !text(r.more, 60) || r.marked !== undefined && r.marked !== true || r.flashes !== undefined && r.flashes !== true) return false;
   return r.lamps === undefined || !!r.lamps && Array.isArray(r.lamps.colours) && r.lamps.colours.length > 0 && r.lamps.colours.length < 6 && r.lamps.colours.every((c) => LAMPS.has(c)) && typeof r.lamps.lit === "string" && /^[dlb]+$/.test(r.lamps.lit) && r.lamps.lit.length === r.lamps.colours.length;
 }
 /** What a message says stands on the screens, or nothing where it says nothing of them or not in this form. */
@@ -26,7 +26,7 @@ class Pane {
   }
   /** `on`: whether what blinks burns now. */
   show(rows: readonly Row[], on: boolean) {
-    const blinks = rows.some((r) => r.lamps?.lit.includes("b")), now = JSON.stringify([rows, blinks && on]); if (now === this.was) return; this.was = now;
+    const blinks = rows.some((r) => r.flashes || r.lamps?.lit.includes("b")), now = JSON.stringify([rows, blinks && on]); if (now === this.was) return; this.was = now;
     const { width: w, height: h } = this.paint, g = this.paint.getContext("2d")!, each = h * ROW, edge = w * EDGE; g.fillStyle = INK.ground; g.fillRect(0, 0, w, h); g.textBaseline = "alphabetic";
     const fit = (s: string, size: number, weight: number, room: number) => { g.font = `${weight} ${size}px system-ui, sans-serif`; const long = g.measureText(s).width; if (long > room) g.font = `${weight} ${size * room / long}px system-ui, sans-serif`; return Math.min(long, room); };
     rows.forEach((r, i) => {
@@ -34,7 +34,7 @@ class Pane {
       if (r.lamps) { const n = r.lamps.colours.length, d = Math.min(each * .84 / n, each * .34), long = d * n, y0 = top + (each - long) / 2; g.fillStyle = INK.board; g.beginPath(); g.roundRect(left, y0, d, long, d / 2); g.fill(); r.lamps.colours.forEach((c, k) => { const s = r.lamps!.lit[k]; g.fillStyle = s === "l" || s === "b" && on ? INK[c] : INK.out; g.beginPath(); g.arc(left + d / 2, y0 + d * (k + .5), d * .36, 0, 2 * Math.PI); g.fill(); }); left += each * .34 + edge * .7; }
       const room = w - edge - left; g.textAlign = "left"; g.fillStyle = INK.word; fit(r.says, each * WORD, 500, room); g.fillText(r.says, left, top + each * .33);
       let free = room; if (r.more) { g.textAlign = "right"; const long = fit(r.more, each * WORD * 1.15, 500, room * .55); g.fillText(r.more, w - edge, top + each * .8); free -= long + edge * .6; }
-      g.textAlign = "left"; g.fillStyle = r.marked ? INK.marked : INK.figure; fit(r.is, each * FIGURE, 650, free); g.fillText(r.is, left, top + each * .8);
+      g.textAlign = "left"; g.fillStyle = r.flashes && !on ? INK.line : r.marked ? INK.marked : INK.figure; fit(r.is, each * FIGURE, 650, free); g.fillText(r.is, left, top + each * .8);
     });
     this.map.needsUpdate = true;
   }
