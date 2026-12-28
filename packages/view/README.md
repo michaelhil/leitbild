@@ -27,3 +27,6 @@ const client = createClient({ transport: overTheNet(address, proof), ...ofThisPr
 name, and `held` where the page holds a proof: `overTheNet(address, held?.proof)` sends it, `renewing(transport, held)` has it renewed where it
 is refused, and `askingWith(held)` does both for what a page asks beside the messages. It is renewed in time by itself. In a frame of a page
 of the server, it is that page that gives it: a proof of the same person.
+
+`screenIn(window, session, rests)` (`src/screen.ts`) is for a view that another site shows on a screen: it says there how the view is, and hears
+when nobody looks. `client.rest()` then tells the views nothing and after half a minute closes the looks; `client.wake()` opens them again.

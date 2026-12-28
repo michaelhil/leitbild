@@ -11,6 +11,6 @@ import View3d from './View3d.svelte'
 
 const target = document.getElementById('view'), { map } = target?.dataset ?? {}
 if (target === null || map === undefined) throw new Error('the page does not say which map it draws on')
-const { client } = await entered(target, target.dataset), { session, roles, scenario, component } = readAddress(location.search)
+const { client, screen } = await entered(target, target.dataset, true), { session, roles, scenario, component } = readAddress(location.search)
 if (session === undefined) mount(SessionList, { target, props: { client, scenario, goes: (name: string) => { location.search = addressOf(name) } } })
-else mount(View3d, { target, props: { client, session: client.session(session), from: roles, component, ground: await groundAt(map) } })
+else mount(View3d, { target, props: { client, screen, session: client.session(session), from: roles, component, ground: await groundAt(map) } })

@@ -1,28 +1,31 @@
 <script lang="ts">
-  import type { Client } from '@leitbild/view'
+  import type { Client, Screen } from '@leitbild/view'
+  import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
   import { timeInWords } from '../visuals.ts'
   import Drawing from './Drawing.svelte'
   import { ranOf } from './messages.ts'
-  import { type Address, type OneDisplay, openDisplay } from './one-display.ts'
+  import { ONE_DISPLAY } from './one-display.ts'
   import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy } from './readings.ts'
   import Values from './Values.svelte'
 
   /** One display, as large as its frame, and nothing around it. */
-  const { client, address }: { readonly client: Client; readonly address: Address } = $props()
-  let now = $state.raw<OneDisplay>()
+  const { client, at, screen }: { readonly client: Client; readonly at: At; readonly screen: Screen | undefined } = $props()
+  let now = $state.raw<Alone>()
   const before = nothingBefore()
-  $effect(() => { const { close } = openDisplay(client, address, said => { now = said }); return close })
-  const its = $derived(now === undefined || 'why' in now ? undefined : now)
-  const drawn = $derived(its?.definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(its?.definition.properties?.values?.is))
-  const readings = $derived(its === undefined ? [] : readingsOf(drawn, rows, shownBy(its.held), its.all, its.time, before))
+  $effect(() => { const { close } = openAlone(client, at, ONE_DISPLAY, said => { now = said }); return close })
+  const its = $derived(now === undefined || 'why' in now ? undefined : now), held = $derived(its?.held)
+  const drawn = $derived(its?.definition?.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(its?.definition?.properties?.values?.is))
+  const readings = $derived(its === undefined || held === undefined ? [] : readingsOf(drawn, rows, shownBy(held), its.all, its.time, before))
   const ran = $derived((void readings, drawn === undefined || its === undefined ? undefined : ranOf(drawn, before, its.time)))
+  // After the page has it: an effect runs once it is drawn.
+  $effect(() => saysHow(screen, now, true))
 </script>
 
-<main aria-label={its === undefined ? undefined : String(its.held.parameters?.label ?? its.held.name)}>
+<main aria-label={held === undefined ? undefined : String(held.parameters?.label ?? held.name)}>
   {#if now !== undefined && 'why' in now}<p role="alert">{now.why}</p>
   {:else if its !== undefined}
-    {#if its.old}<p role="status">Old: this is what was so at {timeInWords(its.time, undefined)}. Nothing newer is told.</p>{/if}
-    <div class:old={its.old} class:both={drawn !== undefined && rows.length > 0}>
+    {#if its.old && screen === undefined}<p role="status">Old: this is what was so at {timeInWords(its.time, undefined)}. Nothing newer is told.</p>{/if}
+    <div class:old={its.old && screen === undefined} class:both={drawn !== undefined && rows.length > 0}>
       {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} time={its.time} />{/if}
       {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} fills />{/if}
       {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}

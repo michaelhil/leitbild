@@ -76,7 +76,13 @@ export type Client = {
   /** The sessions of this agent, and what it kept (87). */
   mine(): Promise<Answer>
   session(name: string): InSession
+  /** Nobody looks: from now on no view is told anything, and after `RESTS` real seconds the looks are closed too. What is held stays. */
+  rest(): void
+  /** Somebody looks again: the views are told at once what is so, and looks that were closed are opened from where they were. */
+  wake(): void
 }
+/** So many real seconds a look stays open while nobody looks: a camera that moves past rests a view too, and only for a moment. */
+export const RESTS = 30
 
 /** So many lines a watch holds; a look at a log, or with `since`, tells older ones. */
 export const HOLDS = 1000
@@ -132,6 +138,18 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
     return has
   }
 
+  // While nobody looks: `still`, no view is told; `closed`, the looks are closed too. Each watch does its part.
+  type Rests = { closes(): void; wakes(): void }
+  const watching = new Set<Rests>()
+  let resting: 'still' | 'closed' | undefined, turns = 0
+  const rest = (): void => {
+    if (resting !== undefined) return
+    resting = 'still'
+    const turn = turns += 1
+    void wait(RESTS).then(() => { if (turn === turns && resting === 'still') { resting = 'closed'; for (const each of watching) each.closes() } })
+  }
+  const wake = (): void => { if (resting === undefined) return; resting = undefined, turns += 1; for (const each of watching) each.wakes() }
+
   const session = (name: string): InSession => {
     let last: Promise<unknown> = Promise.resolve()
 
@@ -140,16 +158,20 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       if (!first.done) return first
       // A look that stays open is of one component (forms 10): here one for each place the role sees, but none inside another.
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
-      type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void }
+      type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void; rests?: true }
       const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
       const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false }
+      /** What the view was told last, and the lines it is still to be told. */
+      let known: ReadonlyMap<string, Held> = held.components, untold: readonly Line[] = []
 
       const tell = (written: readonly Line[]): void => {
         const now = new Map<string, Held>()
         for (const place of all) if (place.use !== undefined) allIn(place.name, place.use, now)
-        const changes = between(held.components, now)
-        held.components = now
-        told({ ...NONE, ...changes, written })
+        held.components = now, untold = [...untold, ...written]
+        if (resting !== undefined) return
+        const changes = between(known, now), lines = untold
+        known = now, untold = []
+        told({ ...NONE, ...changes, written: lines })
       }
       /** Holds lines it has not yet, and gives those. After a break the server tells all it has written since `anew`, and that stands in the
        *  place of what was held: a server that ended hard goes on from what it wrote last, and numbers come again (forms 7). */
@@ -172,7 +194,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           place.is = 'broken', place.why = why
           tell([])
           opened()
-          void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (!held.closed) open(place, tries + 1, opened) })
+          void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (held.closed) return; if (resting === 'closed' && place.use !== undefined) place.rests = true; else open(place, tries + 1, opened) })
         }
         const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(since === undefined ? {} : { since }) }, answer => {
           if (held.closed || place.is !== 'open') return
@@ -207,6 +229,17 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       }
       await Promise.all(all.map(place => new Promise<void>(opened => open(place, 0, opened))))
 
+      const rests: Rests = {
+        // One that breaks just now is not opened again before somebody looks.
+        closes: () => { for (const place of all) if (place.is === 'open') place.rests = true, place.close() },
+        wakes: () => {
+          tell([])
+          for (const place of all) if (place.rests) { delete place.rests; open(place, 0, () => undefined) }
+        },
+      }
+      watching.add(rests)
+      if (resting === 'closed') rests.closes()
+
       const oneIs = (is: Watch['is']): Place | undefined => all.find(place => place.is === is)
       // With several places the watch is over when each of them is: a role whose list lost one place still sees the others.
       const now = (): Watch['is'] => (all.every(place => place.is === 'over') ? 'over' : oneIs('broken') ? 'broken' : 'open')
@@ -216,7 +249,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         get why() { return now() === 'open' ? undefined : oneIs(now())?.why },
         get time() { return held.time }, get n() { return held.n }, get components() { return held.components }, get lines() { return held.lines },
         get faults() { return all.flatMap(place => place.faults) },
-        close: () => { held.closed = true; for (const place of all) place.close() },
+        close: () => { held.closed = true, watching.delete(rests); for (const place of all) place.close() },
       } as Watch
     }
 
@@ -245,7 +278,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
     }
   }
 
-  return { definition, session, start: scenario => send({ do: 'start', scenario }, 1), mine: () => whole({ do: 'look' }), definitions: (look = {}) => whole({ do: 'look at definitions', ...look }) }
+  return { definition, session, rest, wake, start: scenario => send({ do: 'start', scenario }, 1), mine: () => whole({ do: 'look' }), definitions: (look = {}) => whole({ do: 'look at definitions', ...look }) }
 }
 
 /** The answer to `mine`, taken apart: the sessions with the roles the agent has in each, what it kept, and the name it keeps under. */

@@ -12,6 +12,8 @@
   const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(definition.properties?.values?.is)), shown = $derived(shownBy(held))
   const before = nothingBefore(), readings = $derived(readingsOf(drawn, rows, shown, all, time, before))
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
+  /** The page in the frame is dressed as this one is. */
+  const { theme } = document.documentElement.dataset
   let frame = $state<HTMLIFrameElement>(), ready = $state(false), height = $state(320)
   const send = (said: ToDrawing): void => frame?.contentWindow?.postMessage(said, location.origin)
 
@@ -34,7 +36,7 @@
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
 <div class="both" class:old={broken !== undefined}>
   {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
-  {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/" style:height={`${height}px`}></iframe>{/if}
+  {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
 </div>
 

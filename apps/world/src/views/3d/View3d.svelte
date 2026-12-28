@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Answer, type Definition, type RoleForm, type SessionForm, scenarioOf } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
+  import { type Client, type InSession, type Screen, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
   import { addressOf } from '../scenario/address.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import Roles from '../scenario/Roles.svelte'
@@ -12,7 +12,7 @@
   import { EYE, type Eye, bodyOf, eyeOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
-  const { client, session, from: asked, component, ground }: { readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
+  const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
   type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
@@ -89,7 +89,7 @@
   $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
-    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }) })
+    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }), rate: () => screen?.rate, first: () => { drawn = true } })
     picture = made
     return () => { picture = undefined; made.end() }
   })
@@ -116,6 +116,15 @@
     if (hands !== undefined) press.preventDefault()
     presses(press.code, press.type === 'keydown')
   }
+  /** The picture stands; and the role the address says was refused, or is this agent's no more. */
+  let drawn = $state(false), had = false
+  $effect(() => {
+    if (watches.length > 0) had = true
+    if (wrong !== undefined && watches.length === 0) screen?.says('refused', wrong)
+    else if (watches.length === 0) { if (said !== undefined && (had || !said.done)) screen?.says(had ? 'ended' : 'refused', said.done ? said.told : said.why) }
+    else if (broken !== undefined) screen?.says('waiting')
+    else if (drawn) screen?.says('live')
+  })
   const PEDALS = [['KeyA', 'Left', '←'], ['KeyD', 'Right', '→'], ['KeyS', 'Brake, then back', '↓'], ['KeyW', 'Ahead', '↑']] as const
 </script>
 
@@ -124,7 +133,7 @@
 
 <div class="page">
   <div class="ground" bind:this={place}></div>
-  <aside>
+  {#if screen === undefined}<aside>
     {#if watches.length > 0}<strong>{timeInWords(time, about?.date)}</strong>{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. What you see stands still. Trying again.</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
@@ -142,7 +151,7 @@
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if ground.plain !== undefined}<p class="quiet">{ground.plain}</p>{/if}
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
-  </aside>
+  </aside>{/if}
   {#if handsFrom !== undefined}
     <div class="hands">
       {#each PEDALS as [key, name, sign] (key)}
