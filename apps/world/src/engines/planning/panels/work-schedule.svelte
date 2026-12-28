@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Chart from '../Chart.svelte'
   import Options from '../Options.svelte'
   import { chartOf, goalsIn, labelOf, optionsOf, pickedIn } from '../seen.ts'
+  import { untilItsTurn } from '../turn.ts'
 
   /** A schedule: what stands in its way, the option that is shown as a picture over time, and its options beside each other. */
   const given: PanelGiven = $props()
@@ -11,20 +13,27 @@
   const now = $derived(given.date === undefined ? undefined : Date.parse(given.date) + given.time * 1000)
   const chart = $derived(chartOf(given, given.held, by, now)), options = $derived(optionsOf(given, given.held)), task = $derived(pickedIn(given, given.held, picked)), shown = $derived(options.find(one => one.shown))
   const pick = (name: string): void => { picked = name; given.choose(name) }
-  /** Requests something, and keeps the sentences that are told. */
+  /** Whether it waits for another plan to be worked out; and which request is wanted: the last one, until nobody waits for it any more. */
+  let waits = $state(false), last = 0
+  const stopWaiting = (): void => { last += 1; busy = waits = false }
+  onDestroy(() => { last += 1 })
+  /** Requests something, again while another plan is worked out, and keeps the sentences that are told. What is refused the page itself says. */
   const ask = async (component: string, action: string, sent: Parameters<PanelGiven['request']>[2], about: string): Promise<void> => {
+    const mine = last += 1, isWanted = (): boolean => mine === last
     busy = true
     try {
-      const answer = await given.request(component, action, sent)
+      const answer = await untilItsTurn(() => given.request(component, action, sent), isWaiting => { if (isWanted()) waits = isWaiting; return isWanted() })
+      if (!isWanted()) return
       const list = answer.done ? (answer.tells as { readonly list?: readonly string[] } | undefined)?.list : undefined
       told = list === undefined ? undefined : { about, list }
-    } finally { busy = false }
+    } finally { if (isWanted()) busy = waits = false }
   }
 </script>
 
 <div class="schedule">
   <div class="line">
-    {#if given.may(given.held.name, 'work out')}<button type="button" disabled={busy} onclick={() => ask(given.held.name, 'work out', undefined, '')}>{busy ? 'Working …' : 'Work out'}</button>{/if}
+    {#if given.may(given.held.name, 'work out')}<button type="button" disabled={busy} onclick={() => ask(given.held.name, 'work out', undefined, '')}>{waits ? 'Waiting for its turn …' : busy ? 'Working …' : 'Work out'}</button>{/if}
+    {#if waits}<button type="button" onclick={stopWaiting}>Stop waiting</button>{/if}
     <button type="button" onclick={() => given.choose(given.held.name)}>Try something else …</button>
     {#if typeof is['worked out at'] === 'string'}<span class="quiet">Worked out at {is['worked out at'].slice(11, 16)}, session time</span>{/if}
   </div>

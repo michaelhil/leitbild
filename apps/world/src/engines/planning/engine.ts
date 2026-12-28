@@ -2,11 +2,13 @@
 // the options worked out by a solver, which it reaches by one port (solver.ts). Between two computings it holds only what it
 // read last; everything it needs to go on is in variables.
 import { solverForEngine } from '@leitbild/schedule'
-import type { CarriedOut, Computed, Data, EngineCode, Later, Named, Read, Refusal, Requested, Use, Variables } from '@leitbild/scenario'
+import { type CarriedOut, type Computed, type Data, type EngineCode, type Later, type Named, type Read, type Refusal, type Requested, type Use, type Variables, isRefusal } from '@leitbild/scenario'
+import { inTurn } from '../own-programs.ts'
 import { instantOf } from './hours.ts'
 import { type Said, keyIn, sameAs, saidOf } from './inputs.ts'
 import { optionsIn, otherwise, shownIn, tasksOf, toldOf, useOf, wholeOf } from './options.ts'
 import type { Problem, Question, Solver, WhatIf } from './solver.ts'
+import { waitsFor } from './turn.ts'
 
 const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
 const orRefuse = async <T extends object>(does: () => Later<T>, instead: string): Promise<T | Refusal> => {
@@ -57,11 +59,15 @@ const whatIfOf = (read: Read, { inputs }: Said, sent: Named<Data>): WhatIf | und
   }
 }
 
-export const planningOver = (begin: () => Solver): EngineCode => async started => {
+/** `begin`: is given what the solver tells the process of each program it starts. */
+export const planningOver = (begin: (began: (process: number) => void) => Solver): EngineCode => async started => {
   // Read once before a solver is begun: a schedule that cannot be read starts none.
   const unfit = await orRefuse(() => saidOf(started), MEND)
   if ('done' in unfit) return unfit
-  const solver = begin()
+  let tells: (process: number) => void = () => {}
+  const solver = begin(process => tells(process))
+  /** What starts a program of the solver: one plan at a time over the whole server, and whoever has to wait is told so. */
+  const solved = <T extends object>(read: Read, does: () => Promise<T>): Promise<T | Refusal> => inTurn(read, waitsFor, began => { tells = began; return does() })
   let last: { readonly now: string; readonly holds: string } | undefined, work: { readonly of: string; readonly is: Variables } | undefined
   const problemsOf = (said: Said): readonly Problem[] => [...said.problems, ...solver.check(said.inputs)]
   const momentOf = ({ inputs, holds }: Said) => ({ now: inputs.settings.dataDate, holds: JSON.stringify([...holds]) })
@@ -103,8 +109,10 @@ export const planningOver = (begin: () => Solver): EngineCode => async started =
     if (tried) return { done: true, told: 'It can be worked out as it is.' }
     const loose = optionsIn(read).filter(name => (read.component(name)!.variables['held as'] ?? null) === null), wholes = new Map(loose.map(name => [name, wholeOf(read, name)])), fresh = [...wholes].filter(([, whole]) => sameAs(whole.inputs, said.inputs))
     const top = read.component(read.engine)!, before = top.variables['worked out at'] as string | null | undefined
-    const { options, best } = await solver.workOut({ inputs: said.inputs, seconds: top.parameters.seconds as number, ...(whatIf === undefined ? {} : { variants: [whatIf] }), beside: whatIf !== undefined, before: fresh.map(([, { held }]) => held),
-      ...(before === undefined || before === null ? {} : { worked: instantOf(before, 'worked out at') }) })
+    const worked = await solved(read, () => solver.workOut({ inputs: said.inputs, seconds: top.parameters.seconds as number, ...(whatIf === undefined ? {} : { variants: [whatIf] }), beside: whatIf !== undefined, before: fresh.map(([, { held }]) => held),
+      ...(before === undefined || before === null ? {} : { worked: instantOf(before, 'worked out at') }) }))
+    if (isRefusal(worked)) return worked
+    const { options, best } = worked
     if (options.length === 0) return no('nothing was worked out', 'Ask again, or give it more seconds.')
     // An option that was there keeps its name; a new one gets the lowest number that is free.
     const names = new Map<string, string>(fresh.filter(([, { key }]) => options.some(one => one.key === key)).map(([name, { key }]) => [key, name]))
@@ -150,14 +158,19 @@ export const planningOver = (begin: () => Solver): EngineCode => async started =
         const { held, inputs } = wholeOf(read, name), ask = sent.ask as Question
         if ((ask === 'why it cannot be done') === (variables.is === 'fits')) return no(`${name}: ${variables.is as string}`, variables.is === 'fits' ? 'Ask "what sets the finish" or "why it starts then".' : 'Ask "why it cannot be done".')
         if (ask === 'why it starts then' && sent.task === undefined) return no('"task" says which task is asked about', 'Send "task".')
-        return { done: true, tells: { list: await solver.explain({ inputs, held, ask, ...(sent.task === undefined ? {} : { task: oneOf(sent.task as string) }) }) } }
+        const task = sent.task === undefined ? {} : { task: oneOf(sent.task as string) }, explains = (): Promise<readonly string[]> => solver.explain({ inputs, held, ask, ...task })
+        // Only for this one the solver tries something out, in a program.
+        const list = ask === 'what sets the finish' ? await solved(read, explains) : await explains()
+        return isRefusal(list) ? list : { done: true, tells: { list } }
       }
       case 'try': {
         if (variables.is !== 'fits') return no(`${name} has no hours to try it on`, 'Try it on an option that fits.')
         if (typeof sent.task !== 'string' || typeof sent.lasts !== 'number') return no('"task" and "lasts" say what is tried', 'Send both.')
         const key = oneOf(sent.task), lasts = sent.lasts, { held, inputs } = wholeOf(read, name), least = inputs.jobs.find(job => job.key === key)!.minimum?.value ?? 0
         if (lasts < least) return no(`${sent.task} must be given ${least} h at least`, `Try ${least} or more.`)
-        const { rows, breaks } = await solver.retime({ held, inputs: { ...inputs, jobs: inputs.jobs.map(({ duration: { range: _range, ...duration }, ...job }) => ({ ...job, duration: job.key === key ? { ...duration, value: lasts } : { ...duration, ...(_range === undefined ? {} : { range: _range }) } })) } })
+        const retimed = await solved(read, () => solver.retime({ held, inputs: { ...inputs, jobs: inputs.jobs.map(({ duration: { range: _range, ...duration }, ...job }) => ({ ...job, duration: job.key === key ? { ...duration, value: lasts } : { ...duration, ...(_range === undefined ? {} : { range: _range }) } })) } }))
+        if (isRefusal(retimed)) return retimed
+        const { rows, breaks } = retimed
         return { done: true, tells: { breaks, ...otherwise(toldOf(said, rows), tasks) } }
       }
       default: return no(`${name} has no action "${action}"`, 'Look at it: it says which it has.')

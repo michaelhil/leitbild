@@ -39,7 +39,7 @@
   },
   "actions": {
     "work out": {
-      "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed.",
+      "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed. The server works out one plan at a time: while it does another it refuses and says so, and the place of whoever requested this is kept for some seconds.",
       "with": {
         "label": { "means": "What the option is called that is tried.", "sort": "text" },
         "buys": { "means": "Only these may be bought; an empty list: nothing.", "sort": ["name"] },
