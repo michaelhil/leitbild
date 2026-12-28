@@ -29,10 +29,10 @@ export type Reader = {
 export const laid = <T extends object>(below: T | undefined, above: T | undefined): T | undefined =>
   (below === undefined ? above : above === undefined ? below : { ...below, ...above })
 const LAID = ['properties', 'parameters', 'variables', 'actions', 'visuals', 'engine', 'role', 'session'] as const
-type Says = Omit<Definition, 'form' | 'name' | 'means'>
+type Says = { readonly [name in (typeof LAID)[number]]?: object } & { readonly contains?: Named<Use | null> }
 /** Everything one text says, over everything another does: what stands under each of these names is laid together name by name. */
 const allOver = <T extends Says>(below: Says, above: T): T => tidy<T>({
-  ...below, ...above, ...Object.fromEntries(LAID.map(name => [name, laid<object>(below[name], above[name])])),
+  ...below, ...above, ...Object.fromEntries(LAID.map(name => [name, laid(below[name], above[name])])),
   contains: below.contains === undefined && above.contains === undefined ? undefined : containsOver(below.contains, above.contains),
 })
 /** What a use says, laid over what was said before: what it names again differs, null is "not there", and another `of` is a new

@@ -136,7 +136,7 @@ const cutTo = <T>(on: Inside, sent: LookSent, { written = [], ...answer }: Done,
 }
 /** One component above the limit is cut in what it contains, as a list is: `after` is a name in it, and the lines come last. */
 const cutOne = (on: Inside, sent: LookSent, answer: Done & { readonly seen: Seen }): Answer => {
-  const { after } = sent, { seen } = answer, all = Object.entries(seen.contains ?? {})
+  const { after } = sent, seen: Seen = answer.seen, all = Object.entries(seen.contains ?? {})
   if (after === undefined && sizeOf(answer) <= (on.limits.answer ?? Infinity)) return asSent(sent, answer)
   return cutTo(on, sent, answer, { ...seen, contains: {} }, all.slice(after === undefined ? 0 : all.findIndex(([name]) => name === after) + 1),
     some => (some.length === 0 ? seen : { ...seen, contains: Object.fromEntries(some) }), ([name]) => name)
