@@ -6,7 +6,8 @@ import { nameOn } from '../../../views/scenario/fan.ts'
 import { linesIn, onMap, onwardIn } from '../../../views/scenario/shown.ts'
 import { stateOf } from '../../../views/scenario/states.ts'
 import { followed, visualOf } from '../../../views/visuals.ts'
-import { marksIn } from '../drawings/marks.ts'
+import { REPORTED_STAGES } from '../../../plugins/fire/report.ts'
+import { followsOf, marksIn, signs } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { outcomeInWords, outcomesOf } from '../outcomes.ts'
@@ -283,4 +284,16 @@ test('on the map a unit says after its name in how long it is there, and where i
   const far = Number(arrives) - 600
   expect(at(far)).toBe(at(far + 1)); expect([at(far).arrivesIn, at(far + 300).arrivesIn, at(far + 580).arrivesIn, at(far + 700).arrivesIn]).toEqual(['10 min', '5 min', '20 s', '0 s'])
   expect(onwardIn(now.follows.onward)).toBe(onwardIn(now.follows.onward)); expect(onwardIn({ points: [] })).toBeUndefined()
+})
+test('the flame of a fire has a sign for each stage, and that of a report for each stage a unit can report', () => {
+  const visualOfMap = (name: string) => whole(name).visuals!.map!, fire = visualOfMap('fire/fire'), reports = visualOfMap('fire/reports')
+  for (const stage of whole('fire/fire').variables!.stage!['one of'] as string[]) expect(stateOf({ visual: fire, follows: followed(fire, { name: '/f', contains: [], variables: { stage } }) })).toBeDefined()
+  const list = REPORTED_STAGES.map(stage => ({ lon: 11, lat: 59, label: stage, symbol: 'flame', stage })), [first] = marksIn({ list })
+  expect(followsOf(first!, reports)).toEqual({ label: 'growing', symbol: 'flame', state: 'growing' })
+  for (const one of marksIn({ list })) expect(stateOf({ visual: reports, follows: followsOf(one, reports) })).toBeDefined()
+  const shown = (marks: Data) => [{ name: '/r', visual: reports, follows: { marks }, at: undefined, means: '' }]
+  expect(signs(shown({ list })).length).toBe(REPORTED_STAGES.length); expect(signs(shown({ list: list.slice(0, 1) })).map(({ says }) => says)).toEqual(['Fire grows']); expect(signs(shown({ list: [] }))).toEqual([])
+  // One without states, as the contacts of a side, has none.
+  const side = visualOfMap('dispatch/side')
+  expect([stateOf({ visual: side, follows: followsOf(first!, side) }), signs([{ name: '/s', visual: side, follows: { marks: { list } }, at: undefined, means: '' }])]).toEqual([undefined, []])
 })
