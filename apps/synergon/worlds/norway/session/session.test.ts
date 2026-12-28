@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, momentOf, shownOf } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, momentOf, roadsOf, shownOf } from "./visual.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -39,6 +39,21 @@ test("only what says a body and is somewhere is drawn; what the picture follows 
   expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), { map: { symbol: "car" } })).toBeUndefined(); expect(shownOf(held({ at: { lon: 11.4, lat: 59.1 } }), undefined)).toBeUndefined();
   expect(actionOf(CAR)).toBe("steer"); expect(actionOf({ "3d": { size: [1, 1, 1] } })).toBeUndefined();
   expect(momentOf(CAR, 12.37)).toBeCloseTo(12.3, 9); expect(momentOf(CAR, 12.3)).toBeCloseTo(12.3, 9); expect(momentOf(undefined, 12.37)).toBe(12.37);
+});
+
+test("the road a vehicle is on is taken only as the visual names it and as an edition calls a road; the engine's edition is the checksum of its list", () => {
+  const held = (more: Partial<Held>): Held => ({ name: "/roads/blue car", of: "traffic/vehicle", contains: [], ...more });
+  const ROAD: Visuals = { "3d": { size: [4.5, 1.8, 1.5], shows: { on: "on", along: "along" } } }, at = { lon: 11.39, lat: 59.125 };
+  expect(shownOf(held({ variables: { at, on: "4711:120", along: 37.5 } }), ROAD)!.on).toEqual({ road: "4711:120", along: 37.5 });
+  // off the road it says neither; a text that is no road of an edition, or no metres, is no road
+  expect(shownOf(held({ variables: { at } }), ROAD)!.on).toBeUndefined();
+  expect(shownOf(held({ variables: { at, on: "main street", along: 3 } }), ROAD)!.on).toBeUndefined();
+  expect(shownOf(held({ variables: { at, on: "4711:120" } }), ROAD)!.on).toBeUndefined();
+  // a visual that does not name them: the variables are not read
+  expect(shownOf(held({ variables: { at, on: "4711:120", along: 37.5 } }), { "3d": { size: [4.5, 1.8, 1.5] } })!.on).toBeUndefined();
+  expect(roadsOf({ "3d": { roads: { file: "maps/edition.json", checksum: "sha256:ab12" } } })).toBe("ab12");
+  expect(roadsOf({ "3d": { roads: { file: "maps/edition.json" } } })).toBeUndefined();
+  expect(roadsOf({ "3d": { size: [1, 1, 1] } })).toBeUndefined();
 });
 
 test("the moment drawn lies a little behind the newest time told, runs as fast as the session, and never goes back", () => {

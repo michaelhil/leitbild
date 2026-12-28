@@ -51,16 +51,30 @@ export class Line {
   private readonly known = new Map<string, Promise<Visuals | undefined>>();
   /** The proof of who the agent is, where the answer to the letting in gave one: a page of another site than the Host holds it itself and sends it with
    *  every message. A page of the Host's own site is given none: its browser holds it and adds it by itself. */
-  private proof?: string;
+  private proof: string | undefined;
+  /** Whether the agent is let in at another site than the page's: then the page asks for the proof in the answer and keeps it in the browser's own
+   *  store for this site, under the name of the site that lets in, so that the same visitor comes again. */
+  private readonly elsewhere: boolean; private readonly kept: string;
   /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page. */
-  constructor(private readonly messages: string, private readonly lettingIn: string) {}
+  constructor(private readonly messages: string, private readonly lettingIn: string) { const at = new URL(lettingIn, location.href); this.elsewhere = at.origin !== location.origin; this.kept = `proof of ${at.origin}`; }
   /** A socket at the address of the messages; `first` is sent when it is open, after the proof where the page holds one. */
-  private socket(first?: () => void) { const s = new WebSocket(new URL(this.messages, location.href).href.replace(/^http/, "ws")); s.onopen = () => { if (this.proof) s.send(this.proof); first?.(); }; return s; }
+  private socket(first?: () => void) { const s = new WebSocket(new URL(this.messages, location.href).href.replace(/^http/, "ws")); s.onopen = () => { if (this.proof) s.send(`Bearer ${this.proof}`); first?.(); }; return s; }
 
   /** Before the first message: the agent is let in. */
-  async letIn() { const a = await fetch(this.lettingIn, { method: "POST" }).then((r) => r.json() as Promise<Answer & { proof?: unknown }>, () => undefined); if (!a?.done) throw new Error(a?.why ?? "Nobody here lets you in now."); if (typeof a.proof === "string") this.proof = a.proof; }
+  async letIn() {
+    const had = this.elsewhere ? this.proof ?? localStorage.getItem(this.kept) ?? undefined : undefined;
+    const ask: RequestInit = this.elsewhere ? { method: "POST", headers: { "content-type": "application/json", ...(had ? { authorization: `Bearer ${had}` } : {}) }, body: JSON.stringify({ proof: "in the answer" }) } : { method: "POST" };
+    const a = await fetch(this.lettingIn, ask).then((r) => r.json() as Promise<Answer & { proof?: unknown }>, () => undefined); if (!a?.done) throw new Error(a?.why ?? "Nobody here lets you in now.");
+    if (typeof a.proof === "string") { this.proof = a.proof; if (this.elsewhere) localStorage.setItem(this.kept, a.proof); }
+  }
   async send(message: Message): Promise<Answer> {
-    try { return answerIn(await (await fetch(this.messages, { method: "POST", headers: { "content-type": "application/json", ...(this.proof ? { authorization: `Bearer ${this.proof}` } : {}) }, body: JSON.stringify(message) })).text()); }
+    const post = () => fetch(this.messages, { method: "POST", headers: { "content-type": "application/json", ...(this.proof ? { authorization: `Bearer ${this.proof}` } : {}) }, body: JSON.stringify(message) });
+    try {
+      let r = await post();
+      // A proof that proves nobody any more is dropped, the agent is let in anew, and the message goes once more.
+      if (r.status === 401 && this.proof) { this.proof = undefined; if (this.elsewhere) localStorage.removeItem(this.kept); await this.letIn(); r = await post(); }
+      return answerIn(await r.text());
+    }
     catch (e) { return { done: false, because: "server", why: `The server of the sessions was not reached: ${(e as Error).message}`, instead: "Try again when it can be reached." }; }
   }
   start(scenario: string) { return this.send({ do: "start", scenario }); }

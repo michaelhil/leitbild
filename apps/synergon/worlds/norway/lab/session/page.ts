@@ -17,7 +17,9 @@ async function open() {
   const line = new Line("/messages", "/letting-in"), joined = await join(line, { ...(session ? { session } : {}), ...(scenario ? { scenario } : {}), ...(ask.has("role") ? { role: ask.get("role")! } : {}) });
   // the address names the session and the cab from now on, so that loading the page again goes back to them and starts nothing new
   ask.delete("scenario"); ask.set("session", joined.session); ask.set("role", joined.cab); history.replaceState(null, "", `${location.pathname}?${ask}`);
-  const way = new InSession(line, joined); Object.assign(window, { inSession: way });
+  // which edition of the map this page draws: the engine's roads are laid under the vehicles only where they are of the same
+  const edition = fetch(`${files.facts}/edition.json`).then((r) => r.arrayBuffer()).then((b) => crypto.subtle.digest("SHA-256", b)).then((d) => [...new Uint8Array(d)].map((v) => v.toString(16).padStart(2, "0")).join(""));
+  const way = new InSession(line, joined, edition); Object.assign(window, { inSession: way });
   const page = await visit({ ...files, told: true }, [...ways, way]); await page.go(joined.at.east, joined.at.north, way.title);
 }
 open().catch(fails);

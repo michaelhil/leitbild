@@ -10,21 +10,28 @@
 //             to -1, which brakes and then backs
 //     shows   which variable or parameter each part of the picture follows
 //
-// Words this page will read, proposed and not read yet (they are this sort of view's own, as `size` is):
+// Words this page will read, agreed with the keeper of the model and not read yet (they are this sort of view's own, as `size` is):
 //     body    a body of the component library, in place of a box of `size`; `size` stays for a view that has no such body
-//     hands   which of the view's hands the action takes, and under which name; left out: `wheel` and `go`
-//     under shows:  on, along   the road or track it is on and the metres along it: the page reads its height there, on a bridge and in a tunnel
+//     hands   which of the view's hands the action takes: the view's name first, the name that is sent second. A hand goes over the limits of what
+//             is sent, nought at nought; left out: `wheel` and `go`
+//     track   of a component of its own in a train: its action that only tells the tracks ahead
+//     under shows:  on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
+//                               page reads its height there, on a bridge and in a tunnel, and only when it draws the edition the engine reads
 //                   lamps       which of its lamps are lit
-//                   sight       of what runs on told tracks: where it is on them, in place of `at`; with `track`, the action that tells the tracks ahead
+//                   sight       what is seen beside it: the trains near, the lamps and the barriers. Its own place is `at`, as for all else
 //   a car:    "3d": {"body": "road/patrol-car", "size": [4.5, 1.8, 1.5], "steps": 0.1, "action": "steer", "hands": {"wheel": "wheel", "go": "go"},
 //                    "shows": {"label": "label", "speed": "speed", "on": "road", "along": "along", "lamps": "lamps"}}
-//   a train:  "3d": {"body": "railway/electric-regional-train", "size": [105, 3.2, 4.3], "action": "set handle", "hands": {"go": "lever"}, "track": "track ahead",
-//                    "shows": {"label": "label", "speed": "speed", "sight": "sight"}}
+//   a train:  "3d": {"body": "railway/electric-regional-train", "size": [105.5, 3.2, 4.3],
+//                    "shows": {"label": "label", "speed": "speed", "on": "on", "along": "along", "sight": "sight"}}
+//             no action and no hands: the panel of its cab holds the handle, and the picture only draws
+//   and the component in it that tells the tracks ahead, which who only rides may request too:  "3d": {"track": "tell"}
 import type { Data, Held, Visuals } from "./line.ts";
 import { placeOf, type Place } from "./place.ts";
 
 /** A component as the page draws it at a moment: where it is, how fast it goes (m/s, under nought backing), and how long it is. */
-export interface Shown { name: string; place: Place; speed: number; length: number; label?: string }
+export interface Shown { name: string; place: Place; speed: number; length: number; label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On }
+/** A road by the number of its way, a colon, and where on the way the stretch begins; and the metres along it from its first point. */
+export interface On { road: string; along: number }
 const number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put. */
 export const dataOf = (held: Held, name: string): Data | undefined => held.variables?.[name] ?? held.parameters?.[name] ?? (name === "at" ? held.at : undefined);
@@ -34,9 +41,11 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const v = visuals?.["3d"], size = v?.size; if (!v || !Array.isArray(size) || !number(size[0]) || !(size[0] > 0)) return undefined;
   const place = placeOf(dataOf(held, "at")); if (!place) return undefined;
   const shows = (typeof v.shows === "object" && v.shows !== null ? v.shows : {}) as { readonly [name: string]: Data }, of = (name: string) => typeof shows[name] === "string" ? dataOf(held, shows[name]) : undefined;
-  const length = of("length"), speed = of("speed"), label = of("label");
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: number(length) && length > 0 ? length : size[0], ...(typeof label === "string" ? { label } : {}) };
+  const length = of("length"), speed = of("speed"), label = of("label"), road = of("on"), along = of("along");
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: number(length) && length > 0 ? length : size[0], ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}) };
 }
+/** The edition of the map an engine reads its roads from, where a visual says it: the checksum of the edition's list, without the word before it. */
+export const roadsOf = (visuals: Visuals | undefined): string | undefined => { const r = visuals?.["3d"]?.roads, c = typeof r === "object" && r !== null && !Array.isArray(r) ? (r as { readonly checksum?: Data }).checksum : undefined; return typeof c === "string" && c.startsWith("sha256:") ? c.slice(7) : undefined; };
 /** The action that hands request of it, if its visual names one. */
 export const actionOf = (visuals: Visuals | undefined): string | undefined => { const a = visuals?.["3d"]?.action; return typeof a === "string" ? a : undefined; };
 /** The moment a place told at `time` is of: its engine's last whole step. */

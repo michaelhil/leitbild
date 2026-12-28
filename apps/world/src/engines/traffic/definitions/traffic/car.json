@@ -4,11 +4,13 @@
   "means": "A car of the traffic itself, on its way from somewhere to somewhere. The engine takes it in when it comes and out when it is gone.",
   "variables": {
     "heading": { "sort": "number", "unit": "deg", "means": "where its front points, from true north" },
-    "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives" }
+    "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives" },
+    "on": { "sort": "text", "means": "the road it is on, called as the edition of the map calls it: the number of the way, a colon, and where on the way this stretch begins; not set where it is off the road" },
+    "along": { "sort": "number", "unit": "m", "means": "how far along that road it is, from the road's first point" }
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#5b6472", "shows": { "heading": "heading" } },
-    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#5b6472", "steps": 0.1 },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#5b6472", "steps": 0.1, "shows": { "speed": "speed", "on": "on", "along": "along" } },
     "text": { "shows": { "speed": "speed", "heading": "heading" } }
   }
 }

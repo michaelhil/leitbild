@@ -6,22 +6,21 @@
     "roads from": { "means": "Where the roads are from.", "is": "© OpenStreetMap contributors, under the Open Database License (ODbL) 1.0" },
     "leaves out": {
       "means": "What this traffic does not know of.",
-      "is": [ "People on foot", "Vehicles that another engine moves", "Roadworks, weather and light" ]
+      "is": [ "People on foot", "Vehicles that another engine moves", "Roadworks, weather and light", "The roads further than 300 metres beyond its area: a vehicle steered there drives free" ]
     }
   },
   "engine": {
     "code": "traffic",
     "moves": [ "traffic/car", "traffic/vehicle", "traffic/trip" ],
     "files": [
-      { "file": "traffic/roads/halden.json", "checksum": "sha256:b2a7d6b52beed1bcd2ea60fac1c3fe69fbbcaabd0f88179422cee3f36e08321c" },
-      { "file": "traffic/roads/moss.json", "checksum": "sha256:4dd3fd90f611defc3a93e5f608cf1d57e0de8e06218a0b66f4221bd5cdb141d1" }
+      { "file": "traffic/roads/norway-small/edition.json", "checksum": "sha256:5f8a9c70301a45e4dc91a2b00781071863f848fd67bcb16388d8a70f3d0b3b12", "list": true }
     ]
   },
   "takes": [ "traffic/car", "traffic/vehicle", "traffic/trip" ],
   "parameters": {
     "level": { "means": "How many cars of its own there are. Read when the engine starts.", "is": "normal", "one of": [ "light", "normal", "busy" ] },
     "area": {
-      "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). One of its files of roads has to have the whole area. Read when the engine starts.",
+      "means": "Where its own cars drive: the middle of the area (\"lon\", \"lat\") and how many metres from it (\"radius\"). The edition of the map among its files has to have roads there. Read when the engine starts.",
       "sort": "data"
     },
     "seed": { "means": "Any text: the same text gives the same traffic, and another text other traffic. Read when the engine starts.", "is": "roads" }
@@ -32,6 +31,11 @@
       "sort": "data",
       "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs",
       "for": ["engine"]
+    }
+  },
+  "visuals": {
+    "3d": {
+      "roads": { "file": "traffic/roads/norway-small/edition.json", "checksum": "sha256:5f8a9c70301a45e4dc91a2b00781071863f848fd67bcb16388d8a70f3d0b3b12", "list": true }
     }
   }
 }
