@@ -27,8 +27,8 @@
         "Where each number in LFR01-OUTLET comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what each controller goes by in which reading each controller follows.",
         "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at full load, at 30 % load and with one lead pump stopped (lfr-1-outlet.test.ts).",
         "No person has worked through this procedure yet, inside or outside the project.",
-        "When one gives no reading: A thermometer can also fail so that it gives no reading at all. Then nobody has to find out which is wrong; the other is taken if it agrees with the assemblies. The rods stand still as long as they follow the silent one: what happens meanwhile.",
-        "One left is a weak place. The trip at 590 °C then rests on one thermometer. If that one reads too low as well, no trip comes in time. The simulation does not play the two together: it refuses a silent thermometer beside one that reads wrong.",
+        "**When one gives no reading:** A thermometer can also fail so that it gives no reading at all. Then nobody has to find out which is wrong; the other is taken if it agrees with the assemblies. The rods stand still as long as they follow the silent one: what happens meanwhile.",
+        "**One left is a weak place.** The trip at 590 °C then rests on one thermometer. If that one reads too low as well, no trip comes in time. The simulation does not play the two together: it refuses a silent thermometer beside one that reads wrong.",
         "Neither is right can be played with both silent. More than 10 % power, and the reactor trips after 60 seconds."
       ]
     }
@@ -52,7 +52,7 @@
         ],
         "because": [
           "Two thermometers that differ say that one of them is wrong, and never which. A third reading decides: the mean of what the fuel assemblies' own thermometers show. No fault of A or B touches it.",
-          "In the model it is exactly right. In a real plant it would be off by something too. By how much is not known to us (no source found), so the procedure takes 2 °C for \"the same\". The alarm comes at 5 °C, so the wrong one is then well outside that.",
+          "**In the model it is exactly right.** In a real plant it would be off by something too. By how much is not known to us (no source found), so the procedure takes 2 °C for \"the same\". The alarm comes at 5 °C, so the wrong one is then well outside that.",
           "That each assembly has a thermometer of its own is our own choice. The protection of this plant needs it anyway: only so can it see one assembly that gets too little lead.",
           "The hot pool would not do as the third reading. It always lies a little below the core outlet, by more at low load or with a pump stopped, and it follows a change late. So it differs from the core outlet with nothing wrong."
         ],
@@ -172,7 +172,7 @@
           "B, too high: the rods follow A; the lead really leaves at 550 °C.",
           "B, too high: the rods follow B; the lead really leaves at 535 °C.",
           "Neither the trip at 590 °C nor the alarm for hot cladding at 600 °C comes in any of these. So nothing but the readings helps.",
-          "Protection goes by the higher of the two. One that reads low therefore delays no trip. One that reads 30 °C high brings it sooner: a turbine trip then trips the reactor as well, because it lifts the outlet to 574 °C for a moment. That is the safe side, and one more reason to have it changed."
+          "**Protection goes by the higher of the two.** One that reads low therefore delays no trip. One that reads 30 °C high brings it sooner: a turbine trip then trips the reactor as well, because it lifts the outlet to 574 °C for a moment. That is the safe side, and one more reason to have it changed."
         ],
         "reads": {
           "list": [
@@ -221,7 +221,7 @@
           "B, too high: the rods follow A; the lead really leaves at 550 °C.",
           "B, too high: the rods follow B; the lead really leaves at 535 °C.",
           "Neither the trip at 590 °C nor the alarm for hot cladding at 600 °C comes in any of these. So nothing but the readings helps.",
-          "Protection goes by the higher of the two. One that reads low therefore delays no trip. One that reads 30 °C high brings it sooner: a turbine trip then trips the reactor as well, because it lifts the outlet to 574 °C for a moment. That is the safe side, and one more reason to have it changed."
+          "**Protection goes by the higher of the two.** One that reads low therefore delays no trip. One that reads 30 °C high brings it sooner: a turbine trip then trips the reactor as well, because it lifts the outlet to 574 °C for a moment. That is the safe side, and one more reason to have it changed."
         ],
         "reads": {
           "list": [
@@ -316,9 +316,9 @@
         ],
         "because": [
           "Changing a thermometer is work out in the plant, so there is no control for it here. In an exercise a message says when it is done, if it is done at all. The run ends before that: once the rods follow the right one, nothing is urgent any more. A new thermometer shows the right temperature at once. The regulating rods may then stay on either.",
-          "The pace is our own: 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
-          "While B climbs, the display can say \"RX TRIP\" with some minutes beside it. The protection goes by the higher of the two, and the minutes are what is left if the reading went on as it goes. Here it stops at 30 °C too much, 10 below the trip.",
-          "A wrong choice shows at once in the procedure, and nowhere else. The steps test the chosen thermometer against the assemblies, so a wrong one gets a red mark. No new alarm comes: the lead goes to 565 or 535 °C and stays there."
+          "**The pace is our own:** 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
+          "**While B climbs, the display can say \"RX TRIP\" with some minutes beside it.** The protection goes by the higher of the two, and the minutes are what is left if the reading went on as it goes. Here it stops at 30 °C too much, 10 below the trip.",
+          "**A wrong choice shows at once in the procedure, and nowhere else.** The steps test the chosen thermometer against the assemblies, so a wrong one gets a red mark. No new alarm comes: the lead goes to 565 or 535 °C and stays there."
         ]
       },
       "contains": {

@@ -64,15 +64,15 @@
         ],
         "because": [
           "The start begins where LFR01-TRIP ends: lead at 390 to 410 °C, trip reset. The unit refuses to draw the shutdown rods with lead below 380 °C anywhere, because colder lead makes the reactor livelier and leaves less room to freezing. Open air dampers cost some heat, at most 0.65 MW, and make sure that a trip in the middle of the start finds its cooling without a hand.",
-          "Core inlet and bottom of the pool must agree. Once the rods are automatic they go by one of the two. If that one reads 30 °C too high, the core outlet stays at 535 °C, below the 540 at which a start ends (seen: ten hours, and no end). Which one is wrong the cold pool tells. Step 9 puts the rods on thermometer A at the core outlet, if the assemblies agree with it. If A is wrong, have it changed first: with the rods on B this procedure does not go on.",
-          "All eight steam generators should be in service. While the lead is held on the third day no feedwater flows. So nothing but its card and the box \"The unit now\" shows that one is isolated. The start was worked by its rules with some of them isolated (seen, 26 December 2026). None tripped and no alarm came, and the core outlet was at 540 °C after 5 hours and 48 minutes each time. But the generator gives less than is asked for:",
+          "**Core inlet and bottom of the pool must agree.** Once the rods are automatic they go by one of the two. If that one reads 30 °C too high, the core outlet stays at 535 °C, below the 540 at which a start ends (seen: ten hours, and no end). Which one is wrong the cold pool tells. Step 9 puts the rods on thermometer A at the core outlet, if the assemblies agree with it. If A is wrong, have it changed first: with the rods on B this procedure does not go on.",
+          "**All eight steam generators should be in service.** While the lead is held on the third day no feedwater flows. So nothing but its card and the box \"The unit now\" shows that one is isolated. The start was worked by its rules with some of them isolated (seen, 26 December 2026). None tripped and no alarm came, and the core outlet was at 540 °C after 5 hours and 48 minutes each time. But the generator gives less than is asked for:",
           "None: step 11, asks for 12 to 18 mw 14.0 MW; 30 mw asked for 29.4 MW; 34 mw asked for 34.0 MW; full load asked for 57.5 MW.",
           "One (3): step 11, asks for 12 to 18 mw 13.5 MW; 30 mw asked for 26.7 MW; 34 mw asked for 30.2 MW; full load asked for 49.6 MW.",
           "Two (3 and 4, or 5 and 8): step 11, asks for 12 to 18 mw 12.5 MW; 30 mw asked for 22.3 MW; 34 mw asked for 25.3 MW; full load asked for not tried.",
           "Four (1 to 4): step 11, asks for 12 to 18 mw 7.2 MW; 30 mw asked for 14.3 MW; 34 mw asked for not tried; full load asked for 26.7 MW.",
           "The last column was seen with 60 MW asked for. Since 27 December 2026 no more than full load, 57.8 MW, can be asked for. With none isolated that gives the same; the rows with steam generators isolated were not run again with 57.8 MW, and can come out a little lower.",
           "So with one isolated Step 12 asks for 34 MW. With two the generator did not reach the 28 MW at which Step 12 ends, neither with 30 nor with 34 MW asked for. With four it did not reach the 12 MW of Step 11 within an hour. That a unit with two or more isolated is not started is our own choice: the plant would allow it.",
-          "Who permits a start is not asked here. In a real plant somebody has to, after the cause of the trip is understood."
+          "**Who permits a start is not asked here.** In a real plant somebody has to, after the cause of the trip is understood."
         ],
         "reads": {
           "list": [
@@ -328,7 +328,7 @@
           "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
           "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
           "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
-          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+          "**While rods move, the start-up rate misleads.** On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [
@@ -400,7 +400,7 @@
           "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
           "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
           "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
-          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+          "**While rods move, the start-up rate misleads.** On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [
@@ -472,7 +472,7 @@
           "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
           "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
           "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
-          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+          "**While rods move, the start-up rate misleads.** On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [
@@ -544,7 +544,7 @@
           "48 %: below critical 48 pcm; low-range count, 2 minutes after the rods stand 476, still rising slowly.",
           "The counts are seen, with lead at 398 °C. The procedure takes 60 to 85, 105 to 155, 190 to 310 and 300 to 1,000. That leaves room for lead from 390 to 410 °C, which moves the critical place by 0.7 % either way: 17 pcm.",
           "The rods move 1 % in 13 seconds. The procedure lets them stand for 2 minutes before a count is read, and 3 before the reactor is called critical.",
-          "While rods move, the start-up rate misleads. On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
+          "**While rods move, the start-up rate misleads.** On the way from 40 to 45 % it shows up to 0.20, and the reactor is still far from critical (seen)."
         ],
         "reads": {
           "list": [

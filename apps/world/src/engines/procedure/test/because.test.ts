@@ -10,6 +10,7 @@ import type { Data, Definition, Named, Use } from '@leitbild/scenario'
 import { allIn, laidOver } from '@leitbild/view'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { start } from '../../plant/test/definitions.ts'
+import { LINES, SPARE, isLong, titled } from '../../../views/scenario/long.ts'
 import { engine as procedure } from '../engine.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
@@ -51,7 +52,7 @@ test('the panel shows both reasons closed, that of the step before its ways, and
     const follows = Object.fromEntries(Object.entries(shows).flatMap(([name, of]) => { const is = held.parameters?.[of] ?? held.variables?.[of]; return is === undefined || is === null ? [] : [[name, is]] }))
     return render(Panel, { props: { held, follows, all, definitions: new Map(), definition, visual: definition.visuals!.panel, lines: [], time: 0, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }) } as never }).body.replace(/<!--[\s\S]*?-->/g, '')
   }
-  const closed = (title: string, paragraphs: readonly string[]): RegExp => new RegExp(`<details><summary>${title}</summary><div[^>]*>${paragraphs.map(one => `<p[^>]*>${one}</p>`).join('')}</div></details>`)
+  const closed = (title: string, paragraphs: readonly string[]): RegExp => new RegExp(`<details><summary>${title}</summary><div[^>]*><div[^>]*>${paragraphs.map(one => `<p[^>]*>${one}</p>`).join('')}</div></div>\\s*</details>`)
   expect(await drawn()).toMatch(closed('Where its limits come from', OF_ALL)); expect(await drawn()).not.toContain('<summary>Why<')
   await act('/procedure', 'begin')
   const first = await drawn()
@@ -62,4 +63,10 @@ test('the panel shows both reasons closed, that of the step before its ways, and
   // A step without a reason has nothing to open.
   await act('/procedure/power', 'confirm', { way: 'on', why: 'to see' })
   expect(await drawn()).toContain('Close it'); expect(await drawn()).not.toContain('<summary>Why<')
+})
+
+test('a title at the beginning of a reason stands apart from its text; a text is cut by its height on the page, and not for a few lines', () => {
+  expect([titled('**Too hot.** It cools.'), titled('**Why: so:** It cools.'), titled('It cools. **Not** a title.')]).toEqual([
+    { title: 'Too hot', text: 'It cools.' }, { title: 'Why: so', text: 'It cools.' }, { text: 'It cools. **Not** a title.' }])
+  expect([isLong(LINES * 20, 20), isLong((LINES + SPARE) * 20, 20), isLong((LINES + SPARE) * 20 + 1, 20), isLong(0, 20), isLong(900, 0)]).toEqual([false, false, true, false, false])
 })

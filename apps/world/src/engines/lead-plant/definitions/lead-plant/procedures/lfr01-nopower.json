@@ -53,13 +53,13 @@
           "7. IF the dampers do not move at all, THEN they are stuck. Tell the person in charge how many hours are left."
         ],
         "because": [
-          "Dampers: What the air takes from lead of 400 °C, with air of 15 °C outside, reckoned from the law of the air path:",
+          "**Dampers:** What the air takes from lead of 400 °C, with air of 15 °C outside, reckoned from the law of the air path:",
           "Heat to the air: 100 % 563 kW; 60 % 512; 40 % 467; 20 % 386; 10 % 309; 5 % 246; 0 % 99.",
           "The decay heat, reckoned by the same rule as in the plant:",
           "Decay heat: 1 760 kW; 2 611; 3 533; 4 481; 5 442; 7 387.",
           "Where the two agree, the lead stays as warm as it is: near 74 % after three days, 46 % after four, 32 % after five. 100 kW too much or too little move all lead by about 1.3 °C an hour. So nothing here is urgent, and a wrong setting shows only after hours.",
           "By motor the dampers take a minute for the full way, by hand ten.",
-          "Cold and hot lead: 380 °C is the unit's alarm for cold lead, 53 °C above freezing. 480 °C is its alarm for lead that is too hot after a trip. Two alarms come hours earlier. \"Lead near cold limit\" comes when \"Hot or frozen\" reckons less than 8 hours to 380 °C, and \"Lead near hot limit\" when it reckons less than 8 hours to 480 °C. When the cold pool reaches 480 °C, a link melts and the air dampers open by themselves. The alarm \"Heat opened dampers\" says so. The alarm \"Lead too hot after the trip\" stands until all lead outside the hot pool is below 480 °C again. Nobody can hold them shut while the pool is that hot; colder, a person can wind them back. The hottest lead is there about an hour earlier (seen).",
+          "**Cold and hot lead:** 380 °C is the unit's alarm for cold lead, 53 °C above freezing. 480 °C is its alarm for lead that is too hot after a trip. Two alarms come hours earlier. \"Lead near cold limit\" comes when \"Hot or frozen\" reckons less than 8 hours to 380 °C, and \"Lead near hot limit\" when it reckons less than 8 hours to 480 °C. When the cold pool reaches 480 °C, a link melts and the air dampers open by themselves. The alarm \"Heat opened dampers\" says so. The alarm \"Lead too hot after the trip\" stands until all lead outside the hot pool is below 480 °C again. Nobody can hold them shut while the pool is that hot; colder, a person can wind them back. The hottest lead is there about an hour earlier (seen).",
           "Both limits are for the worst place, not for the mean. The coldest lead lies at the bottom of the pool or behind a steam generator. The difference to the mean is a few degrees once no water flows."
         ],
         "reads": {

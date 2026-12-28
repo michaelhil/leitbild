@@ -2,6 +2,8 @@
   import { type Data, timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
+  import Long from '../../../views/scenario/Long.svelte'
+  import { titled } from '../../../views/scenario/long.ts'
   import { inside as within, namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords } from '../../../views/visuals.ts'
   import { unreadOf } from './unread.ts'
@@ -49,7 +51,7 @@
 {/snippet}
 
 {#snippet reasons(title: string, paragraphs: readonly string[])}
-  {#if paragraphs.length > 0}<details><summary>{title}</summary><div class="reasons">{#each paragraphs as paragraph, i (i)}<p>{paragraph}</p>{/each}</div></details>{/if}
+  {#if paragraphs.length > 0}<details><summary>{title}</summary><Long>{#each paragraphs as paragraph, i (i)}{@const said = titled(paragraph)}{#if said.title !== undefined}<h4>{said.title}</h4>{/if}<p>{said.text}</p>{/each}</Long></details>{/if}
 {/snippet}
 
 <header><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
@@ -64,13 +66,13 @@
   {#if lines.length > 0}
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
-  {#if otherwise.length > 0}<details><summary>If something is not so</summary><ul>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
+  {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
   {#key now.name}{@render reasons('Why', because)}{/key}
   {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
     <section aria-label={said(way, 'label')}>
       <strong>{said(way, 'label')}</strong> <span class="quiet">{MET[String(way.variables?.met)]}</span>
-      {#if said(way, 'because')}<p class="quiet">{said(way, 'because')}</p>{/if}
+      {#if said(way, 'because')}<Long><p class="quiet">{said(way, 'because')}</p></Long>{/if}
       {#if way.contains.length > 0}<table><tbody>{#each inside(way) as check (check.name)}{@render checked(check, 0)}{/each}</tbody></table>{/if}
       {#each (way.parameters?.['to judge'] ?? []) as readonly string[] as line, i (i)}<p>Yours to judge: {line}</p>{/each}
       {#if may(now.name, 'confirm')}<div><button type="button" onclick={() => confirm(now.name, last(way.name))}>Confirm and go this way</button></div>{/if}
@@ -81,7 +83,7 @@
     {#if ways.length === 0}<div><button type="button" onclick={() => confirm(now.name)}>Confirm</button></div>{/if}
   {/if}
 {/if}
-{#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></details>{/if}
+{#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><Long><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}
 {@render reasons('Where its limits come from', limits)}
 {#if steps.some(step => typeof step.variables?.['over at'] === 'number')}
   <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date, time)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
@@ -91,6 +93,6 @@
 <style>
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } select { max-width: 100%; }
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
-  .reasons { display: grid; gap: 6px; padding-top: 4px; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
+  h4 { font-size: 13px; margin: 6px 0 0; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 2px 8px 2px 0; text-align: left; font-weight: 400; vertical-align: top; }
 </style>

@@ -27,7 +27,7 @@
         "Where each number in LFR01-INLET comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what each controller goes by in which reading each controller follows.",
         "\"Seen\" marks a figure from a run of the model on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone for both thermometers, at 100, 50 and 30 % load, with one lead pump stopped, and with a turbine trip in the middle of it (lfr-1-inlet.test.ts).",
         "No person has worked through this procedure yet, inside or outside the project.",
-        "The one that looks perfect is the wrong one: A person expects 420 °C at the core inlet. The feedwater does too: it holds the reading in use near 420 °C, whatever that reading is worth. Seen at full load, with the core inlet reading too low and in use:",
+        "**The one that looks perfect is the wrong one:** A person expects 420 °C at the core inlet. The feedwater does too: it holds the reading in use near 420 °C, whatever that reading is worth. Seen at full load, with the core inlet reading too low and in use:",
         "1: core inlet, wrong 419 °C; bottom of the pool, right 420 °C; cold pool 421 °C.",
         "6: core inlet, wrong 417 °C; bottom of the pool, right 423 °C; cold pool 423 °C.",
         "15: core inlet, wrong 416 °C; bottom of the pool, right 431 °C; cold pool 431 °C.",
@@ -35,10 +35,10 @@
         "90: core inlet, wrong 413 °C; bottom of the pool, right 443 °C; cold pool 444 °C.",
         "For the first twenty minutes the wrong one hardly moves, and the right one climbs away. That is why the procedure says: do not go by 420 °C.",
         "With the other fault it is the other way round. The bottom of the pool reads too high, nothing goes by it, and every other reading stays as it was. Then there is nothing to switch.",
-        "With a turbine trip on top: By itself the fault reaches no limit. A turbine trip lifts the core outlet for a moment, and it now starts from 565 °C. Seen at full load, with the core inlet 30 °C too low and in use: the outlet rises to 589 °C, and the reactor trips at 590. The hottest cladding reaches 613 °C and passes its alarm at 600. The reactor did not trip in this run, but one degree more and it would. That is why the wrong one should not stay in use, though nothing is urgent.",
-        "Why not take feedwater and rods by hand? It would work, and it takes something away. With the rods by hand nothing brings the power down after a turbine trip, so the reactor trips. After that trip the feedwater stays where the hand left it. The switch keeps both controllers.",
-        "When one gives no reading: A thermometer can also fail so that it gives no reading at all. Then the other is taken, if it is within 4 °C of the cold pool. As long as the silent one is in use, the regulating rods stand still, and the feedwater follows the load without its correction: what happens meanwhile.",
-        "With both silent nothing trips the reactor. The core outlet still has its own two thermometers, and its trip goes by them. The procedure asks to leave the load as it is, because the rods do not follow a change.",
+        "**With a turbine trip on top:** By itself the fault reaches no limit. A turbine trip lifts the core outlet for a moment, and it now starts from 565 °C. Seen at full load, with the core inlet 30 °C too low and in use: the outlet rises to 589 °C, and the reactor trips at 590. The hottest cladding reaches 613 °C and passes its alarm at 600. The reactor did not trip in this run, but one degree more and it would. That is why the wrong one should not stay in use, though nothing is urgent.",
+        "**Why not take feedwater and rods by hand?** It would work, and it takes something away. With the rods by hand nothing brings the power down after a turbine trip, so the reactor trips. After that trip the feedwater stays where the hand left it. The switch keeps both controllers.",
+        "**When one gives no reading:** A thermometer can also fail so that it gives no reading at all. Then the other is taken, if it is within 4 °C of the cold pool. As long as the silent one is in use, the regulating rods stand still, and the feedwater follows the load without its correction: what happens meanwhile.",
+        "**With both silent nothing trips the reactor.** The core outlet still has its own two thermometers, and its trip goes by them. The procedure asks to leave the load as it is, because the rods do not follow a change.",
         "One way of the procedure cannot be played: \"Not clear after 15 minutes\" with two readings, because the simulation makes only one thermometer wrong at a time. With both silent it can."
       ]
     }
@@ -73,7 +73,7 @@
           "The right one: how far from the cold pool at most 2.5 °C.",
           "The wrong one: how far from the cold pool at least 5.9 °C.",
           "The live check takes 4 °C, between the two.",
-          "After a turbine trip wait ten minutes. The lead at the bottom follows the cold pool some minutes later. The two then lie up to 13 °C apart, and more than 2 °C for 8 minutes. In that time the wrong one can be the nearer. After a stopped lead pump or an isolated steam generator it takes less than 3 minutes, after a change of load it never happens."
+          "**After a turbine trip wait ten minutes.** The lead at the bottom follows the cold pool some minutes later. The two then lie up to 13 °C apart, and more than 2 °C for 8 minutes. In that time the wrong one can be the nearer. After a stopped lead pump or an isolated steam generator it takes less than 3 minutes, after a change of load it never happens."
         ],
         "reads": {
           "list": [
@@ -194,7 +194,7 @@
           "50 %: wrong by 30 °c, and in use the same; lead leaves at 535 °C; lead enters at 405 °C; output 28.3 MW in place of 28.9.",
           "Any of these: wrong by 30 °c, and in use the right one in use; lead leaves at 550 °C; lead enters at 420 °C; output as asked.",
           "These are seen. Each was reckoned by hand as well, within 2 °C and 2 %; the reckoning stands in the test.",
-          "Every thermometer at the core outlet agrees while this happens. A, B and the assemblies all show 565 °C, and that is true. So the alarm about the core outlet stays silent.",
+          "**Every thermometer at the core outlet agrees while this happens.** A, B and the assemblies all show 565 °C, and that is true. So the alarm about the core outlet stays silent.",
           "What still goes by the true lead, not by either thermometer: the reckoning of the coldest and hottest lead, the hottest cladding, the slag at the core inlet, and the lead heaters with thermometers of their own. That is a simplification of the model. After a trip nothing goes by these two: the feedwater then holds the mean of all lead. Only the alarm \"Lead cold at the bottom of the pool\" reads one of them, and the alarms for the cold pool and for the steam generators come before it."
         ],
         "reads": {
@@ -250,7 +250,7 @@
           "50 %: wrong by 30 °c, and in use the same; lead leaves at 535 °C; lead enters at 405 °C; output 28.3 MW in place of 28.9.",
           "Any of these: wrong by 30 °c, and in use the right one in use; lead leaves at 550 °C; lead enters at 420 °C; output as asked.",
           "These are seen. Each was reckoned by hand as well, within 2 °C and 2 %; the reckoning stands in the test.",
-          "Every thermometer at the core outlet agrees while this happens. A, B and the assemblies all show 565 °C, and that is true. So the alarm about the core outlet stays silent.",
+          "**Every thermometer at the core outlet agrees while this happens.** A, B and the assemblies all show 565 °C, and that is true. So the alarm about the core outlet stays silent.",
           "What still goes by the true lead, not by either thermometer: the reckoning of the coldest and hottest lead, the hottest cladding, the slag at the core inlet, and the lead heaters with thermometers of their own. That is a simplification of the model. After a trip nothing goes by these two: the feedwater then holds the mean of all lead. Only the alarm \"Lead cold at the bottom of the pool\" reads one of them, and the alarms for the cold pool and for the steam generators come before it."
         ],
         "reads": {
@@ -340,8 +340,8 @@
         "cautions": ["The thermometer is changed out in the plant. In an exercise a message can say when that is done."],
         "because": [
           "Changing a thermometer is work out in the plant, so there is no control for it here. In an exercise a message says when it is done, if it is done at all. The run ends before that: once the plant goes by the right one, nothing is urgent any more. A new thermometer shows the right temperature at once, and the switch may then stay on either.",
-          "The pace is our own: 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
-          "Before a start. If the one in use reads more than 20 °C too high, the core outlet stops short of the 540 °C at which a start ends. Seen with 30 °C: it stays at 535 °C for as long as one waits. So LFR01-START asks in its first step that the two agree."
+          "**The pace is our own:** 1 °C a minute, so that it shows within an exercise. We judge that a real thermometer drifts far more slowly; no source found.",
+          "**Before a start.** If the one in use reads more than 20 °C too high, the core outlet stops short of the 540 °C at which a start ends. Seen with 30 °C: it stays at 535 °C for as long as one waits. So LFR01-START asks in its first step that the two agree."
         ]
       },
       "contains": {
