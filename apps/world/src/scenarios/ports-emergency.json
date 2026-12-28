@@ -40,7 +40,7 @@
           "exercise/channel",
           "exercise/fires/reports",
           "guide/card",
-          "moments/card"
+          "moments/card", "moments/speed"
         ],
         "requests": [
           "exercise/horten-harbour",
@@ -59,7 +59,7 @@
           "exercise/roads",
           "exercise/channel",
           "guide/card",
-          "moments/card"
+          "moments/card", "moments/speed"
         ]
       },
       "connected": ["exercise/channel"]
@@ -353,6 +353,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "hall-fire": {
           "of": "tools/moment",
           "parameters": {
@@ -502,7 +503,7 @@
           "parameters": {
             "number": 1,
             "label": "Send units",
-            "say": "Calls come in on the desk and on the map. Choose a call to read what it needs, tick the units for it and send them; a unit is also ordered from its own card. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "Calls come in on the desk and on the map. Choose a call to read what it needs, tick the units for it and send them; a unit is also ordered from its own card. Fire engines and patrol cars stay at a call until you close it. To hold a unit ready, order it to Halden harbour. You set the speed yourself, at the top."
           }
         },
         "train": {

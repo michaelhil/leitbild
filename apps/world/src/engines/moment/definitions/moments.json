@@ -2,8 +2,8 @@
   "form": "definition/1",
   "name": "tools/moments",
   "means": "What happens at stated times. It contains moments, and when the time of one has come it requests what that one names, and tells its text on the card. Moments that nobody may read before they come lie in files that the definition of the engine names, each file as what stands under contains: it takes each in, under its name, when it comes. Before that it tells only how many there are, also to whoever leads.",
-  "engine": { "code": "moment", "moves": ["tools/moment", "tools/moments/card"] },
-  "takes": ["tools/moment", "tools/moments/card"],
+  "engine": { "code": "moment", "moves": ["tools/moment", "tools/moments/card", "tools/moments/speed"] },
+  "takes": ["tools/moment", "tools/moments/card", "tools/moments/speed"],
   "parameters": {
     "role": { "sort": "name", "means": "the role it takes and requests from, in the scenario it is in" }
   },

@@ -121,6 +121,11 @@ const deskSees = async ({ act, look, uses, moments }: Pick<Awaited<ReturnType<ty
   const fires = uses.has('/exercise/fires')
   for (const seen of fires ? ['/exercise/calls', '/exercise/fires/reports'] : ['/exercise']) expect((await look(seen, '/desk')).done).toBe(true)
   for (const [faults] of [...uses].filter(([, use]) => use.of === 'plant/faults')) expect(await act(faults, 'turbine-trip', undefined, '/desk')).toMatchObject({ done: false, because: 'role' })
+  // Where units are sent, whoever has the desk alone lets the time pass.
+  if (uses.has('/exercise/dispatch')) for (const speed of [0, 10]) {
+    expect(await act('/moments/speed', 'set speed', { speed }, '/desk')).toMatchObject({ done: true })
+    expect(await look('/', '/desk')).toMatchObject({ seen: { session: { speed } } })
+  }
   for (const card of ['/guide/card', '/moments/card']) expect((await look(card, '/desk')).done).toBe(true)
   for (const hidden of ['/guide', '/moments', ...(fires ? ['/exercise/fires'] : []), ...moments]) expect({ hidden, done: (await look(hidden, '/desk')).done }).toEqual({ hidden, done: false })
 }

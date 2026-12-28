@@ -15,7 +15,7 @@
     "desk": {
       "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3775, "lat": 59.1315, "up": 8100 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] },
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
       "connected": ["exercise/channel"]
     },
     "instructor": {
@@ -75,6 +75,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "second-truck": {
           "of": "tools/moment",
           "parameters": {
@@ -306,7 +307,7 @@
           "parameters": {
             "number": 1,
             "label": "Find the depots and the requests",
-            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "The two depots and the first requests are on the map. Click a request to read how urgent it is and what it needs, and Truck 3 to see what it does. What it can carry stands under “All its data”. You set the speed yourself, at the top."
           }
         },
         "dispatch": {

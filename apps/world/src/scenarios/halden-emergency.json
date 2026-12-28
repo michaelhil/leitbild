@@ -19,7 +19,7 @@
     "desk": {
       "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise", "guide/card", "moments/card"], "changes": ["exercise"] },
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
       "connected": ["exercise/channel"]
     },
     "instructor": {
@@ -179,6 +179,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "shower-moves": {
           "of": "tools/moment",
           "parameters": {
@@ -503,7 +504,7 @@
           "parameters": {
             "number": 1,
             "label": "Judge the 30 minutes",
-            "say": "Calls keep coming for 30 minutes. Whenever you stop, click a call: it says when it came in and how soon the first unit was there. Compare that with what is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. The speed is set from the role /instructor: where you are alone, take that role as well. From there the session is also kept, and a copy started to try it otherwise."
+            "say": "Calls keep coming for 30 minutes. Whenever you stop, click a call: it says when it came in and how soon the first unit was there. Compare that with what is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. You set the speed yourself, at the top. From the role /instructor the session is also kept, and a copy started to try it otherwise."
           }
         }
       }
