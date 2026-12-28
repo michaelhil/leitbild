@@ -41,6 +41,16 @@ test('the highest that was read counts, not before some seconds, and only of a s
   expect(await takes.of('large')).toBe(800)
   await read(['a'], 60, 950)
   expect(await takes.of('large')).toBe(850)
+  // Where one reading takes long the next is left out.
+  const slow = { asked: 0, tells: (_: number): void => {} }, waits = whatStartsTake({ careful: async () => 7, memory: () => { slow.asked += 1; return new Promise<number>(tell => { slow.tells = tell }) }, now: () => now })
+  waits.watch('a', 'slow', 0)
+  now += 11
+  const first = waits.read(['a'])
+  now += 5
+  await waits.read(['a'])
+  expect(slow.asked).toBe(1)
+  slow.tells(300); await first
+  expect(await waits.of('slow')).toBe(300)
   // Another beside it: nothing is learned any more, also when that one is gone.
   await read(['a', 'b'], 2, 2000); await read(['a'], 2, 2000)
   expect(await takes.of('large')).toBe(850)

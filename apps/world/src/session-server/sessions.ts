@@ -340,14 +340,14 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     tick: async () => {
       if (isToCollect) collect()
       const all = held().filter(one => !one.passing), due = toWrite(all), turn = { isTaken: false }
-      const isRead = takes.read(held().map(one => one.name)).catch(failure => tell(`the memory in use could not be read: ${String(failure)}`))
+      // No session waits for it.
+      void takes.read(held().map(one => one.name)).catch(failure => tell(`the memory in use could not be read: ${String(failure)}`))
       await Promise.all(all.map(async one => {
         one.passing = true
         try { await passIn(one, one === due, turn) }
         catch (failure) { tell(`the session ${one.name} failed while its time ran: ${String(failure)}`) }
         finally { one.passing = false }
       }))
-      await isRead
     },
     sweep: async () => {
       const last = new Map<string, number>()
