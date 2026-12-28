@@ -4,6 +4,7 @@ import type { Data, Named, Read, Variables } from '@leitbild/scenario'
 import type { LogEntry } from '../../plugins/railway/model.ts'
 import { lineView } from '../../plugins/railway/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
+import { devicesSay } from './cab.ts'
 import type { Shape } from '../../plugins/railway/line/shape.ts'
 import { sightView } from '../../plugins/railway/run/sight.ts'
 import { toldTracks } from '../../plugins/railway/run/told-tracks.ts'
@@ -76,6 +77,7 @@ export const variablesOf = (run: Run, trains: readonly Train[], read: Read, from
       ...(read.component(name)!.variables.stations ? {} : { stations: { list: is.timetable.map(({ station: stop, at: due, stops }) =>
         ({ station: net.stop(stop).label, due: due === null ? null : Math.round(due + from), stops })) } }),
       messages: messages(is.messages),
+      'devices say': here ? devicesSay(is) : null,
     }
   }
   const all = <T>(name: string, of: Readonly<Record<string, T>>, tell: (is: T) => Named<Data>): [string, Named<Data>][] =>

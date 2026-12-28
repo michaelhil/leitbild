@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test'
 import type { Data, Named } from '@leitbild/scenario'
 import type { SightView, TrackView } from '../../../plugins/railway/run/sight.ts'
 import { files } from './country.ts'
-import { alone, definitions, start, tripScenario } from './definitions.ts'
+import { alone, definitions, start, tripScenario, written } from './definitions.ts'
 
 const TRAIN = '/train-1', CAB = '/train-1/cab', SEAT = '/train-1/seat', TRACK = '/train-1/track'
 const trip = (train: Named<Data> = {}) => alone({ 'train-1': { label: '1', direction: 'down', from: 'vest-3a', ...train } }, { line: { line: null, from: 'Vest', to: 'Øst' }, files })
@@ -108,3 +108,45 @@ test('in a session a rider takes a seat, sees what the driver sees and is told t
   expect(await does('person two', SEAT)(TRAIN, 'say', { text: 'hello' })).toMatchObject({ done: false, because: 'role' })
   expect((await session.look('person one', { from: '/desk', component: TRAIN }) as { seen: { variables: Named<Data> } }).seen.variables).toMatchObject({ 'by hand': false })
 }, 30_000)
+
+test('a train says what its devices say to the driver, in one sentence and with no key in it, as its driver goes', async () => {
+  const line = trip({ driver: 'hand', timetable: { list: [{ station: 'as', stands: 60 }] } })
+  await line.compute(0)
+  const says = (): unknown => line.own[TRAIN]!['devices say']
+  const until = async (sentence: string): Promise<void> => { for (let left = 240; left > 0 && says() !== sentence; left--) await line.pass(1, 1); expect(says()).toBe(sentence) }
+  expect(says()).toBe('The signal is at stop: wait here.')
+  line.take(CAB)
+  await until('The signal is clear.')
+  expect(await line.request(TRAIN, 'set handle', { notch: 4 }, CAB)).toMatchObject({ done: true })
+  await line.pass(10, 1)
+  // While they say nothing it is not set.
+  expect(line.own[TRAIN]).toMatchObject({ 'devices say': null, handle: 4 })
+  // Nobody touches anything: the vigilance device warns, then brakes, and the sentence says what ends it.
+  await until('Press awake, or the train brakes.')
+  await until('Nobody touched the controls: the train brakes.')
+  await until('Nobody touched the controls. Take the handle out of power.')
+  expect(await line.request(TRAIN, 'set handle', { notch: 0 }, CAB)).toMatchObject({ done: true })
+  await until('Nobody touched the controls. Let the brake go.')
+  expect(await line.request(TRAIN, 'release brake', {}, CAB)).toMatchObject({ done: true })
+  await line.pass(1, 1)
+  expect(String(says())).not.toContain('Nobody')
+  // A train that is not on the line yet says nothing.
+  const late = alone({ 'train-8101': { direction: 'down', from: 'skjeberg-1', comes: 600 } })
+  await late.compute(0)
+  expect(late.own['/train-8101']).toMatchObject({ 'devices say': null })
+})
+
+test('the picture of a train binds a hand that stays where it is put to the action of its handle, and follows only what the train tells', () => {
+  type Spec = { readonly limits: readonly number[]; readonly 'one of': readonly number[]; readonly means: string }
+  const train = written.find(({ name }) => name === 'rail/train') as unknown as { actions: Named<{ with?: Named<Spec> }>; visuals: Named<{ action: string; hands: Named<string>; shows: Named<string> }>; variables: Named<unknown>; parameters: Named<unknown> }
+  const { action, hands, shows } = train.visuals['3d']!, sent = train.actions[action]!.with![hands.handle!]!
+  // The action itself says every step of the handle and what the ends are: the visual says none of it again.
+  expect(hands).toEqual({ handle: 'notch' })
+  expect(sent['one of']).toEqual([-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5])
+  expect(sent.limits).toEqual([-6, 5])
+  expect(sent.means).toContain('emergency brake')
+  for (const follows of Object.values(shows)) expect([...Object.keys(train.variables), ...Object.keys(train.parameters)]).toContain(follows)
+  expect(shows).toMatchObject({ handle: 'handle', said: 'devices say' })
+  // The actions that take nothing are offered by a view without a word: these three, and not the one that takes a text.
+  expect(Object.entries(train.actions).filter(([, { with: takes }]) => takes === undefined).map(([name]) => name)).toEqual(['press awake', 'release brake', 'change ends'])
+})

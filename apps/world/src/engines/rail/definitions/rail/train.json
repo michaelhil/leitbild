@@ -50,6 +50,7 @@
     "may turn": {"is": false, "means": "whether it stands where its way turns round, so that change ends may be requested"},
     "turned at": {"sort": "number", "unit": "s", "means": "when its driver is at the other end, in the time of the session; set while the driver walks there"},
     "messages": {"sort": "data", "means": "under \"list\", the last messages between its cab and the desk: \"time\", \"from\", \"to\" and \"text\""},
+    "devices say": {"sort": "text", "means": "what its devices say to the driver now, in a sentence: the train stop, the vigilance device, or why it stands. Not set while they say nothing"},
     "on": {"sort": "text", "means": "the track its front is on, by the name that the track ahead tells it by; it is no name of a component"},
     "along": {"sort": "number", "unit": "m", "means": "how far along that track its front is"},
     "sight": {"sort": "data", "means": "what can be seen from it, for a picture: \"own\", which of the bodies is this train itself, by its \"id\"; \"when\", the moment of the run in ms; under \"bodies\" every train in reach with the pieces of track it runs over (\"way\"), the metres along them to its head (\"front\"), its \"speed\" in m/s, its \"gain\" and its length (\"long\"); under \"lit\" which lamps burn on each mast in reach; under \"shut\" the barriers that are down. Tracks and masts go by the names that the track ahead tells (the component \"track\" in it). Not said while it is not on the line"}
@@ -64,7 +65,10 @@
   "visuals": {
     "map": {"symbol": "train-front", "colour": "#1f5fae", "shows": {"label": "label", "heading": "heading"}},
     "text": {"shows": {"label": "label", "does": "does", "speed": "speed", "speed allowed": "speed allowed", "station": "station", "by hand": "by hand"}},
-    "3d": {"body": "railway/electric-regional-train", "size": [105.5, 3.2, 4.3], "shows": {"label": "label", "speed": "speed", "on": "on", "along": "along", "sight": "sight"}}
+    "3d": {"body": "railway/electric-regional-train", "size": [105.5, 3.2, 4.3], "action": "set handle", "hands": {"handle": "notch"},
+      "shows": {"label": "label", "speed": "speed", "on": "on", "along": "along", "sight": "sight", "handle": "handle",
+        "allowed": "speed allowed", "next speed": "next speed", "main signal": "main signal", "distant signal": "distant signal",
+        "next station": "next station", "train stop": "train stop", "vigilance": "vigilance", "said": "devices say"}}
   },
   "contains": {
     "cab": {"of": "rail/cab"},
