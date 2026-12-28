@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { processPlantCatalog } from '../../world/src/plugins/process-plant/catalog-contributions.ts'
@@ -13,11 +13,14 @@ import {
   caddySnippetPreflight,
   referencedInspectionEntries,
   artifactTarArguments,
+  releaseActivation,
   remoteInput,
   unixProgram,
 } from './deploy.ts'
 
 const workspaceRoot = resolve(import.meta.dir, '../../..')
+// On Windows Git's own shell, by its path: by name alone Windows may start another program that is called bash.
+const bash = process.platform === 'win32' ? resolve(dirname(await unixProgram('ssh')), '../../bin/bash.exe') : 'bash'
 const productionAppPaths = ['apps/leitbild', 'apps/world', 'apps/agents', 'apps/planning'] as const
 
 test('artifact tar excludes macOS metadata, states the modes on Windows and is plain on Linux', () => {
@@ -99,7 +102,7 @@ test('Module routing has one production owner and cannot be overridden by provid
   const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-routing-test-'))
   try {
     const check = async () => {
-      const proc = Bun.spawn(['bash', '-euc', moduleRoutingPreflight().replaceAll('/etc/leitbild', directory)], { stdout: 'pipe', stderr: 'pipe' })
+      const proc = Bun.spawn([bash, '-euc', moduleRoutingPreflight().replaceAll('/etc/leitbild', directory)], { stdout: 'pipe', stderr: 'pipe' })
       return { code: await proc.exited, error: await new Response(proc.stderr).text() }
     }
     await writeFile(resolve(directory, 'agents.env'), '# WORKSPACE_HOST_URL is service-owned\nOPENAI_API_KEY=test-secret-marker\n')
@@ -127,6 +130,10 @@ test('production artifact excludes development-only files', () => {
   expect(isProductionSourcePath('host', 'deploy/Caddyfile')).toBe(true)
   expect(isProductionSourcePath('host', 'manual/llms.txt')).toBe(true)
   expect(isProductionSourcePath('host', 'deploy/leitbild-planning.service')).toBe(true)
+  expect(isProductionSourcePath('host', 'deploy/leitbild-sessions.service')).toBe(true)
+  expect(isProductionSourcePath('host', 'src/scenario-page/dist/index.html')).toBe(true)
+  expect(isProductionSourcePath('world', 'src/views/dist/scenario/index.html')).toBe(true)
+  expect(isProductionSourcePath('world', 'src/session-server/main.ts')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/index.ts')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/ui/dist/index.html')).toBe(true)
   expect(isProductionSourcePath('planning', 'src/ui/dist/assets/planning/index.js')).toBe(true)
@@ -162,14 +169,14 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
     const bytes = Uint8Array.from({ length: 300_000 }, (_, index) => index % 251), numbers = ` ${[...bytes].join(' ')} `
     await writeFile(file, bytes)
     const { command, stdin } = await remoteInput(script, file)
-    const child = Bun.spawn(['bash', '-c', command], { stdin, stdout: 'pipe' })
+    const child = Bun.spawn([bash, '-c', command], { stdin, stdout: 'pipe' })
     const came = await new Response(child.stdout).text()
     expect(came.length).toBe(`begin\n${numbers}end\n`.length)
     expect(came === `begin\n${numbers}end\n`).toBe(true)
     expect(await child.exited).toBe(0)
   } finally { await rm(root, { recursive: true, force: true }) }
   const { command } = await remoteInput('')
-  const cut = Bun.spawn(['bash', '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
+  const cut = Bun.spawn([bash, '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
   expect(await new Response(cut.stdout).text()).toBe('')
   expect(await cut.exited).not.toBe(0)
 })
@@ -184,6 +191,43 @@ test('Planning service keeps its writer and internal routing boundaries explicit
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/planning')
   expect(unit).not.toContain('EnvironmentFile=')
   expect(await read('leitbild-host.service')).toMatch(/^Requires=.*leitbild-planning.service/m)
+})
+
+test('what the server of the sessions, the Host and Agents read for the scenario model is shipped, and nothing of the old needs it', async () => {
+  // Of a package only its src goes along: the guide, which the Host reads as it starts, lies there.
+  expect(await Bun.file(resolve(workspaceRoot, 'packages/scenario/src/guide.md')).exists()).toBe(true)
+  expect(isProductionSourcePath('package', 'src/guide.md')).toBe(true)
+  const read = (name: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', name)).text()
+  const [unit, host, agents, front] = await Promise.all(['leitbild-sessions.service', 'leitbild-host.service', 'leitbild-agents.service', 'sites/leitbild.caddy'].map(read))
+  expect(unit).toContain('src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583')
+  expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/sessions')
+  // Not installed or not running, it holds up neither of the two; and without its file of keys the Host starts as before.
+  expect(host).not.toMatch(/^(Requires|After|Wants)=.*sessions/m)
+  // What the machine lacks, the sessions lack first and not the site as it was.
+  expect(unit).toMatch(/^OOMScoreAdjust=500$/m)
+  expect(unit).toMatch(/^CPUWeight=50$/m)
+  expect(host).not.toMatch(/^(OOMScoreAdjust|CPUWeight)=/m)
+  // Each has its own most of memory, and its own start again: what fills the one never stops the other.
+  for (const text of [unit, host]) { expect(text).toMatch(/^MemoryMax=/m); expect(text).toMatch(/^Restart=/m); expect(text).not.toMatch(/^(Slice|PartOf|BindsTo)=/m) }
+  expect(host).toContain('EnvironmentFile=-/etc/leitbild/host.env')
+  for (const text of [host, agents]) expect(text).toContain('Environment=SESSION_SERVER=http://127.0.0.1:4583')
+  for (const name of ['host', 'sessions', 'agents']) expect(await read(`${name}.env.example`)).not.toMatch(/^(LETTING_IN_|ASK_)/m)
+  // That an AI may be asked in costs the use of a model: no unit says it, only the owner's own files on the server.
+  for (const text of [unit, host, agents, await read('sessions.env.example')]) expect(text).not.toMatch(/ASK_(AIS_IN|THE_ASSISTANT)/)
+  // The front gives the new addresses to the Host, as it does with all that it does not name.
+  const named = [...front!.matchAll(/^\s*@(world|agents|planning) path_regexp \1 (.+)$/gm)].map(match => new RegExp(match[2]!))
+  expect(named).toHaveLength(3)
+  for (const path of ['/messages', '/letting-in', '/ais', '/conversations', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json']) expect(named.some(pattern => pattern.test(path))).toBe(false)
+})
+
+test('a release leaves the server of the sessions out until it is installed, and its script can be read by the shell', async () => {
+  for (const install of [false, true]) {
+    const script = releaseActivation(install, 'a'.repeat(40))
+    expect(script).toContain(`{ test ${install ? 1 : 0} -eq 1 && test -f /etc/leitbild/sessions.env; }`)
+    const shell = Bun.spawn([bash, '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
 })
 
 test('public routing exposes only the bundled Agents UI asset namespace', async () => {
@@ -201,7 +245,7 @@ test('Caddy root delegates site ownership and refuses unprovisioned shared layou
   const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-caddy-preflight-'))
   try {
     await writeFile(resolve(directory, 'Caddyfile'), 'another.example { respond "keep" }\n')
-    const proc = Bun.spawn(['bash', '-euc', caddySnippetPreflight().replaceAll('/etc/caddy', directory)], { stdout: 'pipe', stderr: 'pipe' })
+    const proc = Bun.spawn([bash, '-euc', caddySnippetPreflight().replaceAll('/etc/caddy', directory)], { stdout: 'pipe', stderr: 'pipe' })
     expect(await proc.exited).toBe(1)
     expect(await new Response(proc.stderr).text()).toContain('Existing host configuration will not be overwritten')
     expect(await readFile(resolve(directory, 'Caddyfile'), 'utf8')).toBe('another.example { respond "keep" }\n')

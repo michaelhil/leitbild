@@ -1,0 +1,48 @@
+[Unit]
+Description=Leitbild server of the sessions
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=leitbild
+Group=leitbild
+WorkingDirectory=/opt/leitbild/current/apps/world
+Environment=NODE_ENV=production
+Environment=LEITBILD_MAP_ROOT=/opt/leitbild/maps
+Environment=LEITBILD_REFERENCE_ROOT=/opt/leitbild/reference
+Environment=LEITBILD_ROUTING_PROVIDER=osrm
+Environment=LEITBILD_OSRM_URL=http://127.0.0.1:5000
+# LETTING_IN_CHECKING_KEY; without it the program does not start.
+EnvironmentFile=/etc/leitbild/sessions.env
+ExecStartPre=/bin/sh -c 'for attempt in $(seq 1 60); do /usr/bin/curl -fsS -o /dev/null "http://127.0.0.1:5000/route/v1/driving/10.7522,59.9139;10.7530,59.9145?overview=false" && exit 0; sleep 1; done; exit 1'
+# It listens on 127.0.0.1 only; the Host passes on what comes for it.
+ExecStart=/opt/leitbild/runtime/bun run src/session-server/main.ts --data /var/lib/leitbild/sessions --port 4583
+# Told to stop, it lets every session rest and writes it down.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5s
+# For a server with 4 GB. Two sessions of a whole power plant at ten times the speed take 1.3 GB on a PC; not measured on this server yet.
+# Of 1.0 GB on, the program starts no more (`memory` in session-server/limits.ts). Where the memory of the machine runs out before that,
+# or its processors are all at work, the others go first: the site as it was does not stand back for the sessions.
+MemoryMax=1536M
+OOMScoreAdjust=500
+CPUWeight=50
+OOMPolicy=continue
+CPUQuota=180%
+LimitNOFILE=65536
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/leitbild/sessions
+PrivateTmp=true
+PrivateDevices=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

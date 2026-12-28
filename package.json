@@ -22,7 +22,9 @@
     "build:world": "bun run --cwd apps/world build:ui",
     "build:agents": "bun run --cwd apps/agents build:ui",
     "build:planning": "bun run --cwd apps/planning build:ui",
-    "build": "bun run build:host && bun run build:world && bun run build:agents && bun run build:planning",
+    "build:scenario-page": "bun run --cwd apps/leitbild build:scenario-page",
+    "build:views": "bun run --cwd apps/world build:views",
+    "build": "bun run build:host && bun run build:world && bun run build:agents && bun run build:planning && bun run build:scenario-page && bun run build:views",
     "validate": "bun scripts/validate.ts whole"
   },
   "engines": {

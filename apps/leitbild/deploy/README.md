@@ -15,3 +15,29 @@ Every product deployment must take `/run/lock/caddy-config.lock` while updating,
 validating, reloading and checking its site. Leitbild validates the full shared
 configuration and restores only its own snippet on validation, reload or public
 health failure. The shared root and other products' snippets remain untouched.
+
+# The server of the sessions
+
+`leitbild-sessions.service` stands beside the other services and is added by hand once:
+
+1. An ordinary release first. It brings the files; nothing new starts, and the new addresses are not there.
+2. On the server, as root: `/opt/leitbild/runtime/bun /opt/leitbild/current/apps/leitbild/src/letting-in/make-keys.ts`.
+   It writes the pair of keys itself, mode 0600: the signing key into `/etc/leitbild/host.env`, read by `leitbild-host`
+   alone, and the checking key into `/etc/leitbild/sessions.env`, read by `leitbild-sessions`. It shows no key, only the
+   two paths, and changes nothing where one of the files is there already.
+3. Release with `--install`. It writes `platform.env` and the units of all services anew from the release, puts the new unit in,
+   starts it, and sends the Host a message as a visitor would. Where one of these fails, the release is taken back
+   and the unit is removed. That visitor leaves nothing on the server: no session is started, and a name is not written down.
+
+Without `sessions.env`, a release leaves the service out and is as it was. Once the unit is there, every release restarts it:
+each running session is written down and rests, for which it has at most 90 seconds (`TimeoutStopSec`), and goes on when a page
+looks at it again. The Host waits for none of this.
+
+To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the service, remove its unit file and
+`sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data stays in `/var/lib/leitbild/sessions`.
+
+Asking an AI into a session costs the use of a model, for any visitor who does it. It is off until the owner says otherwise.
+To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the checking key in `agents.env` too (as root:
+`{ echo; grep ^LETTING_IN_CHECKING_KEY= /etc/leitbild/sessions.env; } >> /etc/leitbild/agents.env`), and restart `leitbild-host`
+and `leitbild-agents`. A release then looks at it as well. Talking with the assistant outside a session is off in the same way,
+by `ASK_THE_ASSISTANT=yes` in the same two files; no release looks at that yet.

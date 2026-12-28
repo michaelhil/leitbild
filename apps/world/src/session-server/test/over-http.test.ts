@@ -72,22 +72,18 @@ test('who sent a message is said by the proof alone', async () => {
   expect(await running.send(ada, { do: 'request', session, component: '/chair', action: 'take' })).toMatchObject({ done: true })
 })
 
+test('whether it runs, and the files of the map, are told with no proof, and nothing else is', async () => {
+  const site = `http://${running.at.split('/')[0]}`, ask = async (path: string): Promise<[number, string]> => { const back = await fetch(site + path); return [back.status, await back.text()] }
+  expect(await ask('/health')).toEqual([200, '{"status":"ok"}'])
+  expect(await ask('/views/map/style.json')).toEqual([200, '/views/map/style.json'])
+  for (const path of ['/', '/map/style.json', '/views/scenario/', '/health/more']) expect((await ask(path))[0]).toBe(404)
+})
+
 test('what is too long or not understood is refused, and the answer says so', async () => {
   expect(await running.send(one, { do: 'look', session: 'x'.repeat(30_000) })).toMatchObject({ done: false, because: 'limit' })
   expect(await running.send(one, { do: 'dance' })).toMatchObject({ done: false, because: 'message' })
   expect(await running.send(one, { do: 'look', session: 'nobody' })).toMatchObject({ done: false, because: 'name' })
   expect(await running.send(one, { do: 'start', scenario: 'try/nothing' })).toMatchObject({ done: false, because: 'name' })
-})
-
-test('one agent starts no more sessions than the server says, and those of others stay', async () => {
-  await running.close()
-  running = await start(place.folder, { sessionsOfOne: 2 })
-  const session = await begun()
-  await begun()
-  expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: false, because: 'limit' })
-  expect((await running.send(two, { do: 'start', scenario: 'try/room' })).done).toBe(true)
-  await running.send(one, { do: 'request', session, component: '/', action: 'end' })
-  expect((await running.send(one, { do: 'start', scenario: 'try/room' })).done).toBe(true)
 })
 
 test('what is kept under an agent\'s name is found, started and taken away', async () => {

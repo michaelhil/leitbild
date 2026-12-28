@@ -4,6 +4,7 @@ import {
   moduleRegistrationSchema,
 } from '@leitbild/contracts'
 import { createWorkspaceHost } from './host.ts'
+import { switchedOnBy } from './letting-in/switched-on.ts'
 import { createModuleGateway } from './module-gateway.ts'
 import { keepReservedWorkspace } from './reserved-workspace.ts'
 import { createWorkspaceHostServer } from './server.ts'
@@ -29,11 +30,14 @@ const host = createWorkspaceHost({
   store,
   modules: createModuleGateway({ registrations }),
 })
+// The new way in, beside all the rest; without its key in the environment it is not there.
+const lettingIn = await switchedOnBy(process.env)
 const server = createWorkspaceHostServer({
   host,
   port: Number(process.env.PORT) || 3100,
   bindHost: process.env.BIND_HOST ?? '127.0.0.1',
   manualPath: resolve(import.meta.dir, '../manual/llms.txt'),
+  ...(lettingIn === undefined ? {} : { lettingIn }),
 })
 
 let stopping = false
@@ -51,4 +55,5 @@ console.log(`Workspace Host listening on http://${server.hostname}:${server.port
 void keepReservedWorkspace({ host, stopped: () => stopping }).then(workspace => {
   if (workspace !== null) console.log(`Reserved Workspace ready: ${workspace.id}`)
 })
+console.log(`Sessions of the new server: ${lettingIn === undefined ? 'off' : 'on'}`)
 console.log(`Installed Modules: ${registrations.map(registration => registration.moduleId).join(', ') || '(none)'}`)

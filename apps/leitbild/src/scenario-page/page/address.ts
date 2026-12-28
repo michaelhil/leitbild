@@ -30,10 +30,16 @@ export const readAddress = (search: string): Address => {
     ...(role === undefined ? {} : { role }), ...(view === undefined ? {} : { view }),
   }
 }
+/** The colours an address says; without them the page is light, and a view goes by the browser. */
+export const themeIn = (search: string): 'dark' | 'light' | undefined => { const said = new URLSearchParams(search).get('theme'); return said === 'dark' || said === 'light' ? said : undefined }
+/** Those the page has now. They go along to each address of it and of its views. */
+const themeHere = (): string | undefined => globalThis.document?.documentElement.dataset.theme
+
 /** The same as text, with "?" first; of nothing: the page itself. */
 export const writeAddress = ({ guide, ...said }: Address): string => {
-  if (guide === true) return '?guide'
-  const text = Object.entries(said).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')
+  const theme = themeHere()
+  if (guide === true) return theme === undefined ? '?guide' : `?guide&theme=${theme}`
+  const text = Object.entries({ ...said, ...(theme === undefined ? {} : { theme }) }).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')
   return text === '' ? './' : `?${text}`
 }
 /** Where a view shows a session from a role. */

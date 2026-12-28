@@ -57,7 +57,7 @@
       </ul>
     {/if}
     <!-- No request makes a session rest: it rests when nobody looks (78). So this only stops looking. -->
-    <p class="quiet">{left?.it === 'runs on' ? 'It runs on when nobody looks.' : left === undefined ? 'When nobody looks, it does what its scenario says.' : `When nobody has looked for ${left.after ?? 30} seconds, it ${left.it ?? 'rests'}.`}</p>
+    <p class="quiet">{left?.it === 'runs on' ? 'It runs on for a while when nobody looks, and then rests.' : left === undefined ? 'When nobody looks, it does what its scenario says.' : `When nobody has looked for ${left.after ?? 30} seconds, it ${left.it ?? 'rests'}.`}</p>
     <div><button type="button" onclick={() => goes()}>{left?.it === 'rests' ? 'Let it rest' : 'Stop looking'}</button> <Confirm label="End" loses="Its lines and what it kept for itself are gone." does={end} /></div>
   {:else}<button type="button" onclick={() => goes()}>To your sessions</button>{/if}
   {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}

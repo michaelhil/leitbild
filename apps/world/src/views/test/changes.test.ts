@@ -5,10 +5,12 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Definition, Done, Spec } from '@leitbild/scenario'
+import { TileType } from 'pmtiles'
 import { drawAll } from '../../engines/grid/drawings/grid-network.ts'
 import { REAL, type Running, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
 import { type Held, type Watch, createClient, overTheNet } from '@leitbild/view'
 import type { Ground, Shown } from '../drawing.ts'
+import { writePmtilesArchive } from '../../map/pmtiles-writer.ts'
 import { mapFilesIn } from '../map-files.ts'
 import { type ToRequest, sentFrom, takesBack } from '../scenario/changes.ts'
 import { groundAt } from '../scenario/ground.ts'
@@ -63,12 +65,20 @@ test('of a form only what is otherwise is sent, and what was emptied is not set 
 })
 
 test('the ground is the real map where the server has it, and a plain one that is said to be plain where it has not', async () => {
-  const folder = await mkdtemp(join(tmpdir(), 'no-map-')), files = mapFilesIn(folder), ask = async (address: string) => files(new Request(address)), at = 'http://127.0.0.1/map/style.json'
+  const folder = await mkdtemp(join(tmpdir(), 'no-map-')), files = mapFilesIn(folder), ask = async (address: string) => files(new Request(address)), at = 'http://127.0.0.1/views/map/style.json'
   expect((await ask(at)).status).toBe(404)
   const plain = await groundAt(at, ask), dark = await groundAt(at, ask, true)
   expect([plain.isDark, dark.isDark, dark.style === plain.style, dark.plain === plain.plain]).toEqual([undefined, true, false, true])
   expect(plain.plain).toContain('plain')
   expect(JSON.parse(decodeURIComponent(plain.style.slice(plain.style.indexOf(',') + 1)))).toMatchObject({ version: 8, sources: {} })
+  // Where there is a map, its style names the tiles and the letters where this server has them, and the older address is not its own.
+  await Bun.write(join(folder, 'current', 'norway.pmtiles'), writePmtilesArchive({ tiles: [{ z: 0, x: 0, y: 0, data: new Uint8Array([1]) }], tileType: TileType.Mvt, bounds: { minLon: 4, minLat: 57, maxLon: 32, maxLat: 72 }, center: { lon: 10, lat: 60, zoom: 0 } }))
+  const style = await (await ask(at)).text()
+  expect(style).toContain('"/views/map/tiles/current/{z}/{x}/{y}.mvt"')
+  expect(style).toContain('"/views/map/fonts/{fontstack}/{range}.pbf"')
+  expect(style).not.toContain('"/map/')
+  expect((await ask('http://127.0.0.1/views/map/tiles/current/0/0/0.mvt')).status).toBe(200)
+  expect((await ask('http://127.0.0.1/map/style.json')).status).toBe(404)
   // A file that is no map is none.
   await Bun.write(join(folder, 'current', 'norway.pmtiles'), 'no map')
   expect((await ask(at)).status).toBe(404)

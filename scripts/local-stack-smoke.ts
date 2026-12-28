@@ -1,5 +1,6 @@
 import { workspaceResourceCatalogSchema } from '../packages/contracts/src/index.ts'
 import type { StoredScene } from '../apps/world/src/core/scenes/stored.ts'
+import { PAGE, VIEWS } from '../apps/leitbild/src/scenario-page/served.ts'
 import { sessionOfRecord, SESSIONS_WORKSPACE } from './display-eval/stack-api.ts'
 
 /** Deterministic integration smoke, not a numerical, maps or LLM qualification.
@@ -43,6 +44,21 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
   if (!catalog.capabilities.some((capability: { id: string }) => capability.id === 'planning.plan.create')) throw new Error('Planning discovery unavailable')
   const planningUi = await fetch(`${origin}/workspaces/${workspace.id}/planning`)
   if (!planningUi.ok || !(await planningUi.text()).includes('/assets/planning/')) throw new Error('Built Planning UI unavailable through the public proxy')
+  // The server of the sessions, the way a visitor comes and the way a release looks at it: the page, let in, one message, and the
+  // definitions it has. Nothing is started.
+  for (const page of [PAGE, `${VIEWS}scenario/`]) {
+    const { ok, status } = await fetch(`${origin}${page}`)
+    if (!ok) throw new Error(`GET ${page}: ${status}`)
+  }
+  const letIn = await fetch(`${origin}/letting-in`, { method: 'POST' }), cookie = letIn.headers.get('set-cookie')?.split(';')[0]
+  if (!letIn.ok || cookie === undefined) throw new Error(`The Host lets no visitor in: ${letIn.status}`)
+  const tells = async (message: unknown): Promise<any> => {
+    const answer = await (await fetch(`${origin}/messages`, { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(message), signal: AbortSignal.timeout(30_000) })).json()
+    if (answer.done !== true) throw new Error(`The server of the sessions refused ${JSON.stringify(message)}: ${JSON.stringify(answer)}`)
+    return answer
+  }
+  await tells({ do: 'look' })
+  if (!((await tells({ do: 'look at definitions' })).seen?.length > 0)) throw new Error('The server of the sessions has no definitions')
   // A new scene, sent whole through the public proxy, and a paused session of it.
   const { session } = await sessionOfRecord(origin, { arranged: {
     format: 'scene/1', id: 'local-stack-weather', label: 'Local stack weather', conditions: { date: '2026-01-01T12:00:00Z' },

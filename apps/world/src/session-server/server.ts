@@ -1,4 +1,4 @@
-// The four messages at one path: /messages.
+// The four messages at one path: /messages. Beside them /health says that the server runs, and the files of the map lie under /views/map/.
 // What is answered once is the body of a POST, and its answer is the body that comes back. What stays open goes over a socket, at the
 // same path, and every text that comes back is one answer. A look with `"open": true` has a socket of its own. Another socket carries
 // requests, as many as are sent, open or not: each is answered in the order they came. An open one is sent again with the same `once`
@@ -11,6 +11,7 @@
 import { type Answer, type Proven, type Refused, no } from '@leitbild/scenario'
 import { type Sends, sendsOn } from './less-often.ts'
 import type { Sessions } from './sessions.ts'
+import { MAP } from '../views/map-files.ts'
 
 export type ServerGiven = {
   readonly sessions: Sessions
@@ -22,13 +23,13 @@ export type ServerGiven = {
   readonly request: number
   readonly answer: number
   readonly behind: number
-  /** How many sockets one agent may have open. */
-  readonly sockets: number
   readonly tell: (words: string) => void
+  /** The files of the map, for whoever asks: with no proof, as they are the same for everybody. */
+  readonly map: (request: Request) => Promise<Response>
 }
-/** `refused`: it was one too many, and is told so and closed. `isFor`: what the first message on it was. `last`: the request that is carried out.
+/** `isFor`: what the first message on it was. `last`: the request that is carried out.
  *  `isPassedOn`: whoever opened it passes answers on, and `isOnItsWay`: it has not said yet that the last one went on. */
-type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay?: boolean; sends?: Sends; readonly gone: AbortController; readonly refused?: Refused; isFor?: 'look' | 'request'; last?: Promise<void> }
+type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay?: boolean; sends?: Sends; readonly gone: AbortController; isFor?: 'look' | 'request'; last?: Promise<void> }
 
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
@@ -37,8 +38,7 @@ const ANSWERS_WITHIN = 60
 const PACKED = { compress: '16KB', decompress: 'shared' } as const
 
 export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
-  const { sessions, whoIs, request: most, tell } = given, open = new Map<string, number>()
-  const agentOf = ({ who }: OfSocket): string => `${who.sort} ${who.name}`
+  const { sessions, whoIs, request: most, tell } = given
   /** The text of a message: too long, it is not read; no JSON, it is not understood. */
   const readFrom = (raw: string): { readonly message: unknown } | Refused => {
     if (raw.length > most) return no('limit', `A message has at most ${most} signs, and this one has ${raw.length}.`, 'Send less at once.')
@@ -67,17 +67,17 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
   return Bun.serve<OfSocket>({
     hostname: given.host, port: given.port, maxRequestBodySize: 4 * most, idleTimeout: ANSWERS_WITHIN,
     fetch: async (request, server) => {
-      if (new URL(request.url).pathname !== MESSAGES) return new Response('There is nothing here.', { status: 404 })
+      const { pathname } = new URL(request.url)
+      if (pathname === '/health') return Response.json({ status: 'ok' })
+      if (pathname.startsWith(MAP)) return given.map(request)
+      if (pathname !== MESSAGES) return new Response('There is nothing here.', { status: 404 })
       const opens = request.headers.get('upgrade')?.toLowerCase() === 'websocket'
       if (!opens && (request.method !== 'POST' || !request.headers.get('content-type')?.startsWith('application/json')))
         return Response.json(no('message', 'A message is sent as JSON with POST, or over a socket.', 'Send POST with the content type application/json.'), { status: 405, headers: { allow: 'POST' } })
       const who = await whoIs(request)
       if ('done' in who) return Response.json(who, { status: 401 })
       if (opens) {
-        const data = { who, isPassedOn: request.headers.get('passes-on') === 'yes', gone: new AbortController() }, over = (open.get(agentOf(data)) ?? 0) >= given.sockets
-        // A page cannot read why a socket was not opened: so it is opened, told the refusal, and closed.
-        const refused = over ? { refused: no('limit', `An agent has at most ${given.sockets} sockets open.`, 'Close one, or look once and send "since".') } : {}
-        return server.upgrade(request, { data: { ...data, ...refused } }) ? undefined : new Response('No socket was opened.', { status: 400 })
+        return server.upgrade(request, { data: { who, isPassedOn: request.headers.get('passes-on') === 'yes', gone: new AbortController() } }) ? undefined : new Response('No socket was opened.', { status: 400 })
       }
       const read = readFrom(await request.text())
       return Response.json('done' in read ? read : await answerTo(who, read.message))
@@ -85,9 +85,6 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
     websocket: {
       data: {} as OfSocket, maxPayloadLength: 4 * most, backpressureLimit: given.behind, closeOnBackpressureLimit: true, perMessageDeflate: PACKED,
       open: socket => {
-        const { refused } = socket.data, by = agentOf(socket.data)
-        open.set(by, (open.get(by) ?? 0) + 1)
-        if (refused !== undefined) return socket.send(JSON.stringify(refused)), socket.close()
         socket.data.sends = sendsOn({
           isFree: () => !socket.data.isOnItsWay && socket.getBufferedAmount() === 0,
           send: text => { socket.data.isOnItsWay = socket.data.isPassedOn; socket.send(text, true) },
@@ -96,7 +93,6 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       },
       drain: socket => socket.data.sends?.goOn(),
       message: async (socket, raw) => {
-        if (socket.data.refused !== undefined) return
         const { who, gone, isPassedOn } = socket.data
         if (isPassedOn && raw.length === 0) { socket.data.isOnItsWay = false; return socket.data.sends!.goOn() }
         const sends = (answer: Answer, later = false): void => { if (!gone.signal.aborted) socket.data.sends!.tell(answer, later) }
@@ -114,11 +110,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
         early = undefined
         for (const answer of waited) sends(answer, true)
       },
-      close: socket => {
-        const by = agentOf(socket.data), left = open.get(by)! - 1
-        if (left > 0) open.set(by, left); else open.delete(by)
-        socket.data.gone.abort()
-      },
+      close: socket => socket.data.gone.abort(),
     },
   })
 }

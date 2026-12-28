@@ -11,6 +11,8 @@ import {
 import { isHostError, jsonError } from './errors.ts'
 import type { WorkspaceHost } from './host.ts'
 import { knowledgeResponse } from './knowledge-api.ts'
+import type { OfSocket } from './letting-in/pass-on.ts'
+import type { SwitchedOn } from './letting-in/switched-on.ts'
 
 const contentTypeFor = (path: string): string => {
   if (path.endsWith('.html')) return 'text/html; charset=utf-8'
@@ -76,14 +78,20 @@ export const createWorkspaceHostServer = (config: {
   readonly uiDistPath?: string
   /** The manual served at `GET /llms.txt` (apps/leitbild/manual/llms.txt). */
   readonly manualPath: string
+  /** The new way in, at addresses of its own (letting-in/switched-on.ts); absent, those are not found. */
+  readonly lettingIn?: SwitchedOn
 }) => {
   const uiDistPath = resolve(config.uiDistPath ?? `${import.meta.dir}/ui/dist`)
-  return Bun.serve({
+  return Bun.serve<OfSocket>({
     port: config.port ?? 3100,
     hostname: config.bindHost ?? '127.0.0.1',
+    // Only a request that `lettingIn` answers ever opens a socket.
+    websocket: config.lettingIn?.websocket ?? { data: {} as OfSocket, message: () => undefined },
     async fetch(request, server) {
       const url = new URL(request.url)
       try {
+        if (config.lettingIn?.has(url.pathname)) return await config.lettingIn.answers(request, server)
+
         if (url.pathname === '/health' && request.method === 'GET') {
           return Response.json({ status: 'ok', workspaces: config.host.list().length })
         }

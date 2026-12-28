@@ -64,7 +64,7 @@
   </div>
 {:else}
   <main>
-    {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p><p><a href="./">To the scenarios and your sessions</a></p>{/if}
+    {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p><p><a href={writeAddress({})}>To the scenarios and your sessions</a></p>{/if}
     {#if said !== undefined && !said.done}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
     {#if !looked || busy}<p role="status">Opening the session …</p>
     {:else if roles.length > 0 && wrong === undefined}

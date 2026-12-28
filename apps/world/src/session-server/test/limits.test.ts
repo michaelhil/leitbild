@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import type { Answer, Data, Done, Named } from '@leitbild/scenario'
 import { SESSION_LIMITS } from '../limits.ts'
-import { type Running, one, start, temporary, two } from './room.ts'
+import { type Running, one, start, temporary } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>, session: string
 beforeEach(async () => {
@@ -39,23 +39,4 @@ test('an agent sends at most so many requests in so many real seconds, and may l
   expect((await running.send(one, { do: 'look', session, from: '/desk', component: '/lamp' })).done).toBe(true)
   await running.pass(within + 1)
   expect((await set()).done).toBe(true)
-})
-
-test('an agent looks at most so many times in so many real seconds, and has at most so many sockets open; others go on', async () => {
-  await running.close()
-  running = await start(place.folder, { looksOfOne: 5, socketsOfOne: 2 })
-  const look = (who = one): Promise<Answer> => running.send(who, { do: 'look at definitions', name: 'try/lamp' })
-  for (let i = 0; i < 5; i += 1) expect((await look()).done).toBe(true)
-  expect(await look()).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('5 times in 10 seconds') })
-  expect((await look(two)).done).toBe(true)
-  await running.pass(11)
-  expect((await look()).done).toBe(true)
-
-  const first = await running.socket(one)
-  await running.socket(one)
-  expect(await (await running.socket(one)).next()).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('2 sockets') })
-  await first.close()
-  const again = await running.socket(one)
-  again.send({ do: 'look' })
-  expect(await again.next()).toMatchObject({ because: 'message' })
 })

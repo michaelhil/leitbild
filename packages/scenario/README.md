@@ -8,7 +8,7 @@ come in with the call. It imports no app and no other package (`bun run check:bo
 3,950 until files could be read by range and from a list, and names were looked at after the first computing.
 
 `concepts.json` holds the words of the model, its numbered statements, the names of the form and the words never to use for a
-concept. `guide.md` is what an AI agent is given. `test/words.test.ts` holds the comments, the names and the pages of this
+concept. `src/guide.md` is what an AI agent is given. `test/words.test.ts` holds the comments, the names and the pages of this
 package to those words. A comment that begins with `// MODEL:` marks a place where the model did not say enough to build, and
 the smallest sense of it was taken.
 
