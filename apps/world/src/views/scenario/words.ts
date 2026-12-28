@@ -1,6 +1,6 @@
 // What an answer or a line says to a person, in the words of the page: components by their labels, and who sent whom out. Pure.
 import { type Answer, type Data, type Line, type Named, fullName, isSessionAction, scenarioOf, sortOf } from '@leitbild/scenario'
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
 import { inWords, isLonLat, specOf } from '../visuals.ts'
 import { type Definitions, calledIn, definitionOf } from './shown.ts'
 

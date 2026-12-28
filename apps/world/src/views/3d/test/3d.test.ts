@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type Message, type Named, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
 import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
 import { code, files, metres, written } from '../../../engines/traffic/test/definitions.ts'
-import { type Transport, type Watch, createClient } from '../../client.ts'
+import { type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHands, orderOf } from '../hands.ts'

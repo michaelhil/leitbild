@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { Answer, Definition, RoleForm, SessionForm } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '../client.ts'
+  import { type Client, type InSession, type Watch, asSentence, mineIn, saidBy, seenIn } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { asSentence, lineInWords, timeInWords } from '../visuals.ts'
+  import { lineInWords, timeInWords } from '../visuals.ts'
   import { addressOf } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'

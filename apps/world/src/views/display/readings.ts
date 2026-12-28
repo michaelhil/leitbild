@@ -5,7 +5,7 @@
 import { type Data, fullName, scenarioOf } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
 
 /** How a number or true and false is said as on, off or in between: off up to the one, on from the other. With neither, it is true or false. */
 export type Turns = { readonly 'off to'?: number; readonly 'on from'?: number }

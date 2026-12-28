@@ -1,7 +1,6 @@
 // Who holds a role, as far as the roles of this agent see it, and whether one of them may let another go from it (53). All of it is what
 // the looks tell: a role that none of them sees has no holders here, and then only the answer to "take" says whether it is full.
-import type { Watch } from '../client.ts'
-import type { Held } from '../held.ts'
+import type { Held, Watch } from '@leitbild/view'
 import { roleFor } from './shown.ts'
 
 export type Holders = {

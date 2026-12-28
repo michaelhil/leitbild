@@ -1,7 +1,7 @@
 // What the view holds of a session: the body of each component that is somewhere, and the places it was told of it. It is told by open
 // looks alone, and is asked for each picture what to draw. No page, no map and no session in it.
 import type { Definition } from '@leitbild/scenario'
-import type { Held } from '../held.ts'
+import type { Held } from '@leitbild/view'
 import { type Definitions, calledIn, definitionOf } from '../scenario/shown.ts'
 import { dataOf, isLonLat, visualOf } from '../visuals.ts'
 import { type Place, createMoment, createWay } from './between.ts'

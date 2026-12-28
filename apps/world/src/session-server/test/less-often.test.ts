@@ -1,7 +1,7 @@
 // A look that cannot be sent as fast as it changes is sent less often, and is still right: no line is lost.
 import { expect, test } from 'bun:test'
 import type { Answer, Done, Seen, Use } from '@leitbild/scenario'
-import { laidOver } from '../../views/held.ts'
+import { laidOver } from '@leitbild/view'
 import { together } from '../less-often.ts'
 import { one, start, temporary } from './room.ts'
 

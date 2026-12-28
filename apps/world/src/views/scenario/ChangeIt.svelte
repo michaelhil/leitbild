@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Answer, Data, Definition, Named } from '@leitbild/scenario'
-  import type { Held } from '../held.ts'
+  import type { Held } from '@leitbild/view'
   import type { LonLat } from '../visuals.ts'
   import ActionForm from './ActionForm.svelte'
   import Confirm from './Confirm.svelte'

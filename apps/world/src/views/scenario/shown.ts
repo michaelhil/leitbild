@@ -1,8 +1,7 @@
 // What the page shows of a session, worked out from what its roles see: no page and no session in it.
 import { type Data, type Definition, type Line, type Visual, fullName, isIn, scenarioOf } from '@leitbild/scenario'
-import type { Watch } from '../client.ts'
+import type { Held, Watch } from '@leitbild/view'
 import type { Shown } from '../drawing.ts'
-import type { Held } from '../held.ts'
 import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
 
 export type Definitions = ReadonlyMap<string, Definition>

@@ -13,8 +13,7 @@
 // called on the page is the `label` under `shows` of its visual `map` or `text`. A panel is a Svelte component with the props below, and reaches the session through them and nothing else.
 
 import type { Answer, Data, Definition, Line, Named, Visual } from '@leitbild/scenario'
-import type { HeldRequest } from './client.ts'
-import type { Held } from './held.ts'
+import type { Held, HeldRequest } from '@leitbild/view'
 
 /** What everything on the page has to do with the session: what the agent's roles see together, and what may be requested from them. */
 export type Reach = {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Client } from '../client.ts'
+  import type { Client } from '@leitbild/view'
   import { type Address, addressOf } from './address.ts'
   import type { AIs } from './ais.ts'
   import type { MapGround } from './ground.ts'

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Answer, type Definition, type RoleForm, type SessionForm, scenarioOf } from '@leitbild/scenario'
-  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '../client.ts'
+  import { type Client, type InSession, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
   import { addressOf } from '../scenario/address.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import Roles from '../scenario/Roles.svelte'

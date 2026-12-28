@@ -2,7 +2,7 @@
 // Every view uses it, a page as a text does.
 
 import type { Data, Definition, Line, Spec, Visual } from '@leitbild/scenario'
-import type { Held } from './held.ts'
+import { type Held, asSentence } from '@leitbild/view'
 
 /** The visual of a definition for one sort of view. Undefined: the view shows what the component means (110). */
 export const visualOf = (definition: Definition | undefined, sort: string): Visual | undefined =>
@@ -39,8 +39,6 @@ export const timeInWords = (time: number, date?: string): string => {
   return `${date === undefined && whole >= day ? `${Math.floor(whole / day)} d ` : ''}${two(at / 3600)}:${two((at % 3600) / 60)}:${two(at % 60)}`
 }
 
-/** Words that others follow: with a full stop, where whoever wrote them gave none. */
-export const asSentence = (words: string): string => (/[.!?…][”"')]?$/.test(words.trimEnd()) ? words.trimEnd() : `${words.trimEnd()}.`)
 /** One line as words (62, 67). What an agent sent stands as data. */
 export const lineInWords = (line: Line): string => {
   const { by, from, action, with: sent = {}, answer } = line

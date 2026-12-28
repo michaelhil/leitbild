@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { saidBy } from '../client.ts'
+  import { saidBy } from '@leitbild/view'
   import { type AIs, type AskedIn, askedAs } from './ais.ts'
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */

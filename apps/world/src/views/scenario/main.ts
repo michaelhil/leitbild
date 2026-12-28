@@ -1,8 +1,7 @@
 // The one page for any scenario. What it shows of a component is said in that component's definition, and code for it is found by name.
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { mount } from 'svelte'
-import { createClient } from '../client.ts'
-import { ofThisProgram, overTheNet } from '../over-the-net.ts'
+import { createClient, ofThisProgram, overTheNet } from '@leitbild/view'
 import { readAddress } from './address.ts'
 import { aisAt } from './ais.ts'
 import { groundAt } from './ground.ts'

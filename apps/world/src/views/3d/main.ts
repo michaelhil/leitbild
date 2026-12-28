@@ -2,8 +2,7 @@
 // Nothing in it computes where anything is. What it draws of a component is said in that component's visual "3d" (visual.ts).
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { mount } from 'svelte'
-import { createClient } from '../client.ts'
-import { ofThisProgram, overTheNet } from '../over-the-net.ts'
+import { createClient, ofThisProgram, overTheNet } from '@leitbild/view'
 import { addressOf, readAddress } from '../scenario/address.ts'
 import { groundAt } from '../scenario/ground.ts'
 import '../scenario/page.css'

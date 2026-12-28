@@ -1,7 +1,6 @@
 <script lang="ts">
   import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
-  import { saidBy } from '../client.ts'
-  import type { Held } from '../held.ts'
+  import { type Held, saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
   import type { Snippet } from 'svelte'

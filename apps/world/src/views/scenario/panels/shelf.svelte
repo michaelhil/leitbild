@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Held } from '../../held.ts'
+  import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
   import { type Offer, inside, offersOf, partOfIn, togetherWith } from '../shown.ts'
 

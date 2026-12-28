@@ -1,7 +1,6 @@
 // The text view in a terminal: bun apps/world/src/views/terminal.ts <address of the messages> [session] [role]
 // LETTING_IN_PROOF is the proof of who the agent is, as whoever let it in gave it (83).
-import { createClient } from './client.ts'
-import { ofThisProgram, overTheNet } from './over-the-net.ts'
+import { createClient, ofThisProgram, overTheNet } from '@leitbild/view'
 import { createTextView } from './text-view.ts'
 
 const [address, session, from] = process.argv.slice(2)

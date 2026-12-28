@@ -1,8 +1,7 @@
 // What the page works out before it draws: marks that lie on each other, the order of the panels, and what is said with labels.
 import { expect, test } from 'bun:test'
 import type { Answer, Definition, Line } from '@leitbild/scenario'
-import { saidBy } from '../client.ts'
-import type { Held } from '../held.ts'
+import { type Held, saidBy } from '@leitbild/view'
 import { type Lies, fan } from '../scenario/fan.ts'
 import { orderOf } from '../scenario/order.ts'
 import type { Panel } from '../scenario/shown.ts'
@@ -67,10 +66,6 @@ test('what changed is said with labels, and the words of an engine and of the se
   expect(saidBy(inLabels({ ...answer, told: 'Passed on as go of /unit-1. It would be: does "goes".' }, '/unit-1', 'order', all, definitions))).toStartWith('Passed on as go of /unit-1. It would be: does “goes”')
   expect(inLabels({ ...answer, told: 'It goes.' }, '/unit-1', 'order', all, definitions)).toMatchObject({ told: 'It goes.' })
   expect(inLabels(answer, '/unit-1', 'set', all, definitions)).toBe(answer)
-})
-test('a refusal is two sentences, also where the engine gave no full stop', () => {
-  const refused = (why: string): string => saidBy({ done: false, because: 'engine', why, instead: 'Wait.' })
-  expect([refused('It is busy'), refused('It is busy.'), refused('Is it busy?')]).toEqual(['It is busy. Wait.', 'It is busy. Wait.', 'Is it busy? Wait.'])
 })
 test('who sent this agent out is said where one of its other roles is told', () => {
   const line = (n: number, by: string, action: string, sent = {}): Line => ({ n, time: 0, component: '/boat', by, action, with: sent, ...(action === 'leave' ? { from: '/desk' } : {}), answer: { done: true } })

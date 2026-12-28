@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Answer, SessionForm } from '@leitbild/scenario'
-  import { type Client, type InSession, type Mine, mineIn, saidBy } from '../client.ts'
+  import { type Client, type InSession, type Mine, mineIn, saidBy } from '@leitbild/view'
   import Confirm from './Confirm.svelte'
   import type { ToChange } from './shown.ts'
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import type { HeldRequest } from '../../../views/client.ts'
+  import type { HeldRequest } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
 
   /**

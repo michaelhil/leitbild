@@ -6,8 +6,7 @@
 // No name has a colon, so a line reads one way.
 
 import { type Answer, type Data, type Definition, type Line, type Named, type Seen, type Spec, same } from '@leitbild/scenario'
-import { type Client, namesIn, saidBy } from './client.ts'
-import type { Held } from './held.ts'
+import { type Client, type Held, namesIn, saidBy } from '@leitbild/view'
 import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
 
 export type TextView = {
