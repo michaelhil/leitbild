@@ -3,7 +3,8 @@
 // The request is the same as a card sends. No page and no map in it.
 import { type ActionSpec, type Data, type Definition, type Named, sortOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { type LonLat, dataOf, visualOf } from '../visuals.ts'
+import { type LonLat, dataOf, followed, visualOf } from '../visuals.ts'
+import { stateOf } from './states.ts'
 
 type Way = { readonly says: string; readonly if?: readonly string[]; readonly unless?: readonly string[]; readonly with?: Named<Data>; readonly from?: Named<string> }
 /** As `pointing` in a visual `map` says it. */
@@ -14,14 +15,19 @@ export type Sender = { readonly held: Held; readonly pointing: Pointing; readonl
 export type Onto = { readonly name: string } | { readonly at: LonLat }
 export type Sending = { readonly says: string; readonly sent: Named<Data> }
 
+/** Whether its state says that it is over: then it is sent nowhere, and nothing is sent to it. */
+const isOver = (held: Held, definition: Definition | undefined): boolean => {
+  const visual = visualOf(definition, 'map')
+  return visual !== undefined && stateOf({ visual, follows: followed(visual, held) })?.over === true
+}
 /** Undefined: its visual says no pointing, or its action may not be requested now. */
 export const senderOf = (held: Held | undefined, definition: Definition | undefined, may: (action: string) => boolean): Sender | undefined => {
   const pointing = visualOf(definition, 'map')?.pointing as unknown as Pointing | undefined, spec = pointing === undefined ? undefined : definition?.actions?.[pointing.action]
-  return held === undefined || pointing === undefined || spec === undefined || !may(pointing.action) ? undefined : { held, pointing, spec }
+  return held === undefined || pointing === undefined || spec === undefined || !may(pointing.action) || isOver(held, definition) ? undefined : { held, pointing, spec }
 }
 /** Whether a component is one it can be sent to: the visual `map` of that says the same `goal`. */
 export const isGoalOf = ({ held, pointing }: Sender, other: Held, definition: Definition | undefined): boolean =>
-  other.name !== held.name && visualOf(definition, 'map')?.goal === pointing.goal
+  other.name !== held.name && visualOf(definition, 'map')?.goal === pointing.goal && !isOver(other, definition)
 /** Something stands there: a list with nothing in it is as good as not set. */
 const isSet = (data: unknown): boolean => {
   if (data === undefined || data === null || data === '') return false

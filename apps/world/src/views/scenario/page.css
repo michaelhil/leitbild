@@ -36,6 +36,9 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .mark[data-name='left'] span { bottom: auto; right: 36px; } .mark.small[data-name='left'] span { right: 18px; }
 .mark[data-name='below'] span { bottom: auto; top: 36px; } .mark.small[data-name='below'] span { top: 18px; }
 .mark[data-name='none']:not(:hover, :focus-visible) span { display: none; } .mark[data-name='none']:is(:hover, :focus-visible) { z-index: 2; }
+/* Its state: a sign in its corner, as the page explains them. One that is done with is faint. */
+.sign { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--state); border-radius: 50%; background: #fff; color: var(--state); font: 700 12px/1 ui-sans-serif, system-ui, sans-serif; } .sign[hidden] { display: none; }
+.mark .sign { position: absolute; bottom: -8px; left: -8px; } .mark.over:not(:hover, :focus-visible, .pointed) { filter: opacity(.6); }
 /* It is off: hollow, and struck through. */
 .mark.off { background: #fff; color: var(--mark); border-color: var(--mark); }
 .mark.off::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--mark) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }

@@ -19,12 +19,14 @@
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
+  import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Pointing from './Pointing.svelte'
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, speedFrom, standing, unheard } from './shown.ts'
+  import { legendOf } from './states.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -279,6 +281,7 @@
   <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={goal === undefined ? 'this place' : calledIn(goal, definitionOf(goal, definitions))} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={goal === undefined ? undefined : () => { chosen = goal.name }} closes={() => { pressed = undefined }} />{/key}{/if}
+    <Legend states={legendOf(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>

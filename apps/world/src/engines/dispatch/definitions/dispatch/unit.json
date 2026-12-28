@@ -108,8 +108,19 @@
   },
   "visuals": {
     "map": {
-      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" },
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "state": "does" },
       "colour": "#1f6f8b",
+      "states": {
+        "available": { "says": "Unit is free", "sign": "○", "colour": "#2e7d32" },
+        "mobilizing": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },
+        "en-route": { "says": "Unit is on its way", "sign": "→", "colour": "#1d5fbf" },
+        "on-task": { "says": "Unit is there", "sign": "●", "colour": "#6b3fa0" },
+        "holding": { "says": "Unit is there", "sign": "●", "colour": "#6b3fa0" },
+        "transporting": { "says": "Unit is out with its load", "sign": "▲", "colour": "#a0357a" },
+        "at-site": { "says": "Unit is out with its load", "sign": "▲", "colour": "#a0357a" },
+        "returning": { "says": "Unit is on its way back", "sign": "←", "colour": "#5d6878" },
+        "destroyed": { "says": "Unit is lost", "sign": "×", "colour": "#4a4f57", "over": true }
+      },
       "pointing": {
         "action": "order",
         "goal": "stop",

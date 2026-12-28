@@ -53,3 +53,15 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
   expect(await act(AMB, 'order', now!.sent)).toMatchObject({ done: true })
   expect((await held(AMB)).variables?.call).toBeUndefined()
 })
+
+test('the mark of a unit and of a call has a sign for all it can do, and a site has none; no two that mean something else look alike', () => {
+  type States = { readonly [is: string]: { readonly says: string; readonly sign: string; readonly colour: string } }
+  const statesOf = (name: string): States | undefined => whole(name).visuals!.map!.states as unknown as States | undefined
+  for (const name of ['dispatch/ambulance', 'dispatch/tank', 'dispatch/call']) expect(Object.keys(statesOf(name)!).sort()).toEqual([...whole(name).variables!.does!['one of'] as string[]].sort())
+  for (const name of ['clinic', 'hospital', 'depot', 'objective', 'observation-post', 'triage-post']) expect(statesOf(`dispatch/${name}`)).toBeUndefined()
+  const looks = new Map<string, string>()
+  for (const { says, sign, colour } of [...Object.values(statesOf('dispatch/unit')!), ...Object.values(statesOf('dispatch/call')!)]) {
+    expect(looks.get(`${sign} ${colour}`) ?? says).toBe(says)
+    looks.set(`${sign} ${colour}`, says)
+  }
+})
