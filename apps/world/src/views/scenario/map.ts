@@ -3,14 +3,13 @@ import { Marker, createBaseMap } from '@shared/map'
 import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
 import type { LonLat } from '../visuals.ts'
 import { type ToLay, createAsides } from './asides.ts'
+import { MANY, dotsAmong, kindOf } from './crowd.ts'
 import { drawingOf, drawingOfAll } from './found.ts'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
 const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
 
-/** More marks than these in sight, and they are drawn as dots with no names, so that they do not cover each other. */
-const MANY = 60
 /** From how high the map is seen over a component that an address says, in metres. */
 export const NEAR = 4000
 
@@ -43,14 +42,16 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     opened = true
     map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
   }
-  /** Come nearer, and there are few enough in sight to be drawn whole again. */
+  /** What is many and alike is dots (crowd.ts). Come nearer, and there are few enough in sight to be drawn whole again. */
   const crowd = (): void => {
-    const bounds = drawn.size > MANY ? map.getBounds() : undefined, all: readonly ToLay[] = [...drawn.values()]
-    const inSight = bounds === undefined ? all : all.filter(({ shown: { at } }) => at !== undefined && bounds.contains([at.lon, at.lat])), isMany = inSight.length > MANY
-    given.element.classList.toggle('many', isMany)
+    // What has no form as a dot, a lamp beside a line, is small as it is and does not count.
+    const all: readonly ToLay[] = [...drawn.values()], may = all.filter(({ drawing }) => drawing.dot !== undefined), bounds = may.length > MANY ? map.getBounds() : undefined
+    const inSight = (one: ToLay): boolean => bounds === undefined || (one.shown.at !== undefined && bounds.contains([one.shown.at.lon, one.shown.at.lat]))
+    const dots = bounds === undefined ? new Set<string>() : dotsAmong(may.filter(inSight).map(({ shown }) => shown)), isDot = ({ shown }: ToLay): boolean => dots.has(kindOf(shown))
+    for (const one of may) one.drawing.dot!(isDot(one))
     // Dots have no names, and lie where they are.
-    if (isMany) for (const { drawing } of all) drawing.aside?.(undefined)
-    asides.lay(isMany ? [] : inSight)
+    for (const one of may) if (isDot(one)) one.drawing.aside?.(undefined)
+    asides.lay(all.filter(one => !(one.drawing.dot !== undefined && isDot(one)) && inSight(one)))
   }
   map.on('moveend', crowd)
   return {

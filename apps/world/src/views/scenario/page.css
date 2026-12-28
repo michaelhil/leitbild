@@ -19,23 +19,26 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 /* A plain ground on a dark page (ground.ts). */
 .dark { --plain: #1c2b3a; --name: #e7edf5; --glow: #0e1521; }
 /* What the drawings put on the map. */
-.mark { --mark: #475467; position: absolute; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+/* The marks lie over each other as they say here, and all of them under what stands on the map: its buttons, the signs, an offer. */
+.maplibregl-canvas-container { isolation: isolate; }
+.mark { --mark: #475467; position: absolute; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--mark); color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .mark svg { width: 20px; height: 20px; }
 .mark span, .place { font-size: 12px; font-weight: 600; color: var(--name, #17202a); text-shadow: 0 0 3px var(--glow, #fff), 0 0 3px var(--glow, #fff), 0 0 3px var(--glow, #fff); white-space: nowrap; }
 .mark span { position: absolute; bottom: 36px; }
 .mark i { position: absolute; inset: -14px; pointer-events: none; }
 .mark i::before { content: ''; position: absolute; left: 50%; top: 0; translate: -50% 0; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid var(--mark); }
 .mark.small { width: 16px; height: 16px; } .mark.small span { bottom: 16px; }
-.many .mark:not(:hover, :focus-visible, .pointed) { width: 12px; height: 12px; border-width: 1px; } .many .mark:not(:hover, :focus-visible, .pointed) > * { display: none; }
-.many .mark:hover, .many .mark:focus-visible, .many .mark.pointed { z-index: 1; }
+/* One of very many alike (crowd.ts), under those that are drawn whole. */
+.mark.dot { z-index: 0; } .mark.dot:not(:hover, :focus-visible, .pointed) { width: 12px; height: 12px; border-width: 1px; } .mark.dot:not(:hover, :focus-visible, .pointed) > * { display: none; }
+.mark.dot:is(:hover, :focus-visible, .pointed) { z-index: 3; }
 .mark.pointed { outline: 3px solid #e0a100; outline-offset: 3px; }
 /* The place that was pressed. */
-.spot { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid #17202a; border-radius: 50%; background: #e0a100; pointer-events: none; }
-.mark:is([data-name='beside'], [data-name='left'], [data-name='below']) { z-index: 1; } .mark.away { display: none; }
+.spot { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid #17202a; border-radius: 50%; background: #e0a100; pointer-events: none; z-index: 3; }
+.mark:is([data-name='beside'], [data-name='left'], [data-name='below']) { z-index: 2; } .mark.away { display: none; }
 .mark[data-name='beside'] span { bottom: auto; left: 36px; } .mark.small[data-name='beside'] span { left: 18px; }
 .mark[data-name='left'] span { bottom: auto; right: 36px; } .mark.small[data-name='left'] span { right: 18px; }
 .mark[data-name='below'] span { bottom: auto; top: 36px; } .mark.small[data-name='below'] span { top: 18px; }
-.mark[data-name='none']:not(:hover, :focus-visible) span { display: none; } .mark[data-name='none']:is(:hover, :focus-visible) { z-index: 2; }
+.mark[data-name='none']:not(:hover, :focus-visible) span { display: none; } .mark[data-name='none']:is(:hover, :focus-visible) { z-index: 3; }
 /* Its state: a sign in its corner, as the page explains them. One that is done with is faint. */
 .sign { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--state); border-radius: 50%; background: #fff; color: var(--state); font: 700 12px/1 ui-sans-serif, system-ui, sans-serif; } .sign[hidden] { display: none; }
 .mark .sign { position: absolute; bottom: -8px; left: -8px; } .mark.over:not(:hover, :focus-visible, .pointed) { filter: opacity(.6); }
@@ -44,10 +47,10 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .mark.off::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--mark) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)); }
 /* Alarms stand about it, or about something in it: a ring, and how many. */
 .mark:is([data-alarm='caution'], [data-alarm='warning']) { --alarm: #e0a100; --on: #17202a; } .mark:is([data-alarm='alarm'], [data-alarm='emergency']) { --alarm: #d92d20; --on: #fff; }
-.mark:is([data-alarm='caution'], [data-alarm='warning'], [data-alarm='alarm'], [data-alarm='emergency']) { z-index: 1; border-color: var(--alarm); border-width: 3px; }
-.many .mark:is([data-alarm='caution'], [data-alarm='warning'], [data-alarm='alarm'], [data-alarm='emergency']):not(:hover, :focus-visible, .pointed) { border-width: 3px; }
+.mark:is([data-alarm='caution'], [data-alarm='warning'], [data-alarm='alarm'], [data-alarm='emergency']) { z-index: 2; border-color: var(--alarm); border-width: 3px; }
+.mark.dot:is([data-alarm='caution'], [data-alarm='warning'], [data-alarm='alarm'], [data-alarm='emergency']):not(:hover, :focus-visible, .pointed) { border-width: 3px; }
 .mark b:not([hidden]) { position: absolute; top: -9px; right: -9px; z-index: 1; min-width: 16px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; background: var(--alarm); color: var(--on); font-size: 11px; line-height: 16px; text-align: center; }
-.mark.count { z-index: 1; font-size: 12px; font-weight: 700; }
+.mark.count { z-index: 2; font-size: 12px; font-weight: 700; }
 /* What several parts of the page and the panels use. */
 .rows { display: grid; gap: 2px; }
 .rows > div { display: flex; justify-content: space-between; gap: 12px; }

@@ -38,6 +38,8 @@ export type Drawing = {
   show(shown: Shown, pointed: boolean): void; takeAway(): void
   /** Sets the mark aside where it lies on another, and says where its name stands. Undefined: as it is alone. Left out: it stays where it is. */
   aside?(aside: Aside | undefined): void
+  /** Draws it as a dot with no name, where it is one of very many alike, or whole again. Left out: it is small as it is. */
+  dot?(is: boolean): void
 }
 /** What a drawing draws on. `styled` calls once the map takes lines and areas; a mark needs not wait for it. */
 export type Ground = { readonly map: MapLibreMap; readonly styled: (does: () => void) => void }

@@ -47,6 +47,7 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.classList.toggle('away', aside?.away === true)
       mark.dataset.name = aside?.label ?? 'above'
     },
+    dot: is => { mark.classList.toggle('dot', is) },
     takeAway: () => { glides.end(); way.takeAway(); marker.remove() },
   }
 }
