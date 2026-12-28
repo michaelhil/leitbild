@@ -69,8 +69,12 @@ export class Crowd {
 }
 
 export class Waiting {
-  private readonly floors: { id: string; e: number; n: number; half: number; crowd: Crowd }[]; private figures?: Figures; private asked = false; private some = false;
-  constructor(course: Course, private readonly files?: FolkFiles) { this.floors = files ? course.floors.map((f) => { const [w, s, e, n] = f.box; return { id: f.id, e: (w + e) / 2, n: (s + n) / 2, half: Math.hypot(e - w, n - s) / 2, crowd: new Crowd(course, f) }; }).filter((f) => f.crowd.all.length) : []; }
+  private floors: { id: string; e: number; n: number; half: number; crowd: Crowd }[]; private figures?: Figures; private asked = false; private some = false;
+  constructor(private readonly course: Course, private readonly files?: FolkFiles) { this.floors = []; this.take(course.floors); }
+  /** More of the line is there (course.take): people wait on its floors too. */
+  take(floors: readonly Laid[]) { if (this.files) this.floors.push(...floors.map((f) => { const [w, s, e, n] = f.box; return { id: f.id, e: (w + e) / 2, n: (s + n) / 2, half: Math.hypot(e - w, n - s) / 2, crowd: new Crowd(this.course, f) }; }).filter((f) => f.crowd.all.length)); }
+  /** A part of the line went (course.drop): nobody waits on its floors any more. */
+  drop(floors: readonly Laid[]) { const gone = new Set(floors.map(({ id }) => id)); this.floors = this.floors.filter(({ id }) => !gone.has(id)); }
   /** The doors of a body are open, and later shut again. */
   open(by: string, doors: readonly Door[], opens: number) { for (const f of this.floors) { const at = doors.filter((d) => d.floor.id === f.id); if (at.length) f.crowd.open(by, at, opens); } }
   shut(by: string) { for (const f of this.floors) f.crowd.shut(by); }
