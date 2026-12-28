@@ -1,6 +1,6 @@
 // What a page offers to set a session back (76), and when it says that it went back.
 import { expect, test } from 'bun:test'
-import { apartInWords, forward, hearsEarlier, offered } from '../scenario/back.ts'
+import { apartInWords, forward, hearsEarlier, hearsOver, offered } from '../scenario/back.ts'
 
 test('each button takes the latest time at least so far back, and there is none where the session kept none', () => {
   const every = [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660]
@@ -19,6 +19,13 @@ test('a button says how far apart the two times truly are', () => {
 })
 test('after it went back the latest of the later ones is there to go forward again', () => {
   expect([forward([60, 120, 180], 60), forward([60, 120], 120), forward(undefined, 0)]).toEqual([180, undefined, undefined])
+})
+test('that going forward again is over is said once it was offered, until the time is there again or everything starts again', () => {
+  const over = hearsOver(), told = (all: readonly (readonly [number | undefined, number])[]) => all.map(([later, time]) => over(later, time))
+  expect(told([[undefined, 300], [300, 120], [300, 170], [undefined, 180], [undefined, 299], [undefined, 300], [undefined, 310]])).toEqual([false, false, false, true, true, false, false])
+  // Gone forward again, nothing is over; and what began again from 0 knows of no way forward.
+  expect(told([[300, 120], [undefined, 300]])).toEqual([false, false])
+  expect(told([[300, 120], [undefined, 180], [undefined, 0], [undefined, 5]])).toEqual([false, true, false, false])
 })
 test('an earlier time than before is heard, also the very beginning; a page that is told nothing for a while hears none', () => {
   const earlier = hearsEarlier()
