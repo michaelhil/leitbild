@@ -101,6 +101,15 @@ const setSession = ({ on }: Doing, sent: SessionForm, anew: boolean): Refused | 
     : [[name, x]] })) as SessionForm }
 }
 
+const atSpeed = (speed: number, stands: string, other = ''): string => (speed === 0 ? stands : `${other}× ${speed}`)
+/** Of a use that sets the speed and nothing else: what is said of it, done and tried. */
+const speedInWords = (use: Use, was = 1): Pick<Did, 'says'> => {
+  const speed = use.session?.speed
+  return speed === undefined || Object.keys(use).length > 1 || Object.keys(use.session!).length > 1 ? {} : { says: [
+    `${atSpeed(speed, 'Stands')} now. ${atSpeed(was, 'It stood', 'It was ')}.`,
+    `${atSpeed(speed, 'It would stand', 'It would be ')}. ${atSpeed(was, 'It stands', 'It is ')} now.`] }
+}
+
 /** Sets what a use names, of one component. */
 export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, scenario = scenarioOf(name) ?? '/'
@@ -153,7 +162,7 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   const over = tooMuch(copy, rights, now, here)
   if (over !== undefined) return refusedFor(() => true, [over], 'Send what the role has itself, or tell whoever gave you the task.')
   const told = wasTold(doing, here, was)
-  if (use.contains === undefined) return { now: use, was: told }
+  if (use.contains === undefined) return { now: use, was: told, ...speedInWords(use, was.session?.speed) }
   const inside: { [name: string]: Use | null } = {}, more: string[] = []
   for (const [inner, one] of Object.entries(use.contains)) {
     const there = copy.get(inScenario(name, inner))

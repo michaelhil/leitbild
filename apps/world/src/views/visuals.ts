@@ -50,7 +50,12 @@ export const wentTo = ({ component, action, with: sent, answer, tried, time }: L
   const to = answer.now?.session?.time
   return to === undefined ? undefined : { to, was: answer.was?.session?.time ?? time }
 }
-/** One line as words (62, 67). What an agent sent stands as data; that the session was set back is said as such (76). `now`: the time it
+/** Of a line by which nothing but the speed was set: that speed. */
+const speedSet = ({ component, action, with: sent = {}, answer, tried }: Line): number | undefined => {
+  const session = sent.session as { readonly speed?: unknown } | null | undefined
+  return component === '/' && action === 'set' && answer?.done === true && !tried && Object.keys(sent).join() === 'session' && Object.keys(session ?? {}).join() === 'speed' && typeof session?.speed === 'number' ? session.speed : undefined
+}
+/** One line as words (62, 67). What an agent sent stands as data; that the session was set back, or its speed set, is said as such (76). `now`: the time it
  *  is, so that a time of another day has its day. */
 export const lineInWords = (line: Line, date?: string, now?: number): string => {
   const { by, from, action, with: sent = {}, answer } = line
@@ -59,7 +64,7 @@ export const lineInWords = (line: Line, date?: string, now?: number): string => 
   const isDone = answer?.done === true && line.tried === undefined
   const again = isDone && line.component === '/' && action === 'set' && Object.keys(sent).join() === 'of' && scenarioOf(answer.now?.of) !== undefined && scenarioOf(answer.now?.of) === scenarioOf(answer.was?.of)
   const setTo = isDone && line.component === '/' && action === 'set' && Object.keys(sent).join() === 'of' ? answer.now : undefined
-  const went = wentTo(line), does = went !== undefined ? `went ${went.to > went.was ? 'forward again' : 'back'} to ${timeInWords(went.to, date, now)}` : again ? 'started again' : setTo?.of !== undefined && setTo.session?.time !== undefined ? `set to ${setTo.of}, at ${timeInWords(setTo.session.time, date, now)}` : `${action}${what}`
+  const went = wentTo(line), speed = speedSet(line), does = went !== undefined ? `went ${went.to > went.was ? 'forward again' : 'back'} to ${timeInWords(went.to, date, now)}` : again ? 'started again' : speed !== undefined ? (speed === 0 ? 'stands' : `speed × ${speed}`) : setTo?.of !== undefined && setTo.session?.time !== undefined ? `set to ${setTo.of}, at ${timeInWords(setTo.session.time, date, now)}` : `${action}${what}`
   const how = answer === undefined ? '' : answer.done ? (line.tried ? ' It was tried: it would be done.' : '') : ` ${line.tried ? 'It was tried. ' : ''}Refused: ${asSentence(answer.why)}`
   return `${line.component}: ${does}${who === '' ? '' : `, requested by ${who}`}.${how}`
 }
