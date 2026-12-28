@@ -74,6 +74,9 @@ test("a drive on a net of its own takes a parcel in while it drives, and stands 
   const [west, east] = halves(), first = () => { const R = network(); addRoads(R, west); return R; };
   const drive = (T: Traffic) => { const lanes = T.lanes.pieces.length; for (let k = 0; k < 1200; k++) { if (k === 400) T.fill(east); T.step(); } expect(T.lanes.pieces.length).toBeGreaterThan(lanes * 1.2); return T.kept(); };
   const R = first(), net = netIn(R); while (net.grow());
+  // one that could not begin has not taken the net
+  const elsewhere = JSON.stringify({ ...JSON.parse(begin("one", { roads: first() }).kept()), fills: 0 });
+  expect(() => begin("one", { roads: R, net, own: true, kept: elsewhere })).toThrow("this drive was kept with other parcels than the net has");
   const own = begin("one", { roads: R, net, own: true });
   expect(() => begin("two", { roads: R, net })).toThrow("the net is another drive's own");
   expect(() => begin("two", { roads: R, net, own: true })).toThrow("the net is another drive's own");
