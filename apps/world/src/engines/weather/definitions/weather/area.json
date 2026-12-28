@@ -50,7 +50,11 @@
     }
   },
   "visuals": {
-    "map": {"symbol": "cloud-rain", "colour": "#4669ff", "shows": {"label": "label", "line": "outline", "severity": "severity"}},
+    "map": {"symbol": "cloud-rain", "colour": "#4669ff", "shows": {"label": "label", "line": "outline", "state": "severity"}, "filled": true, "states": {
+      "notice": {"says": "Weather to take note of", "sign": "◇", "colour": "#8a6d00"},
+      "adverse": {"says": "Weather is adverse", "sign": "◆", "colour": "#b8500f"},
+      "hazard": {"says": "Weather is a hazard", "sign": "‼", "colour": "#a3162b"}
+    }},
     "text": {"shows": {"severity": "severity", "changes until": "changes until"}},
     "panel": {"action": "change", "shows": {"label": "label", "severity": "severity", "changes until": "changes until"}}
   }

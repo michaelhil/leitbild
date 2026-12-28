@@ -16,6 +16,11 @@ const refused = (why: string, instead?: string): Refusal => ({ done: false, why,
 const words = (fault: unknown): string => (fault instanceof Error ? fault.message : String(fault))
 const same = (a: Data | undefined, b: Data | undefined): boolean => (a ?? null) === (b ?? null) || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b))
 
+const EARLIER = 'This session was kept by an earlier version of the grid engine and cannot go on: start the scenario anew'
+/** What a kept session is of stays as it was: where its definitions have not got what this engine tells, an earlier one kept it. */
+const isOfEarlier = (grid: Grid, parts: Parts, read: Read): boolean => [...variablesOf(grid, parts)]
+  .some(([name, variables]) => { const sorts = read.component(`${read.engine}/${name}`)?.sorts; return Object.keys(variables).some(variable => sorts?.[variable] === undefined) })
+
 /** What the grid is started on, from its property, its parameters and its bays. */
 const startOf = (read: Read): Started => {
   const { properties, parameters } = read.component(read.engine)!, { start, automation } = parameters, { date } = read
@@ -66,6 +71,7 @@ export const engine: EngineCode = first => {
     if (wrong !== undefined) return refused(wrong)
     const carried = first.component(first.engine)!.variables.carried
     grid = carried ? unpacked(started, carried) : begin(started, first.computedTo)
+    if (carried && isOfEarlier(grid, parts, first)) return refused(EARLIER)
     if (carried) wentOnFrom = carried as Named<Data>
     if (carried) for (const name of first.moves) has.set(inside(name), first.component(name)!.variables)
     if (carried) low = { ...low, ...Object.fromEntries(Object.keys(low).map(name => [name, has.get('balance')?.[name] ?? null])) }

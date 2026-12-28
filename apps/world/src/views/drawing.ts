@@ -6,9 +6,13 @@
 //   symbol, colour   of the plain mark; each may stand under `shows` instead, and then follows a variable.
 //   shows   for the plain mark also `label`, `heading` in degrees from true north, and `line`: data as {"points": [{"at": {"lon", "lat"}}]},
 //           or {"lines": [such, …]} for more than one. A point is called by the `name` it says, itself or in what it says of it.
+//           With `"filled": true` in the visual the line is the edge of an area, and what is inside has its colour too, thinly.
+//           `onward`: where it goes after that, as {"list": [{"lon", "lat"}, …]} with the place its `line` leads to first: thin and straight, for the
+//           way there is not worked out yet. `arrives`: the time at which it will be there, said after its name as "3 min".
 //   states  what the data says that `state` under `shows` follows: {"waits": {"says": "Call waits", "sign": "!", "colour": "#b3421f"}, …}. The plain
 //           mark has that colour and that sign, a letter or a shape, and the page says what the signs mean (scenario/states.ts). `over`:
-//           it is done with, and its mark is faint. A `colour` under `shows` goes before that of a state.
+//           it is done with, and its mark is faint. `if`: names under `shows`; while one of those data is set it is in this state, whatever
+//           `state` says: {"held": {"says": "Unit was told to stand", …, "if": ["stopped"]}}. A `colour` under `shows` goes before that of a state.
 //   pointing   it is sent by pointing: while it is chosen, a mark or a place that is pressed on the map is offered as where it goes (scenario/pointing.ts):
 //           {"action": "order", "goal": "stop", "component": "to", "places": "stops", "hint": "To send {this}, press …", "ways": [{"says": "Send {this} to {there}"}, …]}
 //           `action` its own action; `goal` a word that is also the `goal` of what it can be sent to; `component` what the action takes the
@@ -37,7 +41,9 @@ export type Shown = { readonly name: string; readonly visual: Visual; readonly f
   readonly ends?: readonly LonLat[]
   /** What says that it is off, as "No power", and what stands in alarm about it or about something in it (at-a-glance.ts). A drawing
    *  shows both so that they are seen without a click. */
-  readonly off?: string; readonly alarmed?: Alarmed }
+  readonly off?: string; readonly alarmed?: Alarmed
+  /** How long it needs until it is where it goes, as "3 min". */
+  readonly arrivesIn?: string }
 /** `pointed`: something on the page points at it now, as a guide does. */
 export type Drawing = {
   show(shown: Shown, pointed: boolean): void; takeAway(): void

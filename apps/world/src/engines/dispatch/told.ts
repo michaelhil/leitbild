@@ -50,10 +50,10 @@ const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; rea
   const role = read.component(by), unit = law.units.get(by.slice(0, by.lastIndexOf('/')))
   return { by: role === undefined ? 'from outside' : unit === undefined ? String(role.parameters.label ?? lastOf(by)) : `the crew of ${unit.label}`, from: by }
 }
-const planOf = ({ units, tasks }: EngineState, unit: UnitRecord): Data => ({
+const planOf = (law: EngineState, unit: UnitRecord): Data => ({
   list: unit.orders.map(({ id, kind, target, state }) => {
-    const place = 'taskId' in target ? tasks.get(target.taskId) : 'siteId' in target ? units.get(target.siteId) : undefined
-    const at = 'point' in target ? target.point : place?.type === 'task' ? place.point : undefined
+    const place = 'taskId' in target ? law.tasks.get(target.taskId) : 'siteId' in target ? law.units.get(target.siteId) : undefined
+    const at = 'point' in target ? target.point : place?.type === 'task' ? place.point : 'siteId' in target && place !== undefined ? motionOf(law, place.id).point : undefined
     return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), 'under way': state === 'active' }
   }),
 })

@@ -117,7 +117,7 @@ test('what an engine moves on the earth says its place in "at" alone, and no par
   const one = (name: string, more: object): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held], moved = (lon: number) => ({ variables: { at: { lon, lat: 60, turn: 0 } } })
   const all = new Map([one('/tug', moved(10)), one('/barge', { where: { lon: 10.01, lat: 60 } }), one('/line', { of: 'try/line#1', connected: ['tug', 'barge'] }), one('/tug/driver', { role: {} })])
   const lines = new Map<string, Definition>([['try/line#1', { form: 'definition/1', name: 'try/line', means: 'A line.', visuals: { map: { line: 2 } } }]])
-  expect(onMap(all, lines)).toMatchObject([{ name: '/line', ends: [{ lon: 10, lat: 60 }, { lon: 10.01, lat: 60 }] }])
+  expect(onMap(all, lines, 0)).toMatchObject([{ name: '/line', ends: [{ lon: 10, lat: 60 }, { lon: 10.01, lat: 60 }] }])
   // Over the machine, so near that the one beside it lies apart; and what lies beside one that is put counts where it was moved to.
   expect(opensAround('/tug/driver', all)).toMatchObject({ lon: 10, lat: 60, up: expect.closeTo(5560, -1) })
   expect(opensAround('/barge/driver', all)).toMatchObject({ lon: 10.01, lat: 60, up: expect.closeTo(5560, -1) })
@@ -159,10 +159,10 @@ test('a component whose alarms are all folded is still seen to be off and in ala
   expect(alarmed.get('/unit')).toEqual({ count: 3, priority: 'alarm', label: 'grid lost' })
   expect([alarmed.has('/unit/alarms'), alarmedIn(seen()).size]).toEqual([false, 0])
   // The mark of the unit has them too, and is the same data until they are others. A notice is no ring on the map.
-  const known = new Map([of('try/unit', { visuals: { map: { symbol: 'atom', shows: { label: 'label' } } } })].map(one => [one.name, one])), [mark] = onMap(all, known)
+  const known = new Map([of('try/unit', { visuals: { map: { symbol: 'atom', shows: { label: 'label' } } } })].map(one => [one.name, one])), [mark] = onMap(all, known, 0)
   expect(mark).toMatchObject({ name: '/unit', alarmed: { count: 3 } })
-  expect(onMap(new Map(all), known)[0]).toBe(mark!)
-  expect(onMap(seen(alarm('small', {}, '../pump', 'notice')), known)[0]).not.toHaveProperty('alarmed')
+  expect(onMap(new Map(all), known, 0)[0]).toBe(mark!)
+  expect(onMap(seen(alarm('small', {}, '../pump', 'notice')), known, 0)[0]).not.toHaveProperty('alarmed')
 })
 test('a component says by its own variable that it is off: its mark is called so, and a text says it, once', () => {
   const [ofBus, ofLine] = [bus, line] as unknown as readonly Definition[], is = (variables: object) => held('/grid/a', 'grid/bus', { variables })

@@ -4,7 +4,7 @@
 import { type ActionSpec, type Answer, type Data, type Definition, type Named, sortOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { type LonLat, dataOf, followed, inMinutes, visualOf } from '../visuals.ts'
-import { stateOf } from './states.ts'
+import { isSet, stateOf } from './states.ts'
 
 type Way = { readonly says: string; readonly if?: readonly string[]; readonly unless?: readonly string[]; readonly with?: Named<Data>; readonly from?: Named<string>; readonly done?: string; readonly arrives?: string }
 type Back = Required<Pick<Way, 'says' | 'if' | 'done'>> & { readonly action: string }
@@ -24,12 +24,6 @@ export type Sent = { readonly says: string; readonly arrives?: number }
 const isOver = (held: Held, definition: Definition | undefined): boolean => {
   const visual = visualOf(definition, 'map')
   return visual !== undefined && stateOf({ visual, follows: followed(visual, held) })?.over === true
-}
-/** Something stands there: a list with nothing in it is as good as not set, and so is what says false. */
-const isSet = (data: unknown): boolean => {
-  if (data === undefined || data === null || data === '' || data === false) return false
-  const list = Array.isArray(data) ? data : (data as { readonly list?: unknown }).list
-  return !Array.isArray(list) || list.length > 0
 }
 const saysOneOf = (held: Held, names: readonly string[]): boolean => names.some(name => isSet(dataOf(held, name)))
 /** Undefined: its visual says no pointing, or its action may not be requested now. */

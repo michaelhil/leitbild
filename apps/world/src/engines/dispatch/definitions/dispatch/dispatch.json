@@ -25,5 +25,21 @@
       "means": "The role from which it takes in the calls it makes itself: those that come in when a unit is hit. Needed only where units can be hit."
     }
   },
-  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its units and calls, while the session rests." } }
+  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its units and calls, while the session rests." } },
+  "actions": {
+    "situation": {
+      "means": "Ask how things stand, in one answer. Nothing is changed. It tells of all calls and units, of every side: let a role request it only where it may see them all.",
+      "tells": {
+        "sort": "data",
+        "means": "The open \"calls\", the most urgent first: how far each has come, the \"seconds\" it waited, or that its first unit took, against its \"target\", whether it is \"late\", what it needs and what the engine would send. The \"units\": what each does, whether it is \"free\", and in how many seconds it is there or free. The \"sites\", and whether each takes in."
+      }
+    },
+    "outcomes": {
+      "means": "Ask how it went so far. Nothing is changed. It tells of all calls, of every side: let a role request it only where it may see them all.",
+      "tells": {
+        "sort": "data",
+        "means": "All \"calls\", open and closed, each with the \"seconds\" until its first unit was there and its \"target\"; and for \"each\" priority and for \"all\" together how many were reached \"inTime\" or \"late\", how many still wait (\"waits\") and are \"overdue\", how many were closed with nobody there (\"missed\"), and the \"average\" and the \"longest\" time until the first unit was there."
+      }
+    }
+  }
 }

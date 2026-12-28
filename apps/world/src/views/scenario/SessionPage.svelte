@@ -22,6 +22,7 @@
   import type { MapGround } from './ground.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
+  import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
   import { insideFrom, insideOf } from './inside.ts'
   import Legend from './Legend.svelte'
@@ -31,7 +32,7 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -51,8 +52,8 @@
   let near = $state.raw<readonly Watch[]>([]), away = $state(false), isOver = false
   let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
-  const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined)), shown = $derived(onMap(all, definitions))
-  const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
+  const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined))
+  const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about), shown = $derived(onMap(all, definitions, time))
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
@@ -153,8 +154,9 @@
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
     learnAll(), readdress()
-    const role = answer.components.get(from)
-    if (opens && role?.of !== undefined) void client.definition(role.of).then(definition => { const at = opensFrom(role, definition) ?? opensAround(from, answer.components); if (at !== undefined) drawn?.opensAt(at) })
+    // Waited for: where the address says a component, the map goes over that after this.
+    const at = opens ? await opensAs(client, session.name, from, answer.components) : undefined
+    if (at !== undefined) drawn?.opensAt(at)
     return { done: true }
   }
   /** The list of the roles is no open look: it is looked at again when it is shown, and after a "take" that was refused. */

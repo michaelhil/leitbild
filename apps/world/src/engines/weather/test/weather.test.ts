@@ -1,10 +1,13 @@
 import { expect, test } from 'bun:test'
-import { checkDefinition, checkEngine, type Data, type Named } from '@leitbild/scenario'
+import { checkDefinition, checkEngine, type Data, type Definition, type Named, type Use } from '@leitbild/scenario'
+import { allIn, laidOver } from '@leitbild/view'
 import { COMMON, read } from '@shared/components'
 import { geoPointFromLonLat } from '../../../core/model/index.ts'
 import { advanceWeather, createWeatherField, sampleWeather } from '../../../plugins/weather/cell-field.ts'
 import { backgroundAtmosphere, weatherAreaSchema, weatherPluginConfigSchema } from '../../../plugins/weather/model.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
+import { areasOf, linesIn, onMap } from '../../../views/scenario/shown.ts'
+import { legendOf, stateOf } from '../../../views/scenario/states.ts'
 import { engine } from '../engine.ts'
 import { dateAt } from '../field.ts'
 import { definitions, SHOWER, start, written } from './definitions.ts'
@@ -172,4 +175,18 @@ test('another engine reads the weather of a probe in what it moves, of one conne
   expect(await at('/car/weather')).toMatchObject({ precipitation: 'none' })
   expect(await at('/probe')).toMatchObject({ precipitation: 'rain' })
   expect(SHOWER.parameters.rain).toBe(30)
+})
+test('on the map the shower and the ground it wets are areas in the colour of how bad it is there, and only what stands somewhere has a mark', async () => {
+  const { session } = await start(definitions({ fog: { of: 'weather/area', at: { lon: 11.6, lat: 59.2 }, parameters: { 'half-length': 1000, 'half-width': 1000, falloff: 'uniform', visibility: 300 } } }))
+  await session.pass(60)
+  const closes = new AbortController(), answer = await session.look('person one', { from: '/desk', component: '/', open: true }, () => {}, closes.signal); closes.abort()
+  if (!answer.done || answer.seen === undefined) throw new Error(JSON.stringify(answer))
+  const all = allIn('/', laidOver(undefined, answer.seen as Use)!), known = new Map([...all.values()].flatMap(({ of }) => { const its = written.find(({ name }) => name === of?.replace(/#.*/, '')); return its === undefined ? [] : [[of!, its as unknown as Definition] as const] }))
+  const shown = onMap(all, known, 60), one = (name: string) => shown.find(each => each.name === name)!, ground = shown.filter(({ name }) => name.startsWith('/weather/'))
+  expect([stateOf(one('/shower'))?.says, stateOf(one('/fog'))?.says]).toEqual(['Weather is adverse', 'Weather is a hazard'])
+  expect(ground.length).toBeGreaterThan(0)
+  for (const each of [one('/shower'), one('/fog'), ...ground]) { expect(each.visual.filled).toBe(true); const [[ring] = []] = areasOf(linesIn(each.follows.line)); expect(ring!.length).toBeGreaterThan(3); expect(ring!.at(-1)).toEqual(ring![0]!) }
+  expect(areasOf(linesIn({ points: [{ at: here }, { at: far }] }))).toEqual([])
+  expect([one('/shower').at !== undefined, ...ground.map(({ at }) => at)]).toEqual([true, ...ground.map(() => undefined)])
+  expect(legendOf(shown).map(({ sign }) => sign)).toContain('‼')
 })
