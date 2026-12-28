@@ -3,7 +3,7 @@
   import { type Held, asSentence, saidBy } from '@leitbild/view'
   import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, opensInWords, specOf } from '../visuals.ts'
+  import { dataOf, decimalsOf, inWords, lineInWords, opensInWords, specOf, visualOf } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
@@ -40,7 +40,7 @@
 </script>
 
 {#snippet data(shown: readonly Row[])}
-  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit)}</dd></div>{/each}</dl>
+  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}</dd></div>{/each}</dl>
 {/snippet}
 
 <section aria-label={held.name}>

@@ -67,6 +67,14 @@ test('what is no whole number from 0 to 6 is refused, in a row and in a drawing,
   expect(decimalsWrong({ ...base, properties: { drawing: { means: 'It.', is: drawing } } }, of).map(one => one.in)).toEqual(['properties.drawing.is.nodes[0].bindings[1]'])
 })
 
+test('a visual says the digits by the names it shows: another name, or no whole number from 0 to 6, is refused', () => {
+  const wrong = (decimals: Data) => decimalsWrong({ form: 'definition/1', name: 'tools/one', means: 'One.', visuals: { panel: { shows: { frequency: 'frequency' }, decimals } } }, () => undefined)
+  expect(wrong({ frequency: 3 })).toEqual([])
+  expect(wrong({ flow: 3 })).toEqual([{ in: 'visuals.panel.decimals', why: '"flow" is no name under "shows"' }])
+  for (const digits of [7, -1, 1.5, '1', null]) expect(wrong({ frequency: digits })).toMatchObject([{ why: expect.stringContaining('a whole number from 0 to 6') }])
+  expect(wrong(3)).toHaveLength(1)
+})
+
 /** What a pump gives never changes. */
 const pump: EngineCode = () => ({ compute: () => ({ variables: { '/pump': { flow: 4.2 } } }) })
 const rows = (decimals: number): NonNullable<Definition['properties']> => ({ values: { means: 'Its flow.', is: { list: [withDigits({ ...FLOW, ref: 'pump.flow' }, decimals)] } as unknown as Data } })
