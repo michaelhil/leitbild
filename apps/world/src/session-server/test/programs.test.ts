@@ -18,7 +18,8 @@ for await (const bytes of process.stdin) {
     const [does, much] = line.split(' ')
     if (does === 'add' || does === 'thrice') { sum += Number(much) * (does === 'add' ? 1 : 3); process.stdout.write(sum + ' ' + process.pid + '\\n') }
     if (does === 'bye') await Bun.write('bye.txt', 'at ' + sum)
-    if (does === 'fall') { process.stderr.write('it goes on\\n'.repeat(20000) + 'made in /home/somebody/work\\n' + 'x'.repeat(9000) + '\\n'); process.exit(3) }
+    // It ends once its words are on their way: what a program still has to itself when it ends nobody can read.
+    if (does === 'fall') { process.stderr.write('it goes on\\n'.repeat(20000) + 'made in /home/somebody/work\\n' + 'x'.repeat(9000) + '\\n', () => process.exit(3)); await new Promise(() => {}) }
     if (does === 'private') process.stdout.write('/home/somebody/work\\n')
   }
 }`
@@ -252,6 +253,30 @@ test('where the program is not there, or not the one that is named, the engine s
   expect(await why()).toBe(`The program "try/adder-1/lines.ts" on this server is not the one the definition names: it has the checksum sha256:${await sha256(join(programs, 'try/adder-1/lines.ts'))}, and sha256:${was} is named.`)
 }, 30_000)
 
+/** A program that says much and then these words, and ends once they are on their way. `leaves`: it leaves another behind, which has the same way to say its faults. */
+const sayer = async () => {
+  await place.write('programs/try/says.ts', `const [, , how, words] = process.argv
+if (how === 'leaves') console.error('it is ' + Bun.spawn([process.execPath, '-e', 'setTimeout(() => {}, 8000)'], { stdin: 'ignore', stdout: 'ignore', stderr: 'inherit' }).pid)
+process.stderr.write('y'.repeat(30000) + '\\n' + words + '\\n', () => process.exit(4))`)
+  const told: string[] = [], held = programsIn(programs, words => void told.push(words), { programFileBytes: 0, programStartingBytes: 0 })
+  return { told, says: (...sent: string[]) => held.start({ file: LIST, checksum, list: true }, RUN, ['../says.ts', ...sent]) }
+}
+test('what a program said last is told whole, though nobody read it before the program was gone', async () => {
+  const { told, says } = await sayer(), runs = await says('ends', 'the last of it')
+  // This server does nothing else meanwhile, and so reads nothing.
+  for (const until = performance.now() + 1500; performance.now() < until;) { /* it works */ }
+  expect(await runs.ended).toBe('with exit code 4')
+  expect(told).toEqual([`the program "${LIST}" ended with exit code 4, and said last: ${'y'.repeat(500)} | the last of it`])
+}, 30_000)
+// Windows closes the way with the program, whoever else has it.
+test.skipIf(process.platform === 'win32')('where another process holds the way open on which a program says its faults, it is told how it ended and what was read by then', async () => {
+  const { told, says } = await sayer(), since = performance.now()
+  expect(await (await says('leaves', 'and more')).ended).toBe('with exit code 4')
+  expect(performance.now() - since).toBeLessThan(7000)
+  expect(told).toEqual([expect.stringMatching(/ ended with exit code 4, and said last, as far as it could be read: it is \d+ \| y{500} \| and more$/)])
+  process.kill(Number(/it is (\d+)/.exec(told[0]!)![1]), 'SIGKILL')
+}, 30_000)
+
 /** Neither a look at the whole nor anything that is written of the session holds what its program said. */
 const nowhereSaid = async (): Promise<void> => {
   const { seen: [{ name }] } = await running!.send(one, { do: 'look' }) as unknown as { seen: [{ name: string }] }
@@ -271,7 +296,7 @@ test.each(['adder', 'adder apart'])('with the code "%s" one that ends by itself 
   await running!.pass(1)
   expect((await look('/a')).engine.stands?.why).toBe('Its program ended by itself, with exit code 3.')
   // What it said of it is in the log of the server, the last few lines and no more, and nowhere else.
-  const log = running!.told.filter(words => words.includes('somebody'))
+  const log = running!.told.filter(words => words.startsWith(`the program "${LIST}" ended`))
   expect(log).toEqual([`the program "${LIST}" ended with exit code 3, and said last: it goes on | it goes on | it goes on | made in /home/somebody/work | ${'x'.repeat(500)}`])
   expect((await look('/b')).engine.stands).toBeUndefined()
   process.kill(b.variables.id, 'SIGKILL')

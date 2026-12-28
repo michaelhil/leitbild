@@ -88,15 +88,16 @@ export const programsIn = (folder: string | undefined, tell: (words: string) => 
         const code = await child.exited
         running.delete(child.pid)
         // What it said of its faults may still be on its way; another process it left behind may hold that way open for ever.
-        await Promise.race([said.whole, Bun.sleep(ENDS_WITHIN)])
+        const isWhole = await Promise.race([said.whole, Bun.sleep(ENDS_WITHIN).then(() => false)])
         const how = child.signalCode ? `by the signal ${child.signalCode}` : `with exit code ${code}`, last = said.last()
-        if (last.length > 0) tell(`the program "${program.file}" ended ${how}, and said last: ${last.join(' | ')}`)
+        if (last.length > 0 || !isWhole) tell(`the program "${program.file}" ended ${how}, and said last${isWhole ? '' : ', as far as it could be read'}: ${last.join(' | ') || 'nothing'}`)
         return how
       })()
       return {
         ended,
         send: async bytes => {
-          try { child.stdin.write(bytes); await child.stdin.flush() } catch (failure) { await Promise.race([ended, Bun.sleep(ENDS_WITHIN)]); throw failure }
+          // Of one that has just ended both may fail, each by itself: neither is left with nobody waiting for it.
+          try { await Promise.all([(async () => child.stdin.write(bytes))(), (async () => child.stdin.flush())()]) } catch (failure) { await Promise.race([ended, Bun.sleep(ENDS_WITHIN)]); throw failure }
         },
         next: async () => {
           const { value, done } = await out.read()
@@ -148,7 +149,7 @@ const spawn = (path: string, sent: readonly string[], cwd: string) => {
   const env = Object.fromEntries(['PATH', 'SystemRoot', 'TEMP', 'TMPDIR'].flatMap(name => (process.env[name] === undefined ? [] : [[name, process.env[name]!]])))
   return Bun.spawn(expendableChild([path, ...sent]), { cwd, env, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe', windowsHide: true })
 }
-/** Reads all of it, and holds the last lines that say something. */
+/** Reads all of it, and holds the last lines that say something. `whole`: kept at its end, with whether all of it was read. */
 const lastLinesOf = (stream: ReadableStream<Uint8Array>) => {
   let line = '', last: string[] = []
   const held = (lines: readonly string[]): string[] => [...last, ...lines.map(oneLine).filter(one => one !== '')].slice(-LAST_LINES)
@@ -159,6 +160,7 @@ const lastLinesOf = (stream: ReadableStream<Uint8Array>) => {
       line = lines.pop()!.slice(-LONGEST_LINE)
       last = held(lines)
     }
-  })().catch(() => undefined)
+    return true
+  })().catch(() => false)
   return { whole, last: (): readonly string[] => held([line]) }
 }
