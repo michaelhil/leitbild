@@ -23,11 +23,18 @@ const changedIn = (all: Variables, read: Read): Variables => {
   return changed
 }
 
+/** Whether what was kept is of components whose definitions lack something this engine tells: they keep the definitions they were started
+ *  with, so an earlier version of this engine kept it. */
+const isOfEarlier = (run: Run, read: Read): boolean => Object.entries(changedIn(variablesOf(run, read), read))
+  .some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && read.component(name)?.sorts[variable] === undefined))
+const EARLIER = 'This session was kept by an earlier version of the dispatch engine and cannot go on: start the scenario anew'
+
 /** The dispatch over what tells the ways on the roads. The ways come from outside the engine: a program on the server, or straight lines. */
 export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => {
   const kept = started.component(started.engine)!.variables.kept as Data | null | undefined
   const first = kept ? goesOn(kept, started) : inStep(undefined, started)
   if (typeof first === 'string') return no(first)
+  if (kept && isOfEarlier(first, started)) return no(EARLIER)
   const ports = { routing }
   let run: Run = first, told: Run | undefined
 
