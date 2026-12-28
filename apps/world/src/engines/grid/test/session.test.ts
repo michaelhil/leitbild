@@ -1,6 +1,6 @@
 // The grid in a session in memory: what a person or an AI sees and requests, and that it goes on as it was.
 import { afterAll, expect, spyOn, test } from 'bun:test'
-import { checkEngine, type Data, definitionsInMemory, type EngineCode, type Named } from '@leitbild/scenario'
+import { checkEngine, type Data, definitionsInMemory, type EngineCode, isRefusal, type Named, startSession } from '@leitbild/scenario'
 import * as solver from '../../../plugins/electric-grid/runtime/solver.ts'
 import { codeInWorker } from '../../../session-server/in-worker.ts'
 import { CODE, onDisk, sooner, start } from './start.ts'
@@ -139,6 +139,33 @@ test.each([[8, 0], [8, 1], [8, 6], [1, 4]])('with a station, kept at %i and goin
   const faults = await checkEngine({ definitions: await joined() as never, code: { ...CODE, station }, scenario: 'try/joined', 'kept at': at, further })
   // A log names the lines of its own session.
   expect(faults.filter(fault => !fault.startsWith('/grid/log.whole from is '))).toEqual([])
+}, 60_000)
+
+test('a session that rested with an earlier version of this engine says so when it is woken, and one of this version goes on with its alarms', async () => {
+  // The earlier version: its lines had not got the variable, and the engine did not tell it. What a session is of stays as it was.
+  const LATER = 'nominal', by = 'person one', FROM = 'nordic-frequency-event', all = [...definitions.names('')], people = await Promise.all(all.map(async name => ({ ...(await definitions.read(name))!, name: name.split('#')[0]! })))
+  const line = people.find(({ name }) => name === 'grid/line')!, { [LATER]: _, ...variables } = line.variables!, { map: _map, ...visuals } = line.visuals!, earlier = { ...line, variables, visuals }
+  const before: EngineCode = async read => {
+    const engine = await CODE.grid!(read)
+    return isRefusal(engine) ? engine : { ...engine, compute: async (to, now) => JSON.parse(JSON.stringify(await engine.compute(to, now), function (this: Named<Data>, name, x) { return name === LATER && 'rating' in this ? undefined : x })) }
+  }
+  const woken = async (isEarlier: boolean) => {
+    const held = definitionsInMemory(people.map(one => (isEarlier && one === line ? earlier : one))), first = await startSession({ definitions: held, code: isEarlier ? { ...CODE, grid: before } : CODE, name: 'rests', by, scenario: FROM })
+    if (first.session === undefined) throw new Error(JSON.stringify(first.answer))
+    await first.session.request(by, { component: '/instructor', action: 'take' })
+    await first.session.request(by, { from: '/instructor', component: '/', action: 'set', with: { session: { speed: 1 } } })
+    expect(await first.session.request(by, { from: '/instructor', component: `${NORWAY}/generators/nve-hydro-222`, action: 'trip' })).toMatchObject({ done: true })
+    await first.session.pass(1); await first.session.rest()
+    if (isEarlier) await held.write(line)
+    const { answer, session } = await startSession({ definitions: held, code: CODE, name: 'rests', by, scenario: 'session/rests' })
+    if (session === undefined) throw new Error(JSON.stringify(answer))
+    await session.pass(1)
+    const seen = await session.look(by, { from: '/instructor', component: `${NORWAY}/alarms` }) as { seen?: { contains?: Named<Data> } }
+    return { faults: (answer as { faults?: readonly Data[] }).faults ?? [], alarms: Object.keys(seen.seen?.contains ?? {}) }
+  }
+  const same = await woken(false)
+  expect(same.faults).toEqual([]); expect(same.alarms).toContain('nve-hydro-222-tripped')
+  expect((await woken(true)).faults).toEqual([{ component: NORWAY, why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the grid engine and cannot go on: start the scenario anew$/) }])
 }, 60_000)
 
 test('in a worker of its own, as the session server runs it, it carries out orders, and another session is looked at meanwhile', async () => {
