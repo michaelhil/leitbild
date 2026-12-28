@@ -1,7 +1,7 @@
 // Hands on a vehicle: which keys are down, as `wheel` and `go`, and the one request that stays open while a hand is on them (105). What
 // they do to the vehicle the engine works out: nothing here moves anything.
-import type { Answer, Named, Spec, Visual } from '@leitbild/scenario'
-import type { HeldRequest } from '@leitbild/view'
+import type { Answer, Definition, Named, Spec, Visual } from '@leitbild/scenario'
+import type { Held, HeldRequest } from '@leitbild/view'
 
 export type Order = { readonly wheel: number; readonly go: number }
 export const REST: Order = { wheel: 0, go: 0 }
@@ -16,11 +16,18 @@ export const orderOf = (down: Iterable<string>): Order => {
 }
 
 const isHand = (name: string): name is keyof Order => name in REST
+/** The names a visual gives its hands; undefined where it says no `hands`. */
+const handsIn = (visual: Visual | undefined): Named<unknown> | undefined => (typeof visual?.hands === 'object' && visual.hands !== null ? visual.hands as Named<unknown> : undefined)
+/** Which of the two a visual with an `action` lets the hands do: none where its `hands` name neither. */
+export const pedalsOf = (visual: Visual | undefined): readonly (keyof Order)[] => {
+  const hands = handsIn(visual)
+  return typeof visual?.action !== 'string' ? [] : (['wheel', 'go'] as const).filter(hand => hands === undefined || typeof hands[hand] === 'string')
+}
 /** What the hands send with the action of a visual, as its `hands` says: under the names of that action, and over their limits. `specs`: what
  *  the action takes, as the definition says it. A visual that says no `hands` is sent both under their names here. */
 export const sentBy = ({ wheel, go }: Order, visual: Visual | undefined, specs: Named<Spec> = {}): Named<number> => {
-  const hands = visual?.hands as Named<unknown> | undefined, order: Order = { wheel, go }
-  if (typeof hands !== 'object' || hands === null) return order
+  const hands = handsIn(visual), order: Order = { wheel, go }
+  if (hands === undefined) return order
   return Object.fromEntries(Object.entries(hands).flatMap(([hand, name]) => {
     if (!isHand(hand) || typeof name !== 'string') return []
     const [least, most] = specs[name]?.limits ?? [-1, 1], x = order[hand]
@@ -48,3 +55,42 @@ export const createHands = (says: (order: Order) => Named<number>, opens: (sent:
   return { take, off: () => take(REST) }
 }
 export type Hands = ReturnType<typeof createHands>
+
+/** A hand that stays where it is put: the name that is sent for it, the steps it goes through from least to most, and what they mean. */
+export type Handle = { readonly name: string; readonly steps: readonly number[]; readonly means: string }
+export const handleOf = (visual: Visual | undefined, specs: Named<Spec> = {}): Handle | undefined => {
+  const name = handsIn(visual)?.handle, spec = typeof name === 'string' ? specs[name] : undefined
+  const steps = (spec?.['one of'] ?? []).filter(step => typeof step === 'number').sort((a, b) => a - b)
+  return spec === undefined || steps.length < 2 ? undefined : { name: name as string, steps, means: spec.means }
+}
+/** Puts it one step on, each a request of its own and one after the other. Where it stands its component tells: only while a request is under
+ *  way is the next step counted from the last that was asked for. After a refusal what was asked for behind it is not sent any more. */
+export const createHandle = ({ name, steps }: Handle, asks: (sent: Named<number>) => Promise<Answer>, refused: (answer: Answer) => void) => {
+  let waits: { readonly step: number }[] = [], last = Promise.resolve()
+  /** `by`: 1 or -1. `isHeld`: the key is held on; then it stops at 0 and one step before either end. False: it goes no farther. */
+  return (by: number, told: number | undefined, isHeld = false): boolean => {
+    if (isHeld && waits.length > 0) return true
+    const from = waits.at(-1)?.step ?? told, step = from === undefined ? undefined : by > 0 ? steps.find(one => one > from) : steps.findLast(one => one < from)
+    if (step === undefined || (isHeld && (from === 0 || step === steps[0] || step === steps.at(-1)))) return false
+    const one = { step }
+    waits = [...waits, one]
+    last = last.then(async () => {
+      if (!waits.includes(one)) return
+      const answer = await asks({ [name]: step })
+      waits = answer.done ? waits.filter(each => each !== one) : []
+      if (!answer.done) refused(answer)
+    })
+    return true
+  }
+}
+
+export type Offer = { readonly component: string; readonly action: string; readonly means: string }
+/** Each action that takes nothing, of the component the hands are on and of those in it, that may be requested from the role the hands have. */
+export const offersOf = (near: string, components: ReadonlyMap<string, Held>, definitions: ReadonlyMap<string, Definition>): readonly Offer[] =>
+  [near, ...components.get(near)?.contains ?? []].flatMap(component => {
+    const held = components.get(component), actions = definitions.get(held?.of ?? '')?.actions ?? {}
+    return (held?.['may be requested'] ?? []).flatMap(action => {
+      const spec = actions[action]
+      return spec === undefined || Object.keys(spec.with ?? {}).length > 0 ? [] : [{ component, action, means: spec.means }]
+    })
+  })

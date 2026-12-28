@@ -7,7 +7,7 @@ import { code, files, metres, written } from '../../../engines/traffic/test/defi
 import { type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
-import { type Order, createHands, orderOf, sentBy } from '../hands.ts'
+import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
 import { EYE, bodyOf, eyeOf, eyeOver, inLink, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
@@ -189,6 +189,54 @@ test('every change of the hands is sent under the names of the action, as the op
   expect([opened, changed, closed]).toEqual([[{ turn: 0, go: 1 }], [{ turn: 40, go: 1 }, { turn: 40, go: 0 }, { turn: -35, go: -0.5 }], 0])
   hands.off()
   expect([opened.length, changed.at(-1), closed]).toEqual([1, { turn: 0, go: 0 }, 1])
+})
+
+/** A visual and an action of a train, as the model's own example of a handle has them. */
+const train = { '3d': { size: [105.5, 3.2, 4.3], action: 'set handle', hands: { handle: 'notch' }, shows: { handle: 'handle' } } }
+const notch = { sort: 'number', limits: [-6, 5], 'one of': [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: '5 full power, 0 rolling, -6 the emergency brake' } as const
+
+test('hands are offered only where the visual names one this view has: a train has no wheel and no go, and nothing is sent for them', () => {
+  expect(pedalsOf(train['3d'] as never)).toEqual([])
+  expect(sentBy({ wheel: 1, go: 1 }, train['3d'] as never, { notch })).toEqual({})
+  expect([{ action: 'steer' }, { action: 'move', hands: { go: 'power' } }, { hands: { wheel: 'turn' } }, undefined].map(visual => pedalsOf(visual as never))).toEqual([['wheel', 'go'], ['go'], [], []])
+  expect([handleOf(train['3d'] as never, { notch }), handleOf(train['3d'] as never), handleOf({ action: 'steer' } as never, { notch })]).toEqual([{ name: 'notch', steps: [...notch['one of']], means: notch.means }, undefined, undefined])
+})
+
+test('a handle goes a step at a time, each a request; held on it stops at 0 and one step before either end; a refusal drops the rest', async () => {
+  let told = -1, refuses = false
+  const sent: number[] = [], refused: Answer[] = []
+  const puts = createHandle(handleOf(train['3d'] as never, { notch })!, async ({ notch: to }) => {
+    sent.push(to!)
+    if (refuses) return { done: false, because: 'engine', why: 'It is locked.', instead: 'Wait.' }
+    told = to!
+    return { done: true }
+  }, answer => { refused.push(answer) })
+  const settles = (): Promise<void> => new Promise(done => setTimeout(done, 0))
+  /** A press, and the key held on for as long as it goes. */
+  const holds = async (by: number): Promise<number[]> => { sent.length = 0; let goes = puts(by, told); while (goes) { await settles(); goes = puts(by, told, true) } return [...sent] }
+  expect([await holds(1), await holds(1), await holds(1), await holds(1)]).toEqual([[0], [1, 2, 3, 4], [5], []])
+  expect([await holds(-1), await holds(-1), await holds(-1)]).toEqual([[4, 3, 2, 1, 0], [-1, -2, -3, -4, -5], [-6]])
+  // Presses quicker than the answers are steps of their own, in their order; a key that is only held on waits for the answer.
+  sent.length = 0
+  expect([puts(1, told), puts(1, told), puts(1, told, true)]).toEqual([true, true, true])
+  await settles()
+  expect([sent, told]).toEqual([[-5, -4], -4])
+  refuses = true, sent.length = 0
+  puts(1, told), puts(1, told)
+  await settles()
+  expect([sent, refused.length]).toEqual([[-3], 1])
+  // The next is counted from where it stands again.
+  refuses = false
+  puts(1, told)
+  await settles()
+  expect([sent, puts(1, undefined)]).toEqual([[-3, -3], false])
+})
+
+test('what takes nothing is offered of the component the hands are on and of those in it, where it may be requested', () => {
+  const one = (name: string, of: string, may: readonly string[], contains: readonly string[] = []) => [name, { name, of, 'may be requested': may, contains }] as const
+  const known = new Map(Object.entries({ train: { actions: { 'set handle': { means: 'Put it.', with: { notch } }, 'press awake': { means: 'Show it.' }, 'change ends': { means: 'Go over.' } } }, door: { actions: { open: { means: 'Open it.' } } } }))
+  const seen = new Map([one('/t', 'train', ['set handle', 'press awake'], ['/t/door', '/t/cab']), one('/t/door', 'door', ['open']), one('/t/cab', 'cab', []), one('/other', 'door', ['open'])])
+  expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', means: 'Open it.' }])
 })
 
 test('the address says one role: the one the view was opened from last, else the newest that is held', () => {

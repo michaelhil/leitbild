@@ -7,7 +7,7 @@
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
   import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
-  import { KEYS, type Hands, createHands, orderOf, sentBy } from './hands.ts'
+  import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
   import { type Eye, bodyOf, eyeOf, eyeOver, inLink, visual3d } from './visual.ts'
@@ -111,25 +111,47 @@
   })
   // Names alone: what the component tells changes ten times a second, and must not take the hands off it.
   const nearName = $derived(near?.name), steers = $derived(visual?.action)
-  let hands: Hands | undefined
+  const specs = $derived(typeof steers === 'string' ? nearOf?.actions?.[steers]?.with : undefined), pedals = $derived(handsFrom === undefined ? [] : pedalsOf(visual))
+  /** A hand that stays has the keys where the visual names no other. */
+  const handle = $derived(handsFrom === undefined || pedals.length > 0 ? undefined : handleOf(visual, specs)), stands = $derived(typeof says.handle === 'number' ? says.handle : undefined)
+  const offers = $derived(near === undefined || handsFrom === undefined ? [] : offersOf(near.name, watches.find(({ from }) => from === handsFrom)?.components ?? new Map(), definitions))
+  const asks = async (component: string, action: string): Promise<void> => { said = await session.request(handsFrom, component, action) }
+  let hands: Hands | undefined, puts: ReturnType<typeof createHandle> | undefined
   $effect(() => {
-    const name = nearName, action = steers, from = handsFrom, says = visual, specs = typeof action === 'string' ? nearOf?.actions?.[action]?.with : undefined
+    const name = nearName, action = steers, from = handsFrom, says = visual, takes = specs, stays = handle
     if (name === undefined || typeof action !== 'string' || from === undefined) return
-    const now = createHands(order => sentBy(order, says, specs), (sent, hears) => session.hold(from, name, action, sent, hears), answer => { said = answer })
+    if (stays !== undefined) {
+      puts = createHandle(stays, sent => session.request(from, name, action, sent), answer => { letsGo(); said = answer })
+      return () => { letsGo(); puts = undefined }
+    }
+    if (pedals.length === 0) return
+    const now = createHands(order => sentBy(order, says, takes), (sent, hears) => session.hold(from, name, action, sent, hears), answer => { said = answer })
     hands = now
     return () => { now.off(); hands = undefined }
   })
+  /** ms: how long a key is held before the handle goes on by itself, and from one step to the next. */
+  const HELD = 500, EACH = 250
+  let holds: { readonly key: string; readonly timer: ReturnType<typeof setTimeout> } | undefined
+  const letsGo = (key?: string): void => { if (holds !== undefined && (key === undefined || holds.key === key)) { clearTimeout(holds.timer); holds = undefined } }
+  const goesOn = (key: string, by: number, after: number): void => { holds = { key, timer: setTimeout(() => { if (puts?.(by, stands, true) === true) goesOn(key, by, EACH); else holds = undefined }, after) } }
   const presses = (key: string, isDown: boolean): void => {
+    const by = KEYS[key]?.go
+    if (puts !== undefined && by !== undefined && down.has(key) !== isDown) {
+      letsGo(isDown ? undefined : key)
+      down = new Set(isDown ? [...down, key] : [...down].filter(each => each !== key))
+      if (isDown && puts(by, stands)) goesOn(key, by, HELD)
+      return
+    }
     if (KEYS[key] === undefined || hands === undefined || down.has(key) === isDown) return
     const now = new Set(down)
     if (isDown) now.add(key); else now.delete(key)
     down = now
     hands.take(orderOf(now))
   }
-  const off = (): void => { down = new Set(); hands?.off() }
+  const off = (): void => { down = new Set(); letsGo(); hands?.off() }
   const onKey = (press: KeyboardEvent): void => {
     if (KEYS[press.code] === undefined || press.ctrlKey || press.metaKey || press.altKey || (press.target instanceof HTMLElement && press.target.closest('input, select, textarea') !== null)) return
-    if (hands !== undefined) press.preventDefault()
+    if (hands !== undefined || (puts !== undefined && KEYS[press.code]?.go !== undefined)) press.preventDefault()
     presses(press.code, press.type === 'keydown')
   }
   /** The picture stands; and the role the address says was refused, or is this agent's no more. */
@@ -143,6 +165,8 @@
     else if (drawn) screen?.says('live')
   })
   const PEDALS = [['KeyA', 'Left', '←'], ['KeyD', 'Right', '→'], ['KeyS', 'Brake, then back', '↓'], ['KeyW', 'Ahead', '↑']] as const
+  const STEPS = [['KeyS', 'One step down', '−'], ['KeyW', 'One step up', '+']] as const
+  const buttons = $derived(handle !== undefined ? STEPS : PEDALS.filter(([key]) => pedals.some(hand => KEYS[key]?.[hand] !== undefined)))
 </script>
 
 <svelte:window onkeydown={onKey} onkeyup={onKey} onblur={off} />
@@ -159,6 +183,7 @@
       <section aria-label="With">
         <h2>{calledIn(near, nearOf)}</h2>
         <dl class="rows">{#each Object.keys(says).filter(name => name !== 'label' && name !== 'length') as name (name)}<div><dt>{name}</dt><dd>{inWords(says[name], specOf(nearOf, String((visual?.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)}</dd></div>{/each}</dl>
+        {#if offers.length > 0}<div class="many">{#each offers as { component, action, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{action}</button>{/each}</div>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>
       </section>
     {/if}
@@ -170,9 +195,10 @@
     {#if ground.plain !== undefined}<p class="quiet">{ground.plain}</p>{/if}
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
   </aside>{/if}
-  {#if handsFrom !== undefined}
+  {#if buttons.length > 0}
     <div class="hands">
-      {#each PEDALS as [key, name, sign] (key)}
+      {#if handle !== undefined}<p><output>{stands ?? '–'}</output> {handle.means}</p>{/if}
+      {#each buttons as [key, name, sign] (key)}
         <button type="button" aria-label={name} title="{name} ({key.slice(3)})" class:down={down.has(key)} oncontextmenu={press => press.preventDefault()}
           onpointerdown={press => { press.currentTarget.setPointerCapture(press.pointerId); presses(key, true) }} onpointerup={() => presses(key, false)} onpointercancel={() => presses(key, false)}>{sign}</button>
       {/each}
@@ -185,5 +211,6 @@
   aside { position: absolute; top: 12px; left: 12px; display: grid; gap: 14px; box-sizing: border-box; width: 260px; max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
   strong { font-size: 22px; font-variant-numeric: tabular-nums; } section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; } .many { display: flex; flex-wrap: wrap; gap: 6px; }
   .hands { position: absolute; right: 60px; bottom: 34px; display: flex; gap: 8px; touch-action: none; user-select: none; } .hands button { width: 56px; height: 56px; font-size: 22px; box-shadow: 0 1px 6px rgb(0 0 0 / .3); } .hands .down { background: var(--accent); color: #fff; }
+  .hands p { max-width: 260px; margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); } output { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (max-width: 760px) { aside { width: 180px; max-height: 45dvh; } .hands { right: 12px; left: 12px; justify-content: space-between; } }
 </style>

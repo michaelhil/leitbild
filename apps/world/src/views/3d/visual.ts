@@ -13,7 +13,9 @@
 //     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
 //             `go`, 1 ahead to -1, which brakes and then backs
 //     hands   {"wheel": "turn", "go": "go"}: the name of each hand here, and the name that is sent for it. A hand goes over the `limits` of what is
-//             sent, 0 at 0, and one that is not named sends nothing. Left out: both are sent under their names here
+//             sent, 0 at 0, and one that is not named sends nothing. Left out: both are sent under their names here.
+//             {"handle": "notch"}: a hand that stays where it is put. It goes through the `one of` of what is sent, a step at a time, each a
+//             request that ends; `handle` under `shows` is where it stands
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does
