@@ -6,7 +6,7 @@
 // No name has a colon, so a line reads one way.
 
 import { type Answer, type Data, type Definition, type Line, type Named, type Seen, type Spec, same } from '@leitbild/scenario'
-import { type Client, type Held, namesIn, saidBy } from '@leitbild/view'
+import { type Client, type Held, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
 
 export type TextView = {
@@ -30,7 +30,7 @@ export const componentInText = (seen: Seen, definition: Definition | undefined):
   // Meanings and names were written by others: they are told as data, in marks of quotation (93).
   return [
     `${seen.name}, ${seen.of ?? 'of no definition told'}${definition === undefined ? '' : `: ${quoted(definition.means)}`}`,
-    ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(dataOf(held, 'at'))}`]),
+    ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(placeOf(held) ?? dataOf(held, 'at'))}`]),
     ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
     ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),
     ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${seen.engine.stands.time}: ${seen.engine.stands.why}`]),

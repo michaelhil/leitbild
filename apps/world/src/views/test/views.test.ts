@@ -132,9 +132,9 @@ test('a mark follows what its visual names, and the map opens where a parameter 
   watch.close()
   await session.request(undefined, '/', 'end')
   // A parameter is followed as a variable is: a label.
-  const buoy: Held = { name: '/buoy', of: 'a/buoy#1', at: { lon: 10, lat: 59 }, parameters: { label: 'The outer buoy' }, contains: [] }
+  const buoy: Held = { name: '/buoy', of: 'a/buoy#1', at: { lon: 10, lat: 59 }, where: { lon: 10, lat: 59 }, parameters: { label: 'The outer buoy' }, contains: [] }
   const its: Definition = { form: 'definition/1', name: 'a/buoy', means: 'A buoy.', visuals: { map: { symbol: 'circle', shows: { label: 'label' } } } }
-  expect(onMap(new Map([['/buoy', buoy]]), new Map([['a/buoy#1', its]]))).toMatchObject([{ follows: { label: 'The outer buoy' } }])
+  expect(onMap(new Map([['/buoy', buoy]]), new Map([['a/buoy#1', its]]))).toMatchObject([{ follows: { label: 'The outer buoy' }, at: { lon: 10, lat: 59 } }])
   // One with no place of its own is drawn between the two it is connected with, also where what it is in has a place.
   const other: Held = { ...buoy, name: '/other', at: { lon: 11, lat: 60 } }, chain: Held = { name: '/chain', of: 'a/buoy#1', connected: ['buoy', 'other'], where: { lon: 5, lat: 5 } as never, contains: [] }
   const placed = [buoy, other].map(one => ({ ...one, where: one.at }) as Held), drawn = onMap(new Map([...placed, chain].map(one => [one.name, one])), new Map([['a/buoy#1', its]]))

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { type Data, type Named, fullName, scenarioOf } from '@leitbild/scenario'
+  import { placeOf } from '@leitbild/view'
   import { clockText, metresBetween, taskText, tonnesText } from '../../../plugins/shared-place/task.ts'
   import { taskOf, workOf } from '../counting.ts'
 
@@ -11,11 +12,11 @@
   const carrier = $derived(fullName(scenarioOf(held.name) ?? '/', String(parameters.carrier)) ?? '')
   const task = $derived(taskOf(parameters, variables)), result = $derived(task.state), ended = $derived(result?.ended !== undefined)
   const labelOf = (name: string): string => String(all.get(name)?.parameters?.label ?? name)
-  const placeOf = (one: Part | undefined): readonly [number, number] | undefined => {
-    const at = (one?.variables?.at ?? one?.where) as { readonly lon?: number; readonly lat?: number } | undefined
+  const pointOf = (one: Part | undefined): readonly [number, number] | undefined => {
+    const at = (one && placeOf(one as Parameters<typeof placeOf>[0])) as { readonly lon?: number; readonly lat?: number } | undefined
     return at?.lon === undefined || at.lat === undefined ? undefined : [at.lon, at.lat]
   }
-  const metres = $derived.by(() => { const [from, to] = [placeOf(all.get(carrier)), placeOf(held)]; return from && to ? metresBetween(from, to) : undefined })
+  const metres = $derived.by(() => { const [from, to] = [pointOf(all.get(carrier)), pointOf(held)]; return from && to ? metresBetween(from, to) : undefined })
 </script>
 
 <strong>{labelOf(held.name)}: {tonnesText(task.tonnes)} of stone in {task.minutes} minutes</strong>

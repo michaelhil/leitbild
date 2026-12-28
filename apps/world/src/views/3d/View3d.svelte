@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { type Answer, type Definition, type RoleForm, type SessionForm, scenarioOf } from '@leitbild/scenario'
+  import { type Answer, type Definition, type SessionForm, scenarioOf } from '@leitbild/scenario'
   import { type Client, type InSession, type Screen, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
   import { addressOf } from '../scenario/address.ts'
   import type { MapGround } from '../scenario/ground.ts'
+  import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
   import { followed, inWords, isLonLat, specOf, timeInWords } from '../visuals.ts'
@@ -13,7 +14,6 @@
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
-  type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
   let said = $state.raw<Answer>(), wrong = $state<string>(), place = $state<HTMLElement>(), along = $state.raw<Along>(), about = $state.raw<SessionForm>(), down = $state.raw<ReadonlySet<string>>(new Set())
@@ -61,18 +61,22 @@
     if (eye !== undefined && around !== undefined) along = { name: around, eye }
     else if (isLonLat(opens)) along = undefined, picture?.opensAt(opens)
   }
-  const take = async (role: string): Promise<void> => { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, true) }
+  const take = async (role: string): Promise<void> => { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, true); else await list() }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
     if (answer.done) { watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
     said = answer
   }
-  const begin = async (): Promise<void> => {
+  /** The list of the roles is no open look: it is looked at again when it is shown, and after a "take" that was refused. */
+  const list = async (): Promise<Answer> => {
     const answer = await session.roles()
-    if (!answer.done) { wrong = saidBy(answer); return }
-    const list = answer.seen as unknown as readonly { readonly name: string; readonly of: string; readonly role: RoleForm; readonly 'may be changed'?: readonly string[] }[]
-    roles = list.map(role => ({ name: role.name, of: role.of, for: (role.role.for ?? []).join(', '), most: role.role['at most'] ?? undefined, may: role['may be changed']?.includes('take') === true }))
+    if (answer.done) roles = rolesFrom(answer)
     for (const { of } of roles) learn(of)
+    return answer
+  }
+  const begin = async (): Promise<void> => {
+    const answer = await list()
+    if (!answer.done) { wrong = saidBy(answer); return }
     const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
     for (const role of [...new Set([...has, ...asked])]) if (has.includes(role)) await watch(role, role === first); else { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, role === first) }
     if (component !== undefined) await opensAt(component)
@@ -147,7 +151,7 @@
     {#if others.some(({ name }) => name !== along?.name)}
       <section aria-label="Go along with"><h2>Go along with</h2><div class="many">{#each others.filter(({ name }) => name !== along?.name) as one (one.name)}<button type="button" onclick={() => { along = { name: one.name, eye: EYE } }}>{one.label}</button>{/each}</div></section>
     {/if}
-    {#if roles.length > 0}<details open={watches.length === 0}><summary>Roles</summary><Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} /></details>{/if}
+    {#if roles.length > 0}<details open={watches.length === 0} ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>Roles</summary><Roles {roles} {definitions} has={role => watches.some(each => each.from === role)} {take} {leave} holders={role => (void told, holdersOf(role, all, watches))} /></details>{/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if ground.plain !== undefined}<p class="quiet">{ground.plain}</p>{/if}
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}

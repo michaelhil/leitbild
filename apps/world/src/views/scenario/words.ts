@@ -1,5 +1,5 @@
-// What an answer or a line says to a person, in the words of the page: components by their labels, and who sent whom out. Pure.
-import { type Answer, type Data, type Line, type Named, fullName, isSessionAction, scenarioOf, sortOf } from '@leitbild/scenario'
+// What an answer or a line says to a person, in the words of the page: components by their labels. Pure.
+import { type Answer, type Data, type Named, fullName, isSessionAction, scenarioOf, sortOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { inWords, isLonLat, specOf } from '../visuals.ts'
 import { type Definitions, calledIn, definitionOf } from './shown.ts'
@@ -30,17 +30,4 @@ export const inLabels = (answer: Answer, component: string, action: string, all:
   }
   const also = more.length === 0 ? '' : told.length === 0 ? `${is === 'Now' ? 'Changed' : 'It would change'}: ${more.join(', ')}.` : ` Changed too: ${more.join(', ')}.`
   return { ...answer, told: `${before ?? ''}${told.length === 0 ? '' : `${is}: ${told.join(', ')}.`}${also}` }
-}
-
-/** Who let this agent go from a role, where a line that another of its roles is told says so. */
-export const sentOutBy = (role: string, me: string | undefined, lines: readonly Line[]): Line | undefined => {
-  // The newest of the lines that let it go or let it in: an older one is not what happened now.
-  const last = [...lines].sort((a, b) => b.n - a.n).find(({ component, action, by, with: sent, answer, tried }) => component === role && answer?.done === true && tried !== true
-    && ((action === 'take' && by === me) || (action === 'leave' && (sent?.who ?? by) === me)))
-  return last?.action === 'leave' && last.by !== me ? last : undefined
-}
-/** What the page says where a role is this agent's no more: `why` is what the session said to its look. */
-export const goneInWords = (role: string, why: string, me: string | undefined, lines: readonly Line[]): string => {
-  const line = sentOutBy(role, me, lines)
-  return line === undefined ? why : `${line.by} let you go from ${role}${line.from === undefined ? '' : `, from the role ${line.from}`}.`
 }

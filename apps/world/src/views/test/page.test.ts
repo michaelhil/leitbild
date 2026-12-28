@@ -1,11 +1,11 @@
 // What the page works out before it draws: marks that lie on each other, the order of the panels, and what is said with labels.
 import { expect, test } from 'bun:test'
-import type { Answer, Definition, Line } from '@leitbild/scenario'
+import type { Answer, Definition } from '@leitbild/scenario'
 import { type Held, saidBy } from '@leitbild/view'
 import { type Lies, fan } from '../scenario/fan.ts'
 import { orderOf } from '../scenario/order.ts'
-import { type Panel, opensOver } from '../scenario/shown.ts'
-import { goneInWords, inLabels } from '../scenario/words.ts'
+import { type Panel, onMap, opensAround, opensOver } from '../scenario/shown.ts'
+import { inLabels } from '../scenario/words.ts'
 
 const lies = (name: string, x: number, y: number, more: Partial<Lies> = {}): Lies => ({ name, label: name, x, y, size: 34, pointed: false, ...more })
 const spots = (all: readonly Lies[], fanned: ReturnType<typeof fan>) => all.flatMap(({ name, x, y }) => { const its = fanned.marks.get(name)!; return its.away ? [] : [[x + its.by[0], y + its.by[1]] as const] })
@@ -67,14 +67,6 @@ test('what changed is said with labels, and the words of an engine and of the se
   expect(inLabels({ ...answer, told: 'It goes.' }, '/unit-1', 'order', all, definitions)).toMatchObject({ told: 'It goes.' })
   expect(inLabels(answer, '/unit-1', 'set', all, definitions)).toBe(answer)
 })
-test('who sent this agent out is said where one of its other roles is told', () => {
-  const line = (n: number, by: string, action: string, sent = {}): Line => ({ n, time: 0, component: '/boat', by, action, with: sent, ...(action === 'leave' ? { from: '/desk' } : {}), answer: { done: true } })
-  const took = line(1, 'person two', 'take'), out = line(2, 'person one', 'leave', { who: 'person two' }), why = 'You have not taken the role /boat.'
-  expect(goneInWords('/boat', why, 'person two', [out, took])).toBe('person one let you go from /boat, from the role /desk.')
-  expect(goneInWords('/boat', why, 'person two', [])).toBe(why)
-  // It came back since: that line is of another time.
-  expect(goneInWords('/boat', why, 'person two', [line(3, 'person two', 'take'), out, took])).toBe(why)
-})
 test('a map opens over a component where it is, over all of what it contains where it has no place, and of a role as that opens', () => {
   const held = (name: string, more: object = {}): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held]
   const all = new Map([held('/net'), held('/net/a', { where: { lon: 10, lat: 60 } }), held('/net/b', { where: { lon: 12, lat: 60 }, variables: { at: { lon: 11, lat: 62 } } }), held('/none'), held('/desk', { of: 'try/desk#1', role: { for: ['person'] } })])
@@ -84,4 +76,13 @@ test('a map opens over a component where it is, over all of what it contains whe
   expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
   expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
   expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
+})
+test('what an engine moves on the earth says its place in "at" alone, and no part of the map loses it', () => {
+  const one = (name: string, more: object): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held], moved = (lon: number) => ({ variables: { at: { lon, lat: 60, turn: 0 } } })
+  const all = new Map([one('/tug', moved(10)), one('/barge', { where: { lon: 10.01, lat: 60 } }), one('/line', { of: 'try/line#1', connected: ['tug', 'barge'] }), one('/tug/driver', { role: {} })])
+  const lines = new Map<string, Definition>([['try/line#1', { form: 'definition/1', name: 'try/line', means: 'A line.', visuals: { map: { line: 2 } } }]])
+  expect(onMap(all, lines)).toMatchObject([{ name: '/line', ends: [{ lon: 10, lat: 60 }, { lon: 10.01, lat: 60 }] }])
+  // Over the machine, so near that the one beside it lies apart; and what lies beside one that is put counts where it was moved to.
+  expect(opensAround('/tug/driver', all)).toMatchObject({ lon: 10, lat: 60, up: expect.closeTo(5560, -1) })
+  expect(opensAround('/barge/driver', all)).toMatchObject({ lon: 10.01, lat: 60, up: expect.closeTo(5560, -1) })
 })
