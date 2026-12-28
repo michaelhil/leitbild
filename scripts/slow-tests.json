@@ -32,6 +32,7 @@
   "apps/world/src/plugins/railway/scene.test.ts": 4,
   "apps/world/src/scenarios/scenarios.test.ts": 30,
   "apps/world/src/session-server/test/in-worker.test.ts": 10,
+  "apps/world/src/session-server/test/on-files.test.ts": 3,
   "apps/world/src/session-server/test/stop.test.ts": 3,
   "apps/world/src/session-server/test/while-it-runs.test.ts": 5,
   "apps/world/tests/agent-hidden-faults.test.ts": 2,
