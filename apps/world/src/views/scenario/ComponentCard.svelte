@@ -2,7 +2,7 @@
   import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
   import { type Held, saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
-  import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -39,7 +39,7 @@
   {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
   {#if held.engine?.stands}<p class="wrong">It stands since {timeInWords(held.engine.stands.time, reach.date)}: {held.engine.stands.why}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
-  {#if views.length > 0}<p>{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener">Open in the view “{name}”</a> {/each}</p>{/if}
+  {#if views.length > 0}<p class="views">{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
   <div class="actions">{#each may.filter(action => action !== requests) as action (action)}<ActionForm {action} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}
@@ -56,6 +56,7 @@
 </section>
 
 <style>
+  .views { display: flex; flex-wrap: wrap; gap: 8px; } .opens { padding: 6px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--panel); color: var(--text); text-decoration: none; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } h2 span { font-size: 12px; font-weight: 400; }
   .actions { display: flex; flex-wrap: wrap; gap: 6px; } p { overflow-wrap: anywhere; }
 </style>

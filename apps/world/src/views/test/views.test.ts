@@ -9,7 +9,7 @@ import { createTextView } from '../text-view.ts'
 import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { inWords, lineInWords, otherViews, timeInWords } from '../visuals.ts'
+import { inWords, lineInWords, opensInWords, otherViews, timeInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -196,7 +196,8 @@ test('panels: a role that is taken, one that opens by itself, one that is chosen
 test('the address says a session and its roles; and ways are read from data', () => {
   const address = addressOf('7kq2', ['/desk', '/ferry/bridge'])
   expect(address).toBe('?session=7kq2&role=/desk&role=/ferry/bridge')
-  expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'], component: undefined })
+  expect(readAddress(address)).toEqual({ session: '7kq2', scenario: '', roles: ['/desk', '/ferry/bridge'], component: undefined, theme: undefined })
+  expect(['dark', 'light', 'blue'].map(theme => readAddress(`?theme=${theme}`).theme)).toEqual(['dark', 'light', undefined])
   const at = { lon: 10, lat: 59 }
   expect(linesIn({ lines: [{ points: [{ at, name: 'A' }, { at, stop: { name: 'B' } }, { at }] }, { points: 3 }] })).toEqual([[{ at, name: 'A' }, { at, name: 'B' }, { at }]])
 })
@@ -208,6 +209,7 @@ test('a component is opened in another view that its definition has a visual for
   const written = [...new Bun.Glob('{scenarios,engines}/**/*.json').scanSync(REAL)], sorts = new Set<string>()
   for (const file of written) { const said = await Bun.file(join(REAL, file)).json().catch(() => undefined) as Definition | undefined; if (said?.form === 'definition/1') for (const view of otherViews(said)) sorts.add(view) }
   expect(sorts).toContain('display')
+  expect(['3d', 'map', 'display', 'other'].map(opensInWords)).toEqual(['Open in 3D', 'Open on the map', 'Open as a display', 'Open in “other”'])
   for (const view of sorts) expect({ view, is: await Bun.file(join(REAL, 'views', view, 'index.html')).exists() }).toEqual({ view, is: true })
   expect(otherViews(undefined)).toEqual([])
 })

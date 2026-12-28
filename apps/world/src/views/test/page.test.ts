@@ -4,7 +4,7 @@ import type { Answer, Definition, Line } from '@leitbild/scenario'
 import { type Held, saidBy } from '@leitbild/view'
 import { type Lies, fan } from '../scenario/fan.ts'
 import { orderOf } from '../scenario/order.ts'
-import type { Panel } from '../scenario/shown.ts'
+import { type Panel, opensOver } from '../scenario/shown.ts'
 import { goneInWords, inLabels } from '../scenario/words.ts'
 
 const lies = (name: string, x: number, y: number, more: Partial<Lies> = {}): Lies => ({ name, label: name, x, y, size: 34, pointed: false, ...more })
@@ -70,8 +70,18 @@ test('what changed is said with labels, and the words of an engine and of the se
 test('who sent this agent out is said where one of its other roles is told', () => {
   const line = (n: number, by: string, action: string, sent = {}): Line => ({ n, time: 0, component: '/boat', by, action, with: sent, ...(action === 'leave' ? { from: '/desk' } : {}), answer: { done: true } })
   const took = line(1, 'person two', 'take'), out = line(2, 'person one', 'leave', { who: 'person two' }), why = 'You have not taken the role /boat.'
-  expect(goneInWords('/boat', why, 'person two', [out, took])).toBe('person one sent you out of /boat, from /desk.')
+  expect(goneInWords('/boat', why, 'person two', [out, took])).toBe('person one let you go from /boat, from the role /desk.')
   expect(goneInWords('/boat', why, 'person two', [])).toBe(why)
   // It came back since: that line is of another time.
   expect(goneInWords('/boat', why, 'person two', [line(3, 'person two', 'take'), out, took])).toBe(why)
+})
+test('a map opens over a component where it is, over all of what it contains where it has no place, and of a role as that opens', () => {
+  const held = (name: string, more: object = {}): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held]
+  const all = new Map([held('/net'), held('/net/a', { where: { lon: 10, lat: 60 } }), held('/net/b', { where: { lon: 12, lat: 60 }, variables: { at: { lon: 11, lat: 62 } } }), held('/none'), held('/desk', { of: 'try/desk#1', role: { for: ['person'] } })])
+  const definitions = new Map<string, Definition>([['try/desk#1', { form: 'definition/1', name: 'try/desk#1', means: 'A desk.', visuals: { map: { opens: { lon: 5, lat: 58, up: 900 } } } }]]), opens = (name: string) => opensOver(all.get(name)!, all, definitions, 4000)
+  // Where its engine says it is counts, and not where it was put.
+  expect(opens('/net/b')).toEqual({ lon: 11, lat: 62, up: 4000 })
+  expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
+  expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
+  expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
 })

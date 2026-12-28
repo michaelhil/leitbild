@@ -42,5 +42,5 @@ export const sentOutBy = (role: string, me: string | undefined, lines: readonly 
 /** What the page says where a role is this agent's no more: `why` is what the session said to its look. */
 export const goneInWords = (role: string, why: string, me: string | undefined, lines: readonly Line[]): string => {
   const line = sentOutBy(role, me, lines)
-  return line === undefined ? why : `${line.by} sent you out of ${role}${line.from === undefined ? '' : `, from ${line.from}`}.`
+  return line === undefined ? why : `${line.by} let you go from ${role}${line.from === undefined ? '' : `, from the role ${line.from}`}.`
 }

@@ -13,6 +13,10 @@ const HERE: readonly string[] = ['map', 'panel', 'text']
 /** The other views that a definition has a visual for: a visual has the name of the view it is for. */
 export const otherViews = (definition: Definition | undefined): readonly string[] => Object.keys(definition?.visuals ?? {}).filter(sort => !HERE.includes(sort))
 
+const OPENS: { readonly [view: string]: string } = { '3d': 'Open in 3D', map: 'Open on the map', display: 'Open as a display', panel: 'Open its panel alone' }
+/** What the button says that opens a component in another view. */
+export const opensInWords = (view: string): string => (Object.hasOwn(OPENS, view) ? OPENS[view]! : `Open in “${view}”`)
+
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put (12). */
 export const dataOf = (held: Held, name: string): Data | undefined =>
   held.variables?.[name] ?? held.parameters?.[name] ?? (name === 'at' ? (held.at as Data | undefined) : undefined)
