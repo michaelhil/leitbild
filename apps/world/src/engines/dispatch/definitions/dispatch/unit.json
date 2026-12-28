@@ -73,7 +73,8 @@
     "fires": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." },
     "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
     "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." },
-    "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." }
+    "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." },
+    "can be taken back": { "sort": "true or false", "means": "Whether its last order can be taken back now: with \"undo\", as long as nothing of it was carried out." }
   },
   "actions": {
     "order": {
@@ -127,6 +128,7 @@
         "component": "to",
         "places": "stops",
         "hint": "To send {this}, press a call, a site or a place on the map.",
+        "back": { "action": "undo", "if": ["can be taken back"], "says": "Take the last order back", "done": "The last order to {this} was taken back" },
         "ways": [
           { "says": "Send {this} to {there}", "unless": ["call", "plan"], "done": "{this} goes to {there}", "arrives": "arrives at" },
           { "says": "Send {this} to {there} after what it does now", "if": ["call", "plan"], "with": { "when": "after" }, "done": "{this} goes to {there} after what it does now" },

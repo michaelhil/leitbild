@@ -61,6 +61,11 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
   expect(sentInWords(sentBy(now!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toMatch(/^A4 goes to this place, there in \d+ (s|min)$/)
   expect(sentInWords(sentBy(after!, (await senderIn(AMB))!, answer, 'A4', 'this place')!, 0)).toBe('A4 goes to this place after what it does now')
   expect((await held(AMB)).variables?.call).toBeNull()
+  // Taken back, it goes to the call again that it had dropped.
+  const { back } = (await senderIn(AMB))!
+  expect(await act(AMB, back!.action, {})).toMatchObject({ done: true })
+  expect((await held(AMB)).variables?.call).toBe(CALL)
+  expect((await senderIn(AMB))!.back).toBeUndefined()
 })
 
 test('the mark of a unit and of a call has a sign for all it can do, and a site has none; no two that mean something else look alike', () => {

@@ -23,13 +23,19 @@
     try { const answer = await request(from.pointing.action, way.sent); sent = sentBy(way, from, answer, called, where); said = answer } finally { asked = false }
     closes()
   }
+  const takeBack = async (): Promise<void> => {
+    const { back } = sender
+    if (back === undefined) return
+    asked = true
+    try { const answer = await request(back.action, {}); sent = sentBy(back, sender, answer, called, ''); said = answer } finally { asked = false }
+  }
 </script>
 
 <svelte:window onkeydown={press => { if (press.key === 'Escape' && onto !== undefined) closes() }} />
 
 <section aria-label="Send by pointing" aria-live="polite">
   {#if onto === undefined}
-    {#if says !== undefined}<p class:wrong={said?.done === false}>{says}</p>{/if}
+    {#if says !== undefined}<p class:wrong={said?.done === false}>{says}</p>{#if said?.done === true && sender.back !== undefined}<button type="button" disabled={asked} onclick={takeBack}>{sender.back.says}</button>{/if}{/if}
     <p class="quiet">{inCalled(sender.pointing.hint, called)}</p>
   {:else}
     {#each ways as way (way.says)}<button type="button" class="send" title={sender.spec.means} disabled={asked} onclick={() => { void send(way) }}>{inCalled(way.says, called, there)}</button>{/each}

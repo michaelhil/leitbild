@@ -37,7 +37,7 @@
       {/if}
       <div class="row">
         {#if may('recall')}<button type="button" onclick={() => tell('recall')}>Send it back</button>{/if}
-        {#if may('undo') && unit.is['last order']}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}
+        {#if may('undo') && unit.is['can be taken back'] === true}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}
         {#if unit.is.stopped === true}{#if may('go on')}<button type="button" onclick={() => tell('go on')}>Let it go on</button>{/if}{:else if may('halt')}<button type="button" onclick={() => tell('halt')}>Tell it to stand</button>{/if}
       </div>
       {#if typeof unit.is.fires === 'string'}

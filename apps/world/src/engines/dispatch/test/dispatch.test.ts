@@ -14,9 +14,11 @@ test('a unit is sent to a call, drives there, works there, and the call is close
   expect(await at('/calls/kitchen')).toMatchObject({ does: 'waits', 'came in': 0 })
   expect(await act('/calls/kitchen', 'suggest')).toMatchObject({ done: true, tells: { units: [{ name: '/truck' }], covered: 1, needed: 1 } })
   expect(await act('/calls/kitchen', 'send', { units: ['/truck'] })).toMatchObject({ done: true })
+  // Its order can be taken back until it is there.
+  expect(await at('/truck')).toMatchObject({ 'can be taken back': true })
   await session.pass(60)
   const under = await at('/truck')
-  expect(under).toMatchObject({ call: '/calls/kitchen' })
+  expect(under).toMatchObject({ call: '/calls/kitchen', 'can be taken back': false })
   const seen = new Set<string>()
   for (let time = 60; time < 900; time += 10) { await session.pass(10); seen.add(`${(await at('/truck')).does}/${(await at('/calls/kitchen')).does}`) }
   expect([...seen]).toContain('on-task/units there')
@@ -68,8 +70,10 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await now()).toBe(was)
   expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'after' })).toMatchObject({ done: true })
   expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
+  expect((await look('/truck')).seen?.variables).toMatchObject({ 'can be taken back': true })
   expect(await act('/truck', 'undo')).toMatchObject({ done: true })
-  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen' }] })
+  expect((await look('/truck')).seen?.variables).toMatchObject({ plan: { list: [{ to: 'Kitchen' }] }, 'can be taken back': false })
+  expect(await act('/truck', 'undo')).toMatchObject({ done: false })
 })
 
 test('a unit is driven by hand by its crew only, and goes on by itself when the crew leaves', async () => {
