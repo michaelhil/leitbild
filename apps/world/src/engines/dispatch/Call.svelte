@@ -2,7 +2,7 @@
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import { untrack } from 'svelte'
   import type { PanelGiven } from '../../views/panel.ts'
-  import { bestFirst, offersFrom } from './offers.ts'
+  import { bestFirst, offerInWords, offersFrom } from './offers.ts'
   import { type Call, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What to send
@@ -58,7 +58,7 @@
     {#if may('send')}
       {#if advised}<p class="quiet" aria-live="polite">{advised}</p>{/if}
       <fieldset><legend>{said.word('units', 'Units')}</legend>
-        {#each bestFirst(sendable, offers) as unit (unit.name)}<label class="unit"><input type="checkbox" checked={chosen.includes(unit.name)} onchange={() => mark(unit.name)} /> {unit.label} <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is['free at'] === 'number'}, free in {inMinutes(Number(unit.is['free at']) - given.time)}{/if}</span></label>{:else}<p class="quiet">There is no unit to send.</p>{/each}
+        {#each bestFirst(sendable, offers) as unit (unit.name)}<label class="unit"><input type="checkbox" checked={chosen.includes(unit.name)} onchange={() => mark(unit.name)} /> {unit.label} <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is['free at'] === 'number'}, free in {inMinutes(Number(unit.is['free at']) - given.time)}{/if}{offerInWords(offers.of.get(unit.name), unit.label)}</span></label>{:else}<p class="quiet">There is no unit to send.</p>{/each}
       </fieldset>
       {#if busy === undefined}<button type="button" class="send" disabled={chosen.length === 0 || isSending} onclick={() => send()}>{said.word('send', 'Send')} {labels}</button>
       {:else if chosen.length > 1}<p class="quiet">{busy.label} is busy: send it alone.</p>

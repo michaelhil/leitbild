@@ -3,7 +3,7 @@ import { type Data, type Definition, definitionOver, type Named, type Seen } fro
 import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, waysTo } from '../../../views/scenario/pointing.ts'
 import { marksIn } from '../drawings/marks.ts'
-import { bestFirst, offersFrom } from '../offers.ts'
+import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { callsIn, countsOf, doesOf, inClock, isBusy, isFree, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
@@ -143,4 +143,15 @@ test('one line counts the open calls by how far they are, the longest wait, the 
   const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], accepting: true }), unit(false, { accepts: ['acute'], accepting: false }), unit(false, {})]
   expect(countsOf(calls, units, said, 400)).toBe('3 waiting (P1 2, P2 1) · 1 with units on the way · 1 with units there · longest wait 5:40 · 1 of 2 units free · 1 of 2 sites take in')
   expect(countsOf([], [], said, 400)).toBe('No calls waiting')
+})
+
+test('the list says of a unit how soon it is there, or why it does not come into question, as the engine told it', async () => {
+  const { act } = await start('supply-run', '/instructor'), answer = await act('/exercise/calls/sports-hall-tank', 'suggest')
+  if (!answer.done) throw new Error(answer.why)
+  const { suggested, of } = offersFrom(answer.tells), light = offerInWords(of.get('/exercise/truck-1'), 'Truck 1')
+  expect(suggested).toEqual(['/exercise/truck-4'])
+  expect(offerInWords(of.get('/exercise/truck-4'), 'Truck 4')).toMatch(/^, there in \d+ (s|min)$/)
+  expect(light).toMatch(/^, does not come into question: payload .*300.*1,?000/)
+  expect(light).not.toContain('Truck 1')
+  expect([offerInWords(undefined, 'A'), offerInWords({ serves: true, why: 'No road leads there' }, 'A')]).toEqual(['', ', No road leads there'])
 })
