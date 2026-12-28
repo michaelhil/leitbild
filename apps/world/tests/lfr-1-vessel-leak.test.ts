@@ -73,6 +73,8 @@ test('the vessel leaks at full power and a person trips the reactor at the first
   // What is on the list at the end: the leak, and under it the level and the gas alarm of the first half hour, which is over and waits to be seen; and the trip.
   expect(unit.lines()).toEqual([`${first} (+2 follow)`, 'Turbine tripped', 'Manual reactor trip'])
   expect(unit.alarms()).toEqual([first, low, 'Turbine tripped'])
+  // With the reactor shut down the list speaks for the lead, and calls a unit that stays shut down good. The leak's own alarm goes on asking beside it.
+  expect(unit.asks()).toContain(first); expect(unit.first()).toBe(first)
   // A vessel that leaks is not started again.
   expect(unit.resetRefused()).toBe('Lead stands between the walls of the vessel, which leaks, and the unit stays shut down')
   expect(unit.list().find(({ text }) => text.startsWith('The unit stays shut down'))?.text).toBe('The unit stays shut down: lead stands between the walls of the vessel, which leaks.')
@@ -111,6 +113,7 @@ test('nobody acts: the pools fall by 1 % a minute, the level has its alarm after
   // Pumps put to full speed by hand draw the hot pool down again: its second alarm stands and asks for slow pumps. Of tubes that stand dry the calculation knows nothing.
   pumpsByHand(unit, 100); unit.run(1_200)
   expect(unit.alarms()).toContain(veryLow); expect(hotM(unit)).toBeLessThan(tubesM); expect(hotM(unit)).toBeGreaterThan(3.21 - 0.05)
+  expect(unit.asks()).toContain(first)
   unit.order('CORE.flowAutomatic', true); unit.run(120)
   expect(unit.alarms()).not.toContain(veryLow); expect(hotM(unit)).toBeGreaterThan(tubesM + 0.08)
 }, 120_000)

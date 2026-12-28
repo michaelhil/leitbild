@@ -1,6 +1,6 @@
 import type { ActorId, IsoTimestamp, SceneId } from '../../src/core/model/index.ts'
 import { compileLfr } from '../../src/engines/lead-plant/laws/definition.ts'
-import { leadState } from '../../src/engines/lead-plant/laws/list.ts'
+import { firstThing, leadState } from '../../src/engines/lead-plant/laws/list.ts'
 import { lfrControls } from '../../src/engines/lead-plant/laws/model.ts'
 import { validatePlantWrite, type ProcessVariableValue, type VariablePath } from '../../src/engines/lead-plant/laws/plant-kit.ts'
 import { alarmsAsk, followersOf, unitAlerts } from '../../src/engines/lead-plant/laws/projection.ts'
@@ -60,6 +60,8 @@ export const operate = (saved?: UnitSave) => {
     },
     /** What the alarms ask for, beside the list. */
     asks: () => alarmsAsk(unit.instance, unitAlerts('unit', unit.instance, at).filter(({ returned }) => returned !== true)).map(({ title }) => title),
+    /** What the unit shows where there is room for one thing: its title, or its text where it is a fact of the list. */
+    first: () => { const first = firstThing(unit.list(), alarmsAsk(unit.instance, unitAlerts('unit', unit.instance, at).filter(({ returned }) => returned !== true))); return first?.title ?? first?.text },
     leadState: () => leadState(unit.instance)?.id,
     tripCount: () => protection.snapshot().trips.filter(trip => trip.active || trip.latched).length,
     /** The list after a trip, as the screen shows it, and the procedure it names. */
