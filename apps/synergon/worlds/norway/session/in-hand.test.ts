@@ -72,7 +72,9 @@ test("the screens are laid out from what the visual follows: how it runs on the 
     [{ says: "Main signal Oslo S S17", is: "Proceed", lamps: { colours: ["green", "red", "green"], lit: "ldl" } }, { says: "Stop at", is: "Ski", more: "22.4 km" }],
   ]);
   const fast = screensOf(of({ ...STANDS, speed: 63.4, handle: 4, "next speed": null, "main signal": { label: "Ski A", kind: "entry", aspect: "stop", size: .5 }, "distant signal": { label: "Ski A", aspect: "expect-stop" }, "next station": { station: "Ski", "to go": 60, stops: false, last: true }, "train stop": "warns", vigilance: "brakes" }))!;
-  expect(fast[0]).toEqual([{ says: "Speed", is: "63 km/h", more: "Handle 4", marked: true }, { says: "Allowed", is: "40 km/h" }, { says: "Train stop", is: "Warns", marked: true, flashes: true }, { says: "Vigilance", is: "Brakes", marked: true, flashes: true }]);
+  // the device that is not quiet is said beside the speed too, where it is in sight without looking down: the one that brakes first, else the vigilance device
+  expect(fast[0]).toEqual([{ says: "Speed", is: "63 km/h", more: "Vigilance brakes", warns: true, marked: true }, { says: "Allowed", is: "40 km/h" }, { says: "Train stop", is: "Warns", marked: true, flashes: true }, { says: "Vigilance", is: "Brakes", marked: true, flashes: true }]);
+  expect([{ "train stop": "brakes", vigilance: "warns" }, { "train stop": "slows", vigilance: "warns" }, { "train stop": "warns", vigilance: "quiet" }].map((d) => screensOf(of({ ...STANDS, ...d }))![0][0]!.more)).toEqual(["Train stop brakes", "Vigilance warns", "Train stop warns"]);
   // an entry signal's red blinks; the lamps of a distant signal blink
   expect(fast[1]).toEqual([{ says: "Main signal Ski A", is: "Stop", lamps: { colours: ["green", "red", "green"], lit: "dbd" } }, { says: "Distant signal for Ski A", is: "Expect stop", lamps: { colours: ["yellow", "green"], lit: "bd" } }, { says: "Drive through", is: "Ski", more: "here" }]);
   expect(screensOf(of({ ...STANDS, "next station": { station: "Halden", "to go": 20, stops: true, last: true } }))![1].at(-1)).toEqual({ says: "Arrived at", is: "Halden", more: "here" });
