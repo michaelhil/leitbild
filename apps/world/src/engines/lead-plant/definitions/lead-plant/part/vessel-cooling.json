@@ -1,0 +1,11 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/vessel-cooling",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: vessel cooling. Its readings are told as its meters show them.",
+  "variables": {
+    "heat": { "means": "Heat to the air.", "sort": "number", "unit": "kW" },
+    "vessel-temperature": { "means": "Vessel wall temperature.", "sort": "number", "unit": "K" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "heat": "heat", "vessel-temperature": "vessel-temperature" } } }
+}

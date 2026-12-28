@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/feed-pumps",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: feed pumps. Its readings are told as its meters show them.",
+  "variables": {
+    "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Feedwater flow.", "sort": "number", "unit": "kg/s" },
+    "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
+    "feed-automatic": { "means": "Feedwater automatic.", "sort": "true or false" },
+    "feed-demand": { "means": "Feedwater asked for.", "sort": "number", "unit": "%" }
+  },
+  "actions": {
+    "set feed automatic": {
+      "means": "Feedwater automatic: \"Automatic\" or \"By hand\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
+    },
+    "set feed demand": { "means": "Feedwater asked for, between 0 and 100 %.", "with": { "to": { "means": "Feedwater asked for.", "sort": "number", "unit": "%" } } }
+  },
+  "visuals": {
+    "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running", "feed-automatic": "feed-automatic", "feed-demand": "feed-demand" } }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/condenser",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: condenser. Its readings are told as its meters show them.",
+  "variables": {
+    "pressure": { "means": "Condenser pressure.", "sort": "number", "unit": "Pa" },
+    "level": { "means": "Condensate level.", "sort": "number", "unit": "%" },
+    "heat-to-sea": { "means": "Heat to the sea.", "sort": "number", "unit": "MW" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "pressure": "pressure", "level": "level", "heat-to-sea": "heat-to-sea" } } }
+}

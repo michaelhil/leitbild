@@ -1,0 +1,55 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/cold-pool",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: cold pool. Its readings are told as its meters show them.",
+  "variables": {
+    "temperature": { "means": "Lead temperature.", "sort": "number", "unit": "K" },
+    "level": { "means": "Lead level.", "sort": "number", "unit": "%" },
+    "bottom-temperature": { "means": "Lead at the bottom of the pool.", "sort": "number", "unit": "K" },
+    "standing-temperature": { "means": "Lead above the pump outlets.", "sort": "number", "unit": "K" },
+    "bottom-off-pool": { "means": "Bottom of the pool, how far from the cold pool.", "sort": "number", "unit": "dK" },
+    "bottom-in-use": { "means": "Feedwater or rods automatic, by the bottom of the pool.", "sort": "true or false" },
+    "measured-at-bottom": { "means": "Pool bottom gives a reading.", "sort": "true or false" },
+    "coldest-lead": { "means": "Coldest lead anywhere.", "sort": "number", "unit": "K" },
+    "cold-legs": { "means": "Steam generators with cold lead behind them.", "sort": "number", "unit": "count" },
+    "change-per-hour": { "means": "Change of all lead together in an hour, at the rate of the last minutes: minus is colder.", "sort": "number", "unit": "dK" },
+    "hottest-lead": { "means": "Hottest lead outside the hot pool.", "sort": "number", "unit": "K" },
+    "heat-to-water": { "means": "Heat to the water.", "sort": "number", "unit": "kW" },
+    "heat-sum": { "means": "Heat the lead gains, minus loses.", "sort": "number", "unit": "kW" },
+    "hours-to-cold": { "means": "Hours until lead is too cold, if nothing is changed; 99: none in sight.", "sort": "number", "unit": "h" },
+    "hours-to-hot": { "means": "Hours until lead is too hot, if nothing is changed; 99: none in sight.", "sort": "number", "unit": "h" },
+    "hours-to-cold-held": { "means": "Hours until lead is too cold, if a person winds the dampers back after the springs; 99: none in sight.", "sort": "number", "unit": "h" },
+    "hours-to-hot-held": { "means": "Hours until lead is too hot, if a person winds the dampers back after the springs; 99: none in sight.", "sort": "number", "unit": "h" },
+    "hours-reckoned": { "means": "Hours reckoned.", "sort": "true or false" },
+    "near-hot": { "means": "Lead is too hot, or will be within hours if nothing is changed.", "sort": "true or false" },
+    "near-cold": { "means": "Lead is too cold, or will be within hours if nothing is changed.", "sort": "true or false" }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "temperature": "temperature",
+        "level": "level",
+        "bottom-temperature": "bottom-temperature",
+        "standing-temperature": "standing-temperature",
+        "bottom-off-pool": "bottom-off-pool",
+        "bottom-in-use": "bottom-in-use",
+        "measured-at-bottom": "measured-at-bottom",
+        "coldest-lead": "coldest-lead",
+        "cold-legs": "cold-legs",
+        "change-per-hour": "change-per-hour",
+        "hottest-lead": "hottest-lead",
+        "heat-to-water": "heat-to-water",
+        "heat-sum": "heat-sum",
+        "hours-to-cold": "hours-to-cold",
+        "hours-to-hot": "hours-to-hot",
+        "hours-to-cold-held": "hours-to-cold-held",
+        "hours-to-hot-held": "hours-to-hot-held",
+        "hours-reckoned": "hours-reckoned",
+        "near-hot": "near-hot",
+        "near-cold": "near-cold"
+      }
+    }
+  }
+}

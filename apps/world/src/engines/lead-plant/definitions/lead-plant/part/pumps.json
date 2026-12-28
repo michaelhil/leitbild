@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/pumps",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: pumps. Its readings are told as its meters show them.",
+  "variables": {
+    "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
+    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
+    "running": { "means": "Pumps running.", "sort": "number", "unit": "count" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running" } } }
+}

@@ -1,0 +1,8 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/battery",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: battery. Its readings are told as its meters show them.",
+  "variables": { "charge": { "means": "Charge.", "sort": "number", "unit": "%" } },
+  "visuals": { "text": { "shows": { "label": "label", "charge": "charge" } } }
+}

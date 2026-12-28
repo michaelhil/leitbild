@@ -1,0 +1,31 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/shutdown-rods",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: shutdown rods. Its readings are told as its meters show them.",
+  "variables": {
+    "bank-a-insertion": { "means": "Gravity bank inserted.", "sort": "number", "unit": "%" },
+    "heavy-rods-in": { "means": "Gravity bank fully in.", "sort": "true or false" },
+    "bank-b-insertion": { "means": "Spring bank inserted.", "sort": "number", "unit": "%" },
+    "light-rods-in": { "means": "Spring bank fully in.", "sort": "true or false" },
+    "draw": { "means": "Shutdown rods drawn out.", "sort": "true or false" }
+  },
+  "actions": {
+    "set draw": {
+      "means": "Shutdown rods drawn out: \"Draw out\" or \"Hold\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Draw out", "Hold"] } }
+    }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "bank-a-insertion": "bank-a-insertion",
+        "heavy-rods-in": "heavy-rods-in",
+        "bank-b-insertion": "bank-b-insertion",
+        "light-rods-in": "light-rods-in",
+        "draw": "draw"
+      }
+    }
+  }
+}

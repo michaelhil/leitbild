@@ -1,0 +1,49 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/lead-oxygen",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: lead oxygen. Its readings are told as its meters show them.",
+  "variables": {
+    "oxygen": { "means": "Oxygen in the lead, 1 is the goal.", "sort": "number", "unit": "1" },
+    "share-of-limit": { "means": "Of the oxygen at which slag falls out.", "sort": "number", "unit": "1" },
+    "sensor1": { "means": "Oxygen sensor 1.", "sort": "number", "unit": "1" },
+    "sensor2": { "means": "Oxygen sensor 2.", "sort": "number", "unit": "1" },
+    "sensor3": { "means": "Oxygen sensor 3.", "sort": "number", "unit": "1" },
+    "sensor4": { "means": "Oxygen sensor 4.", "sort": "number", "unit": "1" },
+    "sensors-apart": { "means": "Oxygen sensors disagree.", "sort": "true or false" },
+    "dosers-on": { "means": "Oxygen dosers on.", "sort": "true or false" },
+    "oxide-left": { "means": "Lead oxide left in the dosers.", "sort": "number", "unit": "kg" },
+    "slag": { "means": "Loose slag in the lead.", "sort": "number", "unit": "kg" },
+    "dosers-automatic": { "means": "Oxygen dosers automatic.", "sort": "true or false" },
+    "doser-demand": { "means": "Oxygen dosing asked for.", "sort": "number", "unit": "%" },
+    "hydrogen": { "means": "Hydrogen through the lead.", "sort": "true or false" }
+  },
+  "actions": {
+    "set dosers automatic": {
+      "means": "Oxygen dosers automatic: \"Automatic\" or \"By hand\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
+    },
+    "set doser demand": { "means": "Oxygen dosing asked for, between 0 and 100 %.", "with": { "to": { "means": "Oxygen dosing asked for.", "sort": "number", "unit": "%" } } },
+    "set hydrogen": { "means": "Hydrogen through the lead: \"On\" or \"Off\".", "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["On", "Off"] } } }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "oxygen": "oxygen",
+        "share-of-limit": "share-of-limit",
+        "sensor1": "sensor1",
+        "sensor2": "sensor2",
+        "sensor3": "sensor3",
+        "sensor4": "sensor4",
+        "sensors-apart": "sensors-apart",
+        "dosers-on": "dosers-on",
+        "oxide-left": "oxide-left",
+        "slag": "slag",
+        "dosers-automatic": "dosers-automatic",
+        "doser-demand": "doser-demand",
+        "hydrogen": "hydrogen"
+      }
+    }
+  }
+}

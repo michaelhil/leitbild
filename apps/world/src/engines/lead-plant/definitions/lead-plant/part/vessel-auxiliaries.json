@@ -1,0 +1,51 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/vessel-auxiliaries",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: vessel auxiliaries. Its readings are told as its meters show them.",
+  "variables": {
+    "heater-power": { "means": "Power to the lead heaters.", "sort": "number", "unit": "kW" },
+    "ring-heat": { "means": "Heaters to the cold pool.", "sort": "number", "unit": "kW" },
+    "bottom-heat": { "means": "Heaters to the bottom.", "sort": "number", "unit": "kW" },
+    "heaters-automatic": { "means": "Lead heaters automatic.", "sort": "true or false" },
+    "heater-demand": { "means": "Heating asked for.", "sort": "number", "unit": "%" },
+    "cover-gas-pressure": { "means": "Gas pressure over the lead.", "sort": "number", "unit": "Pa" },
+    "gas-temperature": { "means": "Gas temperature.", "sort": "number", "unit": "K" },
+    "moisture": { "means": "Moisture in the gas, in parts in a million.", "sort": "number" },
+    "hydrogen": { "means": "Hydrogen in the gas, in parts in a million.", "sort": "number" },
+    "nitrogen": { "means": "Nitrogen in the gas, from air, in parts in a million.", "sort": "number" },
+    "argon-supply": { "means": "Argon supply open.", "sort": "number", "unit": "%" },
+    "argon-vent": { "means": "Gas vent open.", "sort": "number", "unit": "%" },
+    "argon-store": { "means": "Argon left in the bottles.", "sort": "number", "unit": "kg" }
+  },
+  "actions": {
+    "set heaters automatic": {
+      "means": "Lead heaters automatic: \"Automatic\" or \"By hand\".",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
+    },
+    "set heater demand": {
+      "means": "Heating asked for, between 0 and 100 %. They stay off above 420 °C.",
+      "with": { "to": { "means": "Heating asked for.", "sort": "number", "unit": "%" } }
+    }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "heater-power": "heater-power",
+        "ring-heat": "ring-heat",
+        "bottom-heat": "bottom-heat",
+        "heaters-automatic": "heaters-automatic",
+        "heater-demand": "heater-demand",
+        "cover-gas-pressure": "cover-gas-pressure",
+        "gas-temperature": "gas-temperature",
+        "moisture": "moisture",
+        "hydrogen": "hydrogen",
+        "nitrogen": "nitrogen",
+        "argon-supply": "argon-supply",
+        "argon-vent": "argon-vent",
+        "argon-store": "argon-store"
+      }
+    }
+  }
+}

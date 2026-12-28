@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/top-heater",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: top heater. Its readings are told as its meters show them.",
+  "variables": {
+    "outlet-temperature": { "means": "Feedwater to the steam generators.", "sort": "number", "unit": "K" },
+    "steam-flow": { "means": "Heating steam flow.", "sort": "number", "unit": "kg/s" },
+    "steam-valve-position": { "means": "Heating steam valve open.", "sort": "number", "unit": "%" },
+    "shell-pressure": { "means": "Steam pressure in the heater.", "sort": "number", "unit": "MPa" }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "outlet-temperature": "outlet-temperature",
+        "steam-flow": "steam-flow",
+        "steam-valve-position": "steam-valve-position",
+        "shell-pressure": "shell-pressure"
+      }
+    }
+  }
+}
