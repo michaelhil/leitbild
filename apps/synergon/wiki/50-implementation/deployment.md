@@ -474,6 +474,11 @@ A place with machines of its own in the country (`worlds/norway/works.ts`, `pack
   are no machines to tell of.
 - **At most three quarries at once and eight pages in one** (`packages/place/sessions.ts`), since they share the server's core with the scenes. One in which nobody sat goes with its last
   visitor; any other after an hour empty, or when its room is needed; a release empties all.
+- **A session of Leitbild's scenario model runs the same quarry by the same laws.** The law files lie a second time in `packages/workplace`, unchanged, and a test there
+  (`test/same.test.ts`) holds every one equal to its file here: a change to a law, to `shared/ground.ts`, `shared/simulation.ts` or to the anchor and the frame of `packages/ground` is
+  copied there in the same commit. The place goes over as one file, written by `bun tools/place-for-engine.ts halden-quarry <folder>`: the scene, the ground with its hard floor, and the
+  values each machine's card carries for its simulation. After a change to the place's files, to a machine's facts or to its model the tool is run again, and the checksum it prints is
+  written into the definition of the engine that reads the file (`apps/world/src/engines/quarry`).
 - **What five full ones cost, before three was chosen for a server slower than the PC** (40 people, 30 s, on the PC while it was 60 % busy with other work, 23 December 2026): 22 % of one core; a step 0.4 ms in the middle, 2.0 ms at most once all had come,
   5.4 ms at most while they came; 149 MB. Quarries nobody is in take no steps. The server itself was not measured.
 - **One whose program fails or runs too long is closed** and says so to those in it; it opens again as at first after half a minute, and the site goes on.
