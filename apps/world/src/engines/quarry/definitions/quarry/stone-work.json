@@ -9,7 +9,7 @@
   },
   "actions": {
     "dig": { "means": "fill the bucket of a wheel loader: it puts the bucket flat on the ground, drives straight into the heap ahead until the heap holds it, rolls the bucket back and lifts it to where it is carried. It takes about a quarter of a minute and ends some metres further on" },
-    "empty": { "means": "empty the machine. A wheel loader raises its bucket; where the truck stands before it, at most 12 metres off, it drives in over the truck's side, tips, and backs out, else it tips where it stands; what misses the truck falls on the ground. A truck raises its body until the stone has run out behind it, and lowers it; where the heap behind it holds stone back, some stays in" }
+    "empty": { "means": "empty the machine. A wheel loader raises its bucket; where the truck stands before it, at most 12 metres off, it drives in over the truck's side, tips, and backs out, else it tips where it stands; what misses the truck falls on the ground, and it says afterwards how much of it the truck got. A truck raises its body until the stone has run out behind it, and lowers it; where the heap behind it holds stone back, some stays in" }
   },
   "visuals": {
     "text": { "shows": { "does": "does", "for": "does for", "came to": "came to" } },

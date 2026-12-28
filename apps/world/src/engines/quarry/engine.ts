@@ -133,10 +133,12 @@ export const engine: EngineCode = async started => {
 
   const readings = (kind: Kind): Readonly<Record<string, number>> => quarry[kind].run.read() as Readonly<Record<string, number>>
   const leversOf = (kind: Kind): Record<string, number> => Object.fromEntries(quarry[kind].controls.map(({ signal }, i) => [signal, quarry[kind].state.levers[i] ?? 0]))
+  /** The tonnes in the truck's body. */
+  const body = (): number => readings('truck').load!
   const ends = (kind: Kind, why = ''): void => {
     const d = doing[kind]
     if (d === undefined) return
-    came[kind] = `${cameTo(kind, d, readings(kind))}${why}`; delete doing[kind]
+    came[kind] = `${cameTo(kind, d, readings(kind), body())}${why}`; delete doing[kind]
   }
   /** What a look tells of a machine, and of what it does with stone. */
   const toldOf1 = (kind: Kind): Named<Named<Data>> => {
@@ -248,7 +250,7 @@ export const engine: EngineCode = async started => {
     if (d !== undefined) return no(`It ${d.what} now.`, 'Request it again when that has ended; or move a lever, which ends it.')
     if (q.speed! >= STANDS) return no('It drives.', 'Let go of its levers, and request it again when it stands.')
     const starts = (what: Doing['what'], said: string): CarriedOut => {
-      if (!tried) { doing[kind] = begins(what, quarry.steps, q); delete came[kind]; if (held[kind]) { run.steer!({}); held[kind] = false } }
+      if (!tried) { doing[kind] = begins(what, quarry.steps, q, body()); delete came[kind]; if (held[kind]) { run.steer!({}); held[kind] = false } }
       return now(said)
     }
     if (action === 'dig') {

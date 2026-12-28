@@ -137,7 +137,11 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
     // while it empties it says what falls over the lip of its bucket: all that it still held (a heaped bucket loses some on the way), and not
     // what was cut free in the heap before
     const held = (await seen('/loader')).load as number, poured = await pours('loader'), emptied = await seen('/loader')
-    expect((await seen('/loader/stone-work'))['came to']).toMatch(/over the truck/)
+    // and it says what the truck got of it: all of it in the short sentence, else the tonnes the truck's load grew by
+    const got = ((await seen('/truck')).load as number) - loaded, said = (await seen('/loader/stone-work'))['came to'] as string
+    const told = /^It emptied (\d+\.\d) t(?: over the truck\.|: (\d+\.\d) t on the truck, the rest beside it\.)$/.exec(said)
+    expect(told).not.toBeNull(); expect(Math.abs(Number(told![1]) - (held - (emptied.load as number)))).toBeLessThan(0.051)
+    expect(Math.abs(Number(told![2] ?? told![1]) - got)).toBeLessThan(0.101); expect(got).toBeGreaterThan(1)
     expect(emptied.load).toBeLessThan(0.05)
     expect(held).toBeGreaterThan(6); expect(poured.fell).toBeCloseTo(held - (emptied.load as number), 1); expect(poured.most).toBeGreaterThan(1000)
     expect(emptied.falls).toBe(0); expect(emptied.full as number).toBeLessThan(0.01)
