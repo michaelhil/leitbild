@@ -1,6 +1,7 @@
-// Who comes to the Host: a browser with the cookie that holds its proof, or whoever sends the proof itself.
+// Who comes to the Host: a browser with the cookie that holds its proof, or whoever sends the proof itself: a program, or a page that holds it.
 
 import { type Proven, type Refused, readProof, whoIs } from '@leitbild/scenario'
+import { listedSite } from './elsewhere.ts'
 
 /** The name of the cookie in which a browser holds its proof. It selects no session. */
 export const COOKIE = 'agent'
@@ -13,10 +14,13 @@ export const fromAnotherSite = (request: Request): boolean => {
   return !['same-origin', 'none', null].includes(request.headers.get('sec-fetch-site'))
 }
 
-export const whoComes = async (request: Request, checking: CryptoKey, now: number): Promise<Proven | Refused> => {
-  if (request.headers.has('authorization')) return whoIs(request, checking, now)
-  if (fromAnotherSite(request)) return refused('The request comes from a page of another site.', 'Request it from a page of this site.')
+/** `sites`: those whose pages may come here, with a proof they hold themselves. A cookie that comes from there is not read. */
+export const whoComes = async (request: Request, checking: CryptoKey, now: number, sites: readonly string[] = []): Promise<Proven | Refused> => {
+  const isElsewhere = fromAnotherSite(request)
+  if (isElsewhere && listedSite(request, sites) === undefined) return fromElsewhere()
+  if (isElsewhere || request.headers.has('authorization')) return whoIs(request, checking, now)
   return readProof(new Bun.CookieMap(request.headers.get('cookie') ?? '').get(COOKIE) ?? '', checking, now)
 }
 
+export const fromElsewhere = (): Refused => refused('The request comes from a page of another site, which is not on the list of those that may come.', 'Request it from a page of this site.')
 export const refused = (why: string, instead: string, because: Refused['because'] = 'agent'): Refused => ({ done: false, why, instead, because })

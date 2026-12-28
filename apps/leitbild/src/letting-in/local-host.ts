@@ -6,6 +6,7 @@
 //   bun apps/world/src/session-server/main.ts --data <folder> --port 4583
 //   bun apps/leitbild/src/letting-in/local-host.ts --port 4584 --to http://127.0.0.1:4583/messages
 //
+//   SITES_THAT_MAY_COME in the environment: sites whose pages may come and may frame these, as in switched-on.ts
 //   --map <address>   where a server has the files of the map, under /views/map/, as apps/world/src/views/map-files.ts does; left out, or
 //                     where it has none: the page draws a plain ground, and says so
 
@@ -13,6 +14,7 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
+import { forPagesElsewhere, framedBy, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, createPassOn } from './pass-on.ts'
 import { MAP, createPassMap } from './switched-on.ts'
@@ -22,7 +24,8 @@ const port = Number(said.port)
 if (!Number.isInteger(port) || said.to === undefined) throw new Error('say --port <n> and --to <address of the messages>')
 
 const keys = await proofKeys(process.env.LETTING_IN_SIGNING_KEY ?? '')
-const lettingIn = createLettingIn(keys), passOn = createPassOn({ to: said.to, keys })
+const sites = sitesIn(process.env.SITES_THAT_MAY_COME), lettingIn = createLettingIn(keys, undefined, sites), passOn = createPassOn({ to: said.to, keys, sites })
+const passes = forPagesElsewhere(sites, passOn.answers), letsIn = forPagesElsewhere(sites, lettingIn)
 const scenarioPage = createScenarioPage({ page: resolve(import.meta.dir, '../scenario-page/dist'), views: resolve(import.meta.dir, '../../../world/src/views/dist') })
 const passMap = said.map === undefined ? undefined : createPassMap(said.map)
 const none = (): Response => new Response('There is nothing here.', { status: 404 })
@@ -31,11 +34,12 @@ const server = Bun.serve({
   hostname: '127.0.0.1', port, websocket: passOn.websocket,
   fetch: async (request, server) => {
     const { pathname } = new URL(request.url)
-    if (pathname === MESSAGES) return passOn.answers(request, server)
-    const letIn = await lettingIn(request)
+    if (pathname === MESSAGES) return passes(request, server)
+    const letIn = await (pathname === '/letting-in' ? letsIn(request, server) : lettingIn(request))
     if (letIn !== undefined) return letIn
-    if (pathname.startsWith(MAP)) return passMap === undefined ? none() : passMap(request)
-    return await scenarioPage(request) ?? none()
+    const back = await (pathname.startsWith(MAP) ? passMap?.(request) : scenarioPage(request)) ?? none()
+    back.headers.set('content-security-policy', framedBy(sites))
+    return back
   },
 })
 console.log(`scenarios at http://127.0.0.1:${server.port}${PAGE}, a session alone at http://127.0.0.1:${server.port}${VIEWS}scenario/?session=<its name>`)

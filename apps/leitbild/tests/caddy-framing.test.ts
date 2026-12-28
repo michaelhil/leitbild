@@ -17,7 +17,7 @@ const single = (pattern: RegExp): string => {
   return matches[0]![1]!
 }
 
-test('leitbild.app sets the framing headers on every path but World\'s, which sets its own', () => {
+test('leitbild.app sets the framing headers on every path but World\'s, which sets its own, and where the Host says none', () => {
   const siteWide = block('header')
   for (const kept of ['Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"', 'X-Content-Type-Options nosniff', 'Referrer-Policy strict-origin-when-cross-origin', '-Server']) {
     expect(siteWide).toContain(kept)
@@ -27,7 +27,8 @@ test('leitbild.app sets the framing headers on every path but World\'s, which se
 
   const notWorld = block('header @notWorld')
   expect(notWorld).toContain('X-Frame-Options SAMEORIGIN')
-  expect(notWorld).toContain('Content-Security-Policy "frame-ancestors \'self\'"')
+  // "?": only where the answer has none. The Host says who may frame its new pages (SITES_THAT_MAY_COME), and is not overruled.
+  expect(notWorld).toContain('\t?Content-Security-Policy "frame-ancestors \'self\'"')
 
   // The matcher is exactly the negation of World's route: no path is left without a framing policy.
   const world = single(/^\s*@world path_regexp world (.+)$/gm)

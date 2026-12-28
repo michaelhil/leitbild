@@ -4,13 +4,18 @@
 //   POST /messages          the message is the body, its answer is the body that comes back
 //   a socket at /messages   for one look or request that stays open; the first text sent on it is the message
 //
+// A page that holds its proof itself (elsewhere.ts) sends it as `authorization` with POST. A browser lets no page say that of a socket: there
+// the first text is `Bearer <proof>`, which is not answered, and the message may be sent right behind it. The server of the sessions hears
+// nothing of this: it gets a proof of the Host's own, as for a cookie.
+//
 // What a page is told on a socket is packed on its way there. From the server of the sessions, on the same machine, it comes plain: it
 // would only be unpacked and packed again. After each answer that went on to the page the Host sends that server an empty text, and only
 // then is it sent the next: so a look of a page on a slow way is sent less often, and nothing piles up here.
 
-import { type Proven, type ProofKeys, type Refused, makeProof } from '@leitbild/scenario'
+import { type Proven, type ProofKeys, type Refused, makeProof, readProof } from '@leitbild/scenario'
+import { listedSite } from './elsewhere.ts'
 import { createLine } from './line.ts'
-import { refused, whoComes } from './visitor.ts'
+import { fromAnotherSite, refused, whoComes } from './visitor.ts'
 
 export const MESSAGES = '/messages'
 /** How long the proof made for one message or one socket holds, in milliseconds. It is checked when it comes, and a socket stays. */
@@ -30,6 +35,8 @@ export const PASSES = {
   messages: 40, inLine: 10_000, bytesInLine: 32 * MB,
   /** The bytes that wait on all sockets together. Past it the one with the most is closed, and its page opens it again. */
   waits: 128 * MB,
+  /** How long a socket is kept that nobody has proved to be theirs, in milliseconds. */
+  provesIn: 30_000,
 }
 /** So many sockets more are opened only to be told why they are not kept. */
 const TOLD_WHY = 200
@@ -45,15 +52,18 @@ const readTo = (body: ReadableStream<Uint8Array>, over: () => void): ReadableStr
   })
 }
 
-/** What a socket of a page holds: the proof for the way on, or the refusal it is told. */
-export type OfSocket = { readonly proof?: string; refusal?: Refused; to?: WebSocket; isBehind?: boolean; waiting: string[]; signs: number }
+/** The proof in a first text. A message is JSON, and never begins so. */
+const A_PROOF = /^Bearer (\S*)$/i
+/** What a socket of a page holds: the proof for the way on, or the refusal it is told. `mayProve`: the first text may be a proof,
+ *  and the refusal waits for it. `isOver`: it was refused, and nothing more on it is heard. */
+export type OfSocket = { readonly proof?: string; readonly refusal?: Refused; readonly mayProve: boolean; hasBegun?: boolean; isOver?: boolean; to?: WebSocket | undefined; isBehind?: boolean; waiting: string[]; signs: number }
 
 /** Bun opens a socket with headers; the types of a browser's sockets, which this app also has, do not say so. */
 export const socketWith = (address: string, headers: Record<string, string>, perMessageDeflate = true): WebSocket => new WebSocket(address.replace(/^http/, 'ws'), { headers, perMessageDeflate } satisfies Bun.WebSocketOptions as unknown as string[])
 
 /** `to`: where the server of the sessions takes messages, as `http://127.0.0.1:4583/messages`. */
-export const createPassOn = (given: { readonly to: string; readonly keys: ProofKeys; readonly now?: () => number; readonly limits?: Partial<typeof PASSES> }) => {
-  const { to, keys, now = Date.now } = given, limits = { ...PASSES, ...given.limits }, turnOf = createLine(limits), open = new Set<Bun.ServerWebSocket<OfSocket>>()
+export const createPassOn = (given: { readonly to: string; readonly keys: ProofKeys; readonly now?: () => number; readonly limits?: Partial<typeof PASSES>; readonly sites?: readonly string[] }) => {
+  const { to, keys, now = Date.now, sites = [] } = given, limits = { ...PASSES, ...given.limits }, turnOf = createLine(limits), open = new Set<Bun.ServerWebSocket<OfSocket>>()
   const proofOf = (agent: Proven): Promise<string> => makeProof(agent, now() + PROOF_HOLDS, keys.signing)
   const lost = (): Refused => refused('The server of the sessions does not answer.', 'Send it again, with the same "once" if it had one.', 'server')
 
@@ -61,11 +71,12 @@ export const createPassOn = (given: { readonly to: string; readonly keys: ProofK
   const full = (): Refused => refused('Too many pages are open on this server just now.', 'Try again in a few minutes, or close a page you do not need.', 'server')
 
   const answers = async (request: Request, server: Bun.Server<OfSocket>): Promise<Response | undefined> => {
-    const agent = await whoComes(request, keys.checking, now())
+    const agent = await whoComes(request, keys.checking, now(), sites)
     if (request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
       // A page cannot read why a socket was not opened: so it is opened, told the refusal as an answer, and closed.
       if (open.size >= limits.sockets + TOLD_WHY) return Response.json(full(), { status: 503 })
-      const data: OfSocket = { ...('done' in agent ? { refusal: agent } : { proof: await proofOf(agent) }), waiting: [], signs: 0 }
+      const mayProve = !request.headers.has('authorization') && (!fromAnotherSite(request) || listedSite(request, sites) !== undefined)
+      const data: OfSocket = { ...('done' in agent ? { refusal: agent } : { proof: await proofOf(agent) }), mayProve, waiting: [], signs: 0 }
       return server.upgrade(request, { data }) ? undefined : new Response('No socket was opened.', { status: 400 })
     }
     if (request.method !== 'POST') return Response.json(refused('A message is sent with POST, or over a socket.', 'Send POST.', 'message'), { status: 405, headers: { allow: 'POST' } })
@@ -95,22 +106,39 @@ export const createPassOn = (given: { readonly to: string; readonly keys: ProofK
     for (const one of open) { sum += waitsOn(one); if (waitsOn(one) > waitsOn(most)) most = one }
     if (sum > limits.waits) most.close()
   }
+  const refuses = (socket: Bun.ServerWebSocket<OfSocket>, why: Refused): void => { socket.data.isOver = true; socket.send(JSON.stringify(why)); socket.close() }
+  /** Opens the way on, for the agent of this proof. What was sent before it is open goes first. */
+  const goesOn = (socket: Bun.ServerWebSocket<OfSocket>, proof: string): void => {
+    const { data } = socket, way = data.to = socketWith(to, { authorization: `Bearer ${proof}`, 'passes-on': 'yes' }, false)
+    way.onopen = () => { if (data.to !== way) return; data.waiting.forEach(sent => way.send(sent)); data.waiting = [], data.signs = 0 }
+    way.onmessage = ({ data: answer }) => {
+      if (data.to !== way) return
+      socket.send(String(answer), true)
+      if (socket.getBufferedAmount() === 0) wentOn(data); else data.isBehind = true, looksAt(socket)
+    }
+    way.onclose = () => { if (data.to === way) socket.close() }
+  }
+  /** The first text is a proof: from here on the socket is of the agent it proves, whatever cookie came with it. */
+  const proves = async (socket: Bun.ServerWebSocket<OfSocket>, held: string): Promise<void> => {
+    const { data } = socket, before = data.to
+    data.to = undefined
+    before?.close()
+    const agent = await readProof(held, keys.checking, now()), proof = 'done' in agent ? undefined : await proofOf(agent)
+    if (!open.has(socket)) return
+    if (proof === undefined) refuses(socket, agent as Refused); else goesOn(socket, proof)
+  }
   const websocket: Bun.WebSocketHandler<OfSocket> = {
     data: {} as OfSocket, backpressureLimit: MAY_WAIT, closeOnBackpressureLimit: true,
     // What goes out on a socket is packed with what it sent before in mind: one answer of a look is much like the last.
     perMessageDeflate: { compress: '16KB', decompress: 'shared' },
     open: socket => {
       const { data } = socket
-      if (data.refusal === undefined && open.size >= limits.sockets) data.refusal = full()
+      const isFull = open.size >= limits.sockets
       open.add(socket)
-      if (data.refusal !== undefined) return socket.send(JSON.stringify(data.refusal)), socket.close()
-      const way = data.to = socketWith(to, { authorization: `Bearer ${data.proof}`, 'passes-on': 'yes' }, false)
-      way.onopen = () => { data.waiting.forEach(sent => way.send(sent)); data.waiting = [], data.signs = 0 }
-      way.onmessage = ({ data: answer }) => {
-        socket.send(String(answer), true)
-        if (socket.getBufferedAmount() === 0) wentOn(data); else data.isBehind = true, looksAt(socket)
-      }
-      way.onclose = () => socket.close()
+      if (isFull) return refuses(socket, full())
+      if (data.proof !== undefined) return goesOn(socket, data.proof)
+      if (!data.mayProve) return refuses(socket, data.refusal!)
+      setTimeout(() => { if (!data.hasBegun && open.has(socket)) data.hasBegun = true, refuses(socket, data.refusal!) }, limits.provesIn).unref()
     },
     drain: socket => {
       const { data } = socket
@@ -119,8 +147,14 @@ export const createPassOn = (given: { readonly to: string; readonly keys: ProofK
     message: (socket, raw) => {
       // An empty text on the way on is the Host's own word. A page's goes on as a blank, which is no message either.
       const { data } = socket, sent = String(raw) || ' '
-      if (data.to === undefined) return
-      if (data.to.readyState === WebSocket.OPEN) {
+      if (data.isOver) return
+      if (!data.hasBegun) {
+        data.hasBegun = true
+        const proof = data.mayProve ? A_PROOF.exec(sent)?.[1] : undefined
+        if (proof !== undefined) return void proves(socket, proof)
+        if (data.refusal !== undefined) return refuses(socket, data.refusal)
+      }
+      if (data.to?.readyState === WebSocket.OPEN) {
         if (data.to.bufferedAmount > MAY_WAIT) return socket.close()
         data.to.send(sent)
         return looksAt(socket)

@@ -10,11 +10,14 @@ leitbild.app, leitbild.ai {
 
 	# World sets its own frame-ancestors on every page it serves: a session's
 	# page may be framed by the sites World lists. World also answers the scene
-	# requests (/api/scenes). Everything else is framed only by Leitbild itself.
+	# requests (/api/scenes). Everything else is framed only by Leitbild itself,
+	# but where the Host says who may frame a page (SITES_THAT_MAY_COME): "?" is
+	# "only where the answer has none", and a browser that reads frame-ancestors
+	# does not look at X-Frame-Options.
 	@notWorld not path_regexp ^(?:/workspaces/[^/]+/world(?:/.*)?|/api/workspaces/[^/]+/world(?:/.*)?|/api/scenes(?:/.*)?|/assets/world/.*|/map/.*)$
 	header @notWorld {
 		X-Frame-Options SAMEORIGIN
-		Content-Security-Policy "frame-ancestors 'self'"
+		?Content-Security-Policy "frame-ancestors 'self'"
 	}
 
 	# Internal Module provenance is accepted only on the trusted loopback service path.
