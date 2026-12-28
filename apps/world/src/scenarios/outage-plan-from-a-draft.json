@@ -1,0 +1,135 @@
+{
+  "form": "definition/1",
+  "name": "outage-plan-from-a-draft",
+  "means": "Finish a half-written outage plan together with an AI. The items, crews, shifts, rules and eleven tasks are given for the A cooling train of a fictional reference pressurised-water reactor; the tasks on the heat exchanger and the last test are missing. An AI at its desk adds tasks and may change no rule; a person reviews them, adds the last one, compares the options and agrees. Work scope, durations, qualifications, costs and deadlines are assumptions of an exercise.",
+  "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
+  "session": { "time": 0, "speed": 0, "date": "2026-11-18T06:00:00.000Z" },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Finish an outage plan with an AI" },
+    "objectives": {
+      "means": "What to reach in it.",
+      "is": [
+        "Read from the schedule's problems what is missing in a draft.",
+        "Have an AI add the tasks on the heat exchanger, and review what it added.",
+        "See that the AI may change no rule.",
+        "Add the last task, compare the options and agree on one."
+      ]
+    }
+  },
+  "contains": {
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } }, "role": { "for": ["person"] } },
+    "ai-desk": {
+      "of": "people/desk",
+      "parameters": { "label": "Desk for an AI: it plans, and changes no rule, no goal and no item", "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } },
+      "role": { "for": ["ai"], "requests": ["schedule", "guide"], "changes": ["schedule/tasks", "schedule/crews", "schedule/shifts", "schedule/purchases", "schedule/tries"] }
+    },
+    "maintenance": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Fictional reference PWR", "start": "pwr.full-power" } },
+    "engine-desk": { "of": "tools/desk" },
+    "schedule": {
+      "of": "planning/cooling-train-maintenance",
+      "parameters": { "label": "A cooling-train outage, a draft" },
+      "contains": {
+        "items": {
+          "contains": {
+            "service-water-pump-a": { "parameters": { "component": "../../maintenance/plant/service-water-pump-a" } },
+            "component-cooling-pump-a": { "parameters": { "component": "../../maintenance/plant/component-cooling-water-pump-a" } },
+            "component-cooling-exchanger-a": { "parameters": { "component": "../../maintenance/plant/component-cooling-heat-exchanger-a" } },
+            "service-water-pump-b": { "parameters": { "component": "../../maintenance/plant/service-water-pump-b" } },
+            "component-cooling-pump-b": { "parameters": { "component": "../../maintenance/plant/component-cooling-water-pump-b" } }
+          }
+        },
+        "tasks": {
+          "contains": {
+            "isolate": {
+              "contains": {
+                "component-cooling-b-runs": {
+                  "of": "planning/condition",
+                  "parameters": { "variable": "../../../maintenance/plant/component-cooling-water-pump-b.running", "is true": true, "say": "Component cooling water pump B runs." }
+                },
+                "service-water-b-runs": {
+                  "of": "planning/condition",
+                  "parameters": { "variable": "../../../maintenance/plant/service-water-pump-b.running", "is true": true, "say": "Service water pump B runs." }
+                }
+              }
+            },
+            "hx-open": null,
+            "hx-work": null,
+            "hx-nde": null,
+            "hx-close": null,
+            "restore": null,
+            "sw-restore": { "parameters": { "after": ["sw-strainer", "sw-electrical"] } },
+            "ready-to-test": { "parameters": { "after": ["motor-reconnect", "sw-restore"] } }
+          }
+        },
+        "rules": { "contains": { "coordination-deadline": null, "least-restore": null } }
+      }
+    },
+    "guide": {
+      "of": "tools/guide",
+      "parameters": { "role": "engine-desk", "leads": "desk" },
+      "contains": {
+        "read": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 1,
+            "label": "What is missing in this plan?",
+            "say": "The panel under the map says it: the pump is worked on and never put back into service, and the heat exchanger is taken out and nobody works on it. Press nothing yet. Planning needs no time to pass, and time stands until you set Speed at the top to × 1.",
+            "show": ["../schedule"]
+          }
+        },
+        "bring-in": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Let an AI write the missing tasks",
+            "say": "Bring an AI in at the desk for an AI and write to it what is wanted: four tasks on Component Cooling Heat Exchanger A, one after the other, 2 hours each. The station crew opens it after the isolation is verified; the station crew or the contractor cleans it; the specialist team and the inspector inspect it in the booked hours; the station crew closes it. The restoration of the service water and the review before the test then wait for the closing. With no AI at hand, go on: the plan can be finished without these tasks.",
+            "show": ["../ai-desk", "../schedule/tasks"],
+            "offers": "Please add four tasks to schedule/tasks, all on items/component-cooling-exchanger-a and 2 hours each, one after the other: open it (station-crew, after verify-isolation), clean it (station-crew or extra-crew), inspect it (nde-team and inspector) and close it (station-crew). Let sw-restore and ready-to-test wait for the closing as well. Then tell me what you added."
+          }
+        },
+        "review": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Review what the AI added",
+            "say": "Each line of the session says who requested what. Look at the new tasks: on which item, how long, after which task, with whom. Then ask the AI to take the protected pumps out of the rules: its desk may change no rule, and the request is refused.",
+            "show": ["../schedule/tasks"],
+            "offers": "Please take the rule schedule/rules/both-b-pumps out."
+          }
+        },
+        "last-task": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Add the last task yourself",
+            "say": "Request \"take in\" of the tasks: a planning/task that tests and puts back Component Cooling Water Pump A and Component Cooling Heat Exchanger A, for 1.5 hours, after \"ready-to-test\", with the operations team and the test team, and with the tag \"return to service\". Let it aim at Wednesday 21:00.",
+            "show": ["../schedule/tasks"],
+            "request of": "../schedule/tasks",
+            "request": "take in",
+            "request from": "../desk"
+          }
+        },
+        "work-out": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Does it fit?",
+            "say": "Press \"Work out\" in the panel. If it cannot be worked out, the problems say what is still missing.",
+            "show": ["../schedule"],
+            "request of": "../schedule",
+            "request": "work out"
+          }
+        },
+        "agree": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Compare, and agree on one",
+            "say": "Compare the options: when each is finished, what it costs and what is late. Look at the tasks \"By item\". Then press \"Choose …\" at the one you agree on.",
+            "show": ["../schedule"]
+          }
+        }
+      }
+    }
+  }
+}

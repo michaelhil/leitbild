@@ -9,6 +9,7 @@ import { type Data, type Definition, type EngineCode, type Named, type Use, star
 import { filesIn } from '../../session-server/engine-code.ts'
 import { definitionsOnDisk, writtenByPeople } from '../store.ts'
 import { ENGINES } from './engines.ts'
+import { LAST_TASK } from './last-task.ts'
 
 const FOLDER = join(import.meta.dir, '../../engines'), HERE = join(import.meta.dir, '..')
 const folders = [HERE, ...new Set([...new Bun.Glob('*/definitions/**/*.json').scanSync(FOLDER)].map(file => join(FOLDER, file.split(/[\\/]/)[0]!, 'definitions')))]
@@ -48,7 +49,8 @@ export const hasPlant = (name: string): boolean => usesOf(people.get(name)!).som
 const LONG = ['grid', 'plant'], SECONDS = 10
 /** What a person does where a step of a guide waits for a plant, a grid, a schedule or a truck. */
 const DOES: Named<readonly [component: string, action: string, sent?: Named<Data>]> = {
-  '/guide/work-out': ['/schedule', 'work out'],
+  '/guide/work-out': ['/schedule', 'work out'], '/guide/pump-stops': ['/maintenance/plant/service-water-pump-b', 'stop'],
+  '/guide/last-task': ['/schedule/tasks', 'take in', LAST_TASK],
   '/guide/restore': ['/exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1', 'close'], '/guide/arrival': ['/exercise/calls/field-kitchen', 'send', { units: ['/exercise/truck-3'] }],
 }
 

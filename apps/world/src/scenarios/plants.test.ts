@@ -7,8 +7,8 @@ import { hasPlant, hasUnits, inTwoCases, runsThrough, SCENARIOS } from './test/r
 const WITH_A_PLANT = SCENARIOS.filter(name => hasPlant(name) && !hasUnits(name))
 /** Four units for two minutes until the fault comes: nearly all of its time is the plant's own computing. Its one session is run in two cases. */
 const FOUR_UNITS = 'halden-offsite-power-restoration'
-test('five scenarios have a plant', () => expect(WITH_A_PLANT).toEqual([
-  'engineering-thermal', 'halden-cold-leg-recirculation', 'halden-normal-operation', FOUR_UNITS, 'nuclear-maintenance-planning']))
+test('six scenarios have a plant', () => expect(WITH_A_PLANT).toEqual([
+  'engineering-thermal', 'halden-cold-leg-recirculation', 'halden-normal-operation', FOUR_UNITS, 'nuclear-maintenance-planning', 'outage-plan-from-a-draft']))
 test.each(WITH_A_PLANT.filter(name => name !== FOUR_UNITS))('%s starts and runs: every moment comes, and each guide leads from its first step to its end', runsThrough, 30_000)
 
 const { first, rest } = inTwoCases(FOUR_UNITS, 60)

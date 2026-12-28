@@ -10,9 +10,10 @@
       "means": "What to reach in it.",
       "is": [
         "Coordinate sixteen tasks across three A-train assets and qualified crews while protecting both B pumps from work.",
-        "Work the schedule out, compare its options and see which tasks and crews set the finish.",
+        "Work the schedule out, compare two options side by side and see which tasks and crews set the finish.",
         "Try whether the work can be finished by an earlier hour, and read the option or why there is none.",
-        "Try what becomes of an option if a task takes longer."
+        "Try what becomes of an option if a task takes longer.",
+        "Agree on one option, and see the schedule notice when a protected pump stops."
       ]
     }
   },
@@ -21,7 +22,7 @@
     "ai-desk": {
       "of": "people/desk",
       "parameters": { "label": "Desk for an AI: it plans, and changes no rule, no goal and no item", "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } },
-      "role": { "for": ["ai"], "requests": ["schedule", "guide"], "changes": ["schedule/tasks", "schedule/crews", "schedule/shifts", "schedule/purchases"] }
+      "role": { "for": ["ai"], "requests": ["schedule", "guide"], "changes": ["schedule/tasks", "schedule/crews", "schedule/shifts", "schedule/purchases", "schedule/tries"] }
     },
     "maintenance": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Fictional reference PWR", "start": "pwr.full-power" } },
     "engine-desk": { "of": "tools/desk" },
@@ -64,7 +65,7 @@
           "parameters": {
             "number": 1,
             "label": "Can the cooling train return by Wednesday evening?",
-            "say": "Request \"work out\" of the schedule. Work starts Wednesday 18 November at 07:00, and the train should be back at 21:00. Before the train is taken out both B pumps must run: the schedule reads that from the plant. Planning needs no time to pass, and time stands until you set Speed at the top to × 1.",
+            "say": "Press \"Work out\" in the panel of the schedule. Work starts Wednesday 18 November at 07:00, and the train should be back at 21:00. Before the train is taken out both B pumps must run: the schedule reads that from the plant. Planning needs no time to pass, and time stands until you set Speed at the top to × 1.",
             "show": ["../schedule", "../maintenance"],
             "offers": "Can we finish the cooling-train maintenance by 20:00 Wednesday? What about 19:00?",
             "request of": "../schedule",
@@ -75,17 +76,52 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "When is it finished, and what does it cost?",
-            "say": "Look at the option that is recommended: when it is finished, what is bought for it and what follows if every task takes its longest. Then request \"work out\" with \"buys\" as an empty list, and compare: with nobody but the crews that are there.",
+            "label": "Which of the two would you choose?",
+            "say": "Two options stand beside each other: the schedule as it stands, which may buy the contractor, and \"With nobody more\". Compare when each is finished, what it costs and what is late. \"Show\" puts the other one in the picture below.",
             "show": ["../schedule"]
           }
         },
-        "explore": {
+        "understand": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "See what sets the finish, and try an earlier hour",
-            "say": "Look at a task to see when it starts, who does it and how much it can spare; request \"explain\" of the option to read what sets the finish. Then request \"work out\" with the task that restores the train and an earlier hour, 20:00 and then 19:00 on Wednesday: it answers with an option, or with why there is none."
+            "label": "See what sets the finish",
+            "say": "Choose \"By crew\" to see who does what and when, and \"By item\" to see what is out of service and the tasks on it. Press a task and then \"Why does it start then?\". At the option, \"What sets the finish?\" names the tasks that decide it: press one to see it in the picture."
+          }
+        },
+        "earlier": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 4,
+            "label": "Try an earlier hour",
+            "say": "Under \"What if …\" the task that puts the train back is chosen. Set an earlier hour on Wednesday, 19:00 or 14:00, and press \"Can it be done?\". The answer is one more option, or it says that no schedule can; \"Why not?\" at that option tells the reason. No rule of the schedule is changed."
+          }
+        },
+        "longer": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 5,
+            "label": "Try what happens if the cleaning takes longer",
+            "say": "Choose \"Clean HX A tubes\" under \"What if …\", set 4 hours and press \"What becomes of it?\". The inspection is booked for fixed hours: read what is missed, and when the train is then back."
+          }
+        },
+        "agree": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 6,
+            "label": "Agree on one",
+            "say": "Press \"Choose …\" at the option you would take and give it a name. It stays as it was agreed, also when the schedule is worked out anew."
+          }
+        },
+        "pump-stops": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 7,
+            "label": "What if a protected pump stops?",
+            "say": "Set Speed at the top to × 1, open Service Water Pump B on the map and request \"stop\". The schedule reads the plant: its problems then say that the pump does not run any more, and that the train should not be taken out.",
+            "show": ["../maintenance/plant/service-water-pump-b", "../schedule"],
+            "request of": "../maintenance/plant/service-water-pump-b",
+            "request": "stop"
           }
         }
       }

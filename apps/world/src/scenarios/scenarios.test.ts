@@ -7,8 +7,8 @@ import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start 
 import { unitFaults } from './tools/units.ts'
 import { maySetSpeed } from '../views/scenario/who.ts'
 
-test('there are twenty-two scenarios, and every number in a definition is in a unit of the table', () => {
-  expect(SCENARIOS).toHaveLength(22)
+test('there are twenty-three scenarios, and every number in a definition is in a unit of the table', () => {
+  expect(SCENARIOS).toHaveLength(23)
   const units = read([COMMON]).words.units
   expect([...people.values()].flatMap(one => unitFaults(units, one).map(fault => `${one.name}: ${fault.in}: ${fault.why}`))).toEqual([])
 })
