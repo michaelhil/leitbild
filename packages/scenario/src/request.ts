@@ -189,7 +189,7 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
   const journal = copy.begin(), waits = on.later.length, before = at.variables
   // Nothing is written yet, so whoever looks now is answered (92).
   on.isComputing = true, on.looks?.()
-  const gave = await call(on, () => runs.engine.carryOut!(request, readFor(on, engine)))
+  const gave = await call(on, () => runs.engine.carryOut!(request, readFor(on, engine)), runs.program)
   on.isComputing = false
   const why = isRefusal(gave) ? gave.why : await give(on, engine, gave)
   const isSo = copy.get(at.name)?.variables ?? {}, hidden = forEngine(at.definition),

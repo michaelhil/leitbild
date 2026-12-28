@@ -64,26 +64,31 @@ const inFolder = (folder: string, file: string, whose: string): string => {
   return path
 }
 /** The SHA-256 of a file in hex. It goes through in pieces: no file is held whole for it. */
-const hashOf = async (path: string): Promise<string> => {
+export const hashOf = async (path: string): Promise<string> => {
   const hash = createHash('sha256')
   for await (const bytes of createReadStream(path)) hash.update(bytes as Uint8Array)
   return hash.digest('hex')
 }
-/** The files a list says, by name, with the SHA-256 of each in hex. Every one must be there. */
-const readList = async (path: string, list: string): Promise<Named<string>> => {
+/** The files a list says, by name, with the SHA-256 of each in hex. */
+export const readFilesOf = async (path: string, list: string): Promise<Named<string>> => {
   let files: unknown
   try { files = (JSON.parse(await readFile(path, 'utf8')) as { files?: unknown } | null)?.files } catch { throw new Error(`the list "${list}" is no JSON`) }
   if (typeof files !== 'object' || files === null || Array.isArray(files) || !Object.values(files).every(hash => typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)))
     throw new Error(`the list "${list}" does not say under "files" the SHA-256 of each file by its name, in 64 small hex digits`)
+  return files as Named<string>
+}
+/** The same, and every one of them must be there. */
+const readList = async (path: string, list: string): Promise<Named<string>> => {
+  const files = await readFilesOf(path, list)
   await Promise.all(Object.keys(files).map(async name => {
     const at = inFolder(dirname(path), name, `the folder of the list "${list}"`)
     if (at === path) throw new Error(`the list "${list}" names itself`)
     if (!(await stat(at).catch(() => undefined))?.isFile()) throw new Error(`the list "${list}" says the file "${name}", and it is not there`)
   }))
-  return files as Named<string>
+  return files
 }
 /** Does what costs much once for each file as long as it lies there unchanged, and again after it failed. */
-const once = <T>(does: (path: string, name: string) => Promise<T>) => {
+export const once = <T>(does: (path: string, name: string) => Promise<T>) => {
   const held = new Map<string, { readonly size: number; readonly time: number; readonly made: Promise<T> }>()
   return async (path: string, name: string, { size, mtimeMs: time }: { readonly size: number; readonly mtimeMs: number }): Promise<T> => {
     let one = held.get(path)

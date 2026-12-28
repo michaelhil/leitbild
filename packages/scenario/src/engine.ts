@@ -78,6 +78,18 @@ export type Read = {
    *  other name this fails, and code that fails has refused. Of a list it reads the files too, each by the folder of the list and
    *  its name there. `from`, `to`: only from one byte up to and without another; past the end of the file this fails. */
   file(name: string, from?: number, to?: number): Promise<Uint8Array>
+  /** The program its definition names under `engine`; left out: it names none. The first call starts it, once for this engine, and
+   *  every call gives the same one. `which`: the file of the list to run; `sent`: what is written behind its name when it starts. It
+   *  runs in the folder it lies in. Where it is not there the engine stands and says so, unless the code says something else. */
+  readonly program?: (which?: string, sent?: readonly string[]) => Promise<Program>
+}
+/** Another program that does an engine's work (32). It has no `end`: it ends with its engine, whose own `end` may send it a last word.
+ *  One that ends before, or says nothing for as long as an engine has, makes the engine stand (37). */
+export type Program = {
+  /** Writes to its input. Kept when it is taken. */
+  readonly send: (bytes: Uint8Array) => Promise<void>
+  /** What it says next, as it comes; undefined once it has ended. Where one word of it ends and the next begins is the code's to know. */
+  readonly next: () => Promise<Uint8Array | undefined>
 }
 
 /** An engine's refusal: why, and what can be done instead. */
@@ -148,11 +160,12 @@ export const partOf = (file: string, size: number, from = 0, to = size): readonl
 
 /** A made-up read, to try an engine's code alone, with no session: components by full name; what is left out of one is empty.
  *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
-type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written' | 'date'>> & { readonly files?: Named<Uint8Array> }
+type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written' | 'date' | 'program'>> & { readonly files?: Named<Uint8Array> }
 export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: ReadMore = {}): Read => ({
   engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves
     ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
   requested: more.requested ?? [], files: Object.keys(more.files ?? {}), ...(more.date === undefined ? {} : { date: more.date }),
+  ...(more.program === undefined ? {} : { program: more.program }),
   file: async (name, from, to) => {
     const bytes = saidOf(more.files, name)
     if (bytes === undefined) throw new Error(`its definition names no file "${name}"`)

@@ -22,15 +22,18 @@ export const inList = ({ file: said, list }: FileForm, name: string): string | u
   const folder = said.slice(0, said.lastIndexOf('/') + 1)
   return list && name !== said && name.startsWith(folder) ? name.slice(folder.length) : undefined
 }
-/** What stands under `engine`. `files` names the files its code reads: it is given those and no others. The last two are written
+/** What stands under `engine`. `files` names the files its code reads: it is given those and no others.
+ *  `program` names another program that does its work (32): it is run, and never read. The last two are written
  *  by the session only. */
 export type EngineForm = {
   readonly code?: string; readonly moves?: readonly string[]; readonly files?: readonly FileForm[]
+  readonly program?: FileForm
   readonly 'computed to'?: number; readonly stands?: Stands
 }
-/** The limits of a session (68): each a number, 0 or more, and the most. `requests in` is said by the server alone:
+/** The limits of a session (68): each a number, 0 or more, and the most. `carried`: the signs of all that one engine carries (39);
+ *  `text` is held against what is sent, and not against that. `requests in` is said by the server alone:
  *  a scenario that says it does not start. */
-export const LIMITS = ['components', 'far in', 'lines', 'speed', 'text', 'request', 'answer', 'requests', 'requests in'] as const
+export const LIMITS = ['components', 'far in', 'lines', 'speed', 'text', 'request', 'answer', 'carried', 'requests', 'requests in'] as const
 export type Limits = { readonly [name in (typeof LIMITS)[number]]?: number }
 /** An agent is let go from a role after so many real seconds with no look and no request from that role. */
 export type LetGo = { readonly it: 'let go'; readonly after: number }
@@ -120,10 +123,10 @@ const stands = shape<Stands>({ time: notBelow0, why: text }, ['time', 'why'])
 const file = shape<FileForm>({ file: text, checksum: text, list: yes }, ['file', 'checksum'], (read, here, faults) => {
   if (read.list && !read.file?.includes('/')) wrong(faults, here, 'a list lies in a folder with the files it says, and in no other: "map/list.json"')
 })
-const engineNames = { code: part, moves: listOf(definitionName), files: listOf(file) }, engineBySession = { 'computed to': notBelow0, stands }
+const engineNames = { code: part, moves: listOf(definitionName), files: listOf(file), program: file }, engineBySession = { 'computed to': notBelow0, stands }
 const engineIn = (definition: boolean, bySession: boolean): Check<EngineForm> =>
   definition || bySession ? shape<EngineForm>({ ...(definition ? engineNames : {}), ...(bySession ? engineBySession : {}) })
-  : refuse('under "engine" of a use only the session writes: no use changes "code", "moves" or "files" (23)')
+  : refuse('under "engine" of a use only the session writes: no use changes "code", "moves", "files" or "program" (23)')
 
 /** Whether the place `seen` holds the place `place`, both read from one scenario. Undefined: only a session can tell. */
 const holds = (seen: string, place: string): boolean | undefined => {

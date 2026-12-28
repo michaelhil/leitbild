@@ -1,6 +1,6 @@
 // What the model was found to say and the package did not do, each held by a test.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Done, type EngineCode, definitionsInMemory } from '../src/index.ts'
+import { type Answer, type Definition, type Done, type EngineCode, type Given, definitionsInMemory } from '../src/index.ts'
 import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', deskOf = (role: object): object => definition('a/desk', means, { role: { for: ['person', 'engine'], ...role } })
@@ -143,6 +143,19 @@ test('39, 78: what an engine carries is in what is written and not in the sessio
   await session.write()
   expect(await port.names('session')).toEqual(['session/try-1#3'])
 })
+test('39, 68: what one engine carries has a limit of its own, and no text in it is held to the limit of a text that is sent', async () => {
+  let many = 900
+  const carrying: EngineCode = () => ({ compute: () => ({}), carries: read => ({ [read.engine]: { more: 'x'.repeat(many) } }) })
+  const { session, port, to, tryTo } = await atDesk('a/one', [definition('a/carrying', means, { engine: { code: 'carrying', moves: [] }, variables: { more: { means, sort: 'text', for: ['engine'] } } }),
+    scenario('a/one', { it: { of: 'a/carrying' }, other: { of: 'a/carrying' } })], { code: { ...code, carrying }, limits: { text: 40, carried: 1_000 } })
+  // Each of the two carries nearly as much as one may.
+  await to('keep', '/', { as: 'agent/one/a', means })
+  expect((await port.read('agent/one/a'))!.contains!.it!.variables!.more).toBe('x'.repeat(900))
+  many = 1_000
+  refused(await tryTo('keep', '/', { as: 'agent/one/b', means }), 'engine', 'signs, and one engine carries at most 1000')
+  await session.rest()
+  expect((await port.read('session/try-1'))!.contains!.it!.engine!.stands?.why).toContain('at most 1000')
+})
 
 test('28: an engine takes in and out as many as it likes in one answer, and what is near is worked out once for all of them', async () => {
   // Once for each of them it would take longer than a test may.
@@ -197,4 +210,44 @@ test('69: what a scenario sets of a component further in, with no "of" said, is 
   await again.to('take in', '/', { name: 'other', of: 'agent/one/both' })
   for (const name of ['/both/far', '/other/far']) expect(await again.seen(name)).toMatchObject({ parameters: { speed: 5 }, variables: { along: 7 } })
   expect(await handOf(session).variables('/both/far')).toMatchObject({ along: 7 })
+})
+
+test('32, 37: the program of an engine starts when its code calls for it, once, and ends with it: at rest, at the end, taken out and standing', async () => {
+  const lives = new Map<number, (last: string) => void>(), asked: unknown[] = [], own = { file: 'a/program', checksum: 'sha256:1' }
+  const programs: NonNullable<Given['programs']> = async (...one) => {
+    const id = asked.push(one), said: string[] = []
+    let tell = (_last: string): void => undefined
+    const ended = new Promise<string>(done => { tell = done })
+    lives.set(id, last => { if (lives.delete(id)) tell(last) })
+    return { ended, end: async () => lives.get(id)?.(''), send: async bytes => void said.push(new TextDecoder().decode(bytes)), next: async () => (lives.has(id) ? new TextEncoder().encode(`${said.shift()} of ${id}`) : undefined) }
+  }
+  const held: EngineCode = async read => {
+    const program = await read.program!('unit', ['quick'])
+    expect((await read.program!()).send).toBe(program.send)
+    return { compute: async to => { await program.send(new TextEncoder().encode(String(to))); return { variables: { [read.engine]: { says: new TextDecoder().decode(await program.next()) } } } } }
+  }
+  const all = [definition('a/held', means, { engine: { code: 'held', moves: [], program: own }, variables: { says: { means, sort: 'text' } } }), definition('a/other', means, { engine: { code: 'other', moves: [], program: own } }),
+    scenario('a/one', { it: { of: 'a/held' }, two: { of: 'a/held' }, no: { of: 'a/other' } })], given = { code: { ...code, held, other: (() => ({ compute: () => ({}) })) as EngineCode }, programs }
+  const { session, seen, to } = await atDesk('a/one', all, given)
+  // One whose code does not call for it has none.
+  expect(asked).toEqual([[own, 'unit', ['quick']], [own, 'unit', ['quick']]])
+  await session.pass(1)
+  expect([await seen('/it'), await seen('/two')]).toMatchObject([{ variables: { says: '1 of 1' } }, { variables: { says: '1 of 2' } }])
+  await to('take out', '/two')
+  expect([...lives.keys()]).toEqual([1])
+  await session.rest()
+  expect([...lives.keys()]).toEqual([])
+  expect((await seen('/it')).variables).toMatchObject({ says: '1 of 1' })
+  await session.pass(1)
+  expect((await seen('/it')).variables).toMatchObject({ says: '2 of 3' })
+  lives.get(3)!('the pump is broken')
+  await session.pass(1)
+  expect((await seen('/it')).engine!.stands).toEqual({ time: 2, why: 'Its program ended by itself: the pump is broken' })
+  await to('set', '/it', { of: 'a/held' })
+  await session.pass(1)
+  expect([(await seen('/it')).engine!.stands, [...lives.keys()]]).toEqual([undefined, [4]])
+  await to('end', '/')
+  expect([...lives.keys()]).toEqual([])
+  const none = await atDesk('a/one', all, { code: given.code })
+  expect((await none.seen('/it')).engine!.stands?.why).toBe('This server has no program "a/program".')
 })

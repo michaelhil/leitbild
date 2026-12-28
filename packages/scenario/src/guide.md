@@ -64,6 +64,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 - To take a change back: send the `was` of its answer with `set`; after `take out`, with `take in`.
 - Before a larger change: `keep` with `{"as": "session/7kq2-m4x9/before", "means": "before the test"}`. To go back: `set` with `{"of": "session/7kq2-m4x9/before"}`. It is gone when the session ends.
+- To go back some minutes: `session` of "/" tells the times under `goes back to`. `set` of "/" with `{"of": "session/7kq2-m4x9/time 240"}`. What was done after that time is undone, for everyone; the lines stay.
 - To keep a scenario: `keep` of "/" with `{"as": "agent/your name/a name", "means": "what it is"}`. Look with no `session` for the name you keep under (`keeps under`). Only you see it, unless you send `"for"`: a list of agents' names, or `"all"`. What would not start is refused. Send `"written": "all"` to take the lines along.
 - To go on another day: do nothing. A session that nobody looks at rests, and goes on when you look or request in it: the same name, your role, its lines.
 - A role with `when left` lets you go after so many seconds with no look or request from it. Take it again.

@@ -4,6 +4,7 @@
 //   --files <folder>        one more folder of files that engines read; may be said again
 // Told to stop (SIGTERM, or Ctrl+C on its console), it lets every session rest and ends with 0; a second time, it ends at once.
 // LETTING_IN_CHECKING_KEY is the key that proofs of who an agent is are checked with. It signs none, and is never in the repository.
+// LEITBILD_PROGRAMS_ROOT is the folder of the programs that do the work of engines. Left out, there is none, and such an engine stands.
 // LEITBILD_MAP_ROOT is the folder of the map. Where it has no map, there is none, and a page draws a plain ground.
 
 import { rm } from 'node:fs/promises'
@@ -15,6 +16,7 @@ import { definitionsBeside, engineCodeIn, filesIn } from './engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
 import { logLinesOnDisk } from './log-lines.ts'
 import { onFiles } from './on-files.ts'
+import { programsIn } from './programs.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
 import { mapFilesIn } from '../views/map-files.ts'
@@ -37,9 +39,12 @@ const code = await engineCodeIn(engines, SERVER_LIMITS.engineHas, tell, work), l
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
+const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT)
+// However this program ends, unless it is killed: then the input of each ends, and its service or Windows ends it.
+process.on('exit', programs.end)
 const sessions = await holdSessions({
-  definitions, code, files: filesIn(folders), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
-  now: () => Math.round(performance.now()) / 1000, memory: () => process.memoryUsage().rss, after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
+  definitions, code, files: filesIn(folders), programs: programs.start, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
+  now: () => Math.round(performance.now()) / 1000, memory: async () => process.memoryUsage().rss + await programs.memory(), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)

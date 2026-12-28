@@ -996,7 +996,8 @@
    "names": [
     "code",
     "moves",
-    "files"
+    "files",
+    "program"
    ]
   },
   {
@@ -1046,6 +1047,7 @@
     "text",
     "request",
     "answer",
+    "carried",
     "requests",
     "requests in"
    ]
@@ -1198,7 +1200,8 @@
    "names": [
     "started by",
     "runs at",
-    "first line"
+    "first line",
+    "goes back to"
    ]
   },
   {

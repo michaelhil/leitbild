@@ -1,7 +1,7 @@
 // Engines that compute long, in a worker: they work there, and hold up no other session and no look. Those of one session with the same
 // code share one worker, for each worker reads the code in anew. The folder of an engine says so with a file `in-a-worker.md`, which says
 // why; its code is the same. The session is given the same face, and what the engine reads it asks for here, one by one, while it waits
-// there. One that is not done in time is stopped, which nothing can do to code that works here; the others in its worker stop with it.
+// there; its program (32) is held here too, so that none is left when a worker is stopped: it sends first and then asks for the answer. One that is not done in time is stopped, which nothing can do to code that works here; the others in its worker stop with it.
 
 import { MessageChannel, type MessagePort } from 'node:worker_threads'
 import { type CarriedOut, type Computed, type Data, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
@@ -10,17 +10,18 @@ import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
 /** What of an engine is called, and what it is called with. The first call starts it, and after `leave` nothing of it is held. */
 export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries' | 'end' | 'leave'; readonly read?: Plain; readonly with?: unknown }
 /** What is known of `Read` at once; everything else is asked for. */
-export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested'>
+export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested' | 'program'> & { readonly hasProgram: boolean }
 /** Which of the engines in the worker a message is of. */
 export type Whose = { readonly id: number }
 /** `asked`: what it asks of its files (`on-files.ts`). */
 export type Asked = { readonly what: 'component'; readonly name: string } | { readonly what: 'file'; readonly name: string; readonly from: number | undefined; readonly to: number | undefined }
-  | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
+  | { readonly what: 'program'; readonly which: string | undefined; readonly sent: readonly string[] | undefined } | { readonly what: 'send'; readonly bytes: Uint8Array }
+  | { readonly what: 'next' } | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
 /** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
 
-const plainOf = ({ engine, moves, roles, computedTo, files, date }: Read): Plain => ({ engine, moves, roles, computedTo, files, ...(date === undefined ? {} : { date }) })
+const plainOf = ({ engine, moves, roles, computedTo, files, date, program }: Read): Plain => ({ engine, moves, roles, computedTo, files, hasProgram: program !== undefined, ...(date === undefined ? {} : { date }) })
 /** A component as it is sent: its variables, their sorts and its parameters only where they are not the same data as last time. There they stay the same
  *  data too, as an engine may count on. `last`: what was sent. */
 const sentOf = (read: Read, name: string, last: Map<string, ReadComponent>): Partial<ReadComponent> | undefined => {
@@ -35,7 +36,13 @@ const ofItsFiles = async (read: Read & ByServer, asked: Named<Data>): Promise<ob
   if (ask === undefined) throw new Error('nothing here works on its files')
   return ask(asked)
 }
-const answerTo = async (read: Read, asked: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
+/** Every call gives the same program, which this side holds: the worker asks for each word of it here. */
+const ofItsProgram = async (read: Read, asked: Extract<Asked, { readonly what: 'program' | 'send' | 'next' }>): Promise<unknown> => {
+  if (asked.what === 'program') { await read.program!(asked.which, asked.sent); return undefined }
+  const program = await read.program!()
+  return asked.what === 'send' ? program.send(asked.bytes) : program.next()
+}
+const answerTo = async (read: Read, asked: Exclude<Asked, { readonly what: 'program' | 'send' | 'next' }>, last: Map<string, ReadComponent>): Promise<Gave> => {
   try {
     return { gave: asked.what === 'component' ? sentOf(read, asked.name, last) : asked.what === 'file' ? await read.file(asked.name, asked.from, asked.to)
       : asked.what === 'of its files' ? await ofItsFiles(read, asked.asked) : asked.what === 'written' ? [...read.written] : read.requested }
@@ -89,7 +96,10 @@ export const codeInWorker = (path: string, has: number, asking: () => (read: Rea
     let now: Read | undefined
     place.engines.set(id, own)
     port1.on('message', async (asked: Asked) => {
-      port1.postMessage(now === undefined ? { failed: 'it reads only while it is called' } : await answerTo(now, asked, last))
+      // Its program it may use when it ends too, when it reads nothing any more.
+      port1.postMessage(asked.what === 'program' || asked.what === 'send' || asked.what === 'next'
+        ? await ofItsProgram(started, asked).then((gave): Gave => ({ gave }), (failure: Error): Gave => ({ failed: failure.message }))
+        : now === undefined ? { failed: 'it reads only while it is called' } : await answerTo(now, asked, last))
       Atomics.store(flag, 0, 1)
       Atomics.notify(flag, 0)
     })
