@@ -9,6 +9,7 @@
     "does": { "sort": ["text"], "is": [], "means": "what is to be done, a line each" },
     "cautions": { "sort": ["text"], "is": [], "means": "what to know before anything is done" },
     "otherwise": { "sort": ["text"], "is": [], "means": "what to do where something is not as the step says it has to be; nothing of it is marked" },
+    "because": { "sort": ["text"], "is": [], "means": "why the step says what it says, and where its limits come from, a paragraph each" },
     "reads": { "sort": "data", "means": "what to look at in this step: under list, each with its label, its unit, and the variable as component.variable, counted from what the procedure is for; one without a variable is read nowhere here" }
   },
   "variables": {

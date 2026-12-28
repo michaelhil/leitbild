@@ -70,7 +70,7 @@ const checksFor = (page: ParsedProcedure, all: readonly Needs[], up: string, sec
 }))
 
 const LINES = { check: '', expected: '', action: '', decision: '', when: 'When this is so: ', until: 'Until this is so: ', concurrent: 'At the same time: ', text: '' } as const
-const FIRST = { within: 'Time: ', caution: '', note: '', against: '', because: '' } as const
+const FIRST = { within: 'Time: ', caution: '', note: '', against: '' } as const
 const stepOf = (page: ParsedProcedure, path: string, step: ProcedureStep, at: number): Use => {
   const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map(line => `${which[kind]!}${plain(line)}`) : []))
   const normal = step.branches.findIndex(({ outcome }) => outcome === 'normal'), reference = path.startsWith('archive/'), tags = [...new Set(step.tagIds)], ways: { [name: string]: Use } = {}
@@ -100,11 +100,11 @@ const stepOf = (page: ParsedProcedure, path: string, step: ProcedureStep, at: nu
       ...(checks.length === 0 ? {} : { contains: checksFor(page, checks, '../../../../', seconds) }),
     }
   })
-  const does = lines(LINES), cautions = lines(FIRST), otherwise = lines({ rno: '', unknown: 'Where it is not known: ' })
+  const does = lines(LINES), cautions = lines(FIRST), otherwise = lines({ rno: '', unknown: 'Where it is not known: ' }), because = lines({ because: '' })
   const reads = tags.map(tag => readingOf(page, tag)).map(({ label, variable, unit }) => ({ label, ...(variable === undefined ? {} : { variable }), ...(unit ? { unit } : {}) }))
   return {
     of: 'tools/procedure/step',
-    parameters: { number: at + 1, label: /^Step /.test(step.title) ? human(step.id) : plain(step.title), ...(does.length === 0 ? {} : { does }), ...(cautions.length === 0 ? {} : { cautions }), ...(otherwise.length === 0 ? {} : { otherwise }), ...(reads.length === 0 ? {} : { reads: { list: reads } }) },
+    parameters: { number: at + 1, label: /^Step /.test(step.title) ? human(step.id) : plain(step.title), ...(does.length === 0 ? {} : { does }), ...(cautions.length === 0 ? {} : { cautions }), ...(otherwise.length === 0 ? {} : { otherwise }), ...(because.length === 0 ? {} : { because }), ...(reads.length === 0 ? {} : { reads: { list: reads } }) },
     ...(step.branches.length === 0 ? {} : { contains: ways }),
   }
 }

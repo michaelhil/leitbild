@@ -5,7 +5,7 @@
 //
 // No name has a colon, so a line reads one way.
 
-import { type Answer, type Data, type Definition, type Line, type Named, type Seen, type Spec, same } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, same } from '@leitbild/scenario'
 import { type Client, type Held, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
 import { dataOf, inWords, lineInWords, specOf, timeInWords, visualOf } from './visuals.ts'
@@ -22,8 +22,9 @@ const HELP = [
 ].join('\n')
 const quoted = (text: string): string => JSON.stringify(text)
 
-/** One component as text: what it means, its data, what may be requested of it, what it contains, its lines (91, 109). */
-export const componentInText = (seen: Seen, definition: Definition | undefined): string => {
+/** One component as text: what it means, its data, what may be requested of it, what it contains, its lines (91, 109).
+ *  `date`: the day the scenario says; `now`: the time it is. */
+export const componentInText = (seen: Seen, definition: Definition | undefined, date?: string, now?: number): string => {
   const held = { ...seen, contains: [] } as Held, shows = Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'off'), off = offOf(held, definition)
   const all = [...Object.keys(definition?.variables ?? seen.variables ?? {}), ...Object.keys(definition?.parameters ?? seen.parameters ?? {})].map(name => [name, name] as const)
   const sent = (specs: Named<Spec> = {}): string => (Object.keys(specs).length === 0 ? '' : ` {${Object.entries(specs).map(([name, spec]) => `${quoted(name)}: ${spec.unit ?? spec.sort ?? 'data'}`).join(', ')}}`)
@@ -35,7 +36,7 @@ export const componentInText = (seen: Seen, definition: Definition | undefined):
     ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(placeOf(held) ?? dataOf(held, 'at'))}`]),
     ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
     ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),
-    ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${seen.engine.stands.time}: ${seen.engine.stands.why}`]),
+    ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${timeInWords(seen.engine.stands.time, date, now)}: ${seen.engine.stands.why}`]),
     ...(Object.keys(seen.contains ?? {}).length === 0 ? [] : [`  contains: ${Object.entries(seen.contains!).map(([name, use]) => `${name} (${use?.of ?? ''})`).join(', ')}`]),
     ...(own.length === 0 ? [] : ['  you may request:', ...own.map(line => `  ${line}`)]),
   ].join('\n')
@@ -44,6 +45,12 @@ export const componentInText = (seen: Seen, definition: Definition | undefined):
 export const createTextView = (client: Client, begin: { readonly session?: string; readonly from?: string } = {}): TextView => {
   let session = begin.session === undefined ? undefined : client.session(begin.session), from = begin.from, told: Line | undefined
   const listed = (answer: Answer): string => (answer.done && Array.isArray(answer.seen) ? answer.seen.map(({ name, ...rest }: Named<Data>) => `${String(name)}${Object.keys(rest).length > 0 ? `  ${JSON.stringify(rest)}` : ''}`).join('\n') || 'Nothing.' : saidBy(answer))
+
+  /** The day the scenario says, by a look at "/", which every role is answered (58); it may be set anew, so it is asked each time. */
+  const dayFrom = async (role: string): Promise<{ readonly date: string | undefined } | Refused> => {
+    const answer = await session!.look(role, { component: '/' })
+    return answer.done ? { date: (answer.seen as Seen).session?.date } : answer
+  }
 
   const enter = async (typed: string): Promise<string> => {
     const [, component, action = '', json] = /^(\/[^:]*):\s*([^{]*?)\s*(\{.*\})?$/s.exec(typed.trim()) ?? [], [word = '', ...more] = typed.trim().split(' '), rest = more.join(' ')
@@ -75,19 +82,24 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
     }
     if (word === 'look') {
       const answer = await session.look(from, rest === '' ? {} : { component: rest })
-      if (!answer.done || rest === '') return answer.done ? `Time ${timeInWords(answer.time ?? 0)}. You see: ${namesIn(answer).join(', ')}` : saidBy(answer)
+      if (!answer.done) return saidBy(answer)
+      const day = await dayFrom(from), now = answer.time ?? 0
+      if ('done' in day) return saidBy(day)
+      if (rest === '') return `Time ${timeInWords(now, day.date)}. You see: ${namesIn(answer).join(', ')}`
       const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line)}`)
-      return [`Time ${timeInWords(answer.time ?? 0)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of)), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
+      return [`Time ${timeInWords(now, day.date)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of), day.date, now), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
     }
     if (word === 'lines') {
       // The look begins with the line told last. Where that is another line now, the server had ended hard and went on from what it wrote
       // last, and numbers came again (forms 7): then every line is told again.
       const answer = await session.look(from, { since: told === undefined ? 0 : told.n - 1 }), goesOn = answer.done && same(answer.written?.[0], told)
       if (!answer.done) return saidBy(answer)
+      const day = await dayFrom(from)
+      if ('done' in day) return saidBy(day)
       if (told !== undefined && !goesOn) { told = undefined; return `The session went on from an earlier time. Its lines again:\n${await enter('lines')}` }
       const lines = (answer.written ?? []).slice(told === undefined ? 0 : 1)
       told = lines.at(-1) ?? told
-      return lines.map(line => `${line.n}  ${timeInWords(line.time)}  ${lineInWords(line)}`).join('\n') || 'Nothing since.'
+      return lines.map(line => `${line.n}  ${timeInWords(line.time, day.date, answer.time)}  ${lineInWords(line)}`).join('\n') || 'Nothing since.'
     }
     if (component === undefined || action === '') return `Not understood: ${quoted(typed)}.\n${HELP}`
     let sent: Named<Data> | undefined

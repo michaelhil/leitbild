@@ -74,11 +74,13 @@ export const openAlone = (client: Client, { session, component, role }: At, { of
     let away: Refused | undefined
     const stops = (why: string): Refused | undefined => { if (away === undefined) ends(why); return away }
     if (!took.done) { if (took.because === 'server') away = took; return stops(took.why) }
-    /** Looks at one component, or at all, or says why the role may not. */
+    /** Looks at one component, or at all, or says why the role may not. A look at "/" is answered to every role, so "/" is seen only where
+     *  the look tells what it is `of` (forms 11). */
     const watch = async (name: string | undefined): Promise<string | undefined> => {
       const one = await its.watch(role, tell, name)
       if ('done' in one) { if (one.because === 'server') away = one; return one.why }
       if (closed || one.is === 'over') { one.close(); return one.why ?? 'It was closed' }
+      if (name === '/' && one.components.get('/')?.of === undefined) { one.close(); return `The role ${role} does not see /` }
       watches.push(one)
       return undefined
     }
