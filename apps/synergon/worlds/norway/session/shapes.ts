@@ -3,13 +3,14 @@
 // library has not, or that names none, is a box of its size in its colour: so the model's own view draws it too. Nothing is decided here: each stands
 // where its engine said, between the two words the picture lies between.
 import * as THREE from "three"; import type { Stepper } from "@leitbild/street"; import { under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { World } from "../world.ts";
-import type { Place } from "./place.ts"; import { differs, posed, type Joints, type Says, type Shown } from "./visual.ts";
+import type { Place } from "./place.ts"; import { differs, jointed, posed, type Joints, type Says, type Shown } from "./visual.ts";
 
 /** So many bodies of the library at once; one more is a box. Each is a whole model, not a copy as the plain cars are. */ export const MOST = 12;
 
-/** `told`: its engine said how it stands, and the place is its body's own origin; else the middle of its length, seated on the page's ground. */
-interface Stand extends Place { low?: number; pitch: number; roll: number; ms: number; told: boolean; says?: Says }
-interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; was: Stand; now: Stand; /** Which of its joints goes by which reading, once its card has come. */ joints?: Joints; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number } }
+/** `low`: m above the sea at the point `ahead` metres ahead of its place: at its place where its engine told how it is tilted, and under the
+ *  middle of its size where the page laid it on its own ground. */
+interface Stand extends Place { low?: number; ahead: number; pitch: number; roll: number; ms: number; says: Says }
+interface One { asset?: string; body?: Vehicle; box?: THREE.Mesh; size: readonly [number, number, number]; /** m ahead of its place: the middle of its size. */ middle: number; was: Stand; now: Stand; /** Which of its joints goes by which name, once its card has come. */ joints?: Joints; /** As it was last drawn: the height under it and how it climbs. */ drawn?: { low: number; pitch: number } }
 const TURN = 2 * Math.PI;
 const cards = new Map<string, Promise<Joints>>();
 /** Which joint of a body of the library goes by which reading, as its card says; none where the card says none or does not come. */
@@ -27,11 +28,12 @@ export class Shapes {
   hear(world: World, shown: readonly Shown[], lay: (s: Shown) => Stepper | undefined, usual?: string) {
     const named = new Set<string>(), c = world.country;
     for (const s of shown) {
-      named.add(s.name); const had = this.all.get(s.name), reach = Math.min(s.size[0] / 4, 2), h = under(world, lay(s), s.name, s.place, (had?.now.low ?? c.height(...c.into(s.place.east, s.place.north)) ?? 0) + .5), back = h(-reach, 0), front = h(reach, 0);
-      const now: Stand = s.stands ? { ...s.place, ms: s.speed, low: s.stands.up, pitch: s.stands.pitch, roll: s.stands.roll, told: true, ...(s.says ? { says: s.says } : {}) }
-        : { ...s.place, ms: s.speed, pitch: 0, roll: 0, told: false, ...(s.says ? { says: s.says } : {}), ...(back === undefined || front === undefined ? {} : { low: (back + front) / 2, pitch: Math.atan2(front - back, 2 * reach) }) };
-      if (had) { had.was = had.now; had.now = now; continue; }
-      const one: One = { size: s.size, was: now, now, ...(s.body === undefined ? {} : { asset: s.body }) }; this.all.set(s.name, one); this.make(world, one, s, s.name === usual);
+      named.add(s.name); const had = this.all.get(s.name), reach = Math.min(s.size[0] / 4, 2), h = under(world, lay(s), s.name, s.place, (had?.now.low ?? c.height(...c.into(s.place.east, s.place.north)) ?? 0) + .5), here = s.tilt ? h(0, 0) : undefined, back = h(s.middle - reach, 0), front = h(s.middle + reach, 0);
+      // tilted as its engine told, so far above the ground at its place; or laid on the ground under the middle of its size
+      const now: Stand = s.tilt ? { ...s.place, ms: s.speed, ahead: 0, pitch: s.tilt.pitch, roll: s.tilt.roll, says: s.says, ...(here === undefined ? {} : { low: here + s.up }) }
+        : { ...s.place, ms: s.speed, ahead: s.middle, pitch: 0, roll: 0, says: s.says, ...(back === undefined || front === undefined ? {} : { low: (back + front) / 2, pitch: Math.atan2(front - back, 2 * reach) }) };
+      if (had) { had.was = had.now; had.now = now; had.middle = s.middle; continue; }
+      const one: One = { size: s.size, middle: s.middle, was: now, now, ...(s.body === undefined ? {} : { asset: s.body }) }; this.all.set(s.name, one); this.make(world, one, s, s.name === usual);
     }
     for (const [name, o] of this.all) if (!named.has(name)) { this.drop(o); this.all.delete(name); }
   }
@@ -43,7 +45,7 @@ export class Shapes {
     void (asset === undefined ? vehicle() : vehicle(asset, false)).then((v) => {
       if (asset !== undefined) this.has.set(asset, !!v); if (!v || this.all.get(s.name) !== one) { this.many--; v?.gone(); return; }
       if (one.box) { this.forget(one.box); delete one.box; } world.compile(v.root); one.body = v; this.group.add(v.root);
-      if (asset !== undefined && s.says) void jointsOf(asset).then((joints) => { if (this.all.get(s.name) === one) one.joints = joints; });
+      if (asset !== undefined) void jointsOf(asset).then((joints) => { if (this.all.get(s.name) === one) one.joints = joints; });
     }, () => { this.many--; });
   }
   private forget(box: THREE.Mesh) { box.removeFromParent(); box.geometry.dispose(); (box.material as THREE.Material).dispose(); }
@@ -55,12 +57,13 @@ export class Shapes {
       const { was: a, now: b } = o; if (b.low === undefined) { delete o.drawn; if (o.body) o.body.root.visible = false; if (o.box) o.box.visible = false; continue; }
       let d = b.yaw - a.yaw; d -= Math.round(d / TURN) * TURN; const on = (x: number, y: number) => x + (y - x) * part, yaw = a.yaw + d * part, east = on(a.east, b.east), north = on(a.north, b.north), low = on(a.low ?? b.low, b.low), pitch = on(a.pitch, b.pitch), roll = on(a.roll, b.roll), ms = on(a.ms, b.ms);
       o.drawn = { low, pitch };
+      // m ahead of its place: the origin of the library's body, which lies behind the middle of its length, or the middle of its box
+      const ahead = o.middle - (o.body?.mid ?? 0), [x, z] = world.country.into(east + Math.cos(yaw) * ahead, north + Math.sin(yaw) * ahead), y = low + Math.tan(pitch) * (ahead - b.ahead);
       if (o.body) {
-        // the library's body has its origin under the rear axle, and the place told is the middle of its length
-        const v = o.body, mid = b.told ? 0 : v.mid, [x, z] = world.country.into(east - Math.cos(yaw) * mid, north - Math.sin(yaw) * mid); v.root.visible = true; v.put([x, low - Math.tan(pitch) * mid, z], yaw, pitch, roll);
+        const v = o.body; v.root.visible = true; v.put([x, y, z], yaw, pitch, roll);
         // its joints as its engine says them; else its wheels as its speed turns them
-        if (o.joints && b.says) v.pose(posed(o.joints, a.says, b.says, part)); else v.move(dt, ms, 0, new Set(b.ms < a.ms - .02 ? ["brake"] : []));
-      } else if (o.box) { const [x, z] = world.country.into(east, north); o.box.visible = true; o.box.position.set(x, low, z); o.box.rotation.set(roll, yaw, pitch, "YZX"); }
+        if (jointed(o.joints, b.says)) v.pose(posed(o.joints, a.says, b.says, part)); else v.move(dt, ms, 0, new Set(b.ms < a.ms - .02 ? ["brake"] : []));
+      } else if (o.box) { o.box.visible = true; o.box.position.set(x, y, z); o.box.rotation.set(roll, yaw, pitch, "YZX"); }
       if (dt > 0 && (Math.abs(ms) > 0 || !!o.joints && differs(o.joints, a.says, b.says))) world.moved = true;
     }
   }

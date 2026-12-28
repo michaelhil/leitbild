@@ -4996,3 +4996,16 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The lab's page lays the hard floors of the worked places into the country**, as the visitor's page does, so a machine of a session stands on
   the quarry's floor and not in the country's own heights.
 - **Still so:** the heap and the stone in a bucket or a truck are not drawn; the page's README says what else is not.
+
+## 2026-12-28 · The Norway page reads a machine of a session by the model's own words
+
+- **The words of a "3d" visual that the page made up for a quarry's machines are gone** (`stands`, `joints`, `buttons`), by the ruling of the
+  model's keeper. A machine's visual now names `pitch` and `roll` under `shows`, and where it does the page follows them and puts the machine so
+  far above its own ground as the place's `up` says; `middle` says how far ahead of its place the middle of its size lies; each joint is an
+  entry under `shows`, under the name the card of the shared component moves it by (`worlds/norway/session/visual.ts`).
+- **No word offers an action any more.** Of the components inside the one the hands are on, the page offers each action the look says may be
+  requested that takes nothing and tells no more than a sentence, under its name (`offeredOf`); its line to the session reads what a definition
+  says of its actions for that (`session/line.ts`).
+- **Compared once:** the middles the visuals name (0.5 m for the wheel loader, 1.25 m for the tipper truck) are those of the built bodies'
+  footprints (0.50 and 1.25), and every joint name under `shows` is one the cards move a joint by.
+
