@@ -1,0 +1,9 @@
+{
+  "form": "definition/1",
+  "name": "quarry/loader-work",
+  "of": "quarry/stone-work",
+  "means": "What a wheel loader does with stone: it empties its bucket as any machine empties, and it also digs.",
+  "actions": {
+    "dig": { "means": "fill the bucket of a wheel loader: it puts the bucket flat on the ground, drives straight into the heap ahead until the heap holds it, rolls the bucket back and lifts it to where it is carried. It takes about a quarter of a minute and ends some metres further on" }
+  }
+}

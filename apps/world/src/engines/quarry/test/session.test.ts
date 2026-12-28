@@ -274,10 +274,26 @@ test('a lever that is moved while a machine digs ends the digging, and says so',
   expect(work['came to']).toMatch(/A lever was moved, and that ended it\.$/)
 })
 
+test('a look tells each role what it may request: the loader digs, the truck does not, and the supervisor requests nothing', async () => {
+  const { session, take } = await begin()
+  await take('loader'); await take('truck')
+  expect(await session.request('person above', { component: '/supervisor', action: 'take' })).toMatchObject({ done: true })
+  const ALL = ['/loader', '/loader/stone-work', '/truck', '/truck/stone-work', '/heap', '/ground', '/task', '/work']
+  const offered = async (person: string, from: string): Promise<Named<readonly string[]>> => Object.fromEntries((await Promise.all(ALL.map(async component =>
+    [component, (await session.look(person, { from, component }) as { seen: { 'may be requested'?: readonly string[] } }).seen['may be requested'] ?? []] as const))).filter(([, all]) => all.length > 0))
+  expect(await offered('person loader', '/loader/driver')).toEqual({ '/loader': ['move the levers'], '/loader/stone-work': ['empty', 'dig'] })
+  expect(await offered('person truck', '/truck/driver')).toEqual({ '/truck': ['move the levers'], '/truck/stone-work': ['empty'] })
+  expect(await offered('person above', '/supervisor')).toEqual({})
+  // Neither machine has a lever that only the other one works.
+  const levers = async (name: string): Promise<string[]> => Object.keys((await definitions.read(name) as Definition).actions!['move the levers']!.with!)
+  expect(await levers('machine/tipper-truck')).not.toContain('lift'); expect(await levers('machine/tipper-truck')).not.toContain('tilt')
+  expect(await levers('machine/wheel-loader')).not.toContain('body')
+})
+
 test('what cannot be done is refused in words', async () => {
   const { session, take, does, pass } = await begin()
   await take('loader'); await take('truck')
-  expect(await does('truck', 'dig')).toMatchObject({ done: false })
+  expect(await does('truck', 'dig')).toMatchObject({ done: false, because: 'name', instead: 'It offers: empty.' })
   expect(await does('loader', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
   expect(await does('truck', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It is empty.' })
   expect(await does('truck', 'move the levers', { lift: 1 })).toMatchObject({ done: false, why: expect.stringContaining('lift') })
