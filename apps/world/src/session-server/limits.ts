@@ -2,9 +2,10 @@
 
 import type { Limits } from '@leitbild/scenario'
 
-/** The limits of a session, by the names the forms give them (forms 6). The session holds them; the server says them at start. */
+/** The limits of a session, by the names the forms give them (forms 6). The session holds them; the server says them at start.
+ *  `carried`: 3 MB of bytes, written as text. */
 export const SESSION_LIMITS = {
-  components: 20_000, 'far in': 12, lines: 100_000, speed: 60, text: 10_000, request: 1_000_000, answer: 1_000_000, requests: 100, 'requests in': 10,
+  components: 20_000, 'far in': 12, lines: 100_000, speed: 60, text: 10_000, request: 1_000_000, answer: 1_000_000, carried: 4_000_000, requests: 100, 'requests in': 10,
 } satisfies Limits
 
 /** What the server holds itself to, outside any session. */

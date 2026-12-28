@@ -143,6 +143,19 @@ test('39, 78: what an engine carries is in what is written and not in the sessio
   await session.write()
   expect(await port.names('session')).toEqual(['session/try-1#3'])
 })
+test('39, 68: what one engine carries has a limit of its own, and no text in it is held to the limit of a text that is sent', async () => {
+  let many = 900
+  const carrying: EngineCode = () => ({ compute: () => ({}), carries: read => ({ [read.engine]: { more: 'x'.repeat(many) } }) })
+  const { session, port, to, tryTo } = await atDesk('a/one', [definition('a/carrying', means, { engine: { code: 'carrying', moves: [] }, variables: { more: { means, sort: 'text', for: ['engine'] } } }),
+    scenario('a/one', { it: { of: 'a/carrying' }, other: { of: 'a/carrying' } })], { code: { ...code, carrying }, limits: { text: 40, carried: 1_000 } })
+  // Each of the two carries nearly as much as one may.
+  await to('keep', '/', { as: 'agent/one/a', means })
+  expect((await port.read('agent/one/a'))!.contains!.it!.variables!.more).toBe('x'.repeat(900))
+  many = 1_000
+  refused(await tryTo('keep', '/', { as: 'agent/one/b', means }), 'engine', 'signs, and one engine carries at most 1000')
+  await session.rest()
+  expect((await port.read('session/try-1'))!.contains!.it!.engine!.stands?.why).toContain('at most 1000')
+})
 
 test('28: an engine takes in and out as many as it likes in one answer, and what is near is worked out once for all of them', async () => {
   // Once for each of them it would take longer than a test may.

@@ -8,7 +8,7 @@ import { checkVariableAt, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
-import { no } from './limits.ts'
+import { no, sizeOf } from './limits.ts'
 import { cutLogs, lastLine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { directlyIn, nearIn, variablesOf } from './near.ts'
@@ -239,8 +239,9 @@ export const carriesAll = async (on: Inside, names: readonly string[]): Promise<
   for (const engine of names) {
     const runs = running(on, engine)
     if (runs?.engine.carries === undefined) continue
-    const gave = await call(on, () => runs.engine.carries!(readFor(on, engine))), why = isRefusal(gave) ? gave.why
-      : await give(on, engine, { variables: gave })
+    const gave = await call(on, () => runs.engine.carries!(readFor(on, engine))), most = on.limits.carried ?? Infinity
+    const size = most === Infinity || isRefusal(gave) ? 0 : sizeOf(gave), why = isRefusal(gave) ? gave.why
+      : size > most ? `what it carries has ${size} signs, and one engine carries at most ${most}` : await give(on, engine, { variables: gave })
     if (why !== undefined) not.push({ engine, why })
   }
   return not

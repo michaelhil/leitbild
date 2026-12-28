@@ -28,9 +28,10 @@ export type EngineForm = {
   readonly code?: string; readonly moves?: readonly string[]; readonly files?: readonly FileForm[]
   readonly 'computed to'?: number; readonly stands?: Stands
 }
-/** The limits of a session (68): each a number, 0 or more, and the most. `requests in` is said by the server alone:
+/** The limits of a session (68): each a number, 0 or more, and the most. `carried`: the signs of all that one engine carries (39);
+ *  `text` is held against what is sent, and not against that. `requests in` is said by the server alone:
  *  a scenario that says it does not start. */
-export const LIMITS = ['components', 'far in', 'lines', 'speed', 'text', 'request', 'answer', 'requests', 'requests in'] as const
+export const LIMITS = ['components', 'far in', 'lines', 'speed', 'text', 'request', 'answer', 'carried', 'requests', 'requests in'] as const
 export type Limits = { readonly [name in (typeof LIMITS)[number]]?: number }
 /** An agent is let go from a role after so many real seconds with no look and no request from that role. */
 export type LetGo = { readonly it: 'let go'; readonly after: number }
