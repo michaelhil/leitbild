@@ -1,6 +1,6 @@
 # The Norway page as a view of a session
 
-In the drive lab only: the page takes a role in a session of the scenario model, holds a look open and draws what that tells, on its own ground
+The page takes a role in a session of the scenario model, holds a look open and draws what that tells, on its own ground
 with its own houses. The engine on the server alone decides where everything is. What the role is for decides the way of getting about:
 
 - **"Drive (session)"**, from a cab: the "3d" visual of the component the role is in names an action for hands. What the hands do goes to the
@@ -23,7 +23,7 @@ with its own houses. The engine on the server alone decides where everything is.
   stands over the picture, for a seat too (`in-hand.ts`).
 
 **The ground of a session.** A component whose "3d" visual names a `file` with its `checksum`, and no body, is a ground (the quarry's). The page
-asks its own site for the file of that checksum (`session-grounds/<checksum>.json`, a place as an engine reads it, which the lab's program
+asks its own site for the file of that checksum (`session-grounds/<checksum>.json`, a place as an engine reads it, which a release holds and the lab's program
 serves) and lays the ground out from it with the design site's own law of loose ground: it begins to the unit as the engine's began. A component
 whose visual follows `heights` is a part of that ground where stone lies otherwise since: 16 by 16 squares from the part's place on, the depth of
 loose stone in metres. Laid over the file's ground they are the ground as it lies now, the same for everybody who looks; the stone is drawn as
@@ -34,10 +34,18 @@ this site has no file of that checksum the stone is not drawn, and the page says
 The page shows it for some seconds when it changes: of every component the role sees, under the label of the component of the scenario it is in;
 what speaks inside the machine the page sits in speaks without a name.
 
-The released page includes nothing of this folder yet.
+**In a release** the page of a session is `session.html` beside the visitor's page (`../release.ts` builds it from `page.ts` here): the same
+ground, houses and ways of getting about, and nothing of the places' own programs. Its address names the session:
+`/worlds/norway/session.html?session=<its name>&role=<a role>`, and `&component=<a component>` to go along with one; without a session it says so
+and shows nothing. It is told in `window.PUBLIC` where its files lie, and under `sessions` which site lets agents in and takes their messages
+(`sessions` in `../public.json`): another site than its own, so it asks to be let in from elsewhere, keeps the proof it is given in this
+browser, and sends it with every message (`line.ts`). That site must name this one among the sites that may come. The release writes the file of
+each place that is worked in, as an engine reads it, to `session-grounds/<checksum>.json`. The visitor's page (`index.html`) includes nothing of
+this folder.
 
 | File | Does |
 |---|---|
+| `page.ts` | the page's script: the files it is told, the session and role its address names, the way of getting about for that role |
 | `line.ts` | the four messages over HTTP and sockets, what a look that stays open has told, one request held open |
 | `join.ts` | lets the agent in, starts a session or goes to the one named, takes a role, looks what it is for (hands, a line, a ride) and where to go |
 | `place.ts` | a place told in degrees, as metres on the national grid |
@@ -52,7 +60,7 @@ The released page includes nothing of this folder yet.
 | `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
 | `in-hand.ts` | a train's handle in a person's hands, and what its devices say |
 | `screens.ts` | the two screens before a train's driver, laid out from what its visual follows |
-| `../lab/session/` | the lab's page with this way, and the program that serves it and passes its messages on |
+| `../lab/session/` | the lab's page: this page with the lab's commands, and the program that serves it and passes its messages on |
 
 ## Try it on one computer
 

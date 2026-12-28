@@ -5052,4 +5052,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   files is changed. Where the part is on the body stands on the body's card (`simulation.values`), read from `/components/…`.
 - **A degree in metres** (same keeper): the session now counts on the shape of the earth that `lon` and `lat` are measured on, not on a ball.
   The page's copy of that sum (`allIn` in `worlds/norway/session/line.ts`) follows, held to the session's three cases.
-
+- **The page of a session is part of a release** (28 December 2026, on a branch): `worlds/norway/session/page.ts` is the page's script, which the
+  lab's page now builds on; `release.ts` writes `session.html` and `session-grounds/<checksum>.json` beside the visitor's page, and
+  `public.json` names the site of the sessions (`sessions`). Tried on one computer as two sites: the page let in from elsewhere, a session of the
+  quarry started, the ground laid from the release's file, the loader's bucket filled by a key. Not released.
+- **The session page on a phone** (28 December 2026, on a branch): tried with a finger at a phone's size, upright and on its side: the round stick
+  drives a machine, the buttons dig and empty, "Go along with the next one", the view and the zoom answer. One mend, in `worlds/norway/page.html`
+  for every page built from it: under 1100 px of width the bar's sentence lies under the name of the place, where it lay over it. Left as it is:
+  on a phone on its side the bar covers more than half the picture until somebody makes it smaller at its corner.

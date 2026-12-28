@@ -27,6 +27,8 @@
   /* over the 3D picture the credits are one line, so that they leave it free, and open whole under a pointer, a finger or the Tab key */
   body:has(.dr) #credits { left: 0; box-sizing: border-box; border-radius: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body:has(.dr) #credits:is(:hover, :focus-within) { white-space: normal; }
   @media (max-width: 600px) { #side { left: 10px; top: 10px; width: calc(100vw - 20px); } #credits { font-size: 11px; } #map .maplibregl-ctrl-bottom-right { bottom: 112px; } }
+  /* the bar's sentence lies under the name of the place where the two would meet: a phone, a narrow window */
+  @media (max-width: 1100px) { body .dr-says { top: 50px; } }
 </style>
 <div id="picture"></div>
 <label id="zoom" hidden title="Nearer or farther (the mouse wheel does the same)"><span aria-hidden="true">+</span><input type="range" min="0" max="1" step="0.01" aria-label="Nearer or farther"><span aria-hidden="true">−</span></label>

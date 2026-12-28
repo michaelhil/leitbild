@@ -355,6 +355,9 @@ The site is served from the root, so a file such as `/srv/synergon/current/wiki/
 
 `/worlds/norway/` is part of every release (`worlds/norway/release.ts`), and can go [by itself](#the-norway-page-by-itself); its map data is not, because it is 2.2 GB and changes only with a
 new bake. The page reads where it lies from `worlds/norway/public.json`, and takes nothing of that from its address.
+Beside it the release holds `session.html`, the same page for a session of the scenario model (`worlds/norway/session/README.md`), with the
+file of each place that is worked in under `session-grounds/<checksum>.json`. `sessions` in `public.json` names the site that lets its agents
+in and takes their messages; that site must name this one among the sites that may come. No visitor's page links to it: a scenario's page does.
 
 1. **Bake** writes an edition with `trial: true` (the page then says "trial map data"). Once it has passed its checks, `edition.json` gets
    `trial: false` and nothing else changes; a trial edition is not uploaded.
