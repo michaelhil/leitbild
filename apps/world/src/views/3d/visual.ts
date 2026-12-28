@@ -2,7 +2,8 @@
 //
 //   of what is on the ground:
 //   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
-//     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`
+//     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`.
+//             `body` under `shows` takes its place where it is set: what differs in a use is a parameter that `shows` names
 //     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first
 //     heading under `shows`: how it is turned, to the right from north, where its place does not say it
 //     colour  its paint
@@ -26,9 +27,10 @@ const isLength = (x: unknown): x is number => typeof x === 'number' && x > 0
 /** The body of a component. Undefined: its visual gives no size, and the view shows what the component means (110). */
 export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined => {
   if (visual === undefined || !Array.isArray(visual.size)) return undefined
-  const [long, wide, high] = visual.size as readonly unknown[], { length } = followed(visual, held)
+  const [long, wide, high] = visual.size as readonly unknown[], { length, body } = followed(visual, held)
   if (!isLength(long) || !isLength(wide) || !isLength(high)) return undefined
-  return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472', ...(typeof visual.body === 'string' ? { of: visual.body } : {}) }
+  const of = [body, visual.body].find(name => typeof name === 'string' && name !== '') as string | undefined
+  return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472', ...(of === undefined ? {} : { of }) }
 }
 /** The moment a place told at `time` is of. */
 export const momentOf = (visual: Visual | undefined, time: number): number => (isLength(visual?.steps) ? Math.floor(time / visual.steps + 1e-6) * visual.steps : time)
