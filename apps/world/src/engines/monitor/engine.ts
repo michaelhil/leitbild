@@ -126,13 +126,25 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
         }
         made.variables[name] = { ...own, source, holds: holds.get(name) ?? 0 }
       }
+      // A report that went is pointed at no more.
+      const pointed = read.component(read.engine)!.variables['points at']
+      if (typeof pointed === 'string' && made.takesOut.includes(pointed)) made.variables[read.engine] = { 'points at': null }
       came = new Set([...[...came].filter(name => read.component(name) !== undefined), ...Object.keys(made.takesIn).map(part => `${read.engine}/${part}`)])
       return made satisfies Computed
     },
     carryOut: (request, read) => {
       const found = now(read, false)
       if ('done' in found) return found
-      if (request.action === 'search') return searched(request, read, [...found.reports.values()].flat())
+      const reports = [...found.reports.values()].flat()
+      if (request.action === 'search') return searched(request, read, reports)
+      if (request.action === 'point at') {
+        const { report } = request.with
+        if (report === undefined || report === null) return { done: true, variables: { [read.engine]: { 'points at': null } } }
+        if (!reports.includes(report as string)) return { done: false, why: `${String(report)} is no report of this monitor`, instead: 'Request "search": it tells the names of the reports.' }
+        const { at, shape } = read.component(report as string)!.variables
+        if ((at ?? shape ?? undefined) === undefined) return { done: false, why: 'its source says no place for that report', instead: 'Read what it says: a place may stand there in words.' }
+        return { done: true, variables: { [read.engine]: { 'points at': report } } }
+      }
       const { does, 'not before': earliest } = read.component(request.component)!.variables, time = outside.now()
       if (does === 'is off') return { done: false, why: 'the feed is off', instead: 'Set its "on" to true: then it is read by itself.' }
       if (does === 'reads') return { done: true, told: 'It is being read now.' }

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Definition, type EngineCode, checkEngine } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../scenarios/store.ts'
-import { carryOutAlarm, tellAlarms } from './alarms.ts'
+import { type Causes, carryOutAlarm, tellAlarms } from './alarms.ts'
 import { start } from './plant/test/definitions.ts'
 
 /** It holds 10 at first and loses one a second; at 10 and at 20 seconds somebody fills it. */
@@ -43,6 +43,24 @@ test('an alarm is raised with its cause, stays to be acknowledged when the cause
   expect(await at(list)).toEqual({ standing: 0, 'not acknowledged': 0, worst: '', first: null })
   await pass(5)
   expect(await at(low)).toMatchObject({ standing: true, acknowledged: false, since: 17, 'gone at': null, times: 2, 'acknowledged from': null })
+})
+
+test('an engine says which alarm came first and which follows from it, and what it does not say changes nothing', async () => {
+  const LOW = '/tank/alarms/low', DRY = '/tank/alarms/dry', causes: { [time: number]: Causes } = {
+    1: { [LOW]: { why: 'low', 'came first': true }, [DRY]: { why: 'dry', 'came first': false, 'follows from': LOW } }, 2: { [LOW]: 'low', [DRY]: 'dry' },
+    3: { [LOW]: 'low', [DRY]: { why: 'dry', 'follows from': null } }, 4: { [LOW]: 'low', [DRY]: { why: 'dry', 'follows from': LOW } }, 5: { [LOW]: undefined, [DRY]: undefined }, 6: { [DRY]: 'dry again' },
+  }
+  const says: EngineCode = () => ({ compute: (to, read) => ({ variables: tellAlarms(read, to, causes[to] ?? {}) }) })
+  const { at, pass } = await start(definitions, 'tools/try', 'try-1', '/desk', { tank: says })
+  const both = async () => { await pass(1); return Promise.all([LOW, DRY].map(async name => { const is = await at(name); return [is['came first'] ?? null, is['follows from'] ?? null] })) }
+  expect([(await at(LOW))['came first'] ?? null, (await at(DRY))['follows from'] ?? null]).toEqual([null, null])
+  expect(await both()).toEqual([[true, null], [false, LOW]])
+  expect(await both()).toEqual([[true, null], [false, LOW]])
+  expect(await both()).toEqual([[true, null], [false, null]])
+  expect(await both()).toEqual([[true, null], [false, LOW]])
+  // Both have gone, and what followed still says from which.
+  expect(await both()).toEqual([[false, null], [false, LOW]])
+  expect(await both()).toEqual([[false, null], [null, null]])
 })
 
 test('kept while an alarm stands and started again, everything goes on as it was', async () => {

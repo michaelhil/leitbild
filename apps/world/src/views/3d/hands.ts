@@ -1,7 +1,7 @@
 // Hands on a vehicle: which keys are down, as `wheel` and `go`, and the one request that stays open while a hand is on them (105). What
 // they do to the vehicle the engine works out: nothing here moves anything.
 import type { Answer } from '@leitbild/scenario'
-import type { HeldRequest } from '../client.ts'
+import type { HeldRequest } from '@leitbild/view'
 
 export type Order = { readonly wheel: number; readonly go: number }
 export const REST: Order = { wheel: 0, go: 0 }

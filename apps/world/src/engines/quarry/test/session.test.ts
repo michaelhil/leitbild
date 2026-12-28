@@ -50,7 +50,11 @@ const withHands = (session: Session) => {
     await pass(4)
     expect(between((await seen(`/${machine}`)).at as Place, to)).toBeLessThan(near + 1)
   }
-  const at = async (component: string): Promise<Place> => (await session.look('person desk', { from: '/desk', component }) as { seen: { where: Place } }).seen.where
+  /** One that is moved says its place itself, and then no `where` is told. */
+  const at = async (component: string): Promise<Place> => {
+    const { seen: { where, variables } } = await session.look('person desk', { from: '/desk', component }) as { seen: { where?: Place; variables?: { at?: Place } } }
+    return variables?.at ?? where!
+  }
   /** All the stone there is. */
   const stone = async (): Promise<number> => ((await seen('/heap')).stone as number) + ((await seen('/loader')).load as number) + ((await seen('/truck')).load as number) + ((await seen('/work'))['on the ground'] as number)
   return { session, seen, take, does, pass, drive, at, stone }

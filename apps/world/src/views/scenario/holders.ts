@@ -1,11 +1,22 @@
 // Who holds a role, as far as the roles of this agent see it, and whether one of them may let another go from it (53). All of it is what
-// the looks tell: a role that none of them sees has no holders here, and then only the answer to "take" says whether it is full.
-import type { Watch } from '../client.ts'
-import type { Held } from '../held.ts'
+// the looks tell: a role that none of them sees has no holders here, and the list of the roles says only whether it may be taken.
+import type { Answer, RoleForm } from '@leitbild/scenario'
+import type { Held, Watch } from '@leitbild/view'
 import { roleFor } from './shown.ts'
 
+/** A role as the list of a look with no role tells it (86). `may`: this agent may take it, and there is room. */
+export type Role = { readonly name: string; readonly of: string; readonly for: string; readonly most: number | undefined; readonly may: boolean }
+export const rolesFrom = (answer: Answer): readonly Role[] => {
+  const list = (answer.done && Array.isArray(answer.seen) ? answer.seen : []) as unknown as readonly { readonly name: string; readonly of: string; readonly role: RoleForm; readonly 'may be changed'?: readonly string[] }[]
+  return list.map(({ name, of, role, 'may be changed': may }) => ({ name, of, for: (role.for ?? []).join(', '), most: role['at most'] ?? undefined, may: may?.includes('take') === true }))
+}
+
 export type Holders = {
+  /** Whether a role of this agent sees it, and so who has it. */
+  readonly seen: boolean
   readonly by: readonly string[]
+  /** Those from whom nothing has come from it for a while. That is only said: it lets nobody go. */
+  readonly away: readonly string[]
   /** No more may have it at once: to request "take" would be refused. */
   readonly full: boolean
   /** Those that this agent may send out. Never an engine: the one that has a role needs it, as a guide does. */
@@ -14,5 +25,14 @@ export type Holders = {
 /** `me`: this agent, as a role says who has taken it. */
 export const holdersOf = (role: string, all: ReadonlyMap<string, Held>, watches: readonly Watch[], me?: string): Holders => {
   const form = all.get(role)?.role, by = form?.['taken by'] ?? [], may = roleFor(watches, role, 'leave') !== undefined
-  return { by, full: by.length >= (form?.['at most'] ?? Infinity), out: may ? by.filter(who => who !== me && !who.startsWith('engine ')) : [] }
+  return { seen: form !== undefined, by, away: form?.away ?? [], full: by.length >= (form?.['at most'] ?? Infinity), out: may ? by.filter(who => who !== me && !who.startsWith('engine ')) : [] }
 }
+/** What the page offers at a role this agent has not. The list is no open look, so what a role of this agent sees goes before it. Who opens
+ *  the page is a person (83): where the role is for persons and may not be taken, it is full. */
+export const offered = ({ for: whom, may }: Role, its?: Holders): 'take' | 'full' | undefined => {
+  const isFor = may || whom.split(', ').includes('person')
+  return !isFor ? undefined : (its?.seen === true ? its.full : !may) ? 'full' : 'take'
+}
+/** Whether there may be room in a role for another than this agent, `has`: this agent has it. Only what is known to be full is left out. */
+export const roomForAnother = (role: Role, has: boolean, its?: Holders): boolean =>
+  its?.seen === true ? !its.full : has ? role.most !== 1 : offered(role) !== 'full'

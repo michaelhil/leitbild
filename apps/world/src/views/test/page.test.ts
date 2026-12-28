@@ -1,12 +1,15 @@
 // What the page works out before it draws: marks that lie on each other, the order of the panels, and what is said with labels.
 import { expect, test } from 'bun:test'
-import type { Answer, Definition, Line } from '@leitbild/scenario'
-import { saidBy } from '../client.ts'
-import type { Held } from '../held.ts'
+import type { Answer, Definition } from '@leitbild/scenario'
+import { type Held, saidBy } from '@leitbild/view'
 import { type Lies, fan } from '../scenario/fan.ts'
+import { folded } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
-import type { Panel } from '../scenario/shown.ts'
-import { goneInWords, inLabels } from '../scenario/words.ts'
+import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
+import { inLabels } from '../scenario/words.ts'
+import { standsOf } from '../stands.ts'
+import { bodyOf } from '../3d/visual.ts'
+import ferry from '../../engines/sea/definitions/sea/car-ferry.json' with { type: 'json' }
 
 const lies = (name: string, x: number, y: number, more: Partial<Lies> = {}): Lies => ({ name, label: name, x, y, size: 34, pointed: false, ...more })
 const spots = (all: readonly Lies[], fanned: ReturnType<typeof fan>) => all.flatMap(({ name, x, y }) => { const its = fanned.marks.get(name)!; return its.away ? [] : [[x + its.by[0], y + its.by[1]] as const] })
@@ -68,15 +71,45 @@ test('what changed is said with labels, and the words of an engine and of the se
   expect(inLabels({ ...answer, told: 'It goes.' }, '/unit-1', 'order', all, definitions)).toMatchObject({ told: 'It goes.' })
   expect(inLabels(answer, '/unit-1', 'set', all, definitions)).toBe(answer)
 })
-test('a refusal is two sentences, also where the engine gave no full stop', () => {
-  const refused = (why: string): string => saidBy({ done: false, because: 'engine', why, instead: 'Wait.' })
-  expect([refused('It is busy'), refused('It is busy.'), refused('Is it busy?')]).toEqual(['It is busy. Wait.', 'It is busy. Wait.', 'Is it busy? Wait.'])
+test('a map opens over a component where it is, over all of what it contains where it has no place, and of a role as that opens', () => {
+  const held = (name: string, more: object = {}): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held]
+  const all = new Map([held('/net'), held('/net/a', { where: { lon: 10, lat: 60 } }), held('/net/b', { where: { lon: 12, lat: 60 }, variables: { at: { lon: 11, lat: 62 } } }), held('/none'), held('/desk', { of: 'try/desk#1', role: { for: ['person'] } })])
+  const definitions = new Map<string, Definition>([['try/desk#1', { form: 'definition/1', name: 'try/desk#1', means: 'A desk.', visuals: { map: { opens: { lon: 5, lat: 58, up: 900 } } } }]]), opens = (name: string) => opensOver(all.get(name)!, all, definitions, 4000)
+  // Where its engine says it is counts, and not where it was put.
+  expect(opens('/net/b')).toEqual({ lon: 11, lat: 62, up: 4000 })
+  expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
+  expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
+  expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
 })
-test('who sent this agent out is said where one of its other roles is told', () => {
-  const line = (n: number, by: string, action: string, sent = {}): Line => ({ n, time: 0, component: '/boat', by, action, with: sent, ...(action === 'leave' ? { from: '/desk' } : {}), answer: { done: true } })
-  const took = line(1, 'person two', 'take'), out = line(2, 'person one', 'leave', { who: 'person two' }), why = 'You have not taken the role /boat.'
-  expect(goneInWords('/boat', why, 'person two', [out, took])).toBe('person one sent you out of /boat, from /desk.')
-  expect(goneInWords('/boat', why, 'person two', [])).toBe(why)
-  // It came back since: that line is of another time.
-  expect(goneInWords('/boat', why, 'person two', [line(3, 'person two', 'take'), out, took])).toBe(why)
+test('what an engine moves on the earth says its place in "at" alone, and no part of the map loses it', () => {
+  const one = (name: string, more: object): [string, Held] => [name, { name, contains: [], of: 'try/it#1', ...more } as Held], moved = (lon: number) => ({ variables: { at: { lon, lat: 60, turn: 0 } } })
+  const all = new Map([one('/tug', moved(10)), one('/barge', { where: { lon: 10.01, lat: 60 } }), one('/line', { of: 'try/line#1', connected: ['tug', 'barge'] }), one('/tug/driver', { role: {} })])
+  const lines = new Map<string, Definition>([['try/line#1', { form: 'definition/1', name: 'try/line', means: 'A line.', visuals: { map: { line: 2 } } }]])
+  expect(onMap(all, lines)).toMatchObject([{ name: '/line', ends: [{ lon: 10, lat: 60 }, { lon: 10.01, lat: 60 }] }])
+  // Over the machine, so near that the one beside it lies apart; and what lies beside one that is put counts where it was moved to.
+  expect(opensAround('/tug/driver', all)).toMatchObject({ lon: 10, lat: 60, up: expect.closeTo(5560, -1) })
+  expect(opensAround('/barge/driver', all)).toMatchObject({ lon: 10.01, lat: 60, up: expect.closeTo(5560, -1) })
+})
+
+test('an alarm stands under the one it says it follows from, while that one stands and is in the list', () => {
+  const alarm = (name: string, from?: string, standing = true) => ({ alarm: held(`/unit/alarms/${name}`, 't/alarm', { variables: { standing, ...(from === undefined ? {} : { 'follows from': `/unit/alarms/${from}` }) } }) })
+  const said = (list: readonly ReturnType<typeof alarm>[]) => folded(list).map(({ one, follow }) => [one, ...follow].map(each => each.alarm.name.slice(13)))
+  expect(said([alarm('flow', 'trip'), alarm('trip'), alarm('level', 'flow'), alarm('door')])).toEqual([['trip', 'flow', 'level'], ['door']])
+  // Its cause has gone, or is not in the list, or each says it follows from the other: each stands by itself.
+  expect(said([alarm('flow', 'trip'), alarm('trip', undefined, false), alarm('level', 'elsewhere')])).toEqual([['flow'], ['trip'], ['level']])
+  expect(said([alarm('a', 'b'), alarm('b', 'a'), alarm('c', 'c')])).toEqual([['a'], ['b'], ['c']])
+})
+
+test('a panel says since when an engine stands: its own, that of the train its role is in, and that of what it shows', () => {
+  const unit = held('/unit', 't/unit', { engine: { 'computed to': 7, stands: { time: 7, why: 'its code failed' } } }), since = [{ engine: '/unit', time: 7, why: 'its code failed' }]
+  const seen = new Map([unit, held('/unit/pump', 't/part', { 'moved by': '/unit' }), held('/unit/pump/cab', 't/cab', { role: {} }), held('/unit/shelf', 't/shelf'), held('/show', 't/show', { parameters: { shown: 'unit/pump' } }),
+    held('/other', 't/unit', { engine: { 'computed to': 9 } })].map(one => [one.name, one]))
+  for (const name of ['/unit', '/unit/pump', '/unit/pump/cab']) expect(standsOf([name], seen)).toEqual(since)
+  for (const name of ['/unit/shelf', '/show', '/other', '/nowhere']) expect(standsOf([name], seen)).toEqual([])
+  const visual = { code: 'display', shows: { shown: 'shown' } }
+  expect(restsOn({ held: seen.get('/show')!, definition: of('t/show'), visual }, seen, definitions)).toEqual(['/show', '/unit/pump'])
+})
+
+test('the car ferry names the shared component whose body it is, and its size for a view that has not got it', () => {
+  expect(bodyOf(ferry.visuals['3d'], held('/ferry', 'sea/car-ferry'))).toEqual({ long: 142.9, wide: 20.7, high: 23.5, colour: '#1f6f8b', of: 'double-ended-car-ferry' })
 })

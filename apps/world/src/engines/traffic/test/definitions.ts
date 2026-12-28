@@ -3,19 +3,13 @@ import { join } from 'node:path'
 import { type Data, definitionsInMemory, type Named, type Seen, startSession, type Use } from '@leitbild/scenario'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine } from '../engine.ts'
-import { areaOf } from '../roads.ts'
 
 const folder = join(import.meta.dir, '../definitions/traffic')
 /** In the order in which one names another. */
 export const written = await Promise.all(['cab', 'car', 'vehicle', 'trip', 'roads'].map(name => Bun.file(join(folder, `${name}.json`)).json()))
-/** The files of roads as they lie on disk: whole, a law of roads takes a second to begin. */
+/** The files of roads as they lie on disk: a small edition of the map, the roads alone of the squares round Halden and Moss. */
 export const whole = filesIn([join(import.meta.dir, '../..')])
-/** Of each file only the roads near the middle of the area the tests drive in. */
-export const files: typeof whole = async file => {
-  const all = JSON.parse(new TextDecoder().decode(await whole(file))), [east, north] = areaOf(AREA).middle
-  const isNear = (line: readonly number[]): boolean => line.some((x, i) => i % 2 === 0 && Math.hypot(all.middle[0] + x / 10 - east, all.middle[1] + line[i + 1]! / 10 - north) < 900)
-  return new TextEncoder().encode(JSON.stringify({ ...all, roads: all.roads.filter(({ line }: { line: number[] }) => isNear(line)), signs: all.signs.filter(({ at }: { at: number[] }) => isNear(at)) }))
-}
+export const files: typeof whole = whole
 export const code = { traffic: engine }
 export const AREA = { lon: 11.39, lat: 59.125, radius: 600 }
 export const VAN: Use = { of: 'traffic/vehicle', at: { lon: 11.39, lat: 59.125, turn: 0 } }

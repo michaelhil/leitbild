@@ -10,8 +10,7 @@ const metres = (a: Point, b: Point): number => {
   const h = Math.sin((b.lat - a.lat) * RAD / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin((b.lon - a.lon) * RAD / 2) ** 2
   return 2 * EARTH * Math.asin(Math.min(1, Math.sqrt(h)))
 }
-const TIMES = ['valid at', 'measured at', 'published at', 'valid from'] as const
-const timeOf = ({ variables }: ReadComponent): string => String(TIMES.map(name => variables[name]).find(time => typeof time === 'string') ?? '')
+const timeOf = ({ variables }: ReadComponent): string => String(variables.time ?? '')
 
 export const searched = ({ with: sent, where }: Requested, read: Read, reports: readonly string[]): CarriedOut | Refusal => {
   const { words = '', feed, within = 50_000, most = 20 } = sent, near = where?.near

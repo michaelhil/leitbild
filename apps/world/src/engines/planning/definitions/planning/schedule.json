@@ -55,5 +55,5 @@
       }
     }
   },
-  "visuals": { "text": { "shows": { "ready": "ready", "problems": "problems", "best": "best", "shown": "shown", "worked out at": "worked out at" } } }
+  "visuals": { "text": { "shows": { "label": "label", "ready": "ready", "problems": "problems", "best": "best", "shown": "shown", "worked out at": "worked out at" } }, "panel": { "code": "work-schedule", "opens": "by itself", "wide": true } }
 }

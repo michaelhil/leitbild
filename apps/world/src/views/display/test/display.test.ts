@@ -1,12 +1,12 @@
 // A display of the old plant, drawn from its definition and from what one look tells of the real plant.
 import { afterAll, expect, test } from 'bun:test'
-import { type Answer, type Data, type Definition, type Use } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type EngineCode, type Use } from '@leitbild/scenario'
 import { start, store } from '../../../engines/plant/test/definitions.ts'
 import { tellAlarms } from '../../../engines/alarms.ts'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
-import { allIn, laidOver } from '../../held.ts'
+import { allIn, laidOver } from '@leitbild/view'
 import { sectionOf } from '../messages.ts'
-import { type Drawn, type Row, bindingsOf, nothingBefore, readingsOf, rowsOf, shownBy, turned } from '../readings.ts'
+import { type Drawn, type Row, bindingsOf, nothingBefore, readingsOf, rowsOf, shownBy, standsIn, turned } from '../readings.ts'
 import overview from '../../../scenarios/definitions/displays/plant/overview.json'
 
 const drawn = overview.properties.drawing.is as unknown as Drawn, rows = rowsOf(overview.properties.values.is as unknown as Data)
@@ -47,6 +47,20 @@ test('it shows live variables of the plant from one look, and what stands in ala
   // Seen from nowhere, everything is not known, and nothing is drawn as if it were.
   const none = flowDrawing(sectionOf(drawn), readingsOf(drawn, rows, '/unit/plant', new Map(), 5), [], false)
   expect(none.devices.every(({ unknown }) => unknown)).toBe(true)
+  closes.abort()
+}, 30_000)
+
+test('while the engine of a unit stands, its display is told since when, and its last values stay', async () => {
+  const fails: EngineCode = () => ({ compute: to => { if (to > 2) throw new Error('division by zero'); return { variables: { '/unit/plant/rcp-a': { running: true } } } }, carryOut: () => ({ done: true }) })
+  const { session, pass } = await start(definitions, 'tools/unit with a display', 'try-2', '/desk', { plant: fails, watching: () => ({ compute: () => ({}) }) }), past = nothingBefore()
+  let use: Use | undefined
+  const tell = (answer: Answer): void => { if (answer.done && answer.seen !== undefined) use = laidOver(use, answer.seen as Use) }, closes = new AbortController()
+  tell(await session.look('person one', { from: '/desk', component: '/', open: true }, tell, closes.signal))
+  const running = () => { const all = allIn('/', use!), shown = shownBy(all.get('/unit/displays/overview')!); return [standsIn(shown, all), readingsOf(undefined, [{ label: 'Pump', ref: 'rcp-a.running', unit: '', quantity: 'state', turns: {} }], shown, all, 5, past)[0]!.value] }
+  await pass(1)
+  expect(running()).toEqual([undefined, 'on'])
+  await pass(4)
+  expect(running()).toEqual([{ engine: '/unit', time: expect.any(Number), why: expect.stringContaining('division by zero') }, 'on'])
   closes.abort()
 }, 30_000)
 

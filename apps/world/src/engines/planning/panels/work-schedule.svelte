@@ -1,0 +1,62 @@
+<script lang="ts">
+  import type { PanelGiven } from '../../../views/panel.ts'
+  import Chart from '../Chart.svelte'
+  import Options from '../Options.svelte'
+  import { chartOf, goalsIn, labelOf, optionsOf, pickedIn } from '../seen.ts'
+
+  /** A schedule: what stands in its way, the option that is shown as a picture over time, and its options beside each other. */
+  const given: PanelGiven = $props()
+  let by = $state<'crew' | 'item'>('crew'), picked = $state<string>(), busy = $state(false), told = $state.raw<{ readonly about: string; readonly list: readonly string[] }>()
+  const is = $derived(given.held.variables ?? {}), problems = $derived((is.problems ?? []) as readonly string[])
+  const now = $derived(given.date === undefined ? undefined : Date.parse(given.date) + given.time * 1000)
+  const chart = $derived(chartOf(given, given.held, by, now)), options = $derived(optionsOf(given, given.held)), task = $derived(pickedIn(given, given.held, picked)), shown = $derived(options.find(one => one.shown))
+  const pick = (name: string): void => { picked = name; given.choose(name) }
+  /** Requests something, and keeps the sentences that are told. */
+  const ask = async (component: string, action: string, sent: Parameters<PanelGiven['request']>[2], about: string): Promise<void> => {
+    busy = true
+    try {
+      const answer = await given.request(component, action, sent)
+      const list = answer.done ? (answer.tells as { readonly list?: readonly string[] } | undefined)?.list : undefined
+      told = list === undefined ? undefined : { about, list }
+    } finally { busy = false }
+  }
+</script>
+
+<div class="schedule">
+  <div class="line">
+    {#if given.may(given.held.name, 'work out')}<button type="button" disabled={busy} onclick={() => ask(given.held.name, 'work out', undefined, '')}>{busy ? 'Working …' : 'Work out'}</button>{/if}
+    <button type="button" onclick={() => given.choose(given.held.name)}>Try something else …</button>
+    {#if typeof is['worked out at'] === 'string'}<span class="quiet">Worked out at {is['worked out at'].slice(11, 16)}, session time</span>{/if}
+  </div>
+  {#if problems.length > 0}
+    <section aria-label="Problems"><h3>{is.ready === true ? 'To know before it is trusted' : 'It cannot be worked out as it is'}</h3><ul class:wrong={is.ready !== true}>{#each problems as one, i (i)}<li>{one}</li>{/each}</ul></section>
+  {/if}
+  {#if chart === undefined}<p class="quiet">{options.length === 0 ? 'No option yet: request “work out”.' : 'No option is shown.'}</p>
+  {:else}
+    <section aria-label="Tasks over time">
+      <div class="line">
+        <h3>{shown?.label ?? 'Tasks over time'}</h3>
+        <button type="button" aria-pressed={by === 'crew'} onclick={() => { by = 'crew' }}>By crew</button><button type="button" aria-pressed={by === 'item'} onclick={() => { by = 'item' }}>By item</button>
+      </div>
+      {#if shown?.old}<p class="wrong">The schedule was changed since this was worked out.</p>{/if}
+      {#each chart.late as one (one)}<p class="wrong">{one}</p>{/each}
+      <Chart {chart} {picked} {pick} />
+      {#if task !== undefined}
+        <div class="task">
+          <b>{task.label}</b>
+          <p>{task.hours}. With: {task.by}. {task.spare} to spare.{#if task.late !== undefined}<span class="wrong"> {task.late} late.</span>{/if}</p>
+          {#if task.after.length > 0}<p class="line"><span class="quiet">It waits for</span>{#each task.after as one (one.name)}<button type="button" onclick={() => pick(one.name)}>{one.label}</button>{/each}</p>{/if}
+          {#if shown !== undefined && given.may(shown.name, 'explain')}<button type="button" disabled={busy} onclick={() => ask(shown.name, 'explain', { ask: 'why it starts then', task: task.name }, `Why ${task.label} starts then`)}>Why does it start then?</button>{/if}
+        </div>
+      {/if}
+    </section>
+  {/if}
+  {#if told !== undefined}<section aria-label={told.about} role="status"><h3>{told.about}</h3><ul>{#each told.list as one, i (i)}<li>{one}</li>{/each}</ul></section>{/if}
+  {#if options.length > 0}<Options {options} goals={goalsIn(given, given.held)} {given} {busy} {ask} title={labelOf(given, given.held.name)} />{/if}
+</div>
+
+<style>
+  .schedule, section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; } .schedule { gap: 14px; font-size: 13px; } h3 { font-size: 14px; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } button { min-height: 32px; } [aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  ul { display: grid; gap: 2px; padding-left: 18px; } li, p { overflow-wrap: anywhere; } .task { display: grid; gap: 6px; justify-items: start; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 6px; } .task button { white-space: normal; text-align: left; }
+</style>

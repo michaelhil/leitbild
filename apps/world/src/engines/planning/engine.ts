@@ -62,14 +62,21 @@ export const planningOver = (begin: () => Solver): EngineCode => async started =
   const unfit = await orRefuse(() => saidOf(started), MEND)
   if ('done' in unfit) return unfit
   const solver = begin()
-  let last: { readonly now: string; readonly holds: string } | undefined
+  let last: { readonly now: string; readonly holds: string } | undefined, work: { readonly of: string; readonly is: Variables } | undefined
   const problemsOf = (said: Said): readonly Problem[] => [...said.problems, ...solver.check(said.inputs)]
   const momentOf = ({ inputs, holds }: Said) => ({ now: inputs.settings.dataDate, holds: JSON.stringify([...holds]) })
 
-  /** What stands in the way, and every condition as it is now. */
+  /** When every crew and tool is at work: worked out again when their shifts are others. */
+  const atWork = ({ inputs, nameOf, say }: Said): Variables => {
+    const of = JSON.stringify([inputs.settings.window, inputs.settings.grid, inputs.settings.timeZone, inputs.calendars, inputs.resources])
+    if (work?.of !== of) work = { of, is: Object.fromEntries(solver.atWork(inputs).map(({ by, hours }) => [nameOf(by), { 'at work': { list: hours.map(({ start, end }) => ({ from: say(start), to: say(end) })) } }])) }
+    return work.is
+  }
+  /** What stands in the way, every condition as it is now, and when who is at work. */
   const found = (read: Read, said: Said, problems: readonly Problem[]): Variables => ({
     [read.engine]: { problems: problems.map(one => one.why), ready: said.inputs.jobs.length > 0 && !problems.some(one => one.stops) },
     ...Object.fromEntries([...said.holds].map(([name, holds]) => [name, { holds }])),
+    ...atWork(said),
   })
 
   const compute = (to: number, read: Read): Computed => {

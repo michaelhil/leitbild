@@ -1,7 +1,7 @@
 // What the lanes needed of the package while the engines were built, each held by a test.
 import { expect, test } from 'bun:test'
-import { type Answer, type Data, type Done, type Engine, type EngineCode, type Named, type Read, checkDefinition, readOf } from '../src/index.ts'
-import { ADA, ONE, TWO, atDesk, begin, code, definition, done, from, handOf, scenario } from './town.ts'
+import { type Answer, type Data, type Done, type Engine, type EngineCode, type Named, type Read, type Seen, checkDefinition, readOf } from '../src/index.ts'
+import { ADA, ONE, TWO, atDesk, begin, code, definition, done, from, handOf, refused, scenario } from './town.ts'
 
 const means = 'm'
 /** It counts in its code and shows only every tenth; what it counted it gives when the session requests all it carries. */
@@ -188,4 +188,74 @@ test('92: a look waits for no engine that carries out an action, but for one tha
   expect([tens(await session.look(TWO, { from, component: '/it' })), order]).toEqual([0, []])
   goes()
   expect([done(await working).now, tens(await mine)]).toEqual([{ variables: { tens: 5 } }, 5])
+})
+
+test('102: a look leaves `where` out where the variable `at` is a place on the earth, and an engine still reads it', async () => {
+  const reads: unknown[] = [], drives: EngineCode = () => ({ compute: (to, read) => { reads.push(read.component('/amb')!.where); return { variables: { '/amb': { at: { lon: 11 + to, lat: 59 } } } } } })
+  const { look, session } = await atDesk('a/one', [definition('a/drives', means, { engine: { code: 'drives', moves: ['road/ambulance'] } }),
+    scenario('a/one', { drives: { of: 'a/drives' }, amb: { of: 'road/ambulance' }, far: { of: 'pwr/bus', at: { lon: 10, lat: 60 } } })], { code: { ...code, drives } })
+  const told: Answer[] = []
+  expect((await look('/far')).seen).toMatchObject({ where: { lon: 10, lat: 60 } })
+  const first = (await look('/amb')).seen as Named<Data>
+  expect([first.where, (first.variables as Named<Data>).at]).toEqual([undefined, { lon: 11, lat: 59 }])
+  await session.look(ONE, { from, component: '/amb', open: true }, answer => void told.push(answer))
+  await session.pass(1)
+  expect(reads.at(-1)).toMatchObject({ lon: 11, lat: 59 })
+  expect(told).toMatchObject([{ seen: { variables: { at: { lon: 12, lat: 59 } } } }])
+  expect(JSON.stringify(told)).not.toContain('where')
+})
+
+const guest = definition('a/guest', means, { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], 'at most': 2 } })
+test('53, 92: a look says who of those that have a role is away, and an open look is told when that changes', async () => {
+  const { session, look, port } = await atDesk('a/one', [guest, scenario('a/one', { guest: { of: 'a/guest' } }, { session: { 'when left': { it: 'runs on' } } })])
+  for (const agent of [TWO, ADA]) done(await session.request(agent, { component: '/guest', action: 'take' }))
+  const roles: unknown[] = [], roleOf = (answer: Answer): unknown => ((answer as Done).seen as Seen | undefined)?.role
+  await session.look(ONE, { from, component: '/guest', open: true }, answer => { const role = roleOf(answer); if (role !== undefined) roles.push(role) })
+  await session.look(ADA, { from: '/guest', component: '/', open: true }, () => undefined)
+  await session.pass(29)
+  expect(roles).toEqual([])
+  expect(((await look('/guest')).seen as Seen).role).not.toHaveProperty('away')
+  await session.pass(1)
+  expect(roles).toMatchObject([{ 'taken by': [TWO, ADA], away: [TWO] }])
+  await session.look(TWO, { from: '/guest', component: '/' })
+  await session.pass(1)
+  expect(roles).toHaveLength(2)
+  expect(roles[1]).not.toHaveProperty('away')
+  // It is not written, and begins anew when the session goes on; nobody is let go.
+  await session.pass(40)
+  expect((await look('/guest')).seen).toMatchObject({ role: { away: [TWO] } })
+  refused(await session.request(ONE, { from, component: '/guest', action: 'set', with: { role: { away: [] } } }), 'message', '"away" is not known')
+  await session.rest()
+  expect(JSON.stringify(await port.read('session/try-1'))).not.toContain('away')
+  expect((await look('/guest')).seen).toMatchObject({ role: { 'taken by': [TWO, ADA] } })
+  expect(((await look('/guest')).seen as Seen).role).not.toHaveProperty('away')
+})
+
+test('86: the list of roles offers `take` only where there is room, or the agent has the role', async () => {
+  const one = definition('a/one guest', means, { role: { for: ['person'], sees: ['.'], 'at most': 1 } }), { session } = await atDesk('a/one', [one, scenario('a/one', { guest: { of: 'a/one guest' } })])
+  const may = async (agent: string): Promise<unknown> => ((await session.look(agent) as Done).seen as Named<Data>[]).find(({ name }) => name === '/guest')!['may be changed']
+  expect(await may(TWO)).toEqual(['take'])
+  done(await session.request(ONE, { component: '/guest', action: 'take' }))
+  expect([await may(TWO), await may(ONE)]).toEqual([undefined, ['take']])
+})
+
+test('53, 92: a look whose role is lost ends with how it was lost, and names no request that the role was not told', async () => {
+  const bridge = definition('a/bridge', means, { role: { for: ['person'], sees: ['.'], 'when left': { it: 'let go', after: 30 } } }), desk = definition('a/desk', means, { role: { for: ['person'], sees: ['.'], changes: ['.'] } })
+  const { session } = await atDesk('a/one', [bridge, desk, scenario('a/one', { boat: { of: 'road/town', contains: { bridge: { of: 'a/bridge' }, desk: { of: 'a/desk' } } } }, { session: { 'when left': { it: 'runs on' } } })])
+  const loses = async (how: () => Promise<unknown>, until?: AbortSignal): Promise<unknown> => {
+    let last: Answer | undefined
+    done(await session.request(TWO, { component: '/boat/bridge', action: 'take' }))
+    done(await session.look(TWO, { from: '/boat/bridge', component: '/boat', open: true }, answer => { last = answer }, until))
+    await how()
+    return refused(last!, 'role', '').why
+  }
+  const sends = (role: string) => () => session.request(ONE, { from: role, component: '/boat/bridge', action: 'leave', with: { who: TWO } })
+  done(await session.request(ONE, { component: '/boat/desk', action: 'take' }))
+  expect(await loses(() => session.request(TWO, { component: '/boat/bridge', action: 'leave' }))).toBe('You left /boat/bridge.')
+  expect(await loses(sends('/boat/desk'))).toBe(`${ONE} let you go from /boat/bridge, from the role /boat/desk.`)
+  // The role on the bridge does not see the instructor, and is not told of requests from there.
+  expect(await loses(sends(from))).toBe('You were let go from /boat/bridge.')
+  // An open look counts as one that comes: only where the role waits for nothing is one let go while it looks.
+  done(await session.request(ONE, { from, component: '/boat/bridge', action: 'set', with: { role: { 'when left': { it: 'let go', after: 0 } } } }))
+  expect(await loses(() => session.pass(1))).toBe('You were let go from /boat/bridge: for 0 seconds nothing came from you.')
 })

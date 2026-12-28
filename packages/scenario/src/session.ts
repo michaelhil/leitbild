@@ -183,6 +183,7 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (letsGo === undefined) continue
       const stay = here.role!['taken by'].filter(agent => readAgent(agent)?.is === 'engine'
         || now.real - (now.lastFrom.get(`${role}\n${agent}`) ?? 0) < letsGo.after)
+      for (const agent of here.role!['taken by']) if (!stay.includes(agent)) now.lost.set(`${role}\n${agent}`, { after: letsGo.after })
       if (stay.length < here.role!['taken by'].length) now.copy.put({ ...here, role: { ...here.role!, 'taken by': stay } })
     }
   }

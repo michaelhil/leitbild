@@ -2,11 +2,20 @@
 // Every view uses it, a page as a text does.
 
 import type { Data, Definition, Line, Spec, Visual } from '@leitbild/scenario'
-import type { Held } from './held.ts'
+import { type Held, asSentence } from '@leitbild/view'
 
 /** The visual of a definition for one sort of view. Undefined: the view shows what the component means (110). */
 export const visualOf = (definition: Definition | undefined, sort: string): Visual | undefined =>
   definition?.visuals !== undefined && Object.hasOwn(definition.visuals, sort) ? definition.visuals[sort] : undefined
+
+/** The sorts of visuals that the page with the map shows itself, and `text`, which is for a view in words. */
+const HERE: readonly string[] = ['map', 'panel', 'text']
+/** The other views that a definition has a visual for: a visual has the name of the view it is for. */
+export const otherViews = (definition: Definition | undefined): readonly string[] => Object.keys(definition?.visuals ?? {}).filter(sort => !HERE.includes(sort))
+
+const OPENS: { readonly [view: string]: string } = { '3d': 'Open in 3D', map: 'Open on the map', display: 'Open as a display', panel: 'Open its panel alone' }
+/** What the button says that opens a component in another view. */
+export const opensInWords = (view: string): string => (Object.hasOwn(OPENS, view) ? OPENS[view]! : `Open in “${view}”`)
 
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put (12). */
 export const dataOf = (held: Held, name: string): Data | undefined =>
@@ -39,8 +48,6 @@ export const timeInWords = (time: number, date?: string): string => {
   return `${date === undefined && whole >= day ? `${Math.floor(whole / day)} d ` : ''}${two(at / 3600)}:${two((at % 3600) / 60)}:${two(at % 60)}`
 }
 
-/** Words that others follow: with a full stop, where whoever wrote them gave none. */
-export const asSentence = (words: string): string => (/[.!?…][”"')]?$/.test(words.trimEnd()) ? words.trimEnd() : `${words.trimEnd()}.`)
 /** One line as words (62, 67). What an agent sent stands as data. */
 export const lineInWords = (line: Line): string => {
   const { by, from, action, with: sent = {}, answer } = line

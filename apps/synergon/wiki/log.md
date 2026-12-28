@@ -4955,3 +4955,16 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **The screens of the six-unit control room can be lit.** With LFR-01 on the list (the entry above), the list's layout now covers that room: *Simulation › Start new › LFR-01* puts the unit, as unit 3, on the middle desk, the supervisor's desk and the first wall display; every other screen stays dark ([live screen content](50-implementation/live-screen-content.md#simulations)). The room still opens dark: nothing runs in Leitbild until someone starts it. A test starts LFR-01 on the real room.
 - **The desks no longer say "dark: only unit 3 runs".** That was true only while a simulation ran, and no public visitor had one (`scenes/standing.ts`).
+
+## 2026-12-28 · The Norway page can be a view of a session, in the drive lab
+
+- **One more way of getting about in the lab: "Drive (session)".** The page takes the cab of a vehicle in a session of the scenario model, holds a look open and draws every component whose definition says a "3d" visual, on its own ground with its own houses. What the hands do goes to the session as one request held open; the engine on the server alone decides where the vehicle is (`worlds/norway/session/`, its README says how to try it on one computer).
+- **Not in the released page.** New files only; the page's own drive, the framed page and the street engine are unchanged. The engine and the page do not read the same roads yet, so a vehicle may stand beside the drawn road and has no height of its own on a bridge or in a tunnel.
+
+## 2026-12-28 · The session's traffic drives on the roads the Norway page draws
+
+- **The traffic engine of the scenario model reads an edition of the map**, square by square, with the street package's reader, in place of two cut files of its own. Today that is a small edition beside its code: the squares round Halden and Moss with their roads alone, cut from the whole edition by `worlds/norway/lab/session/small-edition.ts`; a square's roads are the page's, compared square by square.
+- **Each vehicle tells the road it is on and the metres along it.** The page lays its own vehicle's wheels on that road where the engine's edition is the one the page draws (the checksum of the list, named in the engine's "3d" visual); where it is another, the page says so and sets vehicles on the ground (`worlds/norway/session/README.md`, "The roads").
+- **The page's line** sends a proof it holds itself in the form the Host will use for a page of this site: asked for in the answer, `Bearer` on a request and as the first text of a socket, dropped and asked anew when it is refused.
+- **Seen in a browser on one computer:** the car keeps to the drawn street by itself, the view from outside shows it, and a second browser takes the other car of the same session. Not built: more squares read as a steered vehicle leaves its area (it then drives free), and the other vehicles laid on their roads.
+- **The check's scan for names reads a region file of the map (`.facts`, `.forest`) as a binary file**, as it reads pictures and models: squeezed bytes read as text gave a three-letter word by chance. The unpacked squares of the small edition were scanned once by hand and hold none of the words.
