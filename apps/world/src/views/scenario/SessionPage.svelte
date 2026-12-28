@@ -20,6 +20,7 @@
   import GoOn from './GoOn.svelte'
   import { GO_ON, hearsGoal } from './going-on.ts'
   import type { MapGround } from './ground.ts'
+  import { preparedIn } from '../at-a-glance.ts'
   import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
@@ -54,6 +55,7 @@
   const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined)), shown = $derived(onMap(all, definitions))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about)
   const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
+  const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
   const order = $derived(orderOf(own.filter(({ visual }) => visual.wide !== true), new Set(watches.map(({ from }) => from)), came, all, definitions))
@@ -275,6 +277,7 @@
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 

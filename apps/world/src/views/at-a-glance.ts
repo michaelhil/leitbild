@@ -17,6 +17,10 @@ export const offOf = (held: Held, definition: Definition | undefined): string | 
   const { when, says } = (visual?.off ?? {}) as { readonly when?: readonly unknown[]; readonly says?: string }
   return is !== undefined && when?.includes(is) === true ? says ?? String(is) : undefined
 }
+/** What says that it is being prepared: an engine that the server starts again while the session goes on says `prepares`. In the words its visual has for being
+ *  off, and otherwise by its name. Each sentence once. */
+export const preparedIn = (all: All, definitions: ReadonlyMap<string, Definition>): readonly string[] => [...new Set([...all.values()].flatMap(held =>
+  (held.engine === undefined || held.variables?.prepares !== true ? [] : [`${offOf(held, definitions.get(held.of ?? '')) ?? `${held.name} is being prepared`}. It goes on by itself in a moment.`])))]
 /** What a visual `text` says in rows: not its label, which is its name, nor what says that it is off, which stands by itself. */
 export const rowsIn = (definition: Definition | undefined): readonly (readonly [name: string, of: string])[] =>
   Object.entries((visualOf(definition, 'text')?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'label' && name !== 'off')
