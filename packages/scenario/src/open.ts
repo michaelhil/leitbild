@@ -7,10 +7,10 @@ import type { Answer, Done, Line, Seen } from './form.ts'
 import type { LookSent, Told } from './given.ts'
 import type { Inside, OpenLook, ToldOnce } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { addLine, heardOf, linesTold } from './lines.ts'
+import { addLine, heardOf, lastLine, linesTold, toldOne } from './lines.ts'
 import { faultsNow, notSeen, roleFor, seenFrom } from './look.ts'
 import { inScenario, isIn } from './names.ts'
-import { type Rights, hasTaken } from './rights.ts'
+import { type Rights, hasTaken, rightsOf } from './rights.ts'
 import { asText } from './text.ts'
 import type { Who } from './whole.ts'
 
@@ -29,7 +29,9 @@ const allNow = (on: Inside, name: string, rights: Rights, before: ReadonlyMap<st
   const out = new Map<string, ToldOnce>(), { copy } = on
   const walk = (here: InCopy): void => {
     if (!rights.sees(here.name) && here.name !== '/') return
-    const last = before.get(here.name), fresh = last?.here === here && last.shape === copy.shape && here.link === undefined && here.name !== '/'
+    const last = before.get(here.name), fresh = last?.here === here && last.shape === copy.shape && here.link === undefined
+      // Who is away from a role changes with nothing in the copy.
+      && !here.role?.['taken by'].length && here.name !== '/'
     // Where a component is follows from what is around it: that something around it was moved is seen by its own data.
     out.set(here.name, fresh && !movedAround(on, here.name, before) ? last : { here, shape: copy.shape, use: seenFrom(on, here, rights) })
     if (rights.sees(here.name)) for (const inner of here.contains) walk(copy.get(inScenario(here.name, inner))!)
@@ -105,11 +107,21 @@ export const openLook = (on: Inside, who: Who, sent: LookSent, told: Told | unde
   if (!until?.aborted) on.openLooks.add(open)
   return { ...first, ...(first.written === undefined ? { written: [] } : {}), ...(faults.length > 0 ? { faults } : {}) }
 }
+/** The refusal that ends a look whose role was lost: it says how. Of a request that a role was not told, it says nothing (48). */
+const howLost = (on: Inside, { role: name, who: { agent } }: OpenLook, not: Answer): Answer => {
+  const how = on.lost.get(`${name}\n${agent}`), role = on.copy.get(name)
+  if (not.done || how === undefined || role === undefined) return not
+  if ('after' in how) return { ...not, why: `You were let go from ${name}: for ${how.after} seconds nothing came from you.` }
+  if (how.by === agent) return { ...not, why: `You left ${name}.` }
+  const line = lastLine(on.lines, one => one.component === name && one.action === 'leave' && one.by === how.by && one.from === how.from && one.answer?.done === true)
+  return { ...not, why: line !== undefined && toldOne(on, line, role, rightsOf(role).sees) !== undefined
+    ? `${how.by} let you go from ${name}, from the role ${how.from}.` : `You were let go from ${name}.` }
+}
 /** Sends every open look what changed since it was last told; one whose role is gone, or whose component is not seen any more, ends. */
 export const tellOpen = (on: Inside): void => {
   for (const open of on.openLooks) {
     if (open.isNew) { open.isNew = false; continue }
-    const { component } = open, found = roleFor(on, open.who.agent, open.role), not = 'done' in found ? found : notSeen(on, found.rights, component)
+    const { component } = open, found = roleFor(on, open.who.agent, open.role), not = 'done' in found ? howLost(on, open, found) : notSeen(on, found.rights, component)
     if ('done' in found || not !== undefined) { on.openLooks.delete(open); open.told(not!); continue }
     const { role, rights } = found
     for (let more = true; more;) {
@@ -132,6 +144,7 @@ export const tellOpen = (on: Inside): void => {
       open.told(answer)
     }
   }
+  on.lost.clear()
 }
 export const endLooks = (on: Inside, why: Answer): void => { for (const open of [...on.openLooks]) { on.openLooks.delete(open); open.told(why) } }
 

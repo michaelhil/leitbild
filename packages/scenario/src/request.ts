@@ -80,7 +80,7 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
     ?? take(on, who.agent, name, tried))
   if (action === 'leave') {
     const { who: other } = (sent.with ?? {}) as Leave
-    return only((found && notSeen(on, found.rights, name)) ?? leave(on, who.agent, name, tried, other, found?.rights.changes(name)))
+    return only((found && notSeen(on, found.rights, name)) ?? leave(on, who.agent, name, tried, other, sent.from, found?.rights.changes(name)))
   }
   // End is requested from a role that may change "/", or with no role by whoever started the session (81).
   if (action === 'end') return only(name === '/' && (found === undefined ? who.agent === on.startedBy : found.rights.changes('/'))

@@ -8,7 +8,7 @@ import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
 import { grow, variableFaults } from './grow.ts'
 import { useNow } from './keep.ts'
 import { limitsOf, no, tooFast } from './limits.ts'
-import { inScenario, nameFrom, scenarioOf } from './names.ts'
+import { inScenario, nameFrom, scenarioOf, withNoVariable } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
@@ -28,13 +28,19 @@ export const fitting = (specs: Named<Spec> | undefined, sent: Named<Data>, what:
   }
   return undefined
 }
-/** A name in data that was sent is seen from the role, and leads somewhere: in this order, so that nobody learns what is not theirs (50, 11). */
+/** A name in data that was sent is seen from the role (50). */
+const namesNotSeen = ({ rights }: Pick<Doing, 'rights'>, specs: Named<Spec> | undefined, sent: Named<Data>, scenario: string): Refused | undefined => {
+  const hidden = namesIn(specs, sent, scenario).map(({ to }) => withNoVariable(to)).find(name => !rights.sees(name))
+  return hidden === undefined ? undefined
+    : no('role', `The role ${rights.role} may not see ${hidden}: no request gives more than the role has.`, 'Send a name the role sees.')
+}
+/** And it leads somewhere (11): looked at after that, so that nobody learns what is not theirs. */
 export const namesWrong = ({ on, rights }: Pick<Doing, 'on' | 'rights'>, specs: Named<Spec> | undefined, sent: Named<Data>,
   scenario: string): Refused | undefined => {
+  const not = namesNotSeen({ rights }, specs, sent, scenario)
+  if (not !== undefined) return not
   for (const { under, to } of namesIn(specs, sent, scenario)) {
     const [component, variable] = to.split('.') as [string, string | undefined], there = on.copy.get(component)
-    if (!rights.sees(component)) return no('role',
-      `The role ${rights.role} may not see ${component}: no request gives more than the role has.`, 'Send a name the role sees.')
     if (there === undefined) return no('data', `"${under}" names ${component}, and no component is there.`,
       'Look at the scenario around it, and take the name from that look.')
     if (variable !== undefined && variable !== 'at' && saidOf(there.definition.variables, variable) === undefined)
@@ -101,7 +107,7 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   if (use.at !== undefined) was.at = here.at ?? NO_PLACE, now = { ...now, at: use.at }
   if (use.parameters !== undefined) {
     const not = fitting(here.definition.parameters, use.parameters, 'the parameter')
-      ?? namesWrong(doing, here.definition.parameters, use.parameters, scenario)
+      ?? namesNotSeen(doing, here.definition.parameters, use.parameters, scenario)
     if (not !== undefined) return not
     const set = setData(here, 'parameters', use.parameters)
     was.parameters = set.was, now = { ...now, parameters: set.now }

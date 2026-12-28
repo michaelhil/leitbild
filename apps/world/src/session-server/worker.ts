@@ -18,10 +18,10 @@ const componentOf = (here: Here, name: string): ReadComponent | undefined => {
   return one
 }
 
-const ask = ({ way: { port, shared } }: Here, what: Asked['what'], name = ''): unknown => {
+const ask = ({ way: { port, shared } }: Here, what: Asked['what'], name = '', from?: number, to?: number): unknown => {
   const flag = new Int32Array(shared)
   Atomics.store(flag, 0, 0)
-  port.postMessage({ what, name } satisfies Asked)
+  port.postMessage({ what, name, ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) } satisfies Asked)
   Atomics.wait(flag, 0, 0)
   const answer = receiveMessageOnPort(port as never)!.message as Gave
   if ('failed' in answer) throw new Error(answer.failed)
@@ -32,7 +32,7 @@ const readOf = (here: Here, plain: Plain): Read => {
   return {
     ...plain,
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
-    file: async name => ask(here, 'file', name) as Uint8Array,
+    file: async (name, from, to) => ask(here, 'file', name, from, to) as Uint8Array,
     get written() { return ask(here, 'written') as readonly Line[] },
     get requested() { return ask(here, 'requested') as Read['requested'] },
   }
