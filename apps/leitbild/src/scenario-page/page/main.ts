@@ -2,7 +2,7 @@
 import { mount } from 'svelte'
 import { AWAY, AWAY_WITH_NONE, askingWith, letIn, ofThisProgram, pageIn, untilAnswered } from '@leitbild/view'
 import { readAddress, themeIn } from './address.ts'
-import { givesProofs } from './for-frames.ts'
+import { givesProofs, isFrameIn } from './for-frames.ts'
 import { createMessages, refusedBy } from './messages.ts'
 import './page.css'
 import ScenarioPage from './ScenarioPage.svelte'
@@ -18,10 +18,10 @@ const its = await untilAnswered(() => letIn(lettingIn, pageIn(window)), { wait: 
 if (!its.done) { target.textContent = refusedBy(its); throw new Error('not let in') }
 // A page of another site in a frame here is the same person: this page can say so only where its browser holds the proof.
 if (its.held === undefined) {
-  const gives = givesProofs({ lettingIn, isFrame: source => [...document.querySelectorAll('iframe')].some(({ contentWindow }) => contentWindow !== null && contentWindow === source) })
+  const gives = givesProofs({ lettingIn, isFrame: isFrameIn(document) })
   window.addEventListener('message', heard => void gives(heard))
 }
 const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
 let says: (words: string | undefined) => void = () => undefined
 const again = { wait: ofThisProgram.wait, away: (is: boolean) => says(is ? words : undefined) }
-mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, views: { ordinary: view, in3d: view3d }, norway, guide, lettingIn, ask } })
+mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, views: { ordinary: view, in3d: view3d }, norway, showsInside: its.held === undefined, guide, lettingIn, ask } })

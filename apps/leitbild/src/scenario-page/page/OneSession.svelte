@@ -1,27 +1,42 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Answer } from '@leitbild/scenario'
-  import { type Views, norwayAddress, readAddress, viewAddress, writeAddress } from './address.ts'
+  import type { Inside as From } from '@leitbild/view'
+  import { type Views, insideAddress, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { asksForInside } from './for-frames.ts'
+  import Inside from './Inside.svelte'
   import LinkToSend from './LinkToSend.svelte'
   import OtherView from './OtherView.svelte'
   import { type Messages, mineIn, saidBy, take } from './messages.ts'
   import { type RoleHere, forAnother, labelOf, rolesOf, whomInWords } from './scenarios.ts'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
-  const { messages, session, wants, view, views, norway, named }: {
+  const { messages, session, wants, view, views, norway, pictures, opens, named }: {
     readonly messages: Messages; readonly session: string
     /** The role the address names: whoever opens the address takes it. */
     readonly wants: string | undefined
     /** The view that shows. */
     readonly view: string; readonly views: Views; readonly norway: string | undefined; readonly named: (name: string) => void
+    /** The page that draws the picture from inside a vehicle in a frame here; undefined: it is not let in. And the picture the address says. */
+    readonly pictures: string | undefined; readonly opens: From | undefined
   } = $props()
   let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), shown = $state(''), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
+  let inside = $state.raw(untrack(() => opens)), share = $state(50)
 
   const show = async (role: string): Promise<void> => {
-    const address = viewAddress(view, session, role)
+    const address = viewAddress(view, session, role, pictures !== undefined)
     if ((await fetch(address, { method: 'HEAD' }).catch(() => undefined))?.ok !== true) { wrong = `The view ${view} is not to be had here now.`; return }
     frame = address, shown = role
-    history.replaceState(null, '', writeAddress({ session, role, view }))
+    history.replaceState(null, '', writeAddress({ session, role, view, ...ofInside(inside) }))
+  }
+  /** Opens the picture, another one, or none. The address says it, with the role the view is in now: a link opens the same. */
+  const looksFrom = (from: From | undefined): void => {
+    inside = from
+    history.replaceState(null, '', writeAddress({ session, role: readAddress(inner?.contentWindow?.location.search ?? '').role ?? shown, view, ...ofInside(from) }))
+  }
+  const hears = (heard: MessageEvent): void => {
+    const from = pictures === undefined ? undefined : asksForInside(heard, inner?.contentWindow, location.origin)
+    if (from !== undefined) looksFrom(from)
   }
   /** The list is no open look: who may take what is looked at again after a refused "take", and when a link is made. */
   const look = async () => {
@@ -56,6 +71,7 @@
   }
 </script>
 
+<svelte:window onmessage={hears} />
 {#if frame !== undefined}
   <div class="shown">
     <div class="bar">
@@ -64,7 +80,10 @@
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
     </div>
-    <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>
+    <div class="sides" class:two={inside !== undefined && pictures !== undefined} style:--share="{share}%">
+      <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>
+      {#if inside !== undefined && pictures !== undefined}<Inside address={insideAddress(pictures, session, inside)} {share} sized={to => { share = to }} closes={() => looksFrom(undefined)} />{/if}
+    </div>
   </div>
 {:else}
   <main>
@@ -85,6 +104,9 @@
 <style>
   main { display: grid; align-content: start; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; } ul { display: grid; gap: 10px; }
   li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 16px; border: 1px solid var(--lb-line); border-radius: 12px; background: var(--lb-surface); } li div { flex: 1 1 300px; overflow-wrap: anywhere; } li p { font-size: 14px; }
-  .shown { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; } iframe { width: 100%; height: 100%; border: 0; background: var(--lb-surface); }
+  .shown { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; } .sides { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; } .two { grid-template-columns: minmax(0, 1fr) var(--share); }
+  /* The view stays open behind the picture where there is room for one only. */
+  @media (max-width: 1000px) { .two { grid-template-columns: minmax(0, 1fr); } .two > iframe { display: none; } }
+  iframe { width: 100%; height: 100%; border: 0; background: var(--lb-surface); }
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 6px 16px; padding: 4px 16px; border-bottom: 1px solid var(--lb-line); background: var(--lb-surface); font-size: 13px; } .bar p { flex: 1 1 320px; } .bar button { min-height: 28px; padding: 2px 10px; }
 </style>
