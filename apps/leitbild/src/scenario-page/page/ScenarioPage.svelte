@@ -7,12 +7,14 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, address, view, guide, lettingIn }: {
+  const { messages, address, view, guide, lettingIn, ask }: {
     readonly messages: Messages; readonly address: Address
     /** The view an address opens that names none. */
     readonly view: string
     /** Where the guide lies, and where an agent is let in. */
     readonly guide: string; readonly lettingIn: string
+    /** Asks the server as this visitor. */
+    readonly ask: (address: string, how?: RequestInit) => Promise<Response>
   } = $props()
   const { session, scenario } = $derived(address)
   let called = $state<string>()
@@ -27,7 +29,7 @@
   </header>
   {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
-  {:else if address.guide}<Guide {guide} {lettingIn} />
+  {:else if address.guide}<Guide {guide} {lettingIn} {ask} />
   {:else}<ScenarioList {messages} />{/if}
 </div>
 
