@@ -13,7 +13,7 @@
     "why": { "means": "Where it tripped, why.", "sort": "text" }
   },
   "actions": {
-    "open": { "means": "Open its breakers." },
+    "open": { "means": "Open its breakers.", "loses": "Nothing flows over it until it is closed again. What it carries now goes over other lines, and may be too much for them." },
     "close": { "means": "Close its breakers. Refused where the two ends are too far apart in frequency or in angle." },
     "derate": { "means": "Let it carry only a share of its rating.", "with": { "to": { "means": "The share.", "sort": "number", "unit": "1", "limits": [0.05, 1] } } },
     "clear derating": { "means": "Let it carry its full rating again." },

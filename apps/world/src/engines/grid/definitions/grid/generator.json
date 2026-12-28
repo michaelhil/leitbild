@@ -19,7 +19,7 @@
     "dispatch": { "means": "Order what it is to give.", "with": { "to": { "means": "What it is to give.", "sort": "number", "unit": "MW" } } },
     "start": { "means": "Start it. It joins the grid when it is ready." },
     "stop": { "means": "Take it off the grid in good order." },
-    "trip": { "means": "Take it off the grid at once." },
+    "trip": { "means": "Take it off the grid at once.", "loses": "All it gives is gone at once, and the frequency falls. It is to be reset and started again before it gives anything." },
     "reset": { "means": "Reset it after a trip, so that it can be started." },
     "set availability": { "means": "Say what it can give at most.", "with": { "to": { "means": "What it can give at most.", "sort": "number", "unit": "MW" } } }
   },

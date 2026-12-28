@@ -17,9 +17,9 @@
   },
   "actions": {
     "order": { "means": "Order the power it is to carry.", "with": { "power": { "means": "Above 0: out of the country.", "sort": "number", "unit": "MW" } } },
-    "block": { "means": "Stop it at once." },
+    "block": { "means": "Stop it at once.", "loses": "What it carries is gone at once. When it runs again it begins at 0 MW." },
     "deblock": { "means": "Let it run again, at 0 MW." },
-    "trip": { "means": "Trip it, as its protection would." },
+    "trip": { "means": "Trip it, as its protection would.", "loses": "What it carries is gone at once. It is to be reset and let run again before it carries anything." },
     "reset": { "means": "Reset its protection after a trip. It is then blocked." }
   },
   "visuals": {

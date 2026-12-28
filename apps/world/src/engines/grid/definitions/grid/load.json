@@ -13,6 +13,7 @@
   "actions": {
     "shed": {
       "means": "Serve only a part of it.",
+      "loses": "Whoever takes it is without the rest until you restore it.",
       "with": {
         "to": { "means": "What it is still to get.", "sort": "number", "unit": "MW" },
         "emergency": { "means": "Whether more may be shed than what was agreed with whoever uses it.", "sort": "true or false" }
