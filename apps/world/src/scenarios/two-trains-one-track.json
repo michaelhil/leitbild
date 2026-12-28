@@ -53,6 +53,7 @@
           "parameters": {
             "number": 1,
             "label": "Direct the trains",
+            "show": ["../line/signals/skjeberg-s1", "../line/signals/ingedal-a"],
             "say": "One of you takes the role /line/dispatcher: the diagram of the line opens. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
           }
         },
@@ -69,6 +70,7 @@
           "parameters": {
             "number": 3,
             "label": "Choose the meeting place",
+            "show": ["../line/signals/skjeberg-s1", "../line/signals/ingedal-a"],
             "say": "8104 is ready in 0 to 6 minutes and will correct its estimate on the way. Set 8101's route into Ingedal, and from there either let it wait for 8104 or send it on to Berg. A route taken back in front of a train stays locked for 90 seconds."
           }
         },
