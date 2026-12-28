@@ -16,9 +16,9 @@
         "label": "label",
         "disc-one-burst": "disc-one-burst",
         "disc-two-burst": "disc-two-burst",
-        "temperature": "temperature",
-        "level": "level",
-        "pressure": "pressure"
+        "water temperature": "temperature",
+        "water level": "level",
+        "tank pressure": "pressure"
       }
     },
     "3d": { "body": "lead-relief-system", "size": [3.2, 2, 3.7] }

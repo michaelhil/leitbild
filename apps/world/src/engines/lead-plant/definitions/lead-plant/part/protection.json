@@ -4,5 +4,5 @@
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: protection. Its readings are told as its meters show them.",
   "actions": { "press manual trip": { "means": "Manual reactor trip: press the button." } },
-  "visuals": { "text": { "shows": { "label": "label" } } }
+  "visuals": { "text": { "shows": { "label": "label" } }, "panel": { "code": "lead-safety", "opens": "by itself" } }
 }

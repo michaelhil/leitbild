@@ -3,6 +3,6 @@
   "name": "lead-plant/part/steam-valve",
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: steam valve. Its readings are told as its meters show them.",
-  "variables": { "position": { "means": "Position.", "sort": "number", "unit": "%" }, "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" } },
-  "visuals": { "text": { "shows": { "label": "label", "position": "position", "flow": "flow" } } }
+  "variables": { "position": { "means": "Steam valves open.", "sort": "number", "unit": "%" }, "flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" } },
+  "visuals": { "text": { "shows": { "label": "label", "steam valves open": "position", "steam flow": "flow" } } }
 }

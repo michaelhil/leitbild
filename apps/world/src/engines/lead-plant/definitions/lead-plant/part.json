@@ -4,6 +4,12 @@
   "means": "A part of the lead-cooled plant, whatever its sort. The engine of a unit moves all that are of it.",
   "parameters": {
     "part": { "means": "Which part it is, by its name in the plant's own model.", "sort": "text" },
-    "label": { "means": "What it is called where it is shown.", "sort": "text" }
+    "label": { "means": "What it is called where it is shown.", "sort": "text" },
+    "feeds": {
+      "means": "The parts it gives lead, water, steam, gas, air or electric power to, by a pipe or a cable that leads there from it. None: no pipe or cable leads on from it. The pipes of a single steam generator are told by its pair.",
+      "sort": ["name"],
+      "is": []
+    },
+    "fed by": { "means": "The parts that feed it: each of them names it under \"feeds\".", "sort": ["name"], "is": [] }
   }
 }

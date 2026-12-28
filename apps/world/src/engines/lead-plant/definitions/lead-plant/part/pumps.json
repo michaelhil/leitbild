@@ -5,8 +5,13 @@
   "means": "A part of the lead-cooled plant: pumps. Its readings are told as its meters show them.",
   "variables": {
     "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
-    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
+    "flow": { "means": "Condensate flow.", "sort": "number", "unit": "kg/s" },
     "running": { "means": "Pumps running.", "sort": "number", "unit": "count" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running" } } }
+  "visuals": {
+    "text": {
+      "shows": { "label": "label", "speed": "speed", "condensate flow": "flow", "running": "running", "off": "running" },
+      "off": { "when": [0], "says": "Stopped" }
+    }
+  }
 }

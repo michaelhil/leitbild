@@ -5,9 +5,14 @@
   "means": "A part of the lead-cooled plant: diesel. Its readings are told as its meters show them.",
   "variables": {
     "speed": { "means": "Speed.", "sort": "number", "unit": "rpm" },
-    "power": { "means": "Output.", "sort": "number", "unit": "kW" },
+    "power": { "means": "Electric output.", "sort": "number", "unit": "kW" },
     "stands": { "means": "Stands though its bus has no power.", "sort": "true or false" }
   },
   "actions": { "press start": { "means": "Start: press the button." } },
-  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "power": "power", "stands": "stands" } } }
+  "visuals": {
+    "text": {
+      "shows": { "label": "label", "speed": "speed", "electric output": "power", "stands": "stands", "off": "speed" },
+      "off": { "when": [0], "says": "Not running" }
+    }
+  }
 }

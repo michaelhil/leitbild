@@ -5,7 +5,7 @@
   "means": "A part of the lead-cooled plant: lead oxygen. Its readings are told as its meters show them.",
   "variables": {
     "oxygen": { "means": "Oxygen in the lead, 1 is the goal.", "sort": "number", "unit": "1" },
-    "share-of-limit": { "means": "Of the oxygen at which slag falls out.", "sort": "number", "unit": "1" },
+    "share-of-limit": { "means": "Oxygen as a share of that at which slag falls out.", "sort": "number", "unit": "1" },
     "sensor1": { "means": "Oxygen sensor 1.", "sort": "number", "unit": "1" },
     "sensor2": { "means": "Oxygen sensor 2.", "sort": "number", "unit": "1" },
     "sensor3": { "means": "Oxygen sensor 3.", "sort": "number", "unit": "1" },
@@ -31,7 +31,7 @@
       "shows": {
         "label": "label",
         "oxygen": "oxygen",
-        "share-of-limit": "share-of-limit",
+        "oxygen as a share of that at which slag falls out": "share-of-limit",
         "sensor1": "sensor1",
         "sensor2": "sensor2",
         "sensor3": "sensor3",

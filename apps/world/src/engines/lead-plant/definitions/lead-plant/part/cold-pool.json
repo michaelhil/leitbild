@@ -29,8 +29,8 @@
     "text": {
       "shows": {
         "label": "label",
-        "temperature": "temperature",
-        "level": "level",
+        "lead temperature": "temperature",
+        "lead level": "level",
         "bottom-temperature": "bottom-temperature",
         "standing-temperature": "standing-temperature",
         "bottom-off-pool": "bottom-off-pool",

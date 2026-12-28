@@ -8,5 +8,5 @@
     "temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
     "flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "pressure": "pressure", "temperature": "temperature", "flow": "flow" } } }
+  "visuals": { "text": { "shows": { "label": "label", "steam pressure": "pressure", "steam temperature": "temperature", "steam flow": "flow" } } }
 }

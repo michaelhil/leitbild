@@ -107,8 +107,8 @@
       "label": "Steam generators 5 and 6",
       "bindings": [
       { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 5+6",
       "element": "sgc"

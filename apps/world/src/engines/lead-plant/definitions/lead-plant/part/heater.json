@@ -3,6 +3,6 @@
   "name": "lead-plant/part/heater",
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: heater. Its readings are told as its meters show them.",
-  "variables": { "outlet-temperature": { "means": "Water leaving.", "sort": "number", "unit": "K" } },
-  "visuals": { "text": { "shows": { "label": "label", "outlet-temperature": "outlet-temperature" } } }
+  "variables": { "outlet-temperature": { "means": "Condensate leaving them.", "sort": "number", "unit": "K" } },
+  "visuals": { "text": { "shows": { "label": "label", "condensate leaving them": "outlet-temperature" } } }
 }

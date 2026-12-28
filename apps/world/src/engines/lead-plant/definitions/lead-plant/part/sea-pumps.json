@@ -5,10 +5,15 @@
   "means": "A part of the lead-cooled plant: sea pumps. Its readings are told as its meters show them.",
   "variables": {
     "speed": { "means": "Mean speed.", "sort": "number", "unit": "rpm" },
-    "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" },
+    "flow": { "means": "Sea water flow.", "sort": "number", "unit": "kg/s" },
     "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
     "a-stands": { "means": "Sea pump A stands.", "sort": "true or false" },
     "b-stands": { "means": "Sea pump B stands.", "sort": "true or false" }
   },
-  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "flow": "flow", "running": "running", "a-stands": "a-stands", "b-stands": "b-stands" } } }
+  "visuals": {
+    "text": {
+      "shows": { "label": "label", "speed": "speed", "sea water flow": "flow", "running": "running", "a-stands": "a-stands", "b-stands": "b-stands", "off": "running" },
+      "off": { "when": [0], "says": "Stopped" }
+    }
+  }
 }

@@ -17,6 +17,7 @@ import { LEAD_ROWS } from '../../../features/displays/compose/defaults.ts'
 import type { VignetteSection, VignetteValue } from '../../../features/displays/compose/model.ts'
 import type { ComposeScene } from '../../../features/displays/compose/resolve.ts'
 import { compileVignette } from '../../../features/displays/compose/view.ts'
+import { FLOW_TEXT, textWidth } from '../../../features/displays/topology/text.ts'
 import { createObservationCache, createObservationPort } from '../../../features/displays/observation/port.ts'
 import { compileLfr } from '../../../plugins/lfr-1/definition.ts'
 import { type LfrEventId, type LfrStart, lfrHotLeadPaths, lfrLeadPaths, lfrPluginId, lfrShutdownLeadPaths, lfrStartLeadPaths, startingProjection } from '../../../plugins/lfr-1/model.ts'
@@ -191,6 +192,13 @@ const ofLines = (): ReadonlyMap<string, Said | string> => {
   }))
 }
 
+// The view has no field for decimals: a unit of its table has its own (core/observation/model.ts: unitDecimals), whole ones for MW and
+// kg/s, and a number in any other unit is written with three figures that count.
+/** Heat in megawatts says that it is heat, as a plant writes it beside its electric megawatts: "140 MWt" at power and "0.533 MWt" after
+ *  a trip, where whole megawatts read "1 MW" or "0 MW" for the decay heat. Feedwater and steam in kg/s stay whole until a reading can
+ *  say its decimals: asked of the move's session on 28 December 2026. */
+const HEAT = 'MWt'
+
 const binder = () => {
   const said = new Map<string, Said | string>(ofLines())
   /** The state of a part, `<part>.state` to a display of today: its one reading that says whether it runs, has power or is open. */
@@ -222,7 +230,7 @@ const binder = () => {
     const { word, path } = byRef.get(found.ref)!
     if (word.unit === 'dK') return one.unit === 'degC' ? { ...one, quantity: 'temperature-difference' } : fails(`${path} is a difference in degrees, and today's display reads it in ${one.unit}`)
     if (word.unit === 'K' && !(one.unit === 'degC' && one.quantity === 'temperature')) return fails(`${path} is told in kelvin, and today's display reads it as ${one.quantity} in ${one.unit}`)
-    return one
+    return one.quantity === 'thermal-power' && one.unit === 'MW' ? { ...one, unit: HEAT } : one
   }
   const fails = (why: string): never => { throw new Error(why) }
   return {
@@ -289,6 +297,42 @@ const inOneWay = (display: string, drawn: Drawn | undefined, rows: readonly Row[
   }
 }
 
+// ---- What the overviews say more than today's picture ----------------------------------------------------------------------------------------
+
+type Node = Drawn['nodes'][number]
+type Placed = Drawn['layout']['nodes'][number]
+/** A pair of lead pumps is one box, and the drawing writes only how many of a pair run. How fast each turns is written over their symbol,
+ *  where the picture has room: an item of its own that draws nothing and has no name. No variable tells the mean of the two. */
+const speedsOf = (drawn: Drawn, { id, x, y, width, members = [] }: Placed): { readonly node: Node; readonly place: Placed } | undefined => {
+  const speeds = members.flatMap(member => drawn.nodes.find(node => node.id === member)?.bindings.filter(({ ref, role }) => role === 'value' && /^lp\d\.speed$/.test(ref)) ?? [])
+  if (speeds.length === 0) return undefined
+  const pumps = speeds.map(({ ref }) => ref.replace(/^lp(\d)\..*$/, '$1')), bindings = speeds.map((binding, i) => ({ ...binding, word: `Pump ${pumps[i]}` }))
+  const wide = Math.max(...bindings.map(({ word }) => textWidth(`${word} 1000 rpm`, 'reading'))) / GRID_PX, high = speeds.length * FLOW_TEXT.reading.line / GRID_PX
+  const box = { x: x + width / 2 - wide / 2, y: y - high, width: wide, height: high }
+  return {
+    node: { id: `${id}-SPEED`, class: 'junction', label: `Speed of lead pumps ${pumps.join(' and ')}`, shortLabel: '', bindings } as Node,
+    place: { id: `${id}-SPEED`, ...box, ports: {}, text: { ...box, lines: speeds.length + 1, side: 'top' } },
+  }
+}
+/** The pixels of one step of a layout's grid (features/displays/topology/flow-sizing.ts: GRID). */
+const GRID_PX = 24
+/** The steam generators of a pair that are isolated are named in the box of the pair, and one in service is not. The drawing writes one
+ *  state and two readings of an item at most: the first of the pair is its state, the second a reading before the temperature. */
+const isolatedIn = (node: Node): Node => {
+  const [first, second] = node.bindings.flatMap(({ ref }) => /^(sg\d)\.heat$/.exec(ref)?.[1] ?? [])
+  if (first === undefined || second === undefined) return node
+  const says = (unit: string, role: 'conducting' | 'value') =>
+    ({ role, ref: `${unit}.isolated`, quantity: 'state', unit: '', turns: {}, states: [{ value: 'on', label: `SG ${unit.slice(2)} ISOLATED`, active: true }, { value: 'off', label: '' }] }) as Binding
+  for (const unit of [first, second]) if (!byRef.has(`${unit}.isolated`)) throw new Error(`No reading says whether ${unit} is isolated`)
+  return { ...node, bindings: [says(first, 'conducting'), says(second, 'value'), ...node.bindings] } as Node
+}
+const saidMore = (drawn: Drawn): Drawn => {
+  const speeds = drawn.layout.nodes.flatMap(placed => speedsOf(drawn, placed) ?? []), nodes = drawn.nodes.map(isolatedIn), changed = new Set(nodes.filter((node, i) => node !== drawn.nodes[i]).map(({ id }) => id))
+  const roomier = (placed: Placed): Placed => (placed.text === undefined || !changed.has(placed.id) ? placed
+    : { ...placed, text: { ...placed.text, width: Math.max(placed.text.width, textWidth('SG 8 ISOLATED', 'vesselReading') / GRID_PX), height: placed.text.height + (FLOW_TEXT.word.line + FLOW_TEXT.vesselReading.line) / GRID_PX, lines: placed.text.lines + 2 } })
+  return { ...drawn, nodes: [...nodes, ...speeds.map(({ node }) => node)], layout: { ...drawn.layout, nodes: [...drawn.layout.nodes.map(roomier), ...speeds.map(({ place }) => place)] } }
+}
+
 // ---- The definitions ----------------------------------------------------------------------------------------------------------------------
 
 const plain = <T extends object>(x: T): Data => JSON.parse(JSON.stringify(x)) as Data
@@ -326,7 +370,8 @@ const made = async () => {
   }
   const second: Second[] = []
   const definitionOf = (today: Today): Definition => {
-    const { drawing, values } = inOneWay(today.name, drawnOf(today.name, today), today.values.flatMap(value => bind.row(today.name, value, today.traced.includes(value.ref))), second)
+    const drawn = drawnOf(today.name, today)
+    const { drawing, values } = inOneWay(today.name, drawn !== undefined && today.part === undefined ? saidMore(drawn) : drawn, today.values.flatMap(value => bind.row(today.name, value, today.traced.includes(value.ref))), second)
     return {
       form, name: `${SHELF}/${today.name}`, of: 'tools/display', means: today.means,
       properties: {

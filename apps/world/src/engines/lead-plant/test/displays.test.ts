@@ -7,6 +7,7 @@ import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
 import { sectionOf } from '../../../views/display/messages.ts'
 import { type Drawn, type ReadAs, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy } from '../../../views/display/readings.ts'
 import { allIn, laidOver } from '@leitbild/view'
+import { numberIn, signOf } from '../../../views/display/kelvin.ts'
 import { tellAlarms } from '../../alarms.ts'
 import { definitions as displays, faultsOf, fileOf, FOLDER, lacks, secondWays, SHELF, written } from '../tools/write-displays.ts'
 import { start, store } from './definitions.ts'
@@ -55,7 +56,8 @@ test('the files are what the tool writes, and nothing else lies beside them; eac
   expect(shown.length).toBe(54)
   // All four are one drawing, and they differ by what they are judged by first.
   const [atPower, ...others] = shown.slice(0, 4).map(drawnOf)
-  expect(atPower!.nodes.length).toBe(48); expect(atPower!.edges.length).toBe(65)
+  // Today's 48 items, and one for the speeds of each of the four pairs of lead pumps.
+  expect(atPower!.nodes.length).toBe(52); expect(atPower!.edges.length).toBe(65)
   for (const other of others) expect(other).toEqual(atPower)
   expect(shown.slice(0, 4).map(one => rowsIn(one).length)).toEqual([8, 8, 9, 8])
 })
@@ -141,8 +143,10 @@ test('at full power every display taken in from the shelf reads all its values; 
   expect(shown.flatMap(one => reads(one, 5).unknown)).toEqual([])
   const [overview] = shown, before = reads(overview!, 5)
   // The words and numbers of today's picture: megawatts, degrees Celsius of what is told in kelvin, and whether a thing runs.
-  expect(before.texts.CORE).toEqual({ tone: null, lines: ['Reactor', '140 MW', '550.0 °C', ''] })
+  expect(before.texts.CORE).toEqual({ tone: null, lines: ['Reactor', '140 MWt', '550.0 °C', ''] })
   expect(before.texts.LP1).toEqual({ tone: null, lines: ['Lead pump 1/2', 'RUN 2/2'] })
+  // How fast each lead pump turns stands over its pair.
+  for (const [first, second] of [[1, 2], [3, 4], [5, 6], [7, 8]]) expect(before.texts[`LP${first}-SPEED`]).toEqual({ tone: null, lines: [`Pump ${first} 450 rpm`, `Pump ${second} 450 rpm`] })
   expect(before.texts.TG!.lines.slice(0, 2)).toEqual(['Turbine', 'ON LINE'])
   expect(before.texts.GCB!.lines).toEqual(['Generator breaker', 'CLOSED'])
   expect(before.texts.SGA!.lines).toEqual(['SG 1+2', expect.stringMatching(/^4\d\d\.\d °C$/)])
@@ -187,6 +191,40 @@ test('three days after a trip the display of a unit that is shut down reads all 
   expect(read.of('cold.change-per-hour').value).toBeCloseTo(-0.3, 1)
   expect(read.of('core.outlet-temperature').value).toBeCloseTo(400.2, 0)
   expect(read.of('core.decay-heat').value).toBeGreaterThan(400)
-  expect(read.texts.CORE!.lines.slice(0, 3)).toEqual(['Reactor', '1 MW', expect.stringMatching(/^40\d\.\d °C$/)])
+  expect(read.texts.CORE!.lines.slice(0, 3)).toEqual(['Reactor', '0.533 MWt', expect.stringMatching(/^40\d\.\d °C$/)])
+  close()
+}, 60_000)
+
+/** A row of values as the display writes it. */
+const rowSaid = (one: Definition, ref: string, value: unknown): string => { const row = rowsIn(one).find(row => row.ref === ref)!; return `${numberIn(value as number, row)} ${signOf(row)}`.trim() }
+
+test('the box of a pair names a steam generator that is isolated; the speeds of the lead pumps follow; the heat can be read after a trip', async () => {
+  const taken = ['overview', 'overview-shut-down', 'fva', 'fwh', 'sva'].map(name => shown.find(one => short(one) === name)!), [overview, shutDown, valve, header, steam] = taken as [Definition, Definition, Definition, Definition, Definition]
+  const { act, pass, reads, close } = await seeing('tools/lead unit with displays', taken)
+  await pass(5)
+  const says = (one: Definition, ref: string, time: number): string => rowSaid(one, ref, reads(one, time).of(ref).value)
+  const flows = (time: number) => [says(valve, 'fva.flow', time), says(header, 'fwh.flow', time), says(steam, 'sva.flow', time), says(shutDown, 'fp.flow', time)]
+  // Feedwater and steam are written whole, as the view's table of units has kg/s.
+  expect(flows(5)).toEqual(['19 kg/s', '78 kg/s', '19 kg/s', '78 kg/s'])
+  expect(says(overview, 'core.lead-flow', 5)).toMatch(/^\d+ kg\/s$/)
+  // One is isolated, then the other of its pair too: each is named once it is shut on both sides, and the other pairs say nothing of it.
+  const celsius = expect.stringMatching(/^\d+\.\d °C$/)
+  expect(await act('/unit/plant/sg2', 'set isolate', { to: 'Isolated' })).toMatchObject({ done: true }); await pass(20)
+  const one = reads(overview, 25)
+  expect(one.texts.SGA!.lines).toEqual(['SG 1+2', 'SG 2 ISOLATED', celsius])
+  for (const pair of ['SGB', 'SGC', 'SGD']) expect(one.texts[pair]!.lines).toEqual([expect.stringMatching(/^SG \d\+\d$/), celsius])
+  expect(await act('/unit/plant/sg1', 'set isolate', { to: 'Isolated' })).toMatchObject({ done: true }); await pass(20)
+  expect(reads(overview, 45).texts.SGA!.lines).toEqual(['SG 1+2', 'SG 1 ISOLATED', 'SG 2 ISOLATED', celsius])
+  // One pump of a pair at half its speed: the pair still says that both run, and the speeds tell them apart.
+  expect(await act('/unit/plant/core', 'set flow automatic', { to: 'By hand' })).toMatchObject({ done: true })
+  expect(await act('/unit/plant/lp3', 'set speed demand', { to: 50 })).toMatchObject({ done: true }); await pass(20)
+  expect(reads(overview, 65).texts).toMatchObject({ LP3: { lines: ['Lead pump 3/4', 'RUN 2/2'] }, 'LP3-SPEED': { lines: ['Pump 3 225 rpm', 'Pump 4 450 rpm'] } })
+  // After a trip the reactor's heat has decimals, in the box and in the rows.
+  expect(await act('/unit/plant/prot', 'press manual trip')).toMatchObject({ done: true }); await pass(600)
+  const after = reads(overview, 665), heat = after.of('core.thermal-power').value as number
+  expect(heat).toBeGreaterThan(1); expect(heat).toBeLessThan(10)
+  expect(after.texts.CORE!.lines[1]).toBe(`${heat.toFixed(2)} MWt`)
+  expect(says(overview, 'core.thermal-power', 665)).toBe(`${heat.toFixed(2)} MWt`)
+  expect(flows(665)).toEqual(['0 kg/s', expect.stringMatching(/^\d+ kg\/s$/), '0 kg/s', expect.stringMatching(/^\d+ kg\/s$/)])
   close()
 }, 60_000)

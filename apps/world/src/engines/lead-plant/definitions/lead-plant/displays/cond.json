@@ -569,7 +569,7 @@
       "limits": [{ "at": 12000, "says": "alarm high" }, { "at": 25000, "says": "trip high" }, { "at": 25000, "says": "control high" }]
       },
       { "label": "Condensate level · Condenser", "quantity": "level", "unit": "%", "ref": "cond.level", "limits": [{ "at": 30, "says": "alarm low" }] },
-      { "label": "Heat to the sea · Condenser", "quantity": "thermal-power", "unit": "MW", "ref": "cond.heat-to-sea", "traced": true }
+      { "label": "Heat to the sea · Condenser", "quantity": "thermal-power", "unit": "MWt", "ref": "cond.heat-to-sea", "traced": true }
       ]
       }
     }

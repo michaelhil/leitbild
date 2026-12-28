@@ -6,11 +6,11 @@
   "contains": {
     "alarm-bank-a": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-bank-a", "label": "Gravity bank not in", "priority": "warning", "part of": "Reactor protection" }
+      "parameters": { "alarm": "alarm-bank-a", "label": "Gravity bank not in", "priority": "warning", "part of": "Reactor protection", "about": "../plant/rods" }
     },
     "alarm-bank-b": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-bank-b", "label": "Spring bank not in", "priority": "warning", "part of": "Reactor protection" }
+      "parameters": { "alarm": "alarm-bank-b", "label": "Spring bank not in", "priority": "warning", "part of": "Reactor protection", "about": "../plant/rods" }
     },
     "alarm-pump-off-1": {
       "of": "lead-plant/alarm",
@@ -132,7 +132,7 @@
     },
     "alarm-lead-action": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-lead-action", "label": "Lead near freezing", "priority": "warning", "part of": "Lead circuit" }
+      "parameters": { "alarm": "alarm-lead-action", "label": "Lead near freezing", "priority": "warning", "part of": "Lead circuit", "about": "../plant/cold" }
     },
     "alarm-feed-held-1": {
       "of": "lead-plant/alarm",
@@ -396,7 +396,7 @@
     },
     "alarm-heating-the-air": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-heating-the-air", "label": "Lead heated with open dampers", "priority": "caution", "part of": "Lead circuit" }
+      "parameters": { "alarm": "alarm-heating-the-air", "label": "Lead heated with open dampers", "priority": "caution", "part of": "Lead circuit", "about": "../plant/dmp" }
     },
     "alarm-rods-stopped": {
       "of": "lead-plant/alarm",
@@ -554,11 +554,17 @@
     },
     "alarm-no-feedwater": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-no-feedwater", "label": "No steam generator takes heat", "priority": "warning", "part of": "Water and steam" }
+      "parameters": { "alarm": "alarm-no-feedwater", "label": "No steam generator takes heat", "priority": "warning", "part of": "Water and steam", "about": "../plant/fwh" }
     },
     "alarm-little-heat": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-little-heat", "label": "Steam generators take too little heat", "priority": "caution", "part of": "Water and steam" }
+      "parameters": {
+        "alarm": "alarm-little-heat",
+        "label": "Steam generators take too little heat",
+        "priority": "caution",
+        "part of": "Water and steam",
+        "about": "../plant/cold"
+      }
     },
     "alarm-header-low": {
       "of": "lead-plant/alarm",
@@ -570,7 +576,7 @@
     },
     "alarm-safety-valve": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-safety-valve", "label": "Safety valve open", "priority": "warning", "part of": "Water and steam" }
+      "parameters": { "alarm": "alarm-safety-valve", "label": "Safety valve open", "priority": "warning", "part of": "Water and steam", "about": "../plant/hdr" }
     },
     "alarm-feedwater-cold": {
       "of": "lead-plant/alarm",
@@ -626,15 +632,21 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-diesel-b", "label": "Diesel B does not run", "priority": "warning", "part of": "Electrical supply", "about": "../plant/dgb" }
     },
-    "alarm-battery-a": { "of": "lead-plant/alarm", "parameters": { "alarm": "alarm-battery-a", "label": "Battery A low", "priority": "caution", "part of": "Electrical supply" } },
-    "alarm-battery-b": { "of": "lead-plant/alarm", "parameters": { "alarm": "alarm-battery-b", "label": "Battery B low", "priority": "caution", "part of": "Electrical supply" } },
+    "alarm-battery-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-battery-a", "label": "Battery A low", "priority": "caution", "part of": "Electrical supply", "about": "../plant/bata" }
+    },
+    "alarm-battery-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-battery-b", "label": "Battery B low", "priority": "caution", "part of": "Electrical supply", "about": "../plant/batb" }
+    },
     "alarm-battery-empty-a": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-battery-empty-a", "label": "Battery A empty", "priority": "caution", "part of": "Electrical supply" }
+      "parameters": { "alarm": "alarm-battery-empty-a", "label": "Battery A empty", "priority": "caution", "part of": "Electrical supply", "about": "../plant/bata" }
     },
     "alarm-battery-empty-b": {
       "of": "lead-plant/alarm",
-      "parameters": { "alarm": "alarm-battery-empty-b", "label": "Battery B empty", "priority": "caution", "part of": "Electrical supply" }
+      "parameters": { "alarm": "alarm-battery-empty-b", "label": "Battery B empty", "priority": "caution", "part of": "Electrical supply", "about": "../plant/batb" }
     },
     "alarm-dampers-by-hand": {
       "of": "lead-plant/alarm",

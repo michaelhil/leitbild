@@ -4,7 +4,9 @@
 import type { Data, Named } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type SwitchControl } from '../../../plugins/lfr-1/model.ts'
-import { actionOf } from '../words.ts'
+import { actionOf, SURE } from '../words.ts'
+
+export { SURE }
 import { listIn, NO_READING, numberIn, placeOf, readIn, type All, type Parts } from './lead-read.ts'
 
 /** A control with where it is requested: the part by its name in the plant's model, and the action of that part. */

@@ -173,8 +173,8 @@
       "label": "Steam generators 1 and 2",
       "bindings": [
       { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 1+2",
       "element": "sga"
@@ -208,8 +208,8 @@
       "label": "Steam generators 3 and 4",
       "bindings": [
       { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 3+4",
       "element": "sgb"
@@ -243,8 +243,8 @@
       "label": "Steam generators 5 and 6",
       "bindings": [
       { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 5+6",
       "element": "sgc"
@@ -278,8 +278,8 @@
       "label": "Steam generators 7 and 8",
       "bindings": [
       { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
-      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
-      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MWt" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MWt" }
       ],
       "shortLabel": "SG 7+8",
       "element": "sgd"

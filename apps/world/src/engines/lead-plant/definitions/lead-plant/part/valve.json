@@ -3,6 +3,6 @@
   "name": "lead-plant/part/valve",
   "of": "lead-plant/part",
   "means": "A part of the lead-cooled plant: valve. Its readings are told as its meters show them.",
-  "variables": { "position": { "means": "Position.", "sort": "number", "unit": "%" }, "flow": { "means": "Flow.", "sort": "number", "unit": "kg/s" } },
-  "visuals": { "text": { "shows": { "label": "label", "position": "position", "flow": "flow" } } }
+  "variables": { "position": { "means": "Feedwater valves open.", "sort": "number", "unit": "%" }, "flow": { "means": "Feedwater flow.", "sort": "number", "unit": "kg/s" } },
+  "visuals": { "text": { "shows": { "label": "label", "feedwater valves open": "position", "feedwater flow": "flow" } } }
 }

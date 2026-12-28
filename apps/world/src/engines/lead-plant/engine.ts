@@ -7,7 +7,7 @@
 import type { CarriedOut, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested, Variables } from '@leitbild/scenario'
 import { compileLfr } from '../../plugins/lfr-1/definition.ts'
 import { validatePlantWrite, type VariablePath } from '../../plugins/lfr-1/plant-kit.ts'
-import { stepMs } from '../../plugins/lfr-1/plant/graph.ts'
+import { stepMs, units } from '../../plugins/lfr-1/plant/graph.ts'
 import { controlOrders, eventOrders, tripReset } from '../../plugins/lfr-1/sim/orders.ts'
 import { unitSaveSchema } from '../../plugins/lfr-1/sim/saves.ts'
 import { keptStart } from '../../plugins/lfr-1/sim/starts.ts'
@@ -16,7 +16,7 @@ import { plantVersion } from '../../plugins/lfr-1/sim/version.ts'
 import { ALARMS as LISTS, tellAlarms } from '../alarms.ts'
 import { ALARM, alarmsOf, PROTECTION, type Answered } from './alarms.ts'
 import { wholeOf } from './whole.ts'
-import { EVENTS, isEvent, localOf, orderedOf, ordersOf, PART, sentence, wordsOf } from './words.ts'
+import { EVENTS, isEvent, isolates, localOf, orderedOf, ordersOf, PART, sentence, SURE, wordsOf } from './words.ts'
 
 const ID = 'unit'
 /** Where a unit can begin that is not worked out as it starts: the plant's own state, kept in a file of this engine. */
@@ -197,6 +197,12 @@ export const engine: EngineCode = async started => {
       if (control === undefined) return no(`Nothing carries out "${action}" of it.`, 'Request one of the actions that a look at it tells.')
       const to = orderedOf(control, sent?.to)
       if ('why' in to) return no(to.why, 'Send "to" as the action says it.')
+      // The last steam generator in service is isolated like the first by the plant's own rules: a slip there leaves the reactor without
+      // water. So the engine asks for it twice, and says what follows.
+      if (to.value === true && sent?.[SURE] !== true && isolates(control.path) && asked(control.path) !== true && asked('CORE.shutDown') !== true
+        && !units.some(unit => `SG${unit}.isolate` !== control.path && asked(`SG${unit}.isolate`) !== true)) {
+        return no(`${control.label} is the last one in service. With it isolated no feedwater flows: above 10 % power the reactor trips after 5 seconds, and below that nothing takes its heat.`, `Send it again with "${SURE}": true to isolate it all the same.`)
+      }
       return ordered(() => controlOrders(asked, control.path, to.value), 'person', 'Do first what the reason names, or request another action.')
     }
 

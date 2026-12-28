@@ -22,7 +22,7 @@
       "shows": {
         "label": "label",
         "speed": "speed",
-        "flow": "flow",
+        "lead flow": "flow",
         "driven": "driven",
         "runs-backwards": "runs-backwards",
         "slow": "slow",
