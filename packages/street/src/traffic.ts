@@ -15,6 +15,7 @@ import { draw, pick, seedOf } from "./chance.ts";
 import { turn, type XY } from "./geo.ts";
 import { addLanes, inside, lanesIn, onPiece, type Lanes, type Piece } from "./lanes.ts";
 import { addRoads, earlier, rankOf, type Edge, type Parcel, type Roads } from "./roads.ts";
+import type { Net } from "./net.ts";
 import { routerOf, TURN_TIME, type Router, type Spot } from "./routes.ts";
 import { junctionsOf, ownWay, sideWay } from "./turns.ts";
 import { addZones, zonesIn, type Zone, type Zones } from "./zones.ts";
@@ -88,7 +89,7 @@ const FIRM = 3;
 
 /** How the roads are today. */
 export type Conditions = "dry" | "wet" | "snow" | "ice";
-const GRIP: Record<Conditions, number> = { dry: 1, wet: 0.8, snow: 0.5, ice: 0.3 };
+export const GRIP: Record<Conditions, number> = { dry: 1, wet: 0.8, snow: 0.5, ice: 0.3 };
 
 /** What the engine needs to know of a vehicle: facts of its component, never of code. */
 export interface Vehicle { /** m */ len: number; /** m/s */ top?: number; /** m, when known */ width?: number }
@@ -148,6 +149,8 @@ export interface TrafficSetup {
   /** With `wake`: never more cars of the background traffic than this. */ most?: number;
   conditions?: Conditions;
   /** How a drive on the same roads stood (`kept`): it goes on from there, to the last digit; `cars` is then not read. */ kept?: string;
+  /** Lanes, meeting places and router made before of these same roads and conditions (`netOf`), for many drives at once: none of them writes to
+   *  it. Such a drive takes no more roads (`fill`). Left out: it makes its own. */ net?: Net;
 }
 export interface Ahead { points: XY[]; allows: number; set: number | undefined; choice: { side: 1 | -1; metres: number | undefined } | undefined }
 /** Something else on the road, as last heard: the traffic keeps clear of it as of any vehicle in its way. Half its length, m. */
@@ -213,14 +216,27 @@ export interface Traffic {
 /** What every step works out again before anybody reads it: not kept. Every other field of a vehicle is. */
 const PASSING = { gap: 1e9, lv: 0, ld: undefined, seen: [], side: 0, making: false };
 
+/** The net, if it is whole and of these roads and this grip. */
+const fits = (net: Net, R: Roads, grip: number): Net => {
+  const { lanes: L, zones: Z } = net;
+  if (net.roads !== R) throw new Error("the net is of other roads than the drive");
+  if (L.fills !== R.fills.length || Z.met !== L.pieces.length) throw new Error("the net is not whole: not all of its roads have their lanes and meeting places");
+  if (L.grip !== grip) throw new Error("the net is of another grip than the drive's conditions");
+  return net;
+};
+
 export function traffic(setup: TrafficSetup): Traffic {
-  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], L = lanesIn(grip), Z = zonesIn(), P = L.pieces, seed = seedOf(setup.seed), W = routerOf(R, L);
+  const R = setup.roads, grip = GRIP[setup.conditions ?? "dry"], net = setup.net && fits(setup.net, R, grip), L = net?.lanes ?? lanesIn(grip), Z = net?.zones ?? zonesIn(), P = L.pieces, seed = seedOf(setup.seed), W = net?.router ?? routerOf(R, L);
   const cars: Car[] = [], byId = new Map<string, Car>(), facts: Fact[] = [], closed = new Set<number>(); let J = junctionsOf(R, L);
   const stats: Stats = { zones: 0, gave: 0, longestWait: 0, hard: 0, touches: 0, km: 0 };
   const holders: [Car[], Car[]][] = [];
   /** The network's next parcel in: its lanes and curves, its meeting places; the pieces whose places grew. */
   const take = () => { addLanes(R, L); const grew = addZones(R, L, Z); W.grow(); while (holders.length < Z.zones.length) holders.push([[], []]); stats.zones = Z.zones.length; J = junctionsOf(R, L); return grew; };
   const was = setup.kept === undefined ? undefined : JSON.parse(setup.kept, (_, v) => v === "Infinity" ? Infinity : v) as { roads: string; fills: number; steps: number; births: number; closed: number[]; cars: KeptCar[]; wake?: { rings: Ring[]; eyes: Eye[]; perM: number; most: number; cleared: number; lifted: number } };
+  if (net) {
+    if (was && was.fills !== L.fills) throw new Error("this drive was kept with other parcels than the net has");
+    while (holders.length < Z.zones.length) holders.push([[], []]); stats.zones = Z.zones.length;
+  }
   while (L.fills < (was ? was.fills : R.fills.length)) take();
   let steps = 0, births = 0, bodies: Car[] = [], onFoot: readonly Body[] = [];
   /** The vehicles, and everything else on the road. */
@@ -946,7 +962,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       c.levers = { steer, go }; if (go !== 0) c.free.stops = false; return undefined;
     },
     remove(id) { const c = need(id); if (typeof c === "string") return c; remove(c); return undefined; },
-    fill(parcel) { addRoads(R, parcel); fillAll(); },
+    fill(parcel) { if (net) throw new Error("this drive is on a net that was given: it takes no more roads"); addRoads(R, parcel); fillAll(); },
     wake(list, looks = []) { rings = list.map((g) => ({ ...g })); eyes = looks.map((g) => ({ ...g })); },
     get cleared() { return cleared; }, get lifted() { return lifted; },
     where(id) {
