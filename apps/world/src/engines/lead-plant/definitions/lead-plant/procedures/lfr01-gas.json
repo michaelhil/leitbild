@@ -1,0 +1,297 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-gas",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-GAS (abnormal response): for one LFR-01 unit at power, with moisture in the gas over the lead or the gas vent almost wide open.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-GAS Steam in the gas?" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure at power when the alarm \"Moisture in the gas\" or \"Gas vent almost wide open\" comes. It tells a leaking tube from a meter that is off and from too much argon. It ends with the leaking steam generator isolated, or with none. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/gas.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "Steam still comes in. Read the moisture twice, 1 minute apart. Steam still comes in IF the moisture rises AND hydrogen is above 10 ppm.",
+        "Gas pressure rises. IF the gas vent reaches 80% AND steam still comes in, THEN go to Step 6 now.",
+        "Reactor trips. IF the reactor trips by itself AND steam still comes in, THEN go to Step 6 now.",
+        "Reactor trips, no steam. IF the reactor trips by itself AND no more steam comes in, THEN go to LFR01-TRIP."
+      ]
+    }
+  },
+  "contains": {
+    "check-vent": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check that the gas pressure is held",
+        "does": ["Gas vent — BELOW 80% open."],
+        "otherwise": [
+          "1. Read the moisture twice, 1 minute apart. Read the hydrogen.",
+          "2. IF the moisture rises AND hydrogen is above 10 ppm, THEN go to Step 6 now.",
+          "3. IF the moisture does not rise OR hydrogen is below 10 ppm, THEN too much argon comes in. Isolate no steam generator.",
+          "4. Tell the person in charge that the argon valve sticks open. There is no control for it here. It is freed out in the plant, and you are told when that is done.",
+          "5. IF moisture is above 100 ppm, THEN go to Step 2 as well."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Gas vent, how far open", "variable": "vessel.argon-vent", "unit": "%" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" },
+            { "label": "Hydrogen in the gas over the lead", "variable": "vessel.hydrogen", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "gas-pressure-held": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Gas pressure held", "to": "../read-hydrogen" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Gas vent, how far open: below 80 %", "variable": "argon-vent", "unit": "%", "below": 80 },
+              "connected": ["../../../../plant/vessel"]
+            }
+          }
+        },
+        "too-much-argon-no-moisture": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Too much argon, no moisture", "ends": true } },
+        "too-much-argon-and-moisture-above": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Too much argon, and moisture above 100 ppm", "to": "../read-hydrogen" } },
+        "steam-still-comes-in": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "Steam still comes in", "to": "../trip-by-hand" } }
+      }
+    },
+    "read-hydrogen": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Read the hydrogen in the gas",
+        "does": ["Is hydrogen above 10 ppm?", "Is hydrogen lower than moisture?"],
+        "cautions": ["Steam that touches hot lead leaves some hydrogen. A meter that is off does not."],
+        "otherwise": [
+          "1. IF hydrogen is below 10 ppm AND moisture is below 1,000 ppm, THEN it is too early to tell. Look again after 2 minutes.",
+          "2. IF hydrogen is below 10 ppm AND moisture is above 1,000 ppm, THEN the moisture meter is off.",
+          "3. IF hydrogen is higher than moisture, THEN it was sent through the lead and tells nothing. Go on to the search."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Hydrogen in the gas over the lead", "variable": "vessel.hydrogen", "unit": "parts in a million" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "a-tube-leaks": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "A tube leaks", "to": "../search" } },
+        "too-early-to-tell": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Too early to tell", "to": "../read-hydrogen" } },
+        "the-meter-is-off": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "The meter is off", "to": "../meter" } },
+        "hydrogen-tells-nothing": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "Hydrogen tells nothing", "to": "../search" } }
+      }
+    },
+    "search": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Isolate one steam generator after the other",
+        "does": [
+          "Begin at once. Do not wait for the alarm \"Much moisture in the gas\".",
+          "Put \"Steam generator 1\" on \"Isolated\". Next time take 2, and so on up to 8.",
+          "Wait 2 minutes. Read the moisture. Read it again after 1 more minute.",
+          "Behind the leaking steam generator the moisture no longer rises.",
+          "Has the moisture stopped rising?"
+        ],
+        "cautions": [
+          "The eight switches \"Steam generator 1\" to \"Steam generator 8\" stand together in the panel \"LFR-01 controls\", under \"All controls\". Each also stands on the card of its steam generator pair.",
+          "A steam generator on \"Isolated\" takes about 8 MW off the output. The reactor stays on.",
+          "The button \"Log\" lists every steam generator that was isolated, with its time.",
+          "One that is put back needs about 5 minutes. Do not wait for it.",
+          "A leak leaves about 24 minutes from the alarm \"Much moisture in the gas\" to a vent at 80%.",
+          "Each one that is isolated warms the relief tank by 2°C. The alarm \"Relief tank warm\" can come."
+        ],
+        "otherwise": [
+          "1. IF the moisture still rises, THEN put this steam generator back on \"In service\". Write down that it is sound.",
+          "2. Do this step again with the next number.",
+          "3. IF all eight were tried AND moisture is below 5,000 ppm, THEN the moisture meter is off.",
+          "4. IF all eight were tried AND moisture is above 5,000 ppm, THEN go to Step 6."
+        ],
+        "reads": { "list": [{ "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }] }
+      },
+      "contains": {
+        "moisture-has-stopped-rising": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Moisture has stopped rising", "to": "../hold" } },
+        "it-still-rises-next-one": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "It still rises, next one", "to": "../search" } },
+        "all-eight-tried-the-meter-is": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "All eight tried, the meter is off", "to": "../meter" } },
+        "all-eight-tried-not-found": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "All eight tried, not found", "to": "../trip-by-hand" } }
+      }
+    },
+    "hold": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Leave the leaking steam generator isolated",
+        "does": [
+          "Leave the leaking steam generator on \"Isolated\". Put all others on \"In service\".",
+          "Leave \"Load asked for\" as it is. The output settles at about 50 MW by itself.",
+          "After 10 minutes, is the moisture lower than before?"
+        ],
+        "cautions": ["The moisture falls slowly, by about a quarter in 20 minutes. Its alarms stand for hours."],
+        "otherwise": ["1. IF the moisture rises again, THEN another tube leaks. Do Step 3 with the seven others."],
+        "reads": {
+          "list": [
+            { "label": "Steam generator 1, \"Isolated\" or \"In service\"", "variable": "sg1.isolate" },
+            { "label": "Steam generator 2, \"Isolated\" or \"In service\"", "variable": "sg2.isolate" },
+            { "label": "Steam generator 3, \"Isolated\" or \"In service\"", "variable": "sg3.isolate" },
+            { "label": "Steam generator 4, \"Isolated\" or \"In service\"", "variable": "sg4.isolate" },
+            { "label": "Steam generator 5, \"Isolated\" or \"In service\"", "variable": "sg5.isolate" },
+            { "label": "Steam generator 6, \"Isolated\" or \"In service\"", "variable": "sg6.isolate" },
+            { "label": "Steam generator 7, \"Isolated\" or \"In service\"", "variable": "sg7.isolate" },
+            { "label": "Steam generator 8, \"Isolated\" or \"In service\"", "variable": "sg8.isolate" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "moisture-falls": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Moisture falls", "ends": true } },
+        "moisture-rises-again": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Moisture rises again", "to": "../search" } }
+      }
+    },
+    "meter": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Have the moisture meter changed",
+        "does": [
+          "Put every steam generator on \"In service\".",
+          "Tell the person in charge that the moisture meter is off. There is no control for it here.",
+          "After the change, is moisture back at about 20 ppm?"
+        ],
+        "cautions": ["The meter is changed out in the plant. You are told when that is done."],
+        "otherwise": [
+          "1. Until the meter is changed, read the hydrogen every 5 minutes.",
+          "2. IF hydrogen goes above 10 ppm and was not sent through the lead, THEN a tube leaks as well."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Steam generator 1, \"Isolated\" or \"In service\"", "variable": "sg1.isolate" },
+            { "label": "Steam generator 2, \"Isolated\" or \"In service\"", "variable": "sg2.isolate" },
+            { "label": "Steam generator 3, \"Isolated\" or \"In service\"", "variable": "sg3.isolate" },
+            { "label": "Steam generator 4, \"Isolated\" or \"In service\"", "variable": "sg4.isolate" },
+            { "label": "Steam generator 5, \"Isolated\" or \"In service\"", "variable": "sg5.isolate" },
+            { "label": "Steam generator 6, \"Isolated\" or \"In service\"", "variable": "sg6.isolate" },
+            { "label": "Steam generator 7, \"Isolated\" or \"In service\"", "variable": "sg7.isolate" },
+            { "label": "Steam generator 8, \"Isolated\" or \"In service\"", "variable": "sg8.isolate" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" },
+            { "label": "Hydrogen in the gas over the lead", "variable": "vessel.hydrogen", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "meter-changed-moisture-at-about-20": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Meter changed, moisture at about 20 ppm", "ends": true } },
+        "not-changed-yet": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Not changed yet", "to": "../meter" } },
+        "a-tube-leaks-as-well": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "A tube leaks as well", "to": "../search" } }
+      }
+    },
+    "trip-by-hand": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Trip the reactor by hand",
+        "does": ["Trip the reactor by hand: \"Reactor trip\".", "Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "cautions": ["The trip alone does not end the leak. Go on to Step 7 at once."],
+        "otherwise": [
+          "1. IF it is less than 10 seconds after the trip, THEN wait and look again.",
+          "2. IF a bank stays out or the power stays above the limit, THEN tell the person in charge."
+        ],
+        "reads": {
+          "list": [{ "label": "All shutdown rods in", "variable": "core.rods-in" }, { "label": "Neutron power", "variable": "core.neutron-power", "unit": "%" }]
+        }
+      },
+      "contains": {
+        "reactor-shut-down": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Reactor shut down", "to": "../isolate-all" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "All shutdown rods in: yes", "variable": "rods-in", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Neutron power: below 5 %", "variable": "neutron-power", "unit": "%", "below": 5 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "power-above-the-limit": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Power above the limit: stop here", "ends": true } }
+      }
+    },
+    "isolate-all": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 7,
+        "label": "Isolate all eight steam generators",
+        "does": [
+          "Put all eight steam generators on \"Isolated\", one straight after the other.",
+          "Wait 2 minutes. Read the moisture. Read it again after 1 more minute.",
+          "Does the moisture fall?"
+        ],
+        "cautions": ["All eight on \"Isolated\" end the leak, and the bursting disc stays shut."],
+        "otherwise": [
+          "1. IF the moisture still rises, THEN see that all eight are on \"Isolated\".",
+          "2. IF it rises with all eight on \"Isolated\", THEN tell the person in charge."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Steam generator 1, \"Isolated\" or \"In service\"", "variable": "sg1.isolate" },
+            { "label": "Steam generator 2, \"Isolated\" or \"In service\"", "variable": "sg2.isolate" },
+            { "label": "Steam generator 3, \"Isolated\" or \"In service\"", "variable": "sg3.isolate" },
+            { "label": "Steam generator 4, \"Isolated\" or \"In service\"", "variable": "sg4.isolate" },
+            { "label": "Steam generator 5, \"Isolated\" or \"In service\"", "variable": "sg5.isolate" },
+            { "label": "Steam generator 6, \"Isolated\" or \"In service\"", "variable": "sg6.isolate" },
+            { "label": "Steam generator 7, \"Isolated\" or \"In service\"", "variable": "sg7.isolate" },
+            { "label": "Steam generator 8, \"Isolated\" or \"In service\"", "variable": "sg8.isolate" },
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }
+          ]
+        }
+      },
+      "contains": {
+        "moisture-falls": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Moisture falls", "to": "../two-back" } },
+        "moisture-still-rises": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Moisture still rises: stop here", "ends": true } }
+      }
+    },
+    "two-back": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 8,
+        "label": "Cool the lead with two sound steam generators",
+        "does": [
+          "Put one steam generator on \"In service\". Take one that Step 3 found sound.",
+          "Read the moisture after 1 minute. Then do the same with a second one.",
+          "Does the moisture still fall 1 minute after each?"
+        ],
+        "cautions": [
+          "With all eight isolated the cold pool warms by about 50°C in 10 minutes. Then it warms by about 20°C an hour.",
+          "The alarms for hot lead come at 480°C. They are to be expected here."
+        ],
+        "otherwise": [
+          "1. IF the moisture rises, THEN put the last one on \"Isolated\" again at once.",
+          "2. Do this step again with another one that Step 3 found sound.",
+          "3. IF no steam generator was found sound, THEN leave all eight isolated and tell the person in charge. The air takes heat too."
+        ],
+        "reads": { "list": [{ "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }] }
+      },
+      "contains": {
+        "two-sound-ones-cool-the-lead": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Two sound ones cool the lead", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-rods" }
+        },
+        "moisture-rises-take-another-one": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Moisture rises, take another one", "to": "../two-back" } },
+        "all-eight-stay-isolated": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "All eight stay isolated", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-rods" }
+        }
+      }
+    }
+  }
+}

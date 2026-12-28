@@ -1,0 +1,404 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-pumps",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-PUMPS (abnormal response): for one LFR-01 unit after a trip, with two or more lead pumps standing.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-PUMPS Lead pumps lost" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/pumps.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": ["Lead near freezing. IF lead anywhere goes below 350°C, OR a tube goes below 335°C, THEN go to Step 6 now. Do not wait there. Lead freezes at 327°C."]
+    }
+  },
+  "contains": {
+    "check-rods": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Check that the reactor is shut down",
+        "does": ["Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "otherwise": ["1. Trip the reactor by hand: \"Reactor trip\".", "2. Go to LFR01-TRIP, Step 1."],
+        "reads": {
+          "list": [{ "label": "All shutdown rods in", "variable": "core.rods-in" }, { "label": "Neutron power", "variable": "core.neutron-power", "unit": "%" }]
+        }
+      },
+      "contains": {
+        "reactor-shut-down": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Reactor shut down", "to": "../check-core" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "All shutdown rods in: yes", "variable": "rods-in", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Neutron power: below 5 %", "variable": "neutron-power", "unit": "%", "below": 5 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "reactor-not-shut-down": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Reactor not shut down", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-rods" }
+        }
+      }
+    },
+    "check-core": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Check that the core is cooled without pumps",
+        "does": ["Hottest cladding — BELOW 600°C.", "Lead leaving the core — BELOW 590°C."],
+        "cautions": ["Lead now moves by its own warmth. In the first minute the cladding may touch 600°C. Then it cools."],
+        "otherwise": [
+          "1. IF it is less than 2 minutes after the pumps stopped, THEN wait and look again.",
+          "2. IF a limit is still passed, THEN go on without delay and tell the person in charge. Starting the pumps is the remedy."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Hottest cladding", "variable": "core.cladding-temperature", "unit": "K" },
+            { "label": "Lead leaving the core", "variable": "core.outlet-temperature", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "core-cooled": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Core cooled", "to": "../check-air" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Hottest cladding: below 600 °C (873.15 K)", "variable": "cladding-temperature", "unit": "K", "below": 873.15 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead leaving the core: below 590 °C (863.15 K)", "variable": "outlet-temperature", "unit": "K", "below": 863.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "core-too-hot": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Core too hot", "to": "../check-buses" } }
+      }
+    },
+    "check-air": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Check that the air takes heat",
+        "does": ["Air dampers — AT LEAST 95% open."],
+        "cautions": ["While a lead pump stands, its steam generator takes no feedwater. With all pumps standing only the air cools."],
+        "otherwise": [
+          "1. Set \"Air dampers open\" to 100%.",
+          "2. IF the dampers do not follow, THEN go on without delay. Without a lead pump the cladding passes 600°C after about 5 hours."
+        ],
+        "reads": { "list": [{ "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" }] }
+      },
+      "contains": {
+        "dampers-open": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Dampers open", "to": "../check-buses" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Air dampers, how far open: at least 95 %", "variable": "position", "unit": "%", "at least": 95 },
+              "connected": ["../../../../plant/dmp"]
+            }
+          }
+        },
+        "dampers-stay-shut": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Dampers stay shut", "to": "../check-buses" } }
+      }
+    },
+    "check-buses": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check that both buses have power",
+        "does": ["Both buses — POWERED."],
+        "cautions": ["Bus A feeds pumps 1, 3, 5 and 7. Bus B feeds pumps 2, 4, 6 and 8.", "A start that was given up does not count: go by the trip before it."],
+        "otherwise": [
+          "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
+          "2. IF one bus stays dead, THEN go on with the pumps of the other.",
+          "3. IF both buses stay dead, THEN stay at this step. Look at Step 2 every 15 minutes.",
+          "4. IF both buses stay dead and the trip was two days or more ago, THEN go to LFR01-NOPOWER."
+        ],
+        "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
+      },
+      "contains": {
+        "both-buses-have-power": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Both buses have power", "to": "../start-pumps" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus A: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busa"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Power on bus B: yes", "variable": "energized", "is true": true },
+              "connected": ["../../../../plant/busb"]
+            }
+          }
+        },
+        "one-bus-stays-dead": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "One bus stays dead", "to": "../start-pumps" } },
+        "both-buses-stay-dead": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Both buses stay dead", "to": "../check-buses" } },
+        "both-buses-dead-two-days-or": {
+          "of": "tools/procedure/way",
+          "parameters": {
+            "number": 4,
+            "label": "Both buses dead, two days or more after the trip",
+            "goes on in": "LFR01-NOPOWER No power, hold the lead with the dampers, at the step set-dampers"
+          }
+        }
+      }
+    },
+    "start-pumps": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Start the lead pumps",
+        "does": [
+          "Look for the alarm \"tube broken\". IF the pump of that steam generator stands, THEN leave it off.",
+          "Start each other pump that stands: put \"Lead pump\" with its number on \"Run\".",
+          "Start all that can start, one straight after the other.",
+          "All eight lead pumps, motor — ON."
+        ],
+        "cautions": [
+          "The eight switches \"Lead pump 1\" to \"Lead pump 8\" stand together in the panel \"LFR-01 controls\", under \"Lead pumps\". Each also stands on the card of its pump pair."
+        ],
+        "otherwise": [
+          "1. IF a start is refused, THEN read why. The lead behind that steam generator is below 350°C.",
+          "2. Leave that pump off until its lead is warmer. Then try again.",
+          "3. IF no pump can be started, THEN stay at this step. Look at Step 2 and Step 3 every 15 minutes."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Steam generator 1 shut off for a broken tube", "variable": "sg1.tube-break" },
+            { "label": "Steam generator 2 shut off for a broken tube", "variable": "sg2.tube-break" },
+            { "label": "Steam generator 3 shut off for a broken tube", "variable": "sg3.tube-break" },
+            { "label": "Steam generator 4 shut off for a broken tube", "variable": "sg4.tube-break" },
+            { "label": "Steam generator 5 shut off for a broken tube", "variable": "sg5.tube-break" },
+            { "label": "Steam generator 6 shut off for a broken tube", "variable": "sg6.tube-break" },
+            { "label": "Steam generator 7 shut off for a broken tube", "variable": "sg7.tube-break" },
+            { "label": "Steam generator 8 shut off for a broken tube", "variable": "sg8.tube-break" },
+            { "label": "Lead pump 1, motor on", "variable": "lp1.driven" },
+            { "label": "Lead pump 2, motor on", "variable": "lp2.driven" },
+            { "label": "Lead pump 3, motor on", "variable": "lp3.driven" },
+            { "label": "Lead pump 4, motor on", "variable": "lp4.driven" },
+            { "label": "Lead pump 5, motor on", "variable": "lp5.driven" },
+            { "label": "Lead pump 6, motor on", "variable": "lp6.driven" },
+            { "label": "Lead pump 7, motor on", "variable": "lp7.driven" },
+            { "label": "Lead pump 8, motor on", "variable": "lp8.driven" },
+            { "label": "Lead behind steam generator 1", "variable": "sg1.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 2", "variable": "sg2.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 3", "variable": "sg3.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 4", "variable": "sg4.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 5", "variable": "sg5.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 6", "variable": "sg6.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 7", "variable": "sg7.lead-outlet-temperature", "unit": "K" },
+            { "label": "Lead behind steam generator 8", "variable": "sg8.lead-outlet-temperature", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "all-pumps-run": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "All pumps run", "to": "../check-cooling" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 1, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp1"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 2, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp2"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 3, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp3"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 4, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp4"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 5, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp5"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 6, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp6"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 7, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp7"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Lead pump 8, motor on: yes", "variable": "driven", "is true": true },
+              "connected": ["../../../../plant/lp8"]
+            }
+          }
+        },
+        "some-pumps-run": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Some pumps run", "to": "../check-cooling" } },
+        "no-pump-runs": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "No pump runs", "to": "../start-pumps" } }
+      }
+    },
+    "check-cooling": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 6,
+        "label": "Check that the lead now cools slowly enough",
+        "does": [
+          "Wait 5 minutes. For so long the lead may still warm.",
+          "Change of all lead in an hour — AT LEAST -45°C.",
+          "Coldest lead anywhere — AT LEAST 380°C.",
+          "Tubes of all eight steam generators, coldest surface — AT LEAST 335°C."
+        ],
+        "cautions": ["Feedwater comes back by itself once a pump runs."],
+        "otherwise": [
+          "1. IF a feedwater valve does not follow, THEN put its steam generator on \"Isolated\".",
+          "2. IF you have just isolated one, THEN wait 3 minutes. Its tubes first get up to 10°C colder, then warmer.",
+          "3. IF the coldest lead still falls, THEN put \"Feedwater\" by hand and set \"Feedwater asked for\" lower, or to 0%.",
+          "4. Stay at this step until the coldest lead rises."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Change of all lead in an hour, minus is colder", "variable": "cold.change-per-hour", "unit": "dK" },
+            { "label": "Coldest lead anywhere", "variable": "cold.coldest-lead", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 1", "variable": "sg1.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 2", "variable": "sg2.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 3", "variable": "sg3.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 4", "variable": "sg4.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 5", "variable": "sg5.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 6", "variable": "sg6.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 7", "variable": "sg7.coldest-tube-temperature", "unit": "K" },
+            { "label": "Coldest tube surface of steam generator 8", "variable": "sg8.coldest-tube-temperature", "unit": "K" }
+          ]
+        }
+      },
+      "contains": {
+        "lead-cools-slowly-enough": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Lead cools slowly enough", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-heat" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Change of all lead in an hour, minus is colder: at least -45 °C", "variable": "change-per-hour", "unit": "dK", "at least": -45 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Coldest lead anywhere: at least 380 °C (653.15 K)", "variable": "coldest-lead", "unit": "K", "at least": 653.15 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 1: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg1"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 2: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg2"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 3: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg3"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 4: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg4"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 5: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg5"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 6: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg6"]
+            },
+            "check-09": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 7: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg7"]
+            },
+            "check-10": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Coldest tube surface of steam generator 8: at least 335 °C (608.15 K)",
+                "variable": "coldest-tube-temperature",
+                "unit": "K",
+                "at least": 608.15
+              },
+              "connected": ["../../../../plant/sg8"]
+            }
+          }
+        },
+        "lead-too-cold-and-it-rises": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Lead too cold, and it rises again", "goes on in": "LFR01-TRIP After a reactor trip, at the step check-heat" }
+        },
+        "lead-too-cold-and-it-falls": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Lead too cold, and it falls on", "to": "../check-cooling" } }
+      }
+    }
+  }
+}
