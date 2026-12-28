@@ -7,11 +7,12 @@ import type { Answer, Done, Line, Seen } from './form.ts'
 import type { LookSent, Told } from './given.ts'
 import type { Inside, OpenLook, ToldOnce } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { addLine, heardOf, lastLine, linesTold, toldOne } from './lines.ts'
+import { LAST, addLine, heardOf, lastLine, linesTold, toldOne } from './lines.ts'
 import { faultsNow, notSeen, roleFor, seenFrom } from './look.ts'
 import { inScenario, isIn } from './names.ts'
 import { type Rights, hasTaken, rightsOf } from './rights.ts'
 import { asText } from './text.ts'
+import { undoneBy } from './undone.ts'
 import type { Who } from './whole.ts'
 
 type Tree = { [name: string]: unknown; contains?: { [name: string]: Tree | null } }
@@ -92,10 +93,11 @@ export const openLook = (on: Inside, who: Who, sent: LookSent, told: Told | unde
   if (not !== undefined) return not
   if (told === undefined) return no('server', 'A look stays open only where later answers can be sent.',
     'Look again with "since", the number of the last line you were told.')
-  const lines = rights.sees(component) ? linesTold(on, role, rights.sees, component, sent.since) : [], faults = component === '/'
+  const lines = rights.sees(component) ? linesTold(on, role, rights.sees, component, sent.since, sent.undone) : [], faults = component === '/'
     ? faultsNow(on, rights.sees) : []
   const open: OpenLook = { who, role: sent.from!, component, told, before: new Map(), n: (lines[0]?.n ?? on.count + 1) - 1, time: on.time,
-    text: sent.as === 'text', isNew: true }
+    // Where fewer than the last so many counted, it was told all there are.
+    first: sent.since !== undefined ? sent.since + 1 : lines.length < LAST ? 0 : lines[0]!.n, undone: on.undone, text: sent.as === 'text', isNew: true }
   const first = nextOf(on, open, [...allNow(on, component, rights, new Map())].map(([name, one]) => [name, whole(one), one]), lines)
   if (!until?.aborted) on.openLooks.add(open)
   return { ...first, ...(first.written === undefined ? { written: [] } : {}), ...(faults.length > 0 ? { faults } : {}) }
@@ -116,7 +118,13 @@ export const tellOpen = (on: Inside): void => {
     if (open.isNew) { open.isNew = false; continue }
     const { component } = open, found = roleFor(on, open.who.agent, open.role), not = 'done' in found ? howLost(on, open, found) : notSeen(on, found.rights, component)
     if ('done' in found || not !== undefined) { on.openLooks.delete(open); open.told(not!); continue }
-    const { role, rights } = found
+    const { role, rights } = found, upTo = open.n, had = open.undone, isOther = (line: Line): boolean => line.n > upTo || undoneBy(had, line.n) !== line.undone
+    // Set back or forward again, it is told those lines again that count now and did not, or the other way round (92).
+    if (had !== on.undone) {
+      open.undone = on.undone
+      const again = rights.sees(component) ? linesTold(on, role, rights.sees, component, open.first - 1).find(isOther) : undefined
+      if (again !== undefined) open.n = Math.min(upTo, again.n - 1)
+    }
     for (let more = true; more;) {
       const { before } = open, now = allNow(on, component, rights, before), changed: Entry[] = []
       for (const [name, one] of now) {
@@ -128,7 +136,7 @@ export const tellOpen = (on: Inside): void => {
       // Of what went, only the outermost is told: with it goes everything in it.
       for (const name of before.keys()) if (!now.has(name) && !changed.some(([other, told]) => told === null && isIn(name, other)))
         changed.push([name, null])
-      const written = open.n === on.count || !rights.sees(component) ? [] : linesTold(on, role, rights.sees, component, open.n)
+      const written = open.n === on.count || !rights.sees(component) ? [] : linesTold(on, role, rights.sees, component, open.n).filter(isOther)
       if (changed.length === 0 && written.length === 0 && open.time === on.time) { open.before = now, open.n = on.count; break }
       const answer = nextOf(on, open, changed, written)
       more = answer.cut !== undefined

@@ -27,7 +27,10 @@ export type Given = {
 }
 
 /** What a look that stays open has told since the view was last told. */
-export type Told = Changes & { readonly written: readonly Line[] }
+export type Told = Changes & {
+  /** The lines that are new. Those told again since they count now, or do not count any more, are only in what the watch holds. */
+  readonly written: readonly Line[]
+}
 /** What a role sees, held as it is now. */
 export type Watch = {
   readonly from: string
@@ -41,7 +44,8 @@ export type Watch = {
   readonly time: number
   readonly n: number
   readonly components: ReadonlyMap<string, Held>
-  /** What was written down, in the order of the numbers, as far as this role was told: the newest `HOLDS` lines. */
+  /** What was written down, in the order of the numbers, as far as this role was told: of the newest `HOLDS` lines those that count, or all
+   *  where the view asked for the undone ones too, each with its `undone`. */
   readonly lines: readonly Line[]
   /** What the looks say is wrong: links that lead nowhere, engines that stand. */
   readonly faults: readonly AnswerFault[]
@@ -57,10 +61,10 @@ export type InSession = {
   /** The roles of the session, and who may take each (86). */
   roles(): Promise<Answer>
   /** One look, answered once (90). */
-  look(from: string, more?: Pick<LookMessage, 'component' | 'word' | 'since' | 'as' | 'after'>): Promise<Answer>
+  look(from: string, more?: Pick<LookMessage, 'component' | 'word' | 'since' | 'undone' | 'as' | 'after'>): Promise<Answer>
   /** Holds open what the role sees. `told` is called with each change, and with none of them where only the time or `is` is otherwise.
-   *  With `component`, only that one is watched. */
-  watch(from: string, told: (told: Told) => void, component?: string): Promise<Watch | Refused>
+   *  With `component`, only that one is watched. `undone`: the lines that do not count now are told too. */
+  watch(from: string, told: (told: Told) => void, component?: string, undone?: true): Promise<Watch | Refused>
   /** Requests an action of a component, from a role or, for take, leave and end, with none. Requests are sent in the order given. */
   request(from: string | undefined, component: string, action: string, sent?: Named<Data>, more?: RequestMore): Promise<Answer>
   /** Requests an action that stays open; `told` is given each answer to it. */
@@ -92,6 +96,8 @@ const SENDS = 3
 const LONGEST = 30
 const NONE: Told = { came: [], went: [], changed: [], written: [] }
 const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
+/** Whether both are the same line, also where one of them counts and the other does not. */
+export const isLine = ({ undone: _a, ...one }: Line, { undone: _b, ...other }: Line): boolean => same(one, other)
 const words = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure))
 /** The one component a look told, and undefined where it was refused or told a list. */
 export const seenIn = (answer: Answer): Seen | undefined =>
@@ -153,14 +159,14 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
   const session = (name: string): InSession => {
     let last: Promise<unknown> = Promise.resolve()
 
-    const watch: InSession['watch'] = async (from, told, component) => {
+    const watch: InSession['watch'] = async (from, told, component, undone) => {
       const first: Answer = component === undefined ? await whole({ do: 'look', session: name, from }) : { done: true, seen: [{ name: component }] }
       if (!first.done) return first
       // A look that stays open is of one component (forms 10): here one for each place the role sees, but none inside another.
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
       type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void; rests?: true }
       const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
-      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, lines: [] as readonly Line[], closed: false }
+      const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, all: [] as readonly Line[], lines: [] as readonly Line[], closed: false }
       /** What the view was told last, and the lines it is still to be told. */
       let known: ReadonlyMap<string, Held> = held.components, untold: readonly Line[] = []
 
@@ -173,17 +179,22 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         known = now, untold = []
         told({ ...NONE, ...changes, written: lines })
       }
+      const isTold = (line: Line): boolean => undone === true || line.undone === undefined
       /** Holds lines it has not yet, and gives those. After a break the server tells all it has written since `anew`, and that stands in the
        *  place of what was held: a server that ended hard goes on from what it wrote last, and numbers come again (forms 7). */
       const writes = (place: Place, lines: readonly Line[], anew?: number): readonly Line[] => {
-        const own = held.lines.filter(line => inside(line.component, place.name)), has = new Map(own.map(line => [line.n, line]))
-        const written = lines.filter(line => { const old = has.get(line.n); return old === undefined || (anew !== undefined && !same(old, line)) })
-        const stay = anew === undefined ? held.lines : held.lines.filter(line => line.n <= anew || !inside(line.component, place.name))
-        if (written.length > 0 || anew !== undefined) held.lines = [...stay, ...(anew === undefined ? written : lines)].sort((a, b) => a.n - b.n).slice(-HOLDS)
-        return written
+        const has = new Map(held.all.filter(line => inside(line.component, place.name)).map(line => [line.n, line])), now = new Map(lines.map(line => [line.n, line]))
+        const written = [...now.values()].filter(line => { const old = has.get(line.n); return old === undefined || (anew !== undefined && !isLine(old, line)) })
+        // A line told again under its number stands in the place of the old one: it counts now, or does not any more (forms 11).
+        const stay = held.all.filter(line => !now.has(line.n) && (anew === undefined || line.n <= anew || !inside(line.component, place.name)))
+        if (lines.length > 0 || anew !== undefined) {
+          held.all = [...stay, ...now.values()].sort((a, b) => a.n - b.n).slice(-HOLDS)
+          held.lines = held.all.filter(isTold)
+        }
+        return written.filter(isTold)
       }
       /** The first line of a place that is held. After a break the look begins with it: told as it is held, all after it is told too. */
-      const firstOf = (place: Place): Line | undefined => held.lines.find(line => inside(line.component, place.name))
+      const firstOf = (place: Place): Line | undefined => held.all.find(line => inside(line.component, place.name))
       const open = (place: Place, tries: number, opened: () => void, whole = false): void => {
         const anchor = whole ? undefined : firstOf(place), since = place.use === undefined ? undefined : anchor === undefined ? 0 : anchor.n - 1
         /** `begins`: no answer came yet; `first`: the first is not whole yet. */
@@ -196,7 +207,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           opened()
           void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (held.closed) return; if (resting === 'closed' && place.use !== undefined) place.rests = true; else open(place, tries + 1, opened) })
         }
-        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(since === undefined ? {} : { since }) }, answer => {
+        const { close } = transport.open({ do: 'look', session: name, from, component: place.name, open: true, ...(since === undefined ? {} : { since }), ...(undone ? { undone } : {}) }, answer => {
           if (held.closed || place.is !== 'open') return
           if (!answer.done) {
             place.close()
@@ -216,7 +227,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           // An answer too long for one comes in several, each but the last with `cut`: the view is told when all of it is here (forms 11).
           if (answer.cut !== undefined) return
           // Where the line held first is another now, or is not there, more before it may be too: all of it is looked at anew.
-          if (first && anchor !== undefined && since !== undefined && !same(came[0], anchor)) {
+          if (first && anchor !== undefined && since !== undefined && !(came[0] !== undefined && isLine(came[0], anchor))) {
             place.close()
             return open(place, tries, opened, true)
           }

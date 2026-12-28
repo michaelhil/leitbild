@@ -89,3 +89,17 @@ test('a look at the log tells how the frequency ran', async () => {
   expect(frequencies(told)).toEqual(ran.slice(1))
   expect(told.every(line => line.component === '/grid')).toBe(true)
 })
+test('in a session that was set back the log goes on from the last line that counts, with no gap and no line of what is undone (76)', async () => {
+  const { act, look, session } = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency'], back: 100 } } }, { code: { log } })
+  await session.pass(3)
+  expect(await session.keepItself(11)).toEqual([])
+  const before = (await look('/flow log')).written!
+  await act('/grid', 'trip'); await session.pass(30)
+  expect(await act('/', 'set', { of: 'session/try-1/time 3' })).toMatchObject({ done: true, now: { session: { time: 3 } } })
+  expect((await look('/flow log')).written).toEqual(before)
+  await act('/grid', 'trip'); await session.pass(2)
+  const counts = (await look('/flow log')).written!.map(line => line.time as number)
+  expect(counts.slice(0, before.length)).toEqual(before.map(line => line.time as number))
+  expect(Math.max(...counts)).toBeGreaterThan(3)
+  expect(Math.max(...counts)).toBeLessThan(5)
+})

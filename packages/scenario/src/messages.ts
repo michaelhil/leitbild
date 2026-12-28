@@ -12,7 +12,7 @@ export type LookAtDefinitionsMessage = { readonly do: 'look at definitions'; rea
 export type StartMessage = { readonly do: 'start'; readonly scenario: string }
 export type LookMessage = {
   readonly do: 'look'; readonly session?: string; readonly from?: string; readonly component?: string; readonly word?: string
-  readonly since?: number; readonly as?: 'text'; readonly open?: true; readonly after?: string
+  readonly since?: number; readonly undone?: true; readonly as?: 'text'; readonly open?: true; readonly after?: string
 }
 export type RequestMessage = {
   readonly do: 'request'; readonly session: string; readonly from?: string; readonly component: string; readonly action: string
@@ -56,11 +56,11 @@ export const checkSent = (name: SessionAction, x: unknown): Checked<unknown> => 
 const lookAtDefinitions = shape<LookAtDefinitionsMessage>({ do: oneOf('look at definitions'), name: definitionName, word: text, after: text }, ['do'])
 const start = shape<StartMessage>({ do: oneOf('start'), scenario: definitionName }, ['do', 'scenario'])
 const look = shape<LookMessage>({
-  do: oneOf('look'), session: part, from: fullComponentName, component: fullComponentName, word: text, since: whole, as: oneOf('text'),
+  do: oneOf('look'), session: part, from: fullComponentName, component: fullComponentName, word: text, since: whole, undone: yes, as: oneOf('text'),
     open: yes, after: text,
 }, ['do'], (read, here, faults) => {
   if (read.from !== undefined && read.session === undefined) wrong(faults, here, '"from" names a role of a session: say "session" too')
-  for (const name of ['component', 'word', 'since', 'open'] as const) if (read[name] !== undefined && read.from === undefined)
+  for (const name of ['component', 'word', 'since', 'undone', 'open'] as const) if (read[name] !== undefined && read.from === undefined)
     wrong(faults, here, `"${name}" is said from a role: say "from" too`)
   if (read.open === true && read.component === undefined) wrong(faults, here, 'a look that stays open names one "component"')
   if (read.component !== undefined && read.word !== undefined) wrong(faults, here, 'a look names a component, or a word: not both')

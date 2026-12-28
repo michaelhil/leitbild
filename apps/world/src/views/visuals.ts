@@ -1,7 +1,7 @@
 // How a view shows a component is said in its visuals, by the sort of view (109): this reads them, and says data as words.
 // Every view uses it, a page as a text does.
 
-import type { Data, Definition, Line, Spec, Visual } from '@leitbild/scenario'
+import { type Data, type Definition, type Line, type Spec, type Visual, keptTime, timeInWords } from '@leitbild/scenario'
 import { type Held, asSentence } from '@leitbild/view'
 
 /** The visual of a definition for one sort of view. Undefined: the view shows what the component means (110). */
@@ -43,11 +43,22 @@ export const inWords = (data: Data | undefined, unit?: string): string => {
   return JSON.stringify(data)
 }
 
-/** One line as words (62, 67). What an agent sent stands as data. */
-export const lineInWords = (line: Line): string => {
+const scenarioOf = (name: string | undefined): string | undefined => name?.split('#')[0]
+/** Of a line by which the session was set back to what it kept, or forward again: the time it went to, and the time it was (76). */
+export const wentTo = ({ component, action, with: sent, answer, tried, time }: Line): { readonly to: number; readonly was: number } | undefined => {
+  if (component !== '/' || action !== 'set' || typeof sent?.of !== 'string' || keptTime(sent.of) === undefined || answer?.done !== true || tried) return undefined
+  const to = answer.now?.session?.time
+  return to === undefined ? undefined : { to, was: answer.was?.session?.time ?? time }
+}
+/** One line as words (62, 67). What an agent sent stands as data; that the session was set back is said as such (76). `now`: the time it
+ *  is, so that a time of another day has its day. */
+export const lineInWords = (line: Line, date?: string, now?: number): string => {
   const { by, from, action, with: sent = {}, answer } = line
   if (action === undefined) return `${line.component}: ${Object.entries(line.variables ?? {}).map(([name, data]) => `${name} ${inWords(data)}`).join(', ')}`
   const what = Object.keys(sent).length > 0 ? ` with ${JSON.stringify(sent)}` : '', who = [by, from === undefined ? undefined : `from ${from}`].filter(word => word !== undefined).join(' ')
+  const isDone = answer?.done === true && line.tried === undefined
+  const again = isDone && line.component === '/' && action === 'set' && Object.keys(sent).join() === 'of' && scenarioOf(answer.now?.of) !== undefined && scenarioOf(answer.now?.of) === scenarioOf(answer.was?.of)
+  const went = wentTo(line), does = went !== undefined ? `went ${went.to > went.was ? 'forward again' : 'back'} to ${timeInWords(went.to, date, now)}` : again ? 'started again' : `${action}${what}`
   const how = answer === undefined ? '' : answer.done ? (line.tried ? ' It was tried: it would be done.' : '') : ` ${line.tried ? 'It was tried. ' : ''}Refused: ${asSentence(answer.why)}`
-  return `${line.component}: ${action}${what}${who === '' ? '' : `, requested by ${who}`}.${how}`
+  return `${line.component}: ${does}${who === '' ? '' : `, requested by ${who}`}.${how}`
 }

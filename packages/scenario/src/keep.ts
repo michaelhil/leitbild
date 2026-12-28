@@ -15,6 +15,8 @@ import { inScenario, isIn, nameFrom, scenarioOf } from './names.ts'
 import { nearIn } from './near.ts'
 import { type Rights, withNames } from './rights.ts'
 import { type Spec, sortOf } from './spec.ts'
+import { timeInWords } from './text.ts'
+import { allMarked } from './undone.ts'
 import type { Who } from './whole.ts'
 
 /** `sent`: as a request can say it. `kept`: with the time engines have computed to. `rests`: with everything only a session writes. */
@@ -130,12 +132,12 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     return no('name', `The session keeps itself under session/${on.name}/time and a number: no agent keeps under such a name.`, 'Give it another name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
   const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
-    w = await writing(on, 'kept', root, log => (rights.sees(log) ? chosen(on.logs.read(log), how, on.time) : []))
-  const lines = chosen(on.lines, how, on.time).flatMap(line => toldOne(on, line, role, rights.sees)
+    w = await writing(on, 'kept', root, log => (rights.sees(log) ? allMarked(on.undone, chosen(on, on.logs.read(log), how)) : []))
+  const lines = chosen(on, on.lines, how).flatMap(line => toldOne(on, line, role, rights.sees)
     ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
   const written = tidy<Definition>({
     ...await definitionOf(w, sent.as, sent.means), for: sent.for === undefined || sent.for.length === 0 ? undefined : sent.for,
-    session: root === '/' ? await sessionOf(on, w.of.get('/')!) : undefined, written: lines.length > 0 ? lines : undefined,
+    session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!), ...(own ? { 'last line': on.count } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
   })
   const { faults } = checkDefinition(written)
   if (faults !== undefined) return no('data', `It cannot be written: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`,
@@ -156,14 +158,15 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
 export const ofItself = async (on: Inside): Promise<Definition> => {
   const w = await writing(on, 'kept', '/'), time = Math.floor(on.time)
   return tidy<Definition>({
-    ...await definitionOf(w, `session/${on.name}/time ${time}`, `The session ${on.name} as it was at ${time} s.`), session: await sessionOf(on, w.of.get('/')!),
+    ...await definitionOf(w, `session/${on.name}/time ${time}`, `The session ${on.name} as it was at ${timeInWords(time, on.says.date)}.`),
+    session: { ...await sessionOf(on, w.of.get('/')!), 'last line': on.count },
   })
 }
 /** The whole session, for when it rests (78). */
 export const atRest = async (on: Inside): Promise<Definition> => {
-  const w = await writing(on, 'rests', '/', log => on.logs.read(log))
+  const w = await writing(on, 'rests', '/', log => allMarked(on.undone, on.logs.read(log)))
   return tidy<Definition>({
-    ...await definitionOf(w, `session/${on.name}`, `The session ${on.name}, at rest.`), written: on.lines.length > 0 ? on.lines : undefined,
+    ...await definitionOf(w, `session/${on.name}`, `The session ${on.name}, at rest.`), written: on.lines.length > 0 ? allMarked(on.undone, on.lines) : undefined,
     session: { ...on.says, time: on.time, speed: on.speed, 'started by': on.startedBy, 'first line': on.firstLine },
   })
 }

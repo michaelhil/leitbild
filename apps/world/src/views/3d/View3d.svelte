@@ -109,7 +109,7 @@
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   // Looked at again when an earlier time is told, since the session may be of another day then, and once a minute.
   const earlier = hearsEarlier(), again = (): void => { const from = untrack(() => watches[0]?.from); if (from !== undefined) void lookAround(from) }
-  $effect(() => { if (earlier(watches.length === 0 ? undefined : time)) again() })
+  $effect(() => { if (earlier(watches.length === 0 ? undefined : time) !== undefined) again() })
   $effect(() => { const every = setInterval(again, LOOKS_AGAIN); return () => clearInterval(every) })
   $effect(() => {
     if (place === undefined) return

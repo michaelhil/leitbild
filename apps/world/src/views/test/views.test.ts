@@ -244,6 +244,13 @@ test('words for the time and for a line', () => {
   expect([timeInWords(0, newYear, 7200), timeInWords(7200, newYear, 0), timeInWords(0, newYear, 3599)]).toEqual(['31 Dec 2026 23:00:00', '1 Jan 2027 01:00:00', '23:00:00'])
   expect(timeInWords(3 * day + 5, undefined, 0)).toBe('3 d 00:00:05')
   expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
+  // A session set back says to when, and not what was sent (76); refused or tried it is as any other line.
+  const goes = { n: 9, time: 500, component: '/', by: 'person one', from: '/instructor', action: 'set', with: { of: 'session/ab/time 240' } }, date = '2027-01-12T07:00:00+01:00'
+  const to = (now: number, was: number) => ({ ...goes, time: was, answer: { done: true as const, now: { session: { time: now } }, was: { session: { time: was } } } })
+  expect(lineInWords(to(240, 500.25), date, 240)).toBe('/: went back to 07:04:00, requested by person one from /instructor.')
+  expect(lineInWords(to(500, 240), date, 500)).toBe('/: went forward again to 07:08:20, requested by person one from /instructor.')
+  expect(lineInWords({ ...to(240, 500), tried: true }, date)).toContain('set with {"of"')
+  expect(lineInWords({ ...goes, with: { of: 'site/town' }, answer: { done: true, now: { of: 'site/town#1' }, was: { of: 'site/town#1' } } })).toBe('/: started again, requested by person one from /instructor.')
 })
 
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })

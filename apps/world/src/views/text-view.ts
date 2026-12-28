@@ -5,8 +5,8 @@
 //
 // No name has a colon, so a line reads one way.
 
-import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, same, timeInWords } from '@leitbild/scenario'
-import { type Client, type Held, namesIn, placeOf, saidBy } from '@leitbild/view'
+import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, timeInWords } from '@leitbild/scenario'
+import { type Client, type Held, isLine, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
 import { dataOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
 
@@ -86,20 +86,20 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
       const day = await dayFrom(from), now = answer.time ?? 0
       if ('done' in day) return saidBy(day)
       if (rest === '') return `Time ${timeInWords(now, day.date)}. You see: ${namesIn(answer).join(', ')}`
-      const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line)}`)
+      const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line, day.date, now)}`)
       return [`Time ${timeInWords(now, day.date)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of), day.date, now), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
     }
     if (word === 'lines') {
       // The look begins with the line told last. Where that is another line now, the server had ended hard and went on from what it wrote
       // last, and numbers came again (forms 7): then every line is told again.
-      const answer = await session.look(from, { since: told === undefined ? 0 : told.n - 1 }), goesOn = answer.done && same(answer.written?.[0], told)
+      const answer = await session.look(from, { since: told === undefined ? 0 : told.n - 1 }), first = answer.done ? answer.written?.[0] : undefined, goesOn = told !== undefined && first !== undefined && isLine(first, told)
       if (!answer.done) return saidBy(answer)
       const day = await dayFrom(from)
       if ('done' in day) return saidBy(day)
       if (told !== undefined && !goesOn) { told = undefined; return `The session went on from an earlier time. Its lines again:\n${await enter('lines')}` }
       const lines = (answer.written ?? []).slice(told === undefined ? 0 : 1)
       told = lines.at(-1) ?? told
-      return lines.map(line => `${line.n}  ${timeInWords(line.time, day.date, answer.time)}  ${lineInWords(line)}`).join('\n') || 'Nothing since.'
+      return lines.map(line => `${line.n}  ${timeInWords(line.time, day.date, answer.time)}  ${line.undone === undefined ? '' : 'undone  '}${lineInWords(line, day.date, answer.time)}`).join('\n') || 'Nothing since.'
     }
     if (component === undefined || action === '') return `Not understood: ${quoted(typed)}.\n${HELP}`
     let sent: Named<Data> | undefined

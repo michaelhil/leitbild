@@ -47,12 +47,15 @@ export type RoleForm = {
   readonly away?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
-/** What stands under `session`: it holds where the scenario is the one that was requested. The last four are written by the
+/** What stands under `session`: it holds where the scenario is the one that was requested. The last five are written by the
  *  session only: who started it, how fast the time runs now, the number of the first line it wrote itself, and the times it can be set back to. */
 export type SessionForm = {
   readonly time?: number; readonly speed?: number; readonly date?: string; readonly 'when left'?: WhenLeft
   readonly 'keep writes'?: 'all' | 'none' | number; readonly limits?: Limits
-  readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number; readonly 'goes back to'?: readonly number[]
+  readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number
+  /** Of what is kept under the session's name: the number of the last line then. No look tells it. */
+  readonly 'last line'?: number
+  readonly 'goes back to'?: readonly number[]
 }
 /** A use says only what differs from its definition (16). In `contains`, null says that a component is not there (17). */
 export type Use = {
@@ -87,6 +90,8 @@ export type Line = {
   readonly through?: string; readonly once?: string; readonly tried?: true; readonly variables?: Named<Data>
   /** Of a later refusal (100): the number of the line of the request that is refused. */
   readonly refuses?: number
+  /** It does not count now, for the session was set back over it (76): the number of the line whose `set` did that. */
+  readonly undone?: number
 }
 export const BECAUSE = ['message', 'name', 'role', 'data', 'engine', 'limit', 'server', 'agent'] as const
 export type Because = (typeof BECAUSE)[number]
@@ -164,7 +169,7 @@ export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'),
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
 const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
-const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'goes back to': listOf(notBelow0) }
+const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'last line': whole, 'goes back to': listOf(notBelow0) }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 
 const read4 = shape<Visual>({ file: text, checksum: text, list: yes, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {
@@ -180,7 +185,7 @@ export const visual: Check<Visual> = (x, here, faults) => {
 
 export const line: Shape<Line> = shape<Line>({
   n: whole, time: notBelow0, component: fullComponentName, by: agent, from: fullComponentName, action: part, with: dataWithNames,
-  answer: lazy(() => answer), through: fullComponentName, once: part, tried: yes, refuses: whole, variables: byName(data, isPart),
+  answer: lazy(() => answer), through: fullComponentName, once: part, tried: yes, refuses: whole, undone: whole, variables: byName(data, isPart),
 }, ['n', 'time', 'component'], (read, here, faults) => {
   if (read.refuses !== undefined && (read.by ?? read.from ?? read.with) !== undefined)
     wrong(faults, here, 'a line that refuses an earlier request says no "by", "from" or "with": they stand in the line it refuses')

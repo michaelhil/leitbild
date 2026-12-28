@@ -144,7 +144,7 @@ test.each(['adder', 'adder apart'])('with the code "%s" a session that is set ba
 
   // Only tried: those that ran go on, and none is left of those that were started for it.
   const before = await a()
-  expect(await running!.send(one, { do: 'request', session, from: '/desk', component: '/', action: 'set', with: back, tried: true })).toMatchObject({ done: true, told: expect.stringContaining('It would be') })
+  expect(await running!.send(one, { do: 'request', session, from: '/desk', component: '/', action: 'set', with: back, tried: true })).toMatchObject({ done: true, told: expect.stringContaining('It would go back to') })
   expect([await a(), there(first)]).toEqual([before, [true, true]])
   const two = await running!.held.memory()
   await running!.pass(1)

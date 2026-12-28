@@ -8,6 +8,7 @@ import type { Inside } from './inside.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { type Sees, fullNames, lineTold } from './rights.ts'
 import { withIs } from './spec.ts'
+import { marked, thatCount, undoneBy } from './undone.ts'
 
 /** Where the lines of the logs of one session lie: a port, so that a server can hold them outside memory. Lines are only added at
  *  the end and cut from the front. */
@@ -75,22 +76,27 @@ export const cutLogs = (on: Inside): void => {
   if (most !== undefined && on.lines.length + on.logs.count() > most) on.logs.cutTo(Math.max(0, most - on.lines.length))
 }
 /** The lines of a component and of what is in it, as far as a role sees them (63). What a log wrote only a look at that log tells:
- *  in a look at a scenario it is in, its lines would hide all else. */
-export const linesTold = (on: Inside, role: InCopy, sees: Sees, at: string, since?: number): Line[] => {
-  const own = since === undefined ? on.lines : on.lines.slice(after(on.lines, since)), logs = sees(at) ? on.logs.read(at, since) : []
+ *  in a look at a scenario it is in, its lines would hide all else. With no `since` the last that count (76); with `undone`, those that do
+ *  not count and were written among them too. */
+export const linesTold = (on: Inside, role: InCopy, sees: Sees, at: string, since?: number, undone = false): Line[] => {
+  const read = sees(at) ? on.logs.read(at, since) : [], own = since === undefined ? thatCount(on.undone, on.lines) : on.lines.slice(after(on.lines, since)),
+    logs = since === undefined ? thatCount(on.undone, read) : read
   const told = own.flatMap(line => (isIn(line.component, at) ? toldOne(on, line, role, sees) ?? [] : []))
-  const all = logs.length === 0 ? told : [...told, ...(since === undefined ? logs.slice(-LAST) : logs)].sort((a, b) => a.n - b.n)
-  return since === undefined ? all.slice(-LAST) : all
+  const all = logs.length === 0 ? told : [...told, ...(since === undefined ? logs.slice(-LAST) : logs).map(line => marked(on.undone, line))].sort((a, b) => a.n - b.n)
+  if (since !== undefined) return all
+  return undone && on.undone.length > 0 ? linesTold(on, role, sees, at, all.length < LAST ? -1 : all[all.length - LAST]!.n - 1) : all.slice(-LAST)
 }
 /** How many lines a look at a component tells where it names none. */
-const LAST = 20
+export const LAST = 20
 /** A later refusal is told to whoever is told the line it refuses (100). */
-export const toldOne = (on: Inside, line: Line, role: InCopy, sees: Sees): Line | undefined =>
-  lineTold(on.copy, line, role, sees, line.refuses === undefined ? line.from : on.lines.find(one => one.n === line.refuses)?.from)
+export const toldOne = (on: Inside, line: Line, role: InCopy, sees: Sees): Line | undefined => {
+  const told = lineTold(on.copy, line, role, sees, line.refuses === undefined ? line.from : on.lines.find(one => one.n === line.refuses)?.from)
+  return told && marked(on.undone, told)
+}
 
-/** How much of what was written a keep of "/" takes along (72). */
-export const chosen = (lines: readonly Line[], how: 'all' | 'none' | number, time: number): readonly Line[] =>
-  how === 'all' ? lines : how === 'none' ? [] : lines.filter(line => line.time >= time - how)
+/** How much of what was written a keep of "/" takes along (72): all, the undone ones as undone; or the last so many seconds of those that count. */
+export const chosen = ({ undone, time }: Inside, lines: readonly Line[], how: 'all' | 'none' | number): readonly Line[] =>
+  how === 'all' ? lines : how === 'none' ? [] : lines.filter(line => line.time >= time - how && undoneBy(undone, line.n) === undefined)
 
 /** Writes one line of the session, with the next number. */
 export const addLine = (on: Inside, line: Omit<Line, 'n' | 'time'>, time = on.time): Line => {

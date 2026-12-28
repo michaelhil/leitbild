@@ -8,6 +8,7 @@ import { type Answer, type Limits, type Line, type SessionForm, type Use } from 
 import type { Given, Told } from './given.ts'
 import type { LogLines } from './lines.ts'
 import { readAgent } from './names.ts'
+import type { Undone } from './undone.ts'
 import type { Reader, Who } from './whole.ts'
 
 /** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
@@ -21,6 +22,8 @@ export type Later = {
 export type OpenLook = {
   readonly who: Who; readonly role: string; readonly component: string; readonly told: Told; before: ReadonlyMap<string, ToldOnce>;
   n: number; time: number; readonly text: boolean
+  /** The number of the first line it may have been told, and what was undone when it was told last. */
+  readonly first: number; undone: Undone
   /** Opened in this turn: its first answer is not given yet. */
   isNew: boolean
 }
@@ -42,6 +45,8 @@ export type Inside = {
   /** The number of the last line, and of the first this session wrote. */
   count: number; firstLine: number
   lines: Line[]
+  /** Which of all lines, those of the logs too, do not count now. */
+  undone: Undone
   heard: Heard[]
   /** The requests an engine said it carries out later, as it was told them: it may still refuse them (100). */
   carriedOut: { readonly n: number; readonly action: string; readonly with: Named<Data> }[]
