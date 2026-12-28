@@ -25,12 +25,14 @@ export class Words {
   /** The look of a role is held open from here on; what was held before is let go. */
   async open(session: string, role: string) { this.close(); const mine = this.moment; const watch = await this.line.watch(session, role, () => this.hear()); if (mine !== this.moment) return watch.close(); this.watch = watch; }
   close() { this.watch?.close(); this.watch = undefined; this.heard = []; this.moment = createMoment(() => this.behind); this.last = 0; }
-  private hear() {
-    const w = this.watch; if (!w || w.is !== "open") return; const now = performance.now(), all: Shown[] = []; let mine: Visuals | undefined; const steps = this.steps(); this.last = now;
+  private hear(again = false) {
+    const w = this.watch; if (!w || w.is !== "open") return; const now = performance.now(), all: Shown[] = []; let mine: Visuals | undefined; const steps = this.steps(); if (!again) this.last = now;
     for (const held of w.components.values()) {
-      if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => this.visuals.set(of, v)); } continue; }
+      if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => { this.visuals.set(of, v); this.hear(true); }); } continue; }
       const v = this.visuals.get(held.of); this.roads ??= roadsOf(v); const s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === steps) mine = v;
     }
+    // visuals that came after the word: the same moment again with what they show. In a session that stands no answer follows that would say it
+    const newest = this.heard.at(-1); if (again && newest) { newest.all = all; return; }
     const time = momentOf(mine, w.time), heard = this.moment.hear(time, now / 1000); if (heard === false) return; if (heard === "anew") this.heard = [];
     // of one moment what was told last is so
     if (this.heard.at(-1)?.time === time) this.heard[this.heard.length - 1] = { time, all }; else { this.heard.push({ time, all }); if (this.heard.length > MOST) this.heard.shift(); }

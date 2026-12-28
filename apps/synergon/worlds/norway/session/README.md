@@ -108,6 +108,11 @@ whole edition as soon as the server of the sessions is given that folder.
   (`isBody`: 7 m, 2.1 m, 2 m), is a box of its size in its colour, as in the model's own view, also when somebody rides along with it: a unit
   of the dispatch that says no body is such a box, not a car. A car that names none is one of this page's plain cars, and where it is the page's
   own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once.
+- **One that flies is drawn as high as its place says.** A component whose visual follows no tilt is laid on the ground under the middle of its size;
+  where its place tells `up`, it is drawn so many metres above that, level (`shapes.ts`). Nothing is taken for flying by its kind.
+- **A session that stands is drawn too.** The visuals of a definition are asked for when a component of it is first told. In a session whose time
+  stands the one answer comes before them and none follows: when they come, the page reads what the look holds again, for the same moment
+  (`words.ts`, `way.ts`: `hear(true)`), and tells nothing new of the time.
 - **Lamps are lit as the engine says.** Where a visual follows `lamps`, a list of the names lit (head, brake, reverse, left, right, blue), a body
   of the library lights its parts of those names; the indicators blink (`shining`) and the two halves of the blue lights flash in turn, which is
   the page's doing. A body without a part of a name lights nothing for it, a box and a plain car light nothing at all. Where a visual follows no

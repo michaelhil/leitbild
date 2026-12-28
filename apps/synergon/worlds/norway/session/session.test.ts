@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -248,4 +248,16 @@ test("a unit that names no body and is no car by its size is a box of its own, a
   // an indicator is on for half of each blink, the other lamps for all of it; the blue lights flash by the body's own halves
   const at = (seconds: number) => [...shining(["head", "left", "blue"], seconds)];
   expect(at(0)).toEqual(["head", "left", "blue"]); expect(at(.4)).toEqual(["head", "blue"]); expect(at(.7)).toEqual(["head", "left", "blue"]); expect([...shining([], 3)]).toEqual([]);
+});
+
+test("visuals that come after the word: a session that stands is drawn without another answer, at the same moment", async () => {
+  const UNIT: Visuals = { "3d": { size: [6.5, 2.2, 2.7], colour: "#1f6f8b", shows: { label: "label", speed: "goes at" } } }, held: Held = { name: "/exercise/truck-1", of: "dispatch/unit", contains: [], parameters: { label: "Truck 1" }, variables: { at: { lon: 11.39, lat: 59.12, turn: 0 } } };
+  const watch: Watch = { is: "open", time: 12.34, components: new Map([[held.name, held]]), close() {} }; let told = () => {}, give = (_: Visuals) => {}, asked = 0;
+  const line = { watch: async (_s: string, _r: string, t: () => void) => { told = t; return watch; }, visuals: () => { asked++; return new Promise<Visuals>((r) => { give = r; }); } } as unknown as Line;
+  const words = new Words(line, .15, () => undefined); await words.open("s", "/desk"); told();
+  // the one answer of a session that stands came before the visuals: nothing of it can be drawn yet
+  expect(words.newest).toEqual({ time: 12.34, all: [] }); expect(asked).toBe(1);
+  give(UNIT); await Promise.resolve(); await Promise.resolve();
+  expect(words.newest?.time).toBe(12.34); expect(words.newest?.all.map((x) => [x.name, x.label, x.size])).toEqual([["/exercise/truck-1", "Truck 1", [6.5, 2.2, 2.7]]]); expect(asked).toBe(1);
+  expect(words.between()?.b.all.length).toBe(1);
 });

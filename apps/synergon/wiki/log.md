@@ -5087,3 +5087,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   along with it; it is no car by its width and height and is now a box of its size. The engines tell `lamps`, a list of the names lit: the
   library's bodies carry the same names on their parts, so the page passes them on and blinks the indicators. Seen in a browser the same day: the
   box, an ambulance's headlamps and blue lights on its way and at its call, a standing one dark, a loader's headlamps.
+- **A session that stands is drawn, and one that flies is drawn in the air** (28 December 2026, on a branch): `worlds/norway/session`
+  (`words.ts`, `way.ts`, `shapes.ts`). The page asks for a definition's visuals when it first hears of a component and skipped the component
+  until they came; it then only kept them. A session that runs tells again a tenth of a second later, one whose time stands never does, so its
+  page could stay empty (found by the team that built the dispatch units, reading the code). Now the page reads the look again when visuals come,
+  for the same moment. And a place's `up` was followed only by a component that also tells a tilt: a helicopter that tells 150 m stood on the
+  ground. It is now drawn that far above the ground, level. The first has a test; neither has been seen in a browser yet.

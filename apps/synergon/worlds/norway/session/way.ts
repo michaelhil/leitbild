@@ -96,17 +96,19 @@ export class InSession implements Way {
   /** The visuals of a definition, once they have come: nothing while they are asked for, null where it has none. */
   private readonly visualsOf = (of: string) => this.visuals.has(of) ? this.visuals.get(of) ?? null : undefined;
   /** An answer of the look: what is drawn of it, as one word of its moment. */
-  private hear() {
-    const w = this.watch; if (!w) return; const now = performance.now(); if (this.last) { this.gaps.push(now - this.last); if (this.gaps.length > 100) this.gaps.shift(); } this.last = now;
-    if (this.asks && w.components.get(this.joined.vehicle)?.variables?.does === "steered") { this.trips.push(now - this.asks); if (this.trips.length > 50) this.trips.shift(); this.asks = 0; }
+  private hear(again = false) {
+    const w = this.watch; if (!w) return; const now = performance.now(); if (!again) { if (this.last) { this.gaps.push(now - this.last); if (this.gaps.length > 100) this.gaps.shift(); } this.last = now; }
+    if (!again && this.asks && w.components.get(this.joined.vehicle)?.variables?.does === "steered") { this.trips.push(now - this.asks); if (this.trips.length > 50) this.trips.shift(); this.asks = 0; }
     if (w.is === "over") return this.tell(w.why ?? "The role is no longer yours."); if (w.is === "broken") return this.tell("The way to the server of the sessions is lost; it is tried again.");
     const all: Shown[] = []; let me: Shown | undefined, mine: Visuals | undefined;
     for (const held of w.components.values()) {
-      if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => this.visuals.set(of, v)); } continue; }
+      if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => { this.visuals.set(of, v); this.hear(true); }); } continue; }
       const v = this.visuals.get(held.of); if (!this.engines) { const r = roadsOf(v); if (r) { this.engines = r; this.compare(); } } const s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === this.joined.vehicle) { me = s; mine = v; }
     }
     // what a component says in a sentence, when it changes: of everything the role sees
     for (const said of this.sayings.hear(w.components, this.visualsOf, this.joined.vehicle)) this.tell(said, 8);
+    // visuals that came after the word: the same moment again with what they show. In a session that stands no answer follows that would say it
+    const newest = this.heard.at(-1); if (again && newest) { newest.all = all; if (me) newest.me = me; return; }
     const time = momentOf(mine, w.time), heard = this.moment.hear(time, now / 1000); if (heard === false) return; if (heard === "anew") { this.heard = []; this.was = undefined; this.shown = -1; }
     const word: Word = { time, all, ...(me ? { me } : {}) }, last = this.heard.at(-1);
     // of one moment what was told last is so
