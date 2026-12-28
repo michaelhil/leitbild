@@ -13,6 +13,7 @@
     "carry-capacity": { "means": "Loads it carries at once", "is": 1, "unit": "count", "known": { "class": "unsourced" } },
     "deliver-rule": { "means": "Where it takes its loads", "is": "nearest-accepting", "known": { "class": "unsourced" } },
     "return-after-idle": { "means": "Idle time before it returns to base", "is": 60, "unit": "s", "known": { "class": "unsourced" } },
-    "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/emergency-ambulance", "known": { "class": "decided" } }
+    "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/emergency-ambulance", "known": { "class": "decided" } },
+    "blue lights": { "means": "Whether it has blue lights", "is": true, "known": { "class": "decided" } }
   }
 }

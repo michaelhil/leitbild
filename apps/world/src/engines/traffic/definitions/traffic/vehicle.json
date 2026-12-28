@@ -18,6 +18,7 @@
     "speed": { "sort": "number", "unit": "m/s", "means": "how fast it drives; below 0 it backs" },
     "on": { "sort": "text", "means": "the road it is on, called as the edition of the map calls it: the number of the way, a colon, and where on the way this stretch begins; not set where it is off the road" },
     "along": { "sort": "number", "unit": "m", "means": "how far along that road it is, from the road's first point" },
+    "lamps": { "sort": ["text"], "means": "which of its lamps are lit, of head, brake, reverse, left, right and blue; the indicators (left, right) and the blue lights blink" },
     "ordered wheel": {
       "sort": "number",
       "unit": "1",
@@ -45,7 +46,7 @@
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#1f6f8b", "shows": { "heading": "heading", "label": "label" } },
-    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": { "length": "length", "label": "label", "speed": "speed", "on": "on", "along": "along", "body": "body" } },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": { "length": "length", "label": "label", "speed": "speed", "on": "on", "along": "along", "body": "body", "lamps": "lamps" } },
     "text": { "shows": { "does": "does", "why": "why", "speed": "speed", "heading": "heading" } },
     "panel": { "action": "steer", "shows": { "wheel": "ordered wheel", "go": "ordered go", "speed": "speed" } }
   },

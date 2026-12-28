@@ -224,6 +224,8 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   // the heap lies 12 metres before it: it turns left at once
   for (const turn of [0.6, 0.8, 1]) { expect(await does('truck', 'move the levers', { go: 0.5, turn }, true)).toMatchObject({ done: true }); await pass(2) }
   const turning = await seen('/truck')
+  // with a driver its head lamps are lit; the loader, which has none, lights nothing
+  expect(turning.lamps).toEqual(['head']); expect((await seen('/loader')).lamps).toEqual([])
   expect(turning).toMatchObject({ go: 0.5, turn: 1 })
   expect(turning.gear).toBeGreaterThan(0)
   expect(turning.speed).toBeGreaterThan(3)
@@ -231,8 +233,11 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   // Left is counter-clockwise, as `turn` counts.
   expect((turning.at as Place).turn).toBeGreaterThan(first)
   expect(await does('truck', 'empty')).toMatchObject({ done: false, why: 'The engine /work refuses: It drives.' })
-  await does('truck', 'move the levers', { go: -0.5, turn: 0 }, true); await pass(6)
-  expect((await seen('/truck')).gear).toBeLessThan(0)
+  await does('truck', 'move the levers', { go: -0.5, turn: 0 }, true); await pass(0.2)
+  // it still goes ahead, and the lever that is pulled back brakes it; then it backs
+  expect((await seen('/truck')).ahead).toBeGreaterThan(0.3); expect((await seen('/truck')).lamps).toEqual(['head', 'brake'])
+  await pass(5.8)
+  expect((await seen('/truck')).gear).toBeLessThan(0); expect((await seen('/truck')).lamps).toEqual(['head', 'reverse'])
   const { written } = await session.look('person desk', { from: '/desk', component: '/truck' }) as unknown as { written: readonly { readonly action: string; readonly by: string }[] }
   expect(written.filter(line => line.action === 'move the levers' && line.by === 'person truck')).toHaveLength(0)
   // The way to the server is lost while a lever is held: nobody holds it any more, and the machine stands.
@@ -241,13 +246,17 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   await session.request('person truck', { from: '/truck/driver', component: '/truck', action: 'move the levers', with: { go: 0.3 }, open: true, once: 'lost' }, way.signal); await pass(3)
   expect(await seen('/truck')).toMatchObject({ go: 0.3 })
   expect((await seen('/truck')).speed).toBeGreaterThan(1)
-  way.abort(); await pass(8)
+  // nobody holds the lever any more: it rolls out, and no lever brakes it
+  way.abort(); await pass(0.1)
+  expect((await seen('/truck')).speed).toBeGreaterThan(0.5); expect((await seen('/truck')).lamps).toEqual(['head'])
+  await pass(7.9)
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0 })
   await does('truck', 'move the levers', { go: -0.5 }); await pass(3)
   expect((await seen('/truck')).speed).toBeGreaterThan(1)
   await session.request('person truck', { component: '/truck/driver', action: 'leave' })
   await pass(15)
-  expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1 })
+  // held by its brake with no driver: no lamp is lit
+  expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1, lamps: [] })
 })
 
 test('a lever that is moved while a machine digs ends the digging, and says so', async () => {

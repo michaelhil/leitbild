@@ -9,5 +9,6 @@
     "tags": { "means": "Tags", "is": ["objective"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": true, "known": { "class": "unsourced" } }
   },
+  "visuals": { "3d": {} },
   "contains": { "crew": null }
 }
