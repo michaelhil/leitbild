@@ -37,19 +37,27 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo fmt --all -- --check
       - run: bun run tests/build-boundary.ts
+  # World's test files in parts of about equal work (scripts/validate.ts, partOf), each on a machine of its own: on one machine they
+  # came to the 60 minutes, and a run that is cut there fails without a word on any test. Of three, a part takes about 20 minutes.
+  # When the parts come near the limit again: one number more in the list of parts, not a higher limit.
   world:
+    name: World, part ${{ matrix.part }} of ${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    # The complete World suite exceeded the former 20-minute application
-    # budget. Keep its 120-second per-test limit and give the full suite room.
     timeout-minutes: 60
+    strategy:
+      # Every part runs to its end, so that one run shows every failure.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun run check apps/world
-      - run: bun run test apps/world
+      - if: matrix.part == 1
+        run: bun run check apps/world
+      - run: bun run test --each --part ${{ matrix.part }}/${{ strategy.job-total }} apps/world
   # Every app and package but World, found and never listed, so that a new one cannot be forgotten. A release looks for this name.
   rest:
     name: everything but World

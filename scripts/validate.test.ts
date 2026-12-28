@@ -7,7 +7,7 @@ import { cleanRevision } from './prepare-platform.ts'
 import { GITHUB_REST, passedOnGithub, receiptFile, receiptRefusal, requireReceipt, type Receipt, type Run } from './receipt.ts'
 import slow from './slow-tests.json'
 import { hasOwnCheck, OWN_CHECK } from './own-check.ts'
-import { leftOut, NOT_ON_WINDOWS, READS_THE_CLOCK, readsTheClock, shortLeavesOut, shortWork, testFiles, wholeWork } from './validate.ts'
+import { leftOut, NOT_ON_WINDOWS, partOf, READS_THE_CLOCK, readsTheClock, shortLeavesOut, shortWork, testFiles, wholeWork } from './validate.ts'
 
 const root = resolve(import.meta.dir, '..'), files = testFiles(root)
 
@@ -18,6 +18,16 @@ test('the whole check runs every test file once, and those that read the clock a
   expect(work.at(-1)!.workers).toBe(2)
   expect(work.at(-1)!.jobs.map(job => job.name)).toEqual(files.filter(file => readsTheClock(file) && !notHere.includes(file)))
   expect(files.some(file => file.startsWith('scripts/display-eval/')) && files.some(file => file.startsWith('apps/leitbild/scripts/'))).toBe(true)
+})
+
+test('the parts of World\'s test files on GitHub: every file in exactly one, and no part longer than another by more than one file', async () => {
+  const world = (await wholeWork(root, 2)).flatMap(({ jobs }) => jobs.filter(job => job.tests && job.name.startsWith('apps/world/')))
+  const parts = [1, 2, 3].map(one => partOf(world, one, 3)), work = parts.map(part => part.reduce((sum, job) => sum + job.seconds, 0))
+  expect(parts.flat().map(job => job.name).sort()).toEqual(world.map(job => job.name).sort())
+  expect(Math.max(...work) - Math.min(...work)).toBeLessThanOrEqual(Math.max(...world.map(job => job.seconds)))
+  expect(partOf(world, 1, 1)).toHaveLength(world.length)
+  const workflow = await Bun.file(join(root, '.github/workflows/ci.yml')).text()
+  expect(workflow).toContain('bun run test --each --part ${{ matrix.part }}/${{ strategy.job-total }} apps/world\n')
 })
 
 test('every package with a check of its types is checked, and every page bundle built', async () => {

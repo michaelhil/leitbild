@@ -41,6 +41,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `84-ferry-landing/` | The land side of a ferry landing as place data, and the barrier at the quay bridge: waiting lanes, lanes off the ferry, ticket point, road to the main road | How do cars get on and off, and what is measured? |
 | `85-standards/` | The screening criteria of the assessment: seated display reading and a doorway, each criterion with its public source (`checks/`) | Which guidance does an assessment hold a scene against, and where is it from? |
 | `86-sailing-yacht/` | A cruising yacht of 34 feet whose sails draw, hang slack or are put away: how it is built, what can be seen from where, what is assumed | What can it do, and how far can it be believed? |
+| `87-family-car/` | A plain estate car for a scenario's traffic and for anybody to drive: its sizes, its four paints, and how it is one family with the patrol car | Which car does a scenario's ordinary car get, and how does it get another colour? |
 | `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
 | `90-next/` | Next steps and open questions | What now? |
 | `91-horten-harbour/` | Horten harbour as a place in the 3D Norway: two ferry berths, toll and ticket point, cargo pier | What stands there, where is it from, and what is assumed? |

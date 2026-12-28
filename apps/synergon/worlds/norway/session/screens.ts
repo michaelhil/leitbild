@@ -1,7 +1,9 @@
 // The two screens before the driver of what runs on a line, laid out by this page from what the vehicle's "3d" visual follows (./visual.ts): how it
 // runs on the left (`speed`, `handle`, `allowed`, `next speed`, `train stop`, `vigilance`), the signals in sight and the next stop on the right
 // (`main signal`, `distant signal`, `next station`). Each is a variable its component tells already; a row is there only where the visual follows
-// its variable and the variable is set: a signal that is not in sight has no row. Which row stands where, a signal's lamps as they burn, and that a row flashes while a device is not quiet, are this page's doing.
+// its variable and the variable is set: a signal that is not in sight has no row. The first two rows of a screen stand above the heads of the levers
+// and are in sight without looking down (../desk-screen.ts): so while a device is not quiet it is also said beside the speed, where the handle's number
+// stands else, and flashes there. Which row stands where, a signal's lamps as they burn, and that a row flashes while a device is not quiet, are this page's doing.
 // How far off a signal is, is not told, and so not shown. The hour a train is due at its next station is written in the session's own day and zone,
 // which a look at "/" tells every role (./in-hand.ts).
 import type { Colour } from "../course.ts"; import type { Desk, Row } from "../desk-screen.ts";
@@ -33,7 +35,9 @@ const DISTANT_SAYS: Readonly<Record<string, [says: string, lit: string]>> = { da
  *  is. Nothing at all where the visual follows none of them: such a body's screens stay dark. */
 export function screensOf(of: (what: string) => Data | undefined, clock?: { now: number; date?: string }): Desk | undefined {
   const speed = of("speed"), handle = of("handle"), allowed = of("allowed"), next = said(of("next speed")), stop = of("train stop"), awake = of("vigilance"), left: Row[] = [], right: Row[] = [];
-  if (num(speed)) left.push({ says: "Speed", is: `${Math.round(speed)} km/h`, ...(num(handle) ? { more: `Handle ${handle}` } : {}), ...(num(allowed) && speed > allowed + 1 ? { marked: true } : {}) });
+  // a device that is not quiet: the one that brakes first, else the vigilance device, whose warning leaves seconds
+  const loud = ([["Vigilance", awake], ["Train stop", stop]] as [string, Data | undefined][]).filter((d): d is [string, string] => typeof d[1] === "string" && d[1] !== "quiet").sort((a, b) => Number(b[1] === "brakes") - Number(a[1] === "brakes"));
+  if (num(speed)) left.push({ says: "Speed", is: `${Math.round(speed)} km/h`, ...(loud[0] ? { more: `${loud[0][0]} ${loud[0][1]}`, warns: true } : num(handle) ? { more: `Handle ${handle}` } : {}), ...(num(allowed) && speed > allowed + 1 ? { marked: true } : {}) });
   if (num(allowed)) left.push({ says: "Allowed", is: `${Math.round(allowed)} km/h`, ...(next && num(next.speed) && num(next["to go"]) ? { more: `${next.speed} in ${km(next["to go"])}` } : {}) });
   for (const [says, state] of [["Train stop", stop], ["Vigilance", awake]] as const) if (typeof state === "string" && state !== "quiet") left.push({ says, is: first(state), marked: true, flashes: true });
   const main = of("main signal"), distant = of("distant signal"), station = of("next station");

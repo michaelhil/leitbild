@@ -3,6 +3,8 @@ import { expect, test } from "bun:test"; import { deskIn, ROW, topOf } from "./d
 const speed = { says: "Speed", is: "132 km/h", more: "Power 3" }, signal = { says: "Main signal Ski S2", is: "Proceed", lamps: { colours: ["green", "red", "green"], lit: "ldb" } }, said = (desk: unknown) => deskIn({ eye: { desk } });
 test("the page takes what is said of the two screens as it is, and nothing in another form", () => {
   expect(said([[speed], [signal]])).toEqual([[speed], [signal]] as never); expect(said([[], []])).toEqual([[], []]); expect(deskIn({ eye: {} })).toBeUndefined();
+  // a row may flash, and its side text may warn; neither as anything but true
+  const loud = { ...speed, more: "Vigilance warns", warns: true, flashes: true }; expect(said([[loud], []])).toEqual([[loud], []] as never); expect(said([[{ ...speed, warns: "yes" }], []])).toBeUndefined(); expect(said([[{ ...speed, flashes: 1 }], []])).toBeUndefined();
   for (const bad of [[[speed]], [[speed], "x"], [[speed, speed, speed, speed, speed], []], [[{ says: "Speed" }], []], [[{ ...speed, is: "x".repeat(61) }], []], [[{ ...signal, lamps: { colours: ["blue"], lit: "l" } }], []], [[{ ...signal, lamps: { colours: ["red"], lit: "ll" } }], []], [[{ ...signal, lamps: { colours: ["red"], lit: "x" } }], []], [[null], []]]) expect(said(bad)).toBeUndefined();
 });
 test("the train of the library has the two screens the page paints, turned towards the driver", async () => {
