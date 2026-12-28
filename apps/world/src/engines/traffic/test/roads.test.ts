@@ -1,7 +1,9 @@
 // The roads of an edition of the map, as the engine reads them: by the list, square by square, and refused with the reason where something is missing.
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { traffic } from '@leitbild/street'
 import { Files } from '@leitbild/street/map'
+import { netsHeld } from '../nets.ts'
 import { areaOf, editionOf, roadsFor, squaresAbout } from '../roads.ts'
 
 const folder = join(import.meta.dir, '../roads'), LIST = 'norway-small/edition.json'
@@ -52,4 +54,22 @@ test('squares near a point further out are missing until they are taken, and tak
   expect(again.net.roads.edges.length).toBeGreaterThan(before)
   expect(again.net.roads.fills.length).toBe(known.net.roads.fills.length + missing.length)
   expect(again.missing([far], 500)).toEqual([])
+  known.letGo(); again.letGo()
+  expect(netsHeld()).toBe(0)
+})
+
+test('two sessions of one area drive on one net; one that takes more roads has roads of its own from then on, and those of the other stay as they are', async () => {
+  const [stays, leaves] = await Promise.all([roadsFor([LIST], HALDEN, onDisk), roadsFor([LIST], HALDEN, onDisk)])
+  expect(leaves.net).toBe(stays.net); expect([netsHeld(), stays.isShared, leaves.isShared]).toEqual([1, true, true])
+  const { net } = stays, { roads } = net, was = Bun.hash(JSON.stringify(roads.edges)), edges = roads.edges.length
+  await leaves.makeOwn()
+  // Not the lanes alone: a parcel is put into the roads, and those of the other must be another object.
+  expect(leaves.isShared).toBe(false); expect(leaves.net.roads).not.toBe(roads); expect(leaves.net.lanes).not.toBe(net.lanes)
+  const law = traffic({ roads: leaves.net.roads, net: leaves.net, own: true, seed: 'one', cars: 0 })
+  for (const parcel of await leaves.take(leaves.missing([[HALDEN.middle[0] + 2000, HALDEN.middle[1]]], 500))) law.fill(parcel)
+  expect(leaves.net.roads.edges.length).toBeGreaterThan(edges)
+  expect(stays.net).toBe(net); expect([roads.edges.length, Bun.hash(JSON.stringify(roads.edges))]).toEqual([edges, was])
+  // With the last session on it a net goes.
+  leaves.letGo(); expect(netsHeld()).toBe(1)
+  stays.letGo(); expect(netsHeld()).toBe(0)
 })
