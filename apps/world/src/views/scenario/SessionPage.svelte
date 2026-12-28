@@ -238,7 +238,7 @@
     {#if watches.length > 0}
       <section aria-label="Written down">
         <h2>Written down</h2>
-        <ol class="lines">{#each lines.slice(0, 50) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, top?.date)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
+        <ol class="lines">{#each lines.slice(0, 50) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, top?.date, time)}</span> {lineInWords(line)}</li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
       </section>
     {/if}
   </aside>

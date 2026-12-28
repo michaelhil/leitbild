@@ -15,11 +15,11 @@
   const goes = async (to: number): Promise<void> => { waits = true; try { await does?.(to) } finally { waits = false } }
 </script>
 
-{#if went !== undefined && time < went + SAYS_SO}<p role="status">Went back to {timeInWords(went, date)}.</p>{/if}
+{#if went !== undefined && time < went + SAYS_SO}<p role="status">Went back to {timeInWords(went, date, time)}.</p>{/if}
 {#if does !== undefined && (back.length > 0 || later !== undefined)}
   <div role="group" aria-label="Go back, for everyone in the session">
-    {#each back as { minutes, to } (minutes)}<button type="button" disabled={waits} onclick={() => goes(to)}>Go back {minutes} {minutes === 1 ? 'minute' : 'minutes'}, to {timeInWords(to, date)}</button>{/each}
-    {#if later !== undefined}<button type="button" disabled={waits} onclick={() => goes(later)}>Forward again, to {timeInWords(later, date)}</button>{/if}
+    {#each back as { minutes, to } (minutes)}<button type="button" disabled={waits} onclick={() => goes(to)}>Go back {minutes} {minutes === 1 ? 'minute' : 'minutes'}, to {timeInWords(to, date, time)}</button>{/each}
+    {#if later !== undefined}<button type="button" disabled={waits} onclick={() => goes(later)}>Forward again, to {timeInWords(later, date, time)}</button>{/if}
   </div>
 {/if}
 
