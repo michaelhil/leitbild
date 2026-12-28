@@ -73,3 +73,22 @@ test('two sessions of one area drive on one net; one that takes more roads has r
   leaves.letGo(); expect(netsHeld()).toBe(1)
   stays.letGo(); expect(netsHeld()).toBe(0)
 })
+
+test('two sessions on one net: a road that is closed in one is open in the other, which drives as if it were alone, and the net stays as it was', async () => {
+  const [closes, other] = await Promise.all([roadsFor([LIST], HALDEN, onDisk), roadsFor([LIST], HALDEN, onDisk)])
+  expect(other.net).toBe(closes.net)
+  const { net } = closes, told = () => Bun.hash(JSON.stringify([net.roads.edges, net.lanes.pieces])), was = told()
+  const begin = () => traffic({ roads: net.roads, net, seed: 'one', cars: 20 }), one = begin(), two = begin(), alone = begin()
+  const drive = (law: typeof one): void => { for (let step = 0; step < 100; step += 1) law.step() }
+  drive(one); drive(two); drive(alone)
+  // The road that most of its cars have ahead of them: that it is closed is felt.
+  const ahead = new Map<number, number>()
+  for (const car of one.cars) for (const id of car.path.slice(1)) { const piece = one.lanes.pieces[id]!, road = one.roads.edges[piece.kind === 'lane' ? piece.edge : piece.to]!.piece; ahead.set(road, (ahead.get(road) ?? 0) + 1) }
+  const road = [...ahead].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0]
+  one.close(road)
+  for (let i = 0; i < 6; i += 1) { drive(one); drive(two); drive(alone) }
+  expect([one.closed.size, two.closed.size]).toEqual([1, 0])
+  expect(two.kept()).toBe(alone.kept()); expect(one.kept()).not.toBe(alone.kept())
+  expect(told()).toBe(was)
+  closes.letGo(); other.letGo(); expect(netsHeld()).toBe(0)
+})
