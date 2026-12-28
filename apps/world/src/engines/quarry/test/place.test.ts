@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { Data } from '@leitbild/scenario'
 import { openPlace, STEPS } from '@leitbild/workplace'
-import { begins, type Doing, hands } from '../hands.ts'
+import { begins, cameTo, type Doing, hands } from '../hands.ts'
 import { openQuarry, type PlaceFile, type Quarry, standsOf } from '../place.ts'
 
 const file = await Bun.file(join(import.meta.dir, '../places/halden-quarry.json')).json() as PlaceFile
@@ -55,7 +55,7 @@ test('kept while the loader digs and the truck tips, and opened again, it goes o
   // the body takes its time to rise: the loader begins to dig when the stone begins to run
   one.truck.run.steer!({ body: 1 })
   for (let i = 0; i < 20 * STEPS; i++) step(one)
-  doing = begins('digs', one.steps, one.loader.run.read() as Record<string, number>)
+  doing = begins('digs', one.steps, one.loader.run.read() as Record<string, number>, 0)
   for (let i = 0; i < 10.5 * STEPS; i++) step(one)
   // in the middle of both: the bucket is in the heap, and stone runs out of the body and falls
   expect(doing).toMatchObject({ what: 'digs' })
@@ -96,4 +96,21 @@ test('a place on the earth says how far it is above the ground as the ground lie
   expect(q.onEarth({ ...top!, z: on + 2.5, yaw: 0 }).up).toBe(2.5)
   // never metres above the sea, which the place lies at more than a hundred of
   expect(q.earth.up).toBeGreaterThan(100)
+})
+
+test('a loader that emptied says what the truck got of it, by what the truck\'s load grew by, and names no truck where none stood before it', () => {
+  const emptying = (truck: boolean, body: number): Doing => ({ what: 'empties', began: 0, part: 'tip', since: 0, truck, had: 8.23, touched: 0, body })
+  // all of it lies in the truck: the short sentence
+  expect(cameTo('loader', emptying(true, 3), { load: 0.01 }, 11.2)).toBe('It emptied 8.2 t over the truck.')
+  // some of it fell beside the truck
+  expect(cameTo('loader', emptying(true, 3), { load: 0.01 }, 4.37)).toBe('It emptied 8.2 t: 1.4 t on the truck, the rest beside it.')
+  // it stood before the truck and too far off, or askew: nothing landed in it, and the sentence says so
+  expect(cameTo('loader', emptying(true, 3), { load: 0.01 }, 3)).toBe('It emptied 8.2 t: 0.0 t on the truck, the rest beside it.')
+  // a truck that tipped meanwhile got none of it by this count
+  expect(cameTo('loader', emptying(true, 3), { load: 0.01 }, 0)).toBe('It emptied 8.2 t: 0.0 t on the truck, the rest beside it.')
+  // what is still in the bucket is not emptied, and is said
+  expect(cameTo('loader', emptying(true, 3), { load: 2 }, 9.23)).toBe('It emptied 6.2 t over the truck. 2.0 t are still in it.')
+  // no truck before it: no word of one, however the truck's load went
+  expect(cameTo('loader', emptying(false, 3), { load: 0.01 }, 9)).toBe('It emptied 8.2 t where it stood.')
+  expect(cameTo('truck', { ...emptying(false, 0), had: 15.7 }, { load: 0 }, 0)).toBe('It emptied 15.7 t onto the ground behind it.')
 })

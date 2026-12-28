@@ -4,8 +4,9 @@
 import type { Settings } from '@leitbild/workplace'
 
 export type Kind = 'loader' | 'truck'
-/** What a machine is doing by itself: since which step of the place, in which part of it since when, and what it marked on the way. */
-export type Doing = { readonly what: 'digs' | 'empties'; readonly began: number; readonly part: string; readonly since: number; readonly truck: boolean; readonly had: number; readonly touched: number }
+/** What a machine is doing by itself: since which step of the place, in which part of it since when, and what it marked on the way:
+ *  whether it goes for the truck, what it held, what it had touched, and the tonnes that lay in the truck's body then. */
+export type Doing = { readonly what: 'digs' | 'empties'; readonly began: number; readonly part: string; readonly since: number; readonly truck: boolean; readonly had: number; readonly touched: number; readonly body: number }
 /** The readings of the machine, and its switches, at a step; `t`: seconds in this part. */
 type Now = { readonly q: Readonly<Record<string, number>>; readonly set: Settings; readonly t: number; readonly d: Doing }
 /** What the hands do at a step: levers (all others at rest), a switch thrown, and the part that comes next; `done` ends it. */
@@ -52,8 +53,8 @@ const PARTS: Readonly<Record<Kind, Readonly<Record<Doing['what'], Readonly<Recor
 
 /** Whether a truck stands near enough before the loader's bucket for `empty` to go for it. */
 export const atTruck = (q: Readonly<Record<string, number>>): boolean => q['over-lorry']! > -REACHES && q['over-lorry']! < OVER
-export const begins = (what: Doing['what'], step: number, q: Readonly<Record<string, number>>): Doing =>
-  ({ what, began: step, part: 'begins', since: step, truck: what === 'empties' && q['over-lorry'] !== undefined && atTruck(q), had: q.load!, touched: q.touches ?? 0 })
+export const begins = (what: Doing['what'], step: number, q: Readonly<Record<string, number>>, body: number): Doing =>
+  ({ what, began: step, part: 'begins', since: step, truck: what === 'empties' && q['over-lorry'] !== undefined && atTruck(q), had: q.load!, touched: q.touches ?? 0, body })
 /** What the hands do at this step of the place, `per` steps a second; nothing more to do: the action has ended. */
 export const hands = (kind: Kind, d: Doing, step: number, per: number, q: Readonly<Record<string, number>>, set: Settings): { readonly doing: Doing | undefined; readonly levers: Readonly<Record<string, number>>; readonly set?: Settings } => {
   let doing = d
@@ -64,10 +65,13 @@ export const hands = (kind: Kind, d: Doing, step: number, per: number, q: Readon
     doing = { ...doing, part: does.next, since: step }
   }
 }
-/** What it came to, in a sentence. */
-export const cameTo = (kind: Kind, d: Doing, q: Readonly<Record<string, number>>): string => {
+/** What it came to, in a sentence; `body`: the tonnes in the truck's body now. A loader that went for the truck says what the truck
+ *  got of it: by what the truck's load grew by meanwhile, not by where the loader stood. */
+export const cameTo = (kind: Kind, d: Doing, q: Readonly<Record<string, number>>, body: number): string => {
   const t = (tonnes: number): string => `${tonnes.toFixed(1)} t`
   if (d.what === 'digs') return `It dug ${t(q.load! - d.had)}: its bucket holds ${t(q.load!)}.`
   const left = q.load! >= EMPTY ? ` ${t(q.load!)} are still in it${kind === 'truck' ? ': the heap behind it holds them back. Drive forward a little and empty again' : ''}.` : ''
-  return `It emptied ${t(d.had - q.load!)}${kind === 'loader' ? (d.truck ? ' over the truck' : ' where it stood') : ' onto the ground behind it'}.${left}`
+  const emptied = d.had - q.load!, got = Math.max(0, Math.min(emptied, body - d.body))
+  const where = kind === 'truck' ? ' onto the ground behind it.' : !d.truck ? ' where it stood.' : got > emptied - EMPTY ? ' over the truck.' : `: ${t(got)} on the truck, the rest beside it.`
+  return `It emptied ${t(emptied)}${where}${left}`
 }

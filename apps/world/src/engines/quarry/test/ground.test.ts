@@ -55,8 +55,8 @@ const works = (quarry: Quarry, hand: Hand, from: number, to: number, each: (step
   for (let step = from + 1; step <= to; step++) {
     for (let n = 0; n < PER; n++) {
       // a switch is thrown at the step an action begins
-      if (quarry.steps === 0) hand.doing = begins('digs', 0, reads())
-      else if (hand.doing === undefined && hand.emptied === undefined) { hand.emptied = true; hand.doing = begins('empties', quarry.steps, reads()) }
+      if (quarry.steps === 0) hand.doing = begins('digs', 0, reads(), 0)
+      else if (hand.doing === undefined && hand.emptied === undefined) { hand.emptied = true; hand.doing = begins('empties', quarry.steps, reads(), 0) }
       if (hand.doing !== undefined) {
         const next = hands('loader', hand.doing, quarry.steps, STEPS, reads(), quarry.loader.run.settings)
         quarry.loader.run.steer!(next.levers)
