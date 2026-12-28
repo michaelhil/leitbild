@@ -72,6 +72,7 @@ export const plantValues = {
   steamGeneratorTubeM: calculated(23.6, 'm', 'Area over 80 tubes'),
   steamGeneratorAllowance: decided(7e-5, 'm²K/W', 'Oxide and uneven lead; brings the steam to its rated temperature'),
   steamCollectorM3: calculated(0.08, 'm³', 'Collectors and the pipe up to the steam valve: some 4 kg of steam at full power'),
+  waterGivesKgPerM3Mpa: decided(0.45, 'kg/m³ for each MPa', 'What water takes up when it is pressed: 958 kg/m³ over a bulk modulus of 2.1 GPa at 100 °C, a general property written from memory; hot water gives more. A steam generator that is all water, 0.26 m³, is taken to give at least this much, 0.12 kg for each MPa, since the steam table is too coarse to tell (sim/physics/steam-generator.ts)'),
   steamGeneratorTubeLossBar: calculated(5, 'bar', 'At full flow'),
   tubeOrificeBar: decided(4, 'bar', 'At full flow, a hole of 3.2 mm in each tube inlet: keeps the flow of parallel tubes steady'),
   leadMeltingKjPerKg: published(23.07, 'kJ/kg', 'Lead handbook, section 2.5: heat to melt lead, given back when it freezes'),
@@ -83,6 +84,11 @@ export const plantValues = {
   safetyValveMpa: decided(18.5, 'MPa', 'Own setting'),
   safetyValveShutsPercent: decided(5, '%', 'Our own choice: each safety valve shuts this far under the pressure at which it opens, at 176 bar. Safety valves for steam usually shut 3 to 10 % under it, a general figure written from memory'),
   safetyAlarmHoldsMin: decided(10, 'min', 'Our own choice: the alarm "Safety valve open" stands this long after the last blow. With steam shut in after a trip the valves blow for a second and rest for up to six minutes, and an alarm for every blow would come and go about 60 times an hour'),
+  // Water in the main steam line, and its drains (sim/physics/steam-cycle.ts).
+  steamLineDrainsOpenPercent: decided(2, '%', 'Our own choice, of the main steam line\'s 5 m³: with more than this in water, 100 litres, the pots at its low points are full and its drains begin to open. In every run without a fault the line held no water at all'),
+  steamLineWaterPercent: decided(3, '%', 'Our own choice, of the same volume: with more than this in water, 150 litres, the alarm "Water in the steam line" comes and the turbine is tripped. Above where the drains open, so that the alarm ends when they have emptied the line down to their pots, and low enough to come while one stuck feedwater valve fills it: the drains carry its 11 kg/s away at 2 + 23 x 11 / 90 = 4.8 %'),
+  steamLineDrainsWidePercent: decided(25, '%', 'Our own choice, of the same volume: with this much water in the line its drains stand wide open; from where they begin to open up to here they open in step with the water'),
+  steamLineDrainKgPerS: decided(90, 'kg/s', 'Our own choice: what the drains of the main steam line pass when wide open. More than both feedwater pumps can bring, 2 x 42.6 = 85 kg/s, so that no valve that sticks can fill the line; one feedwater valve stuck open passes 35 kg/s into a steam generator without pressure. Reckoned for two drain lines of 100 mm with 10 m of fall and nothing but that fall to press them: 0.6 x 78.5 cm² x (2 x 950 kg/m³ x 93 kPa)^0.5 = 63 kg/s each, 125 kg/s together'),
 
   // Turbine side.
   bypassShare: decided(0.6, '', 'Share of full steam flow the bypass passes'),
@@ -109,6 +115,8 @@ export const plantValues = {
   makeUpStopPercent: decided(50, '%', 'The usual condensate level: there the make-up pump stops by itself'),
   makeUpHighPercent: decided(90, '%', 'Our own choice, of the condensate level: at this level and above the make-up pump does not run, by hand either, or the condenser would fill with water'),
   makeUpC: decided(20, '°C', 'Our own choice: the tank stands in a building'),
+  makeUpFillKgPerS: decided(2.5, 'kg/s', 'Our own choice: half of what the make-up pump takes. People who fill the tank gain time; they do not make up for a loss that nobody ends. An empty tank is full again after five and a half hours'),
+  makeUpTankFullPercent: decided(80, '%', 'Our own choice, of the tank of make-up water: nobody is sent to fill it while it holds more, as with the argon bottles'),
   makeUpLowPercent: decided(20, '%', 'Our own choice, of the tank of make-up water: its alarm. 10 t are left, half an hour of the pump'),
   condensateLowPercent: decided(30, '%', 'Own setting, of the condensate level: its alarm. The make-up pump has started 15 % higher and does not keep up, or does not run'),
   deaeratorLowPercent: decided(25, '%', 'Own setting: the alarm of the tank from which the feedwater pumps draw'),
@@ -151,6 +159,8 @@ export const plantValues = {
   sealMendedMin: decided(60, 'min', 'Own choice: the leaking seal has to be found first. Air goes on getting in until it is tight'),
   oxygenSensorChangedMin: decided(20, 'min', 'Own choice: a spare sensor is put in'),
   seaIntakeClearedMin: decided(45, 'min', 'Own choice: what blocks the intake is taken out by hand'),
+  makeUpFillBeginsMin: decided(20, 'min', 'Own choice: people connect the water supply of the site to the tank of make-up water; from then on it fills by itself'),
+  makeUpPumpMendedMin: decided(30, 'min', 'Own choice: a small pump, exchanged as a whole for a spare one, in half the time of a large motor'),
   pumpMendedMin: decided(60, 'min', 'Own choice: the motor of a sea pump or of a condensate pump is changed for a spare one'),
   thermometerChangedMin: decided(20, 'min', 'Own choice: a spare is put in, at the core outlet and in the lead before the core alike'),
   flowMetersPercent: decided(3, '%', 'What the feedwater meter and the steam meter of one steam generator may differ by and still agree'),

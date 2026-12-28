@@ -49,6 +49,29 @@ export const headerKgPerMpa = (header: Cycle['header']): number => {
   return headerM3 * (1 / waterAt(header.mpa + rise, h + v * rise * 1_000).v - 1 / v) / rise
 }
 
+// Drains of the main steam line. Steam alone needs none here: the line holds no water in any run without a fault. Water comes
+// down it when a steam generator whose feedwater no longer boils has not been isolated. A steam line has pots at its low points
+// for that, with drains that open by the water standing in them. Our own choice (values.ts): they begin to open at one share of
+// the line's volume in water, stand wide open at another, and then pass more than the feedwater pumps can bring. So the line
+// cannot fill, whatever sticks. They take water and leave the steam: what boils in the line stays there. The water goes the way
+// of the top heater's drain: to the deaerator, and from there on to the condenser what the deaerator cannot take, by its pressure.
+// So it stays in the plant, and as hot as the deaerator: brought to the condenser alone it was as cold as the sea within twenty
+// minutes, and a steam generator full of cold water is more than this calculation follows. While they stand open the top heater
+// takes no steam (steam.ts), and a steam generator that is isolated shuts steam and feedwater together.
+// Left out: what the water does to the pipes on its way (water hammer), and that a drain passes more the higher the line's pressure.
+/** The share of the line's volume that is water: none while its steam is dry. */
+export const waterInLine = (header: Cycle['header']): number => {
+  const h = headerH(header), boiling = boilingAt(header.mpa)
+  if (h >= boiling.steamH) return 0
+  return h <= boiling.waterH ? 1 : Math.min(1, (boiling.steamH - h) / (boiling.steamH - boiling.waterH) * header.kg * boiling.waterV / headerM3)
+}
+const drainsOpenAt = valueOf('steamLineDrainsOpenPercent') / 100, drainsWideAt = valueOf('steamLineDrainsWidePercent') / 100
+/** What the drains take from the line now, kg/s. */
+export const lineDrainFlow = (header: Cycle['header']): number => {
+  const water = waterInLine(header)
+  return water <= drainsOpenAt ? 0 : valueOf('steamLineDrainKgPerS') * Math.min(1, (water - drainsOpenAt) / (drainsWideAt - drainsOpenAt))
+}
+
 // Valves. Turbine and bypass steam passes at the speed of sound, so its flow follows (pressure / m³ per kg)^0.5 before the valve.
 const fullV = waterAt(headerSetMpa, waterAt(headerSetMpa, 3_378).h).v
 const choked = (mpa: number, v: number): number => Math.sqrt(mpa / v / (headerSetMpa / fullV))
@@ -165,6 +188,7 @@ export interface Through {
   /** The most the condensate pumps can move now. */ readonly condensateMostKgPerS: number
   readonly seaKgPerS: number; readonly seconds: number
   /** Make-up water into the condenser, from its tank outside the cycle. */ readonly makeUpKgPerS: number
+  /** Water that the drains of the main steam line take to the condenser. */ readonly drainKgPerS: number
 }
 export interface CycleStep {
   readonly cycle: Cycle; readonly turbineKw: number; readonly grossKw: number; readonly seaKw: number; readonly pumpKw: number
@@ -204,8 +228,9 @@ export const stepCycle = (from: Cycle, through: Through): CycleStep => {
   const beforeSeparator = (turbineKgPerS - high.steamKgPerS - middle.steamKgPerS - tankBleed), lowSteam = dry * beforeSeparator / (1 + eachKg * dry), reheating = eachKg * lowSteam
   const separated = (beforeSeparator - reheating) * (1 - dry), highSteam = turbineKgPerS - reheating
 
-  // Condensate and the low-pressure heaters.
-  const drains = { kgPerS: middle.drain.kgPerS + pastHeaters, kw: middle.drain.kgPerS * middle.drain.h + pastHeaters * drainH }, over = drainToCondenser(tankNowMpa)
+  // Condensate and the low-pressure heaters. The drains of the steam line take its water as it stands there, boiling, and bring it the way of the top heater's drain.
+  const lineDrain = through.drainKgPerS, lineDrainKw = lineDrain > 0 ? lineDrain * Math.min(steamH, boilingAt(from.header.mpa).waterH) : 0
+  const drains = { kgPerS: middle.drain.kgPerS + pastHeaters + lineDrain, kw: middle.drain.kgPerS * middle.drain.h + pastHeaters * drainH + lineDrainKw }, over = drainToCondenser(tankNowMpa)
   const intoTank = drains.kgPerS * (1 - over) + separated + reheating + tankBleed
   const level = tankSet - tankLevel(from)
   const condensate = from.hotwellKg < 1_000 ? 0 : clamp(feed - intoTank + 200 * level, 0, through.condensateMostKgPerS)
@@ -232,8 +257,7 @@ export const stepCycle = (from: Cycle, through: Through): CycleStep => {
   const hotwellKg = from.hotwellKg + seconds * (intoCondenser - condensate) + seconds * through.makeUpKgPerS
   const condenserC = ((condenserHolds + waterKjPerKgK * from.hotwellKg) * from.condenserC + seconds * (intoCondenserKw - condensate * waterKjPerKgK * from.condenserC - seaKw) + seconds * makeUpKw) / (condenserHolds + waterKjPerKgK * hotwellKg)
 
-  if (steamH <= boilingAt(from.header.mpa).waterH && from.header.kg > 0.97 * headerM3 / boilingAt(from.header.mpa).waterV) throw new Error('The main steam line has filled with water from a steam generator that should have been isolated, and the calculation ends there')
-  const leaving = turbineKgPerS + bypassKgPerS + topKgPerS, kg = from.header.kg + seconds * (through.steamKgPerS - leaving), kj = from.header.kj + seconds * (through.steamKw - leaving * steamH)
+  const leaving = turbineKgPerS + bypassKgPerS + topKgPerS, kg = from.header.kg + seconds * (through.steamKgPerS - leaving - lineDrain), kj = from.header.kj + seconds * (through.steamKw - leaving * steamH - lineDrainKw)
   return {
     cycle: {
       header: { kg, kj, mpa: headerMpaOf(kg, kj, from.header.mpa) }, lowHeaters: [lowest.t, low.t], highHeaters: [middle.t, high.t],
