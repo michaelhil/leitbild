@@ -47,8 +47,8 @@ export const steamSchema = z.object({
   electrical: electricalSchema,
   /** Since a safety valve last blew, s: counted no further than the time its alarm stands. */
   safetyQuietS: z.number().nonnegative(),
-  /** Make-up water: what its tank still holds, whether its pump runs, and what it brought in the last step. */
-  makeUp: z.object({ kg: z.number().nonnegative(), runs: z.boolean(), kgPerS: z.number().nonnegative() }).strict(),
+  /** Make-up water: what its tank still holds, whether its pump runs, what it brought in the last step, and whether water runs into the tank from outside. */
+  makeUp: z.object({ kg: z.number().nonnegative(), runs: z.boolean(), kgPerS: z.number().nonnegative(), fills: z.boolean() }).strict(),
   shown: z.object({
     headerKgPerS: z.number(), turbineKgPerS: z.number(), bypassKgPerS: z.number(), topKgPerS: z.number(), feedKgPerS: z.number(), feedPumpMpa: z.number(),
     condensateKgPerS: z.number(), exhaustKgPerS: z.number(), grossKw: z.number(), seaKw: z.number(), loadsKw: z.array(z.number()).length(2),
@@ -269,13 +269,19 @@ const headerTogether = (cycle: Cycle, lines: readonly Line[], outlets: (mpa: num
 // Make-up water (values.ts): a tank of demineralised water and one pump into the condenser. On automatic the pump goes by the
 // condensate level alone, whatever takes the water away: it starts below one level and stops at the usual one. By hand it runs
 // while a person asks for it. It needs a bus with power and water in its tank, and it never fills the condenser to the top.
+// People can connect the site's water to the tank (plant/repairs.ts): it then fills by itself, and stops when it is full.
 type MakeUp = SteamState['makeUp']
-const moveMakeUp = ({ makeUp, cycle, electrical }: SteamState, orders: Orders, seconds: number): MakeUp => {
+/** Whether the pump is wanted and has all it needs: then it runs, unless it has failed. */
+const makeUpWanted = ({ makeUp, cycle, electrical }: SteamState, orders: Orders): boolean => {
   const level = 100 * cycle.hotwellKg / hotwellFullKg
   const asked = orders('COND.makeUpAutomatic') === true ? level < valueOf(makeUp.runs ? 'makeUpStopPercent' : 'makeUpStartPercent') : orders('COND.makeUpRun') === true
-  const runs = asked && makeUp.kg > 0 && level < valueOf('makeUpHighPercent') && busesLive(electrical).includes(true)
+  return asked && makeUp.kg > 0 && level < valueOf('makeUpHighPercent') && busesLive(electrical).includes(true)
+}
+const moveMakeUp = (state: SteamState, orders: Orders, seconds: number): MakeUp => {
+  const { makeUp } = state, runs = makeUpWanted(state, orders) && orders('COND.makeUpPumpFails') !== true
   const kgPerS = runs ? Math.min(valueOf('makeUpPumpKgPerS'), makeUp.kg / seconds) : 0
-  return { kg: Math.max(0, makeUp.kg - seconds * kgPerS), runs, kgPerS }
+  const filled = makeUp.kg + (makeUp.fills ? seconds * valueOf('makeUpFillKgPerS') : 0), fullKg = valueOf('makeUpTankKg')
+  return { kg: Math.min(fullKg, Math.max(0, filled - seconds * kgPerS)), runs, kgPerS, fills: makeUp.fills && filled < fullKg }
 }
 
 /** Of steam as warm as the lead it bubbles through, at the pressure under the lid, kJ/kg. */
@@ -402,7 +408,7 @@ const settle = (hotLeadC: number): SteamState => {
     valves: { turbine, turbineSteady: turbine, turbineMost: 1, bypass: 0, bypassSteady: 0, bypassQuick: 0, bypassBlocked: false, top: topKgPerS / topSteamFlow(1, cycle.header.mpa, v, boilingMpa(cycle.topShellC)), topTrimKgPerS: topKgPerS - topNeeds },
     feed: { loadShare: 1, loadTrim: 0, trim: 0, afterTrip: false, coolToC: (valueOf('coreInletC') + valueOf('coreOutletC')) / 2, coolSteadyKw: 0 },
     turbine: { rpm: valueOf('turbineSpeedRpm'), tripped: false }, electrical,
-    makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0 }, safetyQuietS: safetyHoldsS,
+    makeUp: { kg: valueOf('makeUpTankKg'), runs: false, kgPerS: 0, fills: false }, safetyQuietS: safetyHoldsS,
     shown: {
       headerKgPerS: fullSteam, turbineKgPerS: fullSteam - topKgPerS, bypassKgPerS: 0, topKgPerS, feedKgPerS: fullSteam, feedPumpMpa, condensateKgPerS: round.condensateKgPerS, exhaustKgPerS: round.exhaustKgPerS,
       grossKw: round.grossKw, seaKw: round.seaKw,
@@ -451,7 +457,7 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     'TG.electricPower': shown.grossKw / 1_000, 'TG.exhaustFlow': shown.exhaustKgPerS, 'TG.speed': turbine.rpm, 'TG.tripped': turbine.tripped, 'TG.onLine': onLine, 'TG.loading': onLine && valves.turbineMost < 1, 'TG.waitsForBreaker': !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm') && !electrical.breakerClosed && electrical.gridLive,
     'TG.shortOfLead': onLine && orders('FP.feedAutomatic') === true && Math.min(state.feed.loadShare, shareForLoad(Number(orders('TG.loadDemand')))) > leadShare + 0.03,
     'COND.pressure': condenserPa(cycle), 'COND.level': 100 * cycle.hotwellKg / hotwellFullKg, 'COND.heatToSea': shown.seaKw / 1_000,
-    'COND.makeUpLevel': 100 * state.makeUp.kg / valueOf('makeUpTankKg'), 'COND.makeUpFlow': state.makeUp.kgPerS, 'COND.makeUpRuns': state.makeUp.runs,
+    'COND.makeUpLevel': 100 * state.makeUp.kg / valueOf('makeUpTankKg'), 'COND.makeUpFlow': state.makeUp.kgPerS, 'COND.makeUpRuns': state.makeUp.runs, 'COND.makeUpFills': state.makeUp.fills, 'COND.makeUpStands': orders('COND.makeUpPumpFails') === true && makeUpWanted(state, orders),
     'CP.speed': 1_480 * meanSpeed(electrical.condensatePumps), 'CP.flow': shown.condensateKgPerS, 'CP.running': running(electrical.condensatePumps), 'CP.oneStands': buses[0] === true && orders('CP.oneFails') === true, 'LPH.outletTemperature': cycle.lowHeaters[1]!,
     'DEA.temperature': boilingC(tankMpa(cycle)), 'DEA.pressure': tankMpa(cycle), 'DEA.level': 100 * tankLevel(cycle),
     'FP.speed': feedPumps === 0 ? 0 : feedSpeed(shown.feedPumpMpa - tankMpa(cycle), shown.feedKgPerS / feedPumps / (fullSteam / 2)), 'FP.flow': shown.feedKgPerS, 'FP.running': feedPumps, 'FP.shortOfWater': feedPumpsDry(electrical, tankLevel(cycle)), 'HPH.outletTemperature': cycle.highHeaters[1]!,

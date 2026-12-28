@@ -94,6 +94,8 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'COND.clearIntake', label: 'Have the sea water intake cleared', at: ['COND', 'SP'], form: 'press', trips: false, left: 'COND.minutesToIntake' },
   { path: 'SP.mendPump', label: 'Have the sea pump that stands mended', at: ['SP', 'COND'], form: 'press', trips: false, left: 'SP.minutesToPump' },
   { path: 'CP.mendPump', label: 'Have condensate pump 1 mended', at: ['CP', 'COND'], form: 'press', trips: false, left: 'CP.minutesToPump' },
+  { path: 'COND.mendMakeUpPump', label: 'Have the make-up pump mended', at: ['COND'], form: 'press', trips: false, left: 'COND.minutesToMakeUpPump' },
+  { path: 'COND.fillMakeUpTank', label: 'Have the make-up tank filled', at: ['COND'], form: 'press', trips: false, left: 'COND.minutesToMakeUpWater' },
   { path: 'CORE.changeOutletThermometer', label: 'Have an outlet thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToOutletThermometer' },
   { path: 'CORE.changeInletThermometer', label: 'Have the inlet or pool thermometer changed', at: ['CORE'], form: 'press', trips: false, left: 'CORE.minutesToInletThermometer' },
 ]
@@ -122,6 +124,8 @@ export const lfrEvents = [
   { id: 'sea-pump-runs', label: 'Sea pump A runs again', what: 'Its motor is sound again, and it runs if its bus has power.' },
   { id: 'condensate-pump-stops', label: 'Condensate pump 1 stops', what: 'Its motor fails. Pump 2, which stands in reserve, starts by itself if bus B has power.', group: 'steam', back: 'condensate-pump-runs' },
   { id: 'condensate-pump-runs', label: 'Condensate pump 1 runs again', what: 'Its motor is sound again, and it runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on.' },
+  { id: 'make-up-pump-fails', label: 'Make-up pump fails', what: 'Nothing shows it until the pump is wanted: when the plant has lost water and the condensate level is below 45 %, or when a person runs it by hand.', group: 'steam', back: 'make-up-pump-runs' },
+  { id: 'make-up-pump-runs', label: 'Make-up pump can run again', what: 'It is sound again, and it runs when it is wanted.' },
   { id: 'feed-valve-sticks', label: 'Feedwater valve 1 sticks', what: 'It stays as far open as it is, whatever is asked of it.', group: 'steam', back: 'feed-valve-free' },
   { id: 'feed-valve-free', label: 'Feedwater valve 1 moves again', what: 'It goes where its controller wants it.' },
   { id: 'self-isolation-lost', label: 'Steam generator 1 cannot isolate itself', what: 'It no longer shuts itself off when water comes instead of steam. With a stuck feedwater valve and a trip, the crew then has about six minutes.', group: 'steam', back: 'self-isolation-back' },

@@ -14,7 +14,7 @@ const over = (read: Reads, path: string, limit: number): boolean => Number(read(
 const silent = (read: Reads, ...measured: ReadonlyArray<string>): boolean => measured.some(path => read(path) !== true)
 
 export interface Repair {
-  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'seaPump' | 'condensatePump' | 'outletThermometer' | 'inletThermometer'
+  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'seaPump' | 'condensatePump' | 'makeUpPump' | 'makeUpTank' | 'outletThermometer' | 'inletThermometer'
   /** The order of it, pressed once, on the part that has the fault. */
   readonly order: string
   /** The reading of that part that says how many minutes the people still need. */
@@ -23,7 +23,7 @@ export interface Repair {
   readonly minutes: PlantValueName
   /** What an instructor let go wrong, which the people set right. */
   readonly faults: ReadonlyArray<string>
-  /** The instructor's event that takes the same back at once: when the time is over, the unit does what it does. None for the bottles, which are filled instead. */
+  /** The instructor's event that takes the same back at once: when the time is over, the unit does what it does. None for the bottles and the tank of make-up water, which are filled instead. */
   readonly back?: LfrEventId
   /** Whether a person can read that the work is needed. */
   readonly shows: (read: Reads) => boolean
@@ -32,6 +32,7 @@ export interface Repair {
 }
 
 const differC = valueOf('thermometersDifferC')
+const tankShare = (read: Reads): number => Number(read('COND.makeUpLevel'))
 const storeShare = (read: Reads): number => 100 * Number(read('VESSEL.argonStore')) / valueOf('argonStoreKg')
 
 export const repairs: ReadonlyArray<Repair> = [
@@ -80,6 +81,18 @@ export const repairs: ReadonlyArray<Repair> = [
     id: 'condensatePump', order: 'CP.mendPump', left: 'CP.minutesToPump', minutes: 'pumpMendedMin', faults: ['CP.oneFails'], back: 'condensate-pump-runs',
     shows: read => read('CP.oneStands') === true,
     notNeeded: () => 'Condensate pump 1 does not stand while its bus has power: nothing says that it has failed',
+  },
+  {
+    // It fails unseen while nobody wants it. Wanted, by a low condensate level or by a person's hand, it stands, and that can be read.
+    id: 'makeUpPump', order: 'COND.mendMakeUpPump', left: 'COND.minutesToMakeUpPump', minutes: 'makeUpPumpMendedMin', faults: ['COND.makeUpPumpFails'], back: 'make-up-pump-runs',
+    shows: read => read('COND.makeUpStands') === true,
+    notNeeded: () => 'The make-up pump does not stand while it is wanted: nothing says that it has failed',
+  },
+  {
+    // Possible long before the tank is low. When the people are done the water runs, and the tank fills by itself (sim/physics/steam.ts).
+    id: 'makeUpTank', order: 'COND.fillMakeUpTank', left: 'COND.minutesToMakeUpWater', minutes: 'makeUpFillBeginsMin', faults: [],
+    shows: read => read('COND.makeUpFills') !== true && tankShare(read) <= valueOf('makeUpTankFullPercent'),
+    notNeeded: read => read('COND.makeUpFills') === true ? 'Water runs into the tank of make-up water already' : `The tank of make-up water still holds ${Math.floor(tankShare(read))} %. It is filled at ${valueOf('makeUpTankFullPercent')} % or less`,
   },
   {
     id: 'outletThermometer', order: 'CORE.changeOutletThermometer', left: 'CORE.minutesToOutletThermometer', minutes: 'thermometerChangedMin',

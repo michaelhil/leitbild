@@ -217,7 +217,11 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     pressure('pressure', 'Condenser pressure', 'Pa', kept), share('level', 'Condensate level', 'level'), reading('heatToSea', 'Heat to the sea', 'power', 'MW', 'thermal', { limits: bothWays(valueOf('thermalPowerMw')) }),
     // Make-up water: a tank and a pump of its own, which bring into the condenser what the plant loses.
     share('makeUpLevel', 'Make-up water left in its tank', 'level'), flow('makeUpFlow', 'Make-up water flow'), state('makeUpRuns', 'Make-up pump runs'),
+    // It is wanted, by the level or by a person, and has power and water, and still it stands. And whether people have connected water that fills the tank.
+    state('makeUpStands', 'Make-up pump stands though it is wanted'), state('makeUpFills', 'Water runs into the make-up tank'),
     order('makeUpAutomatic', 'Make-up pump automatic'), order('makeUpRun', 'Make-up pump run, by hand'),
+    fault('makeUpPumpFails', 'Make-up pump fails'), ...sent('mendMakeUpPump', 'Have the make-up pump mended', 'minutesToMakeUpPump', 'the make-up pump can run again'),
+    ...sent('fillMakeUpTank', 'Have the make-up tank filled', 'minutesToMakeUpWater', 'water runs into the make-up tank'),
     fault('seaWaterLost', 'Sea water lost'), ...sent('clearIntake', 'Have the sea water intake cleared', 'minutesToIntake', 'the sea water intake is clear'),
   ], { keyValues: ['pressure'], energy: [{ role: 'transfer', from: 'steam', to: 'sea' }], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
   // The two condensate pumps: the first runs, the second stands in reserve and starts by itself.
