@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Data, Named } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { callsIn, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
+  import { callsIn, carriesOf, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
 
   /** One unit or one site: what it does, where it goes, and the orders the role may give it. */
   const given: PanelGiven = $props()
@@ -24,7 +24,7 @@
     {#if unit.moves}
       <p>{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</p>
       {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] > 0}<p>{Math.round(unit.is['goes at'] * 3.6)} km/h{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}
-      {#if said.carried(unit.is.load)}<p>Carries {said.carried(unit.is.load)}</p>{/if}
+      {#if carriesOf(unit, said)}<p>{carriesOf(unit, said)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else}<p>{unit.is.accepts === undefined ? 'A place units can be sent to.' : unit.is.accepting === false ? 'Takes nobody in now.' : 'Takes in.'}{#if said.carried(unit.is.received)} Received: {said.carried(unit.is.received)}.{/if}</p>{/if}
     {#if ordered !== undefined}<p class="quiet">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}

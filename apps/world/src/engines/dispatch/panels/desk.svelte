@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
-  import { callsIn, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn } from '../seen.ts'
+  import { callsIn, carriesOf, countsOf, doesOf, inMinutes, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
   /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
   const given: PanelGiven = $props()
@@ -12,10 +11,11 @@
 </script>
 
 <div class="desk">
+  <p class="counts">{countsOf(all, units, said, given.time)}</p>
   <section aria-label={said.word('calls', 'Calls')}>
     <h2>{said.word('calls', 'Calls')} <span class="quiet">{open.length}</span></h2>
     <ol>
-      {#each open as one (one.name)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> <span class="quiet">{one.is.does}, {timeInWords(Number(one.is['came in'] ?? 0), given.date, given.time)}</span></button></li>
+      {#each open as one (one.name)}{@const wait = waitOf(one, given.time)}<li><button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => { chosen = one.name }}><b>{one.priority}</b> <span>{one.label}</span> <span class="quiet">{one.is.does}</span> <span class={wait.late ? 'late' : 'quiet'}>{wait.says}</span></button></li>
       {:else}<li class="quiet">{said.word('noCalls', 'No calls waiting')}</li>{/each}
     </ol>
     {#if closed.length > 0}<details><summary>Closed: {closed.length}</summary><ol>{#each closed as one (one.name)}<li><button type="button" onclick={() => { chosen = one.name }}>{one.label}</button></li>{/each}</ol></details>{/if}
@@ -25,7 +25,7 @@
     <h2>{said.word('units', 'Units')}</h2>
     <ul>
       {#each units.filter(unit => unit.moves) as unit (unit.name)}
-        <li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span></button></li>
+        <li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{#if carriesOf(unit, said)} <span>{carriesOf(unit, said)}</span>{/if}</button></li>
       {:else}<li class="quiet">This role sees no unit.</li>{/each}
     </ul>
   </section>
@@ -33,6 +33,7 @@
 
 <style>
   .desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; align-items: start; min-width: 0; font-size: 13px; }
+  .counts { grid-column: 1 / -1; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   section { min-width: 0; } h2 { margin: 0 0 6px; font-size: 14px; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; max-height: 320px; overflow: auto; margin: 0; padding: 0; list-style: none; }
-  li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
+  li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .late { color: var(--wrong); font-weight: 600; } span { font-variant-numeric: tabular-nums; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 </style>
