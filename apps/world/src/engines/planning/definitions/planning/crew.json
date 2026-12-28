@@ -14,5 +14,9 @@
       "one of": ["planned", "assumed", "looked up"]
     },
     "note": { "means": "What whoever plans should know of it.", "sort": "text" }
-  }
+  },
+  "variables": {
+    "at work": { "means": "When it is at work while the schedule lasts, by its shifts and with nothing bought: {\"list\": [{\"from\", \"to\"}]}.", "sort": "data" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "shifts": "shifts" } } }
 }

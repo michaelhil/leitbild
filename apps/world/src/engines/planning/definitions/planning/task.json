@@ -42,7 +42,8 @@
     "starts": { "means": "When it starts.", "sort": "text" },
     "finishes": { "means": "When it is finished.", "sort": "text" },
     "by": { "means": "Who and what it is done with.", "is": [], "sort": ["name"] },
-    "spare": { "means": "By how much it can be longer or later before a limit is broken.", "sort": "number", "unit": "h" }
+    "spare": { "means": "By how much it can be longer or later before a limit is broken.", "sort": "number", "unit": "h" },
+    "hours late": { "means": "By how much it is finished after the hour it aims at. Not set: it is not late.", "sort": "number", "unit": "h" }
   },
-  "visuals": { "text": { "shows": { "starts": "starts", "finishes": "finishes", "by": "by", "spare": "spare" } } }
+  "visuals": { "text": { "shows": { "label": "label", "starts": "starts", "finishes": "finishes", "by": "by", "spare": "spare", "hours late": "hours late" } } }
 }
