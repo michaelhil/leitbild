@@ -1,7 +1,7 @@
 // What the panel of the monitor reads and requests, with what a desk sees of a session in memory.
 import { expect, test } from 'bun:test'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
-import type { Held } from '../../../views/held.ts'
+import type { Held } from '@leitbild/view'
 import { byEvent, coursesOf, drawnIn, feedOf, feedsIn, labelIn, linksOf, reportsIn } from '../seen.ts'
 import { definitions, type Running, start, written } from './definitions.ts'
 import { hour, madeUp } from './outside.ts'
