@@ -11,8 +11,10 @@ export type Unit = Found & { readonly moves: boolean
   /** What it can bring, in words, as its definition names it: "payload 1500 kg". Empty: its definition names nothing. */
   readonly brings: string }
 export type Call = Found & { readonly rank: number; readonly priority: string
-  /** So many seconds after it came in a unit is to be there. Not set: its priority says none. */
-  readonly target?: number }
+  /** So many seconds after it came in a unit is to be there. Not set: neither the call nor its priority says it. */
+  readonly target?: number
+  /** The call says that itself, and not its priority. */
+  readonly ownTarget: boolean }
 
 export const listIn = <T>(data: unknown): readonly T[] => (data as { readonly list?: readonly T[] } | null | undefined)?.list ?? []
 export const lastOf = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
@@ -46,8 +48,8 @@ export const unitsIn = (seen: Seen): readonly Unit[] => offering(seen, 'recall')
 /** The calls, the most urgent first and of those the one that came first. */
 export const callsIn = (seen: Seen, { priorities }: Said): readonly Call[] => offering(seen, 'suggest').map(one => {
   const at = priorities.findIndex(({ id }) => id === one.is.priority), rank = at < 0 ? Math.max(0, priorities.length - 1) : at
-  const { code = '', responseTargetS: target } = priorities[rank] ?? {}
-  return { ...one, rank, priority: code, ...(target === undefined ? {} : { target }) }
+  const { code = '', responseTargetS } = priorities[rank] ?? {}, ownTarget = typeof one.is.target === 'number', target = ownTarget ? Number(one.is.target) : responseTargetS
+  return { ...one, rank, priority: code, ownTarget, ...(target === undefined ? {} : { target }) }
 }).sort((a, b) => a.rank - b.rank || Number(a.is['came in']) - Number(b.is['came in']) || (a.name < b.name ? -1 : 1))
 
 /** Units that are listed under one heading. */

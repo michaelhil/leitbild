@@ -6,6 +6,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "Call" },
     "icon": { "means": "The symbol it is drawn with on the map and the desk, by name.", "sort": "text" },
     "priority": { "means": "How urgent it is: one of the priorities the dispatch names. Not set: the least urgent.", "sort": "text" },
+    "target": { "means": "How many seconds after it came in a unit is to be there, where this call has a target of its own. Not set: its priority says it.", "sort": "number", "unit": "s", "limits": [1, 86400] },
     "loads": { "means": "Who or what waits there to be carried away: by each kind of load, how many.", "sort": "data" },
     "extra-units": {
       "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",

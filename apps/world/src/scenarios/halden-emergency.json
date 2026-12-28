@@ -316,7 +316,7 @@
               "name": "harbour-car-fire",
               "of": "halden-emergency/outdoor-fire",
               "at": { "lon": 11.387, "lat": 59.1195 },
-              "parameters": { "label": "C-9 Guest harbour car fire" }
+              "parameters": { "label": "C-9 Guest harbour car fire", "target": 240 }
             }
           }
         },

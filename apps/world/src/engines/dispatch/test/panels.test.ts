@@ -137,7 +137,7 @@ test('"now" is refused from more urgent work and once the unit is there, in the 
 })
 
 test('a call says how long it waits until the first unit is there, and by how much that is over what its priority allows', async () => {
-  const call = (is: Named<Data>, target?: number): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', is: { 'came in': 100, ...is }, ...(target === undefined ? {} : { target }) })
+  const call = (is: Named<Data>, target?: number): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', ownTarget: false, is: { 'came in': 100, ...is }, ...(target === undefined ? {} : { target }) })
   const says = (is: Named<Data>, time: number, target?: number) => { const { says, late } = waitOf(call(is, target), time); return [says, late] }
   expect(says({}, 352)).toEqual(['waits 4:12', false])
   expect(says({ 'reached at': null, 'closed at': null }, 352, 480)).toEqual(['waits 4:12, overdue in 3:48', false])
@@ -184,8 +184,19 @@ test('a unit is told where to bring its load: behind its call, at another site i
   expect([inDistance(846), inDistance(3_249)]).toEqual(['850 m', '3.2 km'])
 })
 
+test('a call with a target of its own is measured by that, and one without by that of its priority', async () => {
+  const { session, look } = await start('halden-emergency', '/instructor'), all = new Map<string, Held>(), definitions = new Map<string, Definition>()
+  await session.pass(1_100)
+  const { contains = {} } = (await look('/exercise/calls')).seen as unknown as Seen
+  for (const name of ['/exercise/dispatch', ...Object.keys(contains).map(one => `/exercise/calls/${one}`)]) { const { contains: _, ...own } = (await look(name)).seen as unknown as Seen; all.set(name, { ...own, name, contains: [] }); definitions.set(own.of!, whole(own.of!)) }
+  const calls = callsIn({ all, definitions }, saidByDispatch({ all, definitions })), car = calls.find(({ label }) => label.startsWith('C-9'))!, other = calls.find(({ priority, name }) => priority === 'P2' && name !== car.name)!
+  expect([car.priority, car.ownTarget, car.target, other.ownTarget, other.target]).toEqual(['P2', true, 240, false, 720])
+  const after = (call: Call, seconds: number): string => { const { 'reached at': _r, 'closed at': _c, ...is } = call.is; return waitOf({ ...call, is }, Number(is['came in']) + seconds).says }
+  expect([after(car, 0), after(car, 300), after(other, 300)]).toEqual(['waits 0:00, overdue in 4:00', 'waits 5:00, overdue by 1:00', 'waits 5:00, overdue in 7:00'])
+})
+
 test('one line counts the open calls by how far they are, the longest wait, the free units and the sites that take in', () => {
-  const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, is: { does, 'came in': came, ...more } })
+  const said = saidByDispatch({ all: new Map() } as never), call = (does: string, priority: string, came: number, more: Named<Data> = {}): Call => ({ name: `/${came}`, label: '', rank: 0, priority, ownTarget: false, is: { does, 'came in': came, ...more } })
   const unit = (moves: boolean, is: Named<Data>) => ({ name: '/u', label: '', moves, brings: '', is })
   const calls = [call('waits', 'P1', 100), call('waits', 'P1', 200), call('waits', 'P2', 300), call('units on the way', 'P1', 60), call('units there', 'P1', 10, { 'reached at': 50 }), call('closed', 'P1', 0, { 'closed at': 90 })]
   const units = [unit(true, { does: 'available' }), unit(true, { does: 'en-route', call: '/100' }), unit(false, { accepts: ['acute'], 'takes in': true }), unit(false, { accepts: ['acute'], 'takes in': false }), unit(false, {})]
@@ -194,7 +205,7 @@ test('one line counts the open calls by how far they are, the longest wait, the 
 })
 
 test('a call is new until it was opened here or somebody was sent to it', () => {
-  const call = (does: string): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', is: { does } }), no = () => false, yes = (name: string) => name === '/c'
+  const call = (does: string): Call => ({ name: '/c', label: 'C', rank: 0, priority: 'P1', ownTarget: false, is: { does } }), no = () => false, yes = (name: string) => name === '/c'
   expect([isNew(call('waits'), no), isNew(call('waits'), yes), isNew(call('units on the way'), no), isNew(call('closed'), no)]).toEqual([true, false, false, false])
 })
 
