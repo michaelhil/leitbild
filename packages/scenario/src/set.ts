@@ -5,14 +5,17 @@ import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
 import type { Refused, RoleForm, SessionForm, Use } from './form.ts'
-import { grow, variableFaults } from './grow.ts'
+import { asUse, grow, variableFaults } from './grow.ts'
+import type { Inside } from './inside.ts'
 import { useNow } from './keep.ts'
 import { limitsOf, no, tooFast } from './limits.ts'
-import { inScenario, nameFrom, scenarioOf, withNoVariable } from './names.ts'
+import { inScenario, keptTime, nameFrom, plainName, scenarioOf, withNoVariable } from './names.ts'
 import { from, nearIn, through } from './near.ts'
+import { endRequests } from './open.ts'
 import { namesIn } from './rights.ts'
 import { type Spec, fits } from './spec.ts'
 import { takeIn, takeOut, withCarried } from './take.ts'
+import { useOver } from './whole.ts'
 
 type Mutable = { -readonly [name in keyof Use]: Use[name] }
 const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
@@ -163,13 +166,24 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   return { now: use, was: { ...told, contains: inside }, ...(more.length > 0 ? { told: more.join(' ') } : {}) }
 }
 
-/** A new copy of a definition stands where the component was (75). Of "/", the session starts again (76). */
+/** Once the session has started again (76): every request that stayed open ends, at the time it was till then. The engines are others now,
+ *  and hear nothing of what was requested before. What one said it carries out later is as it was then. */
+export const startedAgain = (on: Inside, of: string, till: number): void => {
+  const back = on.goesBackTo.find(one => plainName(one.name) === plainName(of))
+  endRequests(on, 'all', till)
+  on.heard = [], on.keptAt = on.time
+  if (back !== undefined) on.carriedOut = [...back.carriedOut]
+}
+/** A new copy of a definition stands where the component was (75). Of "/", the session starts again (76), or is set back to what it kept
+ *  of itself: then it is of the scenario it was of, and not of what it kept, which is let go in time. */
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
-  const carried = await withCarried(on, name), before = await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
+  const itself = top && keptTime(use.of!)?.session === on.name ? await on.reader.read(use.of!) : undefined
+  // Set back, it goes forward again to a later one, if at all: its line holds the two times, and not all that was.
+  const carried = itself ? '' : await withCarried(on, name), before = itself ? {} : await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
-    const said = await on.reader.whole(use.of!, doing.who)
+    const said = await on.reader.whole(itself ?? use.of!, itself ? undefined : doing.who)
     if (typeof said === 'string') return no('name', `${said}.`, 'Look at the definitions you may see.')
     const says = said.definition.session ?? {}, { time: _time, speed: _speed, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
     if (typeof limits === 'string') return no('limit', `${said.definition.name}: ${limits}.`, 'Mend the definition.')
@@ -178,7 +192,10 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     if (set !== undefined && 'done' in set) return set
   }
   const gone = dropFrom(copy, name), at = top ? sent.at : sent.at ?? here.at
-  const grown = await grow(growing(doing), name, { ...sent, ...(at === undefined ? {} : { at }) })
+  const { who, ...growsBy } = growing(doing), { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
+  if (itself !== undefined) doing.wasSo = true
+  const grown = itself === undefined ? await grow({ ...growsBy, ...(who === undefined ? {} : { who }) }, name, says)
+    : await grow({ ...growsBy, goesOn: true }, name, useOver(asUse(itself), more)!)
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
   const takenNot = around && takesNot(around, grown.here[0]!.ofs)
@@ -201,6 +218,10 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   }
   const told = [...(carried === '' ? [] : [carried]), ...grown.told.map(one => `${one.component}: ${one.why}.`),
     ...left.map(role => `The role ${role} is not there any more: whoever had it has it no longer.`)].join(' ')
+  if (itself !== undefined) {
+    const isOther = on.speed !== beforeSession.speed, at = (time: number, speed: number): Use => ({ session: { time, ...(isOther ? { speed } : {}) } })
+    return { now: at(on.time, on.speed), was: at(beforeSession.time!, beforeSession.speed!), ...(told === '' ? {} : { told }) }
+  }
   const now: Use = { ...use, of: grown.here[0]!.of }
   return { now: top ? { ...now, session: { ...use.session, time: on.time, speed: on.speed } } : now, was: top
     ? { ...before, session: beforeSession } : before, ...(told === '' ? {} : { told }) }

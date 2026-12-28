@@ -44,12 +44,12 @@ export type RoleForm = {
   readonly away?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
-/** What stands under `session`: it holds where the scenario is the one that was requested. The last three are written by the
- *  session only: who started it, how fast the time runs now, and the number of the first line it wrote itself. */
+/** What stands under `session`: it holds where the scenario is the one that was requested. The last four are written by the
+ *  session only: who started it, how fast the time runs now, the number of the first line it wrote itself, and the times it can be set back to. */
 export type SessionForm = {
   readonly time?: number; readonly speed?: number; readonly date?: string; readonly 'when left'?: WhenLeft
   readonly 'keep writes'?: 'all' | 'none' | number; readonly limits?: Limits
-  readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number
+  readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number; readonly 'goes back to'?: readonly number[]
 }
 /** A use says only what differs from its definition (16). In `contains`, null says that a component is not there (17). */
 export type Use = {
@@ -161,7 +161,7 @@ export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'),
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
 const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
-const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole }
+const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'goes back to': listOf(notBelow0) }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 
 const read4 = shape<Visual>({ file: text, checksum: text, list: yes, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {

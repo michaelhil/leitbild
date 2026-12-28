@@ -126,6 +126,8 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
   const [first, whose] = sent.as.split('/'), own = first === 'session', { rights, role } = from
   if (own ? whose !== on.name : who.keeps === undefined || whose !== who.keeps)
     return no('role', `You keep under session/${on.name}/${who.keeps === undefined ? '' : ` or agent/${who.keeps}/`}, and under no other name.`, 'Give it such a name.')
+  if (own && sent.as.split('/')[2]?.startsWith('time '))
+    return no('name', `The session keeps itself under session/${on.name}/time and a number: no agent keeps under such a name.`, 'Give it another name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
   const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
     w = await writing(on, 'kept', root, log => (rights.sees(log) ? chosen(on.logs.read(log), how, on.time) : []))
@@ -149,6 +151,13 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
   if (wrong.length > 0) { const refusal = refusedFor(rights.sees, wrong, 'Mend what "faults" names, and keep it then.');
   return { ...refusal, why: `It would not start: ${refusal.why}.` } }
   return typeof limits === 'string' ? no('limit', `It would not start: ${limits}.`, 'Mend it, and keep it then.') : written
+}
+/** What the session keeps of itself, to be set back to: as a keep of "/" with no lines (69, 76). It was so, and is not checked again. */
+export const ofItself = async (on: Inside): Promise<Definition> => {
+  const w = await writing(on, 'kept', '/'), time = Math.floor(on.time)
+  return tidy<Definition>({
+    ...await definitionOf(w, `session/${on.name}/time ${time}`, `The session ${on.name} as it was at ${time} s.`), session: await sessionOf(on, w.of.get('/')!),
+  })
 }
 /** The whole session, for when it rests (78). */
 export const atRest = async (on: Inside): Promise<Definition> => {

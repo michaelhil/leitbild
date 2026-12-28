@@ -6,7 +6,7 @@ import { type Fault, type Named, copyOf } from './data.ts'
 import type { Answer, Definition, Listed, Refused, RoleForm, Use } from './form.ts'
 import type { Agent, Given, LookSent, RequestSent, Session, Started, Told } from './given.ts'
 import { type Inside, comes, whenLeft } from './inside.ts'
-import { atRest } from './keep.ts'
+import { atRest, ofItself } from './keep.ts'
 import { no, tooLarge } from './limits.ts'
 import { faultsNow, look, sessionNow } from './look.ts'
 import { checkMessage } from './messages.ts'
@@ -68,9 +68,10 @@ export const startSession = async (given: Given): Promise<Started> => {
     await startEngines(again)
     return again
   }
+  type Not = Awaited<ReturnType<typeof carriesAll>>
   /** The session whole, with all its engines carry (39); one that cannot give it stands in what is written. */
-  const whole = async (now: Inside): Promise<Definition> => {
-    for (const { engine, why } of await carriesAll(now, nearIn(now.copy).engines)) {
+  const whole = async (now: Inside, not?: Not): Promise<Definition> => {
+    for (const { engine, why } of not ?? await carriesAll(now, nearIn(now.copy).engines)) {
       const here = now.copy.get(engine)!
       now.copy.put({ ...here, engine: { ...here.engine!, stands: { time: now.time, why } } })
     }
@@ -83,8 +84,34 @@ export const startSession = async (given: Given): Promise<Started> => {
     if (on === undefined || is !== 'running') return
     const now = on
     await settle(now)
+    await given.definitions.write(await asKept(now, () => whole(now)))
+  }
+  /** What engines carry is in what is written, and is taken back out of the session. */
+  const asKept = async <T>(now: Inside, does: () => Promise<T>): Promise<T> => {
     const journal = now.copy.begin(), waits = now.later.length
-    await given.definitions.write(await whole(now).finally(() => { journal.back(), now.later.length = waits }))
+    return does().finally(() => { journal.back(), now.later.length = waits })
+  }
+  const stands = (now: Inside): boolean => nearIn(now.copy).engines.some(engine => now.copy.get(engine)!.engine!.stands !== undefined)
+  const keepItself = async (held: number, writes: boolean): Promise<Not> => {
+    if (on === undefined || is !== 'running') return []
+    const now = on
+    await settle(now)
+    const keeps = !stands(now)
+    if (!keeps && !writes) return []
+    const made = await asKept(now, async () => {
+      const not = await carriesAll(now, nearIn(now.copy).engines), itself = keeps && not.length === 0 ? await ofItself(now) : undefined
+      return { not, itself, rests: writes ? await whole(now, not) : undefined }
+    })
+    // The time is counted on from here, whether or not it could be kept: a minute that is left out is not tried again and again.
+    if (keeps) now.keptAt = now.time
+    if (made.rests !== undefined) await given.definitions.write(made.rests)
+    if (made.itself === undefined) return made.not
+    const time = Math.floor(now.time), name = await given.definitions.write(made.itself)
+    const before = now.goesBackTo.filter(one => one.time < time), stay = held > 1 ? before.slice(1 - held) : []
+    const go = now.goesBackTo.filter(one => !stay.includes(one))
+    now.goesBackTo = [...stay, { name, time, carriedOut: [...now.carriedOut] }]
+    for (const one of go) await given.definitions.takeAway(one.name)
+    return made.not
   }
   const rest = async (): Promise<void> => {
     if (on === undefined || is !== 'running') return
@@ -217,7 +244,11 @@ export const startSession = async (given: Given): Promise<Started> => {
         now.copy.get(role)!.role!['taken by'].includes(who.agent))
       return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.get('/')!.of, is: 'running', roles }
     },
-    rest: () => inTurn(rest), write: () => inTurn(write), pass: seconds => inTurn(() => pass(seconds)),
+    rest: () => inTurn(rest), write: () => inTurn(write),
+    isToKeepItself: every => on !== undefined && is === 'running' && Math.floor(on.time / every) > Math.floor(on.keptAt / every) && !stands(on),
+    keepItself: (held, writes = false) => inTurn(() => keepItself(held, writes)),
+    wasLetGo: name => { if (on !== undefined) on.goesBackTo = on.goesBackTo.filter(one => one.name !== name) },
+    pass: seconds => inTurn(() => pass(seconds)),
   }
   const faults = faultsNow(first, () => true)
   return { session, answer: copyOf<Answer>({

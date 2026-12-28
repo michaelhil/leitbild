@@ -143,18 +143,19 @@ export const endLooks = (on: Inside, why: Answer): void => { for (const open of 
 
 export const keyOf = (agent: string, once: string): string => `${agent}\n${once}`
 /** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. */
-export const endRequest = (on: Inside, key: string): Answer | undefined => {
+export const endRequest = (on: Inside, key: string, time = on.time): Answer | undefined => {
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
   on.openRequests.delete(key)
   const { who, from, component, action, once, with: sent, answer, through, request } = open
-  const line = addLine(on, { component, by: who.agent, from, action, with: sent, answer, once, ...(through === undefined ? {} : { through }) })
+  const line = addLine(on, { component, by: who.agent, from, action, with: sent, answer, once, ...(through === undefined ? {} : { through }) }, time)
   // The engine that carried it out reads it too, as any other: so it learns that nobody holds it open any more.
   heardOf(on, line, request === undefined ? {} : { request })
   return { ...answer, n: line.n, time: answer.time ?? line.time }
 }
-/** Before the session rests or ends, all of them end; else only those whose role or component is gone. */
-export const endRequests = (on: Inside, which: 'all' | 'gone'): void => {
+/** Before the session rests or ends, and when it starts again, all of them end; else only those whose role or component is gone.
+ *  `time`: when they ended, where that is not now. */
+export const endRequests = (on: Inside, which: 'all' | 'gone', time = on.time): void => {
   for (const [key, open] of [...on.openRequests])
-    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key)
+    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key, time)
 }

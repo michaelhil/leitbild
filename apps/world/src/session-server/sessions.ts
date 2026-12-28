@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type Definitions, type EngineCode, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, listedFrom, no, readDefinitionName, startSession,
+  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import { forOneSession } from './in-worker.ts'
@@ -50,8 +50,8 @@ type Known = {
   held?: Promise<Session> | undefined
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
   busy: number; readonly open: Set<AbortSignal>
-  /** When it was last written, went on or started; as what it was last written, and whether it is written now while it runs. */
-  writtenAt: number; last?: { readonly at: string; readonly name: string } | undefined; isWriting?: boolean
+  /** When it was last written, went on or started, and when it last kept itself or did so; as what it was last written, and whether it is written now while it runs. */
+  writtenAt: number; keptAt: number; last?: { readonly at: string; readonly name: string } | undefined; isWriting?: boolean
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
@@ -82,7 +82,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
   let stopping = false
   const know = (name: string): Known => {
-    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), came: now(), passedTo: now(), passing: false }
+    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false }
     known.set(name, one)
     return one
   }
@@ -101,8 +101,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const writingFor = (one: Known): Definitions => ({
     ...definitions,
     write: async definition => {
-      // What an agent keeps of it is written by this way too.
-      if (!definition.name.startsWith('session/')) return definitions.write(definition)
+      // What an agent keeps of it, and what it keeps of itself, is written by this way too.
+      if (definition.name !== `session/${one.name}`) return definitions.write(definition)
       const at = `${definition.session?.time} ${definition.written?.at(-1)?.n}`
       if (one.isWriting && one.last?.at === at) return one.last.name
       const name = await definitions.write(definition)
@@ -127,7 +127,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       definitions: writingFor(one), code: forOneSession(given.code), files: given.files, logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
-    one.writtenAt = one.passedTo = one.came = now()
+    one.writtenAt = one.keptAt = one.passedTo = one.came = now()
     return started
   }
 
@@ -226,8 +226,21 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     catch (failure) { tell(`the session ${one.name} runs, and could not be written: ${String(failure)}`) }
     finally { one.isWriting = false }
   }
+  /** One keeps itself, to be set back to, and is written with it where that would be due before it can keep itself again. */
+  const keep = async (one: Known, session: Session, writes: boolean): Promise<void> => {
+    one.keptAt = now()
+    if (writes) one.writtenAt = now(), one.isWriting = true
+    try {
+      for (const { engine, why } of await session.keepItself(limits.keptHeld, writes)) tell(`the session ${one.name} did not keep itself this time: ${engine} cannot give what it carries: ${why}`)
+      for (const name of definitions.above(limits.keptBytes)) {
+        await definitions.takeAway(name)
+        void known.get(keptTime(name)!.session)?.held?.then(other => other.wasLetGo(name), () => undefined)
+      }
+    } catch (failure) { tell(`the session ${one.name} runs, and could not keep itself: ${String(failure)}`) }
+    finally { one.isWriting = false }
+  }
   /** Real time passes in one session. Engines slower than the time make it run slower, and hold up no other session. */
-  const passIn = async (one: Known, isWritten: boolean): Promise<void> => {
+  const passIn = async (one: Known, isWritten: boolean, turn: { isTaken: boolean }): Promise<void> => {
     const session = await one.held!, to = now(), alone = one.busy === 0 && one.open.size === 0 && to - one.came > limits.runsOnAlone
     if (session.is !== 'running') { one.passedTo = to; return settle(one, session) }
     if (alone) { await session.rest(); return settle(one, session) }
@@ -235,16 +248,20 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     one.passedTo = to
     if (!(seconds > 0)) return
     await session.pass(seconds)
-    if (isWritten && session.is === 'running') await write(one, session)
+    // One of them keeps itself at a time, as one is written.
+    if (!stopping && !turn.isTaken && now() - one.keptAt >= limits.keptApart && session.isToKeepItself(limits.keptEvery)) {
+      turn.isTaken = true
+      await keep(one, session, isWritten || now() - one.writtenAt >= limits.writtenEvery - limits.keptApart)
+    } else if (isWritten && session.is === 'running') await write(one, session)
     await settle(one, session)
   }
   return {
     send,
     tick: async () => {
-      const all = [...known.values()].filter(one => one.held !== undefined && !one.passing), due = toWrite(all)
+      const all = [...known.values()].filter(one => one.held !== undefined && !one.passing), due = toWrite(all), turn = { isTaken: false }
       await Promise.all(all.map(async one => {
         one.passing = true
-        try { await passIn(one, one === due) }
+        try { await passIn(one, one === due, turn) }
         catch (failure) { tell(`the session ${one.name} failed while its time ran: ${String(failure)}`) }
         finally { one.passing = false }
       }))
@@ -253,7 +270,9 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       const last = new Map<string, number>()
       for (const full of definitions.names('session', true)) {
         const name = full.split('/')[1]!.split('#')[0]!
-        last.set(name, Math.max(last.get(name) ?? 0, await definitions.writtenAt(full)))
+        // One that runs stays, and what it wrote may be let go of meanwhile.
+        if (known.get(name)?.held !== undefined) continue
+        last.set(name, Math.max(last.get(name) ?? 0, await definitions.writtenAt(full).catch(() => Date.now())))
       }
       for (const [name, at] of last) {
         if (known.get(name)?.held !== undefined || Date.now() - at <= limits.restsFor * 1000) continue

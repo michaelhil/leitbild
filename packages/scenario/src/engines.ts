@@ -168,9 +168,11 @@ export const carryLater = (on: Inside): void => {
     if (later.cuts !== undefined) on.logs.cut(later.engine, later.cuts)
     for (const { component, action, with: sent, from, why, instead } of later.refuses) {
       const line = lastLine(on.lines, one => (one.through ?? one.component) === component && one.from === from && one.answer?.done === true
-        && (one.answer.time ?? 0) > one.time && one.tried === undefined && lineSays(on, one, action, sent)
-          && !on.lines.some(other => other.refuses === one.n))
-      if (line !== undefined) on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n,
+        && (one.answer.time ?? 0) > one.time && one.tried === undefined && lineSays(on, one, action, sent))
+      if (line === undefined) continue
+      // It is refused once; a session that is set back to before that may refuse it again (76).
+      on.carriedOut = on.carriedOut.filter(one => one.n !== line.n)
+      on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n,
         answer: no('engine', why, instead ?? 'Look at the component, and request it again.') })
     }
     on.waiting.push(...later.requests.map(request => [later.engine, request] as const))

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { cp } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Answer, Data, Done, Named } from '@leitbild/scenario'
+import { type Answer, type Data, type Done, type Named, keptTime } from '@leitbild/scenario'
 import { SERVER_LIMITS } from '../limits.ts'
 import { REAL, type Running, one, start, temporary, two } from './room.ts'
 
@@ -24,6 +24,8 @@ const afterHardEnd = async (source?: string): Promise<Running> => {
   return start(folder, {}, source)
 }
 const every = SERVER_LIMITS.writtenEvery
+/** As what the sessions were written, without what they kept of themselves. */
+const written = (): readonly string[] => running.definitions.names('session').filter(name => keptTime(name) === undefined)
 
 test('a session with a look open runs on when it is written, and is there after a hard end', async () => {
   const session = await begun('try/room'), socket = await running.socket(one), look = { do: 'look', session, from: '/desk', component: '/lamp' }
@@ -31,9 +33,9 @@ test('a session with a look open runs on when it is written, and is there after 
   socket.send({ ...look, open: true })
   await socket.next()
   await running.pass(every - 5)
-  expect(running.definitions.names('session')).toEqual([])
+  expect(written()).toEqual([])
   await running.pass(10)
-  expect(running.definitions.names('session')).toEqual([`session/${session}#1`])
+  expect(written()).toEqual([`session/${session}#1`])
   await set(session, 70)
   let last = await socket.next()
   while (last.done && (last.seen as unknown as Named<Data>).parameters === undefined) last = await socket.next()
@@ -48,9 +50,9 @@ test('a session with a look open runs on when it is written, and is there after 
 
   // Written again it takes the place of what was there, and an end takes it away.
   await running.pass(every)
-  expect(running.definitions.names('session')).toEqual([`session/${session}#2`])
+  expect(written()).toEqual([`session/${session}#2`])
   await request(session, '/', 'end')
-  expect(running.definitions.names('session')).toEqual([])
+  expect(written()).toEqual([])
   expect(running.told).toEqual([])
   await socket.close()
 })
@@ -61,7 +63,7 @@ test('where nothing passed in a session it is not written again', async () => {
   socket.send({ do: 'look', session, from: '/desk', component: '/lamp', open: true })
   await socket.next()
   await running.pass(3 * every)
-  expect(running.definitions.names('session')).toEqual([`session/${session}#1`])
+  expect(written()).toEqual([`session/${session}#1`])
   await socket.close()
 })
 
@@ -79,7 +81,7 @@ test('a session is written while a request is held open, which goes on, and its 
   }
   expect(await steer(80)).toMatchObject({ done: true })
   await running.pass(every + 5)
-  expect(running.definitions.names('session')).toEqual([`session/${session}#1`])
+  expect(written()).toEqual([`session/${session}#1`])
   expect(await steer(85)).toMatchObject({ done: true, now: { variables: { 'ordered course': 85 } } })
   const after = await afterHardEnd(REAL)
   expect(await after.send(one, { do: 'look', session, from: '/desk', component: '/ferry' })).toMatchObject({ done: true, seen: { variables: { 'ordered course': 80 } } })
@@ -94,10 +96,10 @@ test('a session is written while a request is held open, which goes on, and its 
   expect([plain, next]).toMatchObject([95, 100].map(course => ({ done: true, now: { variables: { 'ordered course': course } } })))
   expect(look).toMatchObject({ done: false, because: 'message' })
   // What is open has no line yet: closed, it has.
-  const written = async (): Promise<unknown[]> => ((await running.send(one, { do: 'look', session, from: '/desk', component: '/ferry', since: ended!.n! - 1 }) as Done).written ?? []).flatMap(line => (line.action === 'steer' ? [line.with!.course!] : []))
-  expect(await written()).toEqual([85, 95])
+  const steered = async (): Promise<unknown[]> => ((await running.send(one, { do: 'look', session, from: '/desk', component: '/ferry', since: ended!.n! - 1 }) as Done).written ?? []).flatMap(line => (line.action === 'steer' ? [line.with!.course!] : []))
+  expect(await steered()).toEqual([85, 95])
   await helm.close()
-  expect(await written()).toEqual([85, 95, 100])
+  expect(await steered()).toEqual([85, 95, 100])
 }, 30_000)
 
 test('the ferry sails on where it was written, with the lines of its log', async () => {
@@ -109,7 +111,8 @@ test('the ferry sails on where it was written, with the lines of its log', async
   await running.pass(every + 5)
   const after = await afterHardEnd(REAL), of = async (component: string, on: Running): Promise<Done> => await on.send(one, { do: 'look', session, from: '/desk', component, since: 0 }) as Done
   const back = await of('/ferry', after), log = (await of('/log', after)).written!.filter(line => line.variables !== undefined), was = (await of('/log', running)).written!.filter(line => line.variables !== undefined)
-  expect(back.time!).toBeGreaterThan(10 * every - 20)
+  // It may be written some seconds early, with what it keeps of itself.
+  expect(back.time!).toBeGreaterThan(10 * (every - SERVER_LIMITS.keptApart) - 20)
   expect(back).toMatchObject({ done: true, seen: { variables: { does: 'sails' } } })
   expect(log.length).toBeGreaterThan(20)
   expect(log).toEqual(was.slice(0, log.length))
