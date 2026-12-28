@@ -1,8 +1,9 @@
 <script lang="ts">
   import { type Answer, type Data, type Line, type Named, isIn } from '@leitbild/scenario'
-  import { type Held, saidBy } from '@leitbild/view'
+  import { type Held, asSentence, saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { dataOf, inWords, lineInWords, opensInWords, specOf, timeInWords, visualOf } from '../visuals.ts'
+  import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -25,6 +26,9 @@
   const rows = $derived(Object.entries((visual?.shows ?? {}) as Named<string>).filter(([name]) => name !== 'label') as readonly Row[])
   const all = $derived([...Object.keys(held.variables ?? {}), ...Object.keys(held.parameters ?? {})].map(name => [name, name] as const))
   const requests = $derived(panel?.visual.action)
+  /** The engine that moves it stands. A panel that is drawn here says it itself. */
+  const stands = $derived(panel !== undefined && !standsAlready ? [] : standsOf([held.name], reach.all))
+  const called = (name: string): string => { const its = reach.all.get(name); return its === undefined ? name : calledIn(its, definitionOf(its, reach.definitions)) }
   let said = $state.raw<Answer>(), lines = $state.raw<Answer>()
   const request = async (action: string, sent?: Named<Data>): Promise<void> => { said = await reach.request(held.name, action, sent) }
   const own = $derived((lines?.done === true ? lines.written ?? [] : []) as readonly Line[])
@@ -37,7 +41,7 @@
 <section aria-label={held.name}>
   <h2>{definition === undefined ? held.name : calledIn(held, definition)} <span class="quiet">{held.name}</span></h2>
   {#if definition !== undefined}<p class="quiet">{definition.means}</p>{/if}
-  {#if held.engine?.stands}<p class="wrong">It stands since {timeInWords(held.engine.stands.time, reach.date)}: {held.engine.stands.why}</p>{/if}
+  {#each stands as { engine, time, why } (engine)}<p class="wrong">{engine === held.name ? 'It' : called(engine)} stands since {timeInWords(time, reach.date)}: {asSentence(why)}{engine === held.name ? '' : ' What is shown of it is of then.'}</p>{/each}
   {#if rows.length > 0}{@render data(rows)}{/if}
   {#if views.length > 0}<p class="views">{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}

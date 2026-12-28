@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Answer } from '@leitbild/scenario'
-  import { saidBy } from '@leitbild/view'
+  import { asSentence, saidBy } from '@leitbild/view'
   import type { Reach } from '../panel.ts'
   import { standsOf } from '../stands.ts'
-  import { asSentence, followed, timeInWords } from '../visuals.ts'
+  import { followed, timeInWords } from '../visuals.ts'
   import { panelOf } from './found.ts'
   import { type Panel, calledIn, definitionOf, restsOn } from './shown.ts'
 
