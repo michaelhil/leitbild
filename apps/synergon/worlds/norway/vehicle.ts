@@ -63,8 +63,10 @@ export class Vehicle {
     if (this.steer && this.steered.length) values[this.steer.id] = this.steerFor(wheel);
     if (this.load) { const says = this.load.moves(dt, ms, wheel); for (const j of this.joints) { const v = j.signal ? says[j.signal] : undefined; if (v !== undefined) values[j.id] = Math.max(j.lower, Math.min(j.upper, v)); } }
     this.pose(values);
-    for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off;
+    this.light(on);
   }
+  /** Its lamps alone, for one whose joints are posed and not moved: those whose signal word is in `on` shine, `dt` s after the last picture. */
+  light(on: ReadonlySet<string>, dt = 0) { this.burns += dt; for (const [lamp, parts] of this.lamps) for (const p of parts) p.mesh.material = on.has(lamp) && shines(p.id, lamp, this.burns, this.calm) ? p.on : p.off; }
   /** Its joints where these values say, and those that follow them. */
   pose(values: Readonly<Record<string, JointValue>>) { const all = withFollowers(this.joints, values); for (const j of this.joints) { const v = all[j.id], rest = this.rest.get(j.id); if (v === undefined || !rest) continue; const t = poseFromRest(rest, j, v); for (const o of this.nodes.get(j.id)!) { o.position.set(...t.t); o.quaternion.set(...t.q); } } }
   /** A part of its models by its name, on each of them. */

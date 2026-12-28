@@ -15,7 +15,7 @@
 // map the engine reads, the wheels stand on that road as the page draws it (a bridge's deck, a tunnel's floor). Where the page draws another edition
 // it says so, and every vehicle stands on the ground at its place: the page then decides nothing about a road it cannot know to be the same.
 import type { Row, Stepper } from "@leitbild/street"; import type { Control } from "../../../shared/simulation.ts"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { Carried } from "./carried.ts"; import { cardOf, Shapes } from "./shapes.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
-import { createMoment } from "./between.ts"; import { Laid, onStone } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import { Sayings } from "./sayings.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, handsOf, isBody, jointed, momentOf, offeredOf, posed, roadsOf, shownOf, type Joints, type On, type Shown } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { Laid, onStone } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import { Sayings } from "./sayings.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, handsOf, isBody, jointed, momentOf, offeredOf, posed, roadsOf, shining, shownOf, type Joints, type On, type Shown } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most. */ const MOST = 40, ON = 3;
 /** ms between two words of the hands at least, while a lever moves. */ const SOON = 33;
@@ -144,10 +144,11 @@ export class InSession implements Way {
     const east = on(p.east, q.east), north = on(p.north, q.north), yaw = turned(p.yaw, q.yaw, f), ms = on(p.ms, q.ms), [x, z] = world.country.into(east + Math.cos(yaw) * q.ahead, north + Math.sin(yaw) * q.ahead); this.at = { east, north, turn: Math.PI / 2 - yaw };
     for (const one of this.buttons) { const down = (h.at[one.signal] ?? 0) > .5; if (down && !one.down) void this.line.request(this.joined.session, this.joined.cab, one.component, one.action).then((answer) => this.tell(saidBy(answer), 6), () => this.tell(`"${one.label}" did not reach the session.`)); one.down = down; }
     this.cars.show(world, Math.min(1, f), dt); this.shapes.show(world, Math.min(1, f), dt); car.put([x, on(p.low, q.low), z], yaw, on(p.pitch, q.pitch), on(p.roll, q.roll));
-    // its steered wheels as its turning asks for; lamps are not told yet, so none are lit but the brakes of one that slows
+    // its steered wheels as its turning asks for; its lamps as its engine says them, and where it tells none the brakes of one that slows
     if (b !== a && Math.abs(q.ms) > .5 && step > 0) this.wheel = Math.atan(car.wheelbase * (turned(p.yaw, q.yaw, 1) - p.yaw) / step / q.ms);
     // its joints as its engine says them; else its wheels as its speed and its turning move them
-    if (b.me && jointed(this.joints, b.me.says)) car.pose(posed(this.joints, a.me?.says, b.me.says, f)); else car.move(dt, ms, this.wheel, new Set(b !== a && Math.abs(q.ms) < Math.abs(p.ms) - .02 ? ["brake"] : ms < -.05 ? ["reverse"] : []));
+    const lit = b.me?.lamps ? shining(b.me.lamps, this.t) : new Set(b !== a && Math.abs(q.ms) < Math.abs(p.ms) - .02 ? ["brake"] : ms < -.05 ? ["reverse"] : []);
+    if (b.me && jointed(this.joints, b.me.says)) { car.pose(posed(this.joints, a.me?.says, b.me.says, f)); car.light(lit, dt); } else car.move(dt, ms, this.wheel, lit);
     // the stone in its bucket or its body, as full as its engine says, and what falls from it
     if (b.me && this.carried?.show(on(a.me?.says.full ?? b.me.says.full ?? 0, b.me.says.full ?? 0), b.me.says.falls ?? 0, dt, (px, pz) => this.shapes.under(world, undefined, px, pz))) world.moved = true;
     return { ...this.chase.step(world, dt, car, yaw, { ...h, at: {} }, Math.abs(ms)), note: this.t < this.noteUntil ? this.note : "", without: BY_ITSELF, says: { speed: `${Math.round(Math.abs(q.ms) * 3.6)} km/h`, way: "–" } };

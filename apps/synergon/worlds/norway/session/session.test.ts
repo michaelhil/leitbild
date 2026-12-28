@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -232,3 +232,20 @@ test("the page's heap in a tipping body: as before until the body is tipped past
   expect(tipped).toEqual([0, .3, .6, .87, .87, .87, .87, 0, .2, .87, .1]);
 });
 
+
+test("a unit that names no body and is no car by its size is a box of its own, and its lamps are those its engine says", () => {
+  // as a unit of the dispatch says it: wider and higher than a car, and a list of the names lit
+  const UNIT: Visuals = { "3d": { size: [6.5, 2.2, 2.7], colour: "#1f6f8b", shows: { label: "label", speed: "goes at", body: "described-by", lamps: "lamps" } } };
+  const unit = (more: Partial<Held>): Held => ({ name: "/exercise/a", of: "dispatch/unit", contains: [], at: { lon: 11.39, lat: 59.125 }, ...more });
+  const truck = shownOf(unit({ variables: { "goes at": 15, lamps: ["head", "blue"] } }), UNIT)!, ambulance = shownOf(unit({ parameters: { "described-by": "emergency/emergency-ambulance" }, variables: { lamps: [] } }), UNIT)!;
+  expect(truck.body).toBeUndefined(); expect(isBody(truck)).toBe(true); expect(truck).toMatchObject({ speed: 15, lamps: ["head", "blue"], colour: "#1f6f8b" });
+  expect(ambulance).toMatchObject({ body: "emergency-ambulance", lamps: [] });
+  // a car that tells no lamps says none: the page then lights what it can tell by itself; what is no list of names is not read
+  expect(shownOf(unit({}), CAR)!.lamps).toBeUndefined(); expect(shownOf(unit({ variables: { lamps: "head" } }), UNIT)!.lamps).toBeUndefined(); expect(shownOf(unit({ variables: { lamps: ["head", 3] } }), UNIT)!.lamps).toEqual(["head"]);
+  // no car by its width or its height alone; a car's size is a car
+  const sized = (size: number[]) => isBody(shownOf(unit({}), { "3d": { size } })!);
+  expect([sized([4.5, 1.8, 1.5]), sized([6.9, 2.1, 2]), sized([7.1, 1.8, 1.5]), sized([4.5, 2.2, 1.5]), sized([4.5, 1.8, 2.1])]).toEqual([false, false, true, true, true]);
+  // an indicator is on for half of each blink, the other lamps for all of it; the blue lights flash by the body's own halves
+  const at = (seconds: number) => [...shining(["head", "left", "blue"], seconds)];
+  expect(at(0)).toEqual(["head", "left", "blue"]); expect(at(.4)).toEqual(["head", "blue"]); expect(at(.7)).toEqual(["head", "left", "blue"]); expect([...shining([], 3)]).toEqual([]);
+});

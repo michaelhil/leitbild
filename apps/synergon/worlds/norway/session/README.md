@@ -104,9 +104,14 @@ whole edition as soon as the server of the sessions is given that folder.
   500 metres of, as far as its edition of the map has them: with the small edition some three kilometres from the middle of Halden. Past the
   last road a steered vehicle drives free.
 - **A plain car has no body in the library.** A vehicle whose visual names a body, or follows a parameter that a scenario sets for it (`"shows": {"body": "body"}`), is drawn with it (`shapes.ts`): the last part of the name is the
-  library's ("emergency/police-patrol-car" is its `police-patrol-car`). One the library has not, and anything longer than a car that names none, is
-  a box of its size in its colour, as in the model's own view. A car that names none is one of this page's plain cars, and where it is the page's
-  own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once. Lamps and indicators are not told.
+  library's ("emergency/police-patrol-car" is its `police-patrol-car`). One the library has not, and anything longer, wider or higher than a car that names none
+  (`isBody`: 7 m, 2.1 m, 2 m), is a box of its size in its colour, as in the model's own view, also when somebody rides along with it: a unit
+  of the dispatch that says no body is such a box, not a car. A car that names none is one of this page's plain cars, and where it is the page's
+  own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once.
+- **Lamps are lit as the engine says.** Where a visual follows `lamps`, a list of the names lit (head, brake, reverse, left, right, blue), a body
+  of the library lights its parts of those names; the indicators blink (`shining`) and the two halves of the blue lights flash in turn, which is
+  the page's doing. A body without a part of a name lights nothing for it, a box and a plain car light nothing at all. Where a visual follows no
+  lamps the page lights the brakes of one that slows, as before.
 - **The plain cars stand on the ground**, also where the editions are the same: the page's own vehicle and every body drawn by itself are laid on
   their roads.
 - **A ride from a desk is told the whole session.** A look held open tells everything in what the role sees, however far in, so a desk that sees

@@ -5081,3 +5081,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   How much is left is still what the machine says. Stone on the ground is the engine's and is drawn as told. Seen in a browser the same day: a
   rest that a heap behind the truck held back spread over the whole floor again as the body came down; it now stays at the tail until stone
   comes into the body again (`slidAt`).
+- **A unit without a body is a box, and lamps are lit as told** (28 December 2026, on a branch): `worlds/norway/session` (`visual.ts`,
+  `shapes.ts`, `way.ts`), and one opening in `worlds/norway/vehicle.ts` (`light`: the lamps alone, for a body whose joints are posed). A unit
+  of the dispatch that says no body (a helicopter, a delivery truck) was drawn as a plain car, and as the page's own vehicle where somebody rode
+  along with it; it is no car by its width and height and is now a box of its size. The engines tell `lamps`, a list of the names lit: the
+  library's bodies carry the same names on their parts, so the page passes them on and blinks the indicators. Seen in a browser the same day: the
+  box, an ambulance's headlamps and blue lights on its way and at its call, a standing one dark, a loader's headlamps.

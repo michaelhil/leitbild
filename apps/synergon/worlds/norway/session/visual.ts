@@ -27,7 +27,8 @@
 //                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
 //                               page reads its height there, on a bridge and in a tunnel, and only when it draws the edition the engine reads
-//                   lamps       which of its lamps are lit
+//                   lamps       which of its lamps are lit, by their names (head, brake, reverse, left, right, blue): a body of the library whose parts
+//                               carry those names lights them; the indicators and the blue lights blink, which is the page's doing
 //                   sight       what is seen beside it: the trains near, the lamps and the barriers. Its own place is `at`, as for all else
 //                   handle      where a hand that stays where it is put stands now (`hands`, below)
 //                   allowed, next speed, main signal, distant signal, next station, train stop, vigilance
@@ -54,7 +55,7 @@ export interface Shown { name: string; place: Place; speed: number; length: numb
   /** The body its visual names, as this page's library calls it: the last part of the shared component's name ("railway/electric-regional-train" is the library's "electric-regional-train"). */ body?: string;
   label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On;
   /** m ahead of its place: there the middle of its size lies. */ middle: number; /** m its place is above the ground there. */ up: number;
-  /** How it is tilted, where its engine tells that: the page then lays it on no ground of its own. */ tilt?: Tilt; /** The numbers its visual follows, each by the picture's name: its joints go by these. */ says: Says }
+  /** How it is tilted, where its engine tells that: the page then lays it on no ground of its own. */ tilt?: Tilt; /** The lamps its engine says are lit, where its visual follows them. */ lamps?: readonly string[]; /** The numbers its visual follows, each by the picture's name: its joints go by these. */ says: Says }
 /** rad its nose is up and its left side is up. */
 export interface Tilt { pitch: number; roll: number }
 export type Says = Readonly<Record<string, number>>;
@@ -79,7 +80,8 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const long = number(length) && length > 0 ? length : size[0], wide = number(size[1]) && size[1] > 0 ? size[1] : WIDE, high = number(size[2]) && size[2] > 0 ? size[2] : HIGH, body = bodyOf(visuals, of("body"));
   const at = dataOf(held, "at") as { readonly up?: Data } | undefined, up = at?.up, pitch = of("pitch"), roll = of("roll"), tilt: Tilt | undefined = typeof shows.pitch === "string" || typeof shows.roll === "string" ? { pitch: number(pitch) ? -pitch * RAD : 0, roll: number(roll) ? roll * RAD : 0 } : undefined;
   const says: Record<string, number> = {}; for (const name of Object.keys(shows)) { const x = of(name); if (number(x)) says[name] = x; }
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(tilt ? { tilt } : {}), says };
+  const lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");
@@ -87,9 +89,13 @@ export const sightOf = (visuals: Visuals | undefined): string | undefined => fol
 export const followedOf = (visuals: Visuals | undefined, what: string): string | undefined => { const s = (visuals?.["3d"]?.shows as { readonly [name: string]: Data } | undefined)?.[what]; return typeof s === "string" ? s : undefined; };
 /** The action by which a component tells how its line lies (`"track": …`), a stretch at a time. */
 export const trackOf = (visuals: Visuals | undefined): string | undefined => { const t = visuals?.["3d"]?.track; return typeof t === "string" ? t : undefined; };
-/** m: longer than this, a component that names no body is no car. */ export const CAR = 7;
+/** m: longer, wider or higher than this, a component that names no body is no car. */ export const CAR = 7, CAR_WIDE = 2.1, CAR_HIGH = 2;
 /** Whether it is drawn as a body of its own (./shapes.ts), and not as one of the page's plain cars: it names a body, or is no car by its size. */
-export const isBody = (s: Shown) => s.body !== undefined || s.size[0] > CAR;
+export const isBody = (s: Shown) => s.body !== undefined || s.size[0] > CAR || s.size[1] > CAR_WIDE || s.size[2] > CAR_HIGH;
+/** Times a second an indicator goes on and off. */ const BLINKS = 1.5;
+/** Which of the lamps an engine says are lit shine at this moment: an indicator (left, right) for half of each blink, the others for all of it.
+ *  The two halves of a pair of blue lights flash in turn by the body's own doing (../../../shared/lamps.ts). */
+export const shining = (lamps: readonly string[], seconds: number): ReadonlySet<string> => new Set(lamps.filter((l) => l !== "left" && l !== "right" || seconds * BLINKS % 1 < .5));
 /** The edition of the map an engine reads its roads from, where a visual says it: the checksum of the edition's list, without the word before it. */
 export const roadsOf = (visuals: Visuals | undefined): string | undefined => { const r = visuals?.["3d"]?.roads, c = typeof r === "object" && r !== null && !Array.isArray(r) ? (r as { readonly checksum?: Data }).checksum : undefined; return typeof c === "string" && c.startsWith("sha256:") ? c.slice(7) : undefined; };
 /** The action that hands request of it, if its visual names one. */
