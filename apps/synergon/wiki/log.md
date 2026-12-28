@@ -4972,3 +4972,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 ## 2026-12-28 · A vehicle of the session's traffic finds roads beyond its area
 
 - **The traffic engine takes the roads of more squares as a vehicle comes near them** (within 500 metres), and a vehicle put far from the area finds its road too. Which squares came, and in which order, is kept with the rest, so a session that rested goes on as one that never did. The traffic's own cars stay in the area. Nothing of the page changed; `worlds/norway/session/README.md` says what holds beyond the area.
+
+## 2026-12-28 · A session's vehicle is drawn with the body its scenario names
+
+- **The Norway page draws the body a component's "3d" visual names**, or the one a scenario sets as a parameter the visual follows, where the library has it, for its own vehicle and for the others (`worlds/norway/session/shapes.ts`): a patrol car and a tipper truck in the scenario shown. A body the library has not, and a train, a ship or a machine that names none, is a box of its size and colour; a car that names none stays one of the page's plain cars. The name is taken only where it is a name of a component, part by part.
+- **Still so:** the library has no plain passenger car, so a car that names no body is the page's usual vehicle where somebody drives it from this page.

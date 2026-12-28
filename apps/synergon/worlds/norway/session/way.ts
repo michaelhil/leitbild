@@ -10,8 +10,8 @@
 // The height under the wheels: where the engine says which road of the map a vehicle is on and how far along, and the page draws the edition of the
 // map the engine reads, the wheels stand on that road as the page draws it (a bridge's deck, a tunnel's floor). Where the page draws another edition
 // it says so, and every vehicle stands on the ground at its place: the page then decides nothing about a road it cannot know to be the same.
-import type { Row, Stepper } from "@leitbild/street"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
-import { createMoment } from "./between.ts"; import { spotOf, type Joined } from "./join.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, momentOf, roadsOf, shownOf, type On, type Shown } from "./visual.ts";
+import type { Row, Stepper } from "@leitbild/street"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { Shapes } from "./shapes.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
+import { createMoment } from "./between.ts"; import { spotOf, type Joined } from "./join.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, isBody, momentOf, roadsOf, shownOf, type On, type Shown } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most. */ const MOST = 40, ON = 3;
 /** ms between two words of the hands at least, while a lever moves. */ const SOON = 33;
@@ -22,14 +22,15 @@ interface Word { time: number; all: Shown[]; me?: Shown; pose?: Pose }
 /** How the page's own vehicle stands at a word; `laid`: the ground under its wheels is known. */
 interface Pose extends Place { y: number; low: number; pitch: number; roll: number; ms: number; laid: boolean }
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
-const rowsOf = (w: Word): Row[] => w.all.map((s) => [s.name, s.place, [Math.abs(s.speed)]]);
+/** The page's plain cars: every car that names no body. The rest are drawn each by itself (./shapes.ts). */
+const rowsOf = (w: Word): Row[] => w.all.filter((s) => !isBody(s)).map((s) => [s.name, s.place, [Math.abs(s.speed)]]);
 /** For `under` (../traffic.ts), which asks a street engine one thing only, where a vehicle is on the roads: here the session has told that. */
 const told = (on: On | undefined) => on && ({ where: () => on } as Pick<Stepper, "where"> as Stepper);
 
 export class InSession implements Way {
   readonly title = "Drive (session)"; readonly road = false; readonly widest = { way: ["← 995 m"] }; at: Spot;
   /** The page's own drive, for its table of keys and readings alone: it never begins. */ private readonly like = new Drive(); get controls() { return this.like.controls; } get readings() { return this.like.readings; }
-  private readonly chase = new Chase(false); private readonly cars = new Cars(); private car?: Vehicle; private coming?: Promise<Vehicle | undefined>; private begun = 0;
+  private readonly chase = new Chase(false); private readonly cars = new Cars(); private readonly shapes = new Shapes(); private car?: Vehicle; /** The body the page's own vehicle is drawn with: what its visual names, or the page's usual one. */ private drawnAs?: string; private coming?: Promise<Vehicle | undefined>; private begun = 0;
   /** The look held open; the visuals of each definition as far as they are known; the words that wait to be drawn, and how the last one drawn out stood. */
   private watch?: Watch; private readonly visuals = new Map<string, Visuals | undefined>(); private readonly asked = new Set<string>(); private heard: Word[] = []; private was?: Pose; private shown = -1;
   private moment = createMoment(() => this.behind); private wheel = 0; private t = 0; private note = ""; private noteUntil = 0;
@@ -50,11 +51,12 @@ export class InSession implements Way {
   /** Only where its vehicle is: the session says where that is, not the page. */
   /** The page keeps this by itself, without the way it is of: so it is a function that knows its way. */
   near = (east: number, north: number) => Math.hypot(east - this.at.east, north - this.at.north) < 2000;
+  /** For whoever measures: the body the page's own vehicle is drawn with, and how many others are bodies of the library and boxes. */ get drawn() { return { mine: this.drawnAs, ...this.shapes.figures }; }
   figures() { const mean = (v: readonly number[]) => v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : 0; return { handToAnswer: mean(this.trips), worst: Math.round(Math.max(0, ...this.trips)), betweenAnswers: mean(this.gaps), longest: Math.round(Math.max(0, ...this.gaps)), drawn: this.heard.at(-1)?.all.length ?? 0, behind: this.behind, runs: +this.moment.runs.toFixed(2), is: this.watch?.is ?? "closed" }; }
 
   async begin(world: World) {
-    const mine = ++this.begun, car = await (this.coming ??= vehicle()); if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } if (this.car !== car) { this.car?.gone(); world.compile(car.root); this.car = car; }
-    this.watch?.close(); this.heard = []; this.was = undefined; this.shown = -1; this.wheel = 0; this.moment = createMoment(() => this.behind); this.cars.clear(); this.chase.ahead(); this.trips = []; this.gaps = []; this.last = 0;
+    const mine = ++this.begun;
+    this.watch?.close(); this.heard = []; this.was = undefined; this.shown = -1; this.wheel = 0; this.moment = createMoment(() => this.behind); this.cars.clear(); this.shapes.clear(); this.chase.ahead(); this.trips = []; this.gaps = []; this.last = 0;
     const { session, cab, vehicle: name } = this.joined; this.action = "";
     // the cab was left when somebody walked or flew on: it is taken again; where it is still this agent's, that is refused and changes nothing
     await this.line.request(session, undefined, cab, "take"); if (mine !== this.begun) return;
@@ -64,10 +66,15 @@ export class InSession implements Way {
       if (watch.is === "over") throw new Error(watch.why ?? "The role is no longer yours."); if (performance.now() > until) throw new Error("The session has not said where the vehicle is.");
       await new Promise((r) => setTimeout(r, 20)); if (mine !== this.begun) return; const of = watch.components.get(name)?.of; this.action = of === undefined ? "" : actionOf(this.visuals.get(of)) ?? "";
     }
-    this.heard = this.heard.filter((w) => w.me); const p = this.pose(world, this.heard[0]!); this.at = spotOf(p); world.scene.add(car.root);
+    this.heard = this.heard.filter((w) => w.me);
+    // the body its visual names, as the library has it; where it names none, or the library has none of that name, the page's usual one
+    const body = this.heard[0]!.me!.body, named = body === undefined ? undefined : await vehicle(body, false); if (mine !== this.begun) return named?.gone();
+    const as = named ? body! : "usual"; if (body !== undefined && !named) this.tell(`This page's library has no body "${body}": it draws its usual vehicle.`);
+    if (!this.car || this.drawnAs !== as) { const car = named ?? await (this.coming ??= vehicle()); if (mine !== this.begun) return; if (!car) { this.coming = undefined; throw new Error("The library offers no vehicle for the road."); } this.car?.gone(); world.compile(car.root); this.car = car; this.drawnAs = as; if (!named) this.coming = undefined; } else named?.gone();
+    const p = this.pose(world, this.heard[0]!); this.at = spotOf(p); world.scene.add(this.car.root);
   }
   /** Somebody walks or flies on: the hands are off, and the cab is left for another. */
-  leave() { this.begun++; this.off(); this.watch?.close(); this.watch = undefined; this.car?.root.removeFromParent(); this.cars.clear(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
+  leave() { this.begun++; this.off(); this.watch?.close(); this.watch = undefined; this.car?.root.removeFromParent(); this.cars.clear(); this.shapes.clear(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
 
   /** An answer of the look: what is drawn of it, as one word of its moment. */
   private hear() {
@@ -105,10 +112,10 @@ export class InSession implements Way {
     const car = this.car!, now = performance.now(), all = this.heard, t = this.moment.at(now / 1000) ?? all[0]!.time; this.t += dt; if (dt && this.action) this.hands(h, now);
     // the two words the moment that is drawn lies between; past the last of them, the last two, and only while answers still come
     while (all.length > 2 && all[1]!.time <= t) this.was = all.shift()!.pose ?? this.was; const a = all[0]!, b = all[1] ?? a;
-    for (const w of [a, b]) if (w.time > this.shown) { this.shown = w.time; this.cars.hear(world, undefined as never, rowsOf(w), this.joined.vehicle); }
+    for (const w of [a, b]) if (w.time > this.shown) { this.shown = w.time; this.cars.hear(world, undefined as never, rowsOf(w), this.joined.vehicle); this.shapes.hear(world, w.all.filter((s) => isBody(s) && s.name !== this.joined.vehicle), (s) => this.same ? told(s.on) : undefined); }
     if (!a.pose?.laid) a.pose = this.pose(world, a, this.was); if (b !== a && !b.pose?.laid) b.pose = this.pose(world, b, a.pose); const p = a.pose, q = b.pose!, step = b.time - a.time, f = b === a ? 0 : Math.max(0, Math.min(now - this.last < 250 ? ON : 1, (t - a.time) / step)), on = (x: number, y: number) => x + (y - x) * f;
     const east = on(p.east, q.east), north = on(p.north, q.north), yaw = turned(p.yaw, q.yaw, f), ms = on(p.ms, q.ms), [x, z] = world.country.into(east - Math.cos(yaw) * car.mid, north - Math.sin(yaw) * car.mid); this.at = { east, north, turn: Math.PI / 2 - yaw };
-    this.cars.show(world, Math.min(1, f), dt); car.put([x, on(p.low, q.low), z], yaw, on(p.pitch, q.pitch), on(p.roll, q.roll));
+    this.cars.show(world, Math.min(1, f), dt); this.shapes.show(world, Math.min(1, f), dt); car.put([x, on(p.low, q.low), z], yaw, on(p.pitch, q.pitch), on(p.roll, q.roll));
     // its steered wheels as its turning asks for; lamps are not told yet, so none are lit but the brakes of one that slows
     if (b !== a && Math.abs(q.ms) > .5 && step > 0) this.wheel = Math.atan(car.wheelbase * (turned(p.yaw, q.yaw, 1) - p.yaw) / step / q.ms);
     car.move(dt, ms, this.wheel, new Set(b !== a && Math.abs(q.ms) < Math.abs(p.ms) - .02 ? ["brake"] : ms < -.05 ? ["reverse"] : []));

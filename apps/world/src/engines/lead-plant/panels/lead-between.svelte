@@ -4,7 +4,7 @@
   import { NO_READING, partsIn, standsWords, unitOf } from './lead-read.ts'
 
   /**
-   * Between hot and frozen: how the lead of a shut-down unit stands between its two limits, which comes first if nobody does anything,
+   * Hot or frozen, as the plant calls it in its alarms and procedures: how the lead of a shut-down unit stands between its two limits, which comes first if nobody does anything,
    * what heats and cools it now, and a line for each hour since the shutdown. `held` is the plant with the parts; the hours are the
    * log sheet of the unit it is in. It reads what the page holds, so it is as new as the page. While the unit's engine stands it says
    * so and shows no reading; and where a reading it goes by is not set, it says that and reckons nothing from it.
@@ -19,7 +19,7 @@
 
 <div class="between">
   {#if stands !== undefined}<p class="wrong" role="alert">{stands}</p>{/if}
-  <h2>Between hot and frozen</h2>
+  <h2>Hot or frozen</h2>
   <p class="quiet">{limitsWords}</p>
   {#if stands !== undefined}
     <p class="quiet">The hours to a limit are not shown while the unit stands: they would be old.</p>

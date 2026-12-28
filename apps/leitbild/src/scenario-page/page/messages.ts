@@ -1,6 +1,7 @@
 // The messages of this page, each answered once. What a view does in a session it does by itself: this page starts, takes a role and ends.
 
 import { type Answer, type Definition, type Listed, type Message, type RequestMessage, checkAnswer, definitionOver, no } from '@leitbild/scenario'
+import { type Again, untilAnswered } from '@leitbild/view'
 
 export type Messages = {
   send(message: Message): Promise<Answer>
@@ -10,8 +11,9 @@ export type Messages = {
   definition(name: string): Promise<Definition | undefined>
 }
 
-/** `post`: the text of a message goes out, and the text of its answer comes back. */
-export const createMessages = (post: (text: string) => Promise<string>): Messages => {
+/** `post`: the text of a message goes out, and the text of its answer comes back. `again`: a look is sent again while the server is away, so
+ *  that a page opened just then goes on by itself; a request never is. Left out: each is sent once. */
+export const createMessages = (post: (text: string) => Promise<string>, again?: Again): Messages => {
   const send: Messages['send'] = async message => {
     try {
       const { data, faults } = checkAnswer(JSON.parse(await post(JSON.stringify(message))))
@@ -19,8 +21,9 @@ export const createMessages = (post: (text: string) => Promise<string>): Message
     } catch { /* No answer came, or none that can be read: both are said in one way. */ }
     return no('server', 'The server did not answer.', 'Look at what is so now, then try again.')
   }
+  const look: Messages['send'] = message => (again === undefined ? send(message) : untilAnswered(() => send(message), again))
   const list: Messages['list'] = async message => {
-    const answer = await send(message)
+    const answer = await look(message)
     if (!answer.done || answer.cut === undefined || !Array.isArray(answer.seen)) return answer
     const { cut, ...first } = answer, rest = await list({ ...message, after: cut.after })
     return rest.done && Array.isArray(rest.seen) ? { ...first, seen: [...answer.seen, ...rest.seen] } : rest
@@ -28,7 +31,7 @@ export const createMessages = (post: (text: string) => Promise<string>): Message
   // Each is asked for once while the page is open.
   const known = new Map<string, Promise<Definition | undefined>>()
   const read = async (name: string): Promise<Definition | undefined> => {
-    const answer = await send({ do: 'look at definitions', name })
+    const answer = await look({ do: 'look at definitions', name })
     // Not reached now is not the same as not there: it is asked for again.
     if (!answer.done && answer.because !== 'name') known.delete(name)
     if (!answer.done || typeof answer.seen !== 'object' || !('form' in answer.seen)) return undefined

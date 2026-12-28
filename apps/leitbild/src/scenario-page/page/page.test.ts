@@ -92,3 +92,14 @@ test('what does not come back as an answer is said as one', async () => {
     expect(await createMessages(post).send({ do: 'look' })).toMatchObject({ done: false, because: 'server' })
   expect([whenLeftInWords(undefined), whenLeftInWords({ 'when left': { it: 'runs on' } })]).toEqual(['Rests when nobody has looked for 30 seconds.', 'Runs on when nobody looks.'])
 })
+
+test('while the server is away a look is sent again until it is answered, and a request only once', async () => {
+  let left = 2, sent = 0
+  const said: boolean[] = [], post = async (): Promise<string> => { sent += 1; if (left-- > 0) throw new Error('away'); return JSON.stringify({ done: true, seen: [] }) }
+  const messages = createMessages(post, { wait: async () => undefined, away: is => { said.push(is) } })
+  expect(await messages.list({ do: 'look' })).toMatchObject({ done: true })
+  expect([sent, said]).toEqual([3, [true, true, false]])
+  left = 1, sent = 0
+  expect(await take(messages, 'try-1', '/desk')).toMatchObject({ done: false, because: 'server' })
+  expect(sent).toBe(1)
+})

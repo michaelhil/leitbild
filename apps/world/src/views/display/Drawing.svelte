@@ -4,7 +4,7 @@
   import FlowLegend from '../../ui/embed/vignette/FlowLegend.svelte'
   import Sparkline from '../../ui/embed/vignette/Sparkline.svelte'
   import Vessel from '../../ui/embed/vignette/Vessel.svelte'
-  import { FLOW_LINE_PX, flowDrawing } from '../../ui/embed/vignette/flow-symbols.ts'
+  import { FLOW_LINE_PX } from '../../ui/embed/vignette/flow-symbols.ts'
   import { VIGNETTE_ROW_PX } from '../../ui/embed/vignette/grid.ts'
   import { paintLines } from '../../ui/embed/vignette/lines.ts'
   import type { AlertTone } from '../../ui/embed/vignette/readout.ts'
@@ -33,7 +33,8 @@
   import '@oicl/openbridge-webcomponents/dist/icons/icon-sources-01-on.js'
   import '@oicl/openbridge-webcomponents/dist/icons/icon-sources-01-off.js'
   import { SPARK_WINDOW_MS } from '../../ui/sparkline.ts'
-  import { type Ran, sectionOf } from './messages.ts'
+  import { drawingOf } from './drawing-of.ts'
+  import type { Ran } from './messages.ts'
   import type { Drawn } from './readings.ts'
 
   /** The drawing of a display, by today's drawing code from what it is given. */
@@ -47,7 +48,7 @@
     readonly press?: (element: string) => void
   } = $props()
   let width = $state(0), height = $state(0)
-  const drawing = $derived(flowDrawing(sectionOf(drawn), readings, [], false)), whole = $derived(drawing.height + VIGNETTE_ROW_PX)
+  const drawing = $derived(drawingOf(drawn, readings)), whole = $derived(drawing.height + VIGNETTE_ROW_PX)
   /** Where it does not fill its room it is never larger than it is made, and as wide as the room else. */
   const scale = $derived(width === 0 ? 1 : fills ? Math.min(width / drawing.width, height / whole) : Math.min(1, width / drawing.width))
   const palette = $derived(document.documentElement.dataset.obcTheme === 'dusk' ? 'dusk' as const : 'day' as const)

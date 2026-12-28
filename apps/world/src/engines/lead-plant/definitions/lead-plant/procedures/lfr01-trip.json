@@ -66,7 +66,7 @@
         "number": 2,
         "label": "Check that both buses have power",
         "does": ["Both buses — POWERED."],
-        "cautions": ["A start that was given up does not count: go by the trip before it. The page \"Hot or frozen\" has the hours since then."],
+        "cautions": ["A start that was given up does not count: go by the trip before it. \"Hot or frozen\" has the hours since then."],
         "otherwise": [
           "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
           "2. IF both buses stay dead, THEN go on. The lead then moves by its own warmth, and the air takes the heat.",
@@ -342,7 +342,7 @@
         "otherwise": [
           "1. IF the lead heaters are on, THEN set \"Air dampers open\" to 0% and go on. The heaters warm the lead, and they stop by themselves.",
           "2. IF no feedwater flows and the lead cools or keeps its temperature, THEN go on. The air takes the heat.",
-          "3. IF no feedwater flows and the lead warms, THEN find out why each steam generator is isolated. Read the alarms. The button \"Log\" lists who isolated it.",
+          "3. IF no feedwater flows and the lead warms, THEN find out why each steam generator is isolated. Read the alarms. \"Its last lines\" on the card of the unit lists who isolated one by hand.",
           "4. IF an alarm names a steam generator, THEN leave it isolated. The alarms are \"SG 1 tube broken\", \"Feed valve 1 stuck\", \"SG 1 off, valve stuck\" and \"SG 1 safety valve stuck\". Each has its own number.",
           "5. No alarm names a small leak. Its signs are \"Moisture in the gas\" or hydrogen above 10 ppm, with no alarm \"tube broken\".",
           "6. IF there is a sign of a small leak, THEN put none back here.",
@@ -505,7 +505,7 @@
         "does": [
           "Find the first cause of the trip and put it right. The box \"The unit now\" names it, and the alarms that stood when it came.",
           "Tell the person in charge what is still broken.",
-          "Press \"Reset the trip\" in the panel, or slide it on the card of the reactor.",
+          "Press \"Reset the trip\" on the card of the unit.",
           "Reactor trip order — GONE."
         ],
         "cautions": [

@@ -238,4 +238,4 @@ test('words for the time and for a line', () => {
   expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
 })
 
-test('a share has no unit in words', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW')]).toEqual(['0.5', '3', '2 MW']) })
+test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })

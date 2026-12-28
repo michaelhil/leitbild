@@ -1,5 +1,6 @@
 // Sets the marks on the map aside as fan.ts says, and draws the counts: a button that opens those behind it, and folds them again.
 import { type MapLibreMap, Marker } from '@shared/map'
+import { rankOf } from '../at-a-glance.ts'
 import type { Drawing, Shown } from '../drawing.ts'
 import { type Count, type Lies, fan, nameOn } from './fan.ts'
 
@@ -29,7 +30,7 @@ export const createAsides = (map: MapLibreMap): Asides => {
       const { x, y } = map.project([shown.at.lon, shown.at.lat])
       return [{ name: shown.name, label: nameOn(shown), x, y, size: (shown.follows.symbol ?? shown.visual.symbol) === undefined ? SMALL : FULL, pointed }]
     })
-    const fanned = fan(lying, open), byName = new Map(all.map(one => [one.shown.name, one]))
+    const { clientWidth: wide, clientHeight: high } = map.getContainer(), fanned = fan(lying, open, { wide, high }), byName = new Map(all.map(one => [one.shown.name, one]))
     for (const { shown, drawing } of all) drawing.aside?.(fanned.marks.get(shown.name))
     const now = new Set(fanned.counts.map(({ at }) => at))
     for (const [at, { marker }] of counts) if (!now.has(at)) marker.remove(), counts.delete(at)
@@ -41,6 +42,8 @@ export const createAsides = (map: MapLibreMap): Asides => {
       marker.setLngLat([place.lon, place.lat]).addTo(map)
       button.style.translate = `${count.by[0]}px ${count.by[1]}px`
       button.textContent = count.open ? '−' : `+${count.names.length}`
+      // What stands in alarm behind it is seen on it.
+      button.dataset.alarm = count.open ? '' : count.names.map(name => byName.get(name)?.shown.alarmed?.priority ?? '').reduce((a, b) => (rankOf(b) > rankOf(a) ? b : a), '')
       button.title = count.open ? 'Fold them again' : called.join(', ')
       button.setAttribute('aria-expanded', String(count.open)), button.setAttribute('aria-label', count.open ? `Fold ${count.names.length} at this place` : `${count.names.length} more at this place: ${called.join(', ')}`)
     }

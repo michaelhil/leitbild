@@ -135,7 +135,7 @@
       <h3>Steam generators</h3>
       {@render eight(GROUPS.generators)}
     </details>
-    {#if between !== undefined}{@const there = between.name}<div class="buttons"><button type="button" onclick={() => choose(there)}>Between hot and frozen</button></div>{/if}
+    {#if between !== undefined}{@const there = between.name}<div class="buttons"><button type="button" onclick={() => choose(there)}>Hot or frozen</button></div>{/if}
   {/if}
 </div>
 

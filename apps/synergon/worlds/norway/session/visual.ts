@@ -29,10 +29,16 @@ import type { Data, Held, Visuals } from "./line.ts";
 import { placeOf, type Place } from "./place.ts";
 
 /** A component as the page draws it at a moment: where it is, how fast it goes (m/s, under nought backing), and how long it is. */
-export interface Shown { name: string; place: Place; speed: number; length: number; label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On }
+export interface Shown { name: string; place: Place; speed: number; length: number; /** m: how long, wide and high it is. */ size: readonly [number, number, number]; /** Its paint, where its visual says one. */ colour?: string;
+  /** The body its visual names, as this page's library calls it: the last part of the shared component's name ("railway/electric-regional-train" is the library's "electric-regional-train"). */ body?: string;
+  label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On }
 /** A road by the number of its way, a colon, and where on the way the stretch begins; and the metres along it from its first point. */
 export interface On { road: string; along: number }
 const number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+/** m: as wide and as high as a car, where a visual's size says only how long. */ const WIDE = 1.8, HIGH = 1.5;
+/** The name of a body as the page's library has it: what the component says where the visual follows a parameter or variable of it (`said`), or else
+ *  what the visual names for good; nothing where neither does, or what is said is no such name. */
+export const bodyOf = (visuals: Visuals | undefined, said?: Data): string | undefined => { const b = typeof said === "string" ? said : visuals?.["3d"]?.body; return typeof b === "string" && /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/.test(b) ? b.split("/").at(-1) : undefined; };
 /** Data of a component by the name of a variable or a parameter; `at` is where it is now, or else where it is put. */
 export const dataOf = (held: Held, name: string): Data | undefined => held.variables?.[name] ?? held.parameters?.[name] ?? (name === "at" ? held.at : undefined);
 /** Where a component that says a place of its own is: as its engine says it on the earth, or else counted by the look, as of one put so many metres into another. */
@@ -44,8 +50,12 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const place = spotIn(held); if (!place) return undefined;
   const shows = (typeof v.shows === "object" && v.shows !== null ? v.shows : {}) as { readonly [name: string]: Data }, of = (name: string) => typeof shows[name] === "string" ? dataOf(held, shows[name]) : undefined;
   const length = of("length"), speed = of("speed"), label = of("label"), road = of("on"), along = of("along");
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: number(length) && length > 0 ? length : size[0], ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}) };
+  const long = number(length) && length > 0 ? length : size[0], wide = number(size[1]) && size[1] > 0 ? size[1] : WIDE, high = number(size[2]) && size[2] > 0 ? size[2] : HIGH, body = bodyOf(visuals, of("body"));
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}) };
 }
+/** m: longer than this, a component that names no body is no car. */ export const CAR = 7;
+/** Whether it is drawn as a body of its own (./shapes.ts), and not as one of the page's plain cars: it names a body, or is no car by its size. */
+export const isBody = (s: Shown) => s.body !== undefined || s.size[0] > CAR;
 /** The edition of the map an engine reads its roads from, where a visual says it: the checksum of the edition's list, without the word before it. */
 export const roadsOf = (visuals: Visuals | undefined): string | undefined => { const r = visuals?.["3d"]?.roads, c = typeof r === "object" && r !== null && !Array.isArray(r) ? (r as { readonly checksum?: Data }).checksum : undefined; return typeof c === "string" && c.startsWith("sha256:") ? c.slice(7) : undefined; };
 /** The action that hands request of it, if its visual names one. */

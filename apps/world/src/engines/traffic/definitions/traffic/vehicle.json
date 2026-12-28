@@ -4,7 +4,8 @@
   "means": "A vehicle that drives about on the roads by itself until somebody takes its cab and steers it. When the cab is left, it comes back to its lane by itself and drives on.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Car" },
-    "length": { "means": "how long it is", "is": 4.5, "unit": "m", "limits": [ 1, 25 ] }
+    "length": { "means": "how long it is", "is": 4.5, "unit": "m", "limits": [ 1, 25 ] },
+    "body": { "sort": "text", "means": "the shared component whose body it is, by its name, for a view that draws it; not set: none, and a view draws a car of its own or a box of its size" }
   },
   "variables": {
     "does": {
@@ -44,7 +45,7 @@
   },
   "visuals": {
     "map": { "symbol": "car", "colour": "#1f6f8b", "shows": { "heading": "heading", "label": "label" } },
-    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": { "length": "length", "label": "label", "speed": "speed", "on": "on", "along": "along" } },
+    "3d": { "size": [ 4.5, 1.8, 1.5 ], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": { "length": "length", "label": "label", "speed": "speed", "on": "on", "along": "along", "body": "body" } },
     "text": { "shows": { "does": "does", "why": "why", "speed": "speed", "heading": "heading" } },
     "panel": { "action": "steer", "shows": { "wheel": "ordered wheel", "go": "ordered go", "speed": "speed" } }
   },

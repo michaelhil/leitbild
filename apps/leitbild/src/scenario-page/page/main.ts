@@ -1,6 +1,6 @@
 // The page of the scenarios. Its address says what it shows (address.ts): the list, one scenario, one session, or the guide.
 import { mount } from 'svelte'
-import { askingWith, letIn, pageIn } from '@leitbild/view'
+import { AWAY, AWAY_WITH_NONE, askingWith, letIn, ofThisProgram, pageIn, untilAnswered } from '@leitbild/view'
 import { readAddress } from './address.ts'
 import { givesProofs } from './for-frames.ts'
 import { createMessages, refusedBy } from './messages.ts'
@@ -10,7 +10,9 @@ import ScenarioPage from './ScenarioPage.svelte'
 const target = document.getElementById('page'), { lettingIn, messages, guide, view } = target?.dataset ?? {}
 if (target === null || lettingIn === undefined || messages === undefined || guide === undefined || view === undefined) throw new Error('the page does not say where it is let in, where messages go, where the guide lies, or which view it opens')
 // Before the first message the visitor is let in (83): the browser then holds the proof of who it is, or the page does, in a frame of another site.
-const its = await letIn(lettingIn, pageIn(window))
+// While the server is away the page says so, and comes again by itself.
+const address = readAddress(location.search), words = address.session === undefined ? AWAY_WITH_NONE : AWAY
+const its = await untilAnswered(() => letIn(lettingIn, pageIn(window)), { wait: ofThisProgram.wait, away: is => { target.textContent = is ? words : '' } })
 if (!its.done) { target.textContent = refusedBy(its); throw new Error('not let in') }
 // A page of another site in a frame here is the same person: this page can say so only where its browser holds the proof.
 if (its.held === undefined) {
@@ -18,4 +20,6 @@ if (its.held === undefined) {
   window.addEventListener('message', heard => void gives(heard))
 }
 const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
-mount(ScenarioPage, { target, props: { messages: createMessages(post), address: readAddress(location.search), view, guide, lettingIn, ask } })
+let says: (words: string | undefined) => void = () => undefined
+const again = { wait: ofThisProgram.wait, away: (is: boolean) => says(is ? words : undefined) }
+mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, view, guide, lettingIn, ask } })

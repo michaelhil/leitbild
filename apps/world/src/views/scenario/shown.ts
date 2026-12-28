@@ -1,6 +1,7 @@
 // What the page shows of a session, worked out from what its roles see: no page and no session in it.
 import { type Data, type Definition, type Line, type Visual, fullName, isIn, scenarioOf } from '@leitbild/scenario'
 import { type Held, type Watch, placeOf } from '@leitbild/view'
+import { type Alarmed, alarmedIn, offOf, rankOf } from '../at-a-glance.ts'
 import type { Shown } from '../drawing.ts'
 import { type LonLat, dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
 
@@ -33,7 +34,8 @@ const shownOf = (held: Held, definition: Definition): Shown | undefined => {
   const follows = followed(visual, held), place = onEarth(held)
   // One that says no heading and moves points as it is turned: a turn is counted the other way round than a heading (12).
   const turn = (at as { readonly turn?: unknown } | undefined)?.turn, points = typeof turn === 'number' && follows.heading === undefined ? { heading: (360 - turn) % 360 } : {}
-  return { name, visual, follows: { ...follows, ...points }, at: place, means }
+  const off = offOf(held, definition)
+  return { name, visual, follows: { ...follows, ...points }, at: place, means, ...(off === undefined ? {} : { off }) }
 }
 /** Where the components lie that one is connected with: a line of a grid goes from one to the other. The same data while they lie still. */
 const betweenOf = new WeakMap<Shown, Shown>()
@@ -44,18 +46,30 @@ const withEnds = (shown: Shown, held: Held, all: ReadonlyMap<string, Held>): Sho
   betweenOf.set(shown, now)
   return now
 }
+/** With what stands in alarm there, unless it is only a notice. The same data while that is the same. */
+const alarmedOf = new WeakMap<Shown, Shown>()
+const withAlarms = (shown: Shown, alarmed: Alarmed | undefined): Shown => {
+  if (alarmed === undefined || rankOf(alarmed.priority) < 1) return shown
+  const has = alarmedOf.get(shown), was = has?.alarmed, now = has !== undefined && was?.count === alarmed.count && was.priority === alarmed.priority && was.label === alarmed.label ? has : { ...shown, alarmed }
+  alarmedOf.set(shown, now)
+  return now
+}
 /** The components that are on the map: those with a visual for it, and those that say a place on the earth. */
-export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Shown[] => [...all.values()].flatMap(held => {
+export const onMap = (all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Shown[] => {
+  const alarmed = alarmedIn(all)
+  return [...all.values()].flatMap(held => { const shown = placed(held, all, definitions); return shown === undefined ? [] : [withAlarms(shown, alarmed.get(held.name))] })
+}
+const placed = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): Shown | undefined => {
   const definition = definitionOf(held, definitions)
-  if (definition === undefined) return []
+  if (definition === undefined) return undefined
   const has = worked.get(held), now = has?.by === definition ? has : { by: definition, shown: shownOf(held, definition) }
   worked.set(held, now)
   const { shown } = now
-  if (shown === undefined) return []
+  if (shown === undefined) return undefined
   // One that says no place of its own lies between those it is connected with, and where it is in only if that is not two places.
   const between = isLonLat(dataOf(held, 'at')) || shown.follows.line !== undefined ? undefined : withEnds(shown, held, all)
-  return between !== undefined ? [between] : shown.at === undefined && shown.follows.line === undefined ? [] : [shown]
-})
+  return between ?? (shown.at === undefined && shown.follows.line === undefined ? undefined : shown)
+}
 type Point = { readonly at: LonLat; readonly name?: string }
 type Has = { readonly [name: string]: unknown }
 const isHas = (x: unknown): x is Has => typeof x === 'object' && x !== null && !Array.isArray(x)
