@@ -47,16 +47,18 @@ const isolatedFor = [['tubeBreak', 'a broken tube'], ['stuckBehindSecond', 'a st
  * that leaks: the plant does not know it, only the crew does.
  */
 const steamGenerators = (read: Read): Fact => {
-  const off = units.filter(unit => read(`SG${unit}.isolated`) === 1), shutting = units.filter(unit => read(`SG${unit}.isolate`) === 1 && !off.includes(unit))
+  const off = units.filter(unit => read(`SG${unit}.isolated`) === 1), stuckOpen = units.filter(unit => read(`SG${unit}.steamValveStuck`) === 1), shutting = units.filter(unit => read(`SG${unit}.isolate`) === 1 && !off.includes(unit) && !stuckOpen.includes(unit))
   const why = (unit: number): string => isolatedFor.filter(([path]) => read(`SG${unit}.${path}`) === 1).map(([, words]) => words).join(' and ')
   const others = off.filter(unit => why(unit) === ''), many = (some: ReadonlyArray<number>): string => some.length === units.length ? 'All eight steam generators are' : some.length > 1 ? `Steam generators ${named(some)} are` : `Steam generator ${named(some)} is`
   const said = [
     ...(others.length === 0 ? [] : [`${many(others)} isolated, and no alarm that stands names a fault in ${others.length > 1 ? 'them' : 'it'}.`]),
     ...off.filter(unit => !others.includes(unit)).map(unit => `Steam generator ${unit} is isolated because of ${why(unit)}.`),
     ...(shutting.length === 0 ? [] : [`${many(shutting)} being isolated.`]),
+    // Told to isolate, with a steam valve that does not shut: its feedwater is shut, and it stays on the steam header.
+    ...stuckOpen.map(unit => `Steam generator ${unit} is not isolated: its steam valve does not shut.`),
   ]
   const filling = units.filter(unit => read(`SG${unit}.filling`) === 1)
-  return { text: [...(said.length === 0 ? ['All steam generators are in service.'] : said), ...(filling.length === 0 ? [] : [fillsWords(filling)])].join(' '), good: others.length === 0 }
+  return { text: [...(said.length === 0 ? ['All steam generators are in service.'] : said), ...(filling.length === 0 ? [] : [fillsWords(filling)])].join(' '), good: others.length === 0 && stuckOpen.length === 0 }
 }
 /** Cold in one place and too hot in the pool: both are said. */
 const lead = (read: Read, state: LeadState): Fact => ({ text: (state === leadStates.freezing || state === leadStates.cold) && read('COLD.temperature') > valueOf('hotStandbyAlarmC') ? `${state.meaning} ${leadStates.tooHot.meaning}` : state.meaning, good: state.good })

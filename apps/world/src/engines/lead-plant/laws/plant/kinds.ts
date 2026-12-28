@@ -181,9 +181,9 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     state('filling', 'Fills with steam before its water'),
     // Only what is shut is held shut: a valve that sticks lets water through, whatever it is told. Isolated, a second valve does its work.
     state('feedHeldShut', 'Held shut, lead too cold'),
-    state('valveStuck', 'Valve does not follow'), state('stuckBehindSecond', 'Valve stuck, second one shut'), state('waterForSteam', 'Water comes, not steam'), state('safetyValveStuck', 'Safety valve does not shut'),
+    state('valveStuck', 'Valve does not follow'), state('stuckBehindSecond', 'Valve stuck, second one shut'), state('steamValveStuck', 'Steam valve does not shut'), state('waterForSteam', 'Water comes, not steam'), state('safetyValveStuck', 'Safety valve does not shut'),
     fault('staysOpen', 'Does not isolate itself'), fault('safetyValveSticks', 'Safety valve sticks open'),
-    order('isolate', 'Isolate'), fault('feedValveSticks', 'Feedwater valve sticks'),
+    order('isolate', 'Isolate'), fault('feedValveSticks', 'Feedwater valve sticks'), fault('steamValveSticks', 'Steam valve sticks'),
     twoWayFlow('missingSteam', 'Water lost on the way', allSteam / 8), twoWayFlow('unexplainedLoss', 'Water lost, no valve shows why', allSteam / 8),
     // The last is the protection's order; its alarm's tag is made of its name: TUBE BREAK.
     fault('tubeLeaks', 'A tube leaks'), fault('tubeBroken', 'A tube is broken'), order('tubeBreak', 'Broken tube found'),
@@ -201,6 +201,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrSteamHeader', 'Main steam header', { inletA: into('through', 'steam'), inletB: into('through', 'steam'), inletC: into('through', 'steam'), inletD: into('through', 'steam'), outlet: outOf('through', 'steam') }, [
     pressure('pressure', 'Steam pressure', 'MPa', kept), temperature('temperature', 'Steam temperature'), twoWayFlow('flow', 'Steam flow', allSteam),
     state('safetyValveOpened', `A safety valve open, or in the last ${valueOf('safetyAlarmHoldsMin')} minutes`),
+    // One order for all eight steam valves: no two of them stick at once.
+    ...sent('freeSteamValve', 'Have the steam valve that does not shut freed, and shut by hand', 'minutesToSteamValve', 'the steam valve is free and shut'),
   ], { keyValues: ['pressure'] }),
   kind('lfrTurbineGenerator', 'Turbine-generator', { steamInlet: into('steam', 'steam'), exhaust: outOf('steam', 'steam'), power: { kind: 'electricalAc', direction: 'out' } }, [
     electric('electricPower', 'Generator output'), speed('speed', 'Turbine speed'), flow('exhaustFlow', 'Exhaust steam flow'), state('tripped', 'Turbine tripped'), state('onLine', 'On line'),
@@ -257,6 +259,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     pressure('coverGasPressure', 'Gas pressure over the lead', 'Pa', kept), temperature('gasTemperature', 'Gas temperature'),
     reading('moisture', 'Moisture in the gas', 'concentration', 'ppm', 'hydraulic', kept), reading('hydrogen', 'Hydrogen in the gas', 'concentration', 'ppm', 'hydraulic', kept), reading('nitrogen', 'Nitrogen in the gas, from air', 'concentration', 'ppm', 'hydraulic'),
     share('argonSupply', 'Argon supply open', 'position'), share('argonVent', 'Gas vent open', 'position'), reading('argonStore', 'Argon left in the bottles', 'mass', 'kg', 'hydraulic'),
+    reading('gasLostAtLid', 'Gas blown out at the seals of the lid', 'mass', 'kg', 'hydraulic'),
     fault('argonLost', 'Argon supply lost'), fault('argonValveSticks', 'Argon valve sticks open'), fault('moistureDrifts', 'Moisture meter drifts'), fault('heatersLost', 'Heaters on bus A lost'),
     ...sent('mendArgonSupply', 'Have the argon supply mended', 'minutesToArgonSupply', 'the argon supply is mended'), ...sent('changeBottles', 'Have the argon bottles changed', 'minutesToBottles', 'full argon bottles are connected'),
     ...sent('changeMoistureMeter', 'Have the moisture meter changed', 'minutesToMoistureMeter', 'the moisture meter is changed'),

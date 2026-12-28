@@ -18,6 +18,8 @@ export const wayBack: ReadonlyArray<WayBack> = [
   { fault: 'self-isolation-lost', back: 'self-isolation-back', line: /isolat/iu, silent: 'the button only makes ready: nothing happens until a tube breaks' },
   // "Safety valve open" stands for ten minutes after the last blow, and says so.
   { fault: 'safety-valve-sticks', back: 'safety-valve-shuts', line: /safety valve/iu, clearsInS: 660 },
+  // An open valve that sticks open shows only when it is told to shut: 15 s after its unit is isolated by hand, and 5 s more to tell.
+  { fault: 'steam-valve-sticks', back: 'steam-valve-free', line: /steam valve stuck/iu, before: unit => unit.order('SG1.isolate', true) },
   { fault: 'grid-lost', back: 'grid-back', line: /grid/iu },
   { fault: 'all-power-lost', back: 'diesels-back', line: /diesel [AB] does not run/iu },
   { fault: 'dampers-fall-shut', back: 'dampers-free', line: /dampers stuck/iu, after: unit => unit.order('DMP.positionDemand', 60) },

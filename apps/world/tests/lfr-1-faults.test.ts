@@ -102,7 +102,7 @@ test('without argon after a trip a leaking seal has the same alarm, and with no 
 
 test('every event that can be taken back is watched, and the two whose line once said "Over:" while the fault stood no longer do', () => {
   // The second button of such an event puts the same orders the other way. All of them are watched in lfr-1.long.ts.
-  const taken = lfrEvents.filter(({ id }) => { const orders = id === 'tube-leaks' ? [{ value: true }] : eventOrders(path => !/^(?:CORE\.(?:outlet|inlet|shutDown|starting)|COLD\.bottom)/u.test(path), id, ''); return orders.every(({ value }) => value === false) && !id.startsWith('lead-pump') && id !== 'all-lead-pumps-stop' }).map(({ id }) => id)
+  const taken = lfrEvents.filter(({ id }) => { const orders = id === 'tube-leaks' || id === 'steam-valve-sticks' ? [{ value: true }] : eventOrders(path => !/^(?:CORE\.(?:outlet|inlet|shutDown|starting)|COLD\.bottom)/u.test(path), id, ''); return orders.every(({ value }) => value === false) && !id.startsWith('lead-pump') && id !== 'all-lead-pumps-stop' }).map(({ id }) => id)
   expect([...new Set(wayBack.map(({ back }) => back))].sort()).toEqual([...taken].sort())
   // The instructor's window shows each fault once, in its group, with the same way back beside it.
   const events: ReadonlyArray<LfrEvent> = lfrEvents

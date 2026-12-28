@@ -136,26 +136,41 @@ test('an hour of hydrogen through the lead on the whole plant: no alarm, 1.2 % o
 
 // --- A relief tank that boils
 
-test('a tank that boils condenses no more: its steam blows off to the air through its vent, the gas over the lead stands higher for it, and the calculation goes on', () => {
+test('a tank that boils condenses no more: its steam blows off to the air through its vent and takes water with it, down to the ends of the pipes; the gas over the lead stands higher for it, and the calculation goes on', () => {
   // One whole tube that nobody isolates, 1.8 kg/s of steam, with the first disc open. The water takes 1,571 MJ from 25 to 100 °C, and a kilogram of steam of 500 °C
-  // gives about 2,940 kJ on the way: 535 kg of it, in 5 minutes. Then the tank holds 5,535 kg at 100 °C, and stays so: before, the calculation ended at 95 °C.
+  // gives about 2,940 kJ on the way: 535 kg of it, in 5 minutes. Then the tank holds 5,535 kg at 100 °C: before, the calculation ended at 95 °C.
   const flood = { ...atFullPower, steamKgPerS: 1.8 }, open: CoverGas = { ...startGas(550, 468), discsBurst: [true, false] }
   const boiling = runGas(open, flood, 1, gas => gas.tank.waterC > valueOf('reliefTankBoilsC') - 0.001)
   within(boiling.hours * 60, 5, 0.6)
-  const { gas } = runGas(boiling.gas, flood, 2)
+  // From here on the heat of the steam boils water away. A kilogram gives 760 kJ as it cools from 500 to 100 °C, and a kilogram of boiling water takes 2,272 kJ:
+  // 0.33 kg for each kilogram of steam, 0.6 kg/s. After half an hour 1,085 kg are gone, and 4,450 kg are left.
+  const half = runGas(boiling.gas, flood, 0.5).gas
   // Between two steps the room takes a millionth of a degree from it.
-  within(gas.tank.waterC, valueOf('reliefTankBoilsC'), 0.001); within(gas.tank.waterKg, 5_535, 30)
-  // 1.8 kg/s of steam of 100 °C through the tank's vent, 0.25 m wide with ten heads of loss: 11 kPa over the air outside, 112.4 kPa in the tank.
+  within(half.tank.waterC, valueOf('reliefTankBoilsC'), 0.001); within(half.tank.waterKg, 4_450, 60)
+  // 1.8 kg/s of steam of 100 °C through the tank's vent, 0.25 m wide with ten heads of loss, take 11 kPa. Now 2.4 kg/s leave, which takes (2.4 / 1.8)² as much:
+  // 20 kPa over the air outside, 121 kPa in the tank.
+  within(tankPa(half.tank) / 1_000, 121, 2.5)
+  // The gas over the lead stands over that by the water over the pipe's end, 6 kPa with all 1,900 kg there and 4.3 kPa with the 1,350 kg that are left,
+  // and by the pipe's own loss, 10 kPa for steam of 500 °C: 1.35 bar. Under the second disc at 1.71 bar, and far under the 2.5 bar that the lid holds.
+  within(10 * gasMpa(half, atFullPower.meanLeadC), 1.35, 0.03); expect(half.discsBurst).toEqual([true, false])
+  // The 2,435 kg that stood over the ends of the pipes are gone 67 minutes after the tank began to boil (reliefTankLowPercent). No more goes: the steam passes.
+  const free = runGas(boiling.gas, flood, 2, gas => gas.tank.waterKg <= 1_000 * (valueOf('reliefWaterM3') - valueOf('reliefWaterOverPipesM3')))
+  within(free.hours * 60, 67, 5)
+  const { gas } = runGas(free.gas, flood, 2 - free.hours)
+  within(gas.tank.waterKg, 3_100, 0.001); within(gas.tank.waterC, valueOf('reliefTankBoilsC'), 0.001)
+  // Only the 1.8 kg/s that come leave now: 11 kPa over the air outside, 112.4 kPa in the tank, and no water over the pipe's end: 1.22 bar over the lead.
   within(tankPa(gas.tank) / 1_000, 112.4, 1.5)
-  // The gas over the lead stands over that by the 6 kPa of water over the pipe's end and by the pipe's own loss, 10 kPa for steam of 500 °C: 1.29 bar.
-  // Under the second disc at 1.71 bar, and far under the 2.5 bar at which the calculation ends.
-  within(10 * gasMpa(gas, atFullPower.meanLeadC), 1.29, 0.03); expect(gas.discsBurst).toEqual([true, false])
+  within(10 * gasMpa(gas, atFullPower.meanLeadC), 1.22, 0.03); expect(gas.discsBurst).toEqual([true, false]); expect(gas.lidKg).toBe(0)
   // The leak ends: nothing more blows off, the tank is back at the pressure of the room within a minute, and only the room cools its water.
   const ended = runGas(gas, atFullPower, 1).gas
-  // The gas over the lead falls from 1.29 bar to the tank's 1.07: 31 m³ give off 105 mol, all steam at most, 1.9 kg, and what comes once the water is under 100 °C stays in it.
-  within(tankPa(ended.tank) / 1_000, 101.3, 0.5); expect(ended.tank.waterKg).toBeGreaterThanOrEqual(gas.tank.waterKg); expect(ended.tank.waterKg - gas.tank.waterKg).toBeLessThan(1.9)
-  // 0.2 kW for each degree over 25 °C, from 5,535 kg: 2.3 °C in the first hour.
-  within(ended.tank.waterC, 97.7, 0.3)
+  // No water stands over the pipe's end to hold the gas back, so it falls from 1.22 bar to the room's 1.013, not to 1.07: 31 m³ give off 100 mol, nearly all steam, 1.5 to 2.1 kg.
+  // (Reckoned anew after the first run: the line before this one said 1.07 bar and 1.3 kg, which forgot that the water over the pipe is gone. That run gave 2.2 kg.)
+  // After that the argon supply, open below 1.03 bar, blows on through the open disc and takes steam of the gas with it: 0.14 mol/s at most, 4 kg in the hour if
+  // the gas stayed all steam. What comes once the water is under 100 °C stays in it.
+  within(tankPa(ended.tank) / 1_000, 101.3, 0.5); expect(ended.tank.waterKg - gas.tank.waterKg).toBeGreaterThan(1.5); expect(ended.tank.waterKg - gas.tank.waterKg).toBeLessThan(6.1)
+  // 0.2 kW for each degree over 25 °C, from 3,100 kg now: 4.0 °C in the first hour. Against that, each kilogram of steam that still came brought 3,040 kJ,
+  // which warm 3,100 kg by 0.23 °C. (Reckoned anew after the first run, which gave 96.55 °C: the line before forgot that heat.)
+  within(ended.tank.waterC, 96.0 + 0.23 * (ended.tank.waterKg - gas.tank.waterKg), 0.3)
 })
 
 test('a tube leak that nobody isolates: the tank passes the 95 °C at which the calculation ended, the plant isolates the unit by itself, and the run goes on', () => {
