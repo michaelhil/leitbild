@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { aisAt, askedAs } from '../scenario/ais.ts'
+import { type AskedIn, aisAt, askedAs, withRoom } from '../scenario/ais.ts'
 
 test('AIs are asked in and sent out at their own address; where nobody answers there, the page is told so', async () => {
   const sent: unknown[] = [], one = { name: 'ada for one', session: 'ferry-1', role: '/lookout', is: 'listening' }
@@ -24,4 +24,13 @@ test('an AI that does not run any more is asked in again under its own part of t
   const left = { name: 'ada for one', session: 'ferry-1', role: '/lookout', is: 'not running', why: 'the program that ran it ended' } as const
   expect(await aisAt('/ais', async () => Response.json({ done: true, ais: [left] })).in('ferry-1')).toEqual([left])
   expect([askedAs(left.name, 'person one'), askedAs(left.name, 'person two'), askedAs(left.name, undefined)]).toEqual(['ada', undefined, undefined])
+})
+
+test('a role for AIs alone that is full is not offered again: by the AIs that are there, and by what was refused', () => {
+  const ai = (role: string, is: AskedIn['is']): AskedIn => ({ name: `${role} ${is}`, session: 'ferry-1', role, is }), roles = [{ name: '/one', most: 1 }, { name: '/two', most: 2 }, { name: '/any', most: undefined }]
+  expect(withRoom(roles, [], new Set())).toEqual(['/one', '/two', '/any'])
+  expect(withRoom(roles, [ai('/one', 'dozing'), ai('/two', 'listening'), ai('/any', 'listening')], new Set())).toEqual(['/two', '/any'])
+  // One that does not run still has its role, and one that is out has none.
+  expect(withRoom(roles, [ai('/one', 'out'), ai('/two', 'listening'), ai('/two', 'not running')], new Set())).toEqual(['/one', '/any'])
+  expect(withRoom(roles, [], new Set(['/any']))).toEqual(['/one', '/two'])
 })

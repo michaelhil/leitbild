@@ -1,9 +1,10 @@
 // What the page works out before it draws: marks that lie on each other, the order of the panels, and what is said with labels.
 import { expect, test } from 'bun:test'
 import type { Answer, Definition } from '@leitbild/scenario'
-import { type Held, saidBy } from '@leitbild/view'
+import { type Client, type Held, saidBy } from '@leitbild/view'
 import { alarmedIn, alarmedInWords, offOf } from '../at-a-glance.ts'
-import { type Lies, fan, nameOn } from '../scenario/fan.ts'
+import { type Alone, openAlone } from '../alone.ts'
+import { type Lies, type Room, fan, nameOn } from '../scenario/fan.ts'
 import { folded } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
 import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
@@ -45,6 +46,31 @@ test('many at one place are a count that opens, and what is pointed at is never 
 test('names of marks beside each other do not lie over each other', () => {
   const all = [lies('Halden 1', 100, 100), lies('Halden 2', 140, 100), lies('Halden 3', 180, 100)], fanned = fan(all)
   expect(all.map(({ name }) => fanned.marks.get(name)!.label)).toEqual(['above', 'below', 'above'])
+})
+/** Where the names stand, as wide as they are about. */
+const named = (all: readonly Lies[], fanned: ReturnType<typeof fan>) => all.flatMap(({ name, label, x, y }) => {
+  const { by, label: at } = fanned.marks.get(name)!, wide = label.length * 7, [u, v] = [x + by[0], y + by[1]]
+  return at === 'beside' ? [{ left: u + 19, right: u + 19 + wide, y: v }] : at === 'left' ? [{ left: u - 19 - wide, right: u - 19, y: v }] : []
+})
+test('on a small map a column goes up and its names to the left where there is no more room, and nothing runs out of it', () => {
+  const room: Room = { wide: 300, high: 260 }, all = Array.from({ length: 9 }, (_, i) => lies(`Engine ${i}`, 270, 190)), fanned = fan(all, new Set(), room), [count] = fanned.counts
+  const at = [...spots(all, fanned), [270 + count!.by[0], 190 + count!.by[1]] as const]
+  expect([at.length, apart(at), at[0]]).toEqual([6, true, [270, 190]])
+  for (const [x, y] of at) expect([x, y - 17 >= 0, y + 17 <= 260]).toEqual([270, true, true])
+  expect(named(all, fanned)).toHaveLength(5)
+  for (const { left, right } of named(all, fanned)) expect([left >= 0, right <= 300]).toEqual([true, true])
+  // On a map as low as three marks the others stand next to them, to the side where there is room.
+  const few = Array.from({ length: 6 }, (_, i) => lies(`C-${i}`, 270, 60)), low = spots(few, fan(few, new Set(), { wide: 300, high: 130 }))
+  expect([apart(low), low.every(([x, y]) => x >= 17 && x <= 270 && y >= 17 && y <= 113)]).toEqual([true, true])
+})
+test('the names of two columns near each other do not lie over the marks or the names of the other', () => {
+  const all = [0, 1, 2].flatMap(i => [lies(`Halden ${i}`, 100, 100), lies(`Tistedal ${i}`, 150, 100)]), fanned = fan(all), names = named(all, fanned), marks = spots(all, fanned)
+  expect(apart(marks)).toBe(true)
+  expect(names).toHaveLength(6)
+  for (const [i, one] of names.entries()) {
+    expect(names.some((other, j) => i !== j && Math.abs(one.y - other.y) < 15 && one.left < other.right && other.left < one.right)).toBe(false)
+    expect(marks.some(([x, y]) => Math.abs(one.y - y) < 24 && one.left < x + 17 && x - 17 < one.right)).toBe(false)
+  }
 })
 
 const of = (name: string, more: object = {}): Definition => ({ form: 'definition/1', name, means: 'For a test.', ...more })
@@ -144,4 +170,14 @@ test('a component says by its own variable that it is off: its mark is called so
   const text = componentInText({ name: '/grid/a', variables: { powered: false } }, ofBus)
   expect(text.split('\n').filter(row => /off|No power/.test(row))).toEqual(['  No power'])
   expect(text).toContain('powered: no')
+})
+test('a view opened while the server is away says so, and shows what it has as soon as it is answered', async () => {
+  const away: Answer = { done: false, because: 'server', why: 'The server was not reached.', instead: 'Later.' }, waits: number[] = [], told: Alone[] = []
+  const watch = { from: '/wall', places: ['/'], is: 'open', time: 7, n: 1, components: new Map([['/a', held('/a', 't/unit')]]), lines: [], faults: [], close: () => undefined }
+  const takes: Answer[] = [away, { done: true }, { done: true }], watches = [away, watch]
+  const client = { session: () => ({ request: async () => takes.shift(), watch: async () => watches.shift() }), definition: async () => undefined } as unknown as Client
+  const shown = new Promise<void>(resolve => { openAlone(client, { session: 'try-1', component: undefined, role: '/wall' }, { learns: false }, now => { told.push(now); if (!('why' in now)) resolve() }, async seconds => { waits.push(seconds) }) })
+  await shown
+  expect(waits).toEqual([2, 4])
+  expect(told).toMatchObject([{ away: true, ended: false }, { away: true }, { time: 7, old: false }])
 })

@@ -9,7 +9,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHands, orderOf } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, eyeOf, eyeOver, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -158,4 +158,13 @@ test('what tells a heading is drawn turned so: the heading goes to the right fro
   expect(view.at(0)[0]).toMatchObject({ name: '/ship', body: { long: 140, wide: 20, high: 14 }, place: { ...at, turn: -90 } })
   expect(eyeOver(view.at(0)[0]!.body).back).toBeGreaterThan(140)
   expect(eyeOver({ long: 4.5, wide: 1.8, high: 1.5, colour: '#000000' })).toEqual(EYE)
+})
+
+test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {
+  const bodyIn = (visual: object, parameters: object) => bodyOf({ size: [4, 2, 1.5], ...visual } as never, { name: '/van', contains: [], parameters } as never), follows = { shows: { body: 'body' } }
+  expect(bodyIn({ ...follows, body: 'try/van' }, { body: 'try/red-van' })).toMatchObject({ of: 'try/red-van', long: 4, wide: 2 })
+  expect(bodyIn(follows, { body: 'try/red-van' })?.of).toBe('try/red-van')
+  expect(bodyIn({ ...follows, body: 'try/van' }, {})?.of).toBe('try/van')
+  expect(bodyIn({ ...follows, body: 'try/van' }, { body: '' })?.of).toBe('try/van')
+  expect(bodyIn(follows, {})).toEqual({ long: 4, wide: 2, high: 1.5, colour: '#5b6472' })
 })

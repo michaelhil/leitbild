@@ -33,6 +33,9 @@ test('what is refused leaves everything as it was, and says what to do instead',
     await act('/truck', 'order', { to: ['/dispatch'] }), await act('/truck', 'drive', { at: { lon: 11.38, lat: 59.13 } }), await act('/calls/school', 'set kind', { kind: 'flood' }), await act('/truck', 'engage', { contact: 1 }),
     await act('/calls/school', 'set', { parameters: { priority: 'P9' } }), await act('/truck', 'set', { parameters: { 'speed-factor': 9 } }),
   ]
+  // A field that was left empty is named, and never told as "undefined".
+  for (const [component, action, name] of [['/truck', 'remove stop', 'stop'], ['/truck', 'may fire', 'when'], ['/truck', 'engage', 'contact'], ['/calls/school', 'send', 'units'], ['/calls/school', 'ask', 'question'], ['/calls/school', 'set kind', 'kind']] as const)
+    expect(await act(component, action, {})).toMatchObject({ done: false, why: expect.stringContaining(`"${action}" says no "${name}".`), instead: expect.stringContaining('.') })
   for (const answer of refused) expect(answer).toMatchObject({ done: false, why: expect.any(String), instead: expect.any(String) })
   // What is only tried is answered and not done.
   expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'recall', tried: true })).toMatchObject({ done: true })

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Answer, type Definition, type SessionForm, scenarioOf } from '@leitbild/scenario'
-  import { type Client, type InSession, type Screen, type Watch, mineIn, saidBy, seenIn } from '@leitbild/view'
+  import { AWAY, type Client, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { addressOf, themeHere } from '../scenario/address.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
@@ -17,7 +17,7 @@
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
   let said = $state.raw<Answer>(), wrong = $state<string>(), place = $state<HTMLElement>(), along = $state.raw<Along>(), about = $state.raw<SessionForm>(), down = $state.raw<ReadonlySet<string>>(new Set())
-  let picture: Picture | undefined
+  let picture: Picture | undefined, away = $state(false), isOver = false
   const shown = createShown()
 
   const all = $derived((void told, seenBy(watches))), time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), broken = $derived((void told, watches.find(watch => watch.is === 'broken')))
@@ -39,7 +39,7 @@
     told += 1
   }
   const readdress = (): void => history.replaceState(null, '', addressOf(session.name, watches.map(({ from }) => from), themeHere()))
-  const watch = async (from: string, opens: boolean): Promise<void> => {
+  const watch = async (from: string, opens: boolean): Promise<Answer> => {
     let one: Watch | undefined
     const answer = await session.watch(from, () => {
       if (one === undefined) return
@@ -47,12 +47,13 @@
       if (one.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) said = { done: true, told: why }; readdress() }
       hear(one)
     })
-    if ('done' in answer) { said = answer; return }
+    if ('done' in answer) return said = answer
     one = answer
     watches = [...watches.filter(each => each.from !== from), answer]
     hear(answer), readdress()
     about = seenIn(await session.look(from, { component: '/' }))?.session ?? about
     if (opens) await opensFrom(from, answer)
+    return { done: true }
   }
   /** The visual of a role says how this view opens from it (111). */
   const opensFrom = async (from: string, { components }: Watch): Promise<void> => {
@@ -61,7 +62,7 @@
     if (eye !== undefined && around !== undefined) along = { name: around, eye }
     else if (isLonLat(opens)) along = undefined, picture?.opensAt(opens)
   }
-  const take = async (role: string): Promise<void> => { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, true); else await list() }
+  const take = async (role: string, opens = true): Promise<Answer> => { const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
     if (answer.done) { watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
@@ -74,11 +75,18 @@
     for (const { of } of roles) learn(of)
     return answer
   }
+  /** All of it is done again where the server is away: a role that is watched already is left as it is. */
+  const tryToBegin = async (): Promise<Answer> => {
+    const answer = await list(), its = answer.done ? await client.mine() : answer, isAway = (one: Answer): boolean => !one.done && one.because === 'server'
+    if (!answer.done || isAway(its)) return its
+    const has = mineIn(its).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
+    for (const role of new Set([...has, ...asked])) if (!watches.some(each => each.from === role)) { const came = await (has.includes(role) ? watch : take)(role, role === first); if (isAway(came)) return came }
+    return answer
+  }
   const begin = async (): Promise<void> => {
-    const answer = await list()
+    const answer = await untilAnswered(tryToBegin, { wait: ofThisProgram.wait, isOver: () => isOver, away: is => { away = is; if (said?.done === false && said.because === 'server') said = undefined } })
+    if (isOver) return
     if (!answer.done) { wrong = saidBy(answer); return }
-    const has = mineIn(await client.mine()).sessions.find(each => each.name === session.name)?.roles ?? [], first = asked[0] ?? has.at(-1)
-    for (const role of [...new Set([...has, ...asked])]) if (has.includes(role)) await watch(role, role === first); else { said = await session.request(undefined, role, 'take'); if (said.done) await watch(role, role === first) }
     if (component !== undefined) await opensAt(component)
   }
   /** Along with a component that has a body; from a role, as from any other. */
@@ -91,7 +99,7 @@
     if (body !== undefined) along = { name, eye: eyeOver(body) }
   }
 
-  $effect(() => { void begin(); return () => { for (const each of watches) each.close() } })
+  $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   $effect(() => {
     if (place === undefined) return
     const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }), rate: () => screen?.rate, first: () => { drawn = true } })
@@ -125,7 +133,8 @@
   let drawn = $state(false), had = false
   $effect(() => {
     if (watches.length > 0) had = true
-    if (wrong !== undefined && watches.length === 0) screen?.says('refused', wrong)
+    if (away) screen?.says('waiting')
+    else if (wrong !== undefined && watches.length === 0) screen?.says('refused', wrong)
     else if (watches.length === 0) { if (said !== undefined && (had || !said.done)) screen?.says(had ? 'ended' : 'refused', said.done ? said.told : said.why) }
     else if (broken !== undefined) screen?.says('waiting')
     else if (drawn) screen?.says('live')
@@ -140,7 +149,8 @@
   <div class="ground" class:dark={ground.isDark} bind:this={place}></div>
   {#if screen === undefined}<aside>
     {#if watches.length > 0}<strong>{timeInWords(time, about?.date)}</strong>{/if}
-    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {broken.why}. What you see stands still. Trying again.</p>{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} What you see stands still. Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
     {#if near !== undefined}
       <section aria-label="With">

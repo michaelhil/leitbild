@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Address } from './address.ts'
   import type { Messages } from './messages.ts'
   import Guide from './Guide.svelte'
@@ -7,8 +8,10 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, address, view, guide, lettingIn, ask }: {
+  const { messages, hearsAway, address, view, guide, lettingIn, ask }: {
     readonly messages: Messages; readonly address: Address
+    /** Is told what to say while the server is away, and undefined when it is there again. */
+    readonly hearsAway: (hear: (words: string | undefined) => void) => void
     /** The view an address opens that names none. */
     readonly view: string
     /** Where the guide lies, and where an agent is let in. */
@@ -17,7 +20,9 @@
     readonly ask: (address: string, how?: RequestInit) => Promise<Response>
   } = $props()
   const { session, scenario } = $derived(address)
-  let called = $state<string>()
+  let called = $state<string>(), away = $state<string>()
+  // Before the first look, which is sent as soon as a part of the page is drawn.
+  untrack(() => hearsAway)(words => { away = words })
 </script>
 
 <svelte:head><title>{called === undefined ? '' : `${called} · `}{address.guide ? 'The guide' : 'Scenarios'} · Leitbild.ai</title></svelte:head>
@@ -26,6 +31,7 @@
     <Wordmark href="/" tone="dark" compact label="Leitbild.ai home" />
     <nav aria-label="This site"><a href="./" aria-current={address.guide || session !== undefined || scenario !== undefined ? undefined : 'page'}>Scenarios</a> <a href="?guide" aria-current={address.guide ? 'page' : undefined}>Guide</a></nav>
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
+    {#if away !== undefined}<p role="alert">{away}</p>{/if}
   </header>
   {#if session !== undefined}<OneSession {messages} {session} wants={address.role} view={address.view ?? view} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />

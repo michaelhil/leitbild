@@ -7,11 +7,11 @@
    *  there is room, else "full"; "Send out" where a role of this agent may let the other go (53). */
   const { roles, has, definitions, take, leave, holders, sendOut }: {
     readonly roles: readonly Role[]; readonly has: (role: string) => boolean; readonly definitions: ReadonlyMap<string, Definition>
-    readonly take: (role: string) => Promise<void>; readonly leave: (role: string) => Promise<void>
+    readonly take: (role: string) => Promise<unknown>; readonly leave: (role: string) => Promise<void>
     readonly holders?: (role: string) => Holders; readonly sendOut?: (role: string, who: string) => Promise<void>
   } = $props()
   let asked = $state(false)
-  const go = async (does: Promise<void>): Promise<void> => { asked = true; try { await does } finally { asked = false } }
+  const go = async (does: Promise<unknown>): Promise<void> => { asked = true; try { await does } finally { asked = false } }
 </script>
 
 <ul>
