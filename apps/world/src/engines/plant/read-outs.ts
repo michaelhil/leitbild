@@ -62,6 +62,7 @@ export const variablesOfReadOuts = (graph: CompiledPlantGraph): { readonly [defi
     [CABLE]: { means: 'A cable of the plant, from one part to another. Only those have a component of which no part tells whether they are live.', variables: ofLines(CABLE) },
     [FUNCTION]: { means: 'One of the safety functions of a unit, as the plant judges it from its own numbers.', variables: {
       status: { means: 'How it stands: green is met, red is the worst; unknown is not to be judged from what is read, and not-monitored is not judged now.', sort: 'text', 'one of': STATUS },
+      meaning: { means: 'What its status means, or why it is not judged now.', sort: 'text' },
       procedure: { means: 'The procedure its status sends to. Not set: none.', sort: 'text' },
       why: { means: 'What was asked and read on the way to its status.', sort: 'text' },
       'checks-met': { means: 'How many of its further checks are met, of those that apply now. Not set: none applies.', sort: 'number', unit: 'count' },
@@ -89,9 +90,9 @@ export const readOutsNow = (unit: ProcessPlantRuntimeInstance) => {
   return (): ReadonlyMap<string, Named<Data>> => new Map<string, Named<Data>>([
     ...lines.map(({ id, words }) => [id, Object.fromEntries(words.map(([path, word]) => [word.name, word.tell(runtime.readVariable(path as VariablePath))]))] as const),
     ...evaluateSafetyFunctions(plant, runtime).map(judged => {
-      const { status, procedure = null, checks } = judged
+      const { status, meaning, procedure = null, checks } = judged
       return [nameOfFunction(judged.id), {
-        status, procedure, why: safetyFunctionReading(judged).why ?? null,
+        status, meaning, procedure, why: safetyFunctionReading(judged).why ?? null,
         'checks-met': checks.length === 0 ? null : checks.filter(({ met }) => met === 'yes').length, 'checks-not-met': checks.filter(({ met }) => met !== 'yes').map(({ label }) => label),
       }] as const
     }),

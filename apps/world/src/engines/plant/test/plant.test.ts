@@ -68,7 +68,7 @@ test('what goes through a pipe, whether a cable is live, how the safety function
   expect(hot).toBeGreaterThan((await at(`${plant}/rcs-cold-leg-a`)).temperature as number); expect(hot).toBeGreaterThan(590)
   expect(await at(`${plant}/inverter-a-to-controls-load-a`)).toEqual({ energized: true })
   expect(await at(`${plant}/logic`)).toEqual({ 'operating-mode': 'Power operation', 'safety-injection-actuated': false })
-  expect(await at(`${plant}/safety-function-subcriticality`)).toMatchObject({ status: 'not-monitored', procedure: null })
+  expect(await at(`${plant}/safety-function-subcriticality`)).toMatchObject({ status: 'not-monitored', meaning: expect.stringContaining('at power the reactor is critical by design'), procedure: null })
   expect(await at(`${plant}/safety-function-heat-sink`)).toMatchObject({ status: 'green' })
   // A leak that was put in is not told, only what follows from it.
   await act('/unit/faults', 'leak', { pipe: 'rcp-a-to-core', area: 0.5 }); await pass(60)

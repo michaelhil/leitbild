@@ -68,7 +68,7 @@ export const binder = (plant: CompiledProcessPlant) => {
     const lists = stop.when.map(list => list.flatMap(({ path: of, value }) => { const ref = variableOf(String(of)); return ref === undefined ? [] : [{ ref, is: value as boolean }] }))
     said.set(path, flag === undefined || lists.some((list, i) => list.length < stop.when[i]!.length) ? 'what says that it has stopped has no variable' : { ref: variableOf(String(flag))!, turns: {}, 'should be on after': lists })
   }
-  for (const { id } of plant.automation.safetyFunctions) { said.set(safetyFunctionRef(id), { ref: `${nameOfFunction(id)}.status` }); said.set(`${safetyFunctionRef(id)}.checks`, { ref: `${nameOfFunction(id)}.checks-met` }) }
+  for (const { id } of plant.automation.safetyFunctions) { said.set(safetyFunctionRef(id), { ref: `${nameOfFunction(id)}.status`, more: { ref: `${nameOfFunction(id)}.meaning`, 'not beside': ['green'] } }); said.set(`${safetyFunctionRef(id)}.checks`, { ref: `${nameOfFunction(id)}.checks-met` }) }
   said.set(MODE, { ref: 'logic.operating-mode' })
 
   /** What was looked for and is not there, with why, and in how many displays. */

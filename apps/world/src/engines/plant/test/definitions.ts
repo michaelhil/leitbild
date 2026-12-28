@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Data, type Definition, type EngineCode, type Named, startSession } from '@leitbild/scenario'
+import type { filesIn } from '../../../session-server/engine-code.ts'
 import { definitionsOnDisk, writtenByPeople } from '../../../scenarios/store.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as log } from '../../log/engine.ts'
@@ -33,8 +34,8 @@ export const store = async (...more: readonly Definition[]) => {
     clear: () => rm(data, { recursive: true, force: true }),
   }
 }
-export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk', more: Named<EngineCode> = {}) => {
-  const { answer, session } = await startSession({ definitions, code: { ...code, ...more }, name, by: 'person one', scenario })
+export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk', more: Named<EngineCode> = {}, files?: ReturnType<typeof filesIn>) => {
+  const { answer, session } = await startSession({ definitions, code: { ...code, ...more }, name, by: 'person one', scenario, ...(files && { files }) })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const took = await session.request('person one', { component: desk, action: 'take' })
   if (!took.done) throw new Error(took.why)

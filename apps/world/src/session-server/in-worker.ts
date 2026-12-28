@@ -1,17 +1,20 @@
-// An engine that computes long, in a worker of its own: it works there, and holds up no session and no look. Its folder says so with a
-// file `in-a-worker.md`, which says why; its code is the same. The session is given the same face, and what the engine reads it asks
-// for here, one by one, while it waits there. One that is not done in time is stopped, which nothing can do to code that works here.
+// Engines that compute long, in a worker: they work there, and hold up no other session and no look. Those of one session with the same
+// code share one worker, for each worker reads the code in anew. The folder of an engine says so with a file `in-a-worker.md`, which says
+// why; its code is the same. The session is given the same face, and what the engine reads it asks for here, one by one, while it waits
+// there. One that is not done in time is stopped, which nothing can do to code that works here; the others in its worker stop with it.
 
 import { MessageChannel, type MessagePort } from 'node:worker_threads'
-import { type CarriedOut, type Computed, type Engine, type EngineCode, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
+import { type CarriedOut, type Computed, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
 
-/** What of an engine is called, and what it is called with. The first call starts it. */
-export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries' | 'end'; readonly read?: Plain; readonly with?: unknown }
+/** What of an engine is called, and what it is called with. The first call starts it, and after `leave` nothing of it is held. */
+export type Call = { readonly does: 'start' | 'compute' | 'carryOut' | 'carries' | 'end' | 'leave'; readonly read?: Plain; readonly with?: unknown }
 /** What is known of `Read` at once; everything else is asked for. */
 export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested'>
+/** Which of the engines in the worker a message is of. */
+export type Whose = { readonly id: number }
 export type Asked = { readonly what: 'component' | 'file' | 'written' | 'requested'; readonly name: string }
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
-/** Sent before any call: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
+/** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
 
 const plainOf = ({ engine, moves, roles, computedTo, files, date }: Read): Plain => ({ engine, moves, roles, computedTo, files, ...(date === undefined ? {} : { date }) })
@@ -29,43 +32,82 @@ const answerTo = async (read: Read, { what, name }: Asked, last: Map<string, Rea
   catch (failure) { return { failed: failure instanceof Error ? failure.message : String(failure) } }
 }
 
-/** The code at `path`, started in a new worker for each engine. `has`: how many real seconds it has for a call. */
-export const codeInWorker = (path: string, has: number): EngineCode => async started => {
-  const worker = new Worker(new URL('./worker.ts', import.meta.url).href), { port1, port2 } = new MessageChannel()
-  const shared = new SharedArrayBuffer(4), flag = new Int32Array(shared), last = new Map<string, ReadComponent>()
-  let now: Read | undefined, tell: ((gave: Gave) => void) | undefined, over: string | undefined
-  const stop = (why: string): void => { over ??= why; worker.terminate(); port1.close(); tell?.({ failed: over }) }
-  port1.on('message', async (asked: Asked) => {
-    port1.postMessage(now === undefined ? { failed: 'it reads only while it is called' } : await answerTo(now, asked, last))
-    Atomics.store(flag, 0, 1)
-    Atomics.notify(flag, 0)
-  })
-  worker.onmessage = ({ data }: MessageEvent<Gave>) => tell?.(data)
-  worker.onerror = failure => stop(failure.message)
-  worker.postMessage({ path, port: port2, shared } satisfies Way, [port2] as never)
-
-  /** One call after the other, as a session makes them. */
-  const call = async (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
-    if (over !== undefined) throw new Error(over)
-    now = read
-    const waits = setTimeout(() => stop(`it was not done within ${has} seconds, and its worker was stopped`), has * 1000)
-    const gave = await new Promise<Gave>((told, failed) => {
-      tell = told
-      try {
-        worker.postMessage({ does, with: sent, ...(read === undefined ? {} : { read: plainOf(read) }) } satisfies Call)
-      } catch (failure) { failed(failure) }
-    }).finally(() => { clearTimeout(waits); now = tell = undefined })
-    if ('failed' in gave) throw new Error(gave.failed)
-    return gave.gave
+/** An engine in a worker, as it is known here. `tell`: whoever waits for what it was called for. */
+type There = { readonly port: MessagePort; tell?: ((gave: Gave) => void) | undefined; over?: string }
+/** A worker with every engine that was started in it. It ends with the last of them. */
+const opened = () => {
+  const worker = new Worker(new URL('./worker.ts', import.meta.url).href), engines = new Map<number, There>()
+  let ended = false
+  /** It is stopped for all in it: what one of them holds up, or what failed outside a call, nothing else ends. */
+  const stop = (why: string, whose?: number): void => {
+    ended = true
+    worker.terminate()
+    for (const [id, one] of engines) {
+      one.over ??= whose === undefined || id === whose ? why : `an engine that shares its worker held it up: ${why}`
+      one.port.close(); one.tell?.({ failed: one.over })
+    }
+    engines.clear()
   }
-  /** What of an engine need not be there, and is; or its refusal. */
-  let may: readonly string[] | Refusal
-  try { may = await call('start', started) as readonly string[] | Refusal } catch (failure) { stop('it did not start'); throw failure }
-  if (isRefusal(may)) return stop('it refused to start'), may
+  worker.onmessage = ({ data }: MessageEvent<Gave & Whose>) => engines.get(data.id)?.tell?.(data)
+  worker.onerror = failure => stop(failure.message)
   return {
-    compute: (to, read) => call('compute', read, to) as Promise<Computed | Refusal>,
-    ...(may.includes('carryOut') ? { carryOut: (request, read) => call('carryOut', read, request) as Promise<CarriedOut | Refusal> } : {}),
-    ...(may.includes('carries') ? { carries: read => call('carries', read) as Promise<Variables> } : {}),
-    end: async () => { try { if (over === undefined && may instanceof Array && may.includes('end')) await call('end') } finally { stop('it has ended') } },
-  } satisfies Engine
+    worker, engines, stop, get ended() { return ended },
+    /** One of them is gone, and what it held; the others go on. */
+    leave: (id: number, why: string): void => {
+      const one = engines.get(id)
+      if (one === undefined) return
+      one.over ??= why; one.port.close(); one.tell?.({ failed: one.over }); engines.delete(id)
+      if (engines.size === 0) stop(why); else worker.postMessage({ id, does: 'leave' } satisfies Call & Whose)
+    },
+  }
+}
+/** `anew`: the same code, and what is started with it shares no worker with what was started with this. */
+export type InWorker = EngineCode & { readonly anew: () => InWorker }
+/** The code for one session: its engines with the same code share a worker, and no other session is held up or stopped with them. */
+export const forOneSession = (code: Named<EngineCode>): Named<EngineCode> =>
+  Object.fromEntries(Object.entries(code).map(([name, one]) => [name, 'anew' in one ? (one as InWorker).anew() : one]))
+
+/** The code at `path`, in one worker for all engines that are started with it: they compute one after another, and its code and what it
+ *  sets aside are there once. `has`: how many real seconds an engine has for a call, with what it waits for the others. */
+export const codeInWorker = (path: string, has: number): InWorker => {
+  let shared: ReturnType<typeof opened> | undefined, count = 0
+  const code: EngineCode = async started => {
+    const place = shared === undefined || shared.ended ? shared = opened() : shared, { worker } = place, id = count++
+    const { port1, port2 } = new MessageChannel(), answered = new SharedArrayBuffer(4), flag = new Int32Array(answered), last = new Map<string, ReadComponent>()
+    const own: There = { port: port1 }
+    let now: Read | undefined
+    place.engines.set(id, own)
+    port1.on('message', async (asked: Asked) => {
+      port1.postMessage(now === undefined ? { failed: 'it reads only while it is called' } : await answerTo(now, asked, last))
+      Atomics.store(flag, 0, 1)
+      Atomics.notify(flag, 0)
+    })
+    worker.postMessage({ id, path, port: port2, shared: answered } satisfies Way & Whose, [port2] as never)
+
+    /** One call after the other, as a session makes them. */
+    const call = async (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
+      if (own.over !== undefined) throw new Error(own.over)
+      now = read
+      const waits = setTimeout(() => place.stop(`it was not done within ${has} seconds, and its worker was stopped`, id), has * 1000)
+      const gave = await new Promise<Gave>((told, failed) => {
+        own.tell = told
+        try {
+          worker.postMessage({ id, does, with: sent, ...(read === undefined ? {} : { read: plainOf(read) }) } satisfies Call & Whose)
+        } catch (failure) { failed(failure) }
+      }).finally(() => { clearTimeout(waits); now = own.tell = undefined })
+      if ('failed' in gave) throw new Error(gave.failed)
+      return gave.gave
+    }
+    /** What of an engine need not be there, and is; or its refusal. */
+    let may: readonly string[] | Refusal
+    try { may = await call('start', started) as readonly string[] | Refusal } catch (failure) { place.leave(id, 'it did not start'); throw failure }
+    if (isRefusal(may)) return place.leave(id, 'it refused to start'), may
+    return {
+      compute: (to, read) => call('compute', read, to) as Promise<Computed | Refusal>,
+      ...(may.includes('carryOut') ? { carryOut: (request, read) => call('carryOut', read, request) as Promise<CarriedOut | Refusal> } : {}),
+      ...(may.includes('carries') ? { carries: read => call('carries', read) as Promise<Variables> } : {}),
+      end: async () => { try { if (own.over === undefined && may instanceof Array && may.includes('end')) await call('end') } finally { place.leave(id, 'it has ended') } },
+    } satisfies Engine
+  }
+  return Object.assign(code, { anew: () => codeInWorker(path, has) })
 }

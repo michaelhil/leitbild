@@ -17,6 +17,8 @@ export type ReadAs = {
   readonly share?: { readonly 'none at': number; readonly 'all at': number }
   /** What is ordered of the same part, and how many seconds it may take to follow before that is said. */
   readonly ordered?: { readonly ref: string; readonly turns: Turns; readonly within: { readonly on: number; readonly off: number } }
+  /** A text that says more of it, and beside which of its values it is not written. */
+  readonly more?: { readonly ref: string; readonly 'not beside': readonly string[] }
   /** Orders of which one list, when all of it was ordered, should have brought it about. */
   readonly 'should be on after'?: readonly (readonly { readonly ref: string; readonly is: number | boolean }[])[]
 }
@@ -39,7 +41,7 @@ export const bindingsOf = (drawn: Drawn | undefined, rows: readonly Row[] = []):
 }
 /** Every name of a variable that a display says, also of what is ordered. */
 export const namedBy = (drawn: Drawn | undefined, rows: readonly Row[] = []): readonly string[] =>
-  [...new Set(bindingsOf(drawn, rows).flatMap(one => [one.ref, ...(one.ordered === undefined ? [] : [one.ordered.ref]), ...(one['should be on after'] ?? []).flat().map(order => order.ref)]))]
+  [...new Set(bindingsOf(drawn, rows).flatMap(one => [one.ref, ...(one.more === undefined ? [] : [one.more.ref]), ...(one.ordered === undefined ? [] : [one.ordered.ref]), ...(one['should be on after'] ?? []).flat().map(order => order.ref)]))]
 /** The component a display shows, by its full name. */
 export const shownBy = (display: Held): string => fullName(scenarioOf(display.name) ?? '/', String(display.parameters?.shown ?? '')) ?? display.name
 
@@ -90,7 +92,8 @@ export const readingsOf = (drawn: Drawn | undefined, rows: readonly Row[], shown
     return `CMD ${wanted === 'between' ? `${Math.round(100 * Number(order))} %` : states?.find(state => state.value === wanted)?.label ?? wanted}`
   }
   return bindingsOf(drawn, rows).map(binding => {
-    const { ref } = binding, value = drawnAs(read(ref), binding), why = unfollowed(binding, value)
+    const { ref } = binding, value = drawnAs(read(ref), binding), { more } = binding, says = more === undefined || value === null || more['not beside'].includes(String(value)) ? null : read(more.ref)
+    const why = unfollowed(binding, value) ?? (typeof says === 'string' ? says : undefined)
     if (typeof value === 'number') {
       const had = before.ran.get(ref) ?? [], last = had.at(-1)
       // Of time that went back nothing is held: it ran another way.

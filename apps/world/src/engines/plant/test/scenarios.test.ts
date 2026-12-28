@@ -4,8 +4,9 @@ import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { checkEngine, type EngineTried } from '@leitbild/scenario'
 import { filesIn } from '../../../session-server/engine-code.ts'
+import { codeInWorker, forOneSession } from '../../../session-server/in-worker.ts'
 import { ENGINES } from '../../../scenarios/test/engines.ts'
-import { store } from './definitions.ts'
+import { start, store } from './definitions.ts'
 
 const { definitions, clear } = await store()
 afterAll(clear)
@@ -24,4 +25,25 @@ const others = [/\/[^/ ]*log\.whole from is /]
 test.each(tried)('%s, kept and started from what was kept, goes on as it was', async (scenario, more) => {
   const faults = await checkEngine({ definitions, code: ENGINES, files, scenario, ...more })
   expect(faults.filter(fault => !others.some(other => other.test(fault)))).toEqual([])
+}, 60_000)
+
+test('four units of one session compute in one worker, and are as they are with none', async () => {
+  const path = new URL('../engine.ts', import.meta.url).href, Real = globalThis.Worker
+  let workers = 0
+  globalThis.Worker = class extends Real { constructor(...given: ConstructorParameters<typeof Real>) { super(...given); workers += 1 } } as typeof Real
+  try {
+    const run = async (name: string, more: object) => {
+      const { session, act, pass, at } = await start(definitions, 'halden-normal-operation', name, '/desk', { ...ENGINES, ...more }, files)
+      await act('/', 'set', { session: { speed: 1 } }); await pass(2)
+      await act('/halden-3/plant/rcp-a', 'stop'); await pass(4)
+      const all = await Promise.all([1, 2, 3, 4].flatMap(unit => ['reactor', 'plant/rcp-a', 'plant/sg-b', 'alarms'].map(part => at(`/halden-${unit}/${part}`))))
+      await act('/', 'end')
+      expect(session).toBeDefined()
+      return all
+    }
+    const shared = await run('try-1', forOneSession({ plant: codeInWorker(path, 60) }))
+    expect(workers).toBe(1)
+    expect(shared).toEqual(await run('try-2', {}))
+    expect(workers).toBe(1)
+  } finally { globalThis.Worker = Real }
 }, 60_000)
