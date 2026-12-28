@@ -182,6 +182,21 @@ test('28: an engine takes in and out as many as it likes in one answer, and what
     expect((await other.seen('/yard')).contains).toBeUndefined()
   }
 })
+test('28: an engine takes a component into what it moves in itself, and nowhere else', async () => {
+  const holds = { contains: {} }, use = { of: 'road/ambulance', parameters: { speed: 3 } }
+  const yard: EngineCode = () => ({ compute: () => ({}), carryOut: request => ({ done: true, takesIn: { [request.with.into as string]: use } }) })
+  const { to, tryTo, seen } = await atDesk('a/one', [definition('a/shed', means, holds), definition('a/hut', means, holds),
+    definition('a/yard', means, { contains: { shed: { of: 'a/shed' }, hut: { of: 'a/hut' } }, engine: { code: 'yard', moves: ['road/ambulance', 'a/shed'] },
+      actions: { bring: { means, with: { into: { sort: 'text', means } } } } }), scenario('a/one', { yard: { of: 'a/yard' } })], { code: { ...code, yard } })
+  await to('bring', '/yard', { into: 'shed/amb' })
+  // Whoever sees what it was taken into is told of it as of any other component.
+  expect((await seen('/yard/shed')).contains).toMatchObject({ amb: { of: 'road/ambulance#1' } })
+  expect(await seen('/yard/shed/amb')).toMatchObject({ 'moved by': '/yard', parameters: { speed: 3 } })
+  // Into what it does not move, into what is not there, over what is there already, and out of itself.
+  for (const [into, why] of [['hut/amb', 'where nothing is that it moves'], ['none/amb', 'where nothing is that it moves'], ['shed/amb', 'it is there already'], ['../amb', 'that is no name']] as const)
+    refused(await tryTo('bring', '/yard', { into }), 'engine', why)
+  expect(Object.keys((await seen('/yard')).contains!)).toEqual(['shed', 'hut'])
+})
 
 test('8, 74: a definition that names one written again with no number gets the next number too, and each earlier number means what it meant', async () => {
   const port = definitionsInMemory([...town, scenario('a/one', { town: { of: 'site/town' } })])

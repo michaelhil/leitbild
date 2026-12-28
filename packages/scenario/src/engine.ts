@@ -110,7 +110,7 @@ export type EngineRequest = { readonly from?: string; readonly component: string
 export type Computed = {
   /** Variables of itself and of the components it moves, and of no others (27): those that are now otherwise. */
   readonly variables?: Variables
-  /** Components it takes into itself, each by a name of one part and as a use (28). */
+  /** Components it takes into itself, each by its name in it and as a use (28): `lamp`, or `lamps/left` where it moves `lamps`. */
   readonly takesIn?: Named<Use>
   /** Components it takes out of itself, by full name: only components it moves (28). */
   readonly takesOut?: readonly string[]
