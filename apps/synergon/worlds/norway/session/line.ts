@@ -1,0 +1,136 @@
+// Follows apps/world/src/views/{client,held,over-the-net}.ts at 70f214500; it goes when those lie in a package this site may use (packages/view).
+// The page's way to a session of the scenario model: the four messages (look at definitions, start, look, request) over HTTP and sockets, what a look
+// that stays open has told, and one request held open. A message is posted and its answer comes back. A look that stays open has a socket of its own at
+// the same address: all that comes on it are answers to it, and closing it ends it. Requests that stay open share one more socket: each message on it
+// is answered in its turn, and a request ends when its last message is sent again with no `open`.
+//
+// The same forms as the model's own client for views (apps/world/src/views/{client,held,over-the-net}.ts). This page lies on another site and may not
+// import it, so what the page needs of it stands here once more; a change to the messages has to be made in both.
+
+export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data };
+type Named<T> = { readonly [name: string]: T };
+/** A component as a look tells it: only what this page reads. */
+export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
+/** A component as the page holds it, with its full name. */
+export type Held = Omit<Use, "contains"> & { readonly name: string; readonly contains: readonly string[] };
+export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
+/** What a definition says of how a view shows it, by the sort of view. */
+export type Visuals = Named<Named<Data>>;
+export type Message = Named<Data> & { readonly do: string };
+
+const inside = (name: string, inner: string) => name === "/" ? `/${inner}` : `${name}/${inner}`;
+/** What an answer says that differs, laid over what was held. Parameters and variables are told by name, all else whole; null is what is not there any more. */
+export function laidOver(before: Use | undefined, said: Use): Use {
+  const now: Record<string, unknown> = { ...before };
+  for (const [name, x] of Object.entries(said)) { if (name === "contains") continue; if (x === null) delete now[name]; else now[name] = name === "parameters" || name === "variables" ? { ...(before?.[name] as object | undefined), ...(x as object) } : x; }
+  if (said.contains) { const all: Record<string, Use | null> = { ...before?.contains }; for (const [name, use] of Object.entries(said.contains)) if (use === null) delete all[name]; else all[name] = laidOver(all[name] ?? undefined, use); now.contains = all; }
+  return now as Use;
+}
+/** Every component in what is held, by its full name. */
+export function allIn(name: string, use: Use, all = new Map<string, Held>()): Map<string, Held> {
+  const { contains = {}, ...own } = use; all.set(name, { ...own, name, contains: Object.keys(contains).map((inner) => inside(name, inner)) });
+  for (const [inner, its] of Object.entries(contains)) if (its !== null) allIn(inside(name, inner), its, all);
+  return all;
+}
+
+const answerIn = (text: string): Answer => { let x: unknown; try { x = JSON.parse(text); } catch { throw new Error("What came back is no answer."); } if (typeof x !== "object" || x === null || typeof (x as Answer).done !== "boolean") throw new Error("What came back is no answer."); return x as Answer; };
+/** What an answer says in words. */
+export const saidBy = (a: Answer) => a.done ? a.told ?? "Done." : [a.why, a.instead].filter(Boolean).join(" ");
+// not `randomUUID`: a browser has it on a safe address only, and a page on a home network has none
+const newName = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+/** What a role sees, held as it is now. `is`: "broken" while the way to the server is lost (what is held is what was last told, and the look is opened
+ *  again by itself), "over" when the role is no longer the agent's or the session has ended. */
+export interface Watch { readonly is: "open" | "broken" | "over"; readonly why?: string; /** The session's time, as last told. */ readonly time: number; readonly components: ReadonlyMap<string, Held>; close(): void }
+/** A request that stays open: the engine follows what is sent until it is closed, or until the way to the server is lost. */
+export interface HeldRequest { change(sent: Named<Data>): void; close(): void }
+
+export class Line {
+  /** The one socket for requests that stay open. It stays until `close`, so that a hand's next move waits for no way to be opened. */
+  private requests?: { socket: WebSocket; waits: ((a: Answer) => void)[]; held: Set<{ begins(): void; lost(why: string): void }> };
+  private readonly known = new Map<string, Promise<Visuals | undefined>>();
+  /** The proof of who the agent is, where the answer to the letting in gave one: a page of another site than the Host holds it itself and sends it with
+   *  every message. A page of the Host's own site is given none: its browser holds it and adds it by itself. */
+  private proof?: string;
+  /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page. */
+  constructor(private readonly messages: string, private readonly lettingIn: string) {}
+  /** A socket at the address of the messages; `first` is sent when it is open, after the proof where the page holds one. */
+  private socket(first?: () => void) { const s = new WebSocket(new URL(this.messages, location.href).href.replace(/^http/, "ws")); s.onopen = () => { if (this.proof) s.send(this.proof); first?.(); }; return s; }
+
+  /** Before the first message: the agent is let in. */
+  async letIn() { const a = await fetch(this.lettingIn, { method: "POST" }).then((r) => r.json() as Promise<Answer & { proof?: unknown }>, () => undefined); if (!a?.done) throw new Error(a?.why ?? "Nobody here lets you in now."); if (typeof a.proof === "string") this.proof = a.proof; }
+  async send(message: Message): Promise<Answer> {
+    try { return answerIn(await (await fetch(this.messages, { method: "POST", headers: { "content-type": "application/json", ...(this.proof ? { authorization: `Bearer ${this.proof}` } : {}) }, body: JSON.stringify(message) })).text()); }
+    catch (e) { return { done: false, because: "server", why: `The server of the sessions was not reached: ${(e as Error).message}`, instead: "Try again when it can be reached." }; }
+  }
+  start(scenario: string) { return this.send({ do: "start", scenario }); }
+  /** The roles of a session, and who may take each. */
+  roles(session: string) { return this.send({ do: "look", session }); }
+  /** An action the session itself carries out (take, leave), with no role, or one of a component from a role; carried out once however often it is sent. */
+  request(session: string, from: string | undefined, component: string, action: string, sent?: Named<Data>) { return this.send({ do: "request", session, component, action, once: newName(), ...(from === undefined ? {} : { from }), ...(sent ? { with: sent } : {}) }); }
+  /** The visuals of a definition with those of every definition it is of; what it says itself counts first. Nothing: not there, or not for this agent. */
+  visuals(name: string): Promise<Visuals | undefined> {
+    let has = this.known.get(name); if (has) return has;
+    has = (async () => {
+      const a = await this.send({ do: "look at definitions", name }), d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as { of?: string; visuals?: Visuals } : undefined;
+      if (!d) { if (a.because === "server") this.known.delete(name); return undefined; }
+      const base = d.of === undefined ? undefined : await this.visuals(d.of), all: Record<string, Named<Data>> = { ...base };
+      for (const [sort, own] of Object.entries(d.visuals ?? {})) all[sort] = { ...base?.[sort], ...own };
+      return all;
+    })();
+    this.known.set(name, has); return has;
+  }
+
+  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. */
+  async watch(session: string, from: string, told: () => void): Promise<Watch> {
+    const first = await this.send({ do: "look", session, from }); if (!first.done) throw new Error(saidBy(first));
+    const sees = (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");
+    const places = sees.filter((p, i) => sees.indexOf(p) === i && !sees.some((o) => o !== p && within(p, o))).map((name) => ({ name, use: undefined as Use | undefined, is: "open" as Watch["is"], why: undefined as string | undefined, close: () => {} }));
+    let time = first.time ?? 0, closed = false, components: ReadonlyMap<string, Held> = new Map();
+    const tell = () => { const now = new Map<string, Held>(); for (const p of places) if (p.use) allIn(p.name, p.use, now); components = now; told(); };
+    const open = (p: typeof places[number], tries: number) => {
+      const s = this.socket(() => s.send(JSON.stringify({ do: "look", session, from, component: p.name, open: true }))); let begins = true, over = false; p.is = "open";
+      const ends = (why?: string) => {
+        if (over) return; over = true; s.close(); if (why === undefined || closed) return;
+        p.is = "broken"; p.why = why; tell(); setTimeout(() => { if (!closed && p.is === "broken") open(p, tries + 1); }, Math.min(30, 2 ** tries) * 1000);
+      };
+      s.onmessage = ({ data }) => {
+        if (over) return; let a: Answer; try { a = answerIn(String(data)); } catch (e) { return ends((e as Error).message); }
+        if (!a.done) { if (a.because === "server") return ends(a.why ?? "The server cannot now."); over = true; s.close(); p.is = "over"; p.why = saidBy(a); p.use = undefined; return tell(); }
+        // the first answer is whole, also after a break; each one after it says what differs
+        if (typeof a.seen === "object" && a.seen !== null) { const { name: _, ...said } = a.seen as Use & { name?: string }; p.use = laidOver(begins ? undefined : p.use, said); }
+        time = a.time ?? time; begins = false; tries = 0; p.why = undefined;
+        // an answer too long for one comes in several, each but the last with `cut`: the page is told when all of it is here
+        if (!a.cut) tell();
+      };
+      s.onclose = () => ends("The way to the server of the sessions is lost.");
+      p.close = () => ends();
+    };
+    for (const p of places) open(p, 0);
+    const now = (): Watch["is"] => places.every((p) => p.is === "over") ? "over" : places.some((p) => p.is === "broken") ? "broken" : "open";
+    return { get is() { return now(); }, get why() { const is = now(); return is === "open" ? undefined : places.find((p) => p.is === is)?.why; }, get time() { return time; }, get components() { return components; }, close: () => { closed = true; for (const p of places) p.close(); } };
+  }
+
+  /** The socket of the requests is closed; the looks are closed by whoever holds them. */
+  close() { this.requests?.socket.close(); this.requests = undefined; }
+
+  /** Requests an action that stays open; `told` is given each answer to it, and a refusal in its place where the way to the server is lost. It is not
+   *  opened again by itself: what was held would come back when nobody holds it any more. */
+  hold(session: string, from: string, component: string, action: string, sent: Named<Data>, told: (a: Answer) => void): HeldRequest {
+    const once = newName(), message = (data: Named<Data>): Message => ({ do: "request", session, from, component, action, with: data, once, open: true });
+    if (!this.requests || this.requests.socket.readyState > WebSocket.OPEN) {
+      const socket = this.socket(() => { for (const h of one.held) h.begins(); }), one = this.requests = { socket, waits: [] as ((a: Answer) => void)[], held: new Set<{ begins(): void; lost(why: string): void }>() }; let why = "The way to the server of the sessions is lost.";
+      socket.onmessage = ({ data }) => { let a: Answer; try { a = answerIn(String(data)); } catch (e) { why = (e as Error).message; return socket.close(); } one.waits.shift()?.(a); };
+      socket.onclose = () => { if (this.requests === one) this.requests = undefined; for (const h of [...one.held]) h.lost(why); };
+    }
+    const { socket, waits, held } = this.requests!; let over = false, last = message(sent), isSent = false, isThere: boolean | undefined;
+    const say = (m: Message, hears: (a: Answer) => void) => { waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => { isThere ??= a.done; if (!over) told(a); };
+    // the last one not sent yet goes when the socket is open: of a request that is held only the newest data count
+    const one = { begins: () => { isSent = true; say(last, answered); }, lost: (why: string) => { if (over) return; over = true; held.delete(one); told({ done: false, because: "server", why: `It is not held any more: ${why}`, instead: "Look at what is so now, and request it again." }); } };
+    held.add(one); if (socket.readyState === WebSocket.OPEN) one.begins();
+    return {
+      change: (data) => { if (over) return; last = message(data); if (isSent && socket.readyState === WebSocket.OPEN) say(last, answered); },
+      close: () => { if (over) return; over = true; const { open: _, ...ended } = last; if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) say(ended as Message, () => {}); held.delete(one); },
+    };
+  }
+}
