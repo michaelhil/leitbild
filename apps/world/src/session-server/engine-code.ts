@@ -7,7 +7,7 @@ import { open, readFile, stat } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Engine, type EngineCode, type FileForm, type Named, type PartOfFile, type Read, isPart, isRefusal, partOf } from '@leitbild/scenario'
-import { codeInWorker } from './in-worker.ts'
+import { codeInOneWorker, codeInWorker } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { type OnFiles, askingOn, heldTo } from './on-files.ts'
 
@@ -43,6 +43,8 @@ export const engineCodeIn = async (folder: string, limits: Pick<ServerLimits, 'e
     const name = path.split(/[\\/]/)[0]!
     if (!isPart(name)) throw new Error(`the folder ${name} in ${folder} is no name of code: small letters, digits, and inside it single spaces and hyphens`)
     const large = resolve(folder, name, 'from-files.ts'), asking = askingOn(work, existsSync(large) ? pathToFileURL(large).href : undefined)
+    // Less than an engine has: a session is told in time that its engine is started again.
+    if (existsSync(join(folder, name, 'one-for-all-sessions.md'))) { found[name] = codeInOneWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas * 0.8, asking, limits.engineHasToBegin); continue }
     if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas, asking, limits.engineHasToBegin); continue }
     const watches = watched(name, tell)
     found[name] = async read => {
