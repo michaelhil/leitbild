@@ -101,15 +101,22 @@ const filesWrong = (copy: Copy): Wrong[] => {
   }
   return wrong
 }
-/** What does not start, is not kept and is refused. `names`: the components that are new or changed. `only`: what is kept is this
- *  component, and a name that leads out of it is not held against it, since where it is taken in decides that (71). */
-export const wrongIn = (copy: Copy, names: Iterable<string>, only?: string): Wrong[] => {
+/** The names in the parameters of these components that lead nowhere (11). It is looked at once the engines have computed what a start
+ *  or a change brought: they may take in what is named. One that leads into an engine that stands is told, and refuses nothing (37). */
+export const namesWrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => [...names].flatMap(name => {
+  const here = copy.get(name)
+  return here === undefined ? [] : namesNowhere(copy, here).filter(one => {
+    for (let at = scenarioOf(one.to!); at !== undefined; at = scenarioOf(at)) if (copy.get(at)?.engine?.stands !== undefined) return copy.has(one.to!)
+    return true
+  })
+})
+/** What does not start, is not kept and is refused, but for names in parameters. `names`: the components that are new or changed. */
+export const wrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => {
   const near = nearIn(copy), wrong: Wrong[] = [...near.twice, ...filesWrong(copy)]
   for (const name of near.linked) { const why = linkWrong(copy, copy.get(name)!); if (why !== undefined) wrong.push({ component: name, why }) }
   for (const name of names) {
     const here = copy.get(name)
     if (here === undefined) continue
-    wrong.push(...namesNowhere(copy, here).filter(one => only === undefined || isIn(one.to!, only)))
     const sees = places(here, 'sees')
     for (const list of ['requests', 'changes'] as const) for (const place of here.role?.[list] ?? []) {
       const to = from(here, place)

@@ -1,6 +1,6 @@
 // The session calls the engines (32 to 39): it starts them, lets them compute as the time runs, and writes what they give into the copy.
 
-import { wrongIn } from './check.ts'
+import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
 import { type Data, type Fault, type Named, asHeld, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
@@ -144,7 +144,7 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
   // What is near is worked out once, with everything that one answer takes in.
   if (roots.length > 0) {
     putIn(copy, fresh, roots)
-    const wrong = wrongIn(copy, fresh.map(here => here.name))[0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
+    const names = fresh.map(here => here.name), wrong = [...wrongIn(copy, names), ...namesWrongIn(copy, names)][0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
     if (wrong !== undefined) return `what it takes in does not fit: ${wrong.component}: ${wrong.why}`
     if (not !== undefined) return `it takes in "${lastPart(not)}", which it does not move`
     for (const { name, engine } of fresh) if (engine !== undefined) await startEngine(on, name)
