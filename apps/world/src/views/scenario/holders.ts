@@ -33,3 +33,6 @@ export const offered = ({ for: whom, may }: Role, its?: Holders): 'take' | 'full
   const isFor = may || whom.split(', ').includes('person')
   return !isFor ? undefined : (its?.seen === true ? its.full : !may) ? 'full' : 'take'
 }
+/** Whether there may be room in a role for another than this agent, `has`: this agent has it. Only what is known to be full is left out. */
+export const roomForAnother = (role: Role, has: boolean, its?: Holders): boolean =>
+  its?.seen === true ? !its.full : has ? role.most !== 1 : offered(role) !== 'full'

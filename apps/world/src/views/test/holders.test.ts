@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test'
 import { type Definition, type LookMessage, type RequestMessage, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { type Held, type Transport, type Watch, createClient, mineIn } from '@leitbild/view'
-import { type Role, holdersOf, offered, rolesFrom } from '../scenario/holders.ts'
+import { type Role, holdersOf, offered, rolesFrom, roomForAnother } from '../scenario/holders.ts'
 import { roleFor, seenBy } from '../scenario/shown.ts'
 
 const of = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'For a test.', ...more })
@@ -42,6 +42,8 @@ test('a role that is held says by whom and is full, and only a role that may cha
   const now = await listed('person four'), before: Role = { ...now, may: true }
   expect([now.may, offered(now), offered({ ...now, for: 'ai' }), offered(before)]).toEqual([false, 'full', undefined, 'take'])
   expect([offered(before, one.holders('/boat/bridge')), offered(now, { ...one.holders('/boat/bridge'), full: false })]).toEqual(['full', 'take'])
+  // For another than this agent: not where it is seen to be full, nor where this agent alone may have it; what is not known is offered.
+  expect([roomForAnother(before, false, one.holders('/boat/bridge')), roomForAnother(now, false), roomForAnother(before, true), roomForAnother(before, false), roomForAnother({ ...now, for: 'ai' }, false)]).toEqual([false, false, false, true, true])
 
   // The words of the session where it may not, and it is let go where it may.
   expect(await two.its.request('/looker', '/boat/bridge', 'leave', { who: 'person three' })).toMatchObject({ done: false, because: 'role' })

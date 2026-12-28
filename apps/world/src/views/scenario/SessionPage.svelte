@@ -14,7 +14,7 @@
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
   import type { MapGround } from './ground.ts'
-  import { type Role, holdersOf, rolesFrom } from './holders.ts'
+  import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { orderOf } from './order.ts'
   import OwnSession from './OwnSession.svelte'
@@ -211,7 +211,7 @@
     {/if}
     {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
     {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} />{/each}
-    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} roles={roles.filter(role => role.for.split(', ').includes('ai')).map(({ name }) => name)} />{/if}
+    {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={(void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))).map(({ name }) => name)} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2><Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
     <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { void begin() }} over={() => { roles = [] }} />

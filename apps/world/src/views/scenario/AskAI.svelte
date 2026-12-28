@@ -3,14 +3,14 @@
   import { type AIs, type AskedIn, askedAs } from './ais.ts'
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */
-  const { ais, session, roles, me }: { readonly ais: AIs; readonly session: string; readonly roles: readonly string[]; readonly me: string | undefined } = $props()
+  const { ais, session, roles, me, looks }: { readonly ais: AIs; readonly session: string; /** Those for AIs that have room. */ readonly roles: readonly string[]; readonly me: string | undefined; /** Looks at the roles again. */ readonly looks: () => Promise<unknown> } = $props()
   let there = $state.raw<readonly AskedIn[]>(), role = $state(''), name = $state(''), task = $state(''), asked = $state(false), said = $state(''), silent = $state(false)
   const chosen = $derived(roles.includes(role) ? role : roles[0] ?? '')
   /** Once somebody has answered here it goes on asking: the program that runs the AIs may end and be started anew. */
   const look = async (): Promise<void> => { const now = await ais.in(session); silent = now === undefined && there !== undefined, there = now ?? there }
   const go = async (does: ReturnType<AIs['askIn']>, then: string): Promise<void> => {
     asked = true, said = ''
-    try { const answer = await does; said = answer.done ? then : saidBy(answer); if (answer.done) name = '', task = ''; await look() } finally { asked = false }
+    try { const answer = await does; said = answer.done ? then : saidBy(answer); if (answer.done) name = '', task = ''; await Promise.all([look(), looks()]) } finally { asked = false }
   }
   $effect(() => { void look(); const again = setInterval(() => { if (there !== undefined && !document.hidden) void look() }, 5000); return () => clearInterval(again) })
 </script>
@@ -22,7 +22,7 @@
       {#if each.is !== 'out'}<span class="does">{#if again !== undefined}<button type="button" disabled={asked} aria-label="Ask {each.name} in again" onclick={() => go(ais.askIn({ session, role: each.role, name: again }), `${each.name} is in again.`)}>Ask in again</button>{/if}
         <button type="button" disabled={asked} aria-label="Send {each.name} out" onclick={() => go(ais.sendOut(session, each.name), `${each.name} is out.`)}>Send out</button></span>{/if}</li>{/each}</ul>{/if}
     {#if roles.length > 0}
-      <details>
+      <details ontoggle={event => { if (event.currentTarget.open) void looks() }}>
         <summary>Ask an AI in</summary>
         <form onsubmit={event => { event.preventDefault(); void go(ais.askIn({ session, role: chosen, name, ...(task.trim() === '' ? {} : { task }) }), 'It is in.') }}>
           <label>Role <select value={chosen} onchange={event => { role = event.currentTarget.value }}>{#each roles as each (each)}<option>{each}</option>{/each}</select></label>

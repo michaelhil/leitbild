@@ -46,6 +46,9 @@ export const rolesOf = async (messages: Messages, answer: Answer): Promise<reado
   }))
   return all.filter(role => role.for.some(each => each !== 'engine'))
 }
+/** The roles a link may ask another person into: of those this person has (`mine`), the ones that more than one may have. */
+export const forAnother = (roles: readonly RoleHere[], mine: readonly string[]): readonly RoleHere[] =>
+  roles.filter(role => !role.full && !(mine.includes(role.name) && role['at most'] === 1))
 
 const WHOM: Readonly<Record<string, string>> = { person: 'persons', ai: 'AIs', engine: 'engines', 'whoever started': 'whoever started the session' }
 /** Who may take a role, in words. */
