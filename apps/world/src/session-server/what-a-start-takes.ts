@@ -1,0 +1,41 @@
+// What starting a scenario will take of the server's memory, before it is started. The server learns it: it keeps, for each scenario, the
+// largest rise a start of it caused, in memory only. No list says it, so none has to be kept true. Of a scenario it has not started since it
+// began itself, it counts a careful figure from what the definitions say: how many components there are, and which engines.
+//
+// A rise is read only of a session that is the only one held: beside another nobody can tell whose it is.
+
+import type { EngineCode, Named } from '@leitbild/scenario'
+import type { InsideOf } from './can-run.ts'
+import { isInWorker } from './in-worker.ts'
+import type { StartCounts } from './limits.ts'
+
+/** The careful figure, in bytes. An engine whose files are a list, such as the squares of a map, reads as much of them as it wants: that can
+ *  be a great deal, and nobody can say it before. */
+export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts: StartCounts) => async (scenario: string): Promise<number> => {
+  const { components, engines } = await inside(scenario), codes = (which: (one: (typeof engines)[number]) => boolean): number => new Set(engines.filter(which).map(one => one.code)).size
+  return counts.any + components * counts.component + codes(one => one.code !== undefined && isInWorker(code[one.code])) * counts.worker + codes(one => one.files?.some(file => file.list) === true) * counts.listed
+}
+
+/** `careful`: the figure of a scenario not learned yet. `memory`: the bytes in use. `now`: real time, in seconds. */
+export const whatStartsTake = ({ careful, memory, now }: { readonly careful: (scenario: string) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
+  const learned = new Map<string, number>()
+  let watched: { readonly session: string; readonly scenario: string; readonly before: number; readonly since: number; readAt: number; highest: number } | undefined
+  return {
+    of: async (scenario: string): Promise<number> => learned.get(scenario) ?? careful(scenario),
+    /** From now on the rise is read of this session, which nobody is beside. `before`: what was in use, right after a collection. */
+    watch: (session: string, scenario: string, before: number): void => { watched = { session, scenario, before, since: now(), readAt: now(), highest: 0 } },
+    /** Reads it once in a second, for as long as it is the only one in `held`: one that is started with its time standing
+     *  still rises only later. The highest counts, once SOON seconds have passed: before that it may still be starting. */
+    read: async (held: readonly string[]): Promise<void> => {
+      const one = watched
+      if (one === undefined) return
+      if (held.length !== 1 || held[0] !== one.session) { watched = undefined; return }
+      if (now() - one.readAt < 1) return
+      one.readAt = now()
+      one.highest = Math.max(one.highest, await memory() - one.before)
+      // Another may have begun while it was read.
+      if (watched === one && now() - one.since >= SOON) learned.set(one.scenario, Math.max(learned.get(one.scenario) ?? 0, one.highest))
+    },
+  }
+}
+const SOON = 10
