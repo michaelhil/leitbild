@@ -6,7 +6,9 @@ import { gridLoadingBands } from '../../../plugins/electric-grid/loading-bands.t
 import bus from '../definitions/grid/bus.json'
 import generator from '../definitions/grid/generator.json'
 import line from '../definitions/grid/line.json'
+import link from '../definitions/grid/link.json'
 import load from '../definitions/grid/load.json'
+import neighbour from '../definitions/grid/neighbour.json'
 import { definitionOf } from '../law.ts'
 import { featuresOf } from '../on-the-map.ts'
 
@@ -44,6 +46,15 @@ test('a line is written the way its power flows, and says that nothing does wher
 test('a bus with no power is hollow', () => {
   const [on, off] = [true, false].map(powered => looks(of(bus, '/g/buses/b', { powered, nominal: 420 }))!)
   expect(off!.colour).not.toBe(on!.colour); expect(off!.wide).toBeGreaterThan(on!.wide)
+})
+
+test('a link to another country is a line of its own with a ring abroad, and a neighbour is a ring wherever lines go to it', () => {
+  const linkOf = (follows: Named<Data>): readonly ReturnType<typeof featuresOf>[number][] => featuresOf([of(link, '/g/links/l', { is: 'runs', flow: 700, ...follows }, { at: undefined, ends: [A, B] })], none)
+  const [way, ring] = linkOf({ flow: -700 })
+  expect(way).toMatchObject({ geometry: { type: 'LineString', coordinates: [[11, 60], [10, 60]] }, properties: { of: 'link', from: 0, flows: true } })
+  expect(ring).toMatchObject({ geometry: { type: 'Point', coordinates: [11, 60] }, properties: { of: 'abroad', name: '/g/links/l', flows: false } })
+  expect(new Set(['runs', 'blocked', 'tripped'].map(is => linkOf({ is })[0]!.properties.colour)).size).toBe(3)
+  expect(featuresOf([of(neighbour, '/g/neighbours/n', { powered: true }, { at: undefined, ends: [A, B] })], none)).toMatchObject([{ geometry: { type: 'MultiPoint', coordinates: [[10, 60], [11, 60]] }, properties: { of: 'abroad' } }])
 })
 
 test('a unit is as large as what it is built to give and as full as what it gives, and a load that is not served whole is red', () => {

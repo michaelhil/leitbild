@@ -23,6 +23,7 @@
     "reset": { "means": "Reset its protection after a trip. It is then blocked." }
   },
   "visuals": {
+    "map": { "code": "grid-network", "as": "link", "colour": "#6a3fb5", "shows": { "is": "is", "flow": "flow" } },
     "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why" } },
     "panel": { "action": "order", "shows": { "is": "is", "flow": "flow", "power": "ordered" } }
   }

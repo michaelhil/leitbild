@@ -1,4 +1,4 @@
-// The grid on the map as one picture: its lines, buses, units and loads. How each looks, and from how near it is drawn, is worked out in
+// The grid on the map as one picture: its lines, buses, units and loads, its links and where it meets others. How each looks, and from how near it is drawn, is worked out in
 // ../on-the-map.ts; here it is laid on the map, in few layers for thousands of components.
 import type { DrawingOfAll } from '../../../views/drawing.ts'
 import { featuresOf } from '../on-the-map.ts'
@@ -25,14 +25,15 @@ let pictures = 0
 
 /** The layers of one picture, from below. Every line and every point is in one, by from how near it is drawn. */
 const layersIn = (id: string) => [
-  { id: `${id}-under`, type: 'line', source: id, filter: ['all', ['!=', get('of'), 'point'], get('pointed')], paint: { 'line-color': POINTED, 'line-opacity': 0.45, 'line-width': grows(WIDTH, 9) } },
+  { id: `${id}-under`, type: 'line', source: id, filter: ['all', ['match', get('of'), ['line', 'broken', 'link'], true, false], get('pointed')], paint: { 'line-color': POINTED, 'line-opacity': 0.45, 'line-width': grows(WIDTH, 9) } },
   ...NEARNESS.slice(0, 2).flatMap(from => (['line', 'broken'] as const).map(of => ({
     id: `${id}-${of}-${from}`, type: 'line', source: id, minzoom: from, filter: ['all', is('of', of), is('from', from)],
     paint: { 'line-color': get('colour'), 'line-width': grows(WIDTH, 2), ...(of === 'broken' ? { 'line-dasharray': [1.5, 1.5] } : {}) },
   }))),
+  { id: `${id}-link`, type: 'line', source: id, filter: is('of', 'link'), paint: { 'line-color': get('colour'), 'line-width': grows(WIDTH, 2), 'line-dasharray': [4, 1.5] } },
   { id: `${id}-flows`, type: 'symbol', source: id, minzoom: 7, filter: get('flows'), layout: { 'symbol-placement': 'line', 'symbol-spacing': 140, 'icon-image': `${id}-arrow`, 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
-  ...[...NEARNESS].reverse().map(from => ({
-    id: `${id}-point-${from}`, type: 'circle', source: id, minzoom: from, filter: ['all', is('of', 'point'), is('from', from)],
+  ...[['abroad', 0] as const, ...[...NEARNESS].reverse().map(from => ['point', from] as const)].map(([of, from]) => ({
+    id: `${id}-${of}-${from}`, type: 'circle', source: id, minzoom: from, filter: ['all', is('of', of), is('from', from)],
     paint: { 'circle-color': get('colour'), 'circle-opacity': get('fill'), 'circle-stroke-color': get('edge'), 'circle-stroke-width': get('wide'), 'circle-radius': grows(RADIUS, 0) },
   })),
 ]
