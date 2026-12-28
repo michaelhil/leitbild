@@ -74,7 +74,7 @@
           "parameters": {
             "number": 1,
             "label": "Read how things stand",
-            "say": "Read the frequency and the reserve in the panel of the grid. Under /exercise/norway, in generators, find the largest one that runs: it is about to trip. Time stands at the start: when you are ready, set Speed at the top to × 1."
+            "say": "Read the frequency and the reserve in the panel of the grid. Under “Units that give most” there, open the first: it is about to trip. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
         "trip-time": {
