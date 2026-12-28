@@ -123,6 +123,29 @@ test('an order shows at once and acts when time passes; one that is only tried l
   expect(await variables(core)).toMatchObject({ 'rods-automatic': false, 'rod-demand': 55 })
 }, 30_000)
 
+test('the argon supply is lost: the desk sends people, who mend it in half an hour; with nothing to mend, and while they are at it, the unit refuses in its own sentence', async () => {
+  const { act, pass, variables } = await running(), vessel = `${plant}/vessel`, lost = `${unit}/alarms/alarm-argon-lost`
+  await pass(2)
+  expect(await act(vessel, 'press mend argon supply')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('Argon flows to the vessel: the supply is not lost, and there is nothing to mend.') })
+  expect(await act(`${plant}/ox`, 'press mend seal')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('Nitrogen in the gas is not above 300 ppm: nothing says that a seal leaks.') })
+  expect(await act('/events', 'argon-lost')).toMatchObject({ done: true })
+  await pass(10)
+  expect(await variables(lost)).toMatchObject({ standing: true, why: expect.stringContaining('Have the supply mended, on the card Heating and gas. It takes about 30 minutes.') })
+  expect(await variables(vessel)).toMatchObject({ 'minutes-to-argon-supply': 0 })
+  // One that is only tried sends nobody.
+  expect(await act(vessel, 'press mend argon supply', undefined, true)).toMatchObject({ done: true })
+  expect(await act(vessel, 'press mend argon supply')).toMatchObject({ done: true })
+  expect(await act(vessel, 'press mend argon supply')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('People are at it already, about 30 min left.') })
+  expect(await act('/', 'set', { session: { speed: 60 } })).toMatchObject({ done: true })
+  await pass(20)
+  expect(await variables(vessel)).toMatchObject({ 'minutes-to-argon-supply': 10 })
+  expect(await variables(lost)).toMatchObject({ standing: true })
+  await pass(11)
+  expect(await variables(vessel)).toMatchObject({ 'minutes-to-argon-supply': 0 })
+  expect(await variables(lost)).toMatchObject({ standing: false })
+  expect(await act(vessel, 'press mend argon supply')).toMatchObject({ done: false, because: 'engine' })
+}, 60_000)
+
 test('the last steam generator in service is isolated only when that is said to be meant, while the reactor is on; any other, and any after a trip, at once', async () => {
   const { act, pass, variables } = await running(), sg = (unit: number) => `${plant}/sg${unit}`
   await pass(2)
