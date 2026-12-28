@@ -108,6 +108,12 @@ export const runOf = async (name: string): Promise<Run> => {
   }
   return { to, ends }
 }
+/** The one session of a long scenario in two cases, cut at a time. Whichever case needs the first part begins it, so each can also be run by itself. */
+export const inTwoCases = (name: string, cut: number): { readonly first: () => Promise<void>; readonly rest: () => Promise<void> } => {
+  let begun: Promise<Run> | undefined
+  const cutAt = (): Promise<Run> => begun ??= runOf(name).then(async run => { await run.to(cut); return run })
+  return { first: async () => { await cutAt() }, rest: async () => (await cutAt()).ends() }
+}
 /** Whoever takes part sees what is acted in and the cards, and nothing of what is to come. */
 const deskSees = async ({ act, look, uses, moments }: Pick<Awaited<ReturnType<typeof start>>, 'act' | 'look' | 'uses'> & { readonly moments: readonly string[] }): Promise<void> => {
   await act('/desk', 'take', undefined, '/instructor')

@@ -13,7 +13,7 @@
   "apps/world/scripts/reference-design-downcomer-mechanics.test.ts": 2,
   "apps/world/src/core/workspaces/runtime-registry.test.ts": 3,
   "apps/world/src/engines/dispatch/test/check.test.ts": 3,
-  "apps/world/src/engines/dispatch/test/scenarios.test.ts": 20,
+  "apps/world/src/engines/dispatch/test/scenarios.test.ts": 29,
   "apps/world/src/engines/dispatch/test/sides.test.ts": 3,
   "apps/world/src/engines/grid/test/session.test.ts": 12,
   "apps/world/src/engines/lead-plant/test/displays.test.ts": 7,
