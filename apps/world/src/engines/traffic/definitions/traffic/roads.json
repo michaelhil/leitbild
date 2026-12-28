@@ -35,6 +35,7 @@
     }
   },
   "visuals": {
+    "text": { "shows": { "cars": "cars", "off": "prepares" }, "off": { "when": [true], "says": "Traffic is being prepared" } },
     "3d": {
       "roads": { "file": "traffic/roads/norway-small/edition.json", "checksum": "sha256:5f8a9c70301a45e4dc91a2b00781071863f848fd67bcb16388d8a70f3d0b3b12", "list": true }
     }
