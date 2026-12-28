@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, isBody, momentOf, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, buttonsOf, differs, handsOf, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -126,4 +126,32 @@ test("a train: its visual names the sight and its track's the action; the sight 
   // a stretch is dropped once the front is two stretches on: the one just behind stays, and a track in no stretch drops nothing
   const three = [["a-1", "a-b"], ["b-1", "b-c"], ["c-1"]];
   expect(behind("a-b", three)).toBe(0); expect(behind("b-1", three)).toBe(0); expect(behind("c-1", three)).toBe(1); expect(behind("nowhere", three)).toBe(0); expect(behind(undefined, three)).toBe(0);
+});
+
+test("a machine whose engine says how it stands and how its joints are: put as told, posed by its readings, its hands under the names its action takes", () => {
+  const LOADER: Visuals = { "3d": { body: "machine/wheel-loader", size: [9.18, 3.4, 3.71], steps: .1, stands: "told", joints: "readings", action: "move the levers", hands: { wheel: "turn", go: "go" }, shows: { label: "label", speed: "ahead", pitch: "pitch", roll: "roll" } } };
+  const held: Held = { name: "/loader", of: "quarry/wheel-loader", contains: ["/loader/stone-work"], parameters: { label: "Loader" }, variables: { at: { lon: 11.4742, lat: 59.0045, up: 110.2, turn: 236.9 }, pitch: 5, roll: -2, ahead: -1.5, speed: 5.4, lifted: .4, bend: 12, "wheel-front-left": .49, does: "x" } };
+  const s = shownOf(held, LOADER)!;
+  expect(s).toMatchObject({ body: "wheel-loader", speed: -1.5, label: "Loader" });
+  // nose down is told as more; the page turns a nose up as more
+  expect(s.stands!.up).toBe(110.2); expect(s.stands!.pitch).toBeCloseTo(-5 * Math.PI / 180); expect(s.stands!.roll).toBeCloseTo(-2 * Math.PI / 180);
+  expect(s.says).toEqual({ pitch: 5, roll: -2, ahead: -1.5, speed: 5.4, lifted: .4, bend: 12, "wheel-front-left": .49 });
+  expect(handsOf(LOADER)).toEqual({ wheel: "turn", go: "go" }); expect(handsOf(CAR)).toEqual({ wheel: "wheel", go: "go" }); expect(actionOf(LOADER)).toBe("move the levers");
+  // one that says none of it is as before: seated by the page, and moved by its speed
+  const car = shownOf({ name: "/car", of: "traffic/car", contains: [], variables: { at: { lon: 11.39, lat: 59.125, up: 3 }, speed: 2 } }, CAR)!; expect(car.stands).toBeUndefined(); expect(car.says).toBeUndefined();
+  // without `up` there is nothing to put it by
+  expect(shownOf({ ...held, variables: { ...held.variables, at: { lon: 11.4742, lat: 59.0045 } } }, LOADER)!.stands).toBeUndefined();
+  const joints = { J_lift: { by: "lifted", times: 1 }, J_steer: { by: "bend", times: Math.PI / 180 }, J_wheel: { by: "wheel-front-left", times: 2 * Math.PI }, J_none: { by: "not told", times: 1 } };
+  const was = { lifted: .2, bend: 10, "wheel-front-left": .49 }, now = { lifted: .4, bend: 12, "wheel-front-left": -.49 }, half = posed(joints, was, now, .5);
+  expect(half.J_lift).toBeCloseTo(.3); expect(half.J_steer).toBeCloseTo(11 * Math.PI / 180); expect(half).not.toHaveProperty("J_none");
+  // a wheel goes the short way round: from .49 of a turn on to .51, which is told as -.49. Half way it is at half a turn, whichever way that is said
+  expect(Math.cos(half.J_wheel!)).toBeCloseTo(-1); expect(Math.sin(half.J_wheel!)).toBeCloseTo(0); expect(Math.abs(half.J_wheel!)).toBeCloseTo(Math.PI);
+  expect(posed(joints, undefined, now, .3).J_lift).toBeCloseTo(.4); expect(posed(joints, was, now, 2).J_lift).toBeCloseTo(.4);
+  // a picture is owed only while a joint is on its way: a reading no joint goes by does not ask for one
+  expect(differs(joints, was, now)).toBe(true); expect(differs(joints, now, { ...now, fuel: 3 })).toBe(false); expect(differs(joints, undefined, now)).toBe(false);
+});
+
+test("what a component in a machine offers as buttons, each under its word, in the order written", () => {
+  expect(buttonsOf({ "3d": { buttons: { dig: "Dig", empty: "Empty", odd: 3 }, shows: { said: "came to" } } })).toEqual([{ action: "dig", label: "Dig" }, { action: "empty", label: "Empty" }]);
+  expect(buttonsOf(CAR)).toEqual([]); expect(buttonsOf(undefined)).toEqual([]);
 });

@@ -4983,3 +4983,16 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The Norway page in the lab finds what a role is for** (`worlds/norway/session/join.ts`): a cab with an action for hands is driven as before; any other role that sees something drawn rides along with it (`along.ts`, with `words.ts`), and N chooses the next component; a role in a train looks out of it (`on-line.ts`), drawn by the page's own told line with the stretch of track and the sight the session tells.
 - **What a desk may go along with** is chosen from one look held open over what it sees: held open, a look tells everything in it, however far in, while a single look tells of what a component contains only what is directly in it.
 - **Still so:** ground that is built does not learn of a stretch of track that comes later; the plain cars stand on the ground; a train seen from the road is one stiff body.
+
+## 2026-12-28 · A quarry's machines of a session are driven and seen on the Norway page
+
+- **A machine whose engine works out how it stands and how its joints are is drawn as told** (`worlds/norway/session`): its "3d" visual says
+  `stands` and `joints`, and the page puts the library's body at the place, height, pitch and roll the session tells, and moves its arms, body,
+  bend and wheels by the readings the session tells as variables, each joint by the reading its card names. Between two words of the session a
+  joint is on its way; a wheel goes the short way round.
+- **The hands go under the names the machine's action takes** (`hands`), and **what a component in it offers as buttons gets a key each**
+  (`buttons`; G digs and H empties in a quarry). What that component says in a sentence is shown when it changes.
+- **A role that only sees rides along with a machine** as with anything else that is drawn.
+- **The lab's page lays the hard floors of the worked places into the country**, as the visitor's page does, so a machine of a session stands on
+  the quarry's floor and not in the country's own heights.
+- **Still so:** the heap and the stone in a bucket or a truck are not drawn; the page's README says what else is not.

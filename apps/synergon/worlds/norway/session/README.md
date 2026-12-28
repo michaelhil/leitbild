@@ -5,6 +5,10 @@ with its own houses. The engine on the server alone decides where everything is.
 
 - **"Drive (session)"**, from a cab: the "3d" visual of the component the role is in names an action for hands. What the hands do goes to the
   session as one request held open.
+  A machine whose engine works out how it stands and how its arms, body and wheels are (the quarry's wheel loader and tipper truck) says so in
+  its visual (`stands`, `joints`, `visual.ts`): the page puts it as told and poses its body's joints by its readings, as the card of the shared
+  component says which joint goes by which. The hands go under the names its action takes (`hands`), and what a component in it offers as buttons
+  (`buttons`: Dig and Empty) gets a key each, G and H; what that component says in a sentence is shown when it changes.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
   in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component.
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
@@ -80,6 +84,11 @@ whole edition as soon as the server of the sessions is given that folder.
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
 - **In a train the page only looks.** Its doors, the people who wait and the sound follow what the sight says; the desk screens in the cab are not
   told by the session yet.
+- **The quarry's heap is not drawn, nor the stone in a bucket or a truck.** The machines stand and move as the session says, over the place's
+  hard floor, which the lab's page lays into the country as the visitor's page does: a loader that digs climbs a heap nobody sees. The ground
+  that is dug and tipped, told to every view, is the next step.
+- **Of a machine's levers the page holds two**, the ones its visual gives the hands: a quarry's driver goes and turns the simple way, and digs and
+  empties by the two buttons. The other levers and the switches are on the driver's panel, another view.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
 - **This page holds its own files** for the messages (`line.ts` follows World's), because the design site may not import the package they will lie
   in yet. A change to the messages has to be made in both places until then.

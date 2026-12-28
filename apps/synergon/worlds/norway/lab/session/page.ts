@@ -1,13 +1,15 @@
 // The page script for a drive through a session of the scenario model: window.lab (../lab.ts), then a visitor's page as ../../page.ts makes it,
-// without the places that are worked in, and with one more way of getting about, by what the role taken is for (../../session/join.ts): "Drive
+// with the hard floors of the places that are worked in laid into the country as that page lays them, but without what is worked there (their
+// heaps and machines are the page's own program's), and with one more way of getting about, by what the role taken is for (../../session/join.ts): "Drive
 // (session)" from a cab (../../session/way.ts), "Ride (session)" for a role that only sees (../../session/along.ts), "Ride the line" in a train
 // (../../session/on-line.ts). The address says which session: ?session=<its name>, or ?scenario=<a scenario to start one of>; &role=<a role> takes
 // that role and not the first that is free; &component=<a component> is the one to go along with. The page goes to where the session says that is. ./serve.ts builds it in place of ../../page.ts; the released page never includes anything of this folder.
 import "../lab.ts";
+import { workedPlaces } from "../../../../packages/place/files.ts" with { type: "macro" };
 import { Drive } from "../../drive.ts"; import { Folk } from "../../folk.ts"; import { named, show } from "../../register.ts"; import { settings } from "../../settings.ts"; import { Among, Streets } from "../../streets.ts"; import { ABOUT, BELOW, MOST, MOST_BELOW } from "../../traffic.ts"; import { Fly, visit, Walk } from "../../visit.ts";
 import { Along } from "../../session/along.ts"; import { join } from "../../session/join.ts"; import { Line } from "../../session/line.ts"; import { OnLine } from "../../session/on-line.ts"; import { InSession } from "../../session/way.ts";
 
-const ask = new URLSearchParams(location.search), files = { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", builder: "builder.js", people: { bin: "people/people.bin", f: "people/skin-f.jpg", m: "people/skin-m.jpg" }, atlas: { style: "/map/style.json", script: "atlas-map.js", worker: "map-worker.mjs" }, level: Number(ask.get("level") ?? settings.heightLevel), places: [], told: false };
+const ask = new URLSearchParams(location.search), files = { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", builder: "builder.js", people: { bin: "people/people.bin", f: "people/skin-f.jpg", m: "people/skin-m.jpg" }, atlas: { style: "/map/style.json", script: "atlas-map.js", worker: "map-worker.mjs" }, level: Number(ask.get("level") ?? settings.heightLevel), places: Object.values(workedPlaces(false)).map((p) => ({ earth: p.scene.place!, heights: new URL(`places/${p.entry.works.heights}`, location.href).href })), told: false };
 show(named((ask.get("sets") ?? "").split(",").filter(Boolean)));
 const streets = new Streets(), folk = new Folk(streets, files.people), drive = new Drive(undefined, undefined, streets, folk), left = () => drive.parked;
 const ways = [new Walk(new Among(streets, { reach: ABOUT, most: MOST, foot: true }, left, folk)), drive, new Fly(new Among(streets, { reach: BELOW, most: MOST_BELOW, foot: false }, left, folk))];
