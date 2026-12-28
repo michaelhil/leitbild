@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { type Observation, numberText, unitSymbol } from '../../core/observation/model.ts'
+  import type { Observation } from '../../core/observation/model.ts'
   import { SPARK_WINDOW_MS, sparkline } from '../../ui/sparkline.ts'
+  import { numberIn, signOf } from './kelvin.ts'
   import type { Before, Row } from './readings.ts'
 
   /** The values a display writes, each in a row with its limits or how it ran. */
@@ -9,10 +10,10 @@
   const inWords = (row: Row): string => {
     const reading = now.get(row.ref), value = reading?.value ?? null
     if (value === null) return 'not set'
-    if (typeof value === 'number') return `${numberText(value, row.unit, row.quantity, row.decades === true)} ${unitSymbol(row.unit)}`.trim()
+    if (typeof value === 'number') return `${numberIn(value, row, row.decades === true)} ${signOf(row)}`.trim()
     return `${row.states?.find(state => state.value === String(value))?.label ?? (value === 'on' ? 'yes' : value === 'off' ? 'no' : String(value))}${reading?.why === undefined ? '' : `: ${reading.why}`}`
   }
-  const limitsOf = (row: Row): string => (row.limits ?? []).map(({ at, says }) => `${says} ${numberText(at, row.unit, row.quantity)}`).join(', ')
+  const limitsOf = (row: Row): string => (row.limits ?? []).map(({ at, says }) => `${says} ${numberIn(at, row)}`).join(', ')
   const lineOf = (row: Row) => (void readings, sparkline((ran.get(row.ref) ?? []).map(({ t, v }) => ({ t: t * 1_000, v })), time * 1_000, SPARK_WINDOW_MS, SIZE, HOLDS))
 </script>
 
