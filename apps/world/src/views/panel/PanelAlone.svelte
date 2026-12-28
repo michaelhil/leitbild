@@ -17,7 +17,7 @@
   const why = $derived(now !== undefined && 'why' in now ? now.why : typeof found === 'string' ? found : undefined)
   const shown = $derived.by((): { readonly panel: Panel; readonly reach: Reach } | undefined => {
     if (its === undefined || found === undefined || typeof found === 'string') return undefined
-    const reach = reachAlone(client, at.session ?? '', its, found.all)
+    const reach = reachAlone(client, at.session ?? '', its, found.all, screen !== undefined)
     // On a screen it is the screen that says that nothing new is told.
     return { panel: found.panel, reach: screen === undefined ? reach : { ...reach, broken: undefined } }
   })

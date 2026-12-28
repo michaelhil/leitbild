@@ -20,15 +20,16 @@ export const panelAlone = ({ held, definition, all, definitions, watches }: Show
   const isAnother = (each: Held): boolean => { const visual = visualOf(definitions.get(each.of ?? ''), 'panel'); return each.name !== held.name && visual?.code === code && visual?.opens === 'once' }
   return { panel, all: opens === 'once' ? new Map([...all].filter(([, each]) => !isAnother(each))) : all }
 }
-/** What the panel reaches the session through: the one role the address says, which mostly only sees. */
-export const reachAlone = (client: Client, session: string, { watches, definitions, time, old }: Showing, all: ReadonlyMap<string, Held>): Reach => {
-  const its = client.session(session), from = (component: string, action: string): string | undefined => roleFor(watches as readonly Watch[], component, action)
+/** What the panel reaches the session through: the one role the address says, which mostly only sees. `isScreen`: it stands on a screen of another
+ *  site, which was told that nobody can work it: then nothing is offered and nothing is sent, whatever the role may. */
+export const reachAlone = (client: Client, session: string, { watches, definitions, time, old }: Showing, all: ReadonlyMap<string, Held>, isScreen = false): Reach => {
+  const its = client.session(session), from = (component: string, action: string): string | undefined => isScreen ? undefined : roleFor(watches as readonly Watch[], component, action)
   return {
     all, definitions, time, lines: linesOf(watches), date: all.get('/')?.session?.date, broken: old ? 'the way to the server is lost' : undefined,
     may: (component, action) => from(component, action) !== undefined,
     request: async (component, action, sent?: Named<Data>) => {
       const role = from(component, action)
-      return role === undefined ? { done: false, because: 'role', why: `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent)
+      return role === undefined ? { done: false, because: 'role', why: isScreen ? 'Nobody can work a panel on a screen.' : `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent)
     },
     hold: (component, action, sent, told = () => undefined) => its.hold(from(component, action) ?? '', component, action, sent, told),
     // There is no card here.

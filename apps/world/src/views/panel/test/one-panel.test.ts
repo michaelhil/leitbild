@@ -37,6 +37,9 @@ test('a procedure stands alone, and a role that only sees may request nothing in
   expect([reach.may('/one/procedures/first', 'take out'), await reach.request('/one/procedures/first', 'take out')]).toMatchObject([false, { done: false, because: 'role' }])
   wall.close()
   const desk = await opened(ONE_PANEL, '/one/procedures/first', '/desk', 'person one'), can = reachAlone(desk.client, 'try-1', desk.shows(), desk.shows().all)
+  // On a screen of another site nothing is offered, also to a role that may.
+  const shown = reachAlone(desk.client, 'try-1', desk.shows(), desk.shows().all, true)
+  expect([shown.may('/one/procedures/first', 'take out'), await shown.request('/one/procedures/first', 'take out')]).toMatchObject([false, { done: false, why: 'Nobody can work a panel on a screen.' }])
   expect([can.may('/one/procedures/first', 'take out'), await can.request('/one/procedures/first', 'take out')]).toMatchObject([true, { done: true }])
   desk.close()
 }, 30_000)
