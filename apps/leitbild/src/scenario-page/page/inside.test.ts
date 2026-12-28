@@ -65,3 +65,12 @@ test('the picture is drawn with a button that closes it and one that sets its wi
   expect(body).toMatch(/<input[^>]*type="range"[^>]*value="40"/)
   expect(body).toContain('Close the picture</button>')
 })
+
+test('where that page is not let in, the view is told nothing and so offers nothing, and one sentence says it to who opens a link', async () => {
+  const address = viewAddress('scenario', session, '/desk'), { default: NoPicture } = await import('./NoPicture.svelte') as { default: Parameters<typeof render>[0] }
+  expect(address).toBe(`/views/scenario/?session=${session}&role=/desk`)
+  expect(asksInside({ location: { origin: OWN, href: OWN + address, reload: () => undefined }, parent: {} })).toBeUndefined()
+  const { body } = render(NoPicture, { props: { closes: () => undefined } as never })
+  expect(body).toContain('The picture from inside a vehicle is not let in on this server.')
+  expect(body).not.toContain('<iframe')
+})

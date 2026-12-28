@@ -6,6 +6,7 @@
   import { asksForInside } from './for-frames.ts'
   import Inside from './Inside.svelte'
   import LinkToSend from './LinkToSend.svelte'
+  import NoPicture from './NoPicture.svelte'
   import OtherView from './OtherView.svelte'
   import { type Messages, mineIn, saidBy, take } from './messages.ts'
   import { type RoleHere, forAnother, labelOf, rolesOf, whomInWords } from './scenarios.ts'
@@ -76,6 +77,7 @@
   <div class="shown">
     <div class="bar">
       {#if said?.done}<p role="status">{saidBy(said)} <button type="button" onclick={() => { said = undefined }}>Close</button></p>{/if}
+      {#if inside !== undefined && pictures === undefined}<NoPicture closes={() => looksFrom(undefined)} />{/if}
       {#if norway !== undefined}<a href={norwayAddress(norway, session, roles.find(({ name }) => name === shown) ?? { name: shown })} target="_blank" rel="noopener">Norway in 3D</a>{/if}
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
