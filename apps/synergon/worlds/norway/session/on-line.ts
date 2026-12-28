@@ -54,7 +54,7 @@ export class OnLine {
   close() { this.watch?.close(); this.watch = undefined; }
   private hear() {
     const w = this.watch, train = this.train = w?.is === "open" ? w.components.get(this.joined.vehicle) : undefined, says = train?.variables, sight = sightIn(framedSight(says?.[this.joined.sight!]), this.bodies.course); if (sight) { this.bodies.hear(sight); this.heard++; }
-    this.way.takes(this.hand.handle(train)); this.way.lever = this.hand.lever(train); this.way.desk = this.hand.desk(train); this.way.said = this.hand.said(train);
+    this.way.takes(this.hand.handle(train)); this.way.lever = this.hand.lever(train); this.way.desk = this.hand.desk(train, w?.time); this.way.said = this.hand.said(train);
     const on = this.joined.on === undefined ? undefined : says?.[this.joined.on]; for (let gone = behind(on, this.stretches); gone > 0; gone--) this.bodies.drop(this.stretches.shift()!);
     if (this.next !== undefined && !this.asking && performance.now() - this.askedAt > AGAIN && wantsMore(on, this.stretches.flat(), (id) => this.bodies.course.tracks.get(id)?.long ?? 0)) void this.more();
   }

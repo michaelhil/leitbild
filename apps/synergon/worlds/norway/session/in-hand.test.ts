@@ -1,7 +1,7 @@
 // The handle of a train of a session in a person's hands, without a page and without a server: the hand a visual binds to an action, where a step
 // puts it, what a role that may put it asks of the session, what stands on the screens, and what a role that only rides reads.
 import { expect, test } from "bun:test";
-import { InHand, standsAt, stepped } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import type { Acts, Answer, Data, Held, Line, Message, Use, Visuals } from "./line.ts"; import { screensOf } from "./screens.ts"; import { drivenOf, handleOf, handsOf } from "./visual.ts";
+import { InHand, standsAt, stepped } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import type { Acts, Answer, Data, Held, Line, Message, Use, Visuals } from "./line.ts"; import { hourOf, screensOf } from "./screens.ts"; import { drivenOf, handleOf, handsOf } from "./visual.ts";
 type Named<T> = { readonly [name: string]: T };
 
 const SHOWS = { label: "label", speed: "speed", sight: "sight", handle: "handle", allowed: "speed allowed", "next speed": "next speed", "main signal": "main signal", "distant signal": "distant signal", "next station": "next station", "train stop": "train stop", vigilance: "vigilance", said: "devices say" };
@@ -12,14 +12,14 @@ const STANDS: Use["variables"] = { speed: 0, handle: -3, "speed allowed": 40, "n
 const JOINED = { session: "s", cab: "/train-1/cab", vehicle: "/train-1", kind: "line", at: { east: 0, north: 0, turn: 0 } } as Joined;
 const held = (variables: Use["variables"]): Held => ({ name: "/train-1", of: "rail/train", variables, contains: [] });
 /** A session that holds one train: it answers a look with what the role may request, and writes down every request. `answers`: what it says to each. */
-function session(may: readonly string[], answers: (action: string, sent?: Named<unknown>) => Answer = () => ({ done: true, told: "Done." })) {
-  const asked: { action: string; sent?: Named<unknown> }[] = [];
+function session(may: readonly string[], answers: (action: string, sent?: Named<unknown>) => Answer = () => ({ done: true, told: "Done." }), day: { date?: string } = {}) {
+  const asked: { action: string; sent?: Named<unknown> }[] = [], looks = { atAll: 0 };
   const line = {
-    send: async (m: Message): Promise<Answer> => ({ done: true, seen: { name: m.component, of: "rail/train", "may be requested": may, variables: { handle: -3 } } }),
+    send: async (m: Message): Promise<Answer> => m.component === "/" ? (looks.atAll++, { done: true, seen: { name: "/", session: { time: 0, speed: 1, ...day } } }) : ({ done: true, seen: { name: m.component, of: "rail/train", "may be requested": may, variables: { handle: -3 } } }),
     visuals: async () => TRAIN, actions: async () => ACTS,
     request: async (_s: string, _from: string | undefined, _c: string, action: string, sent?: Named<unknown>): Promise<Answer> => { asked.push({ action, ...(sent ? { sent } : {}) }); return answers(action, sent); },
   } as unknown as Line;
-  return { line, asked };
+  return { line, asked, looks, day };
 }
 /** Until every request under way is answered. */ const settled = async () => { for (let k = 0; k < 20; k++) await Promise.resolve(); };
 
@@ -89,4 +89,24 @@ test("a role that only rides has no handle and asks nothing; it reads the same s
   expect(hand.desk(train)![1].map((r) => r.is)).toEqual(["Proceed", "Ski"]); expect(hand.desk(held({ ...STANDS, "main signal": null, "next station": null }))![1]).toEqual([]);
   // while the devices say nothing, nothing stands over the picture; a train that is not told yet shows nothing
   expect(hand.said(held({ ...STANDS, "devices say": null }))).toBe(""); expect(hand.desk(undefined)).toBeUndefined(); expect(hand.said(undefined)).toBe(""); expect(hand.lever(undefined)).toBe(0);
+});
+
+test("a time of the session is written as an hour in the zone its day says, with the day where that is another, and the year where that is another", () => {
+  const date = "2026-12-27T07:00:00+01:00", at = 3600 + 14 * 60 + 5;
+  expect(hourOf(at, 100, date)).toBe("08:14:05"); expect(hourOf(at, 86_400 + 100, date)).toBe("27 Dec 08:14:05"); expect(hourOf(at, 5 * 86_400 + 100, date)).toBe("27 Dec 2026 08:14:05");
+  // a day after the day now is written too; and the day is the zone's: half past eleven at night there is the 27th, though it is the same day in London
+  expect(hourOf(86_400 + at, 100, date)).toBe("28 Dec 08:14:05"); expect(hourOf(3600, 0, "2026-12-27T23:30:00+01:00")).toBe("28 Dec 00:30:00"); expect(hourOf(3600, 0, "2026-12-27T22:30:00Z")).toBe("23:30:00");
+  expect(hourOf(600, 0, "2027-01-12T07:00:00-03:30")).toBe("07:10:00");
+  // a scenario without a day counts from its start
+  expect(hourOf(8 * 3600 + 14 * 60 + 5, 0)).toBe("08:14:05"); expect(hourOf(3 * 86_400 + 8 * 3600 + 14 * 60 + 5.7, 0)).toBe("3 d 08:14:05");
+});
+
+test("the hour a train is due at its next station is written by the session's day, which one look at the scenario tells: when the page opens, and again when the time goes back", async () => {
+  const { line, looks, day } = session([], undefined, { date: "2026-09-03T12:00:00.000Z" }), hand = await InHand.open(line, { ...JOINED, cab: "/train-1/seat" });
+  const due = held({ ...STANDS, "next station": { station: "Ski", "to go": 22400, stops: true, last: false, due: 1265 } }), row = (time?: number) => hand.desk(due, time)![1].at(-1)!.says;
+  expect(looks.atAll).toBe(1); expect(row(60)).toBe("Stop at, due 12:21:05"); expect(row(86_400)).toBe("Stop at, due 3 Sep 12:21:05");
+  // without the time now no hour is written; a station without a due hour has none
+  expect(row()).toBe("Stop at"); expect(hand.desk(held(STANDS), 86_400)![1].at(-1)!.says).toBe("Stop at");
+  // time goes on: no look. The session is told an earlier time, as when it is started again from a save: one look, and the day it tells then counts
+  row(90_000); expect(looks.atAll).toBe(1); delete day.date; row(30); await settled(); expect(looks.atAll).toBe(2); expect(row(40)).toBe("Stop at, due 00:21:05"); expect(looks.atAll).toBe(2);
 });

@@ -116,8 +116,8 @@ whole edition as soon as the server of the sessions is given that folder.
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
 - **In a train the page drives by the handle and a few keys.** Messages to the dispatcher, the timetable and the horn are on the cab's panel, another
   view. Its doors, the people who wait and the sound follow what the sight says. From behind the train the screens of its cab are not in sight:
-  what its devices say stands over the picture, how fast it goes does not. The hour a train is due is not on the screens: the page is not
-  told the session's day.
+  what its devices say stands over the picture, how fast it goes does not. The hour a train is due at its next station is written in the session's own
+  day and zone, which one look at "/" tells (when the page opens, when the time goes back, and once a minute).
 - **The stone in a bucket, in a truck's body and in the air is the page's own picture** (`carried.ts`). A machine says how full it is (`full`,
   0 to 1) and how much falls from it (`falls`, kg a second), by the names its "3d" visual shows them under; it says no stone. The page lays its
   own heap into the bucket (as steep as stone lies at the bucket's tilt, as on the loader's own page) or the tipping body (a low heap, highest in
