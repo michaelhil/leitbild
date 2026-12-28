@@ -3,11 +3,11 @@
 import { expect, test } from 'bun:test'
 import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
-import { hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
+import { hasLeadUnit, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
 import { unitFaults } from './tools/units.ts'
 
-test('there are seventeen scenarios, and every number in a definition is in a unit of the table', () => {
-  expect(SCENARIOS).toHaveLength(17)
+test('there are twenty-two scenarios, and every number in a definition is in a unit of the table', () => {
+  expect(SCENARIOS).toHaveLength(22)
   const units = read([COMMON]).words.units
   expect([...people.values()].flatMap(one => unitFaults(units, one).map(fault => `${one.name}: ${fault.in}: ${fault.why}`))).toEqual([])
 })
@@ -19,7 +19,7 @@ test.each(SCENARIOS)('%s starts, and no engine in it stands', async name => {
 })
 
 // Those with units are run to their end once, in engines/dispatch/test/scenarios.test.ts.
-test.each(SCENARIOS.filter(name => !hasUnits(name)))('%s runs: every moment comes, and each guide leads from its first step to its end', runsThrough, 30_000)
+test.each(SCENARIOS.filter(name => !hasUnits(name) && !hasLeadUnit(name)))('%s runs: every moment comes, and each guide leads from its first step to its end', runsThrough, 30_000)
 
 test('the ferry of horten-moss-ferry leaves Horten, crosses and comes to Moss', async () => {
   const { session, act, at } = await start('horten-moss-ferry', ENGINES), seen = new Set<string>()

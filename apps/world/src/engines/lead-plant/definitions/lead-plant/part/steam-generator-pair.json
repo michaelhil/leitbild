@@ -1,0 +1,30 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/steam-generator-pair",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: steam generator pair. Its readings are told as its meters show them.",
+  "variables": {
+    "heat": { "means": "Heat to the steam.", "sort": "number", "unit": "MW" },
+    "lead-outlet-temperature": { "means": "Coldest lead leaving.", "sort": "number", "unit": "K" },
+    "coldest-tube-temperature": { "means": "Coldest tube surface.", "sort": "number", "unit": "K" },
+    "frozen-shut": { "means": "Lead side frozen shut.", "sort": "number", "unit": "%" },
+    "lead-flow": { "means": "Lead flow.", "sort": "number", "unit": "kg/s" },
+    "steam-temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
+    "steam-flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "heat": "heat",
+        "lead-outlet-temperature": "lead-outlet-temperature",
+        "coldest-tube-temperature": "coldest-tube-temperature",
+        "frozen-shut": "frozen-shut",
+        "lead-flow": "lead-flow",
+        "steam-temperature": "steam-temperature",
+        "steam-flow": "steam-flow"
+      }
+    },
+    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
+  }
+}

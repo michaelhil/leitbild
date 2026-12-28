@@ -1,0 +1,644 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/alarms",
+  "of": "tools/alarms",
+  "means": "The alarms of a lead-cooled unit, each a component. A trip stands in the protection, not here.",
+  "contains": {
+    "alarm-bank-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-bank-a", "label": "Gravity bank not in", "priority": "warning", "part of": "Reactor protection" }
+    },
+    "alarm-bank-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-bank-b", "label": "Spring bank not in", "priority": "warning", "part of": "Reactor protection" }
+    },
+    "alarm-pump-off-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-1", "label": "Lead pump 1 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp1" }
+    },
+    "alarm-pump-off-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-2", "label": "Lead pump 2 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp2" }
+    },
+    "alarm-pump-off-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-3", "label": "Lead pump 3 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp3" }
+    },
+    "alarm-pump-off-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-4", "label": "Lead pump 4 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp4" }
+    },
+    "alarm-pump-off-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-5", "label": "Lead pump 5 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp5" }
+    },
+    "alarm-pump-off-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-6", "label": "Lead pump 6 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp6" }
+    },
+    "alarm-pump-off-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-7", "label": "Lead pump 7 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp7" }
+    },
+    "alarm-pump-off-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-off-8", "label": "Lead pump 8 stopped", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp8" }
+    },
+    "alarm-pumps-off": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pumps-off", "label": "Lead pumps stopped", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-pump-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-1", "label": "Lead pump 1 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp1" }
+    },
+    "alarm-pump-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-2", "label": "Lead pump 2 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp2" }
+    },
+    "alarm-pump-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-3", "label": "Lead pump 3 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp3" }
+    },
+    "alarm-pump-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-4", "label": "Lead pump 4 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp4" }
+    },
+    "alarm-pump-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-5", "label": "Lead pump 5 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp5" }
+    },
+    "alarm-pump-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-6", "label": "Lead pump 6 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp6" }
+    },
+    "alarm-pump-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-7", "label": "Lead pump 7 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp7" }
+    },
+    "alarm-pump-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pump-8", "label": "Lead pump 8 slow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/lp8" }
+    },
+    "alarm-cold-leg-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-1", "label": "Lead cold behind SG 1", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg1" }
+    },
+    "alarm-cold-leg-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-2", "label": "Lead cold behind SG 2", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg2" }
+    },
+    "alarm-cold-leg-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-3", "label": "Lead cold behind SG 3", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg3" }
+    },
+    "alarm-cold-leg-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-4", "label": "Lead cold behind SG 4", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg4" }
+    },
+    "alarm-cold-leg-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-5", "label": "Lead cold behind SG 5", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg5" }
+    },
+    "alarm-cold-leg-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-6", "label": "Lead cold behind SG 6", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg6" }
+    },
+    "alarm-cold-leg-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-7", "label": "Lead cold behind SG 7", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg7" }
+    },
+    "alarm-cold-leg-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-leg-8", "label": "Lead cold behind SG 8", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sg8" }
+    },
+    "alarm-cold-pool": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-pool", "label": "Lead cold in the cold pool", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-cold-bottom": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-cold-bottom",
+        "label": "Lead cold at the bottom of the pool",
+        "priority": "caution",
+        "part of": "Lead circuit",
+        "about": "../plant/cold"
+      }
+    },
+    "alarm-cold-legs": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-legs", "label": "Lead cold behind the SGs", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-lead-action": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-lead-action", "label": "Lead near freezing", "priority": "warning", "part of": "Lead circuit" }
+    },
+    "alarm-feed-held-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-1", "label": "Feed 1 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-feed-held-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-2", "label": "Feed 2 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-feed-held-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-3", "label": "Feed 3 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-feed-held-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-4", "label": "Feed 4 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-feed-held-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-5", "label": "Feed 5 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-feed-held-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-6", "label": "Feed 6 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-feed-held-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-7", "label": "Feed 7 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-feed-held-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-held-8", "label": "Feed 8 held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
+    "alarm-feeds-held": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feeds-held", "label": "Feedwater held shut", "priority": "caution", "part of": "Water and steam", "about": "../plant/fwh" }
+    },
+    "alarm-feed-valve-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-1", "label": "Feed valve 1 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-feed-valve-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-2", "label": "Feed valve 2 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-feed-valve-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-3", "label": "Feed valve 3 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-feed-valve-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-4", "label": "Feed valve 4 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-feed-valve-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-5", "label": "Feed valve 5 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-feed-valve-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-6", "label": "Feed valve 6 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-feed-valve-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-7", "label": "Feed valve 7 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-feed-valve-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-valve-8", "label": "Feed valve 8 stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
+    "alarm-feed-second-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-1", "label": "SG 1 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-feed-second-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-2", "label": "SG 2 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-feed-second-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-3", "label": "SG 3 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-feed-second-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-4", "label": "SG 4 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-feed-second-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-5", "label": "SG 5 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-feed-second-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-6", "label": "SG 6 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-feed-second-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-7", "label": "SG 7 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-feed-second-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feed-second-8", "label": "SG 8 off, valve stuck", "priority": "caution", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
+    "alarm-water-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-1", "label": "SG 1 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-water-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-2", "label": "SG 2 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-water-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-3", "label": "SG 3 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-water-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-4", "label": "SG 4 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-water-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-5", "label": "SG 5 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-water-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-6", "label": "SG 6 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-water-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-7", "label": "SG 7 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-water-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-water-8", "label": "SG 8 sends water", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
+    "alarm-safety-stuck-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-1", "label": "SG 1 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-safety-stuck-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-2", "label": "SG 2 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-safety-stuck-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-3", "label": "SG 3 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-safety-stuck-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-4", "label": "SG 4 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-safety-stuck-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-5", "label": "SG 5 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-safety-stuck-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-6", "label": "SG 6 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-safety-stuck-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-7", "label": "SG 7 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-safety-stuck-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-stuck-8", "label": "SG 8 safety valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
+    "alarm-tube-cold-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-cold-a", "label": "SG 1 or 2 tubes cold", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sga" }
+    },
+    "alarm-tube-freezing-a": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-tube-freezing-a",
+        "label": "SG 1 or 2: lead about to freeze",
+        "priority": "warning",
+        "part of": "Lead circuit",
+        "about": "../plant/sga"
+      }
+    },
+    "alarm-tube-frozen-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-frozen-a", "label": "SG 1 or 2: lead frozen", "priority": "warning", "part of": "Lead circuit", "about": "../plant/sga" }
+    },
+    "alarm-tube-cold-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-cold-b", "label": "SG 3 or 4 tubes cold", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sgb" }
+    },
+    "alarm-tube-freezing-b": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-tube-freezing-b",
+        "label": "SG 3 or 4: lead about to freeze",
+        "priority": "warning",
+        "part of": "Lead circuit",
+        "about": "../plant/sgb"
+      }
+    },
+    "alarm-tube-frozen-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-frozen-b", "label": "SG 3 or 4: lead frozen", "priority": "warning", "part of": "Lead circuit", "about": "../plant/sgb" }
+    },
+    "alarm-tube-cold-c": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-cold-c", "label": "SG 5 or 6 tubes cold", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sgc" }
+    },
+    "alarm-tube-freezing-c": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-tube-freezing-c",
+        "label": "SG 5 or 6: lead about to freeze",
+        "priority": "warning",
+        "part of": "Lead circuit",
+        "about": "../plant/sgc"
+      }
+    },
+    "alarm-tube-frozen-c": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-frozen-c", "label": "SG 5 or 6: lead frozen", "priority": "warning", "part of": "Lead circuit", "about": "../plant/sgc" }
+    },
+    "alarm-tube-cold-d": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-cold-d", "label": "SG 7 or 8 tubes cold", "priority": "caution", "part of": "Lead circuit", "about": "../plant/sgd" }
+    },
+    "alarm-tube-freezing-d": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-tube-freezing-d",
+        "label": "SG 7 or 8: lead about to freeze",
+        "priority": "warning",
+        "part of": "Lead circuit",
+        "about": "../plant/sgd"
+      }
+    },
+    "alarm-tube-frozen-d": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-frozen-d", "label": "SG 7 or 8: lead frozen", "priority": "warning", "part of": "Lead circuit", "about": "../plant/sgd" }
+    },
+    "alarm-cooldown": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cooldown", "label": "Lead cools too fast", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-hot-soon": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-hot-soon", "label": "Lead near hot limit", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-cold-soon": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cold-soon", "label": "Lead near cold limit", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-heating-up": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-heating-up", "label": "Lead too hot after the trip", "priority": "warning", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-pool-too-hot": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-pool-too-hot", "label": "Cold pool too hot after the trip", "priority": "warning", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-dampers-link": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-dampers-link", "label": "Heat opened dampers", "priority": "caution", "part of": "Lead circuit", "about": "../plant/dmp" }
+    },
+    "alarm-heating-the-air": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-heating-the-air", "label": "Lead heated with open dampers", "priority": "caution", "part of": "Lead circuit" }
+    },
+    "alarm-rods-stopped": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-rods-stopped", "label": "Rods stopped, too fast", "priority": "caution", "part of": "Reactor protection", "about": "../plant/core" }
+    },
+    "alarm-outlet-warms": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-outlet-warms", "label": "Core outlet warms too fast", "priority": "caution", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-outlets-differ": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-outlets-differ", "label": "Core outlet: A and B differ", "priority": "caution", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-inlets-differ": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-inlets-differ",
+        "label": "Core inlet and pool bottom differ",
+        "priority": "caution",
+        "part of": "Lead circuit",
+        "about": "../plant/core"
+      }
+    },
+    "alarm-outlet-a-silent": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-outlet-a-silent", "label": "Core outlet A: no reading", "priority": "caution", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-outlet-b-silent": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-outlet-b-silent", "label": "Core outlet B: no reading", "priority": "caution", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-outlet-silent": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-outlet-silent", "label": "Core outlet: no reading", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-inlet-silent": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-inlet-silent", "label": "Core inlet: no reading", "priority": "caution", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-bottom-silent": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-bottom-silent", "label": "Pool bottom: no reading", "priority": "caution", "part of": "Lead circuit", "about": "../plant/cold" }
+    },
+    "alarm-spread": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-spread", "label": "One part of the core too hot", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-cladding-hot": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-cladding-hot", "label": "Fuel cladding hot", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
+    },
+    "alarm-tube-broken-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-1", "label": "SG 1 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg1" }
+    },
+    "alarm-tube-broken-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-2", "label": "SG 2 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg2" }
+    },
+    "alarm-tube-broken-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-3", "label": "SG 3 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg3" }
+    },
+    "alarm-tube-broken-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-4", "label": "SG 4 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg4" }
+    },
+    "alarm-tube-broken-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-5", "label": "SG 5 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg5" }
+    },
+    "alarm-tube-broken-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-6", "label": "SG 6 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg6" }
+    },
+    "alarm-tube-broken-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-7", "label": "SG 7 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg7" }
+    },
+    "alarm-tube-broken-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-tube-broken-8", "label": "SG 8 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg8" }
+    },
+    "alarm-gas-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-gas-low", "label": "Gas pressure low", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-gas-high": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-gas-high", "label": "Gas vent almost wide open", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-moisture": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-moisture", "label": "Moisture in the gas", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-moisture-high": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-moisture-high", "label": "Much moisture in the gas", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-disc": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-disc", "label": "Bursting disc open", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/rt" }
+    },
+    "alarm-relief-tank-warm": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-relief-tank-warm", "label": "Relief tank warm", "priority": "caution", "part of": "Water and steam", "about": "../plant/rt" }
+    },
+    "alarm-relief-tank-hot": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-relief-tank-hot", "label": "Relief tank near boiling", "priority": "warning", "part of": "Water and steam", "about": "../plant/rt" }
+    },
+    "alarm-dampers": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-dampers", "label": "Air dampers stuck", "priority": "caution", "part of": "Lead circuit", "about": "../plant/dmp" }
+    },
+    "alarm-heaters-lost": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-heaters-lost", "label": "Half the lead heaters lost", "priority": "caution", "part of": "Lead circuit", "about": "../plant/vessel" }
+    },
+    "alarm-argon-lost": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-argon-lost", "label": "Argon supply lost", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-air-in-gas": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-air-in-gas", "label": "Air gets into the gas", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-argon-store": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-argon-store", "label": "Little argon left", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
+    "alarm-oxygen-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-oxygen-low", "label": "Too little oxygen in the lead", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/ox" }
+    },
+    "alarm-oxygen-high": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-oxygen-high", "label": "Too much oxygen in the lead", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/ox" }
+    },
+    "alarm-oxygen-sensors": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-oxygen-sensors", "label": "Oxygen sensors disagree", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/ox" }
+    },
+    "alarm-slag": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-slag", "label": "Slag in the lead", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/ox" }
+    },
+    "alarm-short-of-lead": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-short-of-lead", "label": "Too little lead flow", "priority": "caution", "part of": "Lead circuit", "about": "../plant/tg" }
+    },
+    "alarm-turbine": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-turbine", "label": "Turbine tripped", "priority": "caution", "part of": "Water and steam", "about": "../plant/tg" }
+    },
+    "alarm-no-feedwater": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-no-feedwater", "label": "No steam generator takes heat", "priority": "warning", "part of": "Water and steam" }
+    },
+    "alarm-little-heat": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-little-heat", "label": "Steam generators take too little heat", "priority": "caution", "part of": "Water and steam" }
+    },
+    "alarm-header-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-header-low", "label": "Steam pressure low", "priority": "caution", "part of": "Water and steam", "about": "../plant/hdr" }
+    },
+    "alarm-header-high": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-header-high", "label": "Steam pressure high", "priority": "warning", "part of": "Water and steam", "about": "../plant/hdr" }
+    },
+    "alarm-safety-valve": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-safety-valve", "label": "Safety valve open", "priority": "warning", "part of": "Water and steam" }
+    },
+    "alarm-feedwater-cold": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-feedwater-cold", "label": "Feedwater getting cold", "priority": "caution", "part of": "Water and steam", "about": "../plant/top" }
+    },
+    "alarm-feedwater-freezing": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-feedwater-freezing",
+        "label": "Feedwater colder than freezing lead",
+        "priority": "warning",
+        "part of": "Water and steam",
+        "about": "../plant/fwh"
+      }
+    },
+    "alarm-sea-pump-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-sea-pump-a", "label": "Sea pump A stopped", "priority": "caution", "part of": "Water and steam", "about": "../plant/sp" }
+    },
+    "alarm-sea-pump-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-sea-pump-b", "label": "Sea pump B stopped", "priority": "caution", "part of": "Water and steam", "about": "../plant/sp" }
+    },
+    "alarm-vacuum": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-vacuum", "label": "Condenser vacuum poor", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-deaerator-level": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-deaerator-level", "label": "Deaerator level low", "priority": "caution", "part of": "Water and steam", "about": "../plant/dea" }
+    },
+    "alarm-condensate-level": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-condensate-level", "label": "Condensate level low", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-grid": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-grid", "label": "Grid lost", "priority": "warning", "part of": "Electrical supply", "about": "../plant/grid" }
+    },
+    "alarm-bus-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-bus-a", "label": "Bus A without power", "priority": "warning", "part of": "Electrical supply", "about": "../plant/busa" }
+    },
+    "alarm-bus-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-bus-b", "label": "Bus B without power", "priority": "warning", "part of": "Electrical supply", "about": "../plant/busb" }
+    },
+    "alarm-diesel-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-diesel-a", "label": "Diesel A does not run", "priority": "warning", "part of": "Electrical supply", "about": "../plant/dga" }
+    },
+    "alarm-diesel-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-diesel-b", "label": "Diesel B does not run", "priority": "warning", "part of": "Electrical supply", "about": "../plant/dgb" }
+    },
+    "alarm-battery-a": { "of": "lead-plant/alarm", "parameters": { "alarm": "alarm-battery-a", "label": "Battery A low", "priority": "caution", "part of": "Electrical supply" } },
+    "alarm-battery-b": { "of": "lead-plant/alarm", "parameters": { "alarm": "alarm-battery-b", "label": "Battery B low", "priority": "caution", "part of": "Electrical supply" } },
+    "alarm-battery-empty-a": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-battery-empty-a", "label": "Battery A empty", "priority": "caution", "part of": "Electrical supply" }
+    },
+    "alarm-battery-empty-b": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-battery-empty-b", "label": "Battery B empty", "priority": "caution", "part of": "Electrical supply" }
+    },
+    "alarm-dampers-by-hand": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-dampers-by-hand", "label": "Dampers only by hand", "priority": "caution", "part of": "Lead circuit", "about": "../plant/dmp" }
+    }
+  }
+}

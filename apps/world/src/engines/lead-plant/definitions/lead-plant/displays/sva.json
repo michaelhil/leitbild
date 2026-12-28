@@ -1,0 +1,212 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/sva",
+  "of": "tools/display",
+  "means": "Steam isolation valves 1 and 2: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 13,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 30,
+      "height": 12,
+      "nodes": [
+      {
+      "id": "HDR",
+      "x": 9.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 9,
+      "ports": { "inletA": { "x": 10, "y": 5, "face": "left" }, "outlet": { "x": 10, "y": 5, "face": "right" } },
+      "text": { "x": 8.375, "y": 9.75, "width": 3.25, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "COND",
+      "x": 23,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamInlet": { "x": 23, "y": 3, "face": "left" } },
+      "text": { "x": 25, "y": 1.8333333333333333, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "right" }
+      },
+      {
+      "id": "BYP",
+      "x": 13,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 5, "face": "left" }, "outlet": { "x": 15, "y": 5, "face": "right" } },
+      "text": { "x": 12.5625, "y": 6, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TCV",
+      "x": 13,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 1, "face": "left" }, "outlet": { "x": 15, "y": 1, "face": "right" } },
+      "text": { "x": 12.083333333333334, "y": 2, "width": 3.8333333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TOP",
+      "x": 13,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamInlet": { "x": 13, "y": 9, "face": "left" } },
+      "text": { "x": 15, "y": 8.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "TG",
+      "x": 19,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "exhaust": { "x": 21, "y": 1, "face": "right" }, "steamInlet": { "x": 19, "y": 1, "face": "left" } },
+      "text": { "x": 18.4375, "y": 2, "width": 3.125, "height": 2, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "SGA",
+      "x": 1,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "steamOutlet": { "x": 3, "y": 6, "face": "right" } },
+      "text": { "x": 0.5, "y": 7, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SVA",
+      "x": 5,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 6, "face": "left" }, "outlet": { "x": 7, "y": 6, "face": "right" } },
+      "text": { "x": 4.5625, "y": 7, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "HDR-BYP.0", "points": [[10, 5], [13, 5]], "gaps": [] },
+      { "id": "HDR-TCV.0", "points": [[10, 1], [13, 1]], "gaps": [] },
+      { "id": "HDR-TOP.0", "points": [[10, 9], [13, 9]], "gaps": [] },
+      { "id": "BYP-COND.0", "points": [[15, 5], [22, 5], [22, 3], [23, 3]], "gaps": [] },
+      { "id": "TCV-TG.0", "points": [[15, 1], [19, 1]], "gaps": [] },
+      { "id": "TG-COND.0", "points": [[21, 1], [22, 1], [22, 3], [23, 3]], "gaps": [] },
+      { "id": "SGA-SVA.0", "points": [[3, 6], [5, 6]], "gaps": [] },
+      { "id": "SVA-HDR.0", "points": [[7, 6], [10, 6]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "9a4a592df9a34140cee4cc92744655ed5626923328f7d37b4269f1d207603f26"
+      },
+      "nodes": [
+      {
+      "id": "SGA",
+      "class": "transfer",
+      "label": "Steam generators 1 and 2",
+      "bindings": [
+      { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 1+2",
+      "element": "sga"
+      },
+      {
+      "id": "SVA",
+      "class": "switch",
+      "label": "Steam isolation valves 1 and 2",
+      "bindings": [{ "role": "position", "ref": "sva.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Steam 1+2",
+      "element": "sva"
+      },
+      {
+      "id": "HDR",
+      "class": "junction",
+      "label": "Main steam header",
+      "bindings": [{ "role": "value", "ref": "hdr.pressure", "quantity": "pressure", "unit": "MPa" }],
+      "shortLabel": "Main steam",
+      "element": "hdr"
+      },
+      {
+      "id": "TCV",
+      "class": "switch",
+      "label": "Turbine control valves",
+      "bindings": [{ "role": "position", "ref": "tcv.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Turbine valves",
+      "element": "tcv"
+      },
+      {
+      "id": "BYP",
+      "class": "switch",
+      "label": "Turbine bypass valves",
+      "bindings": [{ "role": "position", "ref": "byp.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Bypass",
+      "element": "byp"
+      },
+      {
+      "id": "TG",
+      "class": "sink",
+      "label": "Turbine-generator",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "tg.on-line",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "ON LINE", "active": true }, { "value": "off", "label": "OFF LINE" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "tg.electric-power", "quantity": "electric-power", "unit": "MW" }
+      ],
+      "shortLabel": "Turbine",
+      "element": "tg"
+      },
+      {
+      "id": "COND",
+      "class": "transfer",
+      "label": "Condenser",
+      "bindings": [
+      { "role": "value", "ref": "cond.pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "cond.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "cond"
+      },
+      {
+      "id": "TOP",
+      "class": "transfer",
+      "label": "Top heater",
+      "bindings": [{ "role": "value", "ref": "top.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Top heater",
+      "element": "top"
+      }
+      ],
+      "edges": [
+      { "id": "SGA-SVA", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sga.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SVA-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-TCV", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tcv.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TCV-TG", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tcv.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TG-COND", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tg.exhaust-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-BYP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "BYP-COND", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HDR-TOP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Position · Steam 1+2", "quantity": "fraction", "unit": "%", "ref": "sva.position" },
+      { "label": "Flow · Steam 1+2", "quantity": "flow", "unit": "kg/s", "ref": "sva.flow" }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Steam isolation valves 1 and 2" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/lp2",
+  "of": "tools/display",
+  "means": "Lead pump 2: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 19,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 19,
+      "height": 18,
+      "nodes": [
+      {
+      "id": "OX",
+      "x": 5,
+      "y": 5,
+      "width": 2,
+      "height": 2,
+      "ports": { "leadInlet": { "x": 5, "y": 6, "face": "left" }, "leadOutlet": { "x": 7, "y": 6, "face": "right" } },
+      "text": { "x": 4, "y": 7, "width": 4, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "CORE",
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 4,
+      "ports": {
+      "COLD.fromDosers": { "x": 2.5, "y": 4, "face": "bottom" },
+      "COLD.toDosers": { "x": 3, "y": 4, "face": "bottom" },
+      "inlet": { "x": 1.5, "y": 4, "face": "bottom" },
+      "outlet": { "x": 2, "y": 4, "face": "bottom" }
+      },
+      "text": { "x": 4, "y": 0.3333333333333333, "width": 3.5, "height": 3.3333333333333335, "lines": 4, "side": "right" }
+      },
+      {
+      "id": "s0",
+      "x": 6,
+      "y": 10,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 6, "y": 11, "face": "left" } },
+      "text": { "x": 7, "y": 10.666666666666666, "width": 6.25, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      },
+      {
+      "id": "LP1",
+      "x": 15,
+      "y": 13,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 15, "y": 14, "face": "left" }, "outlet": { "x": 17, "y": 14, "face": "right" } },
+      "members": ["LP1", "LP2"],
+      "text": { "x": 14.0625, "y": 15, "width": 3.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGA",
+      "x": 5,
+      "y": 13,
+      "width": 2,
+      "height": 2,
+      "ports": { "leadInlet": { "x": 5, "y": 14, "face": "left" }, "leadOutlet": { "x": 7, "y": 14, "face": "right" } },
+      "text": { "x": 4.5, "y": 15, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "OX-COLD.0", "points": [[7, 6], [13.5, 6], [13.5, 9], [2.5, 9], [2.5, 4]], "gaps": [] },
+      { "id": "COLD-OX.0", "points": [[3, 4], [3, 6], [5, 6]], "gaps": [] },
+      { "id": "s0.edge", "points": [[2, 4], [2, 11], [6, 11]], "gaps": [] },
+      { "id": "HOT-SGA.0", "points": [[2, 4], [2, 14], [5, 14]], "gaps": [] },
+      { "id": "LP1-COLD.0", "points": [[17, 14], [18.5, 14], [18.5, 17], [1.5, 17], [1.5, 4]], "gaps": [] },
+      { "id": "SGA-LP1.0", "points": [[7, 14], [15, 14]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "5a4c0560d3f869961cfbcb846ce4ab33033a9164592f5df7f095fb574cde6022"
+      },
+      "nodes": [
+      {
+      "id": "CORE",
+      "class": "source",
+      "label": "Reactor core",
+      "bindings": [
+      { "role": "value", "ref": "core.thermal-power", "trace": true, "quantity": "thermal-power", "unit": "MW" },
+      { "role": "value", "ref": "core.outlet-temperature", "trace": true, "quantity": "temperature", "unit": "degC" },
+      { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-a-insertion", "quantity": "fraction", "unit": "%" },
+      { "role": "position", "group": "Shutdown rods", "ref": "rods.bank-b-insertion", "quantity": "fraction", "unit": "%" },
+      { "role": "available", "ref": "hot.temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "cold.temperature", "quantity": "temperature", "unit": "degC" }
+      ],
+      "shortLabel": "Reactor",
+      "element": "core"
+      },
+      {
+      "id": "SGA",
+      "class": "transfer",
+      "label": "Steam generators 1 and 2",
+      "bindings": [
+      { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 1+2",
+      "element": "sga"
+      },
+      {
+      "id": "LP1",
+      "class": "mover",
+      "label": "Lead pump 1",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "lp1.driven",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "lp1.speed", "quantity": "rotational-speed", "unit": "rpm" },
+      { "role": "value", "ref": "lp1.flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "shortLabel": "Lead pump 1",
+      "element": "lp1"
+      },
+      {
+      "id": "LP2",
+      "class": "mover",
+      "label": "Lead pump 2",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "lp2.driven",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": {}
+      },
+      { "role": "value", "ref": "lp2.speed", "quantity": "rotational-speed", "unit": "rpm" },
+      { "role": "value", "ref": "lp2.flow", "quantity": "flow", "unit": "kg/s" }
+      ],
+      "shortLabel": "Lead pump 2",
+      "element": "lp2"
+      },
+      {
+      "id": "OX",
+      "class": "transfer",
+      "label": "Oxygen in the lead",
+      "bindings": [{ "role": "value", "word": "O2", "ref": "ox.oxygen", "quantity": "level", "unit": "1" }],
+      "shortLabel": "Lead chemistry",
+      "element": "ox"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "to SG 3+4, SG 5+6, SG 7+8",
+      "bindings": [],
+      "stop": {
+      "direction": "out",
+      "lines": ["to SG 3+4, SG 5+6, SG 7+8"],
+      "far": [
+      { "id": "SGB", "label": "SG 3+4", "element": "sgb", "bindings": [] },
+      { "id": "SGC", "label": "SG 5+6", "element": "sgc", "bindings": [] },
+      { "id": "SGD", "label": "SG 7+8", "element": "sgd", "bindings": [] }
+      ]
+      }
+      }
+      ],
+      "edges": [
+      { "id": "HOT-SGA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "sga.lead-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SGA-LP1", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "lp1.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "LP1-COLD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "lp1.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "SGA-LP2", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "lp2.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "LP2-COLD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "lp2.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "COLD-OX", "mediumKind": "fluid", "bindings": [] },
+      { "id": "OX-COLD", "mediumKind": "fluid", "bindings": [] },
+      {
+      "id": "s0.edge",
+      "mediumKind": "fluid",
+      "bindings": [
+      { "role": "flow", "ref": "sgb.lead-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "sgc.lead-flow", "quantity": "flow", "unit": "kg/s" },
+      { "role": "flow", "ref": "sgd.lead-flow", "quantity": "flow", "unit": "kg/s" }
+      ]
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Far below speed asked for · Lead pump 2", "quantity": "state", "unit": "", "ref": "lp2.slow", "turns": {}, "traced": true },
+      { "label": "Motor on · Lead pump 2", "quantity": "state", "unit": "", "ref": "lp2.driven", "turns": {}, "traced": true },
+      { "label": "Speed · Lead pump 2", "quantity": "rotational-speed", "unit": "rpm", "ref": "lp2.speed" },
+      { "label": "Lead flow · Lead pump 2", "quantity": "flow", "unit": "kg/s", "ref": "lp2.flow" },
+      {
+      "label": "Lead runs backwards, by more than 18 kg/s · Lead pump 2",
+      "quantity": "state",
+      "unit": "",
+      "ref": "lp2.runs-backwards",
+      "turns": {},
+      "traced": true
+      },
+      { "label": "Motor load, of 30 kW · Lead pump 2", "quantity": "loading", "unit": "%", "ref": "lp2.motor-load" },
+      {
+      "label": "State · Lead pump 2",
+      "quantity": "state",
+      "unit": "",
+      "ref": "lp2.driven",
+      "turns": {},
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Lead pump 2" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

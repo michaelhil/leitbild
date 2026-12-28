@@ -1,0 +1,207 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/lph",
+  "of": "tools/display",
+  "means": "Low-pressure heaters: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 8,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 34,
+      "height": 7,
+      "nodes": [
+      {
+      "id": "COND",
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "condensateOutlet": { "x": 4, "y": 3, "face": "right" } },
+      "text": { "x": 0.9375, "y": 4, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "DEA",
+      "x": 16,
+      "y": 0,
+      "width": 2,
+      "height": 4,
+      "ports": { "inlet": { "x": 16, "y": 3, "face": "left" }, "outlet": { "x": 18, "y": 1, "face": "right" } },
+      "text": { "x": 14.9375, "y": 4, "width": 4.125, "height": 2.5, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "FP",
+      "x": 21,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 21, "y": 1, "face": "left" }, "outlet": { "x": 23, "y": 1, "face": "right" } },
+      "text": { "x": 20.395833333333332, "y": 2, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "LPH",
+      "x": 12,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 12, "y": 3, "face": "left" }, "outlet": { "x": 14, "y": 3, "face": "right" } },
+      "text": { "x": 11.5, "y": 4, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "HPH",
+      "x": 26,
+      "y": 2,
+      "width": 2,
+      "height": 3,
+      "ports": { "drain": { "x": 26, "y": 4, "face": "left" }, "inlet": { "x": 26, "y": 3, "face": "left" }, "outlet": { "x": 28, "y": 3, "face": "right" } },
+      "text": { "x": 25.5, "y": 5, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "CP",
+      "x": 7,
+      "y": 2,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 7, "y": 3, "face": "left" }, "outlet": { "x": 9, "y": 3, "face": "right" } },
+      "text": { "x": 5.520833333333333, "y": 4, "width": 4.958333333333333, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 22,
+      "y": 4,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 23, "y": 5, "face": "right" } },
+      "text": { "x": 20.375, "y": 6, "width": 4.25, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "s1",
+      "x": 29,
+      "y": 2,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 29, "y": 3, "face": "left" } },
+      "text": { "x": 30, "y": 2.6666666666666665, "width": 3.5416666666666665, "height": 0.6666666666666666, "lines": 1, "side": "right" }
+      }
+      ],
+      "edges": [
+      { "id": "COND-CP.0", "points": [[4, 3], [7, 3]], "gaps": [] },
+      { "id": "DEA-FP.0", "points": [[18, 1], [21, 1]], "gaps": [] },
+      { "id": "FP-HPH.0", "points": [[23, 1], [25, 1], [25, 3], [26, 3]], "gaps": [] },
+      { "id": "LPH-DEA.0", "points": [[14, 3], [16, 3]], "gaps": [] },
+      { "id": "s1.edge", "points": [[28, 3], [29, 3]], "gaps": [] },
+      { "id": "CP-LPH.0", "points": [[9, 3], [12, 3]], "gaps": [] },
+      { "id": "s0.edge", "points": [[23, 5], [25, 5], [25, 4], [26, 4]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "631da70dc9b4234f7e93ef467d3e0424bbf05371baec4d253dc86947d7f1ade0"
+      },
+      "nodes": [
+      {
+      "id": "COND",
+      "class": "transfer",
+      "label": "Condenser",
+      "bindings": [
+      { "role": "value", "ref": "cond.pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "cond.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "cond"
+      },
+      {
+      "id": "CP",
+      "class": "mover",
+      "label": "Condensate pumps",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "cp.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ],
+      "shortLabel": "Condensate pumps",
+      "element": "cp"
+      },
+      {
+      "id": "LPH",
+      "class": "transfer",
+      "label": "Low-pressure heaters",
+      "bindings": [{ "role": "value", "ref": "lph.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "LP heaters",
+      "element": "lph"
+      },
+      {
+      "id": "DEA",
+      "class": "store",
+      "label": "Deaerator",
+      "bindings": [{ "role": "level", "ref": "dea.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }],
+      "shortLabel": "Deaerator",
+      "element": "dea"
+      },
+      {
+      "id": "FP",
+      "class": "mover",
+      "label": "Feedwater pumps",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "fp.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ],
+      "shortLabel": "Feed pumps",
+      "element": "fp"
+      },
+      {
+      "id": "HPH",
+      "class": "transfer",
+      "label": "High-pressure heaters",
+      "bindings": [{ "role": "value", "ref": "hph.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "HP heaters",
+      "element": "hph"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Top heater",
+      "bindings": [],
+      "stop": { "direction": "in", "lines": ["from Top heater"], "far": [{ "id": "TOP", "label": "Top heater", "element": "top", "bindings": [] }] }
+      },
+      {
+      "id": "s1",
+      "class": "stop",
+      "label": "to Top heater",
+      "bindings": [],
+      "stop": { "direction": "out", "lines": ["to Top heater"], "far": [{ "id": "TOP", "label": "Top heater", "element": "top", "bindings": [] }] }
+      }
+      ],
+      "edges": [
+      { "id": "COND-CP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "CP-LPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "DEA-FP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s1.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": { "list": [{ "label": "Water leaving · LP heaters", "quantity": "temperature", "unit": "degC", "ref": "lph.outlet-temperature" }] }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Low-pressure heaters" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "outlet-changes": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 180,
+      "label": "Something changes at the core outlet",
+      "component": "../events",
+      "action": "outlet-b-high"
+    }
+  },
+  "message": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 2700,
+      "label": "A message from the plant",
+      "component": "../events",
+      "action": "outlet-thermometer-changed",
+      "say": "Thermometer B at the core outlet read too high and has been changed. Both are right again, and the regulating rods may follow either."
+    }
+  },
+  "outlet-changes-again": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 3600,
+      "label": "Something changes at the core outlet again",
+      "component": "../events",
+      "action": "outlet-a-low"
+    }
+  },
+  "what-it-was": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 7200,
+      "label": "What it was",
+      "say": "The first time thermometer B read too high. As long as the rods followed A, nothing in the plant had changed. The second time A read too low. Rods that follow it make the lead too hot, by half of the error, and no alarm says so."
+    }
+  }
+}

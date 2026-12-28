@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/steam-header",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: steam header. Its readings are told as its meters show them.",
+  "variables": {
+    "pressure": { "means": "Steam pressure.", "sort": "number", "unit": "MPa" },
+    "temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
+    "flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" }
+  },
+  "visuals": { "text": { "shows": { "label": "label", "pressure": "pressure", "temperature": "temperature", "flow": "flow" } } }
+}

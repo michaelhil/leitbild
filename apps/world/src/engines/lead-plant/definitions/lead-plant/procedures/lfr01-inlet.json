@@ -1,0 +1,286 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-inlet",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-INLET (abnormal response): for one LFR-01 unit at power, whose thermometers at the core inlet and at the bottom of the pool show different temperatures, or one of them none.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-INLET Core inlet and pool bottom differ" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure at power when the alarm \"Core inlet and pool bottom differ\" comes. Use it too when \"Core inlet: no reading\" or \"Pool bottom: no reading\" comes. It tells which of the two thermometers is right. It ends with feedwater and regulating rods on that one, and with somebody told of the other. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/inlet.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "Moisture in the gas. IF the alarm \"Moisture in the gas\" comes, THEN work LFR01-GAS first. A leak leaves less time.",
+        "Reactor trips. IF the reactor trips, THEN go to LFR01-TRIP."
+      ]
+    }
+  },
+  "contains": {
+    "which-is-right": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Find out which thermometer is right",
+        "does": [
+          "IF the turbine tripped less than 10 minutes ago, THEN wait until 10 minutes have passed.",
+          "What do the core inlet, the bottom of the pool and the cold pool show?",
+          "Does each of the two give a reading?",
+          "Which of the two is nearer to the cold pool?",
+          "Do the two still differ?"
+        ],
+        "cautions": [
+          "Both stand in the same lead. It comes from the cold pool, so the right one shows what the cold pool shows.",
+          "Do not go by 420°C. The plant holds the reading in use near 420°C, right or wrong.",
+          "A thermometer without a reading shows a dash. Regulating rods that go by it stand still."
+        ],
+        "otherwise": [
+          "1. IF neither or both are within 4°C of the cold pool, THEN wait 5 minutes. Look again.",
+          "2. IF it is not clear after 15 minutes, THEN leave the switch alone. Tell the person in charge.",
+          "3. IF neither gives a reading, THEN leave the load as it is. Tell the person in charge."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Core inlet, a thermometer", "variable": "core.inlet-temperature", "unit": "K" },
+            { "label": "Bottom of the pool, a thermometer", "variable": "cold.bottom-temperature", "unit": "K" },
+            { "label": "Cold pool", "variable": "cold.temperature", "unit": "K" },
+            { "label": "Core inlet gives a reading", "variable": "core.measured-at-inlet" },
+            { "label": "Bottom of the pool gives a reading", "variable": "cold.measured-at-bottom" },
+            { "label": "Core inlet, how far from the cold pool", "variable": "core.inlet-off-pool", "unit": "dK" },
+            { "label": "Bottom of the pool, how far from the cold pool", "variable": "cold.bottom-off-pool", "unit": "dK" },
+            { "label": "Core inlet and bottom of the pool, how far they differ", "variable": "core.inlets-differ", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "core-inlet-is-right-bottom-of": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Core inlet is right, bottom of the pool is wrong", "to": "../take-the-inlet" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet, how far from the cold pool: at most 4 °C", "variable": "inlet-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Bottom of the pool, how far from the cold pool: above 4 °C", "variable": "bottom-off-pool", "unit": "dK", "above": 4 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "bottom-of-the-pool-is-right": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "Bottom of the pool is right, core inlet is wrong", "to": "../take-the-bottom" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Bottom of the pool, how far from the cold pool: at most 4 °C", "variable": "bottom-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet, how far from the cold pool: above 4 °C", "variable": "inlet-off-pool", "unit": "dK", "above": 4 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "bottom-of-the-pool-is-right-too": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "Bottom of the pool is right, core inlet gives no reading", "to": "../take-the-bottom" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Bottom of the pool, how far from the cold pool: at most 4 °C", "variable": "bottom-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet gives a reading: no", "variable": "measured-at-inlet", "is true": false },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "core-inlet-is-right-bottom-of-too": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 4, "label": "Core inlet is right, bottom of the pool gives no reading", "to": "../take-the-inlet" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet, how far from the cold pool: at most 4 °C", "variable": "inlet-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Bottom of the pool gives a reading: no", "variable": "measured-at-bottom", "is true": false },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "both-show-the-same-again": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 5, "label": "Both show the same again", "ends": true },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet and bottom of the pool, how far they differ: at most 2 °C", "variable": "inlets-differ", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "not-clear-yet": { "of": "tools/procedure/way", "parameters": { "number": 6, "label": "Not clear yet", "to": "../which-is-right" } },
+        "not-clear-after-15-minutes": { "of": "tools/procedure/way", "parameters": { "number": 7, "label": "Not clear after 15 minutes: stop here", "ends": true } }
+      }
+    },
+    "take-the-inlet": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Go by the core inlet",
+        "does": [
+          "Put \"Core inlet taken from\" on \"Core inlet\".",
+          "Feedwater or rods automatic — BY THE CORE INLET.",
+          "Core inlet, how far from the cold pool — AT MOST 4°C."
+        ],
+        "cautions": ["The switch stands on the card \"Reactor\", under \"Controls\". IF it stands so already, THEN leave it."],
+        "otherwise": [
+          "1. IF the core inlet is not within 4°C of the cold pool, THEN go to Step 1. Nothing must go by it.",
+          "2. IF feedwater and rods are both by hand, THEN put \"Feedwater\" and \"Regulating rods\" on \"Automatic\"."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Feedwater or rods automatic, by the core inlet", "variable": "core.inlet-in-use" },
+            { "label": "Core inlet, how far from the cold pool", "variable": "core.inlet-off-pool", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "they-go-by-the-core-inlet": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "They go by the core inlet", "to": "../back-at-550" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Feedwater or rods automatic, by the core inlet: yes", "variable": "inlet-in-use", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core inlet, how far from the cold pool: at most 4 °C", "variable": "inlet-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "the-core-inlet-is-not-right": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The core inlet is not right", "to": "../which-is-right" } }
+      }
+    },
+    "take-the-bottom": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Go by the bottom of the pool",
+        "does": [
+          "Put \"Core inlet taken from\" on \"Bottom of the pool\".",
+          "Feedwater or rods automatic — BY THE BOTTOM OF THE POOL.",
+          "Bottom of the pool, how far from the cold pool — AT MOST 4°C."
+        ],
+        "cautions": ["The switch stands on the card \"Reactor\", under \"Controls\". IF it stands so already, THEN leave it."],
+        "otherwise": [
+          "1. IF the bottom of the pool is not within 4°C of the cold pool, THEN go to Step 1. Nothing must go by it.",
+          "2. IF feedwater and rods are both by hand, THEN put \"Feedwater\" and \"Regulating rods\" on \"Automatic\"."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Feedwater or rods automatic, by the bottom of the pool", "variable": "cold.bottom-in-use" },
+            { "label": "Bottom of the pool, how far from the cold pool", "variable": "cold.bottom-off-pool", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "they-go-by-the-bottom-of": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "They go by the bottom of the pool", "to": "../back-at-550" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Feedwater or rods automatic, by the bottom of the pool: yes", "variable": "bottom-in-use", "is true": true },
+              "connected": ["../../../../plant/cold"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Bottom of the pool, how far from the cold pool: at most 4 °C", "variable": "bottom-off-pool", "unit": "dK", "at most": 4 },
+              "connected": ["../../../../plant/cold"]
+            }
+          }
+        },
+        "the-bottom-of-the-pool-is": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "The bottom of the pool is not right", "to": "../which-is-right" } }
+      }
+    },
+    "back-at-550": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check that the lead leaves the core at 550°C",
+        "does": [
+          "Stay at this step until 15 minutes after the last change of the switch. The numbers can fit at once and move away later.",
+          "Core outlet by the assemblies — AT LEAST 547°C.",
+          "Core outlet by the assemblies — AT MOST 553°C."
+        ],
+        "cautions": ["The core outlet is back within about 3 minutes, the cold pool within about 20."],
+        "otherwise": [
+          "1. IF the lead moves away from 550°C, THEN go to Step 1. The wrong one may be in use.",
+          "2. IF the switch or the load was changed less than 15 minutes ago, THEN wait and look again.",
+          "3. IF nothing was changed for 15 minutes, THEN tell the person in charge."
+        ],
+        "reads": { "list": [{ "label": "Core outlet lead, by the assemblies", "variable": "core.outlet-by-assemblies", "unit": "K" }] }
+      },
+      "contains": {
+        "lead-leaves-at-550-c": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Lead leaves at 550°C", "to": "../have-it-changed" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Core outlet lead, by the assemblies: at least 547 °C (820.15 K)",
+                "variable": "outlet-by-assemblies",
+                "unit": "K",
+                "at least": 820.15
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet lead, by the assemblies: at most 553 °C (826.15 K)", "variable": "outlet-by-assemblies", "unit": "K", "at most": 826.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "it-moves-away-from-550-c": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "It moves away from 550°C", "to": "../which-is-right" } },
+        "not-there-yet-but-it-comes": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Not there yet, but it comes", "to": "../back-at-550" } },
+        "not-there-after-15-minutes": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "Not there after 15 minutes: stop here", "ends": true } }
+      }
+    },
+    "have-it-changed": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Tell which thermometer is wrong",
+        "does": [
+          "Tell the person in charge which thermometer is wrong or gives no reading. There is no control for it here.",
+          "Leave the switch on the right one until the other is changed."
+        ],
+        "cautions": ["The thermometer is changed out in the plant. In an exercise a message can say when that is done."]
+      },
+      "contains": {
+        "told-and-the-plant-goes-by": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Told, and the plant goes by the right one", "ends": true } }
+      }
+    }
+  }
+}

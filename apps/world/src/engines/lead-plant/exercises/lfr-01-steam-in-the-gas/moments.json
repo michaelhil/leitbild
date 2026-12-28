@@ -1,0 +1,38 @@
+{
+  "gas-changes": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 180,
+      "label": "Something changes in the gas over the lead",
+      "component": "../events",
+      "action": "moisture-meter-off"
+    }
+  },
+  "message": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 2700,
+      "label": "A message from the plant",
+      "component": "../events",
+      "action": "moisture-meter-changed",
+      "say": "The moisture meter was off and has been changed. No steam got into the gas. If you isolated a steam generator, put it back on \"In service\"."
+    }
+  },
+  "gas-changes-again": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 3600,
+      "label": "Something changes in the gas over the lead again",
+      "component": "../events",
+      "action": "tube-leaks"
+    }
+  },
+  "what-it-was": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 7200,
+      "label": "What it was",
+      "say": "The first time the moisture meter was off: hydrogen stayed at 5 ppm. The second time a tube leaked, and hydrogen went over 10 ppm. Which steam generator it is, only a search tells, and the next time it can be another one."
+    }
+  }
+}

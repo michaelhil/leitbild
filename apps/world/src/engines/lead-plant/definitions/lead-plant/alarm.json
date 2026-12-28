@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/alarm",
+  "of": "tools/alarm",
+  "means": "One alarm of a lead-cooled unit. It goes when what raised it is gone, and needs no reset. Its words say what is wrong and what to do. Under \"follows from\" it names the alarm or trip that stands and that it follows from, the first of them where one follows from another.",
+  "parameters": {
+    "alarm": { "means": "Which alarm it is, by its name in the plant's own rules.", "sort": "text" },
+    "part of": { "means": "The part of the plant it belongs to, as the alarm list groups them.", "sort": "text" }
+  }
+}
