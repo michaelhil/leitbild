@@ -382,10 +382,9 @@ test('40: one that goes on a step late passes a mark within a tolerance in time,
   // The other way round: the one that was started again is ahead, and what it has comes later in the one that went on.
   expect(await check(2.9, off, -0.1)).toEqual(marked)
   expect(await check(2.9, { ...off, 'tolerance in time': 0.1 }, -0.1)).toEqual([])
-  // Two steps late is too late by one; a number is held to its own tolerance, however long the other is.
+  // Two steps late is too late by one.
   expect(await check(3.1, { tolerance: 0.21, 'tolerance in time': 0.1 }, 0.2)).toEqual(marked)
   expect(await check(3.1, { tolerance: 0.21, 'tolerance in time': 0.2 }, 0.2)).toEqual([])
-  expect(await check(3, { 'tolerance in time': Infinity })).toEqual(['/loop.all', '/loop.flow', '/tank.flow'])
   // By name.
   expect(await check(3, { ...off, 'tolerance in time': { open: 0.1, '/loop.word': 0.1, '/tank.since': 0.1 } })).toEqual(['/loop.all', '/loop.since'])
   expect(await check(4, { tolerance: { all: 1, flow: 0.11 } })).toEqual([])
@@ -393,6 +392,27 @@ test('40: one that goes on a step late passes a mark within a tolerance in time,
   expect(await check(4, { tolerance: { all: 1, flow: 0.11, 'tank.flow': 0 } })).toEqual(['/tank.flow'])
   // One that is exact passes with no tolerance, as ever.
   expect(await check(3, {}, 0)).toEqual([])
+})
+test('40: a number that jumps at a mark may do so within a tolerance in time, and one that is off at every step is off all the same', async () => {
+  // Till the mark at 8 the power is near 100 and then near 3, and it is never still; `off`: how far it is from what it would be.
+  const runs = (late: number, off: number): EngineCode => read => { const again = read.computedTo > 0
+    return { compute: to => { const t = Math.round((to - (again ? late : 0)) * 10) / 10, power = (t >= 8 ? 3 : 100) + (t % 0.4) / 100 + (again ? off : 0)
+      return { variables: { '/loop': { power, list: [power, 1], open: t >= 8 } } } } } }
+  const all = [definition('a/loop', means, { engine: { code: 'own', moves: [] }, variables: { power: { is: 0, means }, list: { sort: ['number'], means }, open: { is: false, means } } }),
+    scenario('a/one', { loop: { of: 'a/loop' } })]
+  const check = async (further: number, late: number, off: number, more: object): Promise<string[]> => (await checkEngine({ definitions: definitionsInMemory([...town, ...all]),
+    code: { own: runs(late, off) }, scenario: 'a/one', step: 0.1, 'kept at': 5, further, tolerance: 0.01, ...more })).map(fault => fault.split(' ')[0]!).sort()
+  const time = { 'tolerance in time': 0.1 }, both = ['/loop.list', '/loop.power']
+  expect(await check(3, 0.1, 0, {})).toEqual(['/loop.list', '/loop.open', '/loop.power'])
+  expect(await check(3, 0.1, 0, time)).toEqual([])
+  expect(await check(2.9, -0.1, 0, time)).toEqual([])
+  expect(await check(3.1, 0.2, 0, time)).toEqual(['/loop.list', '/loop.open', '/loop.power'])
+  // Off by more than its tolerance: far from the mark, at it, and where it is late there too.
+  for (const further of [1, 3, 5]) expect(await check(further, 0, 0.05, time)).toEqual(both)
+  expect(await check(3, 0.1, 0.05, time)).toEqual(both)
+  expect(await check(3, 0.1, 0.005, time)).toEqual([])
+  // The time is said for one variable, and holds for no other.
+  expect(await check(3, 0.1, 0, { 'tolerance in time': { power: 0.1, open: 0.1 } })).toEqual(['/loop.list'])
 })
 test('27: what an engine gives is written as a file holds it: nothing undefined, no -0, no number that is not finite, and only what differs', async () => {
   const gives = async (a: unknown, b: unknown): Promise<Awaited<ReturnType<typeof withCode>>> =>

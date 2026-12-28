@@ -53,8 +53,9 @@ expect(await checkEngine({ definitions, code: { pwr }, scenario: 'site/region', 
 ```
 
 It compares once, when both have gone on for `further` seconds. An engine that does not go on exactly says in its definition how far off it
-may be, and the check is given the same: `tolerance` for numbers, and `'tolerance in time'`, in seconds, for what is no number and may
-change a step sooner or later. Each is one number for all, or by name: `{ flow: 1e-6, '/plant/loop.flow': 1e-3 }`.
+may be, and the check is given the same: `tolerance`, how far a number may be off, and `'tolerance in time'`, in seconds, where it may pass
+a mark a step sooner or later. Then each variable may have what the session that went on had there at a step no further away than that, and
+a number may be off from that by its `tolerance`. Each is one number for all, or by name: `{ flow: 1e-6, '/plant/loop.flow': 1e-3 }`.
 
 ## Write a test
 

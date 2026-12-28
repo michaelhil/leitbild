@@ -22,8 +22,8 @@ export type EngineTried = {
   /** How far a number may be off, where the engine does not go on exactly: one for all, or by the name of a variable, as `flow` of every
    *  component or `/plant/loop.flow` of that one, which goes first. Left out: 0. */
   readonly tolerance?: number | Named<number>
-  /** The same for what is no number, in seconds: a text, true or false, or a number where nothing was set. It may be what the session that
-   *  went on had there at a step no further away than that, and no further than `further`. Left out: 0. */
+  /** The same in seconds, for an engine that passes a mark a step sooner or later: it may have what the session that went on had there at a
+   *  step no further away than that, and no further than `further`; a number, within its `tolerance` of that. Left out: 0. */
   readonly 'tolerance in time'?: number | Named<number>
   /** What is requested before it is kept, each at its time: so the engine is kept in the middle of something. */
   readonly requests?: readonly { readonly time: number; readonly component: string; readonly action: string; readonly with?: Named<Data> }[]
@@ -141,14 +141,13 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     return (name, variable) => saidOf(full, `${name}.${variable}`) ?? saidOf(full, variable) ?? 0
   }
   const far = said(tolerance), long = said(inTime)
-  /** `near`: what the session that went on had there at the steps around. */
+  /** `near`: what the session that went on had there at the steps around. Each number, text and so on by itself, also in a list or in data. */
   const compare = (x: Data | undefined, y: Data | undefined, most: number, near: readonly (Data | undefined)[]): boolean =>
-    (typeof x === 'number' && typeof y === 'number' ? Math.abs(x - y) <= most
-    : Array.isArray(x) && Array.isArray(y) && x.length === y.length
+    (Array.isArray(x) && Array.isArray(y) && x.length === y.length
       ? x.every((item, i) => compare(item, y[i], most, near.map(one => (Array.isArray(one) ? one[i] as Data : undefined))))
     : isNamed(x) && isNamed(y) ? [...new Set([...Object.keys(x), ...Object.keys(y)])].every(name =>
       compare(x[name] as Data, y[name] as Data, most, near.map(one => (isNamed(one) ? one[name] as Data : undefined))))
-    : x === y || near.some(one => compare(one, y, most, [])))
+    : x === y || (typeof x === 'number' && typeof y === 'number' && Math.abs(x - y) <= most) || near.some(one => compare(one, y, most, [])))
   for (const [name, use] of a) {
     const other = b.get(name)
     if (other === undefined) { faults.push(`${name} is not there in what was started from what was kept`); continue }

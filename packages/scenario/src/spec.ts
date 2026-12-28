@@ -20,6 +20,7 @@ export type Spec = {
   readonly for?: readonly ['engine']
   /** `[least, most]`, for a number. */
   readonly limits?: readonly [number, number]
+  /** The only data it may be; of a list, what each item may be. */
   readonly 'one of'?: readonly Data[]
   /** How the data is known. It is carried and never read. */
   readonly known?: Named<Data>
@@ -43,10 +44,11 @@ export const withIs = (specs: Named<Spec> = {}, said: Named<Data> = {}): { [name
   ({ ...Object.fromEntries(Object.entries(specs).flatMap(([name, { is }]) => (is === undefined ? [] : [[name, is]]))), ...said })
 
 const show = (x: unknown): string => JSON.stringify(x) ?? 'nothing'
-/** Writes every fault of data that does not fit its spec: its sort, its limits, `one of`. Null fits no sort. */
+/** Writes every fault of data that does not fit its spec: its sort, its limits, `one of`; of a list, those of each item. Data with names
+ *  are one of these as a whole. Null fits no sort. */
 export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): void => {
-  const says = sortOf(spec), limits = spec.limits, unit = spec.unit === undefined ? '' : ` ${spec.unit}`
-  const one = (s: Sort, item: unknown, at: string): void => {
+  const says = sortOf(spec), limits = spec.limits, only = spec['one of'], unit = spec.unit === undefined ? '' : ` ${spec.unit}`
+  const ofSort = (s: Sort, item: unknown, at: string): void => {
     if (s === 'name') return void nameOrVariable(item, at, faults)
     const ok = s === 'number' ? typeof item === 'number' && Number.isFinite(item) : s === 'text' ? typeof item === 'string'
       : s === 'true or false' ? typeof item === 'boolean' : isNamed(item) && isData(item)
@@ -54,12 +56,14 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
     else if (s === 'number' && limits !== undefined && ((item as number) < limits[0] || (item as number) > limits[1]))
       wrong(faults, at, `${show(item)} is outside its limits: it is at least ${limits[0]} and at most ${limits[1]}${unit}`)
   }
+  const one = (s: Sort, item: unknown, at: string): void => {
+    ofSort(s, item, at)
+    if (only !== undefined && !only.some(o => same(o, item))) wrong(faults, at, `${show(item)} is none of ${only.map(show).join(', ')}`)
+  }
   if (says === undefined) wrong(faults, here, 'has no sort to be held to')
   else if (typeof says === 'string') one(says, x, here)
   else if (Array.isArray(x)) x.forEach((item, i) => one(says[0], item, `${here}[${i}]`))
   else wrong(faults, here, `${show(x)} is not a list`)
-  const only = spec['one of']
-  if (only !== undefined && !only.some(o => same(o, x))) wrong(faults, here, `${show(x)} is none of ${only.map(show).join(', ')}`)
 }
 /** Data against what a definition says of it (6). */
 export const checkData = (spec: Spec, x: unknown): Checked<Data> => {
@@ -84,7 +88,7 @@ export const spec: Shape<Spec> = shape<Spec>({ means: text, is: plain, sort, uni
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')
   if (read.limits !== undefined && says !== 'number' && says[0] !== 'number') wrong(faults, under(here, "limits"), 'limits are for a number')
   const { 'one of': all, ...alone } = read
-  all?.forEach((item, i) => fits(alone, item, under(here, `one of[${i}]`), faults))
+  all?.forEach((item, i) => fits({ ...alone, sort: typeof says === 'string' ? says : says[0] }, item, under(here, `one of[${i}]`), faults))
   if (read.is !== undefined) fits(read, read.is, under(here, "is"), faults)
 })
 /** Of a property, a parameter and what is sent with an action, which are for all. */
