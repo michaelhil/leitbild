@@ -1,5 +1,6 @@
 // The alarms of a grid, each a component in its list as long as the law holds a record of it: it comes when the law raises it, and goes
 // once its cause is gone, somebody has seen it, and the law has let it go. What an alarm and a list say is the shared form (../alarms.ts).
+// Also what is told as news.
 import type { Data, Named, Read, Use } from '@leitbild/scenario'
 import type { GridAlarmRecord } from '../../plugins/electric-grid/runtime/alarms.ts'
 import { ALARM, tellAlarms } from '../alarms.ts'
@@ -20,15 +21,17 @@ const saidOf = (message: string): { readonly why: string; readonly then: string 
   const [why = '', ...rest] = message.split('; '), then = rest.join('; ')
   return { why: `${why}.`, then: then === '' ? '' : `${then[0]!.toUpperCase()}${then.slice(1)}.` }
 }
+/** What whoever was not looking is told: that something tripped, split off, lost its power or was shed. That a line is loaded high is an alarm, and no news. */
+const isNews = (condition: string): boolean => /^(tripped|formed|de-energised|unserved-load|lfdd-.*-operated|exchange-voided)$/.test(condition)
 
 export type AlarmsTold = {
   /** The list, and the alarms that the session has, by their names in the grid. */
   readonly variables: ReadonlyMap<string, Named<Data>>
-  readonly comes: ReadonlyMap<string, Use>; readonly goes: readonly string[]
+  readonly comes: ReadonlyMap<string, Use>; readonly goes: readonly string[]; readonly news: readonly string[]
 }
 /** `has`: what the session has of each component. `from`: the role from which what is acknowledged only now was acknowledged. */
 export const alarmsTold = (grid: Grid, { nameById, said }: Parts, read: Read, has: ReadonlyMap<string, Named<Data>>, secondOf: SecondOf, from?: string): AlarmsTold => {
-  const variables = new Map<string, Named<Data>>(), comes = new Map<string, Use>(), all = new Map<string, { readonly priority: string; readonly is: Named<Data> }>()
+  const variables = new Map<string, Named<Data>>(), comes = new Map<string, Use>(), news: string[] = [], all = new Map<string, { readonly priority: string; readonly is: Named<Data> }>()
   for (const record of grid.alarms.records.values()) {
     const name = `${LIST}/${alarmName(record)}`, had = has.get(name), since = secondOf(record.raisedAt), isRaised = had?.since !== since, { acknowledged } = record, { why, then } = saidOf(said(record.message))
     const is: Named<Data> = {
@@ -36,6 +39,7 @@ export const alarmsTold = (grid: Grid, { nameById, said }: Parts, read: Read, ha
       'acknowledged from': !acknowledged ? null : had?.acknowledged === true && !isRaised ? had['acknowledged from'] ?? null : from ?? null,
       'shelved until': record.shelvedUntil === null ? null : secondOf(record.shelvedUntil),
     }
+    if (isRaised && isNews(record.condition)) news.push(why)
     const about = nameById.get(record.assetId), priority = PRIORITY[record.priority]
     all.set(name, { priority, is })
     if (had !== undefined) variables.set(name, is)
@@ -51,5 +55,5 @@ export const alarmsTold = (grid: Grid, { nameById, said }: Parts, read: Read, ha
     return name === list ? { ...here, contains: [...names.keys()] } : one && { ...here, ofs: [ALARM], contains: [], parameters: { priority: one.priority }, variables: one.is }
   } }
   variables.set(LIST, tellAlarms(asIs, 0, {})[list]!)
-  return { variables, comes, goes: [...has.keys()].filter(name => name.startsWith(`${LIST}/`) && !all.has(name)) }
+  return { variables, comes, goes: [...has.keys()].filter(name => name.startsWith(`${LIST}/`) && !all.has(name)), news }
 }

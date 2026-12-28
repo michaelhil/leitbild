@@ -1,4 +1,4 @@
-// The alarms of the grid as a session has them, as components of its list.
+// The alarms of the grid as a session has them, its news, and the lowest frequency since power was lost.
 import { afterAll, expect, test } from 'bun:test'
 import { type Data, isPart, type Named } from '@leitbild/scenario'
 import { alarmName } from '../alarms.ts'
@@ -41,4 +41,13 @@ test('each alarm is a component in the list, and is acknowledged, shelved and br
   expect(await act(list, 'acknowledge all')).toMatchObject({ done: true }); expect(await at(list)).toMatchObject({ standing: count, 'not acknowledged': 0 })
   expect(await act(list, 'acknowledge all')).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('none of them asks') })
   expect((await look('/')).faults).toBeUndefined()
+}, 60_000)
+
+test('a line that somebody opens is news, and is written down with the time it was opened at', async () => {
+  const { act, at, look, pass } = await running('engineering-grid'), g = '/engineering'
+  await pass(4)
+  expect(await act(`${g}/lines/osm-ac345cb49df196e1`, 'open')).toMatchObject({ done: true })
+  expect(await at(`${g}/balance`)).toMatchObject({ news: expect.stringContaining('was opened.'), 'news-at': 4 })
+  await pass(4)
+  expect((await look(g, 0)).written!.filter(line => (line.variables as Named<Data> | undefined)?.news !== undefined)).toMatchObject([{ time: 4, component: `${g}/balance` }])
 }, 60_000)

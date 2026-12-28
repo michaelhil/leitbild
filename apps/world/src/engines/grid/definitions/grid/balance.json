@@ -5,6 +5,8 @@
   "variables": {
     "frequency": { "means": "Frequency of its largest island by load.", "sort": "number", "unit": "Hz" },
     "lowest-frequency": { "means": "Frequency of the island where it is lowest.", "sort": "number", "unit": "Hz" },
+    "news": { "means": "What happened last in the grid that nobody may miss: what tripped, split off, lost its power, was shed or was opened. A look at the grid tells the earlier ones as lines.", "sort": "text" },
+    "news-at": { "means": "When that was.", "sort": "number", "unit": "s" },
     "generation": { "means": "What is generated.", "sort": "number", "unit": "MW" },
     "demand": { "means": "What is asked for.", "sort": "number", "unit": "MW" },
     "not-served": { "means": "What is asked for and not served.", "sort": "number", "unit": "MW" },
@@ -14,7 +16,7 @@
     "alarms": { "means": "Alarms that hold.", "sort": "number", "unit": "count" }
   },
   "visuals": {
-    "text": { "shows": { "frequency": "frequency", "lowest frequency": "lowest-frequency", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms" } },
+    "text": { "shows": { "frequency": "frequency", "lowest frequency": "lowest-frequency", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms", "news": "news" } },
     "panel": { "opens": "by itself", "shows": { "frequency": "frequency", "lowest frequency": "lowest-frequency", "generation": "generation", "demand": "demand", "not served": "not-served", "reserve": "reserve", "highest loading": "highest-loading", "islands": "islands", "alarms": "alarms" } }
   }
 }
