@@ -1,8 +1,9 @@
 // The 3D view on the real traffic in a session in memory: what it draws is what the looks told, and hands change nothing but what the
 // engine is asked. And the parts of it that need no session: the way between two places, the moment that is drawn, the hands.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Message, type Named, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Answer, type Definition, type Message, type Named, type Session, definitionOver, definitionsInMemory, startSession } from '@leitbild/scenario'
 import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
+import { code as ofDispatch, definitions as toDispatch } from '../../../engines/dispatch/test/tried.ts'
 import { code, files, metres, written } from '../../../engines/traffic/test/definitions.ts'
 import { type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
@@ -266,3 +267,25 @@ test('a body lies with its middle ahead of its place, and is tilted as its engin
   way.hear(1, { ...at, pitch: 2, roll: -4 }), way.hear(2, { ...at, pitch: 4, roll: 4 })
   expect(way.at(1.5)).toEqual({ ...at, pitch: 3, roll: 0 })
 })
+
+test('units of a dispatch are drawn where they say they are, before any time passes, and turned the way they go or went last', async () => {
+  const { session } = await startSession({ definitions: toDispatch(), code: ofDispatch, name: 'units', by: 'person one', scenario: 'halden-emergency' }), view = createShown()
+  const page = pageOf(session!, 'person one'), watch = await page.take('/instructor'), store = toDispatch(), known = new Map<string, Definition>()
+  /** With everything of the definitions it is of, as the client gives it to a page. */
+  const whole = async (name: string): Promise<Definition> => { const own = await store.read(name) as Definition; return own.of === undefined ? own : definitionOver(await whole(own.of), own) }
+  for (const { of } of watch.components.values()) if (of !== undefined) known.set(of, await whole(of))
+  const units = [...watch.components.values()].filter(({ variables }) => variables?.lamps !== undefined).map(({ name }) => name)
+  expect(units).toHaveLength(10)
+  for (const name of units) { const { lon, lat } = placeOf(watch, name); expect([typeof lon, typeof lat]).toEqual(['number', 'number']) }
+  view.hear(watch.components, known, watch.time, 1)
+  expect(view.at(2).map(({ name }) => name).sort()).toEqual([...units].sort())
+  const patrol = units.find(name => name.endsWith('/patrol-1'))!, its = (what: string) => watch.components.get(patrol)!.variables![what]
+  const drawn = (now: number): Place => view.at(now)!.find(({ name }) => name === patrol)!.place
+  expect(await page.session.request('/instructor', '/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
+  expect(await page.session.request('/instructor', patrol, 'order', { stops: { list: [{ lon: 11.4, lat: 59.126 }] } })).toMatchObject({ done: true })
+  for (let k = 0; k < 600 && its('does') !== 'holding'; k++) { await session!.pass(1); view.hear(watch.components, known, watch.time, k + 3) }
+  // It stands, and its place says no turn any more: its heading does.
+  expect(its('does')).toBe('holding'); expect(its('heading')).toEqual(expect.any(Number)); expect(its('heading')).not.toBe(0)
+  expect(placeOf(watch, patrol)).not.toHaveProperty('turn')
+  expect(drawn(1e4).turn).toBe(-(its('heading') as number))
+}, 20_000)

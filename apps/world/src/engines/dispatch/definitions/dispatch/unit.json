@@ -107,7 +107,7 @@
   },
   "visuals": {
     "map": { "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way" }, "colour": "#1f6f8b" },
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
     "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
   },
