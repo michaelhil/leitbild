@@ -1,6 +1,7 @@
 // The address of the page says all it shows, so it can be sent to another person: a scenario to start, or a session with a role and a view.
 
 import { isPart, readComponentName, readDefinitionName } from '@leitbild/scenario'
+import { type Inside, offeringInside } from '@leitbild/view'
 
 export type Address = {
   readonly guide?: true
@@ -10,9 +11,13 @@ export type Address = {
   readonly role?: string
   /** The folder of a view. */
   readonly view?: string
+  /** The role from which the picture from inside a vehicle is taken, which stands beside the view, and the component it goes along with. */
+  readonly inside?: string
+  readonly component?: string
 }
 const isDefinition = (name: string): boolean => readDefinitionName(name) !== undefined
-const isRole = (name: string): boolean => {
+/** Whether it is the full name of something in a session, as a role is. */
+const isInSession = (name: string): boolean => {
   const read = readComponentName(name)
   return read?.full === true && read.parts.length > 0 && read.variable === undefined
 }
@@ -23,11 +28,12 @@ export const readAddress = (search: string): Address => {
     const text = said.get(name)
     return text !== null && is(text) ? text : undefined
   }
-  const scenario = read('scenario', isDefinition), session = read('session', isPart), role = read('role', isRole), view = read('view', isPart)
+  const scenario = read('scenario', isDefinition), session = read('session', isPart), role = read('role', isInSession), view = read('view', isPart), inside = read('inside', isInSession), component = read('component', isInSession)
   if (said.has('guide')) return { guide: true }
   return {
     ...(session !== undefined ? { session } : scenario !== undefined ? { scenario } : {}),
     ...(role === undefined ? {} : { role }), ...(view === undefined ? {} : { view }),
+    ...(session === undefined || inside === undefined ? {} : { inside, ...(component === undefined ? {} : { component }) }),
   }
 }
 /** The colours an address says; without them the page is light, and a view goes by the browser. */
@@ -46,6 +52,17 @@ export const writeAddress = ({ guide, ...said }: Address): string => {
  *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */
 export const norwayAddress = (page: string, session: string, role: { readonly name: string; readonly 'at most'?: number | null | undefined }): string =>
   `${page}?session=${encodeURIComponent(session)}${role['at most'] === 1 ? '' : `&role=${encodeURIComponent(role.name).replaceAll('%2F', '/')}`}`
+/** The word by which that page is told that it stands in a frame of this one, and draws only the picture. */
+const FRAMED = 'framed'
+/** Where that page shows the picture from inside a vehicle, in a frame of this page. There it is let in as the same person, so the role goes along
+ *  also where only one may have it: this person has it already. */
+export const insideAddress = (page: string, session: string, { role, component }: Inside): string =>
+  `${page}?${Object.entries({ session, role, ...(component === undefined ? {} : { component }) }).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')}&${FRAMED}`
+/** What an address says of that picture, and the picture as it stands in one. */
+export const insideIn = ({ inside, component }: Address): Inside | undefined => (inside === undefined ? undefined : { role: inside, ...(component === undefined ? {} : { component }) })
+export const ofInside = (from: Inside | undefined): Pick<Address, 'inside' | 'component'> => (from === undefined ? {} : { inside: from.role, ...(from.component === undefined ? {} : { component: from.component }) })
+/** What a view asked for, where all of it are names. */
+export const namesIn = (from: Inside | undefined): Inside | undefined => (from !== undefined && isInSession(from.role) && (from.component === undefined || isInSession(from.component)) ? from : undefined)
 /** The names of the views this page leads to. `ordinary`: the one an address opens that names none. */
 export type Views = { readonly ordinary: string; readonly in3d: string }
 /** From the view that shows to the other one: the same session, from the same role. */
@@ -53,5 +70,8 @@ export const otherView = (views: Views, { view, session, role }: { readonly view
   const is3d = view === views.in3d
   return { words: is3d ? 'In the ordinary view' : 'In 3D', address: writeAddress({ session, ...(role === undefined ? {} : { role }), view: is3d ? views.ordinary : views.in3d }) }
 }
-/** Where a view shows a session from a role. */
-export const viewAddress = (view: string, session: string, role: string): string => `/views/${encodeURIComponent(view)}/${writeAddress({ session, role })}`
+/** Where a view shows a session from a role. `offers`: this page can show the picture from inside a vehicle beside it, and the view is told so. */
+export const viewAddress = (view: string, session: string, role: string, offers = false): string => {
+  const address = `/views/${encodeURIComponent(view)}/${writeAddress({ session, role })}`
+  return offers ? offeringInside(address) : address
+}
