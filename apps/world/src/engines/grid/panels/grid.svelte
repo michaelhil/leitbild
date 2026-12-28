@@ -4,15 +4,14 @@
   import Outages from '../Outages.svelte'
   import Overview from '../Overview.svelte'
   import Stages from '../Stages.svelte'
-  import { frequencyOf, happenedIn } from '../seen.ts'
+  import { alarmsInWords, frequencyOf, happenedIn } from '../seen.ts'
 
   /** The desk of a grid: its frequency, always in sight, and below it one of its parts: how the grid is, its alarms, what it would not stand, or its load shedding. */
   const given: PanelGiven = $props()
   const frequency = $derived(frequencyOf(given)), happened = $derived(happenedIn(given))
-  const alarms = $derived(given.all.get(`${given.held.name}/alarms`)?.variables), unseen = $derived(Number(alarms?.['not acknowledged'] ?? 0))
   type Part = 'overview' | 'alarms' | 'outages' | 'stages'
   const parts = $derived<readonly (readonly [part: Part, says: string])[]>([
-    ['overview', 'Overview'], ['alarms', `Alarms: ${Number(alarms?.standing ?? 0)}${unseen > 0 ? `, ${unseen} not acknowledged` : ''}`], ['outages', 'If a line is lost (N-1)'], ['stages', 'Load shedding'],
+    ['overview', 'Overview'], ['alarms', alarmsInWords(given.all, given.held.name)], ['outages', 'If a line is lost (N-1)'], ['stages', 'Load shedding'],
   ])
   let part = $state<Part>('overview')
 </script>
