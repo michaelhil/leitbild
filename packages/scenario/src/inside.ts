@@ -2,10 +2,10 @@
 // given this. When the session rests, all of it goes, and is made again from what was written (78).
 
 import type { Copy } from './copy.ts'
-import type { EngineRequest, Requested } from './engine.ts'
+import type { Computed, EngineRequest, Requested } from './engine.ts'
 import type { Data, Named } from './data.ts'
-import { type Answer, type Limits, type Line, type SessionForm, type Use } from './form.ts'
-import type { Given, Told } from './given.ts'
+import { type Answer, type Limits, type Line, type SessionForm, type Use, type WhenLeft } from './form.ts'
+import type { Given, RequestSent, Told } from './given.ts'
 import type { LogLines } from './lines.ts'
 import { readAgent } from './names.ts'
 import type { Undone } from './undone.ts'
@@ -13,11 +13,8 @@ import type { Reader, Who } from './whole.ts'
 
 /** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
 export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string }
-/** What an engine gave that is carried out only once the change is settled: lines, later refusals, requests. */
-export type Later = {
-  readonly engine: string; readonly time: number; readonly writes: Named<Named<Data>>; readonly cuts?: number
-  readonly refuses: readonly (Requested & { readonly why: string; readonly instead?: string })[]; readonly requests: readonly EngineRequest[]
-}
+/** What an engine gave, of which lines, later refusals and requests are carried out only once the change is settled. */
+export type Later = { readonly engine: string; readonly time: number; readonly gave: Computed }
 /** `before`: what was last told, by full name. */
 export type OpenLook = {
   readonly who: Who; readonly role: string; readonly component: string; readonly told: Told; before: ReadonlyMap<string, ToldOnce>;
@@ -29,10 +26,10 @@ export type OpenLook = {
 }
 /** One component as it was told: from which copy of it, and what. */
 export type ToldOnce = { readonly here: unknown; readonly shape: number; readonly use: Use }
-export type OpenRequest = {
-  readonly who: Who; readonly from: string; readonly component: string; readonly action: string; readonly once: string
-  with: Named<Data>; answer: Answer; through?: string; request?: Requested
-}
+/** What carrying out a request gave beside its answer: where a link passed it on to, as which request, and which engine did it. */
+export type CarriedOut = { readonly answer: Answer; readonly through?: string; readonly request?: Requested; readonly carriedBy?: string }
+/** The latest that was sent with it and carried out. */
+export type OpenRequest = { readonly who: Who; readonly sent: RequestSent & { readonly from: string }; readonly done: CarriedOut }
 export type Inside = {
   readonly given: Given; readonly name: string; readonly reader: Reader; readonly copy: Copy; readonly logs: LogLines
   readonly startedBy: string
@@ -75,6 +72,4 @@ export const comes = (on: Inside, role: string | undefined, by: string): void =>
   if (readAgent(by)?.is !== 'engine') on.left = 0
   if (role !== undefined) on.lastFrom.set(`${role}\n${by}`, on.real)
 }
-const WHEN_LEFT = { it: 'rests', after: 30 } as const
-export const whenLeft = (on: Inside): { readonly it: 'rests' | 'runs on' | 'ends'; readonly after: number } =>
-  ({ it: on.says['when left']?.it ?? WHEN_LEFT.it, after: on.says['when left']?.after ?? WHEN_LEFT.after })
+export const whenLeft = (on: Inside): Required<WhenLeft> => ({ it: 'rests', after: 30, ...on.says['when left'] })

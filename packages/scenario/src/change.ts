@@ -1,9 +1,9 @@
 // One change of the copy, whole or not at all: it is made, checked, tried on the engines it touches, and stays; or everything is as it
 // was (36, 103).
 
-import { leadsNowhere, namesWrongIn, wrongIn } from './check.ts'
-import type { InCopy, Wrong } from './copy.ts'
-import { same } from './data.ts'
+import { leadsNowhere, namesWrongIn, tooMuch, wrongIn } from './check.ts'
+import type { Copy, InCopy, Wrong } from './copy.ts'
+import { same, saidOf, without } from './data.ts'
 import type { AnswerFault, Definition, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
 import { byName, carryLater, computeOnce, end, give, gone, roomFor, running, started, startEngine } from './engines.ts'
@@ -18,13 +18,6 @@ import type { Over } from './undone.ts'
 /** What the change brought about beside what was requested (99). */
 export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[];
   readonly faults: readonly AnswerFault[] }
-export type Changing = {
-  readonly tried: boolean; readonly sees: Sees
-  /** Called once, when the change stays. */
-  readonly settled?: () => void
-  /** Asked once it is made: whether it is what the session itself was. Then what leads nowhere led nowhere then, and is told and not refused. */
-  readonly wasSo?: () => boolean
-}
 export const isRefused = (x: object): x is Refused => 'done' in x && x.done === false
 /** One refusal of everything that is wrong, with every fault the role may be told. */
 export const refusedFor = (sees: Sees, wrong: readonly Wrong[], instead = 'Mend what "faults" names, and send it again.'): Refused => {
@@ -32,11 +25,16 @@ export const refusedFor = (sees: Sees, wrong: readonly Wrong[], instead = 'Mend 
   return { ...no(wrong[0]?.because ?? 'data', why === '' ? 'Something this role may not see is against it.' : why, instead),
     ...(faults.length > 0 ? { faults } : {}) }
 }
+/** The first change among these that gives more than the requesting role has, refused; each with what it was. */
+export const overIn = (copy: Copy, rights: Rights, all: readonly (readonly [now: InCopy, was: InCopy | undefined])[], instead: string): Refused | undefined => {
+  for (const [now, was] of all) { const over = tooMuch(copy, rights, now, was); if (over !== undefined) return refusedFor(() => true, [over], instead) }
+  return undefined
+}
 export const engineName = (sees: Sees, engine: string): string => (sees(engine) ? `The engine ${engine}` : 'The engine that moves it')
 
-export const change = async (on: Inside, does: () => Promise<Refused | undefined>, { tried, sees, settled, wasSo }: Changing):
-  Promise<Refused | Changed> => {
-  const { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits, undone } = on,
+/** `settled`: called once, when the change stays. */
+export const change = async (doing: Doing, tried: boolean, does: () => Promise<Refused | undefined>, settled: () => void): Promise<Refused | Changed> => {
+  const { on, rights: { sees } } = doing, { copy } = on, journal = copy.begin(), before = nearIn(copy), nowhere = leadsNowhere(copy), { time, speed, says, limits, undone } = on,
     waits = on.later.length
   let asked: string[] = []
   const undo = async (): Promise<void> => {
@@ -47,10 +45,9 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
     // Those that computed on what is not so any more compute once more on what was. What they give then is as it was.
     for (const name of asked) if (running(on, name) !== undefined) await computeOnce(on, name, copy.get(name)!.engine!['computed to'])
   }
-  const refuse = async (refusal: Refused): Promise<Refused> => { await undo(); return refusal }
-  const refusal = await does()
-  if (refusal !== undefined) return refuse(refusal)
-  const names = [...journal.before.keys()].filter(name => copy.has(name)), isAsItWas = wasSo?.() === true, wrong = isAsItWas ? [] : wrongIn(copy, names)
+  const refuse = async (refusal: Refused): Promise<Refused> => { await undo(); return refusal }, not = await does()
+  if (not !== undefined) return refuse(not)
+  const names = [...journal.before.keys()].filter(name => copy.has(name)), isAsItWas = doing.wasSo === true, wrong = isAsItWas ? [] : wrongIn(copy, names)
   if (wrong.length > 0) return refuse(refusedFor(sees, wrong))
 
   const starts = names.filter(name => { const here = copy.get(name)!; return here.engine !== undefined && here.engine.stands === undefined
@@ -89,7 +86,7 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
   journal.stay()
   for (const name of asked) running(on, name)!.told = on.count
   await end(on, gone(on, journal.before))
-  settled?.()
+  settled()
   carryLater(on)
   return changed
 }
@@ -98,7 +95,7 @@ const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !
   && (['of', 'at', 'link', 'connected', 'contains', 'parameters', 'variables', 'role', 'definition'] as const).every(name => a[name] === b[name])
 
 /** Who requests a change, from a role with these rights. `leftOut`: something of what was is not told, since the role may not see it.
- *  `wasSo`: the session is set back to what it kept of itself (76). */
+ *  `wasSo`: the session is set back to what it kept of itself (76): what leads nowhere led nowhere then, and is told and not refused. */
 export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true; wasSo?: true
   /** It is a `set`: what is for an engine alone (39) is set, and told in no answer and in no line. */
   readonly sets?: boolean
@@ -108,10 +105,10 @@ export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: R
   over?: Over }
 /** What a component was, as the role that changes it is told (48). `isKept`: it goes into what the session keeps, and what is for an engine too. */
 export const wasTold = (doing: Doing, here: InCopy, was: Use, isKept = false): Use => {
-  const all = Object.entries(was.variables ?? {}), hidden = doing.sets && !isKept ? forEngine(here.definition) : [], open = all.filter(([name]) => !hidden.includes(name))
-  const { variables: _all, ...rest } = was, less: Use = open.length === all.length ? was : open.length === 0 ? rest : { ...rest, variables: Object.fromEntries(open) }
+  const { variables: all = {}, ...rest } = was, hidden = doing.sets && !isKept ? forEngine(here.definition) : [], open = without(all, hidden)
+  const isLess = hidden.some(name => Object.hasOwn(all, name)), less: Use = !isLess ? was : same(open, {}) ? rest : { ...rest, variables: open }
   const told = seenUse(here, less, doing.rights.sees)
-  if (!same(told, less) || all.some(([name, x]) => x !== null && hidden.includes(name))) doing.leftOut = true
+  if (!same(told, less) || hidden.some(name => (saidOf(all, name) ?? null) !== null)) doing.leftOut = true
   return told
 }
 export type Did = { readonly now: Use | null; readonly was: (Use & { readonly name?: string }) | null; readonly told?: string

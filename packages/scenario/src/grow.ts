@@ -1,12 +1,13 @@
 // From a use to components in a copy: its definition whole, what the use says differs, and everything it contains in turn (15 to 20).
 // Data is checked here, where it enters (6). What only the copy can tell is checked in check.ts.
 
-import { type InCopy, type Wrong, takesNot } from './copy.ts'
+import { type InCopy, type Wrong, roleWith, takesNot } from './copy.ts'
 import { type Data, type Fault, type Named, saidOf, tidy } from './data.ts'
+import { namesIn } from './definitions.ts'
 import { type Definition, type Limits, type Line, type Use, checkVariableAt } from './form.ts'
 import { inScenario, isOfItself } from './names.ts'
 import { type Spec, fits, withIs, withoutLimits } from './spec.ts'
-import { type Reader, type Who, type Whole, containsOver, laid } from './whole.ts'
+import { type Reader, type Who, type Whole, containsOver, laid, useOver } from './whole.ts'
 
 export type Growing = {
   readonly reader: Reader
@@ -18,6 +19,8 @@ export type Growing = {
   readonly brings?: boolean
   /** A session that rested goes on: who has taken a role, and which engine stands, is as it was (78). */
   readonly goesOn?: boolean
+  /** What this session kept of itself or of what it took out: the use is laid over it. Limits do not hold it, and it may name what `who` may not. */
+  readonly from?: Definition
   readonly limits?: Limits
   /** How many components the session holds already. */
   readonly already?: number
@@ -41,7 +44,7 @@ export const variableFaults = (specs: Named<Spec> | undefined, name: string, x: 
 }
 
 /** A definition a session wrote says what is now so as `is` of each: read back as a use of the definition it is of. */
-export const asUse = (kept: Definition): Use => {
+const asUse = (kept: Definition): Use => {
   const isOf = (specs: Named<Spec> | undefined): Named<Data> | undefined =>
     specs && Object.fromEntries(Object.entries(specs).map(([name, spec]) => [name, spec.is ?? null]))
   return tidy<Use>({
@@ -61,7 +64,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   const refuse = (component: string, why: string, because?: Wrong['because']): void =>
     void refused.push({ component, why, ...(because ? { because } : {}) })
   const whole = async (of: string): Promise<Whole | string> => {
-    const found = wholes.get(of) ?? await by.reader.whole(of, by.who)
+    const found = wholes.get(of) ?? await by.reader.whole(of, by.from ? undefined : by.who)
     wholes.set(of, found)
     return found
   }
@@ -69,15 +72,11 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   const startWith = (component: string, what: 'parameters' | 'variables', specs: Named<Spec> = {}, said: Named<Data> = {}, uses: readonly Text[] = []): Named<Data> => {
     const out = withIs(specs)
     for (const [name, x] of Object.entries(said)) {
-      const spec = saidOf(specs, name), faults: Fault[] = []
-      if (spec === undefined && !(what === 'variables' && name === 'at')) {
-        refuse(component, `it says "${name}" under ${what}, and its definition has no such name`)
-        continue
-      }
-      if (x !== null && what === 'parameters') fits(spec!, x, name, faults)
+      const isVariable = what === 'variables', kept = uses.find(({ says }) => saidOf(says.variables, name) !== undefined)?.kept
+      const faults = isVariable || saidOf(specs, name) !== undefined ? variableFaults(specs, name, x, kept) : undefined
+      if (faults === undefined) { refuse(component, `it says "${name}" under ${what}, and its definition has no such name`); continue }
       // What an engine computed is held to its sort when it gives it, and not again when a session goes on. Of several texts the first that says it counts.
-      for (const fault of what === 'parameters' ? faults : by.goesOn ? [] : variableFaults(specs, name, x, uses.find(({ says }) => saidOf(says.variables, name) !== undefined)?.kept) ?? [])
-        refuse(component, `${fault.in}: ${fault.why}`)
+      if (!isVariable || !by.goesOn || !kept) for (const fault of faults) refuse(component, `${fault.in}: ${fault.why}`)
       if (x === null && what === 'parameters') delete out[name]
       else out[name] = x
     }
@@ -124,15 +123,13 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
           'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
         stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
       }),
-      role: role && tidy({
-        for: role.for ?? [], sees: role.sees ?? [], requests: role.requests ?? [], changes: role.changes ?? [],
-        'when left': role['when left'] ?? undefined, 'at most': role['at most'] ?? undefined, 'taken by': by.goesOn ? role['taken by'] ?? [] : [],
-      }),
+      role: role && roleWith(role, by.goesOn ? role['taken by'] ?? [] : []),
     })
     here[at] = put
     return put
   }
-  const said = await by.reader.numbered(use)
-  await place(name, said, [{ says: said, kept: false }], [], name === '/' ? 0 : name.split('/').length - 1, root)
+  const below = by.from && asUse(by.from), said = await by.reader.numbered(useOver(below, use)!), texts = [{ says: use, kept: false }, ...(below ? [{ says: below, kept: true }] : [])]
+  if (below && by.who) for (const of of namesIn(use)) { const not = await by.reader.whole(of, by.who); if (typeof not === 'string') refuse(name, not, 'name') }
+  await place(name, said, texts, [], name === '/' ? 0 : name.split('/').length - 1, root)
   return { here: here.filter(one => one !== undefined), refused, told, written }
 }

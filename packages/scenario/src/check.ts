@@ -1,45 +1,38 @@
 // What only the whole copy can tell to be wrong. A start, a keep and every change check the same, with the same words (71).
 
 import { type Copy, type InCopy, type Wrong } from './copy.ts'
-import { type Named, same, saidOf } from './data.ts'
+import { type Named, once, same, saidOf } from './data.ts'
 import { type FileForm, inList } from './form.ts'
 import { isIn, scenarioOf, withNoVariable } from './names.ts'
 import { from, linkedTo, moves, nearIn, through } from './near.ts'
 import { type Rights, namesIn, places } from './rights.ts'
 import { sortOf } from './spec.ts'
 
-/** A name in a parameter that leads nowhere (11): no component is there, or it has no such variable. */
-const namesNowhere = (copy: Copy, here: InCopy): Wrong[] => namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name)
-  ?? '/').flatMap(({ under, to }) => {
-  const component = withNoVariable(to), there = copy.get(component), variable = to.slice(component.length + 1)
-  if (there === undefined) return [{ component: here.name, to: component,
-    why: `its parameter "${under}" names ${component}, and no component is there`,
-    less: `its parameter "${under}" names a component that is not there` }]
-  if (variable === '' || variable === 'at' || saidOf(there.definition.variables, variable) !== undefined) return []
-  return [{ component: here.name, to: component, why: `its parameter "${under}" names ${to}, and ${there.of} has no variable "${variable}"`,
-    less: `its parameter "${under}" names a variable that is not there` }]
-})
-const nowhere = new WeakMap<Copy, { readonly shape: number; readonly wrong: readonly Wrong[] }>()
-/** What leads nowhere now: links, connections and places, which a session may have, and names, which it has where a component was taken out. */
-export const leadsNowhere = (copy: Copy): readonly Wrong[] => {
-  const found = nowhere.get(copy)
-  if (found?.shape === copy.shape) return found.wrong
-  const wrong = [...copy.all()].flatMap((here): Wrong[] => [
-    ...(here.link !== undefined && linkedTo(copy, here) === undefined
-      ? [{ component: here.name, to: from(here, here.link.to) ?? '/', why: `its link leads to ${here.link.to}, and no component is there`,
-        less: 'its link leads nowhere' }] : []),
-    ...here.connected.filter(name => !copy.has(from(here, name) ?? '')).map(name =>
-      ({ component: here.name, to: from(here, name) ?? '/', why: `it is connected with ${name}, and no component is there`,
-        less: 'it is connected with a component that is not there' })),
-    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).filter(place =>
-      !copy.has(from(here, place) ?? '')).map(place =>
-      ({ component: here.name, to: from(here, place) ?? '/', why: `"${place}" in its list "${list}" names a place with nothing there`,
-        less: `a place in its list "${list}" has nothing there` }))),
-    ...namesNowhere(copy, here),
-  ])
-  nowhere.set(copy, { shape: copy.shape, wrong })
-  return wrong
+/** Why a full name leads nowhere (11): no component is there, or it has no such variable, but those that `has` says. */
+export const nameNowhere = (copy: Copy, to: string): { readonly component: string; readonly why: string; readonly less: string; readonly has?: string } | undefined => {
+  const [component, variable] = to.split('.') as [string, string | undefined], there = copy.get(component)
+  if (there === undefined) return { component, why: `names ${component}, and no component is there`, less: 'names a component that is not there' }
+  if (variable === undefined || variable === 'at' || saidOf(there.definition.variables, variable) !== undefined) return undefined
+  return { component, why: `names ${to}, and ${there.of} has no variable "${variable}"`, less: 'names a variable that is not there',
+    has: Object.keys(there.definition.variables ?? {}).join(', ') || 'none' }
 }
+const namesNowhere = (copy: Copy, here: InCopy): Wrong[] => namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name) ?? '/').flatMap(({ under, to }) => {
+  const not = nameNowhere(copy, to), its = `its parameter "${under}"`
+  return not === undefined ? [] : [{ component: here.name, to: not.component, why: `${its} ${not.why}`, less: `${its} ${not.less}` }]
+})
+/** What leads nowhere now: links, connections and places, which a session may have, and names, which it has where a component was taken out. */
+export const leadsNowhere = once((copy: Copy): readonly Wrong[] => [...copy.all()].flatMap((here): Wrong[] => {
+  const nothingAt = (name: string, why: string, less: string): Wrong[] => { const to = from(here, name); return copy.has(to ?? '') ? []
+    : [{ component: here.name, to: to ?? '/', why, less }] }
+  return [
+    ...(here.link ? nothingAt(here.link.to, `its link leads to ${here.link.to}, and no component is there`, 'its link leads nowhere') : []),
+    ...here.connected.flatMap(name =>
+      nothingAt(name, `it is connected with ${name}, and no component is there`, 'it is connected with a component that is not there')),
+    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).flatMap(place =>
+      nothingAt(place, `"${place}" in its list "${list}" names a place with nothing there`, `a place in its list "${list}" has nothing there`))),
+    ...namesNowhere(copy, here),
+  ]
+}), copy => copy.shape)
 
 const linkWrong = (copy: Copy, here: InCopy): string | undefined => {
   if (here.engine !== undefined) return 'an engine is not linked'
@@ -77,11 +70,10 @@ const linkWrong = (copy: Copy, here: InCopy): string | undefined => {
 const filesWrong = (copy: Copy): Wrong[] => {
   const read = new Map<string, FileForm & { readonly by: string }>(), wrong: Wrong[] = [], met = new Set<object>()
   const engines = nearIn(copy).engines.map(name => copy.get(name)!)
-  for (const engine of engines) for (const { file, checksum, list } of engine.engine!.files) {
-    const other = read.get(file)
-    if (other !== undefined && other.checksum !== checksum)
-      wrong.push({ component: engine.name, why: `its file ${file} has the checksum ${checksum}, and for ${other.by} it has ${other.checksum}` })
-    else read.set(file, { file, checksum, ...(list && { list }), by: engine.of })
+  for (const { name, of, engine } of engines) for (const one of engine!.files) {
+    const other = read.get(one.file)
+    if (other === undefined || other.checksum === one.checksum) read.set(one.file, { ...one, by: of })
+    else wrong.push({ component: name, why: `its file ${one.file} has the checksum ${one.checksum}, and for ${other.by} it has ${other.checksum}` })
   }
   const lists = [...read.values()].filter(one => one.list), byItself = (component: string, file: string): void => {
     for (const list of lists) if (inList(list, file) !== undefined)
@@ -139,9 +131,9 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
     if (actions.some(name => { const there = copy.get(to); return there === undefined
       || through(copy, here, 'actions', name) !== undefined }) && !rights.requests(to)) return over(to, 'request anything of')
   }
-  for (const name of here.connected) {
-    const to = was?.connected.includes(name) ? name : from(here, name)
-    if (!was?.connected.includes(name) && (to === undefined || !rights.sees(to))) return over(to ?? name, 'see')
+  for (const name of here.connected) if (!was?.connected.includes(name)) {
+    const to = from(here, name)
+    if (to === undefined || !rights.sees(to)) return over(to ?? name, 'see')
   }
   if (here.parameters !== was?.parameters) {
     const before = was === undefined ? [] : namesIn(was.definition.parameters, was.parameters, scenarioOf(was.name) ?? '/').map(one => one.to)

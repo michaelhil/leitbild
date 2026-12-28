@@ -1,7 +1,7 @@
 // A definition whole: with everything of the definitions it is of (7), and only for whom it is (9, 70).
 // And a use laid over what was said before it, which is how a scenario says only what differs (16, 17).
 
-import { type Named, saidOf, tidy } from './data.ts'
+import { type Named, inOneText, saidOf, tidy } from './data.ts'
 import { type Definitions, namesIn, naming } from './definitions.ts'
 import { type Definition, type Use, checkDefinition, usedTwice } from './form.ts'
 import type { Agent } from './given.ts'
@@ -10,9 +10,8 @@ import { plainName, readAgent } from './names.ts'
 /** Who an agent is in a session: as lines write it, and the name its own definitions lie under (84). */
 export type Who = { readonly agent: string; readonly keeps?: string }
 export const whoOf = (agent: Agent): Who => {
-  const written = typeof agent === 'string' ? agent : agent.agent, read = readAgent(written)
-  const keeps = read?.is === 'person' ? read.name : read?.is === 'ai' && typeof agent !== 'string' ? agent.for : undefined
-  return keeps === undefined ? { agent: written } : { agent: written, keeps }
+  const { agent: written, for: person } = typeof agent === 'string' ? { agent } : agent, read = readAgent(written)
+  return tidy<Who>({ agent: written, keeps: read?.is === 'person' ? read.name : read?.is === 'ai' ? person : undefined })
 }
 
 /** `ofs`: the names, with no numbers, of the definition and of every definition it is of: an engine that moves one moves it (7). */
@@ -29,15 +28,18 @@ export type Reader = {
 
 export const laid = <T extends object>(below: T | undefined, above: T | undefined): T | undefined =>
   (below === undefined ? above : above === undefined ? below : { ...below, ...above })
+const LAID = ['properties', 'parameters', 'variables', 'actions', 'visuals', 'engine', 'role', 'session'] as const
+type Says = { readonly [name in (typeof LAID)[number]]?: object } & { readonly contains?: Named<Use | null> }
+/** Everything one text says, over everything another does: what stands under each of these names is laid together name by name. */
+const allOver = <T extends Says>(below: Says, above: T): T => tidy<T>({
+  ...below, ...above, ...Object.fromEntries(LAID.map(name => [name, laid(below[name], above[name])])),
+  contains: below.contains === undefined && above.contains === undefined ? undefined : containsOver(below.contains, above.contains),
+})
 /** What a use says, laid over what was said before: what it names again differs, null is "not there", and another `of` is a new
  *  copy (16, 17). Both say the numbers of their definitions, or neither does. */
 export const useOver = (before: Use | null | undefined, use: Use | null): Use | null =>
   use === null || before === null || before === undefined || (use.of !== undefined && use.of !== before.of) ? use
-  : tidy<Use>({
-    ...before, ...use, parameters: laid(before.parameters, use.parameters), variables: laid(before.variables, use.variables),
-    role: laid(before.role, use.role), engine: laid(before.engine, use.engine),
-    contains: use.contains === undefined ? before.contains : containsOver(before.contains, use.contains),
-  })
+  : allOver(before, use)
 export const containsOver = (before: Named<Use | null> = {}, said: Named<Use | null> = {}): Named<Use | null> =>
   Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(said)])].map(name =>
     [name, Object.hasOwn(said, name) ? useOver(saidOf(before, name), said[name]!) : before[name]!]))
@@ -45,12 +47,7 @@ export const containsOver = (before: Named<Use | null> = {}, said: Named<Use | n
 /** A definition, with everything of the whole one it is of (7). */
 export const definitionOver = (below: Definition, said: Definition): Definition => {
   const { written: _written, for: _for, kept: _kept, ...passed } = below
-  return tidy<Definition>({
-    ...passed, ...said, properties: laid(below.properties, said.properties), parameters: laid(below.parameters, said.parameters),
-    variables: laid(below.variables, said.variables), actions: laid(below.actions, said.actions), visuals: laid(below.visuals, said.visuals),
-    engine: laid(below.engine, said.engine), role: laid(below.role, said.role), session: laid(below.session, said.session),
-    contains: below.contains === undefined && said.contains === undefined ? undefined : containsOver(below.contains, said.contains),
-  })
+  return allOver(passed, said)
 }
 
 /** Whether a definition is for an agent that keeps under this name: one of a session for that session, one of an agent for that agent and for those it names (9, 70). */
@@ -75,7 +72,7 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
     if (found !== undefined) return found
     if (chain.includes(own)) return `the definition ${own} is of itself`
     const { faults } = checkDefinition(raw)
-    if (faults !== undefined) return `the definition ${raw.name} is not as the form says: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`
+    if (faults !== undefined) return `the definition ${raw.name} is not as the form says: ${inOneText(faults)}`
     const said = await numbered(raw)
     if (said.of === undefined) return { definition: said, ofs: [own], all: [said] }
     const baseSaid = await read(said.of)

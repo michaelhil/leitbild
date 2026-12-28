@@ -1,10 +1,10 @@
 // What is written down: the lines of a session in one count, and those of its logs (62 to 65, 67).
 
 import type { InCopy } from './copy.ts'
-import { saidOf, tidy } from './data.ts'
-import type { Requested } from './engine.ts'
+import { firstPlace, saidOf, tidy } from './data.ts'
 import type { Line } from './form.ts'
-import type { Inside } from './inside.ts'
+import type { RequestSent } from './given.ts'
+import type { CarriedOut, Heard, Inside } from './inside.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { type Sees, fullNames, lineTold } from './rights.ts'
 import { withIs } from './spec.ts'
@@ -25,11 +25,7 @@ export type LogLines = {
   drop(log?: string): void
 }
 /** The first line with a number above `n`, in a list in the order of numbers. */
-const after = (lines: readonly Line[], n: number): number => {
-  let least = 0, most = lines.length
-  while (least < most) { const middle = (least + most) >> 1; if (lines[middle]!.n > n) most = middle; else least = middle + 1 }
-  return least
-}
+const after = (lines: readonly Line[], n: number): number => firstPlace(lines.length, place => lines[place]!.n > n)
 /** The lines of logs in memory. What is added and cut is carried out when the log is read next: so a list that was read holds
  *  until then, and is never copied. */
 export const logLinesInMemory = (): LogLines => {
@@ -98,29 +94,22 @@ export const toldOne = (on: Inside, line: Line, role: InCopy, sees: Sees): Line 
 export const chosen = ({ undone, time }: Inside, lines: readonly Line[], how: 'all' | 'none' | number): readonly Line[] =>
   how === 'all' ? lines : how === 'none' ? [] : lines.filter(line => line.time >= time - how && undoneBy(undone, line.n) === undefined)
 
-/** Writes one line of the session, with the next number. */
-export const addLine = (on: Inside, line: Omit<Line, 'n' | 'time'>, time = on.time): Line => {
-  const whole = tidy<Line>({ n: next(on), time, ...line } as Line)
-  on.lines.push(whole)
+/** Writes a request and its answer as one line of the session, with the next number. Engines read of it, with full names in what was sent; a
+ *  request that a link passed on they read of both components. */
+export const addLine = (on: Inside, by: string, sent: RequestSent, { answer, through, request, carriedBy }: CarriedOut, time = on.time): Line => {
+  const { component, from, action, once, tried } = sent, specs = saidOf(on.copy.get(component)?.definition.actions, action)?.with
+  const line = tidy<Line>({ n: next(on), time, component, by, from, action, with: sent.with ?? {}, answer, once, tried, through })
+  on.lines.push(line)
   cutLogs(on)
-  return whole
-}
-/** What engines read of a line, with full names in what was sent. A request that a link passed on they read of both components. */
-export const heardOf = (on: Inside, line: Line, more: { readonly carriedBy?: string; readonly request?: Requested }): void => {
-  if (line.tried || line.action === undefined || line.answer === undefined) return
-  const here = on.copy.get(line.component), answer = line.answer, tells = answer.done ? answer.tells : undefined,
-    specs = saidOf(here?.definition.actions, line.action)?.with
-  const one = {
-    n: line.n, action: line.action, done: answer.done, component: line.component,
-    with: more.request?.component === line.component ? more.request.with : fullNames(specs, withIs(specs, line.with),
-      scenarioOf(line.component) ?? '/'),
-    ...(line.from === undefined ? {} : { from: line.from }), ...(tells === undefined ? {} : { tells }),
-      ...(more.carriedBy === undefined ? {} : { carriedBy: more.carriedBy }),
-  }
+  if (tried) return line
+  const one = tidy<Heard>({
+    n: line.n, action, done: answer.done, component, from, tells: answer.done ? answer.tells : undefined, carriedBy,
+    with: request?.component === component ? request.with : fullNames(specs, withIs(specs, sent.with), scenarioOf(component) ?? '/'),
+  })
   on.heard.push(one)
-  const { request } = more
-  if (request !== undefined && request.component !== line.component)
-    on.heard.push({ ...one, component: request.component, action: request.action, with: request.with })
-  if (request !== undefined && answer.done && (answer.time ?? 0) > line.time)
-    on.carriedOut.push({ n: line.n, action: request.action, with: request.with })
+  if (request === undefined) return line
+  const { component: at, action: does, with: sentOn } = request
+  if (at !== component) on.heard.push({ ...one, component: at, action: does, with: sentOn })
+  if (answer.done && (answer.time ?? 0) > time) on.carriedOut.push({ n: line.n, action: does, with: sentOn })
+  return line
 }

@@ -1,10 +1,10 @@
 // The copy a session runs on (54): every component by its full name. A component here is never changed but put anew, so that what
 // was can be given back: a change that is refused, or only tried, leaves nothing (36, 103).
 
-import type { Data, Named } from './data.ts'
+import { type Data, type Named, tidy } from './data.ts'
 import type { Engine } from './engine.ts'
 import type { HeldProgram } from './program.ts'
-import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, Stands } from './form.ts'
+import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, RoleForm, Stands } from './form.ts'
 import { inScenario, lastPart, plainName, scenarioOf } from './names.ts'
 
 /** What is wrong in a copy. `to`: the full name it leads to; to a role that may not see that, `less` is told and not `why` (48). */
@@ -13,6 +13,11 @@ export type RoleInCopy = {
   readonly for: readonly string[]; readonly sees: readonly string[]; readonly requests: readonly string[]; readonly changes: readonly string[]
   readonly 'when left'?: LetGo; readonly 'at most'?: number; readonly 'taken by': readonly string[]
 }
+/** A role as the copy holds it, from what is said of it: null and what is not said are the same. */
+export const roleWith = (says: RoleForm, takenBy: readonly string[]): RoleInCopy => tidy<RoleInCopy>({
+  for: says.for ?? [], sees: says.sees ?? [], requests: says.requests ?? [], changes: says.changes ?? [],
+  'when left': says['when left'] ?? undefined, 'at most': says['at most'] ?? undefined, 'taken by': takenBy,
+})
 export type EngineInCopy = {
   readonly code?: string; readonly moves: readonly string[]; readonly files: readonly FileForm[]; readonly program?: FileForm
   readonly 'computed to': number

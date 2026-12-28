@@ -6,6 +6,9 @@ import { LIMITS, type Limits, type Refused, type SessionForm } from './form.ts'
 import type { Inside } from './inside.ts'
 
 export const no = (because: Refused['because'], why: string, instead: string): Refused => ({ done: false, why, instead, because })
+export const TELL = 'Request it from a role that may, or tell whoever gave you the task.'
+export const AROUND = 'Look at the scenario around it, and take the name from that look.'
+export const mayNot = (role: string, does: string, name: string): Refused => no('role', `The role ${role} may not ${does} ${name}.`, TELL)
 const above = (why: string, instead = 'Send less, or tell whoever gave you the task.'): Refused => no('limit', why, instead)
 
 /** The limits that hold: the lesser of both. Or why the scenario may not say what it says. */
@@ -29,7 +32,7 @@ const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Arra
 /** A message above a limit is refused before anything of it is carried out. */
 export const tooLarge = (limits: Limits, message: unknown): Refused | undefined => {
   if (limits.request === undefined && limits.text === undefined) return undefined
-  const size = JSON.stringify(message)?.length ?? 0
+  const size = sizeOf(message)
   if (size > (limits.request ?? Infinity)) return above(`This request has ${size} signs, and one has at most ${limits.request}.`)
   const text = longest(message)
   return text > (limits.text ?? Infinity) ? above(`A text in it has ${text} signs, and one has at most ${limits.text}.`) : undefined

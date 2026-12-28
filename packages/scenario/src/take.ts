@@ -1,21 +1,18 @@
 // The actions `take in` and `take out` (77), `take` and `leave` (41 to 53).
 
-import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
-import { tooMuch } from './check.ts'
+import { type Did, type Doing, growing, overIn, refusedFor, wasTold } from './change.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
-import { tidy } from './data.ts'
+import { same, tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused, Use } from './form.ts'
-import { asUse, grow } from './grow.ts'
+import { grow } from './grow.ts'
 import { type Inside, comes } from './inside.ts'
 import { takenOut } from './keep.ts'
-import { no } from './limits.ts'
+import { AROUND, mayNot, no } from './limits.ts'
 import type { TakeIn } from './messages.ts'
 import { fullName, inScenario, isIn, keptOut, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
 import { withNames } from './rights.ts'
-import { useOver } from './whole.ts'
 
-const AROUND = 'Look at the scenario around it, and take the name from that look.'
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
  *  moves some, which may be in it (24). */
 export const isScenario = (here: InCopy): boolean => here.name === '/' || here.definition.contains !== undefined
@@ -29,16 +26,16 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (use.of === undefined) return no('data', `${full} is not there, and what was sent says no "of".`, 'Say which definition it is of.')
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
   // What this session took out is the component it was, and is not of what was kept: that is let go of in time.
-  const { of, ...more } = use, { who, ...growsBy } = growing(doing), isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
+  const { of, ...more } = use, isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
   if (isOut && out === undefined) return no('name', `there is no definition ${of}: what was taken out is kept for a while, and no longer.`, 'Take it in from its definition.')
-  const grown = out === undefined ? await grow({ ...growsBy, ...(who === undefined ? {} : { who }) }, full, use) : await grow(growsBy, full, useOver(asUse(out), more)!)
+  const grown = out === undefined ? await grow(growing(doing), full, use) : await grow({ ...growing(doing), from: out }, full, more)
   const root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
   const not = takesNot(here, root.ofs)
   if (not !== undefined) return no('data', `${not}.`, 'Take in one of these.')
   putIn(on.copy, grown.here)
-  for (const one of grown.here) { const over = tooMuch(on.copy, rights, one);
-  if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.') }
+  const over = overIn(on.copy, rights, grown.here.map(one => [one, undefined]), 'Take it in from a role that has as much.')
+  if (over !== undefined) return over
   return { now: { ...use, of: root.of }, was: null, ...(grown.told.length > 0
     ? { told: grown.told.map(one => `${one.component}: ${one.why}.`).join(' ') } : {}) }
 }
@@ -49,12 +46,10 @@ const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, compone
   const { copy } = on
   if (more.length > 0) return no('data', `${component} enters as it is: nothing else is sent with "component".`,
     'Take it in, then set what is to differ.')
-  if (!rights.sees(component)) return no('role', `The role ${rights.role} may not see ${component}.`,
-    'Request it from a role that may, or tell whoever gave you the task.')
+  if (!rights.sees(component)) return mayNot(rights.role, 'see', component)
   const moved = copy.get(component)
   if (moved === undefined) return no('name', `There is no component ${component}.`, AROUND)
-  if (!rights.changes(component)) return no('role', `The role ${rights.role} may not change ${component}.`,
-    'Request it from a role that may, or tell whoever gave you the task.')
+  if (!rights.changes(component)) return mayNot(rights.role, 'change', component)
   if (isIn(here.name, component)) return no('data', `${component} cannot be taken into itself.`, 'Take it into another scenario.')
   const takenNot = takesNot(here, moved.ofs)
   if (takenNot !== undefined) return no('data', `${takenNot}.`, 'Take in one of these.')
@@ -71,9 +66,7 @@ const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, compone
     }
     const parameters = withNames(one.definition.parameters, one.parameters, leads), connected = one.connected.map(leads), link = one.link
       && { ...one.link, to: leads(one.link.to) }
-    const isSame = link?.to === one.link?.to && connected.every((to, i) => to === one.connected[i])
-      && JSON.stringify(parameters) === JSON.stringify(one.parameters)
-    if (name === one.name) return isSame ? one : tidy<InCopy>({ ...one, parameters, connected, link })
+    if (name === one.name) return same([link, connected, parameters], [one.link, one.connected, one.parameters]) ? one : tidy<InCopy>({ ...one, parameters, connected, link })
     const { runs: _runs, ...rest } = one
     return tidy<InCopy>({ ...rest, name, parameters, connected, link, engine: one.engine && { ...one.engine, left: true } })
   }
@@ -82,11 +75,9 @@ const moveIn = async ({ on, rights }: Doing, here: InCopy, full: string, compone
   dropFrom(copy, component)
   putIn(copy, now)
   for (const { one, after } of led) copy.put({ ...after, contains: copy.get(one.name)!.contains })
-  for (const [one, was] of [...now.map(one => [one, undefined] as const), ...led.map(({ one, after }) => [after, one] as const)]) {
-    const over = tooMuch(copy, rights, one, was)
-    if (over !== undefined) return refusedFor(() => true, [over], 'Take it in from a role that has as much.')
-  }
-  return { now: { of: moved.of }, was: null,
+  const over = overIn(copy, rights, [...now.map(one => [one, undefined] as const), ...led.map(({ one, after }) => [after, one] as const)],
+    'Take it in from a role that has as much.')
+  return over ?? { now: { of: moved.of }, was: null,
     told: `${component} is ${full} now, as it is. To take that back, take in ${full} as "component" where it was.` }
 }
 /** What follows once a component has another name for good: the lines of its logs go with it, and who last looked from its roles. */

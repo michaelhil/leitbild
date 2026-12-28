@@ -170,13 +170,10 @@ export const partOf = (file: string, size: number, from = 0, to = size): readonl
 /** A made-up read, to try an engine's code alone, with no session: components by full name; what is left out of one is empty.
  *  The engine moves every component given but itself, unless `more` says which. Write every name in it full. */
 type ReadMore = Partial<Pick<Read, 'moves' | 'computedTo' | 'requested' | 'roles' | 'written' | 'date' | 'program'>> & { readonly files?: Named<Uint8Array> }
-export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, more: ReadMore = {}): Read => ({
-  engine, roles: more.roles ?? [], written: more.written ?? [], moves: more.moves
-    ?? Object.keys(components).filter(name => name !== engine), computedTo: more.computedTo ?? 0,
-  requested: more.requested ?? [], files: Object.keys(more.files ?? {}), ...(more.date === undefined ? {} : { date: more.date }),
-  ...(more.program === undefined ? {} : { program: more.program }),
+export const readOf = (engine: string, components: Named<Partial<ReadComponent>>, { files = {}, ...more }: ReadMore = {}): Read => ({
+  engine, roles: [], written: [], requested: [], computedTo: 0, moves: Object.keys(components).filter(name => name !== engine), ...more, files: Object.keys(files),
   file: async (name, from, to) => {
-    const bytes = saidOf(more.files, name)
+    const bytes = saidOf(files, name)
     if (bytes === undefined) throw new Error(`its definition names no file "${name}"`)
     return bytes.slice(...partOf(name, bytes.length, from, to))
   },

@@ -4,14 +4,14 @@ import { type Changed, type Did, type Doing, change, engineName, isRefused } fro
 import type { InCopy } from './copy.ts'
 import { type Data, type Named, same, saidOf, tidy } from './data.ts'
 import { type Requested, isRefusal } from './engine.ts'
-import { byName, call, carriesAll, carryLater, end, give, gone, readFor, round, running, started } from './engines.ts'
+import { byName, call, carriesAll, carryLater, end, give, gone, letStand, readFor, round, running, started } from './engines.ts'
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
-import { type Inside, comes } from './inside.ts'
+import { type CarriedOut, type Inside, comes } from './inside.ts'
 import { kept } from './keep.ts'
-import { no, sizeOf, tooMany, tooManyLines } from './limits.ts'
-import { addLine, heardOf, lastLine } from './lines.ts'
-import { TELL, notSeen, roleFor } from './look.ts'
+import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
+import { addLine, lastLine } from './lines.ts'
+import { notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { forEngine, nearIn, through } from './near.ts'
@@ -29,11 +29,8 @@ import type { Who } from './whole.ts'
 /** What is needed of a request to carry it out. An engine's comes from no message. */
 export type Request = Omit<RequestSent, 'open'>
 
-/** What carrying out gives beside the answer: where a link passed it on to, and which engine did it. */
-type Carried = { readonly answer: Answer; readonly through?: string; readonly carriedBy?: string; readonly request?: Requested;
-  readonly notWritten?: true
-  /** What a `set` of "/" went back over, and up to which line. */
-  readonly over?: Over & { readonly till: number } }
+/** `over`: what a `set` of "/" went back over, and up to which line. */
+type Carried = CarriedOut & { readonly over?: Over & { readonly till: number } }
 const isSame = (line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
   && same(line.with ?? {}, sent.with ?? {}) && line.tried === sent.tried
 
@@ -49,13 +46,8 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   const over = sent.action === 'end' ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on)
   if (over !== undefined) return over
   const time = on.time, done = await carried(on, who, sent)
-  if (done.notWritten) return done.answer
-  const line = addLine(on, tidy<Omit<Line, 'n' | 'time'>>({
-    component: sent.component, by: who.agent, from: sent.from, action: sent.action, with: sent.with ?? {}, answer: done.answer,
-      once: sent.once, tried: sent.tried, through: done.through,
-  }), time)
+  const line = addLine(on, who.agent, sent, done, time)
   if (done.over !== undefined) on.undone = wentOver(done.over, on.lines, done.over.till, line.n)
-  heardOf(on, line, done)
   await requestsOfEngines(on)
   return shorter(on, { ...done.answer, n: line.n, time: done.answer.time ?? on.time })
 }
@@ -72,8 +64,7 @@ export const requestsOfEngines = async (on: Inside): Promise<void> => {
     const [engine, request] = on.waiting.shift()!
     if (count < 1000) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
     on.waiting.length = 0
-    const here = on.copy.get(engine)
-    if (here?.engine) on.copy.put({ ...here, engine: { ...here.engine, stands: { time: on.time, why: 'it requests without end' } } })
+    letStand(on, engine, 'it requests without end')
   }
 }
 
@@ -97,15 +88,15 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   const here = on.copy.get(name)!, doing: Doing = { on, who, rights, sets: action === 'set', out: [] }
   if (action !== 'set' && action !== 'keep' && action !== 'take in' && action !== 'take out')
     return rights.requests(name) ? ownAction(on, here, sent, rights)
-      : only(no('role', `The role ${rights.role} may not request ${action} of ${name}.`, TELL))
-  if (!rights.changes(name)) return only(no('role', `The role ${rights.role} may not change ${name}.`, TELL))
+      : only(mayNot(rights.role, `request ${action} of`, name))
+  if (!rights.changes(name)) return only(mayNot(rights.role, 'change', name))
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
-    let upTo: number | undefined
+    let over: Carried['over']
     const answer = await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
-      name === '/' && of !== undefined ? () => { startedAgain(on, of, till); upTo = on.count } : undefined)
-    return upTo === undefined || doing.over === undefined ? only(answer) : { answer, over: { ...doing.over, till: upTo } }
+      name === '/' && of !== undefined ? () => { startedAgain(on, of, till); over = { ...doing.over!, till: on.count } } : undefined)
+    return tidy<Carried>({ answer, over })
   }
   if (action === 'take out') return only(await changed(doing, name, tried, () => takeOut(doing, on.copy.get(name)!)))
   const what = sent.with as unknown as TakeIn, full = name === '/' ? `/${what.name}` : `${name}/${what.name}`
@@ -113,7 +104,6 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
     : () => goneTo(on, what.component!, full)))
 }
 
-const LEFT_OUT = ' What this role may not see is left out of what was.'
 /** What is taken out is written before it is gone: where it cannot be, nothing is taken out. */
 const keepsOut = async ({ on, out }: Doing): Promise<Refused | undefined> => {
   try { for (const one of out) await on.given.definitions.write(one) } catch { return no('server', 'What is taken out could not be kept, and so it stays.', 'Send it again in a while.') }
@@ -125,11 +115,9 @@ const changed = async (doing: Doing, name: string, tried: boolean, does: () => P
   const { on, rights } = doing
   let did: Did | undefined, date: string | undefined
   const logs = nearIn(on.copy).engines
-  const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return tried ? undefined : keepsOut(doing) }, {
-    tried, sees: rights.sees, wasSo: () => doing.wasSo === true,
+  const made: Refused | Changed = await change(doing, tried, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return tried ? undefined : keepsOut(doing) },
     // A log that went takes its lines along.
-    settled: () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) },
-  })
+    () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) })
   if (isRefused(made)) { if (!tried) for (const { name } of doing.out) await on.given.definitions.takeAway(name); return made }
   const { now, was, told, says } = did!, moved = new Map<string, string[]>()
   for (const [component, engine] of made.moved)
@@ -138,7 +126,7 @@ const changed = async (doing: Doing, name: string, tried: boolean, does: () => P
     ` Moved now by ${engine === '' ? 'no engine this role sees' : engine}: ${all.slice(0, 20).join(', ')}${all.length > 20 ? ` and ${all.length - 20} more` : ''}.`).join('')
   const is = tried ? 'It would be' : 'Now', it = tried ? 'can be' : 'is'
   const what = says !== undefined ? says[tried ? 1 : 0] : now === null ? `${name} ${it} taken out.` : was === null ? `${name} ${it} taken in.` : inWords(is, now, was, date)
-  const text = `${what}${told === undefined ? '' : ` ${told}`}${doing.leftOut ? LEFT_OUT : ''}${by}`
+  const text = `${what}${told === undefined ? '' : ` ${told}`}${doing.leftOut ? ' What this role may not see is left out of what was.' : ''}${by}`
   return { done: true, told: text, now, was, ...(made.faults.length > 0 ? { faults: made.faults } : {}) }
 }
 const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, name: string, sent: Keep,
@@ -188,7 +176,7 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
   const where: { [name: string]: At } = {}
   for (const [under, x] of Object.entries(own)) if (sortOf(saidOf(spec.with, under)!) === 'data' && isWhere(x)) {
     const from = x.from === undefined ? name : fullNames({ from: { means: '', sort: 'name' } }, { from: x.from }, scenario).from as string
-    if (!sees(from)) return refuse('role', `The role ${rights!.role} may not see ${from}.`, TELL)
+    if (!sees(from)) return { answer: mayNot(rights!.role, 'see', from) }
     if (!copy.has(from)) return refuse('name', `There is no component ${from} to count from.`, 'Name one that is there, or leave "from" out.')
     where[under] = pointFrom(copy, from, x)
   }
@@ -229,21 +217,18 @@ const ownAction = async (on: Inside, here: InCopy, sent: Request, rights: Rights
 }
 /** A request that stays open (105): sent the first time, sent again with other data, or, with no `open`, sent to end it. */
 export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: AbortSignal | undefined): Promise<Answer> => {
-  const key = keyOf(who.agent, sent.once!), open = on.openRequests.get(key), { open: _open, ...request } = sent
-  if (open !== undefined && (open.from !== sent.from || open.component !== sent.component || open.action !== sent.action))
+  const key = keyOf(who.agent, sent.once!), open = on.openRequests.get(key), { open: _open, tried: _tried, ...latest } = sent, request = sent.tried ? { ...latest, tried: sent.tried } : latest
+  if (open !== undefined && (open.sent.from !== sent.from || open.sent.component !== sent.component || open.sent.action !== sent.action))
     return no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   if (open === undefined && (sent.tried || on.lines.some(line => line.once === sent.once && line.by === who.agent))) return carry(on, who, request)
   comes(on, sent.from, who.agent)
   const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on) : undefined
   if (over !== undefined) return over
-  const last = !sent.open && open !== undefined && same(open.with, sent.with ?? {})
+  const last = !sent.open && open !== undefined && same(open.sent.with ?? {}, sent.with ?? {})
   if (!last) {
     const done = await carried(on, who, request)
     if (open === undefined && (!done.answer.done || until?.aborted)) {
-      const line = addLine(on, tidy<Omit<Line, 'n' | 'time'>>({
-        component: sent.component, by: who.agent, from: sent.from, action: sent.action, with: sent.with ?? {},
-        answer: done.answer, once: sent.once, through: done.through }))
-      heardOf(on, line, done.answer.done && done.request ? { request: done.request } : done)
+      const { carriedBy: _by, ...how } = done, line = addLine(on, who.agent, latest, how)
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
     }
     // What is refused while it is open is only answered: what was carried out before holds, and is what the line has.
@@ -252,10 +237,7 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
       await requestsOfEngines(on)
       return { ...done.answer, n: on.count, time: on.time }
     }
-    on.openRequests.set(key, tidy({
-      who, from: sent.from!, component: sent.component, action: sent.action, once: sent.once!, with: sent.with ?? {}, answer: done.answer,
-        through: done.through, request: done.request,
-    }) as never)
+    on.openRequests.set(key, { who, sent: { ...latest, from: sent.from! }, done })
     await requestsOfEngines(on)
     if (sent.open) return { ...done.answer, n: on.count, time: done.answer.time ?? on.time }
   }
@@ -267,8 +249,6 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
 export const staysOf = async (on: Inside, who: Who): Promise<string[]> => {
   const names = on.lines.flatMap(line => (line.action === 'keep' && line.answer?.done && Array.isArray(line.answer.seen)
     ? line.answer.seen.map(one => (one as Named<Data>).name as string) : []))
-  const mine = [...new Set(names)].filter(name => who.keeps !== undefined && name.startsWith(`agent/${who.keeps}/`)).sort(byName),
-    there: string[] = []
-  for (const name of mine) if (await on.given.definitions.find(name) !== undefined) there.push(name)
-  return there
+  const mine = [...new Set(names)].filter(name => who.keeps !== undefined && name.startsWith(`agent/${who.keeps}/`)).sort(byName)
+  return (await Promise.all(mine.map(async name => (await on.given.definitions.find(name) === undefined ? [] : [name])))).flat()
 }

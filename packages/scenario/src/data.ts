@@ -4,6 +4,7 @@
 /** Data as it is written and sent. `null` stands only where the form says so: a use that is not there, no link, a parameter not set. */
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data }
 export type Named<T> = { readonly [name: string]: T }
+export type Mutable<T> = { -readonly [name in keyof T]: T[name] }
 /** `in` is the way through the data to what is wrong, as in `contains/plant.at`. */
 export type Fault = { readonly in: string; readonly why: string }
 export type Checked<T> = { readonly data: T; readonly faults?: undefined } | { readonly faults: readonly Fault[]; readonly data?: undefined }
@@ -18,17 +19,19 @@ export const checked = <T>(check: Check<T>) => (x: unknown): Checked<T> => {
   return faults.length > 0 ? { faults } : { data }
 }
 export const wrong = (faults: Fault[], here: string, why: string): void => void faults.push({ in: here === '' ? '.' : here, why })
+/** Every fault in one text: where, and why. */
+export const inOneText = (faults: readonly Fault[]): string => faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
 /** The way to a name inside `here`. */
 export const under = (here: string, name: string): string => (here === '' ? name : `${here}.${name}`)
 
 export const isNamed = (x: unknown): x is Named<unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 /** Data lies at most this deep in data: deeper, a check would fail and not refuse. */
 const DEEP = 64
-const isDataAt = (x: unknown, deep: number): boolean => {
+export const isData = (x: unknown, deep = 0): x is Data => {
   if (x === null || typeof x === 'boolean' || typeof x === 'string') return true
-  if (typeof x === 'number') return Number.isFinite(x)
+  if (typeof x === 'number') return isNumber(x)
   if (deep >= DEEP) return false
-  return Array.isArray(x) ? x.every(item => isDataAt(item, deep + 1)) : isNamed(x) && Object.values(x).every(item => isDataAt(item, deep + 1))
+  return Array.isArray(x) ? x.every(item => isData(item, deep + 1)) : isNamed(x) && Object.values(x).every(item => isData(item, deep + 1))
 }
 /** Data as a file holds it: with no name under which nothing stands, and with one 0. */
 export const asHeld = (x: unknown): unknown => (x === 0 ? 0 : Array.isArray(x) ? x.map(asHeld)
@@ -41,10 +44,26 @@ export const copyOf = <T>(x: T): T => {
   for (const name in out) { const said = out[name]; if (typeof said === 'object') out[name] = copyOf(said) }
   return out as T
 }
-export const isData = (x: unknown): x is Data => isDataAt(x, 0)
 const sameNamed = (a: Named<unknown>, b: Named<unknown>): boolean => {
   const names = Object.keys(a)
   return names.length === Object.keys(b).length && names.every(name => Object.hasOwn(b, name) && same(a[name], b[name]))
+}
+/** What is worked out from something: once, and again when `stamp` gives another. */
+export const once = <K extends object, T>(make: (of: K) => T, stamp: (of: K) => unknown = () => undefined): ((of: K) => T) => {
+  const all = new WeakMap<K, { readonly stamp: unknown; readonly is: T }>()
+  return of => {
+    const found = all.get(of), now = stamp(of)
+    if (found !== undefined && found.stamp === now) return found.is
+    const is = make(of)
+    all.set(of, { stamp: now, is })
+    return is
+  }
+}
+/** The first of so many places where it is so, where it is so at every place after that one; else how many there are. */
+export const firstPlace = (many: number, isSo: (place: number) => boolean): number => {
+  let least = 0, most = many
+  while (least < most) { const middle = (least + most) >> 1; if (isSo(middle)) most = middle; else least = middle + 1 }
+  return least
 }
 /** Whether two data say the same; the order of names carries no meaning. */
 export const same = (a: unknown, b: unknown): boolean => a === b
@@ -53,29 +72,31 @@ export const same = (a: unknown, b: unknown): boolean => a === b
 /** What stands under a name an author gave, and nothing the language put there: `constructor` is a name like any other. */
 export const saidOf = <T>(named: Named<T> | undefined, name: string): T | undefined =>
   named !== undefined && Object.hasOwn(named, name) ? named[name] : undefined
+/** Data with names, without these. */
+export const without = <T>(named: Named<T>, names: readonly string[]): { [name: string]: T } =>
+  Object.fromEntries(Object.entries(named).filter(([name]) => !names.includes(name)))
 /** Data with names, without the names under which nothing stands. */
 export const tidy = <T>(x: { [K in keyof T]: T[K] | undefined }): T =>
   Object.fromEntries(Object.entries(x).filter(([, said]) => said !== undefined)) as T
 
-export const text: Check<string> = (x, here, faults) => (typeof x === 'string' && x !== '' ? x : (wrong(faults, here, 'is not a text'), ''))
-export const number: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) ? x
-  : (wrong(faults, here, 'is not a number'), 0))
-export const notBelow0: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isFinite(x) && x >= 0 ? x
-  : (wrong(faults, here, 'is not a number of 0 or more'), 0))
+/** A check with one question and one fault. `instead`: what it gives with the fault, which nobody reads. */
+export const held = <T>(is: (x: unknown) => boolean, why: string | ((x: unknown) => string), instead: T): Check<T> => (x, here, faults) =>
+  (is(x) ? (x as T) : (wrong(faults, here, typeof why === 'string' ? why : why(x)), instead))
+export const isNumber = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+export const text = held(x => typeof x === 'string' && x !== '', 'is not a text', '')
+export const number = held(isNumber, 'is not a number', 0)
+export const notBelow0 = held(x => isNumber(x) && x >= 0, 'is not a number of 0 or more', 0)
 /** The number of a line, or a count: 0, 1, 2 and so on. */
-export const whole: Check<number> = (x, here, faults) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 ? x
-  : (wrong(faults, here, 'is not a whole number of 0 or more'), 0))
+export const whole = held(x => Number.isInteger(x) && (x as number) >= 0, 'is not a whole number of 0 or more', 0)
 /** A name of the form that may not stand here, with the reason. */
 export const refuse = (why: string): Check<never> => (_x, here, faults) => wrong(faults, here, why) as never
-export const yes: Check<true> = (x, here, faults) => (x === true || wrong(faults, here, 'is true, or left out'), true)
-export const data: Check<Data> = (x, here, faults) => (isData(x) ? x : (wrong(faults, here, 'is not data'), null))
+export const yes = held<true>(x => x === true, 'is true, or left out', true)
+export const data = held<Data>(x => isData(x), 'is not data', null)
 /** Data but not null: where the form lets no null stand. */
-export const plain: Check<Data> = (x, here, faults) => (x !== null && isData(x) ? x : (wrong(faults, here, 'is not data'), 0))
-export const dataWithNames: Check<Named<Data>> = (x, here, faults) => (isNamed(x) && isData(x) ? (x as Named<Data>)
-  : (wrong(faults, here, 'is not data with names'), {}))
-export const oneOf = <T extends string | number | boolean>(...words: readonly T[]): Check<T> => (x, here, faults) =>
-  (words as readonly unknown[]).includes(x) ? (x as T)
-    : (wrong(faults, here, `is ${JSON.stringify(x)}, and may be ${words.map(w => JSON.stringify(w)).join(', ')}`), words[0] as T)
+export const plain = held<Data>(x => x !== null && isData(x), 'is not data', 0)
+export const dataWithNames = held<Named<Data>>(x => isNamed(x) && isData(x), 'is not data with names', {})
+export const oneOf = <T extends string | number | boolean>(...words: readonly T[]): Check<T> => held<T>(x => (words as readonly unknown[]).includes(x),
+  x => `is ${JSON.stringify(x)}, and may be ${words.map(w => JSON.stringify(w)).join(', ')}`, words[0]!)
 export const orNull = <T>(check: Check<T>): Check<T | null> => (x, here, faults) => (x === null ? null : check(x, here, faults))
 export const either = <A, B>(first: (x: unknown) => boolean, a: Check<A>, b: Check<B>): Check<A | B> => (x, here, faults) =>
   (first(x) ? a(x, here, faults) : b(x, here, faults))

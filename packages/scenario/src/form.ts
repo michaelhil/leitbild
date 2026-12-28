@@ -2,7 +2,7 @@
 // A name of the model is told from a name of an author by where it stands: `properties`, `parameters` and `variables` hold only
 // the names an author gives, and no check here reads a name inside them.
 
-import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, isNamed, lazy, listOf,
+import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
   notBelow0, number, oneOf, orNull, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
 import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
   readDefinitionName } from './names.ts'
@@ -165,8 +165,7 @@ export const roleIn = (bySession: boolean, definition: boolean): Shape<RoleForm>
 })
 
 const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/
-const date: Check<string> = (x, here, faults) => (typeof x === 'string' && DATE.test(x) ? x
-  : (wrong(faults, here, 'is not a day and hour with its zone, as 2027-01-12T07:00:00+01:00'), ''))
+const date = held(x => typeof x === 'string' && DATE.test(x), 'is not a day and hour with its zone, as 2027-01-12T07:00:00+01:00', '')
 export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'), after: notBelow0 }, ['it'])
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
@@ -220,8 +219,7 @@ export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInsi
 
 /** For whom a definition under an agent's name is, beside that agent: names of agents, or all (70). */
 export const forAgents: Check<readonly string[] | 'all'> = either(x => typeof x === 'string', oneOf('all'), listOf(part))
-const form: Check<'definition/1'> = (x, here, faults) => (x === 'definition/1' ? x
-  : (wrong(faults, here, `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`), 'definition/1'))
+const form = held<'definition/1'>(x => x === 'definition/1', x => `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`, 'definition/1')
 const LISTS = ['properties', 'parameters', 'variables', 'actions'] as const
 /** The names used more than once across the four lists of a definition, each where it stands the second time. */
 export const usedTwice = (read: Pick<Definition, (typeof LISTS)[number]>): readonly (readonly [list: string, name: string])[] => {
@@ -281,18 +279,17 @@ export const answer: Shape<Answer> = shape<Answer>({
     wrong(faults, here, read.done ? `what was done says no "${refusal[0]}"` : 'a refusal says "why", "instead" and "because"')
 })
 
-/** The names of the form that the session alone writes, by where they stand. */
-export const BY_SESSION = {
-  'at a component': Object.keys(seenOnly), 'under engine': Object.keys(engineBySession), 'under role': ['taken by', 'away'],
-  'under session': Object.keys(sessionBySession),
-}
 /** How a look with no session tells a session (87). */
 export type Listed = { readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[] }
-const LISTED = ['name', 'scenario', 'is', 'roles'] as const
-export const NAMES = {
-  file: file.names, limits: LIMITS, listed: LISTED, definition: asPeopleWrite.names, use: use.names, engine: Object.keys(engineNames),
-    role: Object.keys(roleNames), session: Object.keys(sessionNames), whenLeft: whenLeft.names, at: atSent.names, link: link.names,
-    visual: read4.names, line: line.names, answer: answer.names }
+/** The rows of the table of names that stand in this file. */
+export const NAMES: Named<readonly string[]> = {
+  'a definition': asPeopleWrite.names, 'a use': use.names, 'one property, parameter, variable': spec.names, 'an action': action.names,
+  engine: Object.keys(engineNames), 'a file': file.names, limits: LIMITS, role: Object.keys(roleNames), session: Object.keys(sessionNames),
+  'a session, in the answer to a look with no session': ['name', 'scenario', 'is', 'roles'], 'when left': whenLeft.names, at: atSent.names,
+  link: link.names, 'a visual': read4.names, 'a line': line.names, 'an answer': answer.names,
+  'written by the session only, at a component': Object.keys(seenOnly), 'written by the session only, under engine': Object.keys(engineBySession),
+  'written by the session only, under role': ['taken by', 'away'], 'written by the session only, under session': Object.keys(sessionBySession),
+}
 
 export const checkDefinition = checked(definition)
 /** A use as people write it and as it is sent with a request. */

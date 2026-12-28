@@ -1,56 +1,50 @@
 // The action `set` (75, 76, 98): what is named changes, together or not at all. Everything here works on the copy inside one change.
 
-import { tooMuch } from './check.ts'
-import { type Did, type Doing, growing, refusedFor, wasTold } from './change.ts'
-import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot } from './copy.ts'
-import { type Data, type Fault, type Named, same, saidOf, tidy } from './data.ts'
+import { type Did, type Doing, growing, overIn, refusedFor, wasTold } from './change.ts'
+import { nameNowhere } from './check.ts'
+import { type InCopy, type RoleInCopy, dropFrom, putIn, roleWith, takesNot } from './copy.ts'
+import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } from './data.ts'
 import type { Definition, Line, Refused, RoleForm, SessionForm, Use } from './form.ts'
-import { asUse, grow, variableFaults } from './grow.ts'
+import { grow, variableFaults } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { useNow } from './keep.ts'
-import { limitsOf, no, tooFast } from './limits.ts'
+import { AROUND, limitsOf, no, tooFast } from './limits.ts'
 import { inScenario, keptTime, nameFrom, plainName, scenarioOf, withNoVariable } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { endRequests } from './open.ts'
 import { namesIn } from './rights.ts'
-import { type Spec, fits } from './spec.ts'
+import type { Spec } from './spec.ts'
 import { takeIn, takeOut, withCarried } from './take.ts'
 import { timeInWords } from './text.ts'
 import { type Undone, wentOver } from './undone.ts'
-import { useOver } from './whole.ts'
 
-type Mutable = { -readonly [name in keyof Use]: Use[name] }
 const NO_PLACE = { pos: [0, 0, 0], turn: 0 } as const
 
-const FIT = 'Send data that fits: a look at the definition says what each may be.'
-/** Data against what a definition says of it, where it enters with a request (6). Null is "not set". */
+const VARIABLE = 'the variable', FIT = 'Send data that fits: a look at the definition says what each may be.'
+/** Data against what a definition says of it, where it enters with a request (6). Null is "not set". Of variables, `at` needs no definition. */
 export const fitting = (specs: Named<Spec> | undefined, sent: Named<Data>, what: string): Refused | undefined => {
   for (const [name, x] of Object.entries(sent)) {
-    const spec = saidOf(specs, name), faults: Fault[] = []
-    if (spec === undefined) return no('data', `${what} "${name}" is not known; known: ${Object.keys(specs ?? {}).join(', ') || 'none'}`, FIT)
-    if (x !== null) fits(spec, x, name, faults)
-    if (faults.length > 0) return no('data', faults.map(fault => `${fault.in}: ${fault.why}`).join('; '), FIT)
+    const faults = what === VARIABLE || saidOf(specs, name) !== undefined ? variableFaults(specs, name, x) : undefined
+    if (faults === undefined) return no('data', `${what} "${name}" is not known; known: ${Object.keys(specs ?? {}).join(', ') || 'none'}`, FIT)
+    if (faults.length > 0) return no('data', inOneText(faults), FIT)
   }
   return undefined
 }
 /** A name in data that was sent is seen from the role (50). */
 const namesNotSeen = ({ rights }: Pick<Doing, 'rights'>, specs: Named<Spec> | undefined, sent: Named<Data>, scenario: string): Refused | undefined => {
   const hidden = namesIn(specs, sent, scenario).map(({ to }) => withNoVariable(to)).find(name => !rights.sees(name))
-  return hidden === undefined ? undefined
-    : no('role', `The role ${rights.role} may not see ${hidden}: no request gives more than the role has.`, 'Send a name the role sees.')
+  return hidden === undefined ? undefined : noMore(rights, hidden)
 }
+const noMore = ({ role }: Doing['rights'], name: string): Refused =>
+  no('role', `The role ${role} may not see ${name}: no request gives more than the role has.`, 'Send a name the role sees.')
 /** And it leads somewhere (11): looked at after that, so that nobody learns what is not theirs. */
 export const namesWrong = ({ on, rights }: Pick<Doing, 'on' | 'rights'>, specs: Named<Spec> | undefined, sent: Named<Data>,
   scenario: string): Refused | undefined => {
   const not = namesNotSeen({ rights }, specs, sent, scenario)
   if (not !== undefined) return not
   for (const { under, to } of namesIn(specs, sent, scenario)) {
-    const [component, variable] = to.split('.') as [string, string | undefined], there = on.copy.get(component)
-    if (there === undefined) return no('data', `"${under}" names ${component}, and no component is there.`,
-      'Look at the scenario around it, and take the name from that look.')
-    if (variable !== undefined && variable !== 'at' && saidOf(there.definition.variables, variable) === undefined)
-      return no('data', `"${under}" names ${to}, and ${there.of} has no variable "${variable}".`,
-        `It has: ${Object.keys(there.definition.variables ?? {}).join(', ') || 'none'}.`)
+    const nowhere = nameNowhere(on.copy, to)
+    if (nowhere !== undefined) return no('data', `"${under}" ${nowhere.why}.`, nowhere.has === undefined ? AROUND : `It has: ${nowhere.has}.`)
   }
   return undefined
 }
@@ -62,8 +56,8 @@ const setData = (here: InCopy, what: 'parameters' | 'variables', sent: Named<Dat
 }
 /** Connected is said at one of the two: the one whose full name comes first, where a component is there. */
 const connect = ({ on }: Doing, here: InCopy, sent: readonly string[]): Refused | undefined => {
-  const { copy } = on, all = new Set<string>()
-  for (const name of sent) { const to = from(here, name); if (to === undefined) return no('data', `"${name}" leads above "/".`, FIT); all.add(to) }
+  const { copy } = on, all = new Set(sent.map(name => from(here, name))), above = sent.find(name => from(here, name) === undefined)
+  if (above !== undefined) return no('data', `"${above}" leads above "/".`, FIT)
   for (const other of nearIn(copy).connected.get(here.name) ?? []) {
     const there = copy.get(other), stays = there?.connected.filter(name => from(there, name) !== here.name)
     if (!all.has(other) && there !== undefined && stays!.length < there.connected.length) copy.put({ ...there, connected: stays! })
@@ -78,14 +72,10 @@ const connect = ({ on }: Doing, here: InCopy, sent: readonly string[]): Refused 
   copy.put({ ...copy.get(here.name)!, connected: own })
   return undefined
 }
-const setRole = (role: RoleInCopy, sent: RoleForm): { readonly now: RoleInCopy; readonly was: RoleForm } => {
-  const was = Object.fromEntries(Object.keys(sent).map(name => [name, role[name as keyof RoleInCopy] ?? null])) as RoleForm
-  const { 'when left': letGo, 'at most': most, ...lists } = { ...role, ...sent }
-  return { was, now: tidy<RoleInCopy>({
-    for: lists.for ?? [], sees: lists.sees ?? [], requests: lists.requests ?? [], changes: lists.changes ?? [], 'taken by': role['taken by'],
-    'when left': letGo ?? undefined, 'at most': most ?? undefined,
-  }) }
-}
+const setRole = (role: RoleInCopy, sent: RoleForm): { readonly now: RoleInCopy; readonly was: RoleForm } => ({
+  was: Object.fromEntries(Object.keys(sent).map(name => [name, role[name as keyof RoleInCopy] ?? null])) as RoleForm,
+  now: roleWith({ ...role, ...sent }, role['taken by']),
+})
 const setSession = ({ on }: Doing, sent: SessionForm, anew: boolean): Refused | { readonly was: SessionForm } => {
   const { time, speed, ...says } = sent, was = { ...on.says, speed: on.speed, time: on.time }
   if (time !== undefined && !anew) return no('data',
@@ -97,8 +87,7 @@ const setSession = ({ on }: Doing, sent: SessionForm, anew: boolean): Refused | 
   on.says = { ...on.says, ...says }, on.limits = limits
   if (speed !== undefined) on.speed = speed, on.runsAt = speed
   if (time !== undefined) on.time = time
-  return { was: Object.fromEntries(Object.keys(sent).flatMap(name => { const x = was[name as keyof SessionForm]; return x === undefined ? []
-    : [[name, x]] })) as SessionForm }
+  return { was: tidy<SessionForm>(Object.fromEntries(Object.keys(sent).map(name => [name, was[name as keyof SessionForm]]))) }
 }
 
 const atSpeed = (speed: number, stands: string, other = ''): string => (speed === 0 ? stands : `${other}× ${speed}`)
@@ -116,7 +105,7 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   if (use.session !== undefined && name !== '/') return no('data', '"session" is set of "/" only.', 'Request it of "/".')
   if (use.written !== undefined) return no('data', 'Lines are written by the session only.', 'Send it with no "written".')
   if (use.of !== undefined) return setOf(doing, here, use)
-  const was: Mutable = {}
+  const was: Mutable<Use> = {}
   let now = here
   if (use.at !== undefined) was.at = here.at ?? NO_PLACE, now = { ...now, at: use.at }
   if (use.parameters !== undefined) {
@@ -128,11 +117,9 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   }
   if (use.variables !== undefined) {
     for (const [variable, x] of Object.entries(use.variables)) {
-      const faults = variableFaults(here.definition.variables, variable, x), end = through(copy, here, 'variables', variable)
-      if (faults === undefined) return no('data',
-        `the variable "${variable}" is not known; known: ${Object.keys(here.definition.variables ?? {}).join(', ') || 'none'}`, FIT)
-      if (faults.length > 0) return no('data', faults.map(fault => `${fault.in}: ${fault.why}`).join('; '), FIT)
-      if (here.link !== undefined && end !== undefined)
+      const not = fitting(here.definition.variables, { [variable]: x }, VARIABLE)
+      if (not !== undefined) return not
+      if (here.link !== undefined && through(copy, here, 'variables', variable) !== undefined)
         return no('data', `"${variable}" is shown through a link, and is no variable of its own.`, 'Set it of the component the link leads to.')
     }
     const set = setData(here, 'variables', use.variables)
@@ -152,15 +139,14 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   if (use.connected !== undefined) {
     const more = use.connected.find(name => { const to = from(here, name); return to !== undefined && !rights.sees(to)
       && !nearIn(copy).connected.get(here.name)?.includes(to) })
-    if (more !== undefined) return no('role',
-      `The role ${rights.role} may not see ${from(here, more)}: no request gives more than the role has.`, 'Send a name the role sees.')
+    if (more !== undefined) return noMore(rights, from(here, more)!)
     was.connected = (nearIn(copy).connected.get(name) ?? []).map(other => nameFrom(scenario, other))
     const not = connect(doing, copy.get(name)!, use.connected)
     if (not !== undefined) return not
   }
   if (use.session !== undefined) { const set = setSession(doing, use.session, false); if ('done' in set) return set; was.session = set.was }
-  const over = tooMuch(copy, rights, now, here)
-  if (over !== undefined) return refusedFor(() => true, [over], 'Send what the role has itself, or tell whoever gave you the task.')
+  const over = overIn(copy, rights, [[now, here]], 'Send what the role has itself, or tell whoever gave you the task.')
+  if (over !== undefined) return over
   const told = wasTold(doing, here, was)
   if (use.contains === undefined) return { now: use, was: told, ...speedInWords(use, was.session?.speed) }
   const inside: { [name: string]: Use | null } = {}, more: string[] = []
@@ -215,10 +201,10 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     if (set !== undefined && 'done' in set) return set
   }
   const gone = dropFrom(copy, name), at = top ? sent.at : sent.at ?? here.at
-  const { who, ...growsBy } = growing(doing), { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
+  const { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
   if (itself !== undefined) doing.wasSo = true
-  const grown = itself === undefined ? await grow({ ...growsBy, ...(who === undefined ? {} : { who }) }, name, says)
-    : await grow({ ...growsBy, goesOn: true }, name, useOver(asUse(itself), more)!)
+  const grown = itself === undefined ? await grow(growing(doing), name, says)
+    : await grow({ ...growing(doing), from: itself, goesOn: true }, name, more)
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
   if (own !== undefined) {
@@ -241,11 +227,9 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     else return no('role', `The role ${old.name} is taken, and would not be there any more.`, 'Let whoever has it leave first.')
   }
   const olds = new Map(gone.map(one => [one.name, one]))
-  for (const one of grown.here) {
-    const old = olds.get(one.name), over = tooMuch(copy, rights, one, old?.role && one.role && same(old.role.for, one.role.for)
-      ? { ...one, role: { ...old.role, for: one.role.for } } : undefined)
-    if (over !== undefined) return refusedFor(() => true, [over], 'Set it from a role that has as much.')
-  }
+  const over = overIn(copy, rights, grown.here.map(one => { const old = olds.get(one.name); return [one, old?.role && one.role
+    && same(old.role.for, one.role.for) ? { ...one, role: { ...old.role, for: one.role.for } } : undefined] }), 'Set it from a role that has as much.')
+  if (over !== undefined) return over
   const told = [...(carried === '' ? [] : [carried]), ...grown.told.map(one => `${one.component}: ${one.why}.`),
     ...left.map(role => `The role ${role} is not there any more: whoever had it has it no longer.`)].join(' ')
   const till = beforeSession.time!, to = timeInWords(on.time, on.says.date)

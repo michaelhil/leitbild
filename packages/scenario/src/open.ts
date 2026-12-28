@@ -7,7 +7,7 @@ import type { Answer, Done, Line, Seen } from './form.ts'
 import type { LookSent, Told } from './given.ts'
 import type { Inside, OpenLook, ToldOnce } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { LAST, addLine, heardOf, lastLine, linesTold, toldOne } from './lines.ts'
+import { LAST, addLine, lastLine, linesTold, toldOne } from './lines.ts'
 import { faultsNow, notSeen, roleFor, seenFrom } from './look.ts'
 import { inScenario, isIn } from './names.ts'
 import { type Rights, hasTaken, rightsOf } from './rights.ts'
@@ -155,15 +155,13 @@ export const endRequest = (on: Inside, key: string, time = on.time): Answer | un
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
   on.openRequests.delete(key)
-  const { who, from, component, action, once, with: sent, answer, through, request } = open
-  const line = addLine(on, { component, by: who.agent, from, action, with: sent, answer, once, ...(through === undefined ? {} : { through }) }, time)
   // The engine that carried it out reads it too, as any other: so it learns that nobody holds it open any more.
-  heardOf(on, line, request === undefined ? {} : { request })
+  const { who, sent, done: { carriedBy: _by, ...done } } = open, { answer } = done, line = addLine(on, who.agent, sent, done, time)
   return { ...answer, n: line.n, time: answer.time ?? line.time }
 }
 /** Before the session rests or ends, and when it starts again, all of them end; else only those whose role or component is gone.
  *  `time`: when they ended, where that is not now. */
 export const endRequests = (on: Inside, which: 'all' | 'gone', time = on.time): void => {
   for (const [key, open] of [...on.openRequests])
-    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.from)) || !on.copy.has(open.component)) endRequest(on, key, time)
+    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.sent.from)) || !on.copy.has(open.sent.component)) endRequest(on, key, time)
 }
