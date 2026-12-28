@@ -19,8 +19,12 @@ export const whoComes = async (request: Request, checking: CryptoKey, now: numbe
   const isElsewhere = fromAnotherSite(request)
   if (isElsewhere && listedSite(request, sites) === undefined) return fromElsewhere()
   if (isElsewhere || request.headers.has('authorization')) return whoIs(request, checking, now)
-  return readProof(new Bun.CookieMap(request.headers.get('cookie') ?? '').get(COOKIE) ?? '', checking, now)
+  return readProof(cookieOf(request), checking, now)
 }
+/** The proof in the browser's cookie, or nothing. */
+export const cookieOf = (request: Request): string => new Bun.CookieMap(request.headers.get('cookie') ?? '').get(COOKIE) ?? ''
+/** The proof that is sent as `authorization`, or nothing. */
+export const sentProof = (request: Request): string => /^Bearer (\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1] ?? ''
 
 export const fromElsewhere = (): Refused => refused('The request comes from a page of another site, which is not on the list of those that may come.', 'Request it from a page of this site.')
 export const refused = (why: string, instead: string, because: Refused['because'] = 'agent'): Refused => ({ done: false, why, instead, because })

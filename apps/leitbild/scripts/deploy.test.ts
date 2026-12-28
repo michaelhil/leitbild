@@ -209,13 +209,13 @@ test('what the server of the sessions, the Host and Agents read for the scenario
   for (const text of [unit, host]) { expect(text).toMatch(/^MemoryMax=/m); expect(text).toMatch(/^Restart=/m); expect(text).not.toMatch(/^(Slice|PartOf|BindsTo)=/m) }
   expect(host).toContain('EnvironmentFile=-/etc/leitbild/host.env')
   for (const text of [host, agents]) expect(text).toContain('Environment=SESSION_SERVER=http://127.0.0.1:4583')
-  for (const name of ['host', 'sessions', 'agents']) expect(await read(`${name}.env.example`)).not.toMatch(/^(LETTING_IN_|ASK_AIS_IN)/m)
+  for (const name of ['host', 'sessions', 'agents']) expect(await read(`${name}.env.example`)).not.toMatch(/^(LETTING_IN_|ASK_)/m)
   // That an AI may be asked in costs the use of a model: no unit says it, only the owner's own files on the server.
-  for (const text of [unit, host, agents, await read('sessions.env.example')]) expect(text).not.toContain('ASK_AIS_IN')
+  for (const text of [unit, host, agents, await read('sessions.env.example')]) expect(text).not.toMatch(/ASK_(AIS_IN|THE_ASSISTANT)/)
   // The front gives the new addresses to the Host, as it does with all that it does not name.
   const named = [...front!.matchAll(/^\s*@(world|agents|planning) path_regexp \1 (.+)$/gm)].map(match => new RegExp(match[2]!))
   expect(named).toHaveLength(3)
-  for (const path of ['/messages', '/letting-in', '/ais', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json']) expect(named.some(pattern => pattern.test(path))).toBe(false)
+  for (const path of ['/messages', '/letting-in', '/ais', '/conversations', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json']) expect(named.some(pattern => pattern.test(path))).toBe(false)
 })
 
 test('a release leaves the server of the sessions out until it is installed, and its script can be read by the shell', async () => {

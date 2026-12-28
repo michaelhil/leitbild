@@ -32,4 +32,5 @@ stays in `/var/lib/leitbild/sessions`.
 
 Asking an AI into a session costs the use of a model, for any visitor who does it. It is off until the owner
 says otherwise. To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the checking key in
-`agents.env` too, and restart `leitbild-host` and `leitbild-agents`. A release then looks at it as well.
+`agents.env` too, and restart `leitbild-host` and `leitbild-agents`. A release then looks at it as well. Talking with the assistant
+outside a session is off in the same way, by `ASK_THE_ASSISTANT=yes` in the same two files; no release looks at that yet.

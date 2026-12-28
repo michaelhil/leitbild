@@ -22,7 +22,7 @@ const behind = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: async request 
     came.push({ at: pathname + search, cookie })
     return request.headers.get('accept-encoding')?.includes('gzip') ? new Response(packed, { headers: { 'content-encoding': 'gzip', etag: '"one"' } }) : new Response('a tile')
   }
-  came.push({ at: `${request.method} ${pathname}`, cookie, who: await whoIs(request, keys.checking, Date.now()), body: await request.text() })
+  came.push({ at: `${request.method} ${pathname}${search}`, cookie, who: await whoIs(request, keys.checking, Date.now()), body: await request.text() })
   return Response.json({ done: true }, { status: pathname === '/ais' && request.method === 'DELETE' ? 409 : 200 })
 } })
 /** The Modules the Host needs to start; none of them runs, and nothing here asks for one. */
@@ -37,7 +37,7 @@ const host = (lettingIn: SwitchedOn | undefined): string => {
 }
 afterAll(async () => { for (const server of [...hosts, behind]) await server.stop(true); store.close(); await rm(folder, { recursive: true, force: true }) })
 const asked = async (url: string, more: RequestInit = {}): Promise<[number, string]> => { const back = await fetch(url, more); return [back.status, await back.text()] }
-const NEW = ['/letting-in', '/letting-in/ai', '/messages', '/ais', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
+const NEW = ['/letting-in', '/letting-in/ai', '/messages', '/ais', '/conversations', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
 
 test('without its key or the server of the sessions nothing is switched on, and a key that is none is an error', async () => {
   for (const env of [{}, { LETTING_IN_SIGNING_KEY: signing }, { SESSION_SERVER: at, AIS_SERVER: at }]) expect(await switchedOnBy(env)).toBeUndefined()
@@ -46,7 +46,7 @@ test('without its key or the server of the sessions nothing is switched on, and 
 })
 
 test('switched off, the Host finds none of the new addresses; switched on, it answers the old ones as before', async () => {
-  const off = host(await switchedOnBy({})), on = host(await switchOn({ signing, sessions: at, ais: at, page: join(folder, 'page'), views: join(folder, 'views') }))
+  const off = host(await switchedOnBy({})), on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] }, page: join(folder, 'page'), views: join(folder, 'views') }))
   for (const path of NEW) for (const method of ['GET', 'POST']) {
     const back = await fetch(off + path, { method })
     expect([path, back.status, (await back.json() as { error: { code: string } }).error.code]).toEqual([path, 404, 'route_not_found'])
@@ -65,17 +65,25 @@ test('with the keys alone nobody asks an AI in: /ais is an address that does not
     expect((await fetch(`${site}/letting-in`, { method: 'POST' })).status).toBe(200)
     for (const method of ['GET', 'POST', 'DELETE']) expect(await asked(`${site}/ais`, { method })).toEqual(await asked(`${site}/no-such-address`, { method }))
   }
+  // The assistant outside a session has a switch of its own: neither brings the other.
+  for (const [more, there, away] of [[{ ASK_AIS_IN: 'yes' }, '/ais', '/conversations'], [{ ASK_THE_ASSISTANT: 'yes' }, '/conversations', '/ais']] as const) {
+    const site = host(await switchedOnBy({ ...env, ...more }))
+    came.length = 0
+    expect([(await asked(site + there))[0], await asked(`${site}${away}?name=one`)]).toEqual([401, await asked(`${site}/no-such-address`)])
+    expect(came).toEqual([])
+  }
   // Asked by nobody who was let in, it says so.
   expect((await asked(`${host(await switchedOnBy({ ...env, ASK_AIS_IN: 'yes' }))}/ais`))[0]).toBe(401)
 })
 
 test('let in, a visitor asks for messages and for AIs with a proof in place of the cookie, and for the map with neither', async () => {
-  const on = host(await switchOn({ signing, sessions: at, ais: at })), back = await fetch(`${on}/letting-in`, { method: 'POST' }), { name } = await back.json() as { name: string }
+  const on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] } })), back = await fetch(`${on}/letting-in`, { method: 'POST' }), { name } = await back.json() as { name: string }
   const cookie = back.headers.get('set-cookie')!.split(';')[0]!, who = { name, sort: 'person' }, body = '{"session":"one","name":"ada"}'
   came.length = 0
   expect(await asked(`${on}/messages`, { method: 'POST', body: '{"do":"look"}', headers: { cookie, 'content-type': 'application/json' } })).toEqual([200, '{"done":true}'])
   expect((await asked(`${on}/ais`, { headers: { cookie } }))[0]).toBe(200)
   expect((await asked(`${on}/ais`, { method: 'DELETE', body, headers: { cookie } }))[0]).toBe(409)
+  expect((await asked(`${on}/conversations?name=talk%20one&since=2`, { headers: { cookie } }))[0]).toBe(200)
   expect((await asked(`${on}/ais`))[0]).toBe(401)
   expect((await asked(`${on}/ais`, { headers: { cookie, origin: 'http://other.test' } }))[0]).toBe(401)
   expect((await asked(`${on}/ais`, { method: 'PUT', body, headers: { cookie } }))[0]).toBe(405)
@@ -84,6 +92,7 @@ test('let in, a visitor asks for messages and for AIs with a proof in place of t
   expect([await tile.text(), tile.headers.get('etag'), await plain.text(), plain.headers.get('content-encoding')]).toEqual(['a tile', '"one"', 'a tile', null])
   expect(came).toEqual([
     { at: 'POST /messages', cookie: null, who, body: '{"do":"look"}' }, { at: 'GET /ais', cookie: null, who, body: '' }, { at: 'DELETE /ais', cookie: null, who, body },
+    { at: 'GET /conversations?name=talk%20one&since=2', cookie: null, who, body: '' },
     { at: '/views/map/tiles/current/1/1/1.mvt?build=2', cookie: null }, { at: '/views/map/style.json', cookie: null },
   ])
   expect((await asked(`${host(await switchOn({ signing, sessions: 'http://127.0.0.1:1' }))}/views/map/style.json`))[0]).toBe(502)

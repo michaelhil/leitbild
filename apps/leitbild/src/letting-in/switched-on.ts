@@ -5,17 +5,18 @@
 //   SESSION_SERVER           where the server of the sessions answers, as http://127.0.0.1:4583
 //   ASK_AIS_IN               yes: a person may ask an AI in, which costs the use of a model. Anything else, or left out: /ais is not there
 //   SITES_THAT_MAY_COME      sites whose pages may come and may frame the new addresses, separated by spaces; left out or empty: none (elsewhere.ts)
-//   AIS_SERVER               where the program that runs those AIs answers, as http://127.0.0.1:3000; without it /ais is not there either
+//   ASK_THE_ASSISTANT        yes: a person may talk with the assistant outside a session, which costs the same. Else /conversations is not there
+//   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
-//   /letting-in, /letting-in/ai, /messages, /ais, /scenarios/, /views/, and of these /views/map/ is the server of the sessions' own
+//   /letting-in, /letting-in/ai, /messages, /ais, /conversations, /scenarios/, /views/, and of these /views/map/ is the server of the sessions' own
 
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { forPagesElsewhere, framedBy, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
-import { AIS, createPassAIs } from './pass-ais.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
+import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
 
 /** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). No view is named so. */
 export const MAP = `${VIEWS}map/`
@@ -44,11 +45,13 @@ export type SwitchedOn = {
   readonly answers: (request: Request, server: Bun.Server<OfSocket>) => Promise<Response | undefined>
   readonly websocket: Bun.WebSocketHandler<OfSocket>
 }
-type Given = { readonly signing: string; readonly sessions: string; readonly ais?: string; readonly sites?: readonly string[]; readonly page?: string; readonly views?: string }
+/** `app`: where the assistant's app answers, and which of its addresses are switched on. */
+type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly page?: string; readonly views?: string }
 
-export const switchOn = async ({ signing, sessions, ais, sites = [], page, views }: Given): Promise<SwitchedOn> => {
+export const switchOn = async ({ signing, sessions, app, sites = [], page, views }: Given): Promise<SwitchedOn> => {
   const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), passMap = createPassMap(sessions)
-  const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites }), passAIs = ais === undefined ? undefined : createPassAIs({ to: ais, keys })
+  const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites })
+  const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
   const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist') })
   const forThePages = async (request: Request, pathname: string): Promise<Response> => {
     const back = await (pathname.startsWith(MAP) ? passMap(request) : files(request)) ?? none()
@@ -57,11 +60,12 @@ export const switchOn = async ({ signing, sessions, ais, sites = [], page, views
   }
   const letsIn = forPagesElsewhere(sites, lettingIn), passes = forPagesElsewhere(sites, passOn.answers)
   return {
-    has: pathname => ['/letting-in', '/letting-in/ai', MESSAGES, PAGE.slice(0, -1)].includes(pathname) || (pathname === AIS && passAIs !== undefined) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
+    has: pathname => ['/letting-in', '/letting-in/ai', MESSAGES, PAGE.slice(0, -1)].includes(pathname) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
     answers: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === MESSAGES) return passes(request, server)
-      if (pathname === AIS && passAIs !== undefined) return passAIs(request, server)
+      const asksTheApp = toApp.get(pathname)
+      if (asksTheApp !== undefined) return asksTheApp(request, server)
       return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? forThePages(request, pathname)
     },
     websocket: passOn.websocket,
@@ -71,6 +75,7 @@ export const switchOn = async ({ signing, sessions, ais, sites = [], page, views
 /** What the environment says. Without the key or without the server of the sessions nothing is switched on, and the Host is what it was.
  *  A key that is no key is an error: the Host does not start with it. */
 export const switchedOnBy = async (env: Readonly<Record<string, string | undefined>>): Promise<SwitchedOn | undefined> => {
-  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: ais, ASK_AIS_IN: asks, SITES_THAT_MAY_COME: sites } = env
-  return signing === undefined || sessions === undefined ? undefined : switchOn({ signing, sessions, sites: sitesIn(sites), ...(ais === undefined || asks !== 'yes' ? {} : { ais }) })
+  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: to, ASK_AIS_IN, ASK_THE_ASSISTANT, SITES_THAT_MAY_COME: sites } = env
+  const at = [...(ASK_AIS_IN === 'yes' ? [AIS] : []), ...(ASK_THE_ASSISTANT === 'yes' ? [CONVERSATIONS] : [])]
+  return signing === undefined || sessions === undefined ? undefined : switchOn({ signing, sessions, sites: sitesIn(sites), ...(to === undefined ? {} : { app: { to, at } }) })
 }

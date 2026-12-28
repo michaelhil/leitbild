@@ -4,15 +4,18 @@
 //                         page can read. Whoever comes with a proof that still holds keeps the name, and is let in for longer.
 //                         With {"proof": "in the answer"} no cookie is set or read: the page holds the proof itself, and sends it as
 //                         `authorization` when it comes again. So comes a page that can use no cookie: one of a listed site, and one
-//                         of the Host in a frame there (elsewhere.ts).
+//                         of the Host in a frame there (elsewhere.ts, held-proof.ts).
+//                         With {"proof": "for a frame", "site": "https://a.test"} a page of the Host, with its cookie, is given a proof of
+//                         the same person to hand to a page of that listed site which it frames. One person is one agent in both.
 //   POST /letting-in/ai   {"name": "ada"} from a person: an AI that comes for that person (84). The proof is in the answer.
 
-import { type ProofKeys, type Proven, type Refused, isPart, makeProof, whoIs } from '@leitbild/scenario'
+import { type ProofKeys, type Proven, type Refused, isPart, makeProof } from '@leitbild/scenario'
 import { listedSite } from './elsewhere.ts'
-import { COOKIE, fromAnotherSite, fromElsewhere, refused, whoComes } from './visitor.ts'
+import { comesAgain, makeHeld } from './held-proof.ts'
+import { COOKIE, cookieOf, fromAnotherSite, fromElsewhere, refused, sentProof, whoComes } from './visitor.ts'
 
 const DAY = 24 * 60 * 60 * 1000
-/** How long a proof holds. A person's is made anew at every visit; what they kept is found by their name, so it holds long. */
+/** How long a proof holds. A person's in a cookie is made anew at every visit; what they kept is found by their name, so it holds long. */
 const HOLDS = { person: 365 * DAY, ai: DAY }
 
 /** 32 signs, none easily taken for another. Twelve of them are 60 bits of chance: no two visitors get one name. */
@@ -38,16 +41,24 @@ export const createLettingIn = (keys: ProofKeys, now: () => number = Date.now, s
   // A page of another site neither gets a name for this browser nor takes the one it has.
   const isElsewhere = fromAnotherSite(request)
   if (isElsewhere && listedSite(request, sites) === undefined) return answer(fromElsewhere(), 403)
-  const said = await request.text(), holdsIt = said !== '' && asksForProof(said)
-  if (said !== '' && !holdsIt) return answer(refused('What was sent with it is not understood.', `Send nothing, or ${HOLDS_IT}.`, 'message'), 400)
+  const asks = asked(await request.text()), holdsIt = asks === 'to hold it'
+  if (asks === undefined) return answer(refused('What was sent with it is not understood.', `Send nothing, ${HOLDS_IT}, or {"proof": "for a frame", "site": "https://a.test"}.`, 'message'), 400)
   if (isElsewhere && !holdsIt) return answer(refused('A page of another site can use no cookie of this one.', `Send ${HOLDS_IT}, and hold the proof yourself.`), 403)
-  // The cookie is not read here: its proof is out of the reach of every script, and stays so.
-  const agent = holdsIt ? await whoIs(request, keys.checking, now()) : await whoComes(request, keys.checking, now())
-  if (!('done' in agent) && agent.sort === 'ai') return answer(refused('An AI is let in by the person it comes for.', 'Ask that person for POST /letting-in/ai.'), 403)
-  const person = 'done' in agent ? { name: visitorName(), sort: 'person' } as const : agent, until = now() + HOLDS.person
-  const proof = await makeProof(person, until, keys.signing)
-  if (holdsIt) return answer({ done: true, ...person, until, proof })
-  const cookie = new Bun.Cookie(COOKIE, proof, {
+  // To a page that holds its proof the cookie's name is not told, and nothing of it: the cookie is out of the reach of every script, and stays so.
+  const by = request.headers.has('authorization'), came = await comesAgain(holdsIt || by ? sentProof(request) : cookieOf(request), keys.checking, now())
+  const agent = 'done' in came ? undefined : came.agent, held = 'done' in came ? undefined : came.held
+  if (typeof asks === 'object') {
+    if (by || agent?.sort !== 'person' || held !== undefined) return answer(refused('Only a page of this site with its cookie is given a proof for a frame.', 'Be let in with the cookie first, and send no "authorization".'), 401)
+    if (!sites.includes(asks.site)) return answer(refused(`${asks.site} is not on the list of the sites that may come.`, 'Hand no proof to it.'), 403)
+    return answer({ done: true, ...agent, ...await makeHeld(agent, 'frame', now(), keys.signing) })
+  }
+  if (held === 'frame') return answer(refused('This proof was handed over by the page that frames yours.', 'Ask that page for a new one.'), 403)
+  if (agent?.sort === 'ai') return answer(refused('An AI is let in by the person it comes for.', 'Ask that person for POST /letting-in/ai.'), 403)
+  // What a page holds makes no cookie: it would hold for a year then.
+  const person = agent === undefined || (!holdsIt && held !== undefined) ? { name: visitorName(), sort: 'person' } as const : agent
+  if (holdsIt) return answer({ done: true, ...person, ...await makeHeld(person, 'page', now(), keys.signing) })
+  const until = now() + HOLDS.person
+  const cookie = new Bun.Cookie(COOKIE, await makeProof(person, until, keys.signing), {
     path: '/', httpOnly: true, sameSite: 'lax', maxAge: HOLDS.person / 1000,
     secure: address.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
   })
@@ -55,7 +66,17 @@ export const createLettingIn = (keys: ProofKeys, now: () => number = Date.now, s
 }
 
 const HOLDS_IT = '{"proof": "in the answer"}'
-const asksForProof = (text: string): boolean => { try { return JSON.stringify(JSON.parse(text)) === JSON.stringify(JSON.parse(HOLDS_IT)) } catch { return false } }
+/** What a page asks beside being let in: nothing, to hold its proof, or a proof for a frame of a site. Undefined: that is not understood. */
+const asked = (text: string): 'nothing' | 'to hold it' | { readonly site: string } | undefined => {
+  if (text === '') return 'nothing'
+  let said: unknown
+  try { said = JSON.parse(text) } catch { return undefined }
+  if (typeof said !== 'object' || said === null) return undefined
+  const { proof, site, ...more } = said as { readonly [name: string]: unknown }
+  if (Object.keys(more).length > 0) return undefined
+  if (proof === 'in the answer' && site === undefined) return 'to hold it'
+  return proof === 'for a frame' && typeof site === 'string' ? { site } : undefined
+}
 
 /** The name of an AI holds the name of its person, so it is of one agent on the whole site, and the same each time it comes. */
 const wantedName = async (request: Request, person: string): Promise<string | undefined> => {

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeProof, proofKeys, whoIs } from '@leitbild/scenario'
 import { sitesIn } from './elsewhere.ts'
+import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
 import { type OfSocket, createPassOn, socketWith } from './pass-on.ts'
 import { switchOn, switchedOnBy } from './switched-on.ts'
@@ -106,6 +107,49 @@ test('a page of the Host in a frame elsewhere has no cookie to send, and comes w
   expect((await ask('/letting-in', { ...own, cookie }, HOLDS_IT)).said.name).not.toBe('one')
   expect((await ask('/letting-in', { ...own, cookie })).said).toEqual({ done: true, name: 'one', sort: 'person', until: expect.any(Number) })
   for (const body of ['{}', 'proof', '{"proof": true}']) expect((await ask('/letting-in', own, body)).status).toBe(400)
+})
+
+test('a proof a page holds is good for a day, and brings the same name until thirty days after it was made', async () => {
+  const DAY = 86_400_000, START = Date.UTC(2027, 0, 1)
+  let now = START
+  const lettingIn = createLettingIn(keys, () => now, [LISTED])
+  const come = async (headers: Record<string, string>, body = HOLDS_IT) => {
+    const back = (await lettingIn(new Request('http://127.0.0.1/letting-in', { method: 'POST', headers, body })))!
+    return { status: back.status, set: back.headers.get('set-cookie'), said: await back.json() as { name: string; until: number; proof: string } }
+  }
+  const { said } = await come({ origin: LISTED }), authorization = `Bearer ${said.proof}`, held = new Request('http://127.0.0.1/', { headers: { authorization } })
+  expect(said.until).toBe(START + DAY)
+  expect(await whoIs(held, keys.checking, START + DAY - 1)).toEqual({ name: said.name, sort: 'person' })
+  expect(await whoIs(held, keys.checking, START + DAY)).toMatchObject({ done: false, because: 'agent' })
+  now = START + 30 * DAY - 1
+  expect((await come({ origin: LISTED, authorization })).said).toMatchObject({ name: said.name, until: now + DAY })
+  now = START + 30 * DAY
+  expect((await come({ origin: LISTED, authorization })).said.name).not.toBe(said.name)
+  // Put into a cookie it does not come to hold a year.
+  now = START
+  for (const more of [{ cookie: `agent=${said.proof}` }, { authorization }] as Record<string, string>[]) {
+    const back = await come(more, '')
+    expect([back.set !== null, back.said.name === said.name]).toEqual([true, false])
+  }
+})
+
+test('a page of the Host is given a proof of its own person for a frame of a listed site, and nobody else is', async () => {
+  const frame = (site: string) => JSON.stringify({ proof: 'for a frame', site }), own = { origin: OWN, cookie: await cookieOf('one') }
+  const { status, said, headers } = await ask('/letting-in', own, frame(LISTED)), authorization = `Bearer ${said.proof}`
+  expect([status, said.name, headers.get('set-cookie')]).toEqual([200, 'one', null])
+  expect((said.until as number) - Date.now()).toBeLessThanOrEqual(86_400_000)
+  // The page in the frame is the same person, over both ways.
+  expect((await ask('/messages', { origin: LISTED, authorization }, '{}')).said).toEqual({ done: true, name: 'one' })
+  expect(await socket({ origin: LISTED }, [authorization, 'first', 'end'])).toEqual(['one: first'])
+  // It cannot be made anew there, nor made into another: not as it is, not in a cookie, not for one more frame.
+  expect(await ask('/letting-in', { origin: LISTED, authorization }, HOLDS_IT)).toMatchObject({ status: 403, said: refusal('handed over') })
+  expect(await ask('/letting-in', { cookie: `agent=${said.proof}` })).toMatchObject({ status: 403, said: refusal('handed over') })
+  for (const more of [{ authorization }, { cookie: `agent=${said.proof}` }, { cookie: `agent=${(await letIn(OWN)).bearer.slice(7)}` }, {}, { ...own, authorization }] as Record<string, string>[]) {
+    expect(await ask('/letting-in', more, frame(LISTED))).toMatchObject({ status: 401, said: refusal('with its cookie') })
+  }
+  for (const site of [OTHER, OWN, '*', `${LISTED}/`]) expect(await ask('/letting-in', own, frame(site))).toMatchObject({ status: 403, said: refusal('not on the list') })
+  for (const origin of [LISTED, OTHER]) expect((await ask('/letting-in', { ...own, origin }, frame(LISTED))).status).toBe(403)
+  for (const body of ['{"proof":"for a frame"}', `{"proof":"in the answer","site":"${LISTED}"}`]) expect((await ask('/letting-in', own, body)).status).toBe(400)
 })
 
 test('the first text on a socket is the proof: it is not answered, and what follows goes on in its order', async () => {
