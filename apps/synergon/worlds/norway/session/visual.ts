@@ -29,6 +29,13 @@
 //                               page reads its height there, on a bridge and in a tunnel, and only when it draws the edition the engine reads
 //                   lamps       which of its lamps are lit
 //                   sight       what is seen beside it: the trains near, the lamps and the barriers. Its own place is `at`, as for all else
+//                   handle      where a hand that stays where it is put stands now (`hands`, below)
+//                   allowed, next speed, main signal, distant signal, next station, train stop, vigilance
+//                               of what runs on a line: what stands on the two screens before its driver, which the page lays out (./screens.ts)
+//                   said        in a train also: what its devices say in a sentence, for as long as they say it (./in-hand.ts)
+//     hands   {"handle": "notch"}: a hand that stays where it is put, and the name that is sent for it with `action`. It goes through the `one of`
+//             of what the action takes under that name, a step for each press, each a request that ends (./in-hand.ts). An action whose
+//             `hands` name neither `wheel` nor `go` is not driven with the two hands of ./way.ts
 //     track   of a component of its own in a train: its action that only tells the tracks ahead
 //   a car:    "3d": {"body": "road/patrol-car", "size": [4.5, 1.8, 1.5], "steps": 0.1, "action": "steer", "hands": {"wheel": "wheel", "go": "go"},
 //                    "shows": {"label": "label", "speed": "speed", "on": "road", "along": "along", "lamps": "lamps"}}
@@ -92,6 +99,17 @@ export const handsOf = (visuals: Visuals | undefined): { wheel: string; go: stri
 /** The actions of a component that the page offers by their names alone: those the look says may be requested that take nothing and tell no more
  *  than a sentence, in the order the look has them, which is that of the definition. */
 export const offeredOf = (held: Held | undefined, actions: Readonly<Record<string, Acts>> | undefined): string[] => (held?.["may be requested"] ?? []).filter((name) => { const a = actions?.[name]; return a !== undefined && a.with === undefined && a.tells === undefined; });
+/** Whether a visual's action is driven with the two hands `wheel` and `go` (./way.ts): it names an action, and its `hands` are left out or name one of the two. */
+export const drivenOf = (visuals: Visuals | undefined): boolean => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data } | null | undefined; return actionOf(visuals) !== undefined && (h === undefined || h === null || typeof h !== "object" || typeof h.wheel === "string" || typeof h.go === "string"); };
+/** A hand that stays where it is put (`"hands": {"handle": …}`): the action that puts it, the name its step is sent under, the steps it goes through from
+ *  the least to the most, and what they mean, as the action itself says them (`one of` and `means` of what it takes under that name). Nothing where
+ *  the visual names no such hand, or the action says fewer than two steps. */
+export interface HandleWord { action: string; sends: string; steps: readonly number[]; means: string }
+export function handleOf(visuals: Visuals | undefined, actions: Readonly<Record<string, Acts>> | undefined): HandleWord | undefined {
+  const action = actionOf(visuals), sends = (visuals?.["3d"]?.hands as { readonly handle?: Data } | null | undefined)?.handle; if (action === undefined || typeof sends !== "string") return undefined;
+  const spec = (actions?.[action]?.with as { readonly [name: string]: Data } | null | undefined)?.[sends] as { readonly "one of"?: Data; readonly means?: Data } | null | undefined, all = spec?.["one of"];
+  const steps = (Array.isArray(all) ? all : []).filter(number).sort((a, b) => a - b); return steps.length < 2 ? undefined : { action, sends, steps, means: typeof spec!.means === "string" ? spec!.means : "" };
+}
 /** Which joint of a body goes by which name, times what: as the card of its component says. */
 export type Joints = Readonly<Record<string, { by: string; times: number }>>;
 /** Where each joint stands, `part` of the way from what was said to what is said now. A joint that goes by whole turns takes the short way round. */
