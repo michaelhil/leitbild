@@ -113,7 +113,7 @@ const safetyFunctions = [
  */
 export const followsFrom: ReadonlyMap<string, ReadonlyArray<string>> = new Map<string, ReadonlyArray<string>>([
   ...units.flatMap((unit): ReadonlyArray<readonly [string, ReadonlyArray<string>]> => [
-    [`alarm-pump-off-${unit}`, [`alarm-tube-broken-${unit}`, `alarm-bus-${unit % 2 === 1 ? 'a' : 'b'}`, 'alarm-pumps-off']],
+    [`alarm-pump-off-${unit}`, [`alarm-pump-stuck-${unit}`, `alarm-tube-broken-${unit}`, `alarm-bus-${unit % 2 === 1 ? 'a' : 'b'}`, 'alarm-pumps-off']],
     [`alarm-cold-leg-${unit}`, ['alarm-cold-legs']],
     [`alarm-feed-held-${unit}`, ['alarm-feeds-held']],
   ]),
@@ -189,6 +189,9 @@ export const lfrAutomation = {
       effects: [writes('break-order', `SG${unit}.tubeBreak`), writes('pump-stops', `LP${unit}.run`, false), writes('isolates', `SG${unit}.isolate`)],
     })),
 
+    // A rotor that stands fast: its motor protection takes the motor off, and the switch goes with it, so that nobody reads "run" on a pump that cannot.
+    ...units.map(unit => ({ id: `pump-stuck-${unit}`, label: `Lead pump ${unit} taken off: its rotor is stuck`, ruleClass: 'protection', delayMs: 0, condition: is(`LP${unit}.stuck`), effects: [writes('pump-off', `LP${unit}.run`, false)] })),
+
     // Water in the steam line would reach the turbine and fill the header. Back in service with its valve still stuck, it does so again.
     ...units.map(unit => ({
       id: `water-isolates-${unit}`, latch: false, resetWhenClear: true, label: `Steam generator ${unit} isolated: water came, not steam`, ruleClass: 'protection', delayMs: 10_000,
@@ -219,6 +222,8 @@ export const lfrAutomation = {
     alarm('bank-b', 'protection', 'high', 'Spring bank not in', 'The bank of light rods has not reached the bottom in time. Watch neutron power.', valueOf('shutdownRodFallS'), all(tripped, reads('RODS.lightRodsIn', '==', false))),
 
     ...units.map(unit => alarm(`pump-off-${unit}`, 'lead', 'medium', `Lead pump ${unit} stopped`, `The motor of lead pump ${unit} is off. If its bus has power and no tube beside it is broken, start it again, on its card. At power a second pump lost trips the reactor.`, 1, reads(`LP${unit}.driven`, '==', false))),
+    // Its stop within a second is what tells it from a pump whose motor is off: that one runs down for seven.
+    ...units.map(unit => alarm(`pump-stuck-${unit}`, 'lead', 'high', `Lead pump ${unit} seized`, `The rotor of lead pump ${unit} stands fast. It stopped within a second, and its protection took the motor off. It cannot be started again: a start is refused. Lead runs backwards through its steam generator, which takes no heat, and the unit runs back to the lead flow that is left. A second pump lost trips the reactor at power: stop no other pump. Where a procedure asks to start the lead pumps, leave this one out.`, 0, is(`LP${unit}.stuck`))),
     alarm('pumps-off', 'lead', 'high', 'Lead pumps stopped', 'Three or more of the eight are off, though their buses have power. The list in the box "The unit now" names them. Start them again, on their cards.', 1, reads('CORE.pumpsOff', '>=', manyFrom)),
     // One that was just started is up to speed before that.
     ...units.map((unit, index) => alarm(`pump-${unit}`, 'lead', 'medium', `Lead pump ${unit} slow`, `Lead pump ${unit} runs far below the speed asked for. A second slow pump trips the reactor.`, 10, all(pumpsSlow[index]!, is(`LP${unit}.driven`)))),

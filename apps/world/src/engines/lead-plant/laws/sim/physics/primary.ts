@@ -78,7 +78,9 @@ const pumpTasks = (state: PrimaryState, orders: Orders, { buses, loadShare }: Pi
     const byHand = runs || running.length === 0 ? demand(unit) : running.reduce((sum, one) => sum + demand(one), 0) / running.length
     const wanted = slowed ? shareOf(valueOf('pumpsAfterTripPercent')) : automatic ? load : byHand
     const before = state.lead.asked[index]!, most = (automatic ? followingPerS : drivePerS) * seconds
-    return { driven: runs && buses[index % 2]!, asked: slowed ? wanted : before + Math.max(-most, Math.min(most, wanted - before)) }
+    // A rotor that has seized takes its motor off by itself, before the protection has put the switch to "Stop".
+    const seized = orders(`LP${unit}.seizes`) === true
+    return { seized, driven: runs && buses[index % 2]! && !seized, asked: slowed ? wanted : before + Math.max(-most, Math.min(most, wanted - before)) }
   })
 }
 
@@ -247,6 +249,8 @@ export const readPrimary = (state: PrimaryState, orders: Orders): Readings => {
       return [
         [`LP${unit}.speed`, speed * valueOf('leadPumpSpeedRpm')], [`LP${unit}.flow`, kgPerS], [`LP${unit}.driven`, lead.driven[index]!],
         [`LP${unit}.runsBackwards`, kgPerS < -shareOf(valueOf('leadBackwardsPercent')) * valueOf('leadFlowKgPerS') / 8], [`LP${unit}.slow`, speed < lead.asked[index]! * shareOf(valueOf('pumpSlowPercent'))],
+        // What the motor protection tells: a rotor that stands though nothing else took its motor off.
+        [`LP${unit}.stuck`, orders(`LP${unit}.seizes`) === true && speed === 0],
         [`LP${unit}.motorLoad`, 100 * pumpKw(lead, index) / valueOf('leadPumpMotorKw')], [`SG${unit}.tubesCovered`, 100 * lead.covered[index]!],
       ]
     })),

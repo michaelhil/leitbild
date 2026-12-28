@@ -190,7 +190,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['leadOutletTemperature', 'steamTemperature', 'pressure', 'feedFlow', 'steamFlow'] }),
   kind('lfrLeadPump', 'Lead pump', { inlet: into('lead'), outlet: outOf('lead') }, [
     speed('speed', 'Speed'), twoWayFlow('flow', 'Lead flow', allLead / 8), state('driven', 'Motor on'), state('runsBackwards', `Lead runs backwards, by more than ${Math.round(valueOf('leadBackwardsPercent') / 100 * allLead / 8)} kg/s`),
-    state('slow', 'Far below speed asked for'), // In kilowatts a slow pump would read 0: a display writes those without decimals.
+    state('slow', 'Far below speed asked for'), state('stuck', 'Rotor stuck, motor taken off'), fault('seizes', 'The rotor seizes'), // In kilowatts a slow pump would read 0: a display writes those without decimals.
     share('motorLoad', `Motor load, of ${valueOf('leadPumpMotorKw')} kW`, 'load'),
     order('run', 'Run'), demand('speedDemand', 'Speed asked for', 'ratio', 'percent', { min: 0, max: 100 }, 'speed'),
   ], { keyValues: ['speed', 'flow'], aspects: [aspect('running', { variable: 'driven', reading: 'true' }, 'run')] }),

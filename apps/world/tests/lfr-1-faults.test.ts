@@ -5,7 +5,7 @@ import { formatQuantity } from '../src/engines/lead-plant/laws/plant-kit.ts'
 import { followsFrom } from '../src/engines/lead-plant/laws/plant/automation.ts'
 import { units } from '../src/engines/lead-plant/laws/plant/graph.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
-import { lfrEvents, type LfrEvent } from '../src/engines/lead-plant/laws/model.ts'
+import { lfrEvents, type LfrEvent, type LfrEventId } from '../src/engines/lead-plant/laws/model.ts'
 import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { unitSaveSchema } from '../src/engines/lead-plant/laws/sim/saves.ts'
 import { createLfrUnit } from '../src/engines/lead-plant/laws/sim/unit.ts'
@@ -396,4 +396,73 @@ test('all lead pumps stand for ten minutes and start again: the lead cools by th
   // A course that ran on through the ten minutes would be 5 degrees and what the lead warmed ahead: 0.8 MW for each, over 270 MJ/K, is more than 50 degrees an hour on top.
   within(fastest, -valueOf('cooldownKPerH'), 6)
   expect(fastest).toBeGreaterThan(-valueOf('cooldownAlarmKPerH')); expect(unit.alarms()).not.toContain('Lead cools too fast')
+}, 120_000)
+
+const happens = (unit: ReturnType<typeof operate>, event: LfrEventId): void => { for (const { path, value } of eventOrders(path => unit.is(path), event, '')) unit.order(path, value) }
+
+test('a lead pump seizes: it stands within a second where a stopped one runs down for seven, an alarm names it, no start is taken, and the lead does what it does past a pump that stands', () => {
+  // Reckoned before the run. A rotor that seizes stands 1 s after (leadPumpSeizesS); a pump without its motor halves in 3 s and stands after about 7 s (systems/lead-pumps.md).
+  // From then on both legs are the same: lead runs backwards through a standing pump with about 40 % of its full flow of 922 kg/s, and the seven others
+  // push about 88 % of the full 7,377 kg/s through the core. So after five minutes the two plants are alike, and the cladding, which was hottest
+  // with 587 °C after half a minute with a pump that ran down, is no hotter by more than 1 °C with one that seized: one leg of eight lost 6 s sooner.
+  const seized = operate(), stopped = operate()
+  seized.run(30); stopped.run(30)
+  happens(seized, 'lead-pump-seizes'); happens(stopped, 'lead-pump-stops')
+  let second = 0, stoodS = 0, ranDownS = 0, alarmS = 0, hottest = 0, hottestStopped = 0
+  const look = (): void => {
+    second++
+    if (stoodS === 0 && seized.read('LP1.speed') === 0) stoodS = second
+    if (ranDownS === 0 && stopped.read('LP1.speed') === 0) ranDownS = second
+    if (alarmS === 0 && seized.alarms().includes('Lead pump 1 seized')) alarmS = second
+    hottest = Math.max(hottest, seized.read('CORE.claddingTemperature')); hottestStopped = Math.max(hottestStopped, stopped.read('CORE.claddingTemperature'))
+    // One pump of eight lost trips nothing, and the other seven are not called seized or slow.
+    expect(seized.firstCause()).toBeUndefined(); expect(stopped.alarms().some(alarm => alarm.endsWith('seized'))).toBe(false)
+    expect(units.filter(unit => seized.is(`LP${unit}.stuck`) || unit > 1 && seized.is(`LP${unit}.slow`))).toEqual(second < 2 ? [] : [1])
+  }
+  for (let each = 0; each < 300; each++) { seized.run(1); stopped.run(1); look() }
+  expect(stoodS).toBeLessThanOrEqual(2); within(ranDownS, 7, 1); expect(alarmS).toBeLessThanOrEqual(2)
+  // Its protection took the motor off and put the switch to "Stop". The alarm of the stopped motor stands under the one that says why.
+  expect([seized.is('LP1.run'), seized.is('LP1.driven'), seized.is('LP1.stuck'), seized.is('LP1.slow'), seized.is('LP1.runsBackwards')]).toEqual([false, false, true, true, true])
+  expect(seized.lines()).toContain('Lead pump 1 seized (+1 follows)'); expect(seized.lines()).not.toContain('Lead pump 1 stopped'); expect(seized.asks()).toContain('Lead pump 1 seized')
+  expect(stopped.lines()).toContain('Lead pump 1 stopped'); expect(stopped.is('LP1.stuck')).toBe(false)
+  within(seized.read('LP1.flow'), -0.4 * 922, 40); within(seized.read('CORE.leadFlow'), 0.88 * 7_377, 150)
+  within(seized.read('CORE.leadFlow'), stopped.read('CORE.leadFlow'), 5); within(seized.read('CORE.claddingTemperature'), stopped.read('CORE.claddingTemperature'), 0.5)
+  within(hottestStopped, 587, 3); expect(hottest).toBeLessThan(hottestStopped + 1); expect(hottest).toBeLessThan(valueOf('claddingAlarmC'))
+  expect(seized.list()).toBeUndefined()
+  // The stopped pump starts again. The seized one refuses in a plain sentence, as often as it is asked, and stays as it is.
+  stopped.order('LP1.run', true); stopped.run(30)
+  expect(stopped.is('LP1.driven')).toBe(true); expect(stopped.alarms()).not.toContain('Lead pump 1 stopped')
+  for (let each = 0; each < 2; each++) expect(() => seized.order('LP1.run', true)).toThrow('Lead pump 1 stays off: its rotor is stuck, and it cannot be started again')
+  seized.run(30)
+  expect([seized.is('LP1.run'), seized.is('LP1.driven'), seized.read('LP1.speed')]).toEqual([false, false, 0])
+}, 120_000)
+
+test('a second pump lost beside a seized one trips the reactor as soon as beside a stopped one, the seized pump is named after the trip, and the run is alike twice and from a save', () => {
+  // Reckoned before the run. A pump counts as slow under 80 % of the speed asked (pumpSlowPercent). One that runs down is there after 0.7 s, one that seizes
+  // after 0.2 s, and two slow pumps trip the reactor 1 s later: after 1.7 s at the latest, which a look once a second sees at 2 s, and no later with a seized one.
+  const tripS = (first: LfrEventId, other: LfrEventId): number => {
+    const unit = operate(); unit.run(30)
+    happens(unit, first); unit.run(5); happens(unit, other)
+    let second = 0, tripped = 0
+    unit.run(10, () => { second++; if (tripped === 0 && unit.firstCause() !== undefined) tripped = second })
+    expect(unit.firstCause()).toBe('Lead pumps slow')
+    return tripped
+  }
+  const bothStopped = tripS('lead-pump-stops', 'lead-pump-stops')
+  expect(bothStopped).toBe(2)
+  for (const [first, other] of [['lead-pump-seizes', 'lead-pump-stops'], ['lead-pump-stops', 'lead-pump-seizes'], ['lead-pump-seizes', 'lead-pump-seizes']] as const) expect(tripS(first, other)).toBeLessThanOrEqual(bothStopped)
+  // The event takes the first pump that runs. Pressed again in the same second it finds the same pump, and changes nothing; a second later the next one.
+  const begin = (): ReturnType<typeof operate> => { const unit = operate(); unit.run(30); happens(unit, 'lead-pump-seizes'); happens(unit, 'lead-pump-seizes'); unit.run(60); return unit }
+  const one = begin(), other = begin()
+  expect(units.filter(unit => one.is(`LP${unit}.stuck`))).toEqual([1]); expect(one.firstCause()).toBeUndefined()
+  const again = operate(JSON.parse(JSON.stringify(other.save())))
+  for (const unit of [one, other, again]) { happens(unit, 'lead-pump-seizes'); unit.run(120) }
+  expect(units.filter(unit => one.is(`LP${unit}.stuck`))).toEqual([1, 2]); expect(one.firstCause()).toBe('Lead pumps slow')
+  expect(other.save()).toEqual(one.save()); expect(again.save()).toEqual(one.save())
+  // After the trip the list and its procedure speak for the lead, and ask to start pumps that stand. The two that cannot be started still have their own alarms, and the list names them.
+  expect(one.asks()).toEqual(expect.arrayContaining(['Lead pump 1 seized', 'Lead pump 2 seized']))
+  expect(one.list().map(({ text }) => text).join(' ')).toContain('Lead pumps 1 and 2 have seized and cannot be started.')
+  // It is an event of the lead group that nothing takes back.
+  const event: LfrEvent = lfrEvents.find(({ id }) => id === 'lead-pump-seizes')!
+  expect([event.group, event.back]).toEqual(['lead', undefined])
 }, 120_000)

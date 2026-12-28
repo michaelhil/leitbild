@@ -41,6 +41,7 @@ export const plantValues = {
   leadPumpMotorKw: decided(30, 'kW', 'Carries the torque at no flow, 149 % of rated'),
   leadPumpHalvingS: calculated(3, 's', 'Pump, shaft, motor and flywheel together turn with 22 kg m²; the flywheel, a steel disc 0.68 m across and 70 mm thick, has 11.6 of it'),
   leadPumpDragShare: decided(0.02, '', 'Bearings and seal, share of rated torque'),
+  leadPumpSeizesS: decided(1, 's', 'Our own choice: a rotor that seizes stands within this time from full speed. A bearing in lead that fails takes up the 24 kJ of rotor and flywheel within a few turns; no source gives a time'),
   leadPumpStandingBackLoss: decided(2.18, '', 'Rated heads at rated flow backwards through a standing pump; from a pump curve written from memory'),
   leadPumpStandingForwardLoss: decided(1.5, '', 'Rated heads at rated flow forwards through a standing pump; from a pump curve written from memory'),
   leadPumpLeastPercent: decided(15, '%', 'Below this speed the bearing in the lead no longer carries'),

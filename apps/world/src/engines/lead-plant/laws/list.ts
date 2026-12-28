@@ -34,10 +34,10 @@ const power = (read: Read): Fact => {
 }
 /** A pump that stands beside a broken tube has been stopped for good: it is named, and is as it has to be. */
 const pumps = (read: Read): Fact => {
-  const stand = units.filter(unit => read(`LP${unit}.driven`) !== 1), beside = stand.filter(unit => read(`SG${unit}.tubeBreak`) === 1), others = stand.filter(unit => !beside.includes(unit)), many = (some: ReadonlyArray<number>): string => some.length > 1 ? 'pumps' : 'pump'
-  const off = beside.length === 0 ? '' : ` Lead ${many(beside)} ${named(beside)} ${beside.length > 1 ? 'stand' : 'stands'} beside a broken tube.`
+  const stand = units.filter(unit => read(`LP${unit}.driven`) !== 1), beside = stand.filter(unit => read(`SG${unit}.tubeBreak`) === 1), stuck = stand.filter(unit => read(`LP${unit}.stuck`) === 1 && !beside.includes(unit)), others = stand.filter(unit => !beside.includes(unit) && !stuck.includes(unit)), many = (some: ReadonlyArray<number>): string => some.length > 1 ? 'pumps' : 'pump'
+  const off = `${beside.length === 0 ? '' : ` Lead ${many(beside)} ${named(beside)} ${beside.length > 1 ? 'stand' : 'stands'} beside a broken tube.`}${stuck.length === 0 ? '' : ` Lead ${many(stuck)} ${named(stuck)} ${stuck.length > 1 ? 'have' : 'has'} seized and cannot be started.`}`
   const text = stand.length === 0 ? 'All lead pumps run.' : stand.length === units.length ? 'No lead pump runs.' : others.length === 0 ? 'All other lead pumps run.' : `Lead ${many(others)} ${named(others)} ${others.length > 1 ? 'stand' : 'stands'}.`
-  return { text: `${text}${off}`, good: others.length === 0 }
+  return { text: `${text}${off}`, good: others.length === 0 && stuck.length === 0 }
 }
 /** What can be wrong with one steam generator so that it has to stay isolated: the reading that its own alarm watches. */
 const isolatedFor = [['tubeBreak', 'a broken tube'], ['stuckBehindSecond', 'a stuck feedwater valve'], ['safetyValveStuck', 'a stuck safety valve']] as const

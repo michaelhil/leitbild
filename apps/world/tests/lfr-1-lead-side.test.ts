@@ -145,7 +145,7 @@ const flowOnly = (circuit: Circuit, task: PumpTask, seconds: number, each: (circ
 
 test('lead enters a steam generator over the edge at the top of its tubes: under it none comes in, a little over it less than fast pumps draw, and a full pool loses nothing', () => {
   // Both pools 13 m² (lead-circuit.ts). A full circuit, and one with the hot pool 0.5 m lower, at 3.40 m and 6 cm under the edges (3.46 m), and the cold pool 0.6 m lower.
-  const full = startCircuit(420, 0), running = { driven: true, asked: 1 }
+  const full = startCircuit(420, 0), running = { driven: true, asked: 1, seized: false }
   const low = { ...full, hotKg: full.hotKg - 0.5 * 13 * leadDensity(full.hotC), upperKg: full.upperKg - 0.6 * 13 * leadDensity(full.upperC) }
   within(levelsM(low).hot, -0.5, 0.001)
   // Under the edges: no lead enters any generator, whatever its pump does, and each pump has drawn its generator empty. The core goes on, and fills the hot pool.
@@ -162,13 +162,13 @@ test('lead enters a steam generator over the edge at the top of its tubes: under
   // A full pool, 44 cm over the edges: they take nothing, and every tube stands in lead.
   expect(flowOnly(full, running, 30).covered).toEqual([1, 1, 1, 1, 1, 1, 1, 1])
   // Pumps that stand let the lead of a low circuit level out through the core; lead that then runs backwards through a generator is not held.
-  const stopped = flowOnly(low, { driven: false, asked: 0 }, 120)
+  const stopped = flowOnly(low, { driven: false, asked: 0, seized: false }, 120)
   expect(stopped.covered).toEqual([1, 1, 1, 1, 1, 1, 1, 1]); within(levelsM(stopped).hot - levelsM(stopped).cold, 0.73, 0.1)
 })
 
 test('all lead pumps lost: they halve in 3 s, their flywheels and the levels carry the core on, and buoyancy takes over', () => {
   let halvedAt = 0, afterFive = 0, backwardsS = 0, least = Infinity, leastCore = Infinity
-  flowOnly(startCircuit(420, 0), { driven: false, asked: 1 }, 30, (circuit, second) => {
+  flowOnly(startCircuit(420, 0), { driven: false, asked: 1, seized: false }, 30, (circuit, second) => {
     if (halvedAt === 0 && circuit.speeds[0]! <= 0.5) halvedAt = second
     if (second === 5) afterFive = 100 * circuit.coreKgPerS / fullFlow
     least = Math.min(least, ...circuit.legKgPerS); leastCore = Math.min(leastCore, circuit.coreKgPerS)
@@ -181,7 +181,7 @@ test('all lead pumps lost: they halve in 3 s, their flywheels and the levels car
   // The 0.7 m by which the cold pool stands higher is some 48 t of lead: it goes on through the core.
   within(afterFive, 75, 8)
   // 2 % of full power, carried away at 420 °C: the hot pool settles where the lead that rises carries just that.
-  const natural = flowOnly(startCircuit(420, 0), { driven: false, asked: 0 }, 1_200, circuit => ({ ...circuit, hotC: circuit.hotC + 0.01 * (Math.min(560, 420 + 2_800 / (Math.max(1, circuit.coreKgPerS) * leadHeatCapacity)) - circuit.hotC) }))
+  const natural = flowOnly(startCircuit(420, 0), { driven: false, asked: 0, seized: false }, 1_200, circuit => ({ ...circuit, hotC: circuit.hotC + 0.01 * (Math.min(560, 420 + 2_800 / (Math.max(1, circuit.coreKgPerS) * leadHeatCapacity)) - circuit.hotC) }))
   within(100 * natural.coreKgPerS / fullFlow, 5.9, 1)
   expect(natural.speeds).toEqual(Array.from({ length: 8 }, () => 0))
 })

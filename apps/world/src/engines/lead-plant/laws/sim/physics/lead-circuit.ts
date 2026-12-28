@@ -89,9 +89,13 @@ const coast = (circuit: Circuit, index: number, seconds: number): number => {
   for (let part = 0; part < parts; part++) speed = Math.max(0, speed - (pumpTorque(speed, circuit.legKgPerS[index]!, circuit.legC[index]!) + valueOf('leadPumpDragShare')) / valueOf('leadPumpHalvingS') * seconds / parts)
   return speed
 }
-/** A pump's speed after a step: toward the speed asked while driven. The drive cannot brake, so slowing down takes at least as long as running down: without its motor a pump falls faster, and the lead of all legs turns back for a second or two. */
-const stepSpeed = (circuit: Circuit, index: number, driven: boolean, asked: number, seconds: number): number => {
+/**
+ * A pump's speed after a step: toward the speed asked while driven. The drive cannot brake, so slowing down takes at least as long as running down: without its motor a pump falls faster, and the lead of all legs turns back for a second or two.
+ * A rotor that has seized stands within a second from full speed, flywheel and all, and stays so: from then on its leg is that of a pump that stands.
+ */
+const stepSpeed = (circuit: Circuit, index: number, { driven, asked, seized }: PumpTask, seconds: number): number => {
   const speed = circuit.speeds[index]!
+  if (seized) return Math.max(0, Math.min(coast(circuit, index, seconds), speed - seconds / valueOf('leadPumpSeizesS')))
   if (!driven) return coast(circuit, index, seconds)
   if (asked < speed) return Math.min(speed, Math.max(asked, speed - slowingPerS * seconds, coast(circuit, index, seconds)))
   const next = Math.min(asked, speed + drivePerS * seconds)
@@ -210,10 +214,10 @@ const stepFlows = (circuit: Circuit, speeds: ReadonlyArray<number>, frozenPa: Re
 }
 
 /** What each pump is to do in this step. */
-export interface PumpTask { readonly driven: boolean; /** Share of full speed. */ readonly asked: number }
+export interface PumpTask { readonly driven: boolean; /** Share of full speed. */ readonly asked: number; /** Its rotor has seized: it stands, whatever its motor is asked. */ readonly seized: boolean }
 /** The pumps and the flows one step on. The lead they carry is moved with its heat (`carryHeat`). `frozenPa` is what lead frozen on the tubes of each generator would take at full flow, `coreLossTimes` how much more pressure the core takes than a clean one. */
 export const stepCircuit = (circuit: Circuit, tasks: ReadonlyArray<PumpTask>, frozenPa: ReadonlyArray<number>, coreLossTimes: number, seconds: number): Circuit => {
-  const speeds = tasks.map(({ driven, asked }, index) => stepSpeed(circuit, index, driven, asked, seconds))
+  const speeds = tasks.map((task, index) => stepSpeed(circuit, index, task, seconds))
   const flows = stepFlows(circuit, speeds, frozenPa, coreLossTimes, seconds, overEdge(circuit))
   if (flows === undefined) throw new Error('The calculation found no flow of lead that agrees with its pumps, levels and losses')
   const { core, legs, covered } = flows

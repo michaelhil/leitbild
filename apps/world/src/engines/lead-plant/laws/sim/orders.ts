@@ -83,6 +83,8 @@ const ordersOf: OrdersOf = {
     // The protection holds both off: a press that is taken and does nothing would say that they run.
     const shutOff = units.find(unit => read(`SG${unit}.tubeBreak`) === true && (pump === unit || !value && path === `SG${unit}.isolate`))
     if (shutOff !== undefined) throw new Error(`${label} stays ${pump === undefined ? 'isolated' : 'off'}: a tube of steam generator ${shutOff} is broken`)
+    // Its motor protection tells that, so a person can read it: no start turns a rotor that stands fast.
+    if (pump !== undefined && read(`LP${pump}.stuck`) === true) throw new Error(`${label} stays off: its rotor is stuck, and it cannot be started again`)
     // Lead that is nearly frozen would load the wheel and its bearing.
     const itsLeadC = pump === undefined ? Infinity : Number(read(`SG${pump}.leadOutletTemperature`))
     if (read(path) !== true && itsLeadC < valueOf('pumpStartC')) throw new Error(`${label} is not started into lead below ${valueOf('pumpStartC')} °C. The lead behind its steam generator is at ${Math.floor(itsLeadC)} °C`)
@@ -111,7 +113,7 @@ const silentThermometers: Readonly<Record<SilentThermometer, readonly [silent: s
 }
 const isSilent = (event: LfrEventId): event is SilentThermometer => event in silentThermometers
 /** Events that are one order each; the lead pumps are found first. */
-const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-stops' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed'>, Order>> = {
+const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-stops' | 'lead-pump-seizes' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed'>, Order>> = {
   'outlet-a-back': order('CORE.outletASilent', false), 'outlet-b-back': order('CORE.outletBSilent', false), 'core-inlet-back': order('CORE.inletSilent', false), 'pool-bottom-back': order('COLD.bottomSilent', false),
   'turbine-trip': order('TG.trip', true),
   'top-heater-steam-lost': order('TOP.steamLost', true), 'top-heater-steam-back': order('TOP.steamLost', false),
@@ -163,9 +165,11 @@ export const eventOrders = (read: Read, event: LfrEventId, when: string): Readon
   if (event === 'inlet-thermometer-changed') return ['CORE.inletReadsLow', 'COLD.bottomReadsHigh', 'CORE.inletSilent', 'COLD.bottomSilent'].map(path => order(path, false))
   if (event === 'all-power-lost') return [order('GRID.lost', true), order('DGA.fails', true), order('DGB.fails', true)]
   if (event === 'diesels-back') return [order('DGA.fails', false), order('DGB.fails', false)]
-  if (event !== 'lead-pump-stops' && event !== 'all-lead-pumps-stop') return [oneOrder[event]]
+  if (event !== 'lead-pump-stops' && event !== 'lead-pump-seizes' && event !== 'all-lead-pumps-stop') return [oneOrder[event]]
   const running = units.filter(unit => runs(read, unit))
   if (running.length === 0) throw new Error('All lead pumps are stopped already')
+  // The fault alone: the pump's own protection puts its switch to "Stop" a second later, and only then is the next pump the first that runs.
+  if (event === 'lead-pump-seizes') return [order(`LP${running[0]}.seizes`, true)]
   return (event === 'lead-pump-stops' ? running.slice(0, 1) : running).map(unit => order(`LP${unit}.run`, false))
 }
 
