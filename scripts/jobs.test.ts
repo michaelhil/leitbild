@@ -34,6 +34,15 @@ test('every job runs once, in a process of its own, and the tests in it are coun
   expect(await Bun.file(join(root, 'a.pid')).text()).not.toBe(await Bun.file(join(root, 'b.pid')).text())
 }))
 
+test('asked to, it names every job with its time as it ends', async () => withFolder(async root => {
+  const said: string[] = [], jobs = [script(root, 'one', ''), script(root, 'two', '')]
+  await runJobs(jobs, { workers: 1, each: true, say: line => said.push(line) })
+  expect(said.map(line => line.replace(/^ *[\d.]+ s  /, ''))).toEqual(['one', 'two'])
+  said.length = 0
+  await runJobs(jobs, { workers: 1, say: line => said.push(line) })
+  expect(said).toEqual([])
+}))
+
 test('no more than the given number at a time, the longest first', async () => withFolder(async root => {
   const log = join(root, 'log'), job = (name: string, seconds: number): Job => script(root, name,
     `const { appendFileSync } = require('node:fs'); appendFileSync(${JSON.stringify(log)}, 'begin ${name}\\n'); await Bun.sleep(150); appendFileSync(${JSON.stringify(log)}, 'end ${name}\\n')`, seconds)

@@ -11,6 +11,8 @@
 //                                  out from what changed. At its end it names the files it left out.
 //   bun run check [path…]          every type check, or those under the paths
 //   bun run test [path…]           every test file, or those under the paths (inside a package: that package's)
+//                                  --part <n>/<of> runs one of so many parts of about equal work, --each names every file with its
+//                                  time as it ends: for GitHub, where World's files run in parts, each on a machine of its own.
 //   --run-on     go on after a failure and show them all      --workers <n>     how many side by side
 import { mkdir, rename } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
@@ -100,6 +102,16 @@ export const wholeWork = async (root: string, workers: number, leave: ReadonlyAr
     { name: 'tests that read the clock, two at a time', workers: Math.min(2, workers), jobs: files.filter(({ name }) => readsTheClock(name)) },
   ]
 }
+/** Part `one` of `of`: the jobs are dealt out the longest first, each to the part with the least work so far. So the parts take about
+ *  equally long, every job is in exactly one of them, and a new test file is in one without being listed. */
+export const partOf = (jobs: ReadonlyArray<Job>, one: number, of: number): Job[] => {
+  const work = Array.from({ length: of }, () => 0)
+  return [...jobs].sort((a, b) => b.seconds - a.seconds || (a.name < b.name ? -1 : 1)).filter(job => {
+    const least = work.indexOf(Math.min(...work))
+    work[least]! += job.seconds
+    return least === one - 1
+  })
+}
 /** In every short check, slow or not: a word that was given up can stand in any file, so no change says that this one is wanted. */
 const ALWAYS_SHORT: ReadonlyArray<string> = ['scripts/old-words.test.ts']
 /** Why the short check leaves a test file out, unless it is named. */
@@ -121,14 +133,14 @@ export const shortWork = async (root: string, workers: number, named: ReadonlyAr
 
 // ---- running -------------------------------------------------------------------------------------------------------------------------
 
-const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean, notes: ReadonlyArray<string> = []): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
+const runWork = async (root: string, work: ReadonlyArray<Work>, runOn: boolean, notes: ReadonlyArray<string> = [], each = false): Promise<Omit<Run, 'code' | 'at' | 'bun' | 'workers'> & { readonly exit: number }> => {
   const began = performance.now(), done: Done[] = [], notRun: string[] = []
   let stoppedBy: number | null = null
   for (const { name, workers, jobs } of work) {
     if (stoppedBy !== null || !runOn && done.some(job => !job.ok)) { notRun.push(...jobs.map(job => job.name)); continue }
     const at = performance.now()
     console.log(`${name}: ${jobs.length}, ${Math.min(workers, jobs.length)} at a time`)
-    const ran = await runJobs(jobs, { workers, runOn })
+    const ran = await runJobs(jobs, { workers, runOn, each })
     done.push(...ran.done); notRun.push(...ran.notRun); stoppedBy = ran.stoppedBy
     console.log(`${name}: ${Math.round((performance.now() - at) / 1000)} s`)
   }
@@ -184,14 +196,17 @@ const validateCommit = async (knowledgeRoot: string, workers: number, runOn: boo
 if (import.meta.main) {
   const [mode, ...rest] = process.argv.slice(2), runOn = rest.includes('--run-on'), again = rest.includes('--again'), at = rest.indexOf('--workers')
   const given = at < 0 ? undefined : Number(rest[at + 1]), whole = mode === 'whole', all = whole && rest.includes('--all'), dry = whole && rest.includes('--dry')
-  const paths = rest.filter((word, index) => word !== '--run-on' && word !== '--again' && !(whole && (word === '--all' || word === '--dry')) && (at < 0 || index !== at && index !== at + 1))
-  const flag = paths.find(word => word.startsWith('-'))
+  const tests = mode === 'tests', each = tests && rest.includes('--each'), partAt = tests ? rest.indexOf('--part') : -1
+  const [one, of] = partAt < 0 ? [1, 1] : (rest[partAt + 1] ?? '').split('/').map(Number) as [number, number]
+  const paths = rest.filter((word, index) => word !== '--run-on' && word !== '--again' && !(whole && (word === '--all' || word === '--dry')) && !(tests && word === '--each')
+    && (at < 0 || index !== at && index !== at + 1) && (partAt < 0 || index !== partAt && index !== partAt + 1))
+  const flag = paths.find(word => word.startsWith('-')) ?? (Number.isInteger(one) && Number.isInteger(of) && one >= 1 && one <= of ? undefined : '--part')
   if (flag !== undefined || given !== undefined && !(Number.isInteger(given) && given > 0)) throw new Error(`${flag ?? '--workers'}: see the head of scripts/validate.ts. For Bun's own options use \`bun test\` with a file.`)
   // Two cores are left to the machine. The short check runs beside other sessions' work: on a third of the machine, and on three at least.
   const threads = availableParallelism(), workers = given ?? Math.max(2, threads - 2), few = given ?? Math.min(workers, Math.max(3, Math.floor(threads / 3)))
   const inRepository = (path: string): string => relative(repository, path).replaceAll('\\', '/')
   const under = paths.map(path => inRepository(resolve(process.cwd(), path)))
-  const exitOf = async (work: ReadonlyArray<Work>, notes: ReadonlyArray<string> = []): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn, notes)).exit
+  const exitOf = async (work: ReadonlyArray<Work>, notes: ReadonlyArray<string> = []): Promise<number> => (await runWork(repository, work.filter(({ jobs }) => jobs.length > 0), runOn, notes, each)).exit
   // A path that names nothing is refused, so that a package that moved cannot drop out of a list of paths unseen.
   const picked = (work: ReadonlyArray<Work>, place: (job: Job) => string): Work[] => {
     const within = (path: string) => (job: Job): boolean => path === '' || place(job) === path || place(job).startsWith(`${path}/`)
@@ -213,6 +228,11 @@ if (import.meta.main) {
   }
   else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under), shortLeavesOut(repository, under)))
   else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => inRepository(job.cwd))))
-  else if (mode === 'tests') process.exit(await exitOf(picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)))
-  else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] [--all] [--dry] | short [file…] | types [path…] | tests [path…]  [--run-on] [--again] [--workers <n>]')
+  else if (tests) {
+    const work = picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)
+    const mine = partOf(work.flatMap(({ jobs }) => jobs), one, of)
+    if (of > 1) console.log(`Part ${one} of ${of}: ${mine.length} of ${work.reduce((sum, { jobs }) => sum + jobs.length, 0)} test files`)
+    process.exit(await exitOf(work.map(part => ({ ...part, jobs: part.jobs.filter(job => mine.includes(job)) }))))
+  }
+  else throw new Error('Usage: bun scripts/validate.ts whole [wiki folder] [--all] [--dry] | short [file…] | types [path…] | tests [path…] [--part <n>/<of>] [--each]  [--run-on] [--again] [--workers <n>]')
 }

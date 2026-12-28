@@ -51,9 +51,11 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
   readonly workers: number
   /** Run every job even after a failure, to see all failures in one run. */
   readonly runOn?: boolean
+  /** Name every job with its time as it ends: for GitHub, where a run that is cut at its limit has to show how far it came. */
+  readonly each?: boolean
   readonly say?: (line: string) => void
 }): Promise<Ran> => {
-  const { workers, runOn = false, say = console.log } = options
+  const { workers, runOn = false, each = false, say = console.log } = options
   const waiting = [...jobs].sort((a, b) => b.seconds - a.seconds)
   const done: Done[] = [], running = new Set<ReturnType<typeof Bun.spawn>>(), began = performance.now()
   const logs = await mkdtemp(join(tmpdir(), 'leitbild-jobs-'))
@@ -98,7 +100,10 @@ export const runJobs = async (jobs: ReadonlyArray<Job>, options: {
     if (!ok) {
       say(`\nFAILED ${job.name} (${seconds} s)\n${said}\n`)
       if (!runOn) stop()
-    } else if (performance.now() - told > 60_000) {
+      return
+    }
+    if (each) say(`${seconds.toFixed(1).padStart(7)} s  ${job.name}`)
+    if (performance.now() - told > 60_000) {
       told = performance.now()
       say(`${done.length} of ${jobs.length} done after ${Math.round((told - began) / 1000)} s`)
     }
