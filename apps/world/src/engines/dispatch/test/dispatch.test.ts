@@ -1,5 +1,6 @@
+import { checkData, type Spec } from '@leitbild/scenario'
 import { expect, test } from 'bun:test'
-import { scenario, start } from './tried.ts'
+import { people, scenario, start } from './tried.ts'
 
 const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
 const CALLS = { of: 'dispatch/calls', contains: { kitchen: { of: 'supply-run/supply', at: { lon: 11.39, lat: 59.13 }, parameters: { label: 'Kitchen' } } } }
@@ -101,4 +102,14 @@ test('ice and fog where a unit is slow it down', async () => {
   expect(clear['slowed by']).toBeUndefined()
   expect(fog['slowed by']).toEqual(expect.any(String))
   expect(fog['goes at'] as number).toBeLessThan(clear['goes at'] as number)
+})
+
+test('the lamps of a unit and of what the traffic drives are of six names, and a seventh is refused by the definition', () => {
+  const defined = [...people.values()].filter(({ name }) => ['dispatch/unit', 'traffic/car', 'traffic/trip', 'traffic/vehicle'].includes(name.split('#')[0]!))
+  expect(defined).toHaveLength(4)
+  for (const { variables } of defined) {
+    const lamps = variables!.lamps as Spec
+    expect(checkData(lamps, ['head', 'brake', 'reverse', 'left', 'right', 'blue']).faults).toBeUndefined()
+    expect(checkData(lamps, ['head', 'horn']).faults?.map(({ why }) => why)).toEqual([expect.stringContaining('"horn" is none of "head"')])
+  }
 })

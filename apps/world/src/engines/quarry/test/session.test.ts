@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../../../plugins/shared-place/task.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
@@ -341,4 +341,12 @@ test('the step of the session changes nothing', async () => {
     return [await seen('/truck'), await seen('/loader'), await seen('/heap'), await seen('/task')]
   }
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
+})
+
+test('the lamps of both machines are of six names, and a seventh is refused by the definition', async () => {
+  for (const name of ['quarry/wheel-loader', 'quarry/tipper-truck']) {
+    const lamps = (await definitions.read(name) as Definition).variables!.lamps!
+    expect(checkData(lamps, ['head', 'brake', 'reverse', 'left', 'right', 'blue']).faults).toBeUndefined()
+    expect(checkData(lamps, ['head', 'horn']).faults?.map(({ why }) => why)).toEqual([expect.stringContaining('"horn" is none of "head"')])
+  }
 })
