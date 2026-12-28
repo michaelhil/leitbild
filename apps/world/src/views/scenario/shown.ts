@@ -127,6 +127,8 @@ export const roleFor = (watches: readonly Watch[], component: string, action: st
 }
 /** The actions of its own that may be requested of a component. */
 export const requestable = (watches: readonly Watch[], component: string): readonly string[] => [...new Set(watches.flatMap(({ components }) => components.get(component)?.['may be requested'] ?? []))]
+/** The component a role sets the speed from that may not change "/" itself: one that offers `set speed`. */
+export const speedFrom = (watches: readonly Watch[]): string | undefined => watches.flatMap(({ components }) => [...components.values()]).find(held => held['may be requested']?.includes('set speed'))?.name
 /** The role that may change "/", and which actions of the session it may request there. */
 export type ToChange = { readonly from: string; readonly may: readonly string[] }
 

@@ -171,3 +171,17 @@ test('a name that is taken by then holds nothing up, and what an action says for
   expect(await seen('/moments/moment 1')).toEqual({ 'came at': 4, done: true })
   expect(await seen('/moments')).toEqual({ moments: 1, came: 1 })
 })
+
+test('a role that sees neither the whole session nor what is to come lets the time pass', async () => {
+  const crew = { of: 'try/desk', role: { sees: ['moments/card', 'moments/speed'], requests: ['moments/speed'], changes: [] } }
+  const { session, look } = await start({ crew, ...moments({ speed: { of: 'tools/moments/speed' }, later: at(5, { say: 'It comes.' }) }) }, { says: { speed: 0 } })
+  const ask = (component: string, action: string, sent: Said) => session.request('person two', { from: '/crew', component, action, with: sent as never })
+  await session.request('person two', { component: '/crew', action: 'take' })
+  expect(await ask('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: false, because: 'role' })
+  expect(await session.look('person two', { from: '/crew', component: '/moments/later' })).toMatchObject({ done: false })
+  for (const speed of [10, 0]) {
+    expect(await ask('/moments/speed', 'set speed', { speed })).toMatchObject({ done: true })
+    expect(await look('/')).toMatchObject({ seen: { session: { speed } } })
+  }
+  expect(await ask('/moments/speed', 'set speed', { speed: -1 })).toMatchObject({ done: false })
+})

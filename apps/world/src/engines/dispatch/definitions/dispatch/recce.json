@@ -20,5 +20,6 @@
     "fired-factor": { "means": "Multiple of that after firing", "is": 2, "unit": "1", "known": { "class": "unsourced" } },
     "step-fire-time": { "means": "Fire it takes before it is damaged", "is": 20, "unit": "s", "known": { "class": "unsourced" } },
     "withdraw-when-damaged": { "means": "Withdraws when damaged", "is": true, "known": { "class": "unsourced" } }
-  }
+  },
+  "visuals": { "3d": { "size": [5.5, 2.5, 2.3], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
 }

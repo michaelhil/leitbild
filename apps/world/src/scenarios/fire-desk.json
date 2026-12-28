@@ -13,8 +13,8 @@
       "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.402, "lat": 59.1235, "up": 10000 } },
       "role": {
-        "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "guide/card", "moments/card"],
-        "requests": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "guide/card", "moments/card"]
+        "sees": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "exercise/dispatch", "exercise/fires/reports", "guide/card", "moments/card", "moments/speed"],
+        "requests": ["exercise/town", "exercise/village", "exercise/calls", "exercise/channel", "guide/card", "moments/card", "moments/speed"]
       },
       "connected": ["exercise/channel"]
     },
@@ -40,13 +40,13 @@
           "contains": {
             "engine-1": {
               "of": "fire-desk/staffed-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122 },
+              "at": { "lon": 11.395, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Engine 1" },
               "connected": ["../channel"]
             },
             "engine-2": {
               "of": "fire-desk/staffed-fire-engine",
-              "at": { "lon": 11.395, "lat": 59.122 },
+              "at": { "lon": 11.3950698, "lat": 59.122, "turn": 0 },
               "parameters": { "label": "Engine 2" },
               "connected": ["../channel"]
             }
@@ -58,13 +58,13 @@
           "contains": {
             "engine-3": {
               "of": "fire-desk/part-time-fire-engine",
-              "at": { "lon": 11.437, "lat": 59.128 },
+              "at": { "lon": 11.437, "lat": 59.128, "turn": 0 },
               "parameters": { "label": "Engine 3" },
               "connected": ["../channel"]
             },
             "tanker-1": {
               "of": "fire-desk/part-time-water-tanker",
-              "at": { "lon": 11.437, "lat": 59.128 },
+              "at": { "lon": 11.4370699, "lat": 59.128, "turn": 0 },
               "parameters": { "label": "Tanker 1" },
               "connected": ["../channel"]
             }
@@ -108,6 +108,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "smoke-across-the-road": {
           "of": "tools/moment",
           "parameters": {
@@ -397,7 +398,7 @@
           "parameters": {
             "number": 1,
             "label": "Six calls in under an hour",
-            "say": "The first call comes in after four minutes. Click a call on the map or under “What you see”: on its card you ask the caller, and choose what sort of incident it is. Units are sent from there, or each from its own card. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere. The speed is set from the role /instructor: where you are alone, take that role as well."
+            "say": "The first call comes in after four minutes. Click a call on the map or under “What you see”: on its card you ask the caller, and choose what sort of incident it is. Units are sent from there, or each from its own card. Once a crew has seen a fire, a red flame stands on the map: click it to read what the crew reports. A unit stays at its call until you close the call or send the unit elsewhere. You set the speed yourself, at the top."
           }
         }
       }

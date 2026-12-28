@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "quarry/driver",
-  "means": "The driver of a machine in a quarry, one at a time. Whoever has taken this role sees the whole quarry, moves the levers of the machine it is in, and digs with it and empties it by its component \"stone-work\". When it is left, the machine brakes and stands.",
+  "means": "The driver of a machine in a quarry, one at a time. Whoever has taken this role sees the whole quarry, moves the levers of the machine it is in, and empties it, and digs with a wheel loader, by its component \"stone-work\". When it is left, the machine brakes and stands.",
   "role": {
     "for": ["person", "ai"],
     "sees": [".."],

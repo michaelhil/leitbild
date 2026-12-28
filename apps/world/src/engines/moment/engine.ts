@@ -7,6 +7,7 @@ import { type Data, type EngineCode, type EngineRequest, type Named, type Use, s
 import { type InFile, inFiles } from './in-files.ts'
 import { NO_ROLE, fromRole, halfSaid, requestIn, roleOf } from './requesting.ts'
 
+const MOMENT = 'tools/moment'
 /** One that comes now. `file`: it is not a component yet. */
 type Comes = { readonly name: string; readonly said: Named<Data>; readonly file?: InFile }
 
@@ -25,7 +26,7 @@ export const engine: EngineCode = async started => {
     compute: (to, read) => {
       const role = roleOf(read), variables: { [name: string]: Named<Data> } = {}, requests: EngineRequest[] = []
       if (role === undefined) return NO_ROLE
-      const card = `${read.engine}/card`, all = read.moves.filter(name => name !== card).map(name => ({ name, ...read.component(name)! })), before = all.filter(one => one.variables['came at'] === undefined)
+      const card = `${read.engine}/card`, all = read.moves.map(name => ({ name, ...read.component(name)! })).filter(one => one.ofs.includes(MOMENT)), before = all.filter(one => one.variables['came at'] === undefined)
       // Asked at once after a change, it refuses a moment that could never come as it is written (36).
       if (to === read.computedTo) for (const { name, parameters: said } of before) {
         const why = said.time === undefined ? 'it says no time'
@@ -73,6 +74,12 @@ export const engine: EngineCode = async started => {
       const asks = fromRole(read, role, requests)
       // What it may not read by itself it may read from its role.
       return { variables, takesIn, requests: nowhere !== undefined && asks.length === 0 && !read.roles.includes(role) ? [{ component: role, action: 'take' }] : asks }
+    },
+    // `set speed`: whoever takes part may let the time pass, and yet sees neither the whole session nor what is to come. It is requested from the engine's own role.
+    carryOut: ({ with: { speed } }, read) => {
+      const role = roleOf(read)
+      if (role === undefined) return NO_ROLE
+      return { done: true, told: speed === 0 ? 'The time is to stand.' : `The time is to pass ${speed} times as fast as it is.`, requests: fromRole(read, role, [{ from: role, component: '/', action: 'set', with: { session: { speed: speed! } } }]) }
     },
   }
 }

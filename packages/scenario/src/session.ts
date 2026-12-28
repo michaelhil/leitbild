@@ -64,8 +64,10 @@ export const startSession = async (given: Given): Promise<Started> => {
     if (on !== undefined) return on
     const again = await insideOf({ ...given, scenario: `session/${name}` }, by)
     if ('done' in again) return again
-    on = withLooks(again), is = 'running', written = undefined
-    await startEngines(again)
+    on = withLooks(again), is = 'running'
+    const not = await startEngines(again)
+    if (not !== undefined) { on = undefined, is = 'resting'; return not }
+    written = undefined
     return again
   }
   type Not = Awaited<ReturnType<typeof carriesAll>>

@@ -1,10 +1,11 @@
 // The 3D view on the real traffic in a session in memory: what it draws is what the looks told, and hands change nothing but what the
 // engine is asked. And the parts of it that need no session: the way between two places, the moment that is drawn, the hands.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Message, type Named, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Answer, type Definition, type Message, type Named, type Session, definitionOver, definitionsInMemory, startSession } from '@leitbild/scenario'
 import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
+import { code as ofDispatch, definitions as toDispatch } from '../../../engines/dispatch/test/tried.ts'
 import { code, files, metres, written } from '../../../engines/traffic/test/definitions.ts'
-import { type Transport, type Watch, createClient } from '@leitbild/view'
+import { type Held, type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
@@ -265,4 +266,63 @@ test('a body lies with its middle ahead of its place, and is tilted as its engin
   const way = createWay()
   way.hear(1, { ...at, pitch: 2, roll: -4 }), way.hear(2, { ...at, pitch: 4, roll: 4 })
   expect(way.at(1.5)).toEqual({ ...at, pitch: 3, roll: 0 })
+})
+
+/** A session with ten units, which stands as it starts, and the definitions of all that is in it, as they come to a page. */
+const withUnits = async (name: string) => {
+  const { session } = await startSession({ definitions: toDispatch(), code: ofDispatch, name, by: 'person one', scenario: 'halden-emergency' })
+  const page = pageOf(session!, 'person one'), watch = await page.take('/instructor'), store = toDispatch(), known = new Map<string, Definition>()
+  /** With everything of the definitions it is of, as the client gives it to a page. */
+  const whole = async (name: string): Promise<Definition> => { const own = await store.read(name) as Definition; return own.of === undefined ? own : definitionOver(await whole(own.of), own) }
+  for (const { of } of watch.components.values()) if (of !== undefined) known.set(of, await whole(of))
+  const units = [...watch.components.values()].filter(({ variables }) => variables?.lamps !== undefined).map(({ name }) => name)
+  expect(units).toHaveLength(10)
+  return { session, page, watch, units, known }
+}
+test('units of a dispatch are drawn where they say they are, before any time passes, and turned the way they go or went last', async () => {
+  const { session, page, watch, units, known } = await withUnits('units'), view = createShown()
+  for (const name of units) { const { lon, lat } = placeOf(watch, name); expect([typeof lon, typeof lat]).toEqual(['number', 'number']) }
+  view.hear(watch.components, known, watch.time, 1)
+  expect(view.at(2).map(({ name }) => name).sort()).toEqual([...units].sort())
+  const patrol = units.find(name => name.endsWith('/patrol-1'))!, its = (what: string) => watch.components.get(patrol)!.variables![what]
+  const drawn = (now: number): Place => view.at(now)!.find(({ name }) => name === patrol)!.place
+  expect(await page.session.request('/instructor', '/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
+  expect(await page.session.request('/instructor', patrol, 'order', { stops: { list: [{ lon: 11.4, lat: 59.126 }] } })).toMatchObject({ done: true })
+  for (let k = 0; k < 600 && its('does') !== 'holding'; k++) { await session!.pass(1); view.hear(watch.components, known, watch.time, k + 3) }
+  // It stands, and its place and its heading say how it went last.
+  expect(its('does')).toBe('holding'); expect(its('heading')).toEqual(expect.any(Number)); expect(its('heading')).not.toBe(0)
+  expect(placeOf(watch, patrol).turn).toBe(-(its('heading') as number))
+  expect(drawn(1e4).turn).toBe(-(its('heading') as number))
+}, 20_000)
+
+test('the definitions come after the one answer of a session that stands: all that has a body is drawn, and no time has passed', async () => {
+  const { watch, units, known } = await withUnits('stands'), view = createShown(), came = new Map<string, Definition>()
+  view.hear(watch.components, came, watch.time, 1)
+  expect(view.at(2)).toEqual([])
+  // One by one, as each comes from the server.
+  for (const [of, definition] of known) { came.set(of, definition); view.learn(came) }
+  expect(watch.time).toBe(0)
+  expect(toGoAlong(watch.components, came).map(({ name }) => name).sort()).toEqual([...units].sort())
+  const drawn = view.at(2)
+  expect(drawn.map(({ name }) => name).sort()).toEqual([...units].sort())
+  for (const { name, place } of drawn) expect([place.lon, place.lat]).toEqual([placeOf(watch, name).lon, placeOf(watch, name).lat])
+})
+
+test('a definition that comes moves nothing that is drawn, and a vehicle under way goes on as in a view that had it from the start', () => {
+  const car: Definition = { form: 'definition/1', name: 'try/car', means: 'A car.', visuals: { '3d': { size: [4, 2, 1.5], shows: { heading: 'heading' } } } }, first = new Map([['try/car#1', car]])
+  const both = new Map([...first, ['try/late#1', { ...car, name: 'try/late' }]]), views = [createShown(), createShown()] as const
+  const cars = (k: number): Map<string, Held> => new Map(['car', 'late'].map(of => [`/${of}`, { name: `/${of}`, of: `try/${of}#1`, contains: [], variables: { at: { lon: 10.5 + k * 1e-5, lat: 59.4 }, heading: 90 } }]))
+  const drawn = (view: number, now: number, name = '/car') => views[view]!.at(now).find(one => one.name === name)?.place
+  let late = 0
+  for (let k = 0; k < 30; k++) {
+    const now = k / 10
+    for (const [i, view] of views.entries()) view.hear(cars(k), i === 1 || late > 0 ? both : first, now, now)
+    // Between two answers one view is told of the other definition, again and again.
+    if (k >= 15) { const was = drawn(0, now + 0.03); views[0].learn(both); late++; expect(drawn(0, now + 0.03)).toEqual(was!); expect(drawn(0, now + 0.03, '/late')).toBeDefined() }
+    for (const part of [0.03, 0.07]) expect(drawn(0, now + part)).toEqual(drawn(1, now + part)!)
+  }
+  expect(late).toBe(15)
+  expect(drawn(0, 9)!.lon).toBeCloseTo(10.5 + 29e-5, 9)
+  // Before anything was heard there is nothing to draw.
+  const none = createShown(); none.learn(both); expect(none.at(1)).toEqual([])
 })

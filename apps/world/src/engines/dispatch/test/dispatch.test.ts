@@ -1,5 +1,6 @@
+import { checkData, type Spec } from '@leitbild/scenario'
 import { expect, test } from 'bun:test'
-import { scenario, start } from './tried.ts'
+import { people, scenario, start } from './tried.ts'
 
 const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
 const CALLS = { of: 'dispatch/calls', contains: { kitchen: { of: 'supply-run/supply', at: { lon: 11.39, lat: 59.13 }, parameters: { label: 'Kitchen' } } } }
@@ -101,4 +102,56 @@ test('ice and fog where a unit is slow it down', async () => {
   expect(clear['slowed by']).toBeUndefined()
   expect(fog['slowed by']).toEqual(expect.any(String))
   expect(fog['goes at'] as number).toBeLessThan(clear['goes at'] as number)
+})
+
+test('the lamps of a unit and of what the traffic drives are of six names, and a seventh is refused by the definition', () => {
+  const defined = [...people.values()].filter(({ name }) => ['dispatch/unit', 'traffic/car', 'traffic/trip', 'traffic/vehicle'].includes(name.split('#')[0]!))
+  expect(defined).toHaveLength(4)
+  for (const { variables } of defined) {
+    const lamps = variables!.lamps as Spec
+    expect(checkData(lamps, ['head', 'brake', 'reverse', 'left', 'right', 'blue']).faults).toBeUndefined()
+    expect(checkData(lamps, ['head', 'horn']).faults?.map(({ why }) => why)).toEqual([expect.stringContaining('"horn" is none of "head"')])
+  }
+})
+
+test('a unit that stands is turned as it was put, and once it went, as it went last', async () => {
+  const { act, at, session } = await start(scenario({ truck: { ...TRUCK, at: { lon: 11.38, lat: 59.13, turn: 90 } }, other: { ...TRUCK, at: { lon: 11.381, lat: 59.13 } } }))
+  expect(await at('/truck')).toMatchObject({ heading: 270, at: { lon: 11.38, lat: 59.13, turn: -270 } })
+  expect(await at('/other')).toMatchObject({ heading: 0, at: { turn: 0 } })
+  expect(await act('/truck', 'order', { stops: { list: [{ lon: 11.38, lat: 59.135 }, { lon: 11.39, lat: 59.135 }] } })).toMatchObject({ done: true })
+  for (let time = 0; time < 300; time += 10) { await session.pass(10); const { heading, at: where } = await at('/truck'); expect((where as { turn: number }).turn + (heading as number)).toBe(0) }
+  // It stands at its last stop, to the east of the first.
+  const { does, heading } = await at('/truck')
+  expect(does).toBe('holding')
+  expect(Math.abs((heading as number) - 90)).toBeLessThan(0.1)
+})
+
+test('an air ambulance rises over the first stretch of its way, sinks over the last, and stands on the ground; sent elsewhere in the air it goes on from its height', async () => {
+  const from = { lon: 11.38, lat: 59.13 }, { act, at, session } = await start(scenario({ air: { of: 'dispatch/air-ambulance', at: from, parameters: { 'carry-classes': ['P1'] } }, truck: TRUCK, hospital: { of: 'dispatch/hospital', at: from } }, { loads: Object.fromEntries(['P1', 'P2', 'P3'].map(id => [id, { label: id, code: id }])) }))
+  const now = async () => (await at('/air')) as unknown as { does: string; at: { lon: number; lat: number; up: number } }
+  const metres = (a: { lon: number; lat: number }, b: { lon: number; lat: number }) => Math.hypot((a.lon - b.lon) * 111_320 * Math.cos(a.lat * Math.PI / 180), (a.lat - b.lat) * 110_540)
+  expect((await now()).at.up).toBe(0)
+  expect(((await at('/truck')).at as { up?: number }).up).toBeUndefined()
+  // 5.5 km to the north, at 60 m/s after 3 s: about 95 s.
+  const to = { lon: 11.38, lat: 59.18 }, ups: number[] = []
+  expect(await act('/air', 'order', { stops: { list: [to] } })).toMatchObject({ done: true })
+  for (let time = 0; time < 50; time++) {
+    await session.pass(1)
+    const { does, at: where } = await now()
+    ups.push(where.up)
+    if (does === 'en-route') expect(Math.abs(where.up - Math.min(150, metres(from, where) / 8))).toBeLessThan(2)
+  }
+  expect(ups.at(-1)).toBe(150)
+  // Back to where it came from: no jump down to the ground, though its new way only begins.
+  expect(await act('/air', 'order', { when: 'now', stops: { list: [from] } })).toMatchObject({ done: true })
+  expect((await now()).at.up).toBe(150)
+  let before = 150
+  for (let time = 0; time < 120; time++) {
+    await session.pass(1)
+    const { does, at: where } = await now()
+    expect(before - where.up).toBeLessThan(8)
+    if (does === 'en-route') expect(where.up).toBeLessThanOrEqual(metres(from, where) / 8 + 2)
+    before = where.up
+  }
+  expect(await now()).toMatchObject({ does: 'holding', at: { up: 0 } })
 })

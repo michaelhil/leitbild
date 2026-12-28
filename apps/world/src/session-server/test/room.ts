@@ -67,7 +67,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   await mkdir(join(folder, 'data'), { recursive: true })
   const all = { ...SERVER_LIMITS, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell })
   const code = await engineCodeIn(engines, 3, tell, work), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
-  const held = programsIn(programs, tell, all.programFileBytes)
+  const held = programsIn(programs, tell, all)
   const sessions = await holdSessions({
     definitions, code, files: filesIn([engines]), programs: held.start, 'program files': held.read, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory(), tell,
     after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },

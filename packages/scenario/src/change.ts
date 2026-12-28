@@ -6,7 +6,7 @@ import type { InCopy, Wrong } from './copy.ts'
 import { same } from './data.ts'
 import type { AnswerFault, Definition, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
-import { byName, carryLater, computeOnce, end, give, gone, running, started, startEngine } from './engines.ts'
+import { byName, carryLater, computeOnce, end, give, gone, roomFor, running, started, startEngine } from './engines.ts'
 import type { Growing } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { no } from './limits.ts'
@@ -54,7 +54,8 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
   if (wrong.length > 0) return refuse(refusedFor(sees, wrong))
 
   const starts = names.filter(name => { const here = copy.get(name)!; return here.engine !== undefined && here.engine.stands === undefined
-    && here.runs === undefined }).sort(byName)
+    && here.runs === undefined }).sort(byName), room = await roomFor(on, starts)
+  if (typeof room !== 'function') return refuse(room)
   for (const name of starts) await startEngine(on, name)
   // Asked at once: the engines that moved or move what changed, and an engine that itself changed (35). One that stands is left out.
   const now = nearIn(copy), touched = new Set<string>(), moved: [string, string | undefined][] = []
@@ -71,6 +72,7 @@ export const change = async (on: Inside, does: () => Promise<Refused | undefined
   }
   asked = [...touched].filter(name => running(on, name) !== undefined && !(starts.includes(name) && copy.get(name)!.engine!.left)).sort(byName)
   const all = await Promise.all(asked.map(name => computeOnce(on, name, copy.get(name)!.engine!['computed to'])))
+  room()
   for (const [i, name] of asked.entries()) {
     const gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)
     if (why !== undefined) return refuse(no('engine', `${engineName(sees, name)} cannot go on with it: ${why}`, (gave as Refusal).instead

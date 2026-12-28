@@ -71,6 +71,8 @@
         "evidence": "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out.",
         "class": "unsourced"
       }
-    }
-  }
+    },
+    "described-by": { "means": "Shared component that describes the real thing", "is": "machine/tipper-truck", "known": { "class": "decided", "evidence": "The one truck for public roads among the shared components. It has a tipping body." } }
+  },
+  "visuals": { "3d": { "size": [8.7, 2.55, 3.1], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
 }

@@ -8,7 +8,7 @@ import { type Held, type Told, type Transport, type Watch, createClient, mineIn,
 import { createTextView } from '../text-view.ts'
 import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
-import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, standing, togetherWith, unheard } from '../scenario/shown.ts'
+import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, speedFrom, standing, togetherWith, unheard } from '../scenario/shown.ts'
 import { inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
@@ -262,3 +262,9 @@ test('words for the time and for a line', () => {
 })
 
 test('a share has no unit in words, and a difference of temperatures is in kelvin', () => { expect([inWords(0.5, '1'), inWords(3, 'count'), inWords(2, 'MW'), inWords(-3, 'dK')]).toEqual(['0.5', '3', '2 MW', '-3 K']) })
+
+test('where no role may change "/", the speed is set from the component that offers it, by a role that may request it', () => {
+  const seeing = (may: readonly string[]) => ({ components: new Map([['/moments/speed', { name: '/moments/speed', contains: [], 'may be requested': may }], ['/unit', { name: '/unit', contains: [], 'may be requested': ['order'] }]]) }) as unknown as Watch
+  expect(speedFrom([seeing([]), seeing(['set speed'])])).toBe('/moments/speed')
+  expect(speedFrom([seeing([])])).toBeUndefined()
+})

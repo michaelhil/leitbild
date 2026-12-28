@@ -60,6 +60,8 @@ type Known = {
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
+  /** How many programs it is about to start: they count before they are there. */
+  starting: number
 }
 /** The name an agent keeps under: its own, and for an AI that of the person it comes for (84). */
 const keeperOf = (who: Proven): string => who.for ?? who.name
@@ -92,7 +94,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
   let stopping = false
   const know = (name: string): Known => {
-    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false }
+    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false, starting: 0 }
     known.set(name, one)
     return one
   }
@@ -133,13 +135,30 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
+  const full = (): Refused => no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
+  /** The memory in use, and what the programs will take that are about to start. One that starts while it is read counts twice, and never not at all. */
+  const inUse = async (): Promise<number> => { const soon = [...known.values()].reduce((sum, one) => sum + one.starting, 0); return await given.memory() + soon * limits.programStartingBytes }
+  /** One asks for room after the other: what the first was given the second finds taken. */
+  let lastAsked: Promise<unknown> = Promise.resolve()
+  const roomIn = (one: Known) => (many: number): Promise<Refused | (() => void)> => {
+    const asked = lastAsked.then(async () => {
+      if (await inUse() + many * limits.programStartingBytes >= limits.memory) return full()
+      one.starting = many
+      return () => { one.starting = 0 }
+    })
+    lastAsked = asked.catch(() => undefined)
+    return asked
+  }
+  /** Once a program is there, or is not to be, no room is kept for it. */
+  const programsFor = (one: Known, start: NonNullable<Given['programs']>): NonNullable<Given['programs']> => async (...which) => {
+    try { return await start(...which) } finally { one.starting = Math.max(0, one.starting - 1) }
+  }
   const tooMany = async (one: Known): Promise<Refused | undefined> =>
-    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && await given.memory() < limits.memory ? undefined
-      : no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
+    [...known.values()].filter(other => other !== one && other.held !== undefined).length < limits.running && await inUse() < limits.memory ? undefined : full()
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
   const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(async () => { const full = await tooMany(one); return full === undefined ? beginNow(one, who, scenario) : { answer: full } })
+    const began = lastBegan.then(async () => { const not = await tooMany(one); return not === undefined ? beginNow(one, who, scenario) : { answer: not } })
     lastBegan = began.catch(() => undefined)
     return began
   }
@@ -147,7 +166,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: given.programs, ...(given['program files'] && { 'program files': given['program files'] }), tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs), 'room for programs': roomIn(one), ...(given['program files'] && { 'program files': given['program files'] }), tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
     one.writtenAt = one.keptAt = one.passedTo = one.came = now()
