@@ -29,4 +29,4 @@
   {#if said?.done === false}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
 </section>
 
-<style>section { display: grid; gap: 8px; min-width: 0; } /* A panel that has nothing to show takes no room. */ section:not(:has(*)) { display: none; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }</style>
+<style>section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; } /* A panel that has nothing to show takes no room. */ section:not(:has(*)) { display: none; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }</style>

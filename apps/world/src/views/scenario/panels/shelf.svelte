@@ -37,5 +37,5 @@
 {/each}
 
 <style>
-  h2 { font-size: 16px; } p { margin: 0; } details { display: grid; gap: 6px; } summary { cursor: pointer; } ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
+  h2 { font-size: 16px; } p { margin: 0; } details { gap: 6px; } button { max-width: 100%; white-space: normal; text-align: left; } input { max-width: 100%; } summary { cursor: pointer; } ul { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
 </style>
