@@ -10,7 +10,7 @@ import link from '../definitions/grid/link.json'
 import load from '../definitions/grid/load.json'
 import neighbour from '../definitions/grid/neighbour.json'
 import { definitionOf } from '../law.ts'
-import { featuresOf } from '../on-the-map.ts'
+import { featuresOf, islandsOf } from '../on-the-map.ts'
 
 const A = { lon: 10, lat: 60 }, B = { lon: 11, lat: 60 }, none = new Set<string>()
 const of = ({ visuals: { map } }: { readonly visuals: { readonly map: object } }, name: string, follows: Named<Data>, more: Partial<Shown> = {}): Shown => ({ name, visual: map as Visual, follows, at: A, means: '', ...more })
@@ -46,6 +46,16 @@ test('a line is written the way its power flows, and says that nothing does wher
 test('a bus with no power is hollow', () => {
   const [on, off] = [true, false].map(powered => looks(of(bus, '/g/buses/b', { powered, nominal: 420 }))!)
   expect(off!.colour).not.toBe(on!.colour); expect(off!.wide).toBeGreaterThan(on!.wide)
+})
+
+test('the buses of each island that split off have a ring of one colour, and those of the largest have none', () => {
+  const at = (island: string, count: number, powered = true): Shown[] => Array.from({ length: count }, (_, i) => of(bus, `/g/buses/${island}-${i}`, { powered, nominal: 420, island }))
+  const all = [...at('small', 1), ...at('main', 4), ...at('part', 2), ...at('dark', 9, false)]
+  expect(islandsOf(all).map(({ name }) => name)).toEqual(['part', 'small'])
+  const ringOf = (island: string): readonly string[] => [...new Set(featuresOf(all.filter(({ follows }) => follows.island === island), none, new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))).map(({ properties: { edge, wide } }) => `${edge} ${wide}`))]
+  expect([ringOf('main'), ringOf('part'), ringOf('small')].map(rings => rings.length)).toEqual([1, 1, 1])
+  expect(new Set([...ringOf('main'), ...ringOf('part'), ...ringOf('small')]).size).toBe(3)
+  expect(islandsOf(at('main', 4))).toEqual([])
 })
 
 test('a link to another country is a line of its own with a ring abroad, and a neighbour is a ring wherever lines go to it', () => {

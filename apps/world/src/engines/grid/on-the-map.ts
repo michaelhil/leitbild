@@ -44,11 +44,15 @@ const linkLook = (shown: Shown): Look => {
 }
 /** A ring where the grid meets another one: a point that lies in it is still seen, and pressed. */
 const abroad = (colour: string): Look => ({ of: 'abroad', from: 0, colour: WHITE, size: 7, fill: 0.6, edge: colour, wide: 2 })
-const pointLook = (shown: Shown): Look | undefined => {
+const pointLook = (shown: Shown, islands: ReadonlyMap<string, string>): Look | undefined => {
   const { visual, follows } = shown, colour = colourIn(shown), of = 'point' as const
   switch (visual.as) {
-    // One with no power is hollow.
-    case 'bus': return follows.powered === false ? { of, from: 5.5, colour: WHITE, size: 2.5, fill: 1, edge: RED, wide: 1.5 } : { ...plain, of, from: numberIn(follows, 'nominal') >= 300 ? 0 : 5.5, colour, size: 2.5 }
+    // One with no power is hollow, and one in an island that split off has the ring of that island.
+    case 'bus': {
+      if (follows.powered === false) return { of, from: 5.5, colour: WHITE, size: 2.5, fill: 1, edge: RED, wide: 1.5 }
+      const edge = islands.get(String(follows.island))
+      return edge === undefined ? { ...plain, of, from: numberIn(follows, 'nominal') >= 300 ? 0 : 5.5, colour, size: 2.5 } : { of, from: 0, colour, size: 3, fill: 1, edge, wide: 3 }
+    }
     // Its area is what it is built to give, and it is the fuller the more of that it gives.
     case 'unit': {
       const capacity = numberIn(follows, 'capacity'), isTripped = follows.is === 'tripped', now = isTripped ? RED : follows.is === 'offline' ? GREY : colour
@@ -63,12 +67,21 @@ const FLOWS = 5
 const isSame = (a: LonLat, b: LonLat): boolean => a.lon === b.lon && a.lat === b.lat
 const pointAt = ({ lon, lat }: LonLat): Feature['geometry'] => ({ type: 'Point', coordinates: [lon, lat] })
 
+/** The islands beside the largest, the one with most buses first: their names and their colours. The colours begin anew after so many. */
+const APART = ['#c026d3', '#0891b2', '#65a30d', '#a16207', '#4f46e5', '#be123c'] as const
+export type Island = { readonly name: string; readonly colour: string }
+export const islandsOf = (all: readonly Shown[]): readonly Island[] => {
+  const buses = new Map<string, number>()
+  for (const { visual, follows: { island, powered } } of all) if (visual.as === 'bus' && powered === true && typeof island === 'string') buses.set(island, (buses.get(island) ?? 0) + 1)
+  return [...buses].sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1)).slice(1).map(([name], i) => ({ name, colour: APART[i % APART.length]! }))
+}
+
 /** Everything the picture draws now. */
-export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>): readonly Feature[] => all.flatMap((shown): Feature[] => {
+export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, islands = new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))): readonly Feature[] => all.flatMap((shown): Feature[] => {
   const { name, ends, at } = shown, isPointed = pointed.has(name), [first, last] = ends ?? []
   const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, name, pointed: isPointed, flows: geometry.type === 'LineString' && Math.abs(numberIn(shown.follows, 'flow')) >= FLOWS } }])
   if (shown.visual.as === 'neighbour') return ends === undefined ? [] : drawn(abroad(shown.follows.powered === false ? GREY : colourIn(shown)), { type: 'MultiPoint', coordinates: ends.map(({ lon, lat }) => [lon, lat]) })
-  if (shown.visual.as !== 'line' && shown.visual.as !== 'link') return at === undefined ? [] : drawn(pointLook(shown), pointAt(at))
+  if (shown.visual.as !== 'line' && shown.visual.as !== 'link') return at === undefined ? [] : drawn(pointLook(shown, islands), pointAt(at))
   if (first === undefined || last === undefined) return []
   const isLink = shown.visual.as === 'link', look = isLink ? linkLook(shown) : lineLook(shown, isPointed)
   // A transformer lies in one place: it is seen there only while it is pointed at.
