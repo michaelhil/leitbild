@@ -13,6 +13,7 @@
   "actions": {
     "shed": {
       "means": "Serve only a part of it.",
+      "loses": "Whoever takes it is without the rest until you restore it.",
       "with": {
         "to": { "means": "What it is still to get.", "sort": "number", "unit": "MW" },
         "emergency": { "means": "Whether more may be shed than what was agreed with whoever uses it.", "sort": "true or false" }
@@ -21,7 +22,7 @@
     "restore": { "means": "Serve it in full again." }
   },
   "visuals": {
-    "map": { "code": "grid-network", "colour": "#8a5a1f", "near": true },
+    "map": { "code": "grid-network", "as": "load", "colour": "#8a5a1f", "shows": { "demand": "demand", "served": "served" } },
     "text": { "shows": { "label": "called", "demand": "demand", "served": "served", "why": "why" } },
     "panel": { "action": "shed", "shows": { "demand": "demand", "served": "served", "why": "why" } }
   }

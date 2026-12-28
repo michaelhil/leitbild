@@ -15,6 +15,7 @@
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
   import Folded from './Folded.svelte'
+  import { signsOn } from './found.ts'
   import GoBack from './GoBack.svelte'
   import GoOn from './GoOn.svelte'
   import { GO_ON, hearsGoal } from './going-on.ts'
@@ -31,7 +32,6 @@
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensAround, opensFrom, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
-  import { legendOf } from './states.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -315,7 +315,7 @@
   <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
-    <Legend states={legendOf(shown)} />
+    <Legend states={signsOn(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
 </div>

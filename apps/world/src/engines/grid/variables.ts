@@ -1,6 +1,7 @@
 // What a look tells of each component of a grid: the law's own data in the names and the units of the definitions. Rounded to what a
 // control room reads, so that a component whose numbers stand still is not written again.
 import type { Data, Named } from '@leitbild/scenario'
+import { transformerIdParts } from '../../plugins/electric-grid/schemas/grid-ids.ts'
 import type { Grid } from './law.ts'
 import { type Asset, nameOf } from './names.ts'
 
@@ -11,7 +12,9 @@ export const islandName = (id: string): string => nameOf(id.replace(/^island:/, 
 
 type Of = { readonly [group in Asset['group']]: (grid: Grid, asset: Asset) => Named<Data> }
 /** What the law's model says of a line, a unit or a load. */
-type Said = { readonly label: string; readonly kind: string; readonly capacityMw?: number; readonly ratingMw?: number }
+type Said = { readonly label: string; readonly kind: string; readonly capacityMw?: number; readonly ratingMw?: number; readonly nominalKv?: number; readonly fromBusId?: string; readonly toBusId?: string; readonly provenance?: { readonly method: string } }
+/** Two buses are joined by what stands for a grid of lower voltage that the model leaves out: the law writes it as a transformer. */
+const isEquivalent = (id: string, { kind, provenance }: Said): boolean => kind === 'transformer' && provenance?.method === 'curated' && transformerIdParts(id) === undefined
 const saidOf = (grid: Grid, { id }: Asset): Said => grid.definition.index.assetById.get(id)!.definition as Said
 
 const WHY: Named<string> = { thermal: 'its conductor grew too hot', 'emergency-duration': 'it carried more than its emergency rating for too long', instantaneous: 'it carried far more than it can at once',
@@ -24,8 +27,8 @@ const OF: Of = {
     return { called: label, nominal: nominalKv, powered: now?.energized ?? null, voltage: now?.voltagePu == null ? null : tenth(now.voltagePu * nominalKv), island: now?.islandId == null ? null : islandName(now.islandId) }
   },
   lines: (grid, asset) => {
-    const { label, kind, ratingMw } = saidOf(grid, asset), now = grid.branches.get(asset.id)!
-    return { called: label, sort: kind === 'ac_line' ? 'line' : kind, rating: tenth(ratingMw!), is: now.state, usable: fine(now.availability), flow: tenth(now.flowMw), loading: tenth(now.loadingPercent), why: now.protection.trip ? WHY[now.protection.trip.element]! : null }
+    const said = saidOf(grid, asset), { label, kind, ratingMw } = said, now = grid.branches.get(asset.id)!, ends = [grid.busStates.get(said.fromBusId!), grid.busStates.get(said.toBusId!)]
+    return { called: label, sort: kind === 'ac_line' ? 'line' : isEquivalent(asset.id, said) ? 'equivalent' : kind, nominal: said.nominalKv!, powered: ends.includes(undefined) ? null : ends.some(end => end!.energized), rating: tenth(ratingMw!), is: now.state, usable: fine(now.availability), flow: tenth(now.flowMw), loading: tenth(now.loadingPercent), why: now.protection.trip ? WHY[now.protection.trip.element]! : null }
   },
   generators: (grid, asset) => {
     const { label, kind, capacityMw } = saidOf(grid, asset), now = grid.generators.get(asset.id)!, held = now.reserves, trip = grid.protection.recordedGeneratorTrips.get(asset.id)
