@@ -25,7 +25,10 @@
     busy = true
     said = await take(messages, session, role)
     busy = false
-    if (said.done) await show(role)
+    if (said.done) return show(role)
+    // The list is no open look: who may take what is looked at again.
+    const answer = await messages.list({ do: 'look', session })
+    if (answer.done) roles = await rolesOf(messages, answer)
   }
   const begin = async (): Promise<void> => {
     const answer = await messages.list({ do: 'look', session })
@@ -65,7 +68,7 @@
       <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
       <ul>{#each roles as role (role.name)}
         <li><div><b>{role.name}</b> <span class="quiet">for {whomInWords(role)}</span><p>{role.means}</p></div>
-          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{/if}</li>
+          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{:else if role.full}<span class="quiet">full</span>{/if}</li>
       {/each}</ul>
     {:else if wrong === undefined}<p>This session has no role for you.</p>{/if}
   </main>

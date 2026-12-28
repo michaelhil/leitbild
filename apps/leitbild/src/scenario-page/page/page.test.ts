@@ -64,9 +64,12 @@ test('a link is opened by another person: the role is taken, and only whoever st
   const { role = '', session: name = '' } = readAddress('?session=try-1&role=/van/cab&view=map')
   const roles = await rolesOf(two, await two.list({ do: 'look', session: name }))
   expect(roles.map(each => each.name)).toEqual(['/desk', '/own', '/van/cab'])
-  expect(roles.find(each => each.name === role)).toMatchObject({ take: true, means: 'It is try/chair.', 'at most': 1 })
+  expect(roles.find(each => each.name === role)).toMatchObject({ take: true, full: false, means: 'It is try/chair.', 'at most': 1 })
   expect(await take(two, name, role)).toMatchObject({ done: true })
   expect(await take(one, name, role)).toMatchObject({ done: false, because: 'role' })
+  // To another it is full now; to the one who has it, it is not; and one for whoever started is not full, but not for this person.
+  const seen = async (messages: Messages) => Object.fromEntries((await rolesOf(messages, await messages.list({ do: 'look', session: name }))).map(each => [each.name, [each.take, each.full]]))
+  expect([await seen(one), await seen(two)]).toEqual([{ '/desk': [true, false], '/own': [true, false], '/van/cab': [false, true] }, { '/desk': [true, false], '/own': [false, false], '/van/cab': [true, false] }])
   expect((await mine(two)).roles).toEqual(['/van/cab'])
   expect(await end(two, await mine(two))).toMatchObject({ done: false, because: 'role' })
   expect(await end(one, await mine(one), true)).toMatchObject({ done: true })
