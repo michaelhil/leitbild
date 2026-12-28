@@ -29,11 +29,26 @@ Then open `http://127.0.0.1:4570/?scenario=halden-drive`. The page starts a sess
 says its vehicle is. The address then names the session and the role (`?session=…&role=…`), so loading it again goes back to them. A second browser with the same
 `?session=` takes the other cab, and each sees the other drive.
 
+## The roads
+
+The traffic engine reads its roads from an edition of the map, square by square, as this page does (`apps/world/src/engines/traffic/roads.ts`). For
+each vehicle it tells the road it is on, called as the edition calls it, and the metres along it. The engine's definition names the edition it reads in
+its "3d" visual (`roads`: the list's file and checksum).
+
+- Where that is the edition this page draws, the page lays each wheel of its own vehicle on that road: on a bridge's deck, on a tunnel's floor.
+- Where it is another edition, the page says so once and sets vehicles on the ground at their place. It decides nothing about a road it cannot know
+  to be the same.
+
+Today the engine reads a small edition that lies with its code: the squares round Halden and Moss with their roads alone, cut from the whole edition
+by `../lab/session/small-edition.ts`. Its roads are those this page draws there, square for square, so a vehicle drives on the drawn road; its list
+is another, so the page sets it on the ground. An engine reads only the bytes of a square of a region's file, so its definition can name the
+whole edition as soon as the server of the sessions is given that folder.
+
 ## What it does not do yet
 
-- **The roads are not the same.** The traffic engine reads its own cut of the roads; the page draws the published map edition. A vehicle may stand a
-  little beside the drawn road, and it is set on the ground, not on a bridge or in a tunnel. One source of roads for both is the next step.
+- **The engine knows no houses**, and a vehicle that is steered off the road drives where it is steered.
 - **Every vehicle is drawn with this page's bodies**, not with one its definition names; lamps and indicators are not told.
+- **The other vehicles stand on the ground**, also where the editions are the same: only the page's own vehicle is laid on its road.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
-- **This page holds copies** of the forms of the messages, because the design site may not import the app they are written in. A change to the
-  messages has to be made in both places until they lie in one package.
+- **This page holds its own files** for the messages (`line.ts` follows World's), because the design site may not import the package they will lie
+  in yet. A change to the messages has to be made in both places until then.

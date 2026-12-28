@@ -1,0 +1,19 @@
+{
+ "made": "2026-12-19T01:42:52.001Z",
+ "trial": false,
+ "licence": "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Made from OpenStreetMap, © OpenStreetMap contributors (ODbL); N50 and the building register, © Kartverket (CC BY 4.0); SR16, NIBIO (NLOD); NVDB, Statens vegvesen (NLOD)",
+ "sources": {
+  "Matrikkelen building points, Kartverket": "2026-12-13",
+  "N50 Kartdata land cover, Kartverket": "2026-12-11",
+  "NVDB tunnel tubes, Statens vegvesen": "2026-12-17",
+  "OpenStreetMap, through Geofabrik": "2026-10-08",
+  "SR16 forest survey, NIBIO": "2026-08-31"
+ },
+ "west": 20,
+ "form": 5,
+ "squares": 74,
+ "files": {
+  "25_131.facts": "cf72c30c6affd36db7eb4bb944301de2c5e8e6ff68f28c5b9b4345116a8d1e70"
+ },
+ "cut": "the roads alone of 74 squares of 50 km regions, round 11.39,59.125,2000 and 10.6585,59.4315,900 (lon, lat, metres) and 1000 m more"
+}

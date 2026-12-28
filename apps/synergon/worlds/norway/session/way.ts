@@ -5,10 +5,13 @@
 //
 // It draws a moment a little before the newest one told, between the two answers that moment lies between. Nearer to the server's present than its
 // engine's step it goes on from the last two as they went, for a few steps at most: a guess for the picture, never said back. The keys, the bar and the
-// look are the page's own drive's (../drive.ts). The height under the wheels is read from this page's ground: until the engine and the page read the
-// same roads, a vehicle may stand beside the drawn road and has no height of its own on a bridge or in a tunnel.
-import type { Row } from "@leitbild/street"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
-import { createMoment } from "./between.ts"; import { spotOf, type Joined } from "./join.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, momentOf, shownOf, type Shown } from "./visual.ts";
+// look are the page's own drive's (../drive.ts).
+//
+// The height under the wheels: where the engine says which road of the map a vehicle is on and how far along, and the page draws the edition of the
+// map the engine reads, the wheels stand on that road as the page draws it (a bridge's deck, a tunnel's floor). Where the page draws another edition
+// it says so, and every vehicle stands on the ground at its place: the page then decides nothing about a road it cannot know to be the same.
+import type { Row, Stepper } from "@leitbild/street"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
+import { createMoment } from "./between.ts"; import { spotOf, type Joined } from "./join.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, momentOf, roadsOf, shownOf, type On, type Shown } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most. */ const MOST = 40, ON = 3;
 /** ms between two words of the hands at least, while a lever moves. */ const SOON = 33;
@@ -20,6 +23,8 @@ interface Word { time: number; all: Shown[]; me?: Shown; pose?: Pose }
 interface Pose extends Place { y: number; low: number; pitch: number; roll: number; ms: number; laid: boolean }
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
 const rowsOf = (w: Word): Row[] => w.all.map((s) => [s.name, s.place, [Math.abs(s.speed)]]);
+/** For `under` (../traffic.ts), which asks a street engine one thing only, where a vehicle is on the roads: here the session has told that. */
+const told = (on: On | undefined) => on && ({ where: () => on } as Pick<Stepper, "where"> as Stepper);
 
 export class InSession implements Way {
   readonly title = "Drive (session)"; readonly road = false; readonly widest = { way: ["← 995 m"] }; at: Spot;
@@ -31,7 +36,13 @@ export class InSession implements Way {
   /** The request held open while a hand is on the vehicle, what was last said, and when. */ private held?: HeldRequest; private said = "0,0"; private saidAt = 0; private action = "";
   /** Real seconds the picture is behind the newest time told. */ behind: number = BEHIND[0];
   /** For whoever measures: ms from a change of the hands to the first answer of the session to it; ms between two answers of the look. */ private trips: number[] = []; private gaps: number[] = []; private last = 0; private asks = 0;
-  constructor(private readonly line: Line, readonly joined: Joined) { this.at = joined.at; }
+  /** Whether the engine reads its roads from the edition of the map this page draws: not known until a visual has named the engine's and the page has
+   *  read its own. */
+  private same?: boolean; private engines?: string; private mine?: string;
+  /** `edition`: the SHA-256 of the list of the edition this page draws, in hex. */
+  constructor(private readonly line: Line, readonly joined: Joined, edition?: Promise<string>) { this.at = joined.at; void edition?.then((e) => { this.mine = e; this.compare(); }, () => undefined); }
+  private compare() { if (this.same !== undefined || !this.engines || !this.mine) return; this.same = this.engines === this.mine; if (!this.same) this.tell("This session's roads are of another edition of the map than this page draws: vehicles stand on the ground, not on the road."); }
+  /** For whoever measures: whether vehicles are laid on the roads the engine names. */ get onRoads() { return this.same; }
   eye() { return this.chase.eye(); }
   view() { this.chase.view(); }
   zoom(to?: number) { return this.car && this.chase.zoom(this.car, to); }
@@ -66,7 +77,7 @@ export class InSession implements Way {
     const all: Shown[] = []; let me: Shown | undefined, mine: Visuals | undefined;
     for (const held of w.components.values()) {
       if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => this.visuals.set(of, v)); } continue; }
-      const v = this.visuals.get(held.of), s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === this.joined.vehicle) { me = s; mine = v; }
+      const v = this.visuals.get(held.of); if (!this.engines) { const r = roadsOf(v); if (r) { this.engines = r; this.compare(); } } const s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === this.joined.vehicle) { me = s; mine = v; }
     }
     const time = momentOf(mine, w.time), heard = this.moment.hear(time, now / 1000); if (heard === false) return; if (heard === "anew") { this.heard = []; this.was = undefined; this.shown = -1; }
     const word: Word = { time, all, ...(me ? { me } : {}) }, last = this.heard.at(-1);
@@ -86,7 +97,7 @@ export class InSession implements Way {
   /** How the vehicle stands at a word: each wheel on the ground there; `before`: how it stood a word earlier. */
   private pose(world: World, w: Word, before?: Pose): Pose {
     const me = w.me, c = world.country, v = this.car!; if (!me) return before ?? { east: this.at.east, north: this.at.north, yaw: Math.PI / 2 - this.at.turn, y: 0, low: 0, pitch: 0, roll: 0, ms: 0, laid: false };
-    const { east, north, yaw } = me.place, wheel = under(world, undefined, me.name, me.place, (before?.y ?? c.height(...c.into(east, north)) ?? 0) + .5), rl = wheel(-v.mid, v.half), rr = wheel(-v.mid, -v.half), fl = wheel(v.wheelbase - v.mid, v.half), fr = wheel(v.wheelbase - v.mid, -v.half);
+    const { east, north, yaw } = me.place, wheel = under(world, this.same ? told(me.on) : undefined, me.name, me.place, (before?.y ?? c.height(...c.into(east, north)) ?? 0) + .5), rl = wheel(-v.mid, v.half), rr = wheel(-v.mid, -v.half), fl = wheel(v.wheelbase - v.mid, v.half), fr = wheel(v.wheelbase - v.mid, -v.half);
     const on = rl !== undefined && rr !== undefined && fl !== undefined && fr !== undefined ? seated({ rl, rr, fl, fr }, v.wheelbase, v.half) : undefined, y = on ? on.low + Math.tan(on.pitch) * v.mid : before?.y ?? 0;
     return { east, north, yaw, y, low: on?.low ?? y, pitch: on?.pitch ?? 0, roll: on?.roll ?? 0, ms: me.speed, laid: !!on };
   }

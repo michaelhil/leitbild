@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-drive",
-  "means": "The middle of Halden with its cars, and two of them that a person or an AI may take and steer from the cab. Whoever has a cab sees the traffic round it; whoever has the desk sees the same cars at the same places. The roads are the real ones; the cars are invented. There are no people on foot, no houses that a car could hit, and the ground is flat.",
+  "means": "The middle of Halden with its cars, and two of them that a person or an AI may take and steer from the cab. Whoever has a cab sees the traffic round it; whoever has the desk sees the same cars at the same places. The roads are the real ones; the cars are invented. There are no people on foot, no houses that a car could hit, and the ground is flat. The traffic knows the roads of its area and a little round it: a car steered further out finds none there and drives free.",
   "at": { "lon": 11.39, "lat": 59.125, "up": 0 },
   "session": { "time": 0, "speed": 1, "date": "2026-06-15T08:00:00.000Z" },
   "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Halden, at the wheel" } },

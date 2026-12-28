@@ -146,9 +146,18 @@ test('what cannot drive when the session starts says so, and everything else dri
   expect((await variables('/traffic/van')).does).not.toBe('cannot drive')
 }, 60_000)
 
-test('an area that no file of roads has: the engine stands and says so', async () => {
+test('a vehicle on a road tells which road of the edition it is on and how far along; one that is not on the road tells neither', async () => {
+  const { session, variables } = await start()
+  await session.pass(3)
+  const van = await variables('/traffic/van')
+  expect(van.on).toMatch(/^\d+:\d+$/)
+  expect(van.along).toBeGreaterThanOrEqual(0)
+  expect(Object.keys(await variables('/traffic/taxi'))).not.toContain('on')
+}, 60_000)
+
+test('an area the edition of the map has no roads in: the engine stands and says so', async () => {
   const { faults } = await start(definitions(scenario({}, { area: { lon: 5, lat: 60, radius: 500 } })))
-  expect(await faults()).toEqual([expect.objectContaining({ component: '/traffic', why: expect.stringContaining('none of its files of roads') })])
+  expect(await faults()).toEqual([expect.objectContaining({ component: '/traffic', why: expect.stringContaining('has no road within') })])
 })
 
 test('what it tells is rounded: a place to the centimetre, a heading to a tenth, a speed to a hundredth; what it computes on is not', async () => {

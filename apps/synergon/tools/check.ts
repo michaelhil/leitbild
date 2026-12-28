@@ -319,7 +319,7 @@ const bannedWords = async (inDist: boolean) => {
       // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
       // device-maker words such as a three-letter one turn up by chance in compressed bytes (a false
       // positive found on two wiki images on 2026-11-23). Text files get the full scan.
-      const binary = /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf)$/i.test(f);
+      const binary = /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf|facts|forest)$/i.test(f);   // facts, forest: a region of an edition of the map, squeezed square by square
       const scan = (text: string, where: string, isBinary = false) => {
         const low = text.toLowerCase().split(allowed).join("");
         for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);

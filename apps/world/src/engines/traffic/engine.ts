@@ -43,9 +43,13 @@ export const engine: EngineCode = async started => {
   const idOf = (name: string): string => { const last = name.slice(inside.length); return !isInside(name) ? name : OWN.test(last) ? last.replace('-', '') : `:${last}` }
   const cabTaken = (here: ReadComponent, read: Read): boolean => here.contains.some(inner => read.component(inner)?.taken === true)
   const isOf = (read: Read, definition: string): string[] => read.moves.filter(name => read.component(name)!.ofs.includes(definition))
-  const placed = ({ x, y, h, v, free }: Car): Named<Data> => ({ ...placeOf(x, y, h, up), speed: +(free?.v ?? v).toFixed(2) })
+  /** Where it is, and on which road of the edition and how far along it: a view that draws the same edition lays it on that road. */
+  const placed = ({ id, x, y, h, v, free }: Car): Named<Data> => {
+    const road = law.where(id)
+    return { ...placeOf(x, y, h, up), speed: +(free?.v ?? v).toFixed(2), on: road?.road ?? null, along: road === undefined ? null : +road.along.toFixed(1) }
+  }
   /** Null: not set. Otherwise it would stand where it last was. */
-  const nowhere = { at: null, heading: null, speed: null }
+  const nowhere = { at: null, heading: null, speed: null, on: null, along: null }
 
   /** What does not fit is refused when it is changed. When the engine starts it is told by the component instead, and all others drive. */
   const unfit = (read: Read): Refusal | undefined => {
