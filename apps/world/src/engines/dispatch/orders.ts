@@ -16,6 +16,12 @@ const INSTEAD: Named<string> = {
   task_closed: 'Look at the calls that are open.', routing_unavailable: 'Try again in a moment.', no_road_near_point: 'Name a place within a kilometre of a road.',
   newer_order_exists: 'Give it a new order.', place_too_far: 'Send where it is more often.', site_not_accepting: 'Name another site, or none: it then finds one by itself.',
 }
+/** What a request must say, where the engine can do nothing without it. */
+const NEEDS: { readonly [action: string]: { readonly name: string; readonly instead: string } } = {
+  'remove stop': { name: 'stop', instead: 'Send the "id" of a stop in the "plan" of the unit.' }, 'may fire': { name: 'when', instead: 'Send "hold", "return-fire" or "free".' },
+  engage: { name: 'contact', instead: 'Send the "number" of a contact of its side.' }, send: { name: 'units', instead: 'Name the units to send.' },
+  ask: { name: 'question', instead: 'Send the "id" of a question under "may be asked".' }, 'set kind': { name: 'kind', instead: 'Send the "id" of one of the "incident-types" of the dispatch.' },
+}
 /** What the law refuses, in its words, and what to do instead. */
 export const refusedBy = (reason: string): Refusal => no(`${whyOf(reason)}.`.replace(/\.\.$/, '.'), INSTEAD[refusalCode(reason)])
 
@@ -70,6 +76,8 @@ const ofACall = ({ component, action, with: sent }: Requested, run: Run): readon
 export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refusal => {
   const { component, from } = request, orders = run.orders + 1
   if (!run.law.units.has(component) && !run.law.tasks.has(idOf(run, component))) return no(`${component} offers nothing of its own.`)
+  const needs = NEEDS[request.action]
+  if (needs !== undefined && (request.with[needs.name] === undefined || request.with[needs.name] === '')) return no(`"${request.action}" says no "${needs.name}".`, needs.instead)
   const intents = run.law.units.has(component) ? ofAUnit(request, read, run) : ofACall(request, run)
   if ('done' in intents) return intents
   // The law holds the role's full name; what is told of it is a name and its label, see told.ts.

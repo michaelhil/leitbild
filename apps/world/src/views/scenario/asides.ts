@@ -29,7 +29,7 @@ export const createAsides = (map: MapLibreMap): Asides => {
       const { x, y } = map.project([shown.at.lon, shown.at.lat])
       return [{ name: shown.name, label: nameOn(shown), x, y, size: (shown.follows.symbol ?? shown.visual.symbol) === undefined ? SMALL : FULL, pointed }]
     })
-    const fanned = fan(lying, open), byName = new Map(all.map(one => [one.shown.name, one]))
+    const { clientWidth: wide, clientHeight: high } = map.getContainer(), fanned = fan(lying, open, { wide, high }), byName = new Map(all.map(one => [one.shown.name, one]))
     for (const { shown, drawing } of all) drawing.aside?.(fanned.marks.get(shown.name))
     const now = new Set(fanned.counts.map(({ at }) => at))
     for (const [at, { marker }] of counts) if (!now.has(at)) marker.remove(), counts.delete(at)
