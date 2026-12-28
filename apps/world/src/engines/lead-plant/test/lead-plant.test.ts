@@ -279,7 +279,7 @@ test('what another edition of the plant left is refused, and the unit stands and
     await definitions.write(again)
     return (await start(definitions, again.name, name)).look('/')
   }
-  expect(await begin({ ...own.carried, plantVersion: '0'.repeat(64) }, 'try-2')).toMatchObject({ done: true, faults: [{ component: unit, why: expect.stringContaining('another edition of the lead-cooled plant') }] })
+  expect(await begin({ ...own.carried, plantVersion: '0'.repeat(64) }, 'try-2')).toMatchObject({ done: true, faults: [{ component: unit, why: expect.stringContaining('another edition of the lead-cooled plant, and is not converted: start the scenario anew') }] })
   expect(await begin(own.carried, 'try-3')).not.toHaveProperty('faults')
 }, 30_000)
 
