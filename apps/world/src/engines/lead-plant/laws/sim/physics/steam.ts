@@ -323,7 +323,7 @@ export const stepSteam = (state: SteamState, orders: Orders, given: FromLead, se
   })
   if (round.cycle.header.mpa > 20) throw new Error('The main steam header passed 200 bar, and the calculation ends there')
   const grossKw = electrical.breakerClosed ? round.grossKw : 0
-  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seconds })
+  const supply = stepElectrical(electrical, { startDiesel: [orders('DGA.start') === true, orders('DGB.start') === true], dieselFails: [orders('DGA.fails') === true, orders('DGB.fails') === true], turbineReady: !turbine.tripped && turbine.rpm >= valueOf('turbineSpeedRpm'), gridLost: orders('GRID.lost') === true, tankLevel: tankLevel(round.cycle), condensateKgPerS: round.condensateKgPerS, seaWaterLost: orders('COND.seaWaterLost') === true, seaPumpFails: orders('SP.aFails') === true, condensatePumpFails: orders('CP.oneFails') === true, seconds })
   const loadsKw = busLoadsKw(supply, { feedKw: feedShaftKw(cycle, feedKgPerS, feedPumpMpa), condensateKw: condensateShaftKw(round.condensateKgPerS), leadPumpKw: given.leadPumpKw, heaterKw: given.heaterKw })
 
   const next: SteamState = {
@@ -434,12 +434,12 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     'TG.shortOfLead': onLine && orders('FP.feedAutomatic') === true && Math.min(state.feed.loadShare, shareForLoad(Number(orders('TG.loadDemand')))) > leadShare + 0.03,
     'COND.pressure': condenserPa(cycle), 'COND.level': 100 * cycle.hotwellKg / hotwellFullKg, 'COND.heatToSea': shown.seaKw / 1_000,
     'COND.makeUpLevel': 100 * state.makeUp.kg / valueOf('makeUpTankKg'), 'COND.makeUpFlow': state.makeUp.kgPerS, 'COND.makeUpRuns': state.makeUp.runs,
-    'CP.speed': 1_480 * meanSpeed(electrical.condensatePumps), 'CP.flow': shown.condensateKgPerS, 'CP.running': running(electrical.condensatePumps), 'LPH.outletTemperature': cycle.lowHeaters[1]!,
+    'CP.speed': 1_480 * meanSpeed(electrical.condensatePumps), 'CP.flow': shown.condensateKgPerS, 'CP.running': running(electrical.condensatePumps), 'CP.oneStands': buses[0] === true && orders('CP.oneFails') === true, 'LPH.outletTemperature': cycle.lowHeaters[1]!,
     'DEA.temperature': boilingC(tankMpa(cycle)), 'DEA.pressure': tankMpa(cycle), 'DEA.level': 100 * tankLevel(cycle),
     'FP.speed': feedPumps === 0 ? 0 : feedSpeed(shown.feedPumpMpa - tankMpa(cycle), shown.feedKgPerS / feedPumps / (fullSteam / 2)), 'FP.flow': shown.feedKgPerS, 'FP.running': feedPumps, 'FP.shortOfWater': feedPumpsDry(electrical, tankLevel(cycle)), 'HPH.outletTemperature': cycle.highHeaters[1]!,
     'TOP.outletTemperature': cycle.topCells.at(-1)!, 'TOP.steamFlow': shown.topKgPerS, 'TOP.steamValvePosition': travel(valves.top), 'TOP.shellPressure': boilingMpa(cycle.topShellC),
     'FWH.flow': shown.feedKgPerS, 'FWH.temperature': pipeC,
-    'SEA.temperature': valueOf('seaC'), 'SP.speed': 590 * meanSpeed(electrical.seaPumps), 'SP.flow': sea, 'SP.running': running(electrical.seaPumps), 'SP.aStands': !buses[0] || orders('COND.seaWaterLost') === true, 'SP.bStands': !buses[1] || orders('COND.seaWaterLost') === true, 'OUTFALL.temperature': seaWarmedC(shown.seaKw, sea),
+    'SEA.temperature': valueOf('seaC'), 'SP.speed': 590 * meanSpeed(electrical.seaPumps), 'SP.flow': sea, 'SP.running': running(electrical.seaPumps), 'SP.aStands': !buses[0] || orders('COND.seaWaterLost') === true || orders('SP.aFails') === true, 'SP.bStands': !buses[1] || orders('COND.seaWaterLost') === true, 'OUTFALL.temperature': seaWarmedC(shown.seaKw, sea),
     'GCB.closed': electrical.breakerClosed, 'GRID.energized': electrical.gridLive, 'GRID.netPower': surplusKw / 1_000, 'GRID.importPower': Math.max(0, -surplusKw),
     'BUSA.energized': buses[0], 'BUSB.energized': buses[1], 'DGA.stands': !buses[0] && !electrical.diesels[0]!.runs, 'DGB.stands': !buses[1] && !electrical.diesels[1]!.runs,
     'DGA.speed': dieselSpeed(electrical, 0), 'DGA.power': dieselKw(electrical, 0, loads), 'DGB.speed': dieselSpeed(electrical, 1), 'DGB.power': dieselKw(electrical, 1, loads),

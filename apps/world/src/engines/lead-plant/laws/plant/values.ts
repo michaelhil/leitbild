@@ -144,6 +144,7 @@ export const plantValues = {
   sealMendedMin: decided(60, 'min', 'Own choice: the leaking seal has to be found first. Air goes on getting in until it is tight'),
   oxygenSensorChangedMin: decided(20, 'min', 'Own choice: a spare sensor is put in'),
   seaIntakeClearedMin: decided(45, 'min', 'Own choice: what blocks the intake is taken out by hand'),
+  pumpMendedMin: decided(60, 'min', 'Own choice: the motor of a sea pump or of a condensate pump is changed for a spare one'),
   thermometerChangedMin: decided(20, 'min', 'Own choice: a spare is put in, at the core outlet and in the lead before the core alike'),
   flowMetersPercent: decided(3, '%', 'What the feedwater meter and the steam meter of one steam generator may differ by and still agree'),
   gasMonitorLagS: calculated(30, 's', 'Pipe, filter and sensor'),

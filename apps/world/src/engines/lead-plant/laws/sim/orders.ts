@@ -129,6 +129,7 @@ const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-st
   'turbine-trip': order('TG.trip', true),
   'top-heater-steam-lost': order('TOP.steamLost', true), 'top-heater-steam-back': order('TOP.steamLost', false),
   'sea-water-lost': order('COND.seaWaterLost', true), 'sea-water-back': order('COND.seaWaterLost', false),
+  'sea-pump-stops': order('SP.aFails', true), 'sea-pump-runs': order('SP.aFails', false), 'condensate-pump-stops': order('CP.oneFails', true), 'condensate-pump-runs': order('CP.oneFails', false),
   'feed-valve-sticks': order('SG1.feedValveSticks', true), 'feed-valve-free': order('SG1.feedValveSticks', false),
   'self-isolation-lost': order('SG1.staysOpen', true), 'self-isolation-back': order('SG1.staysOpen', false),
   'safety-valve-sticks': order('SG1.safetyValveSticks', true), 'safety-valve-shuts': order('SG1.safetyValveSticks', false),

@@ -11,10 +11,13 @@ export const wayBack: ReadonlyArray<WayBack> = [
   // After a trip little feedwater flows, and the steel of the heater and the pipe behind it takes a quarter of an hour to warm.
   { fault: 'top-heater-steam-lost', back: 'top-heater-steam-back', line: /feedwater (?:getting cold|colder)/iu, clearsInS: 1_200 },
   { fault: 'sea-water-lost', back: 'sea-water-back', line: /sea ?water|sea pump/iu },
+  { fault: 'sea-pump-stops', back: 'sea-pump-runs', line: /sea pump A stopped/iu },
+  { fault: 'condensate-pump-stops', back: 'condensate-pump-runs', line: /condensate pump 1 stopped/iu },
   // It stands where it was asked to be until it is asked to move. A trip asks it to shut; after one a person asks for half the feedwater.
   { fault: 'feed-valve-sticks', back: 'feed-valve-free', line: /valve 1 stuck|valve stuck/iu, before: unit => { if (!unit.is('CORE.tripOrder')) unit.order('PROT.manualTrip', true); else { unit.order('FP.feedAutomatic', false); unit.run(2); unit.order('FP.feedDemand', 50) } }, after: unit => { if (!unit.is('FP.feedAutomatic')) unit.order('FP.feedAutomatic', true) } },
   { fault: 'self-isolation-lost', back: 'self-isolation-back', line: /isolat/iu, silent: 'the button only makes ready: nothing happens until a tube breaks' },
-  { fault: 'safety-valve-sticks', back: 'safety-valve-shuts', line: /safety valve/iu },
+  // "Safety valve open" stands for ten minutes after the last blow, and says so.
+  { fault: 'safety-valve-sticks', back: 'safety-valve-shuts', line: /safety valve/iu, clearsInS: 660 },
   { fault: 'grid-lost', back: 'grid-back', line: /grid/iu },
   { fault: 'all-power-lost', back: 'diesels-back', line: /diesel [AB] does not run/iu },
   { fault: 'dampers-fall-shut', back: 'dampers-free', line: /dampers stuck/iu, after: unit => unit.order('DMP.positionDemand', 60) },

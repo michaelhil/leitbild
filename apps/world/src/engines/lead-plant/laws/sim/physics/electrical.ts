@@ -69,8 +69,8 @@ export const busLoadsKw = (state: Electrical, { feedKw, condensateKw, leadPumpKw
 /** A motor brings its pump to speed in 10 s; without power the pump stands after 5 s. */
 const turned = (speed: number, driven: boolean, seconds: number): number => driven ? Math.min(1, speed + seconds / 10) : Math.max(0, speed - seconds / 5)
 
-export interface Asked { readonly startDiesel: readonly [boolean, boolean]; /** They cannot run, and one that runs stops. */ readonly dieselFails: readonly [boolean, boolean]; /** The turbine turns with the grid and gives power. */ readonly turbineReady: boolean; readonly condensateKgPerS: number; /** The intake is blocked: both sea pumps stop. */ readonly seaWaterLost: boolean; readonly gridLost: boolean; /** Of the deaerator, from which the feedwater pumps draw. */ readonly tankLevel: number; readonly seconds: number }
-export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, turbineReady, condensateKgPerS, seaWaterLost, gridLost, tankLevel, seconds }: Asked): Electrical => {
+export interface Asked { readonly startDiesel: readonly [boolean, boolean]; /** They cannot run, and one that runs stops. */ readonly dieselFails: readonly [boolean, boolean]; /** The turbine turns with the grid and gives power. */ readonly turbineReady: boolean; readonly condensateKgPerS: number; /** The intake is blocked: both sea pumps stop. */ readonly seaWaterLost: boolean; /** The motor of sea pump A has failed. */ readonly seaPumpFails: boolean; /** The motor of condensate pump 1 has failed. */ readonly condensatePumpFails: boolean; readonly gridLost: boolean; /** Of the deaerator, from which the feedwater pumps draw. */ readonly tankLevel: number; readonly seconds: number }
+export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, turbineReady, condensateKgPerS, seaWaterLost, seaPumpFails, condensatePumpFails, gridLost, tankLevel, seconds }: Asked): Electrical => {
   const sources = [sourceOf(from, 0), sourceOf(from, 1)] as const, live = sources.map(source => source !== 'none')
   const diesels = from.diesels.map((diesel, bus) => {
     if (dieselFails[bus]!) return { runs: false, seconds: 0, idleS: 0 }
@@ -79,17 +79,18 @@ export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, tur
     const idleS = needed || startDiesel[bus]! ? 0 : diesel.idleS + seconds
     return idleS >= dieselIdleS ? { runs: false, seconds: 0, idleS: 0 } : { runs: true, seconds: diesel.seconds + seconds, idleS }
   })
-  // The reserve feedwater pump runs while one of the other two has no power; the second condensate pump also when one is not enough.
+  // The reserve feedwater pump runs while one of the other two has no power; the second condensate pump while the first has none or has failed, and also when one is not enough.
   // Without water they stop, before they run dry.
   const hasWater = !feedPumpsDry(from, tankLevel)
   const firstTwo = [live[0]!, live[1]!], reserve = firstTwo.includes(false) && firstTwo.includes(true)
-  const second = live[1]! && (!live[0]! || condensateKgPerS > 0.95 * condensatePumpKgPerS || from.condensatePumps[1]! > 0 && condensateKgPerS > 0.8 * condensatePumpKgPerS)
+  const first = live[0]! && !condensatePumpFails
+  const second = live[1]! && (!first || condensateKgPerS > 0.95 * condensatePumpKgPerS || from.condensatePumps[1]! > 0 && condensateKgPerS > 0.8 * condensatePumpKgPerS)
   return {
     gridLive: !gridLost, breakerClosed: !gridLost && turbineReady, diesels,
     batteries: from.batteries.map((charge, bus) => live[bus]! ? Math.min(1, charge + seconds / chargingS) : Math.max(0, charge - seconds / batteryS)),
     feedPumps: [...firstTwo, reserve].map((driven, pump) => turned(from.feedPumps[pump]!, driven && hasWater, seconds)),
-    condensatePumps: [live[0]!, second].map((driven, pump) => turned(from.condensatePumps[pump]!, driven, seconds)),
-    seaPumps: live.map((driven, pump) => turned(from.seaPumps[pump]!, driven && !seaWaterLost, seconds)),
+    condensatePumps: [first, second].map((driven, pump) => turned(from.condensatePumps[pump]!, driven, seconds)),
+    seaPumps: live.map((driven, pump) => turned(from.seaPumps[pump]!, driven && !seaWaterLost && !(pump === 0 && seaPumpFails), seconds)),
   }
 }
 

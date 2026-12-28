@@ -209,8 +209,14 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     order('makeUpAutomatic', 'Make-up pump automatic'), order('makeUpRun', 'Make-up pump run, by hand'),
     fault('seaWaterLost', 'Sea water lost'), ...sent('clearIntake', 'Have the sea water intake cleared', 'minutesToIntake', 'the sea water intake is clear'),
   ], { keyValues: ['pressure'], energy: [{ role: 'transfer', from: 'steam', to: 'sea' }], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
-  kind('lfrPumps', 'Pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic')], { aspects: [runs] }),
-  kind('lfrSeaPumps', 'Sea pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('aStands', 'Sea pump A stands'), state('bStands', 'Sea pump B stands')], { aspects: [runs] }),
+  // The two condensate pumps: the first runs, the second stands in reserve and starts by itself.
+  kind('lfrPumps', 'Pumps', through(), [
+    speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('oneStands', 'Pump 1 stands though its bus has power'),
+    fault('oneFails', 'Condensate pump 1 fails'), ...sent('mendPump', 'Have condensate pump 1 mended', 'minutesToPump', 'condensate pump 1 can run again'),
+  ], { aspects: [runs] }),
+  kind('lfrSeaPumps', 'Sea pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('aStands', 'Sea pump A stands'), state('bStands', 'Sea pump B stands'),
+    fault('aFails', 'Sea pump A fails'), ...sent('mendPump', 'Have the sea pump that stands mended', 'minutesToPump', 'the sea pump runs again'),
+  ], { aspects: [runs] }),
   kind('lfrFeedPumps', 'Feedwater pumps', through(), [
     speed('speed', 'Mean speed'), flow('flow', 'Feedwater flow', kept), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'),
     // The deaerator, from which they draw, stands too low: they are held off before they run dry.

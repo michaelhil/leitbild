@@ -14,7 +14,7 @@ const over = (read: Reads, path: string, limit: number): boolean => Number(read(
 const silent = (read: Reads, ...measured: ReadonlyArray<string>): boolean => measured.some(path => read(path) !== true)
 
 export interface Repair {
-  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'outletThermometer' | 'inletThermometer'
+  readonly id: 'argonSupply' | 'argonBottles' | 'moistureMeter' | 'seal' | 'oxygenSensor' | 'seaIntake' | 'seaPump' | 'condensatePump' | 'outletThermometer' | 'inletThermometer'
   /** The order of it, pressed once, on the part that has the fault. */
   readonly order: string
   /** The reading of that part that says how many minutes the people still need. */
@@ -69,6 +69,17 @@ export const repairs: ReadonlyArray<Repair> = [
     id: 'seaIntake', order: 'COND.clearIntake', left: 'COND.minutesToIntake', minutes: 'seaIntakeClearedMin', faults: ['COND.seaWaterLost'], back: 'sea-water-back',
     shows: read => ([['a', 'A'], ['b', 'B']] as const).some(([pump, bus]) => read(`SP.${pump}Stands`) === true && read(`BUS${bus}.energized`) === true),
     notNeeded: () => 'No sea pump stands while its bus has power: nothing says that the intake is blocked',
+  },
+  {
+    // One that stands alone, with power on its bus, has lost its motor. With both standing the intake is the likelier cause: then the people find two sound motors.
+    id: 'seaPump', order: 'SP.mendPump', left: 'SP.minutesToPump', minutes: 'pumpMendedMin', faults: ['SP.aFails'], back: 'sea-pump-runs',
+    shows: read => ([['a', 'A'], ['b', 'B']] as const).some(([pump, bus]) => read(`SP.${pump}Stands`) === true && read(`BUS${bus}.energized`) === true),
+    notNeeded: () => 'No sea pump stands while its bus has power: nothing says that a pump has failed',
+  },
+  {
+    id: 'condensatePump', order: 'CP.mendPump', left: 'CP.minutesToPump', minutes: 'pumpMendedMin', faults: ['CP.oneFails'], back: 'condensate-pump-runs',
+    shows: read => read('CP.oneStands') === true,
+    notNeeded: () => 'Condensate pump 1 does not stand while its bus has power: nothing says that it has failed',
   },
   {
     id: 'outletThermometer', order: 'CORE.changeOutletThermometer', left: 'CORE.minutesToOutletThermometer', minutes: 'thermometerChangedMin',
