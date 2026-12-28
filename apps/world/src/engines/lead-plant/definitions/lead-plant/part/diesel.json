@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/diesel",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: diesel. Its readings are told as its meters show them.",
+  "variables": {
+    "speed": { "means": "Speed.", "sort": "number", "unit": "rpm" },
+    "power": { "means": "Output.", "sort": "number", "unit": "kW" },
+    "stands": { "means": "Stands though its bus has no power.", "sort": "true or false" }
+  },
+  "actions": { "press start": { "means": "Start: press the button." } },
+  "visuals": { "text": { "shows": { "label": "label", "speed": "speed", "power": "power", "stands": "stands" } } }
+}

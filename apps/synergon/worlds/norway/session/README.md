@@ -47,6 +47,9 @@ whole edition as soon as the server of the sessions is given that folder.
 ## What it does not do yet
 
 - **The engine knows no houses**, and a vehicle that is steered off the road drives where it is steered.
+- **Beyond the area of the traffic there are roads, and none of its own cars.** The engine takes the roads of every square a vehicle comes within
+  500 metres of, as far as its edition of the map has them: with the small edition some three kilometres from the middle of Halden. Past the
+  last road a steered vehicle drives free.
 - **Every vehicle is drawn with this page's bodies**, not with one its definition names; lamps and indicators are not told.
 - **The other vehicles stand on the ground**, also where the editions are the same: only the page's own vehicle is laid on its road.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.

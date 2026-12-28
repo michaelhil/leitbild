@@ -1,0 +1,23 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures",
+  "of": "tools/shelf",
+  "means": "The procedures of a lead-cooled unit. It is put into the unit, beside its plant.",
+  "properties": {
+    "offers": {
+      "means": "What it offers, written by the tool engines/lead-plant/tools/write-procedures.ts.",
+      "is": {
+        "list": [
+          { "of": "lead-plant/procedures/lfr01-trip", "label": "LFR01-TRIP After a reactor trip" },
+          { "of": "lead-plant/procedures/lfr01-start", "label": "LFR01-START Start up again" },
+          { "of": "lead-plant/procedures/lfr01-pumps", "label": "LFR01-PUMPS Lead pumps lost" },
+          { "of": "lead-plant/procedures/lfr01-nopower", "label": "LFR01-NOPOWER No power, hold the lead with the dampers" },
+          { "of": "lead-plant/procedures/lfr01-gas", "label": "LFR01-GAS Steam in the gas?" },
+          { "of": "lead-plant/procedures/lfr01-outlet", "label": "LFR01-OUTLET Core outlet: A and B differ" },
+          { "of": "lead-plant/procedures/lfr01-inlet", "label": "LFR01-INLET Core inlet and pool bottom differ" }
+        ]
+      }
+    }
+  },
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Procedures" } }
+}

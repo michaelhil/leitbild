@@ -1,0 +1,43 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/part/turbine-generator",
+  "of": "lead-plant/part",
+  "means": "A part of the lead-cooled plant: turbine generator. Its readings are told as its meters show them.",
+  "variables": {
+    "electric-power": { "means": "Generator output.", "sort": "number", "unit": "MW" },
+    "speed": { "means": "Turbine speed.", "sort": "number", "unit": "rpm" },
+    "exhaust-flow": { "means": "Exhaust steam flow.", "sort": "number", "unit": "kg/s" },
+    "tripped": { "means": "Turbine tripped.", "sort": "true or false" },
+    "on-line": { "means": "On line.", "sort": "true or false" },
+    "short-of-lead": { "means": "Too little lead for load.", "sort": "true or false" },
+    "trip-order": { "means": "Turbine trip order.", "sort": "true or false" },
+    "load-demand": { "means": "Load asked for.", "sort": "number", "unit": "MW" },
+    "load-set-by-trip": { "means": "A reactor trip set the load asked for.", "sort": "true or false" },
+    "load-set-by-person": { "means": "A person set the load asked for.", "sort": "true or false" }
+  },
+  "actions": {
+    "press trip": { "means": "Turbine trip: press the button." },
+    "set load demand": {
+      "means": "Load asked for, between 5 and 57.8 MW. Full load is 57.8 MW at the generator. The least is 5 MW.",
+      "with": { "to": { "means": "Load asked for.", "sort": "number", "unit": "MW" } }
+    }
+  },
+  "visuals": {
+    "text": {
+      "shows": {
+        "label": "label",
+        "electric-power": "electric-power",
+        "speed": "speed",
+        "exhaust-flow": "exhaust-flow",
+        "tripped": "tripped",
+        "on-line": "on-line",
+        "short-of-lead": "short-of-lead",
+        "trip-order": "trip-order",
+        "load-demand": "load-demand",
+        "load-set-by-trip": "load-set-by-trip",
+        "load-set-by-person": "load-set-by-person"
+      }
+    },
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
+  }
+}

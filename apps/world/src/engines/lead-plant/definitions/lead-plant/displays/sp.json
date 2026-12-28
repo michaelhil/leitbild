@@ -1,0 +1,144 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/sp",
+  "of": "tools/display",
+  "means": "Sea water pumps: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 6,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 18,
+      "height": 5,
+      "nodes": [
+      {
+      "id": "SEA",
+      "x": 1,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "outlet": { "x": 3, "y": 1, "face": "right" } },
+      "text": { "x": 0.6666666666666666, "y": 2, "width": 2.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "COND",
+      "x": 9,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "seaInlet": { "x": 9, "y": 1, "face": "left" }, "seaOutlet": { "x": 11, "y": 1, "face": "right" } },
+      "text": { "x": 7.9375, "y": 2, "width": 4.125, "height": 2.3333333333333335, "lines": 3, "side": "bottom" }
+      },
+      {
+      "id": "OUTFALL",
+      "x": 13,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 13, "y": 1, "face": "left" } },
+      "text": { "x": 15, "y": 0.3333333333333333, "width": 2.6666666666666665, "height": 1.3333333333333333, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "SP",
+      "x": 5,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 5, "y": 1, "face": "left" }, "outlet": { "x": 7, "y": 1, "face": "right" } },
+      "text": { "x": 4.5625, "y": 2, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "SEA-SP.0", "points": [[3, 1], [5, 1]], "gaps": [] },
+      { "id": "COND-OUTFALL.0", "points": [[11, 1], [13, 1]], "gaps": [] },
+      { "id": "SP-COND.0", "points": [[7, 1], [9, 1]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "901cc76ae093c7a5ee72eb2b4c4a6001219c0059a91980c7ec6d6e870217a688"
+      },
+      "nodes": [
+      {
+      "id": "COND",
+      "class": "transfer",
+      "label": "Condenser",
+      "bindings": [
+      { "role": "value", "ref": "cond.pressure", "quantity": "pressure", "unit": "Pa" },
+      { "role": "level", "ref": "cond.level", "word": "LVL", "trace": true, "quantity": "level", "unit": "%" }
+      ],
+      "shortLabel": "Condenser",
+      "element": "cond"
+      },
+      {
+      "id": "SEA",
+      "class": "junction",
+      "label": "Sea water intake",
+      "bindings": [{ "role": "value", "ref": "sea.temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Sea",
+      "element": "sea"
+      },
+      {
+      "id": "SP",
+      "class": "mover",
+      "label": "Sea water pumps",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "sp.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ],
+      "shortLabel": "Sea pumps",
+      "element": "sp"
+      },
+      {
+      "id": "OUTFALL",
+      "class": "junction",
+      "label": "Sea water outfall",
+      "bindings": [{ "role": "value", "ref": "outfall.temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Outfall",
+      "element": "outfall"
+      }
+      ],
+      "edges": [
+      { "id": "SEA-SP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "sp.flow", "quantity": "flow", "unit": "kg/s" }], "auxiliary": true },
+      { "id": "SP-COND", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "sp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      {
+      "id": "COND-OUTFALL",
+      "mediumKind": "fluid",
+      "bindings": [{ "role": "flow", "ref": "sp.flow", "quantity": "flow", "unit": "kg/s" }],
+      "auxiliary": true
+      }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Sea pump A stands · Sea pumps", "quantity": "state", "unit": "", "ref": "sp.a-stands", "turns": {}, "traced": true },
+      { "label": "Sea pump B stands · Sea pumps", "quantity": "state", "unit": "", "ref": "sp.b-stands", "turns": {}, "traced": true },
+      { "label": "Flow · Sea pumps", "quantity": "flow", "unit": "kg/s", "ref": "sp.flow" },
+      { "label": "Pumps running · Sea pumps", "quantity": "count", "unit": "1", "ref": "sp.running" },
+      {
+      "label": "State · Sea pumps",
+      "quantity": "state",
+      "unit": "",
+      "ref": "sp.speed",
+      "turns": { "off to": 0, "on from": 0 },
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Sea water pumps" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

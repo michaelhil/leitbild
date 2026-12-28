@@ -1,0 +1,285 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/procedures/lfr01-outlet",
+  "of": "tools/procedure",
+  "means": "A procedure of the lead-cooled plant, LFR01-OUTLET (abnormal response): for one LFR-01 unit at power, whose two thermometers at the core outlet show different temperatures, or one of them none.",
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "LFR01-OUTLET Core outlet: A and B differ" },
+    "applies": {
+      "means": "What it was written for, and what it is not for.",
+      "is": "Use this procedure at power when the alarm \"Core outlet: A and B differ\" comes. Use it too when \"Core outlet A: no reading\" or \"Core outlet B: no reading\" comes. It tells which of the two thermometers is right. It ends with the regulating rods on that one, and with somebody told of the other. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+    },
+    "source": {
+      "means": "Where its text comes from, and under what terms.",
+      "is": "Written for the wiki of this site, where it is the page world/plugins/lfr-1/procedures/outlet.md."
+    },
+    "about": { "means": "The plant it is for.", "is": "../plant" },
+    "always": {
+      "means": "What holds in every step of it.",
+      "is": [
+        "Moisture in the gas. IF the alarm \"Moisture in the gas\" comes, THEN work LFR01-GAS first. A leak leaves less time.",
+        "Reactor trips. IF the reactor trips, THEN go to LFR01-TRIP."
+      ]
+    }
+  },
+  "contains": {
+    "which-is-right": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 1,
+        "label": "Find out which thermometer is right",
+        "does": ["What do A, B and the assemblies show?", "Does each of the two give a reading?", "Which of the two is within 2°C of the assemblies?"],
+        "cautions": [
+          "The fuel assemblies have thermometers of their own. \"By the assemblies\" is their mean.",
+          "The regulating rods follow A or B, never the assemblies.",
+          "\"Core outlet, higher\" and its margin to the reactor trip go by the higher of A and B, right or wrong.",
+          "A thermometer without a reading shows a dash. Regulating rods that follow it stand still."
+        ],
+        "otherwise": [
+          "1. IF neither is within 2°C of the assemblies, THEN leave the rods alone. Tell the person in charge.",
+          "2. IF neither gives a reading, THEN expect a reactor trip within 60 seconds."
+        ],
+        "reads": {
+          "list": [
+            { "label": "Core outlet A, a thermometer", "variable": "core.outlet-a", "unit": "K" },
+            { "label": "Core outlet B, a thermometer", "variable": "core.outlet-b", "unit": "K" },
+            { "label": "Core outlet lead, by the assemblies", "variable": "core.outlet-by-assemblies", "unit": "K" },
+            { "label": "Core outlet A gives a reading", "variable": "core.measured-at-a" },
+            { "label": "Core outlet B gives a reading", "variable": "core.measured-at-b" },
+            { "label": "Thermometer A, how far from the assemblies", "variable": "core.outlet-a-off", "unit": "dK" },
+            { "label": "Thermometer B, how far from the assemblies", "variable": "core.outlet-b-off", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "a-is-right-b-is-wrong": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "A is right, B is wrong", "to": "../follow-a" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer A, how far from the assemblies: at most 2 °C", "variable": "outlet-a-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer B, how far from the assemblies: above 2 °C", "variable": "outlet-b-off", "unit": "dK", "above": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "b-is-right-a-is-wrong": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 2, "label": "B is right, A is wrong", "to": "../follow-b" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer B, how far from the assemblies: at most 2 °C", "variable": "outlet-b-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer A, how far from the assemblies: above 2 °C", "variable": "outlet-a-off", "unit": "dK", "above": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "b-is-right-a-gives-no": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 3, "label": "B is right, A gives no reading", "to": "../follow-b" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer B, how far from the assemblies: at most 2 °C", "variable": "outlet-b-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet A gives a reading: no", "variable": "measured-at-a", "is true": false },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "a-is-right-b-gives-no": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 4, "label": "A is right, B gives no reading", "to": "../follow-a" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer A, how far from the assemblies: at most 2 °C", "variable": "outlet-a-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet B gives a reading: no", "variable": "measured-at-b", "is true": false },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "both-are-right-again": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 5, "label": "Both are right again", "ends": true },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer A, how far from the assemblies: at most 2 °C", "variable": "outlet-a-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer B, how far from the assemblies: at most 2 °C", "variable": "outlet-b-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "neither-is-right": { "of": "tools/procedure/way", "parameters": { "number": 6, "label": "Neither is right: stop here", "ends": true } }
+      }
+    },
+    "follow-a": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 2,
+        "label": "Let the regulating rods follow A",
+        "does": [
+          "Put \"Regulating rods\" on \"Automatic\".",
+          "Put \"Regulating rods follow\" on \"Thermometer A\".",
+          "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
+          "A, how far from the assemblies — AT MOST 2°C."
+        ],
+        "cautions": ["Both switches stand on the card \"Reactor\", under \"Controls\". IF they stand so already, THEN leave them."],
+        "otherwise": ["1. IF A is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods automatic, on thermometer A", "variable": "core.rods-on-a" },
+            { "label": "Thermometer A, how far from the assemblies", "variable": "core.outlet-a-off", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "the-rods-follow-a": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "The rods follow A", "to": "../back-at-550" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods automatic, on thermometer A: yes", "variable": "rods-on-a", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer A, how far from the assemblies: at most 2 °C", "variable": "outlet-a-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "a-is-not-right": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A is not right", "to": "../which-is-right" } }
+      }
+    },
+    "follow-b": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 3,
+        "label": "Let the regulating rods follow B",
+        "does": [
+          "Put \"Regulating rods\" on \"Automatic\".",
+          "Put \"Regulating rods follow\" on \"Thermometer B\".",
+          "Regulating rods — AUTOMATIC, ON THERMOMETER B.",
+          "B, how far from the assemblies — AT MOST 2°C."
+        ],
+        "cautions": ["Both switches stand on the card \"Reactor\", under \"Controls\". IF they stand so already, THEN leave them."],
+        "otherwise": ["1. IF B is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
+        "reads": {
+          "list": [
+            { "label": "Regulating rods automatic, on thermometer B", "variable": "core.rods-on-b" },
+            { "label": "Thermometer B, how far from the assemblies", "variable": "core.outlet-b-off", "unit": "dK" }
+          ]
+        }
+      },
+      "contains": {
+        "the-rods-follow-b": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "The rods follow B", "to": "../back-at-550" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Regulating rods automatic, on thermometer B: yes", "variable": "rods-on-b", "is true": true },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Thermometer B, how far from the assemblies: at most 2 °C", "variable": "outlet-b-off", "unit": "dK", "at most": 2 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "b-is-not-right": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "B is not right", "to": "../which-is-right" } }
+      }
+    },
+    "back-at-550": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Check that the lead leaves the core at 550°C",
+        "does": [
+          "Stay at this step until 15 minutes after the last change of the switch. The numbers can fit at once and move away later.",
+          "Core outlet by the assemblies — AT LEAST 547°C.",
+          "Core outlet by the assemblies — AT MOST 553°C."
+        ],
+        "cautions": [
+          "After a change of the switch the lead can go a few degrees too low for some minutes.",
+          "15 minutes after a change of the switch or of the load it is steady."
+        ],
+        "otherwise": [
+          "1. IF the lead moves away from 550°C, THEN go to Step 1. The rods may follow the wrong thermometer.",
+          "2. IF the switch or the load was changed less than 15 minutes ago, THEN wait and look again.",
+          "3. IF nothing was changed for 15 minutes, THEN tell the person in charge."
+        ],
+        "reads": { "list": [{ "label": "Core outlet lead, by the assemblies", "variable": "core.outlet-by-assemblies", "unit": "K" }] }
+      },
+      "contains": {
+        "lead-leaves-at-550-c": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Lead leaves at 550°C", "to": "../have-it-changed" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": {
+                "label": "Core outlet lead, by the assemblies: at least 547 °C (820.15 K)",
+                "variable": "outlet-by-assemblies",
+                "unit": "K",
+                "at least": 820.15
+              },
+              "connected": ["../../../../plant/core"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "Core outlet lead, by the assemblies: at most 553 °C (826.15 K)", "variable": "outlet-by-assemblies", "unit": "K", "at most": 826.15 },
+              "connected": ["../../../../plant/core"]
+            }
+          }
+        },
+        "it-moves-away-from-550-c": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "It moves away from 550°C", "to": "../which-is-right" } },
+        "not-there-yet-but-it-comes": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Not there yet, but it comes", "to": "../back-at-550" } },
+        "not-there-after-15-minutes": { "of": "tools/procedure/way", "parameters": { "number": 4, "label": "Not there after 15 minutes: stop here", "ends": true } }
+      }
+    },
+    "have-it-changed": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 5,
+        "label": "Tell which thermometer is wrong",
+        "does": [
+          "Tell the person in charge which thermometer is wrong or gives no reading. There is no control for it here.",
+          "Leave the regulating rods on the right one until the other is changed."
+        ],
+        "cautions": [
+          "The thermometer is changed out in the plant. In an exercise a message can say when that is done.",
+          "With one thermometer left, the reactor trip by the core outlet rests on it alone."
+        ]
+      },
+      "contains": {
+        "told-and-the-rods-follow-the": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Told, and the rods follow the right one", "ends": true } }
+      }
+    }
+  }
+}

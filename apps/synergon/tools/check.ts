@@ -44,6 +44,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { availableParallelism, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
 import { createRequire } from "node:module";
 import { ROOT, timeline } from "./timeline.ts";
 import { build } from "../generator/build.ts";
@@ -311,6 +312,12 @@ const bannedWords = async (inDist: boolean) => {
   const committed = spawnSync("git", ["-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", ".claude"], { encoding: "utf8" }), agentFiles = (committed.status === 0 ? committed.stdout : "").split("\n").filter(Boolean);
   const hits: string[] = []; let files = 0;
   const allowed = ALLOWED;
+  /** The squares of a region file, unpacked, as text; undefined: it is not made as one. */
+  const squaresOf = (b: Buffer): string[] | undefined => {
+    const HEAD = 10_000, out: string[] = []; if (b.length < HEAD) return undefined; let at = HEAD;
+    for (let k = 0; k < HEAD / 4; k++) { const n = b.readUInt32LE(k * 4); if (at + n > b.length) return undefined; if (n) try { out.push(inflateRawSync(b.subarray(at, at + n)).toString("latin1")); } catch { return undefined; } at += n; }
+    return at === b.length ? out : undefined;
+  };
   const walk = (dir: string, names = readdirSync(dir).filter((f) => !skip.has(f) && !(dir === ROOT && f === "dist" && !inDist))) => {
     for (const name of names) {
       const p = join(dir, name), rel = relative(p.startsWith(ROOT + "/") ? ROOT : top, p), f = rel.split("/").at(-1)!;
@@ -319,7 +326,10 @@ const bannedWords = async (inDist: boolean) => {
       // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
       // device-maker words such as a three-letter one turn up by chance in compressed bytes (a false
       // positive found on two wiki images on 2026-11-23). Text files get the full scan.
-      const binary = /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf|facts|forest)$/i.test(f);   // facts, forest: a region of an edition of the map, squeezed square by square
+      // A region of an edition of the map (.facts, .forest; made by worlds/norway/packs.ts `bind`: a head of 2500 lengths, then as many squares,
+      // each squeezed by itself) is such a file as it lies, and holds text: its squares are unpacked and get the full scan. A file with one of
+      // these endings that is not made so is a finding.
+      const region = /\.(facts|forest)$/i.test(f), binary = region || /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf)$/i.test(f);
       const scan = (text: string, where: string, isBinary = false) => {
         const low = text.toLowerCase().split(allowed).join("");
         for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);
@@ -330,7 +340,10 @@ const bannedWords = async (inDist: boolean) => {
       };
       scan(names === agentFiles ? rel : f, `${rel} (file name)`);
       if (st.isDirectory()) walk(p);
-      else if (st.size < 30_000_000) { files++; scan(readFileSync(p).toString("latin1"), rel, binary); }
+      else if (st.size < 30_000_000) {
+        const bytes = readFileSync(p); files++; scan(bytes.toString("latin1"), rel, binary);
+        if (region) { const squares = squaresOf(bytes); if (!squares) hits.push(`${rel}: has the ending of a region of an edition of the map and is not made as one (a head of lengths, then squares squeezed one by one)`); else squares.forEach((text, n) => scan(text, `${rel} (its square ${n + 1}, unpacked)`)); }
+      }
     }
   };
   if (!inDist) {

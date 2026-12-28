@@ -1,0 +1,343 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/fwh",
+  "of": "tools/display",
+  "means": "Feedwater header: what is read of it, and what it is joined to.",
+  "properties": {
+    "drawing": {
+      "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
+      "is": {
+      "rows": 17,
+      "layout": {
+      "family": "flow",
+      "unit": "grid",
+      "width": 30,
+      "height": 16,
+      "nodes": [
+      {
+      "id": "FWH",
+      "x": 18.875,
+      "y": 0.5,
+      "width": 0.25,
+      "height": 13,
+      "ports": {
+      "inlet": { "x": 19, "y": 7, "face": "left" },
+      "outletA": { "x": 19, "y": 7, "face": "right" },
+      "outletB": { "x": 19, "y": 7, "face": "right" },
+      "outletC": { "x": 19, "y": 7, "face": "right" },
+      "outletD": { "x": 19, "y": 7, "face": "right" }
+      },
+      "text": { "x": 17.583333333333332, "y": 13.75, "width": 2.8333333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "FP",
+      "x": 6,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 6, "y": 5, "face": "left" }, "outlet": { "x": 8, "y": 5, "face": "right" } },
+      "text": { "x": 5.395833333333333, "y": 6, "width": 3.2083333333333335, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "HPH",
+      "x": 10,
+      "y": 4,
+      "width": 2,
+      "height": 3,
+      "ports": { "drain": { "x": 10, "y": 6, "face": "left" }, "inlet": { "x": 10, "y": 5, "face": "left" }, "outlet": { "x": 12, "y": 5, "face": "right" } },
+      "text": { "x": 9.5, "y": 7, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "TOP",
+      "x": 14,
+      "y": 4,
+      "width": 2,
+      "height": 3,
+      "ports": {
+      "drain": { "x": 16, "y": 6, "face": "right" },
+      "waterInlet": { "x": 14, "y": 5, "face": "left" },
+      "waterOutlet": { "x": 16, "y": 5, "face": "right" }
+      },
+      "text": { "x": 13.5, "y": 7, "width": 3, "height": 1.5, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "s0",
+      "x": 2,
+      "y": 4,
+      "width": 1,
+      "height": 2,
+      "ports": { "end": { "x": 3, "y": 5, "face": "right" } },
+      "text": { "x": 0.4583333333333333, "y": 6, "width": 4.083333333333333, "height": 0.6666666666666666, "lines": 1, "side": "bottom" }
+      },
+      {
+      "id": "SGA",
+      "x": 25,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 25, "y": 1, "face": "left" } },
+      "text": { "x": 27, "y": 0.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVA",
+      "x": 22,
+      "y": 0,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 22, "y": 1, "face": "left" }, "outlet": { "x": 24, "y": 1, "face": "right" } },
+      "text": { "x": 21.5625, "y": 2, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGB",
+      "x": 25,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 25, "y": 5, "face": "left" } },
+      "text": { "x": 27, "y": 4.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVB",
+      "x": 22,
+      "y": 4,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 22, "y": 5, "face": "left" }, "outlet": { "x": 24, "y": 5, "face": "right" } },
+      "text": { "x": 21.5625, "y": 6, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGC",
+      "x": 25,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 25, "y": 9, "face": "left" } },
+      "text": { "x": 27, "y": 8.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVC",
+      "x": 22,
+      "y": 8,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 22, "y": 9, "face": "left" }, "outlet": { "x": 24, "y": 9, "face": "right" } },
+      "text": { "x": 21.5625, "y": 10, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      },
+      {
+      "id": "SGD",
+      "x": 25,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "feedwaterInlet": { "x": 25, "y": 13, "face": "left" } },
+      "text": { "x": 27, "y": 12.25, "width": 3, "height": 1.5, "lines": 2, "side": "right" }
+      },
+      {
+      "id": "FVD",
+      "x": 22,
+      "y": 12,
+      "width": 2,
+      "height": 2,
+      "ports": { "inlet": { "x": 22, "y": 13, "face": "left" }, "outlet": { "x": 24, "y": 13, "face": "right" } },
+      "text": { "x": 21.5625, "y": 14, "width": 2.875, "height": 1.3333333333333333, "lines": 2, "side": "bottom" }
+      }
+      ],
+      "edges": [
+      { "id": "FWH-FVA.0", "points": [[19, 1], [22, 1]], "gaps": [] },
+      { "id": "FWH-FVB.0", "points": [[19, 5], [22, 5]], "gaps": [] },
+      { "id": "FWH-FVC.0", "points": [[19, 9], [22, 9]], "gaps": [] },
+      { "id": "FWH-FVD.0", "points": [[19, 13], [22, 13]], "gaps": [] },
+      { "id": "FP-HPH.0", "points": [[8, 5], [10, 5]], "gaps": [] },
+      { "id": "HPH-TOP.0", "points": [[12, 5], [14, 5]], "gaps": [] },
+      { "id": "TOP-HPH.0", "points": [[16, 6], [17, 6], [17, 9], [9, 9], [9, 6], [10, 6]], "gaps": [] },
+      { "id": "TOP-FWH.0", "points": [[16, 5], [19, 5]], "gaps": [] },
+      { "id": "s0.edge", "points": [[3, 5], [6, 5]], "gaps": [] },
+      { "id": "FVA-SGA.0", "points": [[24, 1], [25, 1]], "gaps": [] },
+      { "id": "FVB-SGB.0", "points": [[24, 5], [25, 5]], "gaps": [] },
+      { "id": "FVC-SGC.0", "points": [[24, 9], [25, 9]], "gaps": [] },
+      { "id": "FVD-SGD.0", "points": [[24, 13], [25, 13]], "gaps": [] }
+      ],
+      "crossings": 0,
+      "hash": "35aaa67e0ee88e86617577d2044ae2b27bae3758b9c6ab7092833bde87986f11"
+      },
+      "nodes": [
+      {
+      "id": "SGA",
+      "class": "transfer",
+      "label": "Steam generators 1 and 2",
+      "bindings": [
+      { "role": "value", "ref": "sga.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg1.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg2.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 1+2",
+      "element": "sga"
+      },
+      {
+      "id": "FVA",
+      "class": "switch",
+      "label": "Feedwater valves 1 and 2",
+      "bindings": [{ "role": "position", "ref": "fva.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 1+2",
+      "element": "fva"
+      },
+      {
+      "id": "SGB",
+      "class": "transfer",
+      "label": "Steam generators 3 and 4",
+      "bindings": [
+      { "role": "value", "ref": "sgb.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg3.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg4.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 3+4",
+      "element": "sgb"
+      },
+      {
+      "id": "FVB",
+      "class": "switch",
+      "label": "Feedwater valves 3 and 4",
+      "bindings": [{ "role": "position", "ref": "fvb.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 3+4",
+      "element": "fvb"
+      },
+      {
+      "id": "SGC",
+      "class": "transfer",
+      "label": "Steam generators 5 and 6",
+      "bindings": [
+      { "role": "value", "ref": "sgc.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg5.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg6.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 5+6",
+      "element": "sgc"
+      },
+      {
+      "id": "FVC",
+      "class": "switch",
+      "label": "Feedwater valves 5 and 6",
+      "bindings": [{ "role": "position", "ref": "fvc.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 5+6",
+      "element": "fvc"
+      },
+      {
+      "id": "SGD",
+      "class": "transfer",
+      "label": "Steam generators 7 and 8",
+      "bindings": [
+      { "role": "value", "ref": "sgd.lead-outlet-temperature", "quantity": "temperature", "unit": "degC" },
+      { "role": "available", "ref": "sg7.heat", "quantity": "thermal-power", "unit": "MW" },
+      { "role": "available", "ref": "sg8.heat", "quantity": "thermal-power", "unit": "MW" }
+      ],
+      "shortLabel": "SG 7+8",
+      "element": "sgd"
+      },
+      {
+      "id": "FVD",
+      "class": "switch",
+      "label": "Feedwater valves 7 and 8",
+      "bindings": [{ "role": "position", "ref": "fvd.position", "quantity": "fraction", "unit": "%" }],
+      "shortLabel": "Feed 7+8",
+      "element": "fvd"
+      },
+      {
+      "id": "FP",
+      "class": "mover",
+      "label": "Feedwater pumps",
+      "bindings": [
+      {
+      "role": "running",
+      "ref": "fp.speed",
+      "quantity": "state",
+      "unit": "",
+      "states": [{ "value": "on", "label": "RUN", "active": true }, { "value": "off", "label": "STOP" }],
+      "turns": { "off to": 0, "on from": 0 }
+      }
+      ],
+      "shortLabel": "Feed pumps",
+      "element": "fp"
+      },
+      {
+      "id": "HPH",
+      "class": "transfer",
+      "label": "High-pressure heaters",
+      "bindings": [{ "role": "value", "ref": "hph.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "HP heaters",
+      "element": "hph"
+      },
+      {
+      "id": "TOP",
+      "class": "transfer",
+      "label": "Top heater",
+      "bindings": [{ "role": "value", "ref": "top.outlet-temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Top heater",
+      "element": "top"
+      },
+      {
+      "id": "FWH",
+      "class": "junction",
+      "label": "Feedwater header",
+      "bindings": [{ "role": "value", "ref": "fwh.temperature", "quantity": "temperature", "unit": "degC" }],
+      "shortLabel": "Feedwater",
+      "element": "fwh"
+      },
+      {
+      "id": "s0",
+      "class": "stop",
+      "label": "from Deaerator",
+      "bindings": [],
+      "stop": { "direction": "in", "lines": ["from Deaerator"], "far": [{ "id": "DEA", "label": "Deaerator", "element": "dea", "bindings": [] }] }
+      }
+      ],
+      "edges": [
+      { "id": "FWH-FVA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVA-SGA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fva.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVB", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvb.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVB-SGB", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvb.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvc.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVC-SGC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvc.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FWH-FVD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FVD-SGD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "HPH-TOP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-FWH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fwh.flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] }
+      ]
+      }
+    },
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      {
+      "label": "Flow · Feedwater",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "fwh.flow",
+      "limits": [{ "at": 0.5, "says": "alarm low" }, { "at": 0.5, "says": "trip low" }]
+      },
+      {
+      "label": "Feedwater valves held shut · Feedwater",
+      "quantity": "count",
+      "unit": "1",
+      "ref": "fwh.feeds-held",
+      "limits": [{ "at": 3, "says": "alarm high" }]
+      },
+      {
+      "label": "Temperature · Feedwater",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "fwh.temperature",
+      "limits": [{ "at": 327, "says": "alarm low" }]
+      }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Feedwater header" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

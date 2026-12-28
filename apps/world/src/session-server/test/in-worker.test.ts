@@ -23,6 +23,8 @@ test('the ferry with every engine in a worker sails as with none, kept and gone 
     await session!.request(by, { component: '/desk', action: 'take' })
     await ask(session!, '/', 'set', { session: { speed: 60 } })
     await session!.pass(4)
+    // An engine that stands is named here, and does not only show as lines that are missing.
+    expect((await session!.look(by, { from: '/desk', component: '/' }) as Done).faults).toBeUndefined()
     const orders = [await ask(session!, '/ferry', 'wait'), await ask(session!, '/ferry', 'no such'), await all(session!)]
     await session!.rest()
     return [...orders, await all(session!)]
@@ -145,4 +147,21 @@ export const engine = () => ({ compute: async (to, read) => {
   expect(await engine.compute(2, read(2))).toEqual({ variables: { '/x': { all, same: [true, false], twice: true, bright: 1 } } })
   expect(await engine.compute(3, read(3, { bright: 2 }))).toEqual({ variables: { '/x': { all, same: [false, false], twice: true, bright: 2 } } })
   await engine.end!()
+})
+
+test('woken before its answer is there, it waits on: the sign of the answer before may come late', async () => {
+  await place.write('reading.ts', `export const engine = () => ({ compute: async (to, read) => {
+    const { bright } = read.component('/x').parameters
+    return { variables: { '/x': { bright, bytes: (await read.file('late')).length } } }
+  } })`)
+  const real = Atomics.notify, notify = (flag: Int32Array, many?: number): number => real.call(Atomics, flag as never, 0, many), flags = new Set<Int32Array>()
+  Atomics.notify = ((flag: Int32Array, _at: number, many?: number) => { flags.add(flag); return notify(flag, many) }) as typeof real
+  try {
+    const engine = await codeInWorker(pathToFileURL(join(place.folder, 'reading.ts')).href, 5)(reads('/a')) as Engine
+    // It has asked for its component, and now waits for a file: the flag is known, and is touched with nothing there.
+    const file = async (): Promise<Uint8Array> => { for (let i = 0; i < 10; i += 1) { await Bun.sleep(5); for (const flag of flags) notify(flag) } return new Uint8Array(3) }
+    expect(await engine.compute(1, { ...reads('/a'), file })).toEqual({ variables: { '/x': { bright: '/a', bytes: 3 } } })
+    expect(flags.size).toBe(1)
+    await engine.end!()
+  } finally { Atomics.notify = real }
 })

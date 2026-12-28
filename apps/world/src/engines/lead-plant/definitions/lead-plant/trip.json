@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/trip",
+  "of": "lead-plant/alarm",
+  "means": "One trip of a lead-cooled unit: what its protection does by itself, and why. All trips are reset together, by the list they stand in. Under \"came first\" it says whether it is the first of the trips that stand: the cause of the trip."
+}

@@ -1,0 +1,41 @@
+{
+  "form": "definition/1",
+  "name": "lead-plant/displays/rods",
+  "of": "tools/display",
+  "means": "Shutdown rods: what is read of it, and what it is joined to.",
+  "properties": {
+    "values": {
+      "means": "The values it writes, written by the same tool.",
+      "is": {
+      "list": [
+      { "label": "Gravity bank fully in · Shutdown rods", "quantity": "state", "unit": "", "ref": "rods.heavy-rods-in", "turns": {}, "traced": true },
+      { "label": "Spring bank fully in · Shutdown rods", "quantity": "state", "unit": "", "ref": "rods.light-rods-in", "turns": {} },
+      { "label": "Gravity bank inserted · Shutdown rods", "quantity": "fraction", "unit": "%", "ref": "rods.bank-a-insertion" },
+      { "label": "Spring bank inserted · Shutdown rods", "quantity": "fraction", "unit": "%", "ref": "rods.bank-b-insertion" },
+      { "label": "Core outlet A · Reactor", "quantity": "temperature", "unit": "degC", "ref": "core.outlet-a", "traced": true },
+      { "label": "Core outlet B · Reactor", "quantity": "temperature", "unit": "degC", "ref": "core.outlet-b", "traced": true },
+      {
+      "label": "Core outlet lead, by the assemblies · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.outlet-by-assemblies",
+      "traced": true
+      },
+      {
+      "label": "Neutron power · Reactor",
+      "quantity": "thermal-fraction",
+      "unit": "%",
+      "ref": "core.neutron-power",
+      "traced": true,
+      "limits": [{ "at": 10, "says": "trip low" }, { "at": 120, "says": "trip high" }]
+      },
+      { "label": "All shutdown rods in · Reactor", "quantity": "state", "unit": "", "ref": "core.rods-in", "turns": {} }
+      ]
+      }
+    }
+  },
+  "parameters": {
+    "label": { "means": "What it is called where it is shown.", "is": "Shutdown rods" },
+    "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
+  }
+}

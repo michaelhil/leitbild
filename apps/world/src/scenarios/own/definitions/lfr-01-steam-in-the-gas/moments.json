@@ -1,0 +1,7 @@
+{
+  "form": "definition/1",
+  "name": "lfr-01-steam-in-the-gas/moments",
+  "of": "tools/moments",
+  "means": "What happens in this exercise, and when. It lies in a file that no look reads, and nothing of it is told before it has come.",
+  "engine": { "files": [{ "file": "lead-plant/exercises/lfr-01-steam-in-the-gas/moments.json", "checksum": "sha256:9d1ef6b47bb287a44ffe01c234f77f461b6b039c915c8319e877342208e514f1" }] }
+}
