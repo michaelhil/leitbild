@@ -1,17 +1,29 @@
 # The Norway page as a view of a session
 
-A first step, in the drive lab only: one more way of getting about, "Drive (session)". The page takes the cab of a vehicle in a session of the
-scenario model, holds a look open and draws what that tells, on its own ground with its own houses. What the hands do goes to the session as one
-request held open. The engine on the server alone decides where the vehicle is. The released page includes nothing of this folder yet.
+In the drive lab only: the page takes a role in a session of the scenario model, holds a look open and draws what that tells, on its own ground
+with its own houses. The engine on the server alone decides where everything is. What the role is for decides the way of getting about:
+
+- **"Drive (session)"**, from a cab: the "3d" visual of the component the role is in names an action for hands. What the hands do goes to the
+  session as one request held open.
+- **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
+  in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component.
+- **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
+  page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). The handle is on the cab's panel, another view.
+
+The released page includes nothing of this folder yet.
 
 | File | Does |
 |---|---|
 | `line.ts` | the four messages over HTTP and sockets, what a look that stays open has told, one request held open |
-| `join.ts` | lets the agent in, starts a session or goes to the one named, takes a cab, looks where its vehicle is |
+| `join.ts` | lets the agent in, starts a session or goes to the one named, takes a role, looks what it is for (hands, a line, a ride) and where to go |
 | `place.ts` | a place told in degrees, as metres on the national grid |
 | `visual.ts` | what a "3d" visual of a definition lets the page draw: a body, the variables the picture follows, the action for hands |
 | `between.ts` | which moment of the session's time is drawn now |
-| `way.ts` | the way itself: its own vehicle, the others, the eye, the hands |
+| `way.ts` | driving: its own vehicle, the others, the eye, the hands |
+| `shapes.ts` | the others that are no plain cars: the body a visual names, or a box of its size |
+| `words.ts` | what a look tells, moment by moment, and the two moments a picture lies between |
+| `along.ts` | riding along: the eye goes with one component, and N chooses the next |
+| `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
 | `../lab/session/` | the lab's page with this way, and the program that serves it and passes its messages on |
 
 ## Try it on one computer
@@ -28,6 +40,11 @@ cd apps/synergon && bun worlds/norway/lab/session/serve.ts --port 4570 --inner 4
 Then open `http://127.0.0.1:4570/?scenario=halden-drive`. The page starts a session, takes the first cab that is free and goes to where the session
 says its vehicle is. The address then names the session and the role (`?session=…&role=…`), so loading it again goes back to them. A second browser with the same
 `?session=` takes the other cab, and each sees the other drive.
+
+- `&role=/roads/truck/cab` takes that cab and not the first.
+- `&role=/desk` only looks on: the page goes along with the first vehicle, `&component=/roads/truck` with that one, and N with the next.
+- `?scenario=two-trains-one-track` looks out of train 8101; `&role=/train-8101/seat` from a seat. That session stands until its desk sets it
+  running, and the train until somebody moves its handle on the cab's panel.
 
 ## The roads
 
@@ -54,7 +71,16 @@ whole edition as soon as the server of the sessions is given that folder.
   library's ("emergency/police-patrol-car" is its `police-patrol-car`). One the library has not, and anything longer than a car that names none, is
   a box of its size in its colour, as in the model's own view. A car that names none is one of this page's plain cars, and where it is the page's
   own vehicle, the page's usual one: the library has no plain passenger car yet. At most twelve bodies at once. Lamps and indicators are not told.
-- **The other vehicles stand on the ground**, also where the editions are the same: only the page's own vehicle is laid on its road.
+- **The plain cars stand on the ground**, also where the editions are the same: the page's own vehicle and every body drawn by itself are laid on
+  their roads.
+- **A desk's own look does not reach a car.** A look tells a component and what it contains, not what lies deeper. For a ride from a role that
+  sees the whole session the page holds its look on the component the one it goes along with lies in: it sees that one and what lies beside it,
+  not the rest of the session.
+- **A train seen from the road is one stiff body** (`shapes.ts`); only from a role in a train is the line drawn with its trains as they bend.
+- **Ground that is built does not learn of more track.** The first stretch of a line is asked before the first picture and the ground is built
+  with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
+- **In a train the page only looks.** Its doors, the people who wait and the sound follow what the sight says; the desk screens in the cab are not
+  told by the session yet.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
 - **This page holds its own files** for the messages (`line.ts` follows World's), because the design site may not import the package they will lie
   in yet. A change to the messages has to be made in both places until then.

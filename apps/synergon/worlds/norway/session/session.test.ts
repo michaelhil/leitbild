@@ -2,7 +2,7 @@
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, isBody, momentOf, roadsOf, shownOf } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { allIn, laidOver, type Held, type Use, type Visuals } from "./line.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, bodyOf, isBody, momentOf, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -90,4 +90,40 @@ test("the moment drawn lies a little behind the newest time told, runs as fast a
   behind = 0; expect(fast.at(1.01)).toBeCloseTo(4.04, 6);
   // a time that came a little late says nothing; one far back means the session began anew
   expect(fast.hear(3.5, 1.02)).toBe(false); expect(fast.hear(0, 1.03)).toBe("anew"); expect(fast.at(1.03)).toBeCloseTo(0, 6);
+});
+
+test("going along: between two words a component is where it was on the way to where it is; the next one is the next name that is drawn", () => {
+  const at = (name: string, east: number, yaw: number, speed: number): Shown => ({ name, place: { east, north: 10, yaw }, speed, length: 4.5, size: [4.5, 1.8, 1.5] });
+  const a = { time: 1, all: [at("/roads/b", 100, 3.1, 4), at("/roads/a", 0, 0, 0)] }, b = { time: 1.1, all: [at("/roads/b", 104, -3.1, 6), at("/roads/c", 50, 0, 1)] };
+  const half = placed("/roads/b", { a, b, part: .5 })!;
+  expect(half.place.east).toBe(102); expect(half.speed).toBe(5);
+  // it turns the short way round, over the back, not the long way through the front
+  expect(Math.abs(half.place.yaw)).toBeGreaterThan(3.1);
+  // past the second word it goes on as it went; one that came stands where it came, one that went where it was; one never named is nowhere
+  expect(placed("/roads/b", { a, b, part: 2 })!.place.east).toBe(108);
+  expect(placed("/roads/c", { a, b, part: .5 })!.place.east).toBe(50); expect(placed("/roads/a", { a, b, part: .5 })!.place.east).toBe(0); expect(placed("/roads/x", { a, b, part: .5 })).toBeUndefined();
+  expect(nextOf(["/roads/b", "/roads/a", "/roads/c"], "/roads/a")).toBe("/roads/b"); expect(nextOf(["/roads/b", "/roads/a"], "/roads/b")).toBe("/roads/a");
+  expect(nextOf(["/roads/b", "/roads/a"], undefined)).toBe("/roads/a"); expect(nextOf(["/roads/b"], "/roads/gone")).toBe("/roads/b"); expect(nextOf([], "/roads/a")).toBeUndefined();
+});
+
+test("a train: its visual names the sight and its track's the action; the sight is read as the page's told line reads one, and more track is asked for in time", () => {
+  const TRAIN: Visuals = { "3d": { body: "railway/electric-regional-train", size: [105.5, 3.2, 4.3], shows: { label: "label", sight: "sight" } } };
+  expect(sightOf(TRAIN)).toBe("sight"); expect(sightOf(CAR)).toBeUndefined(); expect(trackOf({ "3d": { track: "tell" } })).toBe("tell"); expect(trackOf(TRAIN)).toBeUndefined(); expect(trackOf({ "3d": { track: 7 } })).toBeUndefined();
+  // a stretch as the session tells it: "type" is added, and the page's own reader takes it
+  const flat = (from: number) => [11.2 + from, 59.2, 20, 11.21 + from, 59.2, 20, 11.22 + from, 59.2, 21];
+  const told = { tracks: { "a-1": { long: 1130, at: flat(0) }, "a-b": { long: 1130, at: flat(.02) }, "b-1": { long: 1130, at: flat(.04) } }, spans: [], masts: [], signs: [], gates: [], gaps: [], floors: [], next: "b-c" };
+  const word = courseIn({ ...told, type: "line" })!, course = new Course(word); expect(Object.keys(word.tracks)).toEqual(["a-1", "a-b", "b-1"]);
+  const sight = { own: "train-1", when: 2900, rate: 1, lit: {}, shut: [], bodies: [{ id: "train-1", way: [["a-1", 264.5, 570]], front: 155.5, run: 0, speed: 0, gain: 0, long: 105.5, model: "electric-regional-train" }, { id: "train-2", way: [["far-off", 0, 300]], front: 100, run: 0, speed: 3, gain: 0, long: 105.5 }] };
+  // who looks is the body the sight calls its own; a body on a track this page has not been told yet is left out, not guessed
+  const read = sightIn(framedSight(sight), course)!;
+  expect(read).toMatchObject({ seat: "train-1", when: 2900, rate: 1, sound: true }); expect(read.bodies.map((b) => b.id)).toEqual(["train-1"]); expect(read.bodies[0]!.model).toBe("electric-regional-train");
+  for (const no of [undefined, null, 7, [], { bodies: [] }, { own: 7 }]) expect(framedSight(no)).toBeUndefined();
+  // more is wanted where little track is known after the one the train's front is on, or that one is not known; a train that says no track asks for nothing
+  const order = Object.keys(word.tracks), long = (id: string): number => course.tracks.get(id)?.long ?? 0, after = order.slice(1).reduce((sum, id) => sum + long(id), 0);
+  expect(after).toBeGreaterThan(0); expect(wantsMore(order[0], order, long, after)).toBe(false); expect(wantsMore(order[0], order, long, after + 1)).toBe(true);
+  expect(wantsMore(order.at(-1), order, long, 1)).toBe(true); expect(wantsMore("b-1", order, long, 1)).toBe(true);
+  expect(wantsMore(undefined, order, long)).toBe(false); expect(wantsMore("", order, long)).toBe(false); expect(wantsMore(7, order, long)).toBe(false);
+  // a stretch is dropped once the front is two stretches on: the one just behind stays, and a track in no stretch drops nothing
+  const three = [["a-1", "a-b"], ["b-1", "b-c"], ["c-1"]];
+  expect(behind("a-b", three)).toBe(0); expect(behind("b-1", three)).toBe(0); expect(behind("c-1", three)).toBe(1); expect(behind("nowhere", three)).toBe(0); expect(behind(undefined, three)).toBe(0);
 });

@@ -53,6 +53,12 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const long = number(length) && length > 0 ? length : size[0], wide = number(size[1]) && size[1] > 0 ? size[1] : WIDE, high = number(size[2]) && size[2] > 0 ? size[2] : HIGH, body = bodyOf(visuals, of("body"));
   return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}) };
 }
+/** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
+export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");
+/** The parameter or variable a "3d" visual follows for one thing of the picture (`"shows": {…}`), by that thing's name. */
+export const followedOf = (visuals: Visuals | undefined, what: string): string | undefined => { const s = (visuals?.["3d"]?.shows as { readonly [name: string]: Data } | undefined)?.[what]; return typeof s === "string" ? s : undefined; };
+/** The action by which a component tells how its line lies (`"track": …`), a stretch at a time. */
+export const trackOf = (visuals: Visuals | undefined): string | undefined => { const t = visuals?.["3d"]?.track; return typeof t === "string" ? t : undefined; };
 /** m: longer than this, a component that names no body is no car. */ export const CAR = 7;
 /** Whether it is drawn as a body of its own (./shapes.ts), and not as one of the page's plain cars: it names a body, or is no car by its size. */
 export const isBody = (s: Shown) => s.body !== undefined || s.size[0] > CAR;

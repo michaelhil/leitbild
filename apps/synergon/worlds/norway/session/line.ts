@@ -13,7 +13,7 @@ type Named<T> = { readonly [name: string]: T };
 export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
 /** A component as the page holds it, with its full name. */
 export type Held = Omit<Use, "contains"> & { readonly name: string; readonly contains: readonly string[] };
-export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
+export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
 /** What a definition says of how a view shows it, by the sort of view. */
 export type Visuals = Named<Named<Data>>;
 export type Message = Named<Data> & { readonly do: string };
@@ -95,10 +95,11 @@ export class Line {
     this.known.set(name, has); return has;
   }
 
-  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. */
-  async watch(session: string, from: string, told: () => void): Promise<Watch> {
+  /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. A look tells a component
+   *  and what it contains, not what lies deeper: `at` names the components to hold a look on in place of the places the role sees, for what lies deeper. */
+  async watch(session: string, from: string, told: () => void, at?: readonly string[]): Promise<Watch> {
     const first = await this.send({ do: "look", session, from }); if (!first.done) throw new Error(saidBy(first));
-    const sees = (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");
+    const sees = at ?? (Array.isArray(first.seen) ? first.seen : []).flatMap((s: { name?: unknown }) => typeof s.name === "string" ? [s.name] : []), within = (name: string, place: string) => place === "/" || name === place || name.startsWith(place + "/");
     const places = sees.filter((p, i) => sees.indexOf(p) === i && !sees.some((o) => o !== p && within(p, o))).map((name) => ({ name, use: undefined as Use | undefined, is: "open" as Watch["is"], why: undefined as string | undefined, close: () => {} }));
     let time = first.time ?? 0, closed = false, components: ReadonlyMap<string, Held> = new Map();
     const tell = () => { const now = new Map<string, Held>(); for (const p of places) if (p.use) allIn(p.name, p.use, now); components = now; told(); };

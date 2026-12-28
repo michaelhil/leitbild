@@ -4977,3 +4977,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **The Norway page draws the body a component's "3d" visual names**, or the one a scenario sets as a parameter the visual follows, where the library has it, for its own vehicle and for the others (`worlds/norway/session/shapes.ts`): a patrol car and a tipper truck in the scenario shown. A body the library has not, and a train, a ship or a machine that names none, is a box of its size and colour; a car that names none stays one of the page's plain cars. The name is taken only where it is a name of a component, part by part.
 - **Still so:** the library has no plain passenger car, so a car that names no body is the page's usual vehicle where somebody drives it from this page.
+
+## 2026-12-28 · A role that only sees rides along, and a train of a session is looked out of
+
+- **The Norway page in the lab finds what a role is for** (`worlds/norway/session/join.ts`): a cab with an action for hands is driven as before; any other role that sees something drawn rides along with it (`along.ts`, with `words.ts`), and N chooses the next component; a role in a train looks out of it (`on-line.ts`), drawn by the page's own told line with the stretch of track and the sight the session tells.
+- **A look tells one level.** A desk that sees the whole session is not told of a car on the roads by that look, so the page holds its look on the component the car lies in (`line.ts` `watch`, one more word).
+- **Still so:** ground that is built does not learn of a stretch of track that comes later; the plain cars stand on the ground; a train seen from the road is one stiff body.
