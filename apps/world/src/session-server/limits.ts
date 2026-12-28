@@ -34,8 +34,9 @@ export type ServerLimits = {
   readonly behind: number
 }
 /** Nobody is counted by address: a class of thirty sits behind one. What is counted for one agent stops a program that runs wild, and is far above
- *  what two of the heaviest pages do (38 sockets, 420 looks as they open). `memory`: the unit has 2 GB, and the largest session, that of a
- *  whole power plant, takes about 540 MB. */
+ *  what two of the heaviest pages do (38 sockets, 420 looks as they open). `memory`: the unit has 2 GB. The largest session, four units of a power
+ *  plant and the grid, begins with about 300 MB and takes about 650 at ten times the speed; so one started just below fits in too. Many
+ *  begun slowly and then all sped up do not: then the unit's own limit ends the program, which starts again. */
 export const SERVER_LIMITS: ServerLimits = {
   sessionsOfOne: 100, sessions: 5_000, running: 300, memory: 1_400_000_000, runsOnAlone: 600, restsFor: 7 * 24 * 3600, writtenEvery: 60, engineHas: 10, listed: 200, looksOfOne: 2_000, looksIn: 10, socketsOfOne: 200, behind: 16_000_000,
 }

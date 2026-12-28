@@ -201,6 +201,10 @@ test('what the server of the sessions, the Host and Agents read for the scenario
   expect(unit).toContain('ReadWritePaths=/var/lib/leitbild/sessions')
   // Not installed or not running, it holds up neither of the two; and without its file of keys the Host starts as before.
   expect(host).not.toMatch(/^Requires=.*sessions/m)
+  // What the machine lacks, the sessions lack first and not the site as it was.
+  expect(unit).toMatch(/^OOMScoreAdjust=500$/m)
+  expect(unit).toMatch(/^CPUWeight=50$/m)
+  expect(host).not.toMatch(/^(OOMScoreAdjust|CPUWeight)=/m)
   // Each has its own most of memory, and its own start again: what fills the one never stops the other.
   for (const text of [unit, host]) { expect(text).toMatch(/^MemoryMax=/m); expect(text).toMatch(/^Restart=/m); expect(text).not.toMatch(/^(Slice|PartOf|BindsTo)=/m) }
   expect(host).toContain('EnvironmentFile=-/etc/leitbild/host.env')

@@ -9,5 +9,6 @@ export const makeKeys = async (): Promise<{ readonly signing: string; readonly c
 
 if (import.meta.main) {
   const { signing, checking } = await makeKeys()
-  console.log(`LETTING_IN_SIGNING_KEY=${signing}   # the Host alone\nLETTING_IN_CHECKING_KEY=${checking}   # the server of the sessions`)
+  // Each remark on a line of its own: behind a key it would be read as part of it.
+  console.log(`# The Host alone:\nLETTING_IN_SIGNING_KEY=${signing}\n# The server of the sessions:\nLETTING_IN_CHECKING_KEY=${checking}`)
 }
