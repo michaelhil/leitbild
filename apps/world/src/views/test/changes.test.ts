@@ -47,6 +47,8 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   const again = await change(back)
   await comes(() => held('/log 2') === undefined)
   expect(again).toMatchObject({ component: '/', action: 'take in', sent: { name: 'log 2', at: { lon: 10.6, lat: 59.4 } } })
+  // It is brought back from what the session kept of it.
+  expect(again.sent!.of).toMatch(/\/taken out \d+$/)
   expect(await change(again)).toEqual(back)
   // Of a session set to another state only the name and the time of what was are told: nothing takes that back.
   expect(takesBack({ component: '/', action: 'set', sent: { of: 'a/one' } }, { done: true, now: { of: 'a/one#1' }, was: { of: 'a/two#1', session: { time: 5 } } })).toBeUndefined()

@@ -95,6 +95,28 @@ test('past the total of the server the oldest go first, whosever they are, and a
   expect(running.told).toEqual([])
 }, 30_000)
 
+test('what is taken out is kept too, and goes with the oldest, also while the time stands; the end of the session takes it along', async () => {
+  running = await start(place.folder)
+  const session = await begun(), outs = () => running!.definitions.names(`session/${session}`, true).filter(name => name.includes('taken out'))
+  await request(session, '/', 'set', { session: { speed: 0 } })
+  const out = await request(session, '/count', 'take out') as Done
+  expect((out.was as { of: string }).of).toStartWith(`session/${session}/taken out `)
+  expect(outs()).toHaveLength(1)
+  expect(await request(session, '/', 'take in', out.was as Named<Data>)).toMatchObject({ done: true })
+  const bytes = Bun.file(join(place.folder, 'data', 'definitions', `${outs()[0]}.json`)).size
+  await request(session, '/', 'end')
+  expect(outs()).toEqual([])
+  await running.close(); await place.clean(); place = await temporary()
+  running = await start(place.folder, { keptBytes: Math.floor(2.5 * bytes) })
+  const again = await begun()
+  await request(again, '/', 'set', { session: { speed: 0 } })
+  const all: Done[] = []
+  for (let i = 0; i < 4; i += 1) { const one = await request(again, '/count', 'take out') as Done; all.push(one); expect((await request(again, '/', 'take in', one.was as Named<Data>)).done).toBe(true) }
+  expect(running.definitions.names(`session/${again}`, true).filter(name => name.includes('taken out'))).toHaveLength(2)
+  await request(again, '/count', 'take out')
+  expect(await request(again, '/', 'take in', all[0]!.was as Named<Data>)).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('kept for a while') })
+}, 30_000)
+
 test('on disk: how much there is, and which is the oldest, is known again after a start; one that is read may be written anew under its time', async () => {
   const people = join(place.folder, 'said'), at = join(place.folder, 'data')
   await place.write('said/try/lamp.json', JSON.stringify({ form: 'definition/1', name: 'try/lamp', means: 'A lamp.' }))

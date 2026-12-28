@@ -5,14 +5,15 @@ import { tooMuch } from './check.ts'
 import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
 import { tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
-import type { Answer, Refused } from './form.ts'
-import { grow } from './grow.ts'
+import type { Answer, Refused, Use } from './form.ts'
+import { asUse, grow } from './grow.ts'
 import { type Inside, comes } from './inside.ts'
-import { useNow } from './keep.ts'
+import { takenOut } from './keep.ts'
 import { no } from './limits.ts'
 import type { TakeIn } from './messages.ts'
-import { fullName, inScenario, isIn, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
+import { fullName, inScenario, isIn, keptOut, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
 import { withNames } from './rights.ts'
+import { useOver } from './whole.ts'
 
 const AROUND = 'Look at the scenario around it, and take the name from that look.'
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
@@ -27,7 +28,11 @@ export const takeIn = async (doing: Doing, here: InCopy, sent: TakeIn): Promise<
   if (component !== undefined) return moveIn(doing, here, full, component, Object.keys(use))
   if (use.of === undefined) return no('data', `${full} is not there, and what was sent says no "of".`, 'Say which definition it is of.')
   if (use.session !== undefined) return no('data', '"session" is said of "/" only.', 'Send it with no "session".')
-  const grown = await grow(growing(doing), full, use), root = grown.here[0]
+  // What this session took out is the component it was, and is not of what was kept: that is let go of in time.
+  const { of, ...more } = use, { who, ...growsBy } = growing(doing), isOut = keptOut(of) === on.name, out = isOut ? await on.reader.read(of) : undefined
+  if (isOut && out === undefined) return no('name', `there is no definition ${of}: what was taken out is kept for a while, and no longer.`, 'Take it in from its definition.')
+  const grown = out === undefined ? await grow({ ...growsBy, ...(who === undefined ? {} : { who }) }, full, use) : await grow(growsBy, full, useOver(asUse(out), more)!)
+  const root = grown.here[0]
   if (grown.refused.length > 0 || root === undefined) return refusedFor(() => true, grown.refused)
   const not = takesNot(here, root.ofs)
   if (not !== undefined) return no('data', `${not}.`, 'Take in one of these.')
@@ -99,9 +104,12 @@ export const takeOut = async (doing: Doing, here: InCopy): Promise<Refused | Did
   const taken = within(on.copy, here.name).find(one => one.role?.['taken by'].length)
   if (taken !== undefined) return no('role', `The role ${taken.name} is taken: a role that is taken is not taken out.`,
     'Let whoever has it leave first.')
-  const told = await withCarried(on, here.name), was = { name: lastPart(here.name), ...await useNow(on, here.name, (one, use) => wasTold(doing, one, use)) }
+  const told = await withCarried(on, here.name), as = `session/${on.name}/taken out ${on.count + 1}${doing.out.length === 0 ? '' : ` ${doing.out.length + 1}`}`
+  doing.out.push(await takenOut(on, here.name, as, (one, use) => wasTold(doing, one, use, true)))
+  // A definition says no link and no connections of its own: they stand beside the name.
+  const beside = wasTold(doing, here, tidy<Use>({ at: here.at, link: here.link, connected: here.connected.length > 0 ? here.connected : undefined }))
   dropFrom(on.copy, here.name)
-  return { now: null, was, ...(told === '' ? {} : { told }) }
+  return { now: null, was: { name: lastPart(here.name), ...beside, of: as }, ...(told === '' ? {} : { told }) }
 }
 
 /** What the engines in a component carry goes along in what it was (39). One that cannot give it holds nothing up: that is told. */

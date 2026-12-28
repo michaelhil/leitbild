@@ -94,7 +94,7 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   if (found === undefined) return only(no('message', `"${action}" is requested from a role.`, 'Say "from" too.'))
   const { rights, role } = found, not = notSeen(on, rights, name)
   if (not !== undefined) return only(not)
-  const here = on.copy.get(name)!, doing: Doing = { on, who, rights, sets: action === 'set' }
+  const here = on.copy.get(name)!, doing: Doing = { on, who, rights, sets: action === 'set', out: [] }
   if (action !== 'set' && action !== 'keep' && action !== 'take in' && action !== 'take out')
     return rights.requests(name) ? ownAction(on, here, sent, rights)
       : only(no('role', `The role ${rights.role} may not request ${action} of ${name}.`, TELL))
@@ -114,18 +114,23 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
 }
 
 const LEFT_OUT = ' What this role may not see is left out of what was.'
+/** What is taken out is written before it is gone: where it cannot be, nothing is taken out. */
+const keepsOut = async ({ on, out }: Doing): Promise<Refused | undefined> => {
+  try { for (const one of out) await on.given.definitions.write(one) } catch { return no('server', 'What is taken out could not be kept, and so it stays.', 'Send it again in a while.') }
+  return undefined
+}
 /** Makes a change and says what is now so and what was (97), and what else it changed (99). */
 const changed = async (doing: Doing, name: string, tried: boolean, does: () => Promise<Refused | Did>,
   settled?: () => void): Promise<Answer> => {
   const { on, rights } = doing
   let did: Did | undefined, date: string | undefined
   const logs = nearIn(on.copy).engines
-  const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return undefined }, {
+  const made: Refused | Changed = await change(on, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return tried ? undefined : keepsOut(doing) }, {
     tried, sees: rights.sees, wasSo: () => doing.wasSo === true,
     // A log that went takes its lines along.
     settled: () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) },
   })
-  if (isRefused(made)) return made
+  if (isRefused(made)) { if (!tried) for (const { name } of doing.out) await on.given.definitions.takeAway(name); return made }
   const { now, was, told, says } = did!, moved = new Map<string, string[]>()
   for (const [component, engine] of made.moved)
     moved.set(engine !== undefined && rights.sees(engine) ? engine : '', [...moved.get(engine ?? '') ?? [], component])

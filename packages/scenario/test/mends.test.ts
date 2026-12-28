@@ -1,6 +1,6 @@
 // What the model was found to say and the package did not do, each held by a test.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Done, type EngineCode, type Given, definitionsInMemory } from '../src/index.ts'
+import { type Answer, type Definition, type Definitions, type Done, type EngineCode, type Given, definitionsInMemory } from '../src/index.ts'
 import { ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', deskOf = (role: object): object => definition('a/desk', means, { role: { for: ['person', 'engine'], ...role } })
@@ -49,8 +49,8 @@ test('69, 105: a keep of "/" ends no open request, whoever requests it', async (
 })
 
 /** Someone who may change the yard and the ambulances, and sees nothing else: no plant, no other desk. */
-const besideHidden = async (): Promise<{ readonly one: ReturnType<typeof handOf>; readonly two: ReturnType<typeof handOf> }> => {
-  const { session, ...one } = await atDesk('a/one', [deskOf({ sees: ['yard', 'amb', 'car', 'mine'], requests: ['amb'], changes: ['yard', 'amb', 'car', 'mine'] }),
+const besideHidden = async (): Promise<{ readonly port: Definitions; readonly one: ReturnType<typeof handOf>; readonly two: ReturnType<typeof handOf> }> => {
+  const { session, port, ...one } = await atDesk('a/one', [deskOf({ sees: ['yard', 'amb', 'car', 'mine'], requests: ['amb'], changes: ['yard', 'amb', 'car', 'mine'] }),
     definition('a/watch', means, { role: { for: ['person'], sees: ['yard', 'plant'] } }), scenario('a/one', {
       plant: { of: 'site/plant' }, street: { of: 'road/street' }, desk: { of: 'a/desk' }, mine: { of: 'a/watch' }, amb: { of: 'road/ambulance' },
       car: { of: 'road/ambulance', parameters: { home: 'plant/unit' }, connected: ['plant', 'amb'] },
@@ -58,7 +58,7 @@ const besideHidden = async (): Promise<{ readonly one: ReturnType<typeof handOf>
         car: { of: 'road/ambulance', parameters: { home: '/plant/unit', speed: 5 }, connected: ['/plant'] } } } } },
     })])
   done(await session.request(TWO, { component: '/desk', action: 'take' }))
-  return { one: { ...one, ...handOf(session) }, two: handOf(session, TWO, '/desk') }
+  return { port, one: { ...one, ...handOf(session) }, two: handOf(session, TWO, '/desk') }
 }
 const LEFT_OUT = 'What this role may not see is left out of what was.'
 test('48, 98: what was, after set, leaves out every name the role may not see, says so, and keeps the rest', async () => {
@@ -77,10 +77,14 @@ test('48, 98: what was, after set, leaves out every name the role may not see, s
   expect((await two.to('set', '/amb', { parameters: { speed: 3 } })).told).not.toContain(LEFT_OUT)
 })
 test('48, 98: what was, after take out or a new "of", leaves them out however far in, and can be sent back', async () => {
-  const { two } = await besideHidden()
+  const { two, port } = await besideHidden()
   const answers: Done[] = [await two.to('set', '/car', { of: 'road/ambulance' }), await two.to('take out', '/yard')]
   for (const answer of answers) { expect(JSON.stringify(answer.was)).not.toContain('plant'); expect(answer.told).toContain(LEFT_OUT) }
-  expect(answers[1]!.was).toMatchObject({ name: 'yard', contains: { in: { contains: { car: { parameters: { speed: 5 } } } } } })
+  // What was taken out the session keeps, with no name in it that the role may not see.
+  expect((answers[1]!.was as { of: string }).of).toMatch(/^session\/try-1\/taken out \d+$/)
+  const kept = await port.read((answers[1]!.was as { of: string }).of)
+  expect(kept).toMatchObject({ contains: { in: { contains: { car: { parameters: { speed: 5 } } } } } })
+  expect(JSON.stringify(kept)).not.toContain('plant')
   expect((await two.to('set', '/car', answers[0]!.was as object)).told).not.toContain(LEFT_OUT)
   expect(await two.seen('/car')).toMatchObject({ parameters: { speed: 2 }, connected: ['amb'] })
 })

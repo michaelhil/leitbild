@@ -62,7 +62,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## Taking back, keeping, another day
 
-- To take a change back: send the `was` of its answer with `set`; after `take out`, with `take in`. After a `set` of `of` of "/" it says only what the session was of and its time: `keep` it first, to come back to it.
+- To take a change back: send the `was` of its answer with `set`; after `take out`, with `take in`: its `of` names what the session kept of it, for a while. After a `set` of `of` of "/" it says only what the session was of and its time: `keep` it first, to come back to it.
 - Before a larger change: `keep` with `{"as": "session/7kq2-m4x9/before", "means": "before the test"}`. To go back: `set` with `{"of": "session/7kq2-m4x9/before"}`. It is gone when the session ends.
 - To go back some minutes: `session` of "/" tells the times under `goes back to`. `set` of "/" with `{"of": "session/7kq2-m4x9/time 240"}`. What was done after that time is undone, for everyone; the lines stay. A look leaves undone lines out: send `"undone": true` to be told them, or `since`; each says `undone`.
 - To keep a scenario: `keep` of "/" with `{"as": "agent/your name/a name", "means": "what it is"}`. Look with no `session` for the name you keep under (`keeps under`). Only you see it, unless you send `"for"`: a list of agents' names, or `"all"`. What would not start is refused. Send `"written": "all"` to take the lines along.

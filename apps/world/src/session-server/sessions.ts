@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type Definitions, type EngineCode, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, keptTime, listedFrom, no, readDefinitionName, startSession,
+  type Refused, type RequestMessage, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
 import { forOneSession } from './in-worker.ts'
@@ -102,12 +102,25 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   const realTime: RealTime = { now, after: given.after, 'an engine has': limits.engineHas }
+  /** What sessions kept by themselves goes, the oldest first, where all of it is more than this server holds. */
+  const letGo = async (): Promise<void> => {
+    for (const name of definitions.above(limits.keptBytes)) {
+      await definitions.takeAway(name)
+      const of = keptTime(name)?.session
+      if (of !== undefined) void known.get(of)?.held?.then(other => other.wasLetGo(name), () => undefined)
+    }
+  }
   /** Where nothing passed in a session that runs since it was last written, it is not written again: its time and its last line say so. */
   const writingFor = (one: Known): Definitions => ({
     ...definitions,
     write: async definition => {
       // What an agent keeps of it, and what it keeps of itself, is written by this way too.
-      if (definition.name !== `session/${one.name}`) return definitions.write(definition)
+      if (definition.name !== `session/${one.name}`) {
+        const name = await definitions.write(definition)
+        // What is taken out is kept also while the time stands, and no session keeps itself.
+        if (isOfItself(definition.name)) await letGo()
+        return name
+      }
       const at = `${definition.session?.time} ${definition.written?.at(-1)?.n}`
       if (one.isWriting && one.last?.at === at) return one.last.name
       const name = await definitions.write(definition)
@@ -237,10 +250,6 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (writes) one.writtenAt = now(), one.isWriting = true
     try {
       for (const { engine, why } of await session.keepItself(limits.keptHeld, writes)) tell(`the session ${one.name} did not keep itself this time: ${engine} cannot give what it carries: ${why}`)
-      for (const name of definitions.above(limits.keptBytes)) {
-        await definitions.takeAway(name)
-        void known.get(keptTime(name)!.session)?.held?.then(other => other.wasLetGo(name), () => undefined)
-      }
     } catch (failure) { tell(`the session ${one.name} runs, and could not keep itself: ${String(failure)}`) }
     finally { one.isWriting = false }
   }

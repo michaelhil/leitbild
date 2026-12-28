@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { type Definition, type Definitions, type Named, checkDefinition, keptTime, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { type Definition, type Definitions, type Named, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -27,7 +27,7 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   clear(seconds: number): Promise<void>
 }
 type Last = { readonly number: number; readonly digest?: string }
-/** What a session kept of itself: its bytes, when it was written, and the definitions it names, once they were read. */
+/** What a session kept of itself, or of what was taken out of it: its bytes, when it was written, and the definitions it names, once they were read. */
 type OfItself = { readonly bytes: number; readonly at: number; names?: readonly string[] }
 type Where = 'definitions' | 'held'
 
@@ -83,7 +83,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
 
   /** In the order in which they were written. */
   const ofItself = new Map<string, OfItself>()
-  for (const [full, { size, mtimeMs }] of (await Promise.all([...kept].flatMap(([name, numbers]) => (keptTime(name) === undefined ? [] : numbers.map(number => `${name}#${number}`)))
+  for (const [full, { size, mtimeMs }] of (await Promise.all([...kept].flatMap(([name, numbers]) => (!isOfItself(name) ? [] : numbers.map(number => `${name}#${number}`)))
     .map(async full => [full, await stat(fileOf('definitions', full))] as const))).sort(([, a], [, b]) => a.mtimeMs - b.mtimeMs)) ofItself.set(full, { bytes: size, at: mtimeMs })
 
   // A definition gets the next number when it is written again (8). A file of people's also gets the next number when
@@ -141,7 +141,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       const there = kept.get(name) ?? [], number = Math.max(last.get(name)?.number ?? 0, there.at(-1) ?? 0) + 1, full = `${name}#${number}`
       await hold(namesIn(definition))
       const bytes = await put(fileOf('definitions', full), { ...definition, name: full })
-      if (keptTime(name) !== undefined) ofItself.set(full, { bytes, at: Date.now(), names: [...new Set(namesIn(definition))] })
+      if (isOfItself(name)) ofItself.set(full, { bytes, at: Date.now(), names: [...new Set(namesIn(definition))] })
       // A session at rest is one session: when it is written again, nothing names how it rested before.
       kept.set(name, isSession(name) ? [number] : [...there, number])
       if (isSession(name)) for (const earlier of there) await rm(fileOf('definitions', `${name}#${earlier}`), { force: true })

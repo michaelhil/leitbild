@@ -23,6 +23,10 @@ export const keptTime = (name: string): { readonly session: string; readonly tim
   const [, session, time] = /^session\/([^/]+)\/time (\d+)(?:#\d+)?$/.exec(name) ?? []
   return session === undefined ? undefined : { session, time: Number(time) }
 }
+/** What a session keeps of a component that is taken out, to be taken in again: `session/try-1/taken out 61`. Which session that is. */
+export const keptOut = (name: string): string | undefined => /^session\/([^/]+)\/taken out \d+(?: \d+)?(?:#\d+)?$/.exec(name)?.[1]
+/** What a session kept by itself: it is let go of in time, so nothing is of it. */
+export const isOfItself = (name: string): boolean => keptTime(name) !== undefined || keptOut(name) !== undefined
 
 /** The name of a component as it is written: full with "/" first, or read from the scenario of the component that says it (11).
  *  `up` counts the ".." before the first part; `variable` is what follows the dot in `name.variable`. */

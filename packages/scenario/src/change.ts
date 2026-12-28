@@ -4,7 +4,7 @@
 import { leadsNowhere, namesWrongIn, wrongIn } from './check.ts'
 import type { InCopy, Wrong } from './copy.ts'
 import { same } from './data.ts'
-import type { AnswerFault, Refused, Use } from './form.ts'
+import type { AnswerFault, Definition, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
 import { byName, carryLater, computeOnce, end, give, gone, running, started, startEngine } from './engines.ts'
 import type { Growing } from './grow.ts'
@@ -100,11 +100,13 @@ const unchanged = (a: InCopy | undefined, b: InCopy | undefined): boolean => a !
 export type Doing = { readonly on: Inside; readonly who: Who; readonly rights: Rights; leftOut?: true; wasSo?: true
   /** It is a `set`: what is for an engine alone (39) is set, and told in no answer and in no line. */
   readonly sets?: boolean
+  /** What was taken out, as the session keeps it (77): written once the change is made, and taken away if it is refused. */
+  readonly out: Definition[]
   /** What a `set` of "/" to a definition goes back over (76). */
   over?: Over }
-/** What a component was, as the role that changes it is told (48). */
-export const wasTold = (doing: Doing, here: InCopy, was: Use): Use => {
-  const all = Object.entries(was.variables ?? {}), hidden = doing.sets ? forEngine(here.definition) : [], open = all.filter(([name]) => !hidden.includes(name))
+/** What a component was, as the role that changes it is told (48). `isKept`: it goes into what the session keeps, and what is for an engine too. */
+export const wasTold = (doing: Doing, here: InCopy, was: Use, isKept = false): Use => {
+  const all = Object.entries(was.variables ?? {}), hidden = doing.sets && !isKept ? forEngine(here.definition) : [], open = all.filter(([name]) => !hidden.includes(name))
   const { variables: _all, ...rest } = was, less: Use = open.length === all.length ? was : open.length === 0 ? rest : { ...rest, variables: Object.fromEntries(open) }
   const told = seenUse(here, less, doing.rights.sees)
   if (!same(told, less) || all.some(([name, x]) => x !== null && hidden.includes(name))) doing.leftOut = true
