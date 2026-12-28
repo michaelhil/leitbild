@@ -19,7 +19,12 @@
 // What this page reads besides (they are this sort of view's own, as `size` is):
 //     under shows:  a joint     the name by which the card of the shared component moves a joint of its body (`by` in its `simulation.joints`),
 //                               and the number the component tells for it
-//                   said        what a component says in a sentence, shown when it changes: of a component inside the one the hands are on
+//                   said        what a component says in a sentence, shown when it changes: of every component the role sees, under the label of
+//                               the component of the scenario it is in, and without one inside the machine the page sits in (./sayings.ts)
+//                   heights     a part of a ground: the depth of loose stone over the hard floor, m, row by row from the part's place (./ground.ts)
+//                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts)
+//     file, checksum            where no body is named: a ground. The page asks its own site for the file of that checksum, a place as an engine
+//                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
 //                               page reads its height there, on a bridge and in a tunnel, and only when it draws the edition the engine reads
 //                   lamps       which of its lamps are lit

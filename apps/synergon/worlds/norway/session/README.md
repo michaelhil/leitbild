@@ -12,9 +12,23 @@ with its own houses. The engine on the server alone decides where everything is.
   component in it that the look says may be requested, and that takes nothing and tells no more than a sentence (dig and empty), gets a key
   under its name, G and H; what that component says in a sentence is shown when it changes.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
-  in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component.
+  in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component. A role whose own visual follows
+  `opens` (a supervisor, a desk) begins above the point that says, so many metres up, looking down with north at the top; N goes along with each
+  component in turn and then back up.
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
   page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). The handle is on the cab's panel, another view.
+
+**The ground of a session.** A component whose "3d" visual names a `file` with its `checksum`, and no body, is a ground (the quarry's). The page
+asks its own site for the file of that checksum (`session-grounds/<checksum>.json`, a place as an engine reads it, which the lab's program
+serves) and lays the ground out from it with the design site's own law of loose ground: it begins to the unit as the engine's began. A component
+whose visual follows `heights` is a part of that ground where stone lies otherwise since: 16 by 16 squares from the part's place on, the depth of
+loose stone in metres. Laid over the file's ground they are the ground as it lies now, the same for everybody who looks; the stone is drawn as
+the page draws the stone of a place that is worked in, and a machine that tells how far it is above the ground stands on the stone's top. Where
+this site has no file of that checksum the stone is not drawn, and the page says so.
+
+**What components say.** A component whose visual follows a variable under `said` says a sentence (what a digging came to, what a task came to).
+The page shows it for some seconds when it changes: of every component the role sees, under the label of the component of the scenario it is in;
+what speaks inside the machine the page sits in speaks without a name.
 
 The released page includes nothing of this folder yet.
 
@@ -28,6 +42,8 @@ The released page includes nothing of this folder yet.
 | `way.ts` | driving: its own vehicle, the others, the eye, the hands |
 | `shapes.ts` | the others that are no plain cars: the body a visual names, or a box of its size |
 | `words.ts` | what a look tells, moment by moment, and the two moments a picture lies between |
+| `ground.ts` | the loose stone of a session's ground: laid out from the place's file, the parts told laid over it, drawn, and stood on |
+| `sayings.ts` | what components say in a sentence, when it changes |
 | `along.ts` | riding along: the eye goes with one component, and N chooses the next |
 | `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
 | `../lab/session/` | the lab's page with this way, and the program that serves it and passes its messages on |
@@ -86,9 +102,12 @@ whole edition as soon as the server of the sessions is given that folder.
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
 - **In a train the page only looks.** Its doors, the people who wait and the sound follow what the sight says; the desk screens in the cab are not
   told by the session yet.
-- **The quarry's heap is not drawn, nor the stone in a bucket or a truck.** The machines stand and move as the session says, over the place's
-  hard floor, which the lab's page lays into the country as the visitor's page does: a loader that digs climbs a heap nobody sees. The ground
-  that is dug and tipped, told to every view, is the next step.
+- **The stone in a bucket, on a truck's body and in the air is not drawn.** The session does not tell it yet. The heap and everything that lies
+  on the ground is drawn as told, so stone leaves the heap when it is dug and appears on the ground when it has landed.
+- **The ground is as new as the last answer, the machines a little older.** A part of the ground is laid as soon as it is told; a machine is
+  drawn a tenth of a second behind, between two answers. Where a bucket cuts into the heap the two can be a hand's breadth apart for a moment.
+- **A look held open at everything is told a quarry's ground with the rest**: about 30 to 80 thousand signs a second while stone moves, and as
+  much again for the hundred parts of a machine that moves, which the page does not read. The page does not ask for less yet.
 - **Of a machine's levers the page holds two**, the ones its visual gives the hands: a quarry's driver goes and turns the simple way, and digs and
   empties by two keys. The other levers and the switches are on the driver's panel, another view.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
