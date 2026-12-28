@@ -182,6 +182,13 @@ test('28: an engine takes in and out as many as it likes in one answer, and what
     expect((await other.seen('/yard')).contains).toBeUndefined()
   }
 })
+test('94: an action says what is lost by it, a look at its definition tells that, and a request of it is asked nothing more', async () => {
+  const lamp = (loses: unknown): Definition => definition('a/lamp', means, { engine: { code: 'lamp', moves: [] }, actions: { smash: { means, loses } } }) as Definition
+  for (const loses of ['', 3, null, ['It is gone.']]) expect(checkDefinition(lamp(loses)).faults).toMatchObject([{ in: 'actions.smash.loses', why: expect.stringContaining('is not a text') }])
+  const { port, to } = await atDesk('a/one', [lamp('It is gone.'), scenario('a/one', { lamp: { of: 'a/lamp' } })], { code: { ...code, lamp: () => ({ compute: () => ({}), carryOut: () => ({ done: true, told: 'It is smashed.' }) }) } })
+  expect((await port.read('a/lamp'))!.actions).toEqual({ smash: { means, loses: 'It is gone.' } })
+  expect(await to('smash', '/lamp')).toMatchObject({ done: true, told: expect.stringContaining('smashed') })
+})
 test('28: an engine takes a component into what it moves in itself, and nowhere else', async () => {
   const holds = { contains: {} }, use = { of: 'road/ambulance', parameters: { speed: 3 } }
   const yard: EngineCode = () => ({ compute: () => ({}), carryOut: request => ({ done: true, takesIn: { [request.with.into as string]: use } }) })
