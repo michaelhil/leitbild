@@ -103,6 +103,7 @@ test('the grid is one picture: a line goes between the buses it is connected wit
   const map = {
     getSource: () => (drawn === undefined ? undefined : { setData: (data: typeof drawn) => { drawn = data } }), addSource: (_: string, { data }: { data: typeof drawn }) => { drawn = data }, removeSource: () => { drawn = undefined },
     getLayer: (id: string) => (layers.has(id) ? {} : undefined), addLayer: ({ id }: { id: string }) => layers.add(id), removeLayer: (id: string) => layers.delete(id),
+    addImage: () => undefined, removeImage: () => undefined,
     on: (_: string, does: typeof click) => { click = does }, off: () => { click = undefined }, queryRenderedFeatures: () => [{ properties: { name: '/l' } }],
   }
   const picture = drawAll({ map, styled: (does: () => void) => does() } as unknown as Ground, name => chosen.push(name)), of = () => drawn!.features.find(({ properties }) => properties.name === '/l')!

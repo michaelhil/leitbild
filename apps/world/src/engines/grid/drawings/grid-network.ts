@@ -8,6 +8,19 @@ const get = (name: string) => ['get', name], is = (name: string, value: string |
 const grows = (stops: readonly (readonly [zoom: number, by: number])[], more: number) => ['interpolate', ['linear'], ['zoom'], ...stops.flatMap(([zoom, by]) => [zoom, ['+', ['*', by, get('size')], ['case', get('pointed'), more, 0]]])]
 const WIDTH = [[4, 0.5], [8, 1], [12, 1.8], [16, 3]] as const, RADIUS = [[4, 0.5], [8, 1], [12, 1.7]] as const
 const NEARNESS = [0, 5.5, 7, 8] as const, POINTED = '#1d4ed8'
+/** An arrow that points along a line, dark in a light edge, as so many points of a picture: it needs no letters of the map. */
+const SIDE = 32
+const arrow = (): { readonly width: number; readonly height: number; readonly data: Uint8Array } => {
+  const data = new Uint8Array(SIDE * SIDE * 4), tip = [22, 16] as const, from = (x: number, y: number, [ax, ay]: readonly [number, number]): number => {
+    const [dx, dy] = [tip[0] - ax, tip[1] - ay], along = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    return Math.hypot(x - ax - along * dx, y - ay - along * dy)
+  }
+  for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) {
+    const off = Math.min(from(x, y, [11, 6]), from(x, y, [11, 26]))
+    if (off < 4.5) data.set(off < 2.2 ? [31, 41, 55, 255] : [255, 255, 255, 230], (y * SIDE + x) * 4)
+  }
+  return { width: SIDE, height: SIDE, data }
+}
 let pictures = 0
 
 /** The layers of one picture, from below. Every line and every point is in one, by from how near it is drawn. */
@@ -17,6 +30,7 @@ const layersIn = (id: string) => [
     id: `${id}-${of}-${from}`, type: 'line', source: id, minzoom: from, filter: ['all', is('of', of), is('from', from)],
     paint: { 'line-color': get('colour'), 'line-width': grows(WIDTH, 2), ...(of === 'broken' ? { 'line-dasharray': [1.5, 1.5] } : {}) },
   }))),
+  { id: `${id}-flows`, type: 'symbol', source: id, minzoom: 7, filter: get('flows'), layout: { 'symbol-placement': 'line', 'symbol-spacing': 140, 'icon-image': `${id}-arrow`, 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
   ...[...NEARNESS].reverse().map(from => ({
     id: `${id}-point-${from}`, type: 'circle', source: id, minzoom: from, filter: ['all', is('of', 'point'), is('from', from)],
     paint: { 'circle-color': get('colour'), 'circle-opacity': get('fill'), 'circle-stroke-color': get('edge'), 'circle-stroke-width': get('wide'), 'circle-radius': grows(RADIUS, 0) },
@@ -30,6 +44,7 @@ export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {
     if (ended) return
     const data = { type: 'FeatureCollection' as const, features: featuresOf(...told!) }, source = map.getSource(id) as { setData(data: unknown): void } | undefined
     if (source !== undefined) return source.setData(data)
+    map.addImage(`${id}-arrow`, arrow(), { pixelRatio: 2 })
     map.addSource(id, { type: 'geojson', data } as never)
     for (const layer of layers) map.addLayer(layer as never)
   }
@@ -46,7 +61,7 @@ export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {
     takeAway: () => {
       ended = true, map.off('click', clicked)
       for (const layer of layers) if (map.getLayer(layer.id) !== undefined) map.removeLayer(layer.id)
-      if (map.getSource(id) !== undefined) map.removeSource(id)
+      if (map.getSource(id) !== undefined) map.removeSource(id), map.removeImage(`${id}-arrow`)
     },
   }
 }

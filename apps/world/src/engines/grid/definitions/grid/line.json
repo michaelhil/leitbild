@@ -22,7 +22,7 @@
     "reset": { "means": "Reset its protection after a trip. It stays open until it is closed." }
   },
   "visuals": {
-    "map": { "code": "grid-network", "as": "line", "bands": { "some": 70, "high": 90, "over": 100 }, "shows": { "is": "is", "loading": "loading", "nominal": "nominal", "powered": "powered", "sort": "sort" } },
+    "map": { "code": "grid-network", "as": "line", "bands": { "some": 70, "high": 90, "over": 100 }, "shows": { "is": "is", "loading": "loading", "flow": "flow", "nominal": "nominal", "powered": "powered", "sort": "sort" } },
     "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why", "off": "is" }, "off": { "when": ["open", "tripped"] } }
   }
 }

@@ -35,6 +35,12 @@ test('a line that is open or tripped is broken, one with no power is pale, and w
   expect([looks(stands, new Set([stands.name]))!.of, looks(inOnePlace, new Set([inOnePlace.name]))!.of]).toEqual(['broken', 'point'])
 })
 
+test('a line is written the way its power flows, and says that nothing does where it is next to nothing', () => {
+  const [there, back, little] = [300, -300, 4].map(flow => featuresOf([lineOf({ flow })], none)[0]!)
+  expect([there!.geometry.coordinates, back!.geometry.coordinates]).toEqual([[[10, 60], [11, 60]], [[11, 60], [10, 60]]])
+  expect([there, back, little].map(one => one!.properties.flows)).toEqual([true, true, false])
+})
+
 test('a bus with no power is hollow', () => {
   const [on, off] = [true, false].map(powered => looks(of(bus, '/g/buses/b', { powered, nominal: 420 }))!)
   expect(off!.colour).not.toBe(on!.colour); expect(off!.wide).toBeGreaterThan(on!.wide)

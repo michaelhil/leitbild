@@ -11,7 +11,7 @@ import type { LonLat } from '../../views/visuals.ts'
 type Has = Shown['follows']
 /** `from`: the zoom of the map from which it is drawn; 0, always. `size`: of a point its radius and of a line its width, at zoom 8. */
 export type Look = { readonly of: 'line' | 'broken' | 'point'; readonly from: 0 | 5.5 | 7 | 8; readonly colour: string; readonly size: number; readonly fill: number; readonly edge: string; readonly wide: number }
-export type Feature = { readonly type: 'Feature'; readonly properties: Look & { readonly name: string; readonly pointed: boolean }
+export type Feature = { readonly type: 'Feature'; readonly properties: Look & { readonly name: string; readonly pointed: boolean; readonly flows: boolean }
   readonly geometry: { readonly type: 'LineString'; readonly coordinates: readonly (readonly number[])[] } | { readonly type: 'Point'; readonly coordinates: readonly number[] } }
 
 const RED = '#d92d20', GREY = '#8a94a3', PALE = '#b9c0ca', WHITE = '#ffffff'
@@ -46,17 +46,21 @@ const pointLook = (shown: Shown): Look | undefined => {
     default: return undefined
   }
 }
+/** So many MW and more are shown to flow: less is within what the sums of the grid leave open. */
+const FLOWS = 5
 const isSame = (a: LonLat, b: LonLat): boolean => a.lon === b.lon && a.lat === b.lat
 const pointAt = ({ lon, lat }: LonLat): Feature['geometry'] => ({ type: 'Point', coordinates: [lon, lat] })
 
 /** Everything the picture draws now. */
 export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>): readonly Feature[] => all.flatMap((shown): Feature[] => {
   const { name, ends, at } = shown, isPointed = pointed.has(name), [first, last] = ends ?? []
-  const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, name, pointed: isPointed } }])
+  const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, name, pointed: isPointed, flows: geometry.type === 'LineString' && Math.abs(numberIn(shown.follows, 'flow')) >= FLOWS } }])
   if (shown.visual.as !== 'line') return at === undefined ? [] : drawn(pointLook(shown), pointAt(at))
   if (first === undefined || last === undefined) return []
   const look = lineLook(shown, isPointed)
   // A transformer lies in one place: it is seen there only while it is pointed at.
   if (isSame(first, last)) return look === undefined || !isPointed ? [] : drawn({ ...look, of: 'point', size: 4 }, pointAt(first))
-  return drawn(look, { type: 'LineString', coordinates: [[first.lon, first.lat], [last.lon, last.lat]] })
+  // It is written the way its power flows: from the first end to the last, or below 0 back.
+  const way = numberIn(shown.follows, 'flow') < 0 ? [last, first] : [first, last]
+  return drawn(look, { type: 'LineString', coordinates: way.map(({ lon, lat }) => [lon, lat]) })
 })
