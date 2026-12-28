@@ -1,6 +1,6 @@
 // The picture of a told line (./course.ts): ballast, sleepers and rails, bridge decks, boards where a road crosses, and the wire over it on its masts. All from the line itself, in
 // pieces of a hundred metres that are made as somebody comes near and stay; the ground under them is the builders' (./make.ts).
-import * as THREE from "three"; import { RAIL, type Course, type Laid, type Stretch } from "./course.ts"; import { settings } from "./settings.ts"; import type { World } from "./world.ts";
+import * as THREE from "three"; import { RAIL, type Course, type Laid } from "./course.ts"; import { settings } from "./settings.ts"; import type { World } from "./world.ts";
 
 /** m: a piece's length; nearer than this its sleepers and its wire are drawn. */ const PIECE = 100, NEAR = 260, WIRED = 600;
 /** m: between wire masts, from the track's middle to one, from the rail to the wire that is run under and to the one that carries it. */ const MASTS = 60, ASIDE = 3.1, CARRIER = 6.9; export const WIRE = 5.6;
@@ -44,15 +44,7 @@ interface Piece { track: string; from: number; to: number; e: number; n: number;
 
 export class Trackway {
   private readonly pieces: Piece[] = []; private readonly bed = new THREE.MeshStandardMaterial({ map: stones(), vertexColors: true, roughness: 1 }); private readonly hard = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25 }); private readonly line = new THREE.LineBasicMaterial({ color: 0x23262a, transparent: true, opacity: .7 });
-  constructor(private readonly course: Course) { this.take({ tracks: [...course.tracks.keys()], floors: course.floors }); }
-  /** More of the line is there (course.take): its pieces and floors are made when they come in reach. */
-  take({ tracks, floors }: Pick<Stretch, "tracks" | "floors">) { const { course } = this; for (const laid of floors) { const [w, s, e, n] = laid.box; this.floors.push({ laid, e: (w + e) / 2, n: (s + n) / 2, half: Math.hypot(e - w, n - s) / 2 }); } for (const id of tracks) { const t = course.tracks.get(id)!, n = Math.max(1, Math.round(t.long / PIECE)); for (let k = 0; k < n; k++) { const from = t.long * k / n, to = t.long * (k + 1) / n, s = course.spot(t.id, (from + to) / 2); this.pieces.push({ track: t.id, from, to, e: s.e, n: s.n }); } } }
-  /** A part of the line went (course.drop): what was made of it is taken out of the picture and let go. */
-  drop({ tracks, floors }: Pick<Stretch, "tracks" | "floors">) {
-    const is = new Set(tracks), gone = new Set(floors.map(({ id }) => id)), free = (o: THREE.Object3D) => { o.removeFromParent(); o.traverse((x) => (x as Partial<THREE.Mesh>).geometry?.dispose()); };
-    for (let k = this.pieces.length - 1; k >= 0; k--) if (is.has(this.pieces[k]!.track)) { const [p] = this.pieces.splice(k, 1); if (p!.group) free(p!.group); }
-    for (let k = this.floors.length - 1; k >= 0; k--) if (gone.has(this.floors[k]!.laid.id)) { const [f] = this.floors.splice(k, 1); if (f!.mesh) free(f!.mesh); }
-  }
+  constructor(private readonly course: Course) { for (const laid of course.floors) { const [w, s, e, n] = laid.box; this.floors.push({ laid, e: (w + e) / 2, n: (s + n) / 2, half: Math.hypot(e - w, n - s) / 2 }); } for (const t of course.tracks.values()) { const n = Math.max(1, Math.round(t.long / PIECE)); for (let k = 0; k < n; k++) { const from = t.long * k / n, to = t.long * (k + 1) / n, s = course.spot(t.id, (from + to) / 2); this.pieces.push({ track: t.id, from, to, e: s.e, n: s.n }); } } }
   private readonly stone = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }); private readonly floors: { laid: Laid; e: number; n: number; half: number; mesh?: THREE.Mesh }[] = [];
   /** One picture: what is in reach and has ground stands where it lies; at most two pieces are made at a time. */
   step(world: World, most = 2) {

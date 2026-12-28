@@ -57,37 +57,14 @@ const surface = (ring: readonly (readonly number[])[]) => { let s = 0; for (let 
 /** What of a ring lies on the side of a line that `keep` counts up on, 0 on the line itself. */
 const cutOff = (ring: Place[], keep: (p: Place) => number): Place[] => ring.flatMap((b, k) => { const a = ring[(k + ring.length - 1) % ring.length]!, u = keep(a), v = keep(b), on = (): Place => [a[0] + (b[0] - a[0]) * u / (u - v), a[1] + (b[1] - a[1]) * u / (u - v)]; return v >= 0 ? u < 0 ? [on(), b] : [b] : u >= 0 ? [on()] : []; });
 
-/** A part of a line that came or went: the names of its tracks, and what stands on them. */
-export interface Stretch { tracks: string[]; masts: Mast[]; gates: Gate[]; signs: Sign[]; floors: Laid[] }
-/** m: a floor belongs to a track that passes one of its corners no farther off. */ const BESIDE_FLOOR = 15;
 export class Course {
   readonly tracks = new Map<string, Track>(); /** Of every cell of the grid, which pieces of which track reach into it. */ private readonly cells = new Map<number, [Track, number][]>();
-  readonly floors: Laid[] = [];
-  /** The line as it is now: what was told first, and every stretch taken since. Its lists are this course's own, so the word it was made of stays as it was told. */ readonly word: CourseWord;
-  constructor(told: CourseWord) { const { tracks, spans, masts, gates, floors, signs, gaps } = told; this.word = { tracks: { ...tracks }, spans: [...spans], masts: [...masts], gates: [...gates], ...(floors ? { floors: [...floors] } : {}), ...(signs ? { signs: [...signs] } : {}), ...(gaps ? { gaps: [...gaps] } : {}) }; this.joins(Object.keys(tracks), gaps ?? [], floors ?? []); }
-  /** Tracks of the word, the gaps in them and floors beside them become part of the line. */
-  private joins(ids: readonly string[], gaps: NonNullable<CourseWord["gaps"]>, floors: readonly Floor[]): Laid[] {
-    const made: Track[] = [];
-    for (const id of ids) { const { long, at } = this.word.tracks[id]!, count = at.length / 3, a = new Float64Array(at.length); for (let k = 0; k < count; k++) { const [e, n] = national(at[k * 3]!, at[k * 3 + 1]!); a[k * 3] = e; a[k * 3 + 1] = n; a[k * 3 + 2] = at[k * 3 + 2]!; } const t = { id, long, count, step: long / (count - 1), at: a }; this.tracks.set(id, t); made.push(t); }
-    for (const t of made) for (let k = 1; k < t.count; k++) { const q = k * 3, a = t.at; for (let i = Math.floor(Math.min(a[q - 3]!, a[q]!) / CELL); i <= Math.floor(Math.max(a[q - 3]!, a[q]!) / CELL); i++) for (let j = Math.floor(Math.min(a[q - 2]!, a[q + 1]!) / CELL); j <= Math.floor(Math.max(a[q - 2]!, a[q + 1]!) / CELL); j++) { const key = cell(i, j), had = this.cells.get(key); if (had) had.push([t, k]); else this.cells.set(key, [[t, k]]); } }
-    for (const [id, m] of gaps) { const had = this.cracks.get(id); if (had) had.push(m); else this.cracks.set(id, [m]); }
-    const laid = floors.flatMap((f) => this.laid(f) ?? []); this.floors.push(...laid); return laid;
-  }
-  /** One more stretch of the same line, as it is told a stretch at a time. What is there already stays as it is; what is new is given back, for whoever draws it. */
-  take(more: CourseWord): Stretch {
-    const w = this.word, tracks = Object.keys(more.tracks).filter((id) => !this.tracks.has(id)), is = new Set(tracks);
-    const masts = more.masts.filter((m) => !w.masts.some((o) => o.id === m.id)), gates = more.gates.filter((g) => !w.gates.some((o) => o.id === g.id)), signs = (more.signs ?? []).filter((x) => is.has(x.track)), gaps = (more.gaps ?? []).filter(([id]) => is.has(id)), told = (more.floors ?? []).filter((f) => !(w.floors ?? []).some((o) => o.id === f.id));
-    for (const id of tracks) w.tracks[id] = more.tracks[id]!; w.spans.push(...more.spans.filter((x) => is.has(x[0]))); w.masts.push(...masts); w.gates.push(...gates); (w.signs ??= []).push(...signs); (w.gaps ??= []).push(...gaps); (w.floors ??= []).push(...told);
-    return { tracks, masts, gates, signs, floors: this.joins(tracks, gaps, told) };
-  }
-  /** Tracks that lie far behind are told of no longer: they go, with all that stands on them, and a floor with the last track beside it. What went is given back. */
-  drop(ids: readonly string[]): Stretch {
-    const w = this.word, tracks = ids.filter((id) => this.tracks.has(id)), is = new Set(tracks), cut = <T>(all: T[] | undefined, gone: (x: T) => boolean): T[] => { const out: T[] = []; if (all) for (let k = all.length - 1; k >= 0; k--) if (gone(all[k]!)) out.unshift(...all.splice(k, 1)); return out; };
-    for (const id of tracks) { this.tracks.delete(id); this.cracks.delete(id); delete w.tracks[id]; }
-    for (const [key, all] of this.cells) { const left = all.filter(([t]) => !is.has(t.id)); if (left.length === all.length) continue; if (left.length) this.cells.set(key, left); else this.cells.delete(key); }
-    cut(w.spans, (x) => is.has(x[0])); cut(w.gaps, ([id]) => is.has(id)); const masts = cut(w.masts, (x) => is.has(x.track)), gates = cut(w.gates, (x) => is.has(x.track)), signs = cut(w.signs, (x) => is.has(x.track));
-    const floors = cut(this.floors, ({ ring }) => !ring.some(([e, n]) => this.near(e, n, BESIDE_FLOOR))), gone = new Set(floors.map(({ id }) => id)); cut(w.floors, ({ id }) => gone.has(id));
-    return { tracks, masts, gates, signs, floors };
+  readonly floors: Laid[];
+  constructor(readonly word: CourseWord) {
+    for (const [id, { long, at }] of Object.entries(word.tracks)) { const count = at.length / 3, a = new Float64Array(at.length); for (let k = 0; k < count; k++) { const [e, n] = national(at[k * 3]!, at[k * 3 + 1]!); a[k * 3] = e; a[k * 3 + 1] = n; a[k * 3 + 2] = at[k * 3 + 2]!; } this.tracks.set(id, { id, long, count, step: long / (count - 1), at: a }); }
+    for (const t of this.tracks.values()) for (let k = 1; k < t.count; k++) { const q = k * 3, a = t.at; for (let i = Math.floor(Math.min(a[q - 3]!, a[q]!) / CELL); i <= Math.floor(Math.max(a[q - 3]!, a[q]!) / CELL); i++) for (let j = Math.floor(Math.min(a[q - 2]!, a[q + 1]!) / CELL); j <= Math.floor(Math.max(a[q - 2]!, a[q + 1]!) / CELL); j++) { const key = cell(i, j), had = this.cells.get(key); if (had) had.push([t, k]); else this.cells.set(key, [[t, k]]); } }
+    for (const [id, m] of word.gaps ?? []) { const had = this.cracks.get(id); if (had) had.push(m); else this.cracks.set(id, [m]); }
+    this.floors = (word.floors ?? []).flatMap((f) => this.laid(f) ?? []);
   }
   /** Where `m` metres along a track is; on past an end it goes straight. The way it goes turns evenly from one place to the next, so nothing that runs on it jerks. */
   spot(id: string, m: number): Spot {

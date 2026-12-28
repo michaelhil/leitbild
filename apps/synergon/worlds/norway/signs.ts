@@ -17,15 +17,11 @@ const paint = (s: Sign) => {
 };
 /** The front of a board, towards who reads it: they come along x, the board stands across. */
 const front = (side: number, up: boolean) => { const w = side / 2, h = side * TALL, g = new THREE.BufferGeometry(), low = -h / 2, top = h / 2; g.setAttribute("position", new THREE.Float32BufferAttribute(up ? [-.03, low, -w, -.03, low, w, -.03, top, 0] : [-.03, top, w, -.03, top, -w, -.03, low, 0], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(up ? [0, 0, 1, 0, .5, 1] : [1, 1, 0, 1, .5, 0], 2)); g.computeVertexNormals(); return g; };
-interface Stands { track: string; e: number; n: number; root: THREE.Object3D; /** It is in the picture. */ joined?: true }
+interface Stands { e: number; n: number; root: THREE.Object3D }
 
 export class Signs {
-  private all: Stands[]; private readonly looks = new Map<string, THREE.Material>(); private readonly shapes = new Map<string, THREE.BufferGeometry>(); private readonly plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
-  constructor(private readonly course: Course, private readonly within: number) { this.all = (course.word.signs ?? []).map((s) => this.stand(course, s)); }
-  /** More of the line is there (course.take): its boards stand. */
-  take(signs: readonly Sign[]) { this.all.push(...signs.map((s) => this.stand(this.course, s))); }
-  /** A part of the line went (course.drop): the boards on its tracks go. */
-  drop(tracks: readonly string[]) { const is = new Set(tracks); this.all = this.all.filter((s) => { if (!is.has(s.track)) return true; s.root.removeFromParent(); return false; }); }
+  private readonly all: Stands[]; private readonly looks = new Map<string, THREE.Material>(); private readonly shapes = new Map<string, THREE.BufferGeometry>(); private readonly plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: THREE.DoubleSide }); private joined = false;
+  constructor(course: Course, private readonly within: number) { this.all = (course.word.signs ?? []).map((s) => this.stand(course, s)); }
   private once<T>(all: Map<string, T>, key: string, make: () => T): T { const had = all.get(key); if (had) return had; const made = make(); all.set(key, made); return made; }
   /** On the right of whoever reads it. */
   private stand(course: Course, s: Sign): Stands {
@@ -33,10 +29,10 @@ export class Signs {
     // the boards throw light back: a little of their own colour shows in the dark too
     const look = this.once(this.looks, `${kind} ${s.says ?? ""} ${s.small ?? ""}`, () => { const map = paint(s); return new THREE.MeshStandardMaterial({ map, roughness: .6, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .3 }); });
     const post = new THREE.Mesh(this.once(this.shapes, `post ${kind}`, () => { const f = new Faces(), w = side / 2, h = side * TALL / 2; f.block([0, -1.5 - HIGH, -.035], [.07, h * .8, .035], POST); const y = up ? -h : h; f.quad([-.02, y, -w], [-.02, y, w], [-.02, -y, 0], [-.02, -y, 0], BACK); return f.shape(); }), this.plain), board = new THREE.Mesh(this.once(this.shapes, kind, () => front(side, up)), look);
-    post.castShadow = true; root.add(post, board); root.position.y = at.h + HIGH; root.rotation.y = Math.atan2(dn, de); return { track: s.track, e, n, root };
+    post.castShadow = true; root.add(post, board); root.position.y = at.h + HIGH; root.rotation.y = Math.atan2(dn, de); return { e, n, root };
   }
   step(world: World) {
-    for (const s of this.all) if (!s.joined) { s.joined = true; s.root.visible = false; world.scene.add(s.root); }
+    if (!this.joined) { this.joined = true; for (const s of this.all) { s.root.visible = false; world.scene.add(s.root); } }
     const c = world.country, eye = world.camera.position; for (const s of this.all) { const [x, z] = c.into(s.e, s.n); s.root.visible = Math.hypot(x - eye.x, z - eye.z) < this.within && c.height(x, z) !== undefined; s.root.position.x = x; s.root.position.z = z; }
   }
 }
