@@ -7,14 +7,13 @@ import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } fr
 import type { Definition, Line, Refused, RoleForm, SessionForm, Use } from './form.ts'
 import { grow, variableFaults } from './grow.ts'
 import type { Inside } from './inside.ts'
-import { useNow } from './keep.ts'
 import { AROUND, limitsOf, no, tooFast } from './limits.ts'
 import { inScenario, keptTime, nameFrom, plainName, scenarioOf, withNoVariable } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { endRequests } from './open.ts'
 import { namesIn } from './rights.ts'
 import type { Spec } from './spec.ts'
-import { takeIn, takeOut, withCarried } from './take.ts'
+import { grownAgain, keepsOut, takeIn, takeOut } from './take.ts'
 import { timeInWords } from './text.ts'
 import { type Undone, wentOver } from './undone.ts'
 
@@ -185,7 +184,7 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
   const itself = top && keptTime(use.of!)?.session === on.name ? await on.reader.read(use.of!) : undefined
   // Of "/", the answer and the line hold what it was set to and the times, and not all that was: that may be many thousand signs.
-  const carried = top ? '' : await withCarried(on, name), before = top ? {} : await useNow(on, name, (one, use) => wasTold(doing, one, use)), around = copy.get(scenarioOf(name) ?? '')
+  const { told: carried, was: before } = top ? { told: '', was: {} } : await keepsOut(doing, here), around = copy.get(scenarioOf(name) ?? '')
   let own: Definition | undefined
   const beforeSession: SessionForm = { ...on.says, time: on.time, speed: on.speed }
   if (top) {
@@ -201,10 +200,11 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     if (set !== undefined && 'done' in set) return set
   }
   const gone = dropFrom(copy, name), at = top ? sent.at : sent.at ?? here.at
-  const { of: _of, ...more } = sent, says: Use = { ...sent, ...(at === undefined ? {} : { at }) }
+  const { of: _of, ...more } = sent
   if (itself !== undefined) doing.wasSo = true
-  const grown = itself === undefined ? await grow(growing(doing), name, says)
+  const grown = itself === undefined ? await grownAgain(doing, name, { ...sent, ...(at === undefined ? {} : { at }) })
     : await grow({ ...growing(doing), from: itself, goesOn: true }, name, more)
+  if ('done' in grown) return grown
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
   if (own !== undefined) {
@@ -239,7 +239,7 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     return { now: at(on.time), was: at(till), says: [says(false), says(true)], ...(told === '' ? {} : { told }) }
   }
   const { of } = grown.here[0]!, also = told === '' ? {} : { told }
-  if (!top) return { now: { ...use, of }, was: before, ...also }
+  if (!top) return { now: { ...use, of }, was: before, ...also, says: [`Now of ${of}. It was of ${here.of}.`, `It would be of ${of}. It is of ${here.of}.`] }
   const from = timeInWords(till, beforeSession.date, on.says.date === beforeSession.date ? on.time : undefined)
   return { now: { of, session: { time: on.time, speed: on.speed } }, was: { of: here.of, session: { time: till, speed: beforeSession.speed! } }, ...also, says: [
     `Set to ${of}, at ${to}. It was ${from}.`, `It would be set to ${of}, at ${to}. It is ${from}.`] }

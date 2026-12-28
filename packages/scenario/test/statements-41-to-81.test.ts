@@ -406,9 +406,9 @@ test('77, 98: what is taken out is kept by the session for a while: with where i
   done(await tryTo('take out', '/one', undefined, { tried: true }))
   refused(await tryTo('set', '/', { contains: { one: null, none: { parameters: { x: 1 } } } }), 'data', 'of')
   expect([await names(), before.length]).toEqual([before, 4])
-  // It is taken in by its session alone, nothing is set to it, and no agent keeps under such a name.
+  // It is taken in by its session alone, and no agent keeps under such a name.
   const of = 'session/try-1/taken out 4'
-  refused(await tryTo('set', '/amb', { of }), 'name', 'kept of itself')
+  refused(await tryTo('set', '/', { of }), 'name', 'kept of itself')
   refused(await tryTo('take in', '/', { name: 'three', of: 'session/try-2/taken out 4' }), 'name', 'kept of itself')
   refused(await tryTo('keep', '/amb', { as: 'session/try-1/taken out 40', means }), 'name', 'under such a name')
   // After a rest it is there; once it is let go of, the refusal says so.
