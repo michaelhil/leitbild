@@ -364,6 +364,36 @@ test('39, 40: started from what was kept an engine goes on as it was, and the st
     'kept at': 5, further: 4 })).filter(fault => !fault.startsWith('/engine.b'))
   expect(good).toEqual([])
 })
+test('40: one that goes on a step late passes a mark within a tolerance in time, and only within it; a full name goes before the name alone', async () => {
+  // Started from what was kept it is `late` seconds behind.
+  const runs = (late: number): EngineCode => read => { const behind = read.computedTo > 0 ? late : 0
+    return { compute: to => { const t = Math.round((to - behind) * 10) / 10, open = t >= 8
+      return { variables: { '/loop': { flow: t, open, word: open ? 'open' : 'shut', since: open ? 8 : null, all: { open, flow: [t, open] } }, '/tank': { flow: t } } } } } }
+  const variables = { flow: { is: 0, means }, open: { is: false, means }, word: { is: 'shut', means }, since: { sort: 'number', means }, all: { sort: 'data', means } }
+  const all = [definition('a/loop', means, { engine: { code: 'own', moves: ['a/tank'] }, variables }), definition('a/tank', means, { variables: { flow: { is: 0, means } } }),
+    scenario('a/one', { loop: { of: 'a/loop' }, tank: { of: 'a/tank' } })]
+  const check = async (further: number, more: object, late = 0.1): Promise<string[]> => (await checkEngine({ definitions: definitionsInMemory([...town, ...all]), code: { own: runs(late) },
+    scenario: 'a/one', step: 0.1, 'kept at': 5, further, ...more })).map(fault => fault.split(' ')[0]!).sort()
+  const marked = ['/loop.all', '/loop.open', '/loop.since', '/loop.word'], off = { tolerance: 0.11 }
+  // At 8.0, the mark, one is over it and the other not; at 8.1 both are.
+  expect(await check(3, off)).toEqual(marked)
+  expect(await check(3.1, off)).toEqual([])
+  expect(await check(3, { ...off, 'tolerance in time': 0.1 })).toEqual([])
+  // The other way round: the one that was started again is ahead, and what it has comes later in the one that went on.
+  expect(await check(2.9, off, -0.1)).toEqual(marked)
+  expect(await check(2.9, { ...off, 'tolerance in time': 0.1 }, -0.1)).toEqual([])
+  // Two steps late is too late by one; a number is held to its own tolerance, however long the other is.
+  expect(await check(3.1, { tolerance: 0.21, 'tolerance in time': 0.1 }, 0.2)).toEqual(marked)
+  expect(await check(3.1, { tolerance: 0.21, 'tolerance in time': 0.2 }, 0.2)).toEqual([])
+  expect(await check(3, { 'tolerance in time': Infinity })).toEqual(['/loop.all', '/loop.flow', '/tank.flow'])
+  // By name.
+  expect(await check(3, { ...off, 'tolerance in time': { open: 0.1, '/loop.word': 0.1, '/tank.since': 0.1 } })).toEqual(['/loop.all', '/loop.since'])
+  expect(await check(4, { tolerance: { all: 1, flow: 0.11 } })).toEqual([])
+  expect(await check(4, { tolerance: { all: 1, '/loop.flow': 0.11 } })).toEqual(['/tank.flow'])
+  expect(await check(4, { tolerance: { all: 1, flow: 0.11, 'tank.flow': 0 } })).toEqual(['/tank.flow'])
+  // One that is exact passes with no tolerance, as ever.
+  expect(await check(3, {}, 0)).toEqual([])
+})
 test('27: what an engine gives is written as a file holds it: nothing undefined, no -0, no number that is not finite, and only what differs', async () => {
   const gives = async (a: unknown, b: unknown): Promise<Awaited<ReturnType<typeof withCode>>> =>
     withCode(computes(() => ({ variables: { '/engine': { a, b } as never } })))
