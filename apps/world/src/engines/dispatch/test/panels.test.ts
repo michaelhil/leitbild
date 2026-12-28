@@ -51,7 +51,7 @@ test('a unit is sent by pointing on the map at a call, a site or a place, and wh
   expect([after!.sent, now!.sent, others]).toEqual([{ stops: { list: [at] }, when: 'after' }, { stops: { list: [at] }, when: 'now', drops: CALL }, []])
   expect(await act(AMB, 'order', after!.sent)).toMatchObject({ done: true })
   expect(await act(AMB, 'order', now!.sent)).toMatchObject({ done: true })
-  expect((await held(AMB)).variables?.call).toBeUndefined()
+  expect((await held(AMB)).variables?.call).toBeNull()
 })
 
 test('the mark of a unit and of a call has a sign for all it can do, and a site has none; no two that mean something else look alike', () => {
