@@ -21,7 +21,7 @@ export function sightIn(data: unknown, course: Course): Sight | undefined {
   return { when: d.when, rate: d.rate, bodies: d.bodies.filter(good) as Body[], lit: d.lit as Record<string, string>, shut: d.shut as string[], seat: d.eye.body, sound: d.eye.sound === true };
 }
 /** What a person who is in a body moves it by: a handle that stays where it is put, from -1 to 1, what it says there, and what else has a key. The teller moves the handle: here it is only asked for. */
-export interface Handle { at: number; says: string; keys: { id: string; label: string; key: string; /** Heard here for as long as it is held. */ sounds?: "horn" }[] }
+export interface Handle { at: number; says: string; /** What its places mean, written with where it stands. */ means?: string; keys: { id: string; label: string; key: string; /** Heard here for as long as it is held. */ sounds?: "horn" }[] }
 /** Keys that are taken: the handle's, and those every bar has. */ const TAKEN = ["KeyW", "KeyS", "KeyA", "KeyD", "KeyC", "KeyM"];
 /** The handle a message gives into the person's hands, or nothing: then they only ride. */
 export function handleIn(data: unknown): Handle | undefined {
@@ -135,15 +135,15 @@ export class Bodies {
 const HANDLE: Control = { signal: "handle", label: "Handle", ends: ["Brake", "Power"], from: -1, by: [["KeyS", "axis1"], ["KeyW", "-axis1"]], simple: true, stick: "Handle" }, STANDS: Reading = { id: "handle", label: "Where the handle stands", short: "Now", unit: "", from: 0, to: 1, digits: 0, simple: true };
 /** Being in one of the bodies: its foremost cab, or behind it. Who has its handle asks the teller to move it: a step for each press of W or S, and on for as long as one is held. */
 export class Aboard implements Way {
-  readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private rested = false; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id. */ asks: (does: string) => void = () => {};
+  readonly title = "Ride the line"; readonly road = false; private hand?: Handle; private pushed = 0; private wait = 0; private rested = false; private readonly down = new Set<string>(); /** Told what a hand asks for: "up", "down", or one of the handle's keys by its id; `held`: a step that comes of a key held on, not of a press. */ asks: (does: string, held?: boolean) => void = () => {};
   get controls(): readonly Control[] { return this.hand ? [HANDLE, ...this.hand.keys.map((k): Control => ({ signal: `hand ${k.id}`, label: k.label, ends: ["Off", "On"], from: 0, by: [[], [k.key]], simple: true })), ...LOOK] : LOOK; }
-  get readings() { return this.hand ? [STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** What stands on the screens before the driver. */ desk?: Desk; /** Of the page that is told it. */ bodies!: Bodies;
+  get readings() { return this.hand ? [this.hand.means ? { ...STANDS, label: `${STANDS.label}: ${this.hand.means}` } : STANDS] : []; } readonly widest = { handle: ["Emergency brake"] }; /** What stands on the screens before the driver. */ desk?: Desk; /** Where the handle stands, -1 to 1, for whoever only rides: with it in the hands, the handle says so itself. */ lever = 0; /** What the cab says in a sentence: it stands over the picture where the page has nothing of its own to say. */ said = ""; /** Of the page that is told it. */ bodies!: Bodies;
   private readonly heard = new LineSound();
   constructor(private readonly chase: Chase) { globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && this.lead) this.asks("sound"); }); }
   /** The handle is given into the person's hands, or taken; true: there are other levers now. */
   takes(hand: Handle | undefined) { const of = (h?: Handle) => JSON.stringify(h?.keys), other = of(hand) !== of(this.hand); this.hand = hand; if (other) { this.pushed = 0; this.down.clear(); } return other; }
   private feel(dt: number, at: Hands["at"]) {
-    const v = at.handle ?? 0, way = Math.abs(v) > .3 ? Math.sign(v) : 0, push = () => this.asks(way > 0 ? "up" : "down"); if (way !== this.pushed) { this.pushed = way; this.wait = FIRST; this.rested = this.hand!.at === 0; if (way) push(); } else if (way && (this.wait -= dt) <= 0) { if (this.hand!.at === 0 && !this.rested) { this.rested = true; this.wait = REST; } else { this.wait = EACH; push(); } }
+    const v = at.handle ?? 0, way = Math.abs(v) > .3 ? Math.sign(v) : 0, push = (held = false) => this.asks(way > 0 ? "up" : "down", held); if (way !== this.pushed) { this.pushed = way; this.wait = FIRST; this.rested = this.hand!.at === 0; if (way) push(); } else if (way && (this.wait -= dt) <= 0) { if (this.hand!.at === 0 && !this.rested) { this.rested = true; this.wait = REST; } else { this.wait = EACH; push(true); } }
     for (const { id } of this.hand!.keys) { const on = (at[`hand ${id}`] ?? 0) > .5; if (on && !this.down.has(id)) { this.down.add(id); this.asks(id); } else if (!on) this.down.delete(id); }
   }
   private get lead() { return this.bodies?.of(this.bodies.seat); }
@@ -157,6 +157,6 @@ export class Aboard implements Way {
   begin(world: World) { world.nearest = .2; }
   step(world: World, dt: number, h: Hands): Look {
     if (this.hand && dt) this.feel(dt, h.at); const r = this.bodies.of(this.bodies.seat); if (!r) { const p = world.camera.position, d = world.camera.getWorldDirection(new THREE.Vector3()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: "The train is not on the line." }; }
-    this.sounds(r, world); if (r.consist) { r.consist.handle = this.hand?.at ?? 0; r.consist.desk = this.desk; } const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : !this.inside && this.bodies.deep(r.told.id) ? "The train is in a tunnel." : ""; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
+    this.sounds(r, world); if (r.consist) { r.consist.handle = this.hand?.at ?? this.lever; r.consist.desk = this.desk; } const car = this.seen(r), note = this.bodies.silent ? "No word from the scene. The picture stands still." : this.bodies.stands ? "The scene is paused." : !this.inside && this.bodies.deep(r.told.id) ? "The train is in a tunnel." : this.said; return { ...this.chase.step(world, dt, car, r.cars[0]!.root.rotation.y, h), note, ...(this.hand ? { stands: { handle: this.hand.at }, says: { handle: this.hand.says } } : {}) };
   }
 }

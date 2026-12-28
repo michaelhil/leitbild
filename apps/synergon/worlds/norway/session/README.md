@@ -16,7 +16,11 @@ with its own houses. The engine on the server alone decides where everything is.
   `opens` (a supervisor, a desk) begins above the point that says, so many metres up, looking down with north at the top; N goes along with each
   component in turn and then back up.
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
-  page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). The handle is on the cab's panel, another view.
+  page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). Where the train's visual binds a hand that stays where it is put to an action
+  (`"hands": {"handle": …}`) and the role may request it (its cab), the handle is in the person's hands: W and S a step for each press; held, they
+  stop at 0 and one step before either end, so the last step (the emergency brake) is a press of its own. Each action of the train that takes
+  nothing has a key (G, H, J). The two screens in the cab are laid out from what the visual follows (`screens.ts`), and what the train's devices say
+  stands over the picture, for a seat too (`in-hand.ts`).
 
 **The ground of a session.** A component whose "3d" visual names a `file` with its `checksum`, and no body, is a ground (the quarry's). The page
 asks its own site for the file of that checksum (`session-grounds/<checksum>.json`, a place as an engine reads it, which the lab's program
@@ -46,6 +50,8 @@ The released page includes nothing of this folder yet.
 | `sayings.ts` | what components say in a sentence, when it changes |
 | `along.ts` | riding along: the eye goes with one component, and N chooses the next |
 | `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
+| `in-hand.ts` | a train's handle in a person's hands, and what its devices say |
+| `screens.ts` | the two screens before a train's driver, laid out from what its visual follows |
 | `../lab/session/` | the lab's page with this way, and the program that serves it and passes its messages on |
 
 ## Try it on one computer
@@ -66,7 +72,7 @@ says its vehicle is. The address then names the session and the role (`?session=
 - `&role=/roads/truck/cab` takes that cab and not the first.
 - `&role=/desk` only looks on: the page goes along with the first vehicle, `&component=/roads/truck` with that one, and N with the next.
 - `?scenario=two-trains-one-track` looks out of train 8101; `&role=/train-8101/seat` from a seat. That session stands until its desk sets it
-  running, and the train until somebody moves its handle on the cab's panel.
+  running, and the train until whoever has its cab moves its handle: `&role=/train-8101/cab` drives it from here.
 
 ## The roads
 
@@ -100,8 +106,10 @@ whole edition as soon as the server of the sessions is given that folder.
 - **A train seen from the road is one stiff body** (`shapes.ts`); only from a role in a train is the line drawn with its trains as they bend.
 - **Ground that is built does not learn of more track.** The first stretch of a line is asked before the first picture and the ground is built
   with it. A stretch that comes later (`on-line.ts`) is drawn with its rails, masts and trains, on the ground as it was.
-- **In a train the page only looks.** Its doors, the people who wait and the sound follow what the sight says; the desk screens in the cab are not
-  told by the session yet.
+- **In a train the page drives by the handle and a few keys.** Messages to the dispatcher, the timetable and the horn are on the cab's panel, another
+  view. Its doors, the people who wait and the sound follow what the sight says. From behind the train the screens of its cab are not in sight:
+  what its devices say stands over the picture, how fast it goes does not. The hour a train is due is not on the screens: the page is not
+  told the session's day.
 - **The stone in a bucket, in a truck's body and in the air is the page's own picture** (`carried.ts`). A machine says how full it is (`full`,
   0 to 1) and how much falls from it (`falls`, kg a second), by the names its "3d" visual shows them under; it says no stone. The page lays its
   own heap into the bucket (as steep as stone lies at the bucket's tilt, as on the loader's own page) or the tipping body (a low heap, highest in
