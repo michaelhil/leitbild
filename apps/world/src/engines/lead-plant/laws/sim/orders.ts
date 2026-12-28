@@ -51,7 +51,7 @@ const rodsStay = (read: Read, asked: number): string | undefined => {
   if (asked > valueOf('startRodsPercent') && read('CORE.starting') === true) return `Until the lead is hot no more than ${valueOf('startRodsPercent')} % can be asked for by hand: the reactor is critical near 50 %`
   return undefined
 }
-/** Why the make-up pump is not switched by hand now, in words; undefined where it is. It can always be stopped. */
+/** Why the make-up pump is not switched by hand now, in words; undefined where it is. Once it stands by hand it can always be stopped. */
 const makeUpStays = (read: Read, run: boolean): string | undefined => {
   if (read('COND.makeUpAutomatic') === true) return 'The make-up pump is automatic. Put it by hand first'
   if (!run) return undefined
