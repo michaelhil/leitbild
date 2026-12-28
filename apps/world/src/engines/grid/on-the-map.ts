@@ -34,7 +34,7 @@ const lineLook = (shown: Shown, pointed: boolean): Look | undefined => {
   // What stands for lines that are not in the model is no line: it is drawn only while it is pointed at.
   const stands = standsOf(shown), nominal = numberIn(shown.follows, 'nominal'), isNone = shown.follows.sort === 'equivalent', urgent = stands === 'over' || stands === 'tripped'
   if (isNone && !pointed) return undefined
-  return { ...plain, of: isNone || stands === 'tripped' || stands === 'open' ? 'broken' : 'line', from: pointed || urgent || nominal >= 300 ? 0 : 5.5, colour: COLOURS[stands], size: widthOf(nominal) + (urgent ? 1 : 0) }
+  return { ...plain, of: isNone || stands === 'tripped' || stands === 'open' ? 'broken' : 'line', from: urgent || nominal >= 300 ? 0 : 5.5, colour: COLOURS[stands], size: widthOf(nominal) + (urgent ? 1 : 0) }
 }
 /** A unit of so many MW and more is seen from far away. */
 const LARGE = 300
@@ -79,7 +79,8 @@ export const islandsOf = (all: readonly Shown[]): readonly Island[] => {
 /** Everything the picture draws now. */
 export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, islands = new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))): readonly Feature[] => all.flatMap((shown): Feature[] => {
   const { name, ends, at } = shown, isPointed = pointed.has(name), [first, last] = ends ?? []
-  const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, name, pointed: isPointed, flows: geometry.type === 'LineString' && Math.abs(numberIn(shown.follows, 'flow')) >= FLOWS } }])
+  // What is pointed at is drawn from however far.
+  const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, ...(isPointed ? { from: 0 as const } : {}), name, pointed: isPointed, flows: geometry.type === 'LineString' && Math.abs(numberIn(shown.follows, 'flow')) >= FLOWS } }])
   if (shown.visual.as === 'neighbour') return ends === undefined ? [] : drawn(abroad(shown.follows.powered === false ? GREY : colourIn(shown)), { type: 'MultiPoint', coordinates: ends.map(({ lon, lat }) => [lon, lat]) })
   if (shown.visual.as !== 'line' && shown.visual.as !== 'link') return at === undefined ? [] : drawn(pointLook(shown, islands), pointAt(at))
   if (first === undefined || last === undefined) return []

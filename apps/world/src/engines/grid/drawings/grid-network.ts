@@ -34,8 +34,9 @@ const layersIn = (id: string) => [
   { id: `${id}-flows`, type: 'symbol', source: id, minzoom: 7, filter: get('flows'), layout: { 'symbol-placement': 'line', 'symbol-spacing': 140, 'icon-image': `${id}-arrow`, 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } },
   ...[['abroad', 0] as const, ...[...NEARNESS].reverse().map(from => ['point', from] as const)].map(([of, from]) => ({
     id: `${id}-${of}-${from}`, type: 'circle', source: id, minzoom: from, filter: ['all', is('of', of), is('from', from)],
-    paint: { 'circle-color': get('colour'), 'circle-opacity': get('fill'), 'circle-stroke-color': get('edge'), 'circle-stroke-width': get('wide'), 'circle-radius': grows(RADIUS, 0) },
+    paint: { 'circle-color': get('colour'), 'circle-opacity': get('fill'), 'circle-stroke-color': get('edge'), 'circle-stroke-width': get('wide'), 'circle-radius': grows(RADIUS, 4) },
   })),
+  { id: `${id}-around`, type: 'circle', source: id, filter: ['all', ['match', get('of'), ['point', 'abroad'], true, false], get('pointed')], paint: { 'circle-opacity': 0, 'circle-stroke-color': POINTED, 'circle-stroke-opacity': 0.8, 'circle-stroke-width': 4, 'circle-radius': grows(RADIUS, 7) } },
 ]
 
 export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {

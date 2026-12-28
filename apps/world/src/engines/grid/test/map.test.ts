@@ -58,6 +58,12 @@ test('the buses of each island that split off have a ring of one colour, and tho
   expect(islandsOf(at('main', 4))).toEqual([])
 })
 
+test('what is pointed at is drawn from however far: a bus, a unit and a load as well as a line', () => {
+  const all = [of(bus, '/b', { powered: true, nominal: 132 }), of(generator, '/u', { is: 'online', capacity: 10, output: 5 }), of(load, '/l', { demand: 1, served: 1 })]
+  expect(featuresOf(all, none).map(({ properties: { from, pointed } }) => [from, pointed])).toEqual([[5.5, false], [7, false], [8, false]])
+  expect(featuresOf(all, new Set(['/b', '/u', '/l'])).map(({ properties: { from, pointed } }) => [from, pointed])).toEqual([[0, true], [0, true], [0, true]])
+})
+
 test('a link to another country is a line of its own with a ring abroad, and a neighbour is a ring wherever lines go to it', () => {
   const linkOf = (follows: Named<Data>): readonly ReturnType<typeof featuresOf>[number][] => featuresOf([of(link, '/g/links/l', { is: 'runs', flow: 700, ...follows }, { at: undefined, ends: [A, B] })], none)
   const [way, ring] = linkOf({ flow: -700 })
