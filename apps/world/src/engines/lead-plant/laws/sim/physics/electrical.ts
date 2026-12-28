@@ -67,13 +67,15 @@ export const busLoadsKw = (state: Electrical, { feedKw, condensateKw, leadPumpKw
 /** A motor brings its pump to speed in 10 s; without power the pump stands after 5 s. */
 const turned = (speed: number, driven: boolean, seconds: number): number => driven ? Math.min(1, speed + seconds / 10) : Math.max(0, speed - seconds / 5)
 
-export interface Asked { readonly startDiesel: readonly [boolean, boolean]; /** They cannot run, and one that runs stops. */ readonly dieselFails: readonly [boolean, boolean]; /** The turbine turns with the grid and gives power. */ readonly turbineReady: boolean; readonly condensateKgPerS: number; /** The intake is blocked: both sea pumps stop. */ readonly seaWaterLost: boolean; readonly gridLost: boolean; /** Of the deaerator, from which the feedwater pumps draw. */ readonly tankLevel: number; readonly seconds: number }
-export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, turbineReady, condensateKgPerS, seaWaterLost, gridLost, tankLevel, seconds }: Asked): Electrical => {
+export interface Asked { readonly startDiesel: readonly [boolean, boolean]; /** By hand: taken only while the grid carries the buses. */ readonly stopDiesel: readonly [boolean, boolean]; /** The generator's breaker: by itself it is closed whenever the turbine is ready and the grid there; by hand a person closes and opens it. */ readonly breaker: { readonly byHand: boolean; readonly close: boolean; readonly open: boolean }; /** They cannot run, and one that runs stops. */ readonly dieselFails: readonly [boolean, boolean]; /** The turbine turns with the grid and gives power. */ readonly turbineReady: boolean; readonly condensateKgPerS: number; /** The intake is blocked: both sea pumps stop. */ readonly seaWaterLost: boolean; readonly gridLost: boolean; /** Of the deaerator, from which the feedwater pumps draw. */ readonly tankLevel: number; readonly seconds: number }
+export const stepElectrical = (from: Electrical, { startDiesel, stopDiesel, breaker, dieselFails, turbineReady, condensateKgPerS, seaWaterLost, gridLost, tankLevel, seconds }: Asked): Electrical => {
   const sources = [sourceOf(from, 0), sourceOf(from, 1)] as const, live = sources.map(source => source !== 'none')
   const diesels = from.diesels.map((diesel, bus) => {
     if (dieselFails[bus]!) return { runs: false, seconds: 0, idleS: 0 }
     const needed = !from.gridLive
     if (!diesel.runs) return needed || startDiesel[bus]! ? { runs: true, seconds: 0, idleS: 0 } : diesel
+    // A person stops it only while the grid carries its bus: without the grid the bus would lose its power.
+    if (stopDiesel[bus]! && !needed && !gridLost) return { runs: false, seconds: 0, idleS: 0 }
     const idleS = needed || startDiesel[bus]! ? 0 : diesel.idleS + seconds
     return idleS >= dieselIdleS ? { runs: false, seconds: 0, idleS: 0 } : { runs: true, seconds: diesel.seconds + seconds, idleS }
   })
@@ -83,7 +85,8 @@ export const stepElectrical = (from: Electrical, { startDiesel, dieselFails, tur
   const firstTwo = [live[0]!, live[1]!], reserve = firstTwo.includes(false) && firstTwo.includes(true)
   const second = live[1]! && (!live[0]! || condensateKgPerS > 0.95 * condensatePumpKgPerS || from.condensatePumps[1]! > 0 && condensateKgPerS > 0.8 * condensatePumpKgPerS)
   return {
-    gridLive: !gridLost, breakerClosed: !gridLost && turbineReady, diesels,
+    // By hand the breaker stays as it is until a person presses: closed only with the turbine at its speed and the grid there, as by itself.
+    gridLive: !gridLost, breakerClosed: !gridLost && turbineReady && (!breaker.byHand || (from.breakerClosed ? !breaker.open : breaker.close)), diesels,
     batteries: from.batteries.map((charge, bus) => live[bus]! ? Math.min(1, charge + seconds / chargingS) : Math.max(0, charge - seconds / batteryS)),
     feedPumps: [...firstTwo, reserve].map((driven, pump) => turned(from.feedPumps[pump]!, driven && hasWater, seconds)),
     condensatePumps: [live[0]!, second].map((driven, pump) => turned(from.condensatePumps[pump]!, driven, seconds)),

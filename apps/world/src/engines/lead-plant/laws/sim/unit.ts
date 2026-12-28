@@ -16,7 +16,7 @@ import { anotherVersion, operationsKept, sheetLinesKept, type Operation, type Sh
 import { plantVersion } from './version.ts'
 
 /** Pushbuttons: pressed for one step, in which the rules see them, and then released. */
-const pushbuttons = ['PROT.manualTrip', 'TG.trip', 'DGA.start', 'DGB.start', ...repairs.map(({ order }) => order)] as ReadonlyArray<string> as ReadonlyArray<VariablePath>
+const pushbuttons = ['PROT.manualTrip', 'TG.trip', 'DGA.start', 'DGB.start', 'DGA.stop', 'DGB.stop', 'GCB.close', 'GCB.open', ...repairs.map(({ order }) => order)] as ReadonlyArray<string> as ReadonlyArray<VariablePath>
 
 export interface LfrUnit {
   /** The unit itself, for its rules. */

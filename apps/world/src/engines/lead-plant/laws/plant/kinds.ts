@@ -200,6 +200,8 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     electric('electricPower', 'Generator output'), speed('speed', 'Turbine speed'), flow('exhaustFlow', 'Exhaust steam flow'), state('tripped', 'Turbine tripped'), state('onLine', 'On line'),
     // Back on the grid it takes the steam that is there bit by bit, and the bypass keeps the rest.
     state('loading', 'Takes up load'),
+    // Only with its breaker by hand: in automatic the breaker closes in the moment the turbine is at its speed.
+    state('waitsForBreaker', 'At speed, breaker open'),
     state('shortOfLead', 'Too little lead for load'),
     order('trip', 'Turbine trip'), order('tripOrder', 'Turbine trip order'), demand('loadDemand', 'Load asked for', 'power', 'MW', { min: 5, max: valueOf('grossPowerMw') }, undefined, 'electrical'), order('loadSetByTrip', 'A reactor trip set the load asked for'), order('loadSetByPerson', 'A person set the load asked for'),
   ], { keyValues: ['electricPower'], energy: [{ role: 'sink', circuit: 'steam', rate: 'electricPower' }], aspects: [aspect('running', { variable: 'onLine', reading: 'true' })] }),
@@ -255,10 +257,10 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['temperature'], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
 
   // Electrical supply.
-  kind('lfrBreaker', 'Breaker', wired, [state('closed', 'Closed')], { function: 'isolating', aspects: [aspect('position', { variable: 'closed', reading: 'closedWhileTrue' })] }),
+  kind('lfrBreaker', 'Breaker', wired, [state('closed', 'Closed'), order('automatic', 'Closes by itself'), order('close', 'Close'), order('open', 'Open')], { function: 'isolating', aspects: [aspect('position', { variable: 'closed', reading: 'closedWhileTrue' })] }),
   kind('lfrBus', 'Bus', { supply: into('through', 'electricalAc'), reserve: into('through', 'electricalAc'), outlet: outOf('through', 'electricalAc') }, [state('energized', 'Has power')], { aspects: [live] }),
   kind('lfrGrid', 'Grid', { outlet: { kind: 'electricalAc', direction: 'bidirectional' } }, [state('energized', 'Grid available'), fault('lost', 'Grid lost'), reading('netPower', 'To the grid, minus from it', 'power', 'MW', 'electrical', { limits: bothWays(valueOf('grossPowerMw')) }), electric('importPower', 'Power from the grid', 'kW')], { keyValues: ['netPower'], aspects: [live] }),
-  kind('lfrDiesel', 'Diesel generator', { outlet: { kind: 'electricalAc', direction: 'out' } }, [speed('speed', 'Speed'), electric('power', 'Output', 'kW'), state('stands', 'Stands though its bus has no power'), order('start', 'Start'), fault('fails', 'Does not run')], { keyValues: ['power'], aspects: [runs] }),
+  kind('lfrDiesel', 'Diesel generator', { outlet: { kind: 'electricalAc', direction: 'out' } }, [speed('speed', 'Speed'), electric('power', 'Output', 'kW'), state('stands', 'Stands though its bus has no power'), order('start', 'Start'), order('stop', 'Stop'), fault('fails', 'Does not run')], { keyValues: ['power'], aspects: [runs] }),
   kind('lfrBattery', 'Battery', { supply: { kind: 'electricalAc', direction: 'in' } }, [share('charge', 'Charge', 'charge')], { keyValues: [] }),
   // What drops the shutdown rods: people and the rules write it, the calculation reads it.
   kind('lfrProtection', 'Reactor protection', {}, [order('manualTrip', 'Manual reactor trip')], {}),

@@ -100,6 +100,7 @@ export const plantValues = {
   turbineNoPowerS: decided(30, 's', 'Own choice, like the relays of real turbines, which wait some ten seconds for steam that comes back'),
   turbineSpeedRpm: decided(3_000, 'rpm', '50 Hz grid'),
   turbineRunUpMin: decided(10, 'min', 'Our own choice: from standstill to full speed, with steam and in a turbine that is still warm. A cold one would be warmed for hours first, which is left out'),
+  breakerOpenAlarmS: decided(60, 's', 'Our own choice: a turbine at its speed whose breaker a person has not closed is told after a minute, time enough to close it unhurried'),
   turbineLoadingPercentPerMin: decided(5, '% a minute', 'Our own choice: once its breaker is closed the turbine takes up steam no faster than the plant follows any load. Of its valves\' opening at full load'),
 
   // Decay heat by air, and lead heating.

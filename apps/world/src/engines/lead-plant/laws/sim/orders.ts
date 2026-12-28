@@ -51,6 +51,23 @@ const rodsStay = (read: Read, asked: number): string | undefined => {
 }
 const banksOf = (read: Read): boolean => Number(read('RODS.bankAInsertion')) > 0 || Number(read('RODS.bankBInsertion')) > 0
 
+/** Why a press at a diesel or at the generator's breaker is not taken, in words: a press that is taken and does nothing would say that it was done. */
+const pressStays = (read: Read, path: string): string | undefined => {
+  const diesel = (['A', 'B'] as const).find(bus => path === `DG${bus}.stop`)
+  if (diesel !== undefined) {
+    if (Number(read(`DG${diesel}.speed`)) <= 0) return `Diesel ${diesel} stands already`
+    return read('GRID.energized') === true ? undefined : `Diesel ${diesel} is not stopped while the grid is lost: bus ${diesel} would lose its power`
+  }
+  if (path !== 'GCB.close' && path !== 'GCB.open') return undefined
+  if (read('GCB.automatic') === true) return 'The generator breaker is automatic. Put it by hand first'
+  if (path === 'GCB.open') return read('GCB.closed') === true ? undefined : 'The generator breaker is open already'
+  if (read('GCB.closed') === true) return 'The generator breaker is closed already'
+  if (read('GRID.energized') !== true) return 'The grid is lost. The generator breaker closes only onto a grid that is there'
+  const full = valueOf('turbineSpeedRpm'), rpm = Number(read('TG.speed'))
+  if (read('TG.tripped') === true) return `The turbine is tripped. Reset its trip first: the breaker closes only at ${full} turns a minute`
+  return rpm >= full ? undefined : `The turbine turns at ${Math.floor(rpm)} of ${full} turns a minute. The breaker closes only at full speed`
+}
+
 /** The orders of one control; throws why it is refused. */
 export const controlOrders = (read: Read, path: string, value: ProcessVariableValue | undefined): ReadonlyArray<Order> => {
   const control = lfrControls.find(candidate => candidate.path === path)
@@ -68,6 +85,8 @@ const ordersOf: OrdersOf = {
       if (left > 0) throw new Error(`People are at it already, about ${left} min left`)
       if (!repair.shows(read)) throw new Error(repair.notNeeded(read))
     }
+    const stays = pressStays(read, path)
+    if (stays !== undefined) throw new Error(stays)
     return [order(path, true)]
   },
   switch: (read, { path, label, on, off }, value) => {
