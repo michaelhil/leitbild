@@ -57,7 +57,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Your task: for 48 hours without any power, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. The reactor has been off for three days. Decay heat still warms the lead, and outside air cools the vessel. Lead freezes at 327 °C.",
+            "say": "Your task: for 48 hours without any power, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. The reactor has been off for three days. Decay heat still warms the lead, and outside air cools the vessel. Lead freezes at 327 °C. Press LFR-01 beside \"Look at\" to open the card of the unit. The display \"Overview shut down\" stands in \"LFR-01 Displays\", under \"Displays and procedures\".",
             "show": ["../unit"]
           }
         },
@@ -66,7 +66,7 @@
           "parameters": {
             "number": 2,
             "label": "See where the lead stands",
-            "say": "At the top of the display press Hot or frozen. It says which limit the lead reaches first if nothing is changed, and what heats and cools it. Below is a line for each hour since the trip."
+            "say": "On the card of the unit press \"Hot or frozen\". It says which limit the lead reaches first if nothing is changed, and what heats and cools it. Below is a line for each hour since the trip."
           }
         },
         "power": {
@@ -94,7 +94,7 @@
           "parameters": {
             "number": 5,
             "label": "Set the dampers by hand",
-            "say": "Press Air dampers on the display, open its Controls and ask for a position. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
+            "say": "On the card of the unit open \"All controls\" and set \"Air dampers open\" to a position. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
             "until": "../unit/plant/dmp.position-demand",
             "at most": 99.99
           }
@@ -104,7 +104,7 @@
           "parameters": {
             "number": 6,
             "label": "Hold the lead for 48 hours",
-            "say": "One setting can be enough for all 48 hours, so the work now is to watch. Let some hours go by at a time, never more than half of the hours that Hot or frozen gives you, and 8 hours at most. After each time look at three things: the coldest and the hottest lead, which limit comes first and in how many hours, and how far the dampers stand open. Change the dampers when a limit is less than 16 hours away. The procedure LFR01-NOPOWER, behind the button Procedure, has it step by step. The grid comes back 48 hours after it was lost.",
+            "say": "One setting can be enough for all 48 hours, so the work now is to watch. Let some hours go by at a time, never more than half of the hours that Hot or frozen gives you, and 8 hours at most. After each time look at three things: the coldest and the hottest lead, which limit comes first and in how many hours, and how far the dampers stand open. Change the dampers when a limit is less than 16 hours away. The procedure LFR01-NOPOWER, in \"LFR-01 Procedures\" under \"Displays and procedures\", has it step by step. The grid comes back 48 hours after it was lost.",
             "until": "../unit/plant/grid.energized",
             "is true": true
           }

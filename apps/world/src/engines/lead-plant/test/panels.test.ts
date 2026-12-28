@@ -99,7 +99,7 @@ test('the controls panel offers every control of the plant once, in its groups, 
   expect(body).toMatch(/<input id="lead-controls \/unit TG\.loadDemand"[^>]* value="57\.8"/)
   // A number that its controller sets is not offered to a hand.
   expect(words).toContain('Rods withdrawn, asked for set by its controller')
-  expect(words).not.toContain('Between hot and frozen')
+  expect(words).not.toContain('Hot or frozen')
 
   // A switch is sent in its word and a number as a number; what the unit refuses is never said to be sent or done.
   const stop = switched(pump.control, false), least = numbered(load.control, 3)
@@ -128,8 +128,8 @@ test('the controls panel offers every control of the plant once, in its groups, 
   // The way to the hours stands where the plant's definition names their panel, and nowhere else.
   const plant = after.all.get(PLANT)!, { visuals: _, ...bare } = after.definitions.get(plant.of!)!
   expect(after.definitions.get(plant.of!)!.visuals).toMatchObject({ panel: { code: 'lead-between' } })
-  expect(shown.words).toContain('Between hot and frozen')
-  expect((await drawn('lead-controls', { ...after, definitions: new Map(after.definitions).set(plant.of!, bare) }, UNIT)).words).not.toContain('Between hot and frozen')
+  expect(shown.words).toContain('Hot or frozen')
+  expect((await drawn('lead-controls', { ...after, definitions: new Map(after.definitions).set(plant.of!, bare) }, UNIT)).words).not.toContain('Hot or frozen')
 }, 60_000)
 
 test('the instructor\'s window lists all 48 events in their six groups, requests the action of each, and says what the unit answered', async () => {
@@ -230,7 +230,7 @@ test('while the unit\'s engine stands every panel says so at its top and shows n
   for (const [page, says] of [[stood, sentence], [old, later]] as const) {
     expect((await drawn('lead-controls', page, UNIT)).words).toBe(`${says} Its readings and its controls are not shown while it stands: they would be old.`)
     const between = await drawn('lead-between', page, PLANT)
-    expect(between.words).toBe(`${says} Between hot and frozen ${betweenLimits} The hours to a limit are not shown while the unit stands: they would be old.`)
+    expect(between.words).toBe(`${says} Hot or frozen ${betweenLimits} The hours to a limit are not shown while the unit stands: they would be old.`)
     expect(between.body).not.toContain('<table')
     const events = await drawn('lead-events', page, EVENTS)
     expect(events.words).toStartWith(`${says} Instructor: faults`)
@@ -261,7 +261,7 @@ test('a reading that is not set is said as no reading or a dash, never as 0, and
   expect(betweenIn(partsIn(plant, short.all), short.definitions)).toEqual({ missing: ['COLD.coldestLead'] })
   expect(betweenIn(partsIn(plant, short.all), new Map())).toEqual({ missing: [...betweenPaths] })
   const between = await drawn('lead-between', short, PLANT)
-  expect(between.words).toBe(`Between hot and frozen ${betweenLimits} The hours to a limit cannot be said: 1 of the readings they go by are not set, or are not seen from here.`)
+  expect(between.words).toBe(`Hot or frozen ${betweenLimits} The hours to a limit cannot be said: 1 of the readings they go by are not set, or are not seen from here.`)
   expect(between.body).not.toContain('<table')
 
   // An hour of the sheet that does not say how cold the lead was: a dash in its line, and the looking back goes by the others.
