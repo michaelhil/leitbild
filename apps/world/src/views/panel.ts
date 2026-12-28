@@ -9,6 +9,9 @@
 //           "once": so too, and one panel stands for all components with that code: the alarms of four units are one list.
 //   wide    true: it stands under the map, across.
 //
+// Where an engine stands that moves the component, or one the visual names under `shows` as `shown` or `about`, the page says over the
+// panel since when and why: no panel says it itself.
+//
 // Under `shows` the page itself reads one name: `points`, names of components that are pointed at on the map. What a component is
 // called on the page is the `label` under `shows` of its visual `map` or `text`. A panel is a Svelte component with the props below, and reaches the session through them and nothing else.
 

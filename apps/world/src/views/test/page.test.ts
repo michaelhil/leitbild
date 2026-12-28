@@ -4,9 +4,13 @@ import type { Answer, Definition, Line } from '@leitbild/scenario'
 import { saidBy } from '../client.ts'
 import type { Held } from '../held.ts'
 import { type Lies, fan } from '../scenario/fan.ts'
+import { folded } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
-import type { Panel } from '../scenario/shown.ts'
+import { type Panel, restsOn } from '../scenario/shown.ts'
 import { goneInWords, inLabels } from '../scenario/words.ts'
+import { standsOf } from '../stands.ts'
+import { bodyOf } from '../3d/visual.ts'
+import ferry from '../../engines/sea/definitions/sea/car-ferry.json' with { type: 'json' }
 
 const lies = (name: string, x: number, y: number, more: Partial<Lies> = {}): Lies => ({ name, label: name, x, y, size: 34, pointed: false, ...more })
 const spots = (all: readonly Lies[], fanned: ReturnType<typeof fan>) => all.flatMap(({ name, x, y }) => { const its = fanned.marks.get(name)!; return its.away ? [] : [[x + its.by[0], y + its.by[1]] as const] })
@@ -79,4 +83,27 @@ test('who sent this agent out is said where one of its other roles is told', () 
   expect(goneInWords('/boat', why, 'person two', [])).toBe(why)
   // It came back since: that line is of another time.
   expect(goneInWords('/boat', why, 'person two', [line(3, 'person two', 'take'), out, took])).toBe(why)
+})
+
+test('an alarm stands under the one it says it follows from, while that one stands and is in the list', () => {
+  const alarm = (name: string, from?: string, standing = true) => ({ alarm: held(`/unit/alarms/${name}`, 't/alarm', { variables: { standing, ...(from === undefined ? {} : { 'follows from': `/unit/alarms/${from}` }) } }) })
+  const said = (list: readonly ReturnType<typeof alarm>[]) => folded(list).map(({ one, follow }) => [one, ...follow].map(each => each.alarm.name.slice(13)))
+  expect(said([alarm('flow', 'trip'), alarm('trip'), alarm('level', 'flow'), alarm('door')])).toEqual([['trip', 'flow', 'level'], ['door']])
+  // Its cause has gone, or is not in the list, or each says it follows from the other: each stands by itself.
+  expect(said([alarm('flow', 'trip'), alarm('trip', undefined, false), alarm('level', 'elsewhere')])).toEqual([['flow'], ['trip'], ['level']])
+  expect(said([alarm('a', 'b'), alarm('b', 'a'), alarm('c', 'c')])).toEqual([['a'], ['b'], ['c']])
+})
+
+test('a panel says since when an engine stands: its own, that of the train its role is in, and that of what it shows', () => {
+  const unit = held('/unit', 't/unit', { engine: { 'computed to': 7, stands: { time: 7, why: 'its code failed' } } }), since = [{ engine: '/unit', time: 7, why: 'its code failed' }]
+  const seen = new Map([unit, held('/unit/pump', 't/part', { 'moved by': '/unit' }), held('/unit/pump/cab', 't/cab', { role: {} }), held('/unit/shelf', 't/shelf'), held('/show', 't/show', { parameters: { shown: 'unit/pump' } }),
+    held('/other', 't/unit', { engine: { 'computed to': 9 } })].map(one => [one.name, one]))
+  for (const name of ['/unit', '/unit/pump', '/unit/pump/cab']) expect(standsOf([name], seen)).toEqual(since)
+  for (const name of ['/unit/shelf', '/show', '/other', '/nowhere']) expect(standsOf([name], seen)).toEqual([])
+  const visual = { code: 'display', shows: { shown: 'shown' } }
+  expect(restsOn({ held: seen.get('/show')!, definition: of('t/show'), visual }, seen, definitions)).toEqual(['/show', '/unit/pump'])
+})
+
+test('the car ferry names the shared component whose body it is, and its size for a view that has not got it', () => {
+  expect(bodyOf(ferry.visuals['3d'], held('/ferry', 'sea/car-ferry'))).toEqual({ long: 142.9, wide: 20.7, high: 23.5, colour: '#1f6f8b', of: 'double-ended-car-ferry' })
 })

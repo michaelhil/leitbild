@@ -59,6 +59,8 @@
     window.addEventListener('keydown', key, { capture: true })
     return () => { window.removeEventListener('keydown', key, { capture: true }) }
   })
+  /** A number that is not told is not 0. */
+  const whole = (x: Data | undefined): string => (typeof x === 'number' ? String(Math.round(x)) : 'not set')
   const share = (kmh: number): number => Math.min(100, kmh / 1.6)
   const kilometres = (metres: number): string => `${(metres / 1000).toFixed(1)} km`
 </script>
@@ -69,9 +71,9 @@
     {#if is['ran into']}<p class="alarm" role="alert">The train cannot go on: it has run into {is['ran into']}. Begin the scenario again.</p>{/if}
     <div>
       <h3>Train {all.get(train)?.parameters?.label}</h3>
-      <p class="big"><output>{Math.round(speed)}</output> km/h</p>
-      <div class="bar" role="img" aria-label="Speed {Math.round(speed)}, allowed {allowed}"><i style:width="{share(speed)}%"></i><b style:left="{share(allowed)}%"></b></div>
-      <p>Allowed here: <strong>{allowed}</strong>{#if next}. Then <strong>{next.speed}</strong> in {kilometres(next['to go'])}{/if}</p>
+      <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}</p>
+      <div class="bar" role="img" aria-label="Speed {whole(is.speed)}, allowed {whole(is['speed allowed'])}"><i style:width="{share(speed)}%"></i><b style:left="{share(allowed)}%"></b></div>
+      <p>Allowed here: <strong>{whole(is['speed allowed'])}</strong>{#if next}. Then <strong>{next.speed}</strong> in {kilometres(next['to go'])}{/if}</p>
       <p class="quiet">{is.station ? `${is.station}, ` : ''}kilometre {typeof is.kilometre === 'number' ? is.kilometre.toFixed(1) : '–'}</p>
       {#if station !== undefined}<p>{arrived ? 'Arrived at' : station.stops ? 'Stop at' : 'Drive through'} <strong>{station.station}</strong>{arrived ? '' : `, ${station['to go'] < 100 ? 'here' : kilometres(station['to go'])}`}</p>{/if}
     </div>
@@ -82,8 +84,8 @@
       <p aria-live="assertive"><strong>{protectionSays(view)}</strong></p>
     </div>
     <div>
-      <label for="{train} handle">Handle: <strong>{handleSays(notch)}</strong></label>
-      <input id="{train} handle" type="range" min={EMERGENCY} max={MOST} step="1" value={notch} aria-valuetext={handleSays(notch)} onchange={event => put(event.currentTarget.valueAsNumber)} />
+      <label for="{train} handle">Handle: <strong>{hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)}</strong></label>
+      <input id="{train} handle" type="range" min={EMERGENCY} max={MOST} step="1" value={notch} aria-valuetext={hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)} onchange={event => put(event.currentTarget.valueAsNumber)} />
       <div class="row">
         <button type="button" disabled={notch <= EMERGENCY} onclick={() => put(notch - 1)}>− Brake <kbd>S</kbd></button>
         <button type="button" onclick={() => put(0)}>Roll</button>

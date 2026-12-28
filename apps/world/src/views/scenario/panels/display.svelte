@@ -4,7 +4,7 @@
   import type { PanelGiven } from '../../panel.ts'
   import { type FromDrawing, type ToDrawing, saidBy } from '../../display/messages.ts'
   import { timeInWords } from '../../visuals.ts'
-  import { type Drawn, type Row, nothingBefore, readingsOf, rowsOf, shownBy } from '../../display/readings.ts'
+  import { type Drawn, type Row, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
   import { partOfIn } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
@@ -25,7 +25,7 @@
   }
   const inWords = (row: Row): string => {
     const reading = now.get(row.ref), value = reading?.value ?? null
-    if (value === null) return 'not known'
+    if (value === null) return 'not set'
     if (typeof value === 'number') return `${numberText(value, row.unit, row.quantity, row.decades === true)} ${unitSymbol(row.unit)}`.trim()
     return `${row.states?.find(state => state.value === String(value))?.label ?? (value === 'on' ? 'yes' : value === 'off' ? 'no' : String(value))}${reading?.why === undefined ? '' : `: ${reading.why}`}`
   }
@@ -42,7 +42,7 @@
 <svelte:window onmessage={hear} />
 <header><h2>{unit}{unit === '' ? '' : ': '}{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
-<div class="both" class:old={broken !== undefined}>
+<div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
   {#if rows.length > 0}
     <table><tbody>
       {#each rows as row (row.ref)}
