@@ -9,7 +9,7 @@ import { createTextView } from '../text-view.ts'
 import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, speedFrom, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
+import { decimalsOf, inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -271,6 +271,12 @@ test('a temperature is told in degrees Celsius, one or a list of them, and nothi
   expect(inWords([253.15, 318.15], 'K')).toBe('-20, 45 °C')
   expect([inWords(20, 'dK'), inWords(693, 'kPa'), inWords(3, 'W/K'), inWords(693)]).toEqual(['20 K', '693 kPa', '3 W/K', '693'])
   expect([inWords(undefined, 'K'), inWords(null, 'K'), inWords('no reading', 'K')]).toEqual(['not set', 'not set', 'no reading'])
+})
+test('a visual says how many digits a number has after the point; the scale of its unit comes first', () => {
+  expect([inWords(49.9, 'Hz', 3), inWords(49.96281, 'Hz', 3), inWords(49.96281, 'Hz'), inWords(1080.4, 'MW', 0), inWords([1, 2.25], 'm', 1)]).toEqual(['49.900 Hz', '49.963 Hz', '50 Hz', '1080 MW', '1.0, 2.3 m'])
+  expect([inWords(295.654, 'K', 1), inWords(12.34, 'deg', 1), inWords(null, 'Hz', 3), inWords('none', 'Hz', 3)]).toEqual(['22.5 °C', '12.3°', 'not set', 'none'])
+  const visual = { shows: { frequency: 'frequency', demand: 'demand' }, decimals: { frequency: 3 } }
+  expect([decimalsOf(visual, 'frequency'), decimalsOf(visual, 'demand'), decimalsOf({}, 'frequency'), decimalsOf(undefined, 'frequency')]).toEqual([3, undefined, undefined, undefined])
 })
 test('a list is told as words', () => { expect([inWords([]), inWords(['head', 'blue']), inWords([1, 2.5], 'm'), inWords([{ a: 1 }])]).toEqual(['none', 'head, blue', '1, 2.5 m', '[{"a":1}]']) })
 

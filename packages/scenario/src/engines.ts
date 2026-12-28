@@ -155,9 +155,11 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
   }
   if (out.length > 0) dropFrom(copy, ...out)
   for (const [name, use] of Object.entries(gave.takesIn ?? {})) {
-    const full = inScenario(engine, name)
-    if (!isPart(name) || use.of === undefined || copy.has(full))
+    const full = inScenario(engine, name), around = scenarioOf(full)!
+    if (!name.split('/').every(isPart) || use.of === undefined || copy.has(full))
       return `it takes in "${name}": that is no name, or it is there already, or no "of" is said`
+    // Into itself, or into what it moves in itself.
+    if (around !== engine && (near.movedBy.get(around) !== engine || !copy.has(around))) return `it takes in "${name}" where nothing is that it moves`
     const grown = await grow({ reader: on.reader, who: { agent: `engine ${engine}` }, time: on.time, limits: on.limits,
       already: copy.size + fresh.length }, full, use), wrong = grown.refused[0]
     if (wrong !== undefined) return `it takes in "${name}": ${wrong.component}: ${wrong.why}`

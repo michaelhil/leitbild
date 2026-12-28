@@ -8,7 +8,7 @@
 import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, timeInWords } from '@leitbild/scenario'
 import { type Client, type Held, isLine, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
-import { dataOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
+import { dataOf, decimalsOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
 
 export type TextView = {
   /** What is typed, and what the view says to it. */
@@ -34,7 +34,7 @@ export const componentInText = (seen: Seen, definition: Definition | undefined, 
     `${seen.name}, ${seen.of ?? 'of no definition told'}${definition === undefined ? '' : `: ${quoted(definition.means)}`}`,
     ...(off === undefined ? [] : [`  ${off}`]),
     ...(dataOf(held, 'at') === undefined ? [] : [`  at: ${inWords(placeOf(held) ?? dataOf(held, 'at'))}`]),
-    ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit)}`),
+    ...(shows.length > 0 ? shows : all).map(([name, of]) => `  ${name}: ${inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}`),
     ...(seen['moved by'] === undefined ? [] : [`  moved by ${seen['moved by']}`]),
     ...(seen.engine?.stands === undefined ? [] : [`  it stands since ${timeInWords(seen.engine.stands.time, date, now)}: ${seen.engine.stands.why}`]),
     ...(Object.keys(seen.contains ?? {}).length === 0 ? [] : [`  contains: ${Object.entries(seen.contains!).map(([name, use]) => `${name} (${use?.of ?? ''})`).join(', ')}`]),
