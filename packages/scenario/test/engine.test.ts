@@ -76,6 +76,12 @@ test('it reads the files its definition names, and no others', async () => {
   expect(made.file('other.bin')).rejects.toThrow('its definition names no file "other.bin"')
 })
 
+test('of a file it reads a part: from one byte up to and without another, and none that is not in it', async () => {
+  const { file } = readOf('/unit', {}, { files: { a: new Uint8Array([7, 9, 11]) } })
+  expect([[...await file('a', 1)], [...await file('a', 0, 2)], [...await file('a', 3)]]).toEqual([[9, 11], [7, 9], []])
+  for (const [first, end] of [[0, 4], [4, undefined], [2, 1], [-1, 2], [0.5, 2]] as const) await expect(file('a', first, end)).rejects.toThrow('has 3 bytes, and none from')
+})
+
 test('it may refuse what it is started on', async () => {
   expect(await pwr(read(0, { leftOver: -1 }))).toEqual({ done: false, why: 'it was kept with less than no time left over' })
 })

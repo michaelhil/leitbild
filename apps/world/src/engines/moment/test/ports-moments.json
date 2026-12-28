@@ -1,0 +1,193 @@
+{
+  "hall-fire": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 20,
+      "label": "W-1 Halden cable works: fire in the main hall",
+      "component": "../exercise/calls",
+      "action": "take in",
+      "with": {
+        "name": "hall-fire",
+        "of": "ports-emergency/hall-fire-call",
+        "at": {
+          "lon": 11.3282,
+          "lat": 59.1177
+        },
+        "parameters": {
+          "label": "W-1 Halden cable works: fire in the main hall"
+        }
+      }
+    }
+  },
+  "hall-fire 2": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 20,
+      "label": "What burns there",
+      "component": "../exercise/fires",
+      "action": "take in",
+      "with": {
+        "name": "hall-fire",
+        "of": "fire/fire",
+        "at": {
+          "lon": 11.3282,
+          "lat": 59.1177
+        },
+        "parameters": {
+          "call": "../calls/hall-fire",
+          "burns": "room",
+          "burning-for": 60
+        }
+      }
+    }
+  },
+  "smoke-to-railway": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 60,
+      "label": "W-2 Smoke drifts over the railway",
+      "component": "../exercise/calls",
+      "action": "take in",
+      "with": {
+        "name": "smoke-to-railway",
+        "of": "ports-emergency/railway-call",
+        "at": {
+          "lon": 11.3275,
+          "lat": 59.11898
+        },
+        "parameters": {
+          "label": "W-2 Smoke drifts over the railway: stop train 1107"
+        }
+      }
+    }
+  },
+  "casualties": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 300,
+      "label": "W-3 Halden cable works: casualties at the gate",
+      "component": "../exercise/calls",
+      "action": "take in",
+      "with": {
+        "name": "casualties",
+        "of": "ports-emergency/casualties-call",
+        "at": {
+          "lon": 11.3253,
+          "lat": 59.1188
+        },
+        "parameters": {
+          "label": "W-3 Halden cable works: three casualties at the gate",
+          "loads": {
+            "acute": 1,
+            "routine": 2
+          }
+        }
+      }
+    }
+  },
+  "fallen-container": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 900,
+      "label": "M-1 Moss harbour: a container falls on a lorry",
+      "component": "../exercise/calls",
+      "action": "take in",
+      "with": {
+        "name": "fallen-container",
+        "of": "ports-emergency/fallen-container-call",
+        "at": {
+          "lon": 10.6577556,
+          "lat": 59.4273487
+        },
+        "parameters": {
+          "label": "M-1 Moss harbour: container on a lorry, driver trapped",
+          "loads": {
+            "acute": 1
+          }
+        }
+      }
+    }
+  },
+  "ferry-queue": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 1020,
+      "label": "M-2 Moss harbour: the ferry queue fills the junction",
+      "component": "../exercise/calls",
+      "action": "take in",
+      "with": {
+        "name": "ferry-queue",
+        "of": "ports-emergency/queue-call",
+        "at": {
+          "lon": 10.65358,
+          "lat": 59.43311
+        },
+        "parameters": {
+          "label": "M-2 Moss harbour: ferry queue fills the junction before the port gate"
+        }
+      }
+    }
+  },
+  "horten-help": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 1800,
+      "label": "Help from Horten lands at Moss",
+      "component": "../exercise/horten-units",
+      "action": "take in",
+      "with": {
+        "name": "horten-engine-1",
+        "of": "ports-emergency/exercise-fire-engine",
+        "at": {
+          "lon": 10.6536,
+          "lat": 59.4319
+        },
+        "parameters": {
+          "label": "Horten engine 1"
+        },
+        "connected": [
+          "../channel"
+        ]
+      }
+    }
+  },
+  "horten-help 2": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 1800,
+      "label": "Help from Horten lands at Moss",
+      "component": "../exercise/horten-units",
+      "action": "take in",
+      "with": {
+        "name": "horten-ambulance-1",
+        "of": "ports-emergency/exercise-ambulance",
+        "at": {
+          "lon": 10.6536,
+          "lat": 59.4319
+        },
+        "parameters": {
+          "label": "Horten ambulance 1"
+        },
+        "connected": [
+          "../channel"
+        ]
+      }
+    }
+  },
+  "horten-sends": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 1080,
+      "label": "Horten sends help",
+      "say": "One fire engine and one ambulance from Horten are on the way across. They land at the ferry quay in Moss in about 12 minutes, and are then yours to send."
+    }
+  },
+  "exercise-end": {
+    "of": "tools/moment",
+    "parameters": {
+      "time": 2700,
+      "label": "End of the exercise",
+      "say": "No more calls come. Compare what happened with the objectives; what is still going on may continue."
+    }
+  }
+}

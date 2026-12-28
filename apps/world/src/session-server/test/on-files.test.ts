@@ -45,8 +45,9 @@ export const engine = async started => {
   } }
 }`
 const town = (is: string) => ({ is, sort: 'text', means: 'a town' }), counted = (means: string) => ({ is: 0, means })
-const road = (name: string, code: string, to = 'south town') => [
-  { form: 'definition/1', name: `try/${name}`, means: 'A road between two towns.', engine: { code, moves: [], files: [{ file: 'maps/towns.json', checksum: checksum(TOWNS) }] },
+const LIST = JSON.stringify({ files: { 'towns.json': checksum(TOWNS).slice(7) } }), MAP = { file: 'maps/towns.json', checksum: checksum(TOWNS) }
+const road = (name: string, code: string, to = 'south town', file: object = MAP) => [
+  { form: 'definition/1', name: `try/${name}`, means: 'A road between two towns.', engine: { code, moves: [], files: [file] },
     parameters: { from: town('north town'), to: town(to) }, variables: { length: counted('how long it is'), made: counted('which making of the map'), asked: counted('how often it was asked') } },
   { form: 'definition/1', name: `try/${name} room`, means: 'A desk and a road.', contains: { road: { of: `try/${name}` }, desk: { of: 'try/desk' } } },
 ]
@@ -57,8 +58,12 @@ beforeEach(async () => {
   await place.write('engines/maps/towns.json', TOWNS)
   for (const code of ['road', 'road apart']) { await place.write(`engines/${code}/engine.ts`, ENGINE); await place.write(`engines/${code}/from-files.ts`, FROM_FILES) }
   await place.write('engines/road apart/in-a-worker.md', 'It works long.')
+  // Its map is named by a list only, and it reads it in two parts.
+  await place.write('engines/maps/list.json', LIST)
+  await place.write('engines/road listed/engine.ts', ENGINE)
+  await place.write('engines/road listed/from-files.ts', FROM_FILES.replace('await file(files[0])', "Buffer.concat([await file('maps/towns.json', 0, 7), await file('maps/towns.json', 7)])"))
   await place.write('engines/road alone/engine.ts', ENGINE.replace("'./from-files.ts'", "'../road/from-files.ts'"))
-  for (const each of [...road('road', 'road'), ...road('road apart', 'road apart'), ...road('alone', 'road alone'), ...road('nowhere', 'road', 'no town')]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
+  for (const each of [...road('road', 'road'), ...road('road apart', 'road apart'), ...road('alone', 'road alone'), ...road('nowhere', 'road', 'no town'), ...road('listed', 'road listed', 'south town', { file: 'maps/list.json', checksum: checksum(LIST), list: true })]) await place.write(`said/${each.name}.json`, JSON.stringify(each))
 })
 afterEach(async () => { await running?.close(); running = undefined; await place.clean() })
 
@@ -87,6 +92,14 @@ test('the map is made once for all sessions, whose engines have a worker of thei
   expect(await first.to('far town')).toMatchObject({ done: true })
   expect((await first.look()).variables).toMatchObject({ length: 100, made: 1, asked: 3 })
   expect(running!.told).toEqual([])
+})
+
+test('a file that only a list names is read there too, and in parts', async () => {
+  await begin()
+  const { to, look } = await begun('try/listed room')
+  expect((await look()).variables).toMatchObject({ length: 30, made: 1, asked: 1 })
+  expect(await to('far town')).toMatchObject({ done: true })
+  expect((await look()).variables).toMatchObject({ length: 100, made: 1, asked: 2 })
 })
 
 test('a town that is not there is refused in the same request, with those there are, and nothing changes', async () => {

@@ -1,9 +1,9 @@
 // From a definition to a session that runs (89), and from a session that rests to the same session going on (78).
 
-import { wrongIn } from './check.ts'
+import { namesWrongIn, wrongIn } from './check.ts'
 import { refusedFor } from './change.ts'
-import { copyWith } from './copy.ts'
-import { startEngine, round } from './engines.ts'
+import { type Wrong, copyWith } from './copy.ts'
+import { end, round, startEngine } from './engines.ts'
 import type { Definition, Refused, SessionForm } from './form.ts'
 import type { Given } from './given.ts'
 import { asUse, grow } from './grow.ts'
@@ -18,6 +18,10 @@ import { type Reader, type Who, readerOf } from './whole.ts'
 /** Whether this is the session itself, at rest. */
 export const goesOn = (given: Pick<Given, 'scenario' | 'name'>): boolean => plainName(given.scenario) === `session/${given.name}`
 
+const startsNot = ({ scenario }: Given, wrong: readonly Wrong[]): Refused => {
+  const refusal = refusedFor(() => true, wrong, 'Mend what "faults" names, and start it again.')
+  return { ...refusal, why: `The scenario ${scenario} does not start: ${refusal.why}.` }
+}
 /** Everything a session holds, before any engine runs; or why the scenario does not start, with every fault at once. */
 export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused> => {
   const reader: Reader = readerOf(given.definitions, given.name), rests = goesOn(given), rested = rests ? await reader.read(given.scenario)
@@ -32,10 +36,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   const time = says.time ?? 0, growing = { reader, time, brings: true, ...(rests ? { goesOn: true } : { who, limits }) }
   const grown = await grow(growing, '/', rested ? { ...asUse(rested) } : { of: whole.definition.name })
   const copy = copyWith(grown.here), wrong = [...grown.refused, ...(rests ? [] : wrongIn(copy, grown.here.map(here => here.name)))]
-  if (wrong.length > 0) {
-    const refusal = refusedFor(() => true, wrong, 'Mend what "faults" names, and start it again.')
-    return { ...refusal, why: `The scenario ${given.scenario} does not start: ${refusal.why}.` }
-  }
+  if (wrong.length > 0) return startsNot(given, wrong)
   const lines = [...own.written ?? []], logs = given.logs ?? logLinesInMemory()
   logs.drop()
   let count = lines.at(-1)?.n ?? 0
@@ -52,9 +53,18 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   return on
 }
 /** Starts every engine, each on what its definition and the scenario say (40); one that stood when the session rested stands still. Then
- *  each computes once, with no time passed, but those that go on from variables they left (35). */
-export const startEngines = async (on: Inside): Promise<void> => {
+ *  each computes once, with no time passed, but those that go on from variables they left (35). Then the names in parameters are
+ *  looked at, but in a session that goes on: where one leads nowhere nothing has started, and why is given back (11). */
+export const startEngines = async (on: Inside): Promise<Refused | undefined> => {
+  const names = goesOn(on.given) ? [] : [...on.copy.all()].map(here => here.name)
   for (const name of nearIn(on.copy).engines) if (on.copy.get(name)!.engine!.stands === undefined) await startEngine(on, name)
   await round(on, on.time, 'started')
+  const wrong = namesWrongIn(on.copy, names)
+  if (wrong.length > 0) {
+    await end(on, [...on.copy.all()].flatMap(here => here.runs ?? []))
+    on.logs.drop()
+    return startsNot(on.given, wrong)
+  }
   await requestsOfEngines(on)
+  return undefined
 }

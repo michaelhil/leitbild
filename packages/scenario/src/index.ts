@@ -10,17 +10,17 @@ export {
   type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
     type Line, type Link, type Refused, type RoleForm,
   type Seen, type SeenInside, type SessionForm, type Stands, type Use, type Visual, type WhenLeft,
-  LIMITS, type Limits, type Listed, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse,
+  LIMITS, type Limits, type Listed, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
 } from './form.ts'
 export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,
   type TakeAwayMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Read, type ReadComponent,
-  type Refusal, type Requested, type Variables, isRefusal, readOf } from './engine.ts'
+  type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
 export { type Definitions, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
 export { definitionOver, isFor, useOver } from './whole.ts'
 export { no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'
-export type { Agent, Given, RealTime, Session, Started, Told } from './given.ts'
+export type { Agent, Given, PartOfFile, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, startSession } from './session.ts'
 export { type ProofKeys, type Proven, checkingKey, makeProof, proofKeys, readProof, whoIs } from './proof.ts'

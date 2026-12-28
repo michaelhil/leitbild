@@ -21,8 +21,8 @@ export type FromFiles<Asks, Gives extends object> = (files: Files) => Later<(ask
 export const BY_SERVER = Symbol.for('leitbild: asked of the files')
 export type ByServer = { readonly [BY_SERVER]?: (asked: Named<Data>) => Promise<object> }
 
-/** Each file with its checksum, as a definition names it. */
-export const formsOf = ({ files, file }: Files): Promise<readonly FileForm[]> =>
+/** Each file with its checksum. */
+const formsOf = ({ files, file }: Files): Promise<readonly FileForm[]> =>
   Promise.all(files.map(async name => ({ file: name, checksum: `sha256:${createHash('sha256').update(await file(name)).digest('hex')}` })))
 
 type Held = { readonly edition: string; readonly answers: Promise<(asked: never) => Later<object>> }
@@ -36,7 +36,7 @@ export const askFiles = async <Asks extends Named<Data>, Gives extends object>(r
   const edition = JSON.stringify(await formsOf(read))
   let held = here.get(fromFiles)
   if (held?.edition !== edition) {
-    held = { edition, answers: (async () => fromFiles({ files: read.files, file: name => read.file(name) }))() }
+    held = { edition, answers: (async () => fromFiles({ files: read.files, file: (name, from, to) => read.file(name, from, to) }))() }
     here.set(fromFiles, held)
   }
   const answers = await held.answers.catch((failure: unknown) => { here.delete(fromFiles); throw failure })

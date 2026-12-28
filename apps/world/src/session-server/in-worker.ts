@@ -14,7 +14,8 @@ export type Plain = Omit<Read, 'component' | 'file' | 'written' | 'requested'>
 /** Which of the engines in the worker a message is of. */
 export type Whose = { readonly id: number }
 /** `asked`: what it asks of its files (`on-files.ts`). */
-export type Asked = { readonly what: 'component' | 'file'; readonly name: string } | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
+export type Asked = { readonly what: 'component'; readonly name: string } | { readonly what: 'file'; readonly name: string; readonly from: number | undefined; readonly to: number | undefined }
+  | { readonly what: 'written' | 'requested' } | { readonly what: 'of its files'; readonly asked: Named<Data> }
 export type Gave = { readonly gave: unknown } | { readonly failed: string }
 /** Sent before any call of an engine: the code, and the way on which it asks. `shared` is 1 when an answer lies there. */
 export type Way = { readonly path: string; readonly port: MessagePort; readonly shared: SharedArrayBuffer }
@@ -36,7 +37,7 @@ const ofItsFiles = async (read: Read & ByServer, asked: Named<Data>): Promise<ob
 }
 const answerTo = async (read: Read, asked: Asked, last: Map<string, ReadComponent>): Promise<Gave> => {
   try {
-    return { gave: asked.what === 'component' ? sentOf(read, asked.name, last) : asked.what === 'file' ? await read.file(asked.name)
+    return { gave: asked.what === 'component' ? sentOf(read, asked.name, last) : asked.what === 'file' ? await read.file(asked.name, asked.from, asked.to)
       : asked.what === 'of its files' ? await ofItsFiles(read, asked.asked) : asked.what === 'written' ? [...read.written] : read.requested }
   } catch (failure) { return { failed: failure instanceof Error ? failure.message : String(failure) } }
 }

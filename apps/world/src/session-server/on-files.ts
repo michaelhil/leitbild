@@ -3,7 +3,7 @@
 // files goes with it, and is made again when it is asked for again.
 
 import type { Data, FileForm, Named, Read } from '@leitbild/scenario'
-import { BY_SERVER, type ByServer, formsOf } from '../engines/ask-files.ts'
+import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
 
 /** `path`: the engine's `from-files.ts`. `files`: those its definition names, each with its checksum. */
 export type AskedOfFiles = { readonly path: string; readonly files: readonly FileForm[]; readonly asked: Named<Data> }
@@ -72,8 +72,17 @@ export const onFiles = ({ folders, has, held, letGo, tell }: OnFilesGiven) => {
 }
 export type OnFiles = ReturnType<typeof onFiles>
 
+/** Of what was read of a file: how the definition names that file, and so to which checksum it was held. Whoever reads files writes it. */
+export const heldTo = new WeakMap<Uint8Array, FileForm>()
+/** The files of an engine as its definition names them. Of each no byte is read, which holds it to its checksum all the same. */
+const formsOf = ({ files, file }: Read): Promise<readonly FileForm[]> => Promise.all(files.map(async name => {
+  const form = heldTo.get(await file(name, 0, 0))
+  if (form === undefined) throw new Error(`whoever read the file "${name}" does not say to which checksum it was held`)
+  return form
+}))
+
 /** What one engine reads, and on it the way to ask the worker. `path`: its `from-files.ts`; left out: its folder has none. Its files
- *  are read here once, for their checksums: they are those of its definition as long as it runs. */
+ *  are asked for here once, for their checksums: they are those of its definition as long as it runs. */
 export const askingOn = (work: OnFiles, path: string | undefined) => (): ((read: Read) => Read) => {
   let forms: ReturnType<typeof formsOf> | undefined
   return read => {

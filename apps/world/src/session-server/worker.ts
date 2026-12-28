@@ -33,7 +33,7 @@ const readOf = (here: Here, plain: Plain): Read & ByServer => {
   return {
     ...plain,
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
-    file: async name => ask(here, { what: 'file', name }) as Uint8Array,
+    file: async (name, from, to) => ask(here, { what: 'file', name, from, to }) as Uint8Array,
     [BY_SERVER]: async asked => ask(here, { what: 'of its files', asked }) as object,
     get written() { return ask(here, { what: 'written' }) as readonly Line[] },
     get requested() { return ask(here, { what: 'requested' }) as Read['requested'] },
