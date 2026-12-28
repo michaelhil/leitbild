@@ -48,7 +48,7 @@ const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly ass
 type Sat = { readonly kind: Kind; readonly name: string; readonly label: string; readonly driver: string; readonly stoneWork: string }
 type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly ground: string | undefined; readonly tasks: readonly string[] }
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
-type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>> }
+type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number> }
 
 const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
 const orRefuse = <T extends object>(does: () => T): T | Refusal => {
@@ -123,6 +123,11 @@ export const engine: EngineCode = async started => {
   /** What each machine is in the middle of; whether its brake holds it because it has no driver; and what its last digging or
    *  emptying came to. */
   const doing: Partial<Record<Kind, Doing>> = { ...kept?.doing }, held: Record<Kind, boolean> = { loader: false, truck: false, ...kept?.held }, came: Partial<Record<Kind, string>> = { ...kept?.came }
+  /** Stone that left each machine over an edge in the last step of the session, kg a second: out of the bucket over its lip, out of the
+   *  truck's body over its tail or its sides. The engine's own count: what the laws call `stirs` also has stone that is cut free in the heap. */
+  const falls: Record<Kind, number> = { loader: 0, truck: 0, ...kept?.falls }
+  /** How full each is, 0 to 1: what it holds by what its bucket, or its body up to the sides, holds of this stone. */
+  const full = (kind: Kind): number => { const stone = quarry.stone(); return told(Math.min(1, kind === 'loader' ? stone.bucket / quarry.holds.bucket : stone.body / quarry.holds.body)) }
   /** The parameters of each machine as the engine last read them: a switch is thrown when its parameter is set to something else. */
   const seen: Partial<Record<Kind, Named<Data>>> = kept ? { loader: started.component(parts.loader.name)!.parameters, truck: started.component(parts.truck.name)!.parameters } : {}
 
@@ -140,7 +145,7 @@ export const engine: EngineCode = async started => {
       [sat.name]: {
         at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
         ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
-        ...leversOf(kind),
+        ...leversOf(kind), full: full(kind), falls: falls[kind],
       },
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
     }
@@ -180,6 +185,7 @@ export const engine: EngineCode = async started => {
   }
   /** On by one step of the session. Where a machine digs or empties, the hands do at each step of the place what its readings ask for. */
   const step = (): void => {
+    const before = quarry.left()
     for (let i = 0; i < PER; i++) {
       for (const kind of KINDS) {
         const d = doing[kind]
@@ -191,6 +197,8 @@ export const engine: EngineCode = async started => {
       }
       quarry.step()
     }
+    const after = quarry.left()
+    falls.loader = Math.round((after.bucket - before.bucket) * 1000 / TICK); falls.truck = Math.round((after.body - before.body) * 1000 / TICK)
   }
   /** What the engine told last of what the laws work out. Nobody else sets that: a machine cannot be put elsewhere or given stone by a
    *  word, since its place, its load and the ground are one. */
@@ -281,6 +289,6 @@ export const engine: EngineCode = async started => {
     carryOut: (request, read) => orRefuse(() => (request.component === read.engine
       ? { done: true, told: 'What is not worked out in this quarry, and what is assumed.', tells: leftOut(file) }
       : carriedOut(request))),
-    carries: read => ({ ...ground?.told.exact(), [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came } satisfies Work as unknown as Data } }),
+    carries: read => ({ ...ground?.told.exact(), [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came, falls } satisfies Work as unknown as Data } }),
   }
 }

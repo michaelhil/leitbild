@@ -69,7 +69,7 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
   /** The ground's heights as they differ from how the place began, and back: most of it lies as it lay, and so what is kept is short. */
   const began = yard.ground.heights.slice()
   const above = (row: Int32Array): Int32Array => row.map((height, i) => height - began[i]!), onFloor = (row: Int32Array): Int32Array => row.map((differs, i) => differs + began[i]!)
-  let steps = 0
+  let steps = 0, poured = 0
   if (kept !== undefined) {
     // Each record of the laws is set to what was kept, where it is; the yard is then told where the truck stands now. `follow` is what
     // the yard does itself at the end of each of its steps, with what the truck says of itself.
@@ -97,7 +97,12 @@ export const openQuarry = (file: PlaceFile, stands: Stands, kept?: Data) => {
     truck: { run: truck.run, state: truck.state, body: truck.body as Body, controls: hauling.controls, settings: hauling.simulation.settings },
     get steps(): number { return steps },
     /** On by a sixtieth of a second: each machine, always in this order, and then the ground, once. */
-    step(): void { loader.go(1 / STEPS); truck.run.go(1 / STEPS); yard.step(); steps++ },
+    step(): void { const held = state.bucket; loader.go(1 / STEPS); if (state.bucket < held) poured += held - state.bucket; truck.run.go(1 / STEPS); yard.step(); steps++ },
+    /** Stone that has left over an edge since the place was opened, t: out of the bucket over its lip, and out of the truck's body over its
+     *  tail, its sides or a shut tailgate. The bucket's is counted here, step by step, as what it holds less; the body's the laws count. */
+    left: (): { readonly bucket: number; readonly body: number } => ({ bucket: poured * tonne, body: (truck.body.state.tipped + truck.body.state.spilt) * tonne }),
+    /** What the bucket holds, and the truck's body up to its sides, of this stone, t. */
+    holds: { bucket: (v as unknown as { bucket: number }).bucket * v.density / 1000, body: body.long * body.wide * body.side * v.density / 1000 },
     /** All of the stone there is, t. Not one unit of it is ever lost: the five add up to what the place began with. */
     stone(): Stone {
       const { heights, changed } = yard.ground

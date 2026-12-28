@@ -92,14 +92,27 @@ const withHands = (session: Session) => {
     }
     throw new Error(`${machine} did not end its ${action} in ${most} seconds`)
   }
+  /** Lets it empty, and looks at it after every step of the session: gives what left it by its own `falls`, t, and the most that fell, kg a second. */
+  const pours = async (machine: string, most = 90): Promise<{ readonly fell: number; readonly most: number }> => {
+    expect(await does(machine, 'empty')).toMatchObject({ done: true })
+    let fell = 0, top = 0
+    for (let step = 0; step < most * 10; step++) {
+      await pass(0.1)
+      const falls = (await seen(`/${machine}`)).falls as number
+      expect(Number.isInteger(falls) && falls >= 0).toBe(true)
+      fell += falls * 0.1 / 1000; top = Math.max(top, falls)
+      if (step % 10 === 9 && (await seen(`/${machine}/stone-work`)).does !== 'empties') return { fell, most: top }
+    }
+    throw new Error(`${machine} did not end its emptying in ${most} seconds`)
+  }
   /** All the stone there is. */
   const stone = async (): Promise<number> => ((await seen('/heap')).stone as number) + ((await seen('/loader')).load as number) + ((await seen('/truck')).load as number)
     + ((await seen('/work'))['on the ground'] as number) + ((await seen('/work'))['in the air'] as number)
-  return { session, seen, tiles, take, does, pass, drive, back, lets, stone }
+  return { session, seen, tiles, take, does, pass, drive, back, lets, pours, stone }
 }
 
 test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in time; no stone is lost', async () => {
-  const { seen, tiles, take, does, pass, drive, back, lets, stone } = await begin(), before = await stone()
+  const { seen, tiles, take, does, pass, drive, back, lets, pours, stone } = await begin(), before = await stone()
   expect(before).toBeGreaterThan(3000)
   await pass(20)
   // nothing has moved: the ground lies as the place's file lays it, and no tile says otherwise
@@ -114,11 +127,20 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
     if (rounds > 1) { await back('loader', 5); await drive('loader', ROUND, 3); await drive('loader', HEAP, 15) }
     expect(await lets('loader', 'dig')).toMatch(/^It dug \d+\.\d t/)
     // a bucket of stone, as full as hands with no skill fill it
-    expect((await seen('/loader')).load).toBeGreaterThan(6)
+    const dug = await seen('/loader')
+    expect(dug.load).toBeGreaterThan(6)
+    // and it says how full that is, of the 5.2 cubic metres its bucket holds of this stone (8.32 t), and that nothing falls from it
+    expect(dug.full as number).toBeCloseTo(Math.min(1, (dug.load as number) / 8.32), 3); expect(dug.full as number).toBeGreaterThan(0.7); expect(dug.full as number).toBeLessThanOrEqual(1)
+    expect(dug.falls).toBe(0)
     await back('loader', 9)
     await drive('loader', BESIDE[(rounds - 1) % 2]!, 2); await drive('loader', TRUCK, 9.5, 0.3)
-    expect(await lets('loader', 'empty')).toMatch(/over the truck/)
-    expect((await seen('/loader')).load).toBeLessThan(0.05)
+    // while it empties it says what falls over the lip of its bucket: all that it still held (a heaped bucket loses some on the way), and not
+    // what was cut free in the heap before
+    const held = (await seen('/loader')).load as number, poured = await pours('loader'), emptied = await seen('/loader')
+    expect((await seen('/loader/stone-work'))['came to']).toMatch(/over the truck/)
+    expect(emptied.load).toBeLessThan(0.05)
+    expect(held).toBeGreaterThan(6); expect(poured.fell).toBeCloseTo(held - (emptied.load as number), 1); expect(poured.most).toBeGreaterThan(1000)
+    expect(emptied.falls).toBe(0); expect(emptied.full as number).toBeLessThan(0.01)
     expect(await stone()).toBeCloseTo(before, 2)
     loaded = (await seen('/truck')).load as number
   }
@@ -128,7 +150,11 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   await back('loader', 5); await drive('loader', ASIDE, 3)
   for (const [i, to] of WAY.entries()) await drive('truck', to, i === 2 ? 4 : 3, 0.6)
   expect(between((await seen('/truck')).at as Place, TIPPING)).toBeLessThan(12)
-  await lets('truck', 'empty')
+  // the truck says the same of its body, which holds 13.8 cubic metres up to its sides (22.08 t): how full, and what runs out over its tail
+  const carried = await seen('/truck')
+  expect(carried.full as number).toBeCloseTo((carried.load as number) / 22.08, 3); expect(carried.full as number).toBeGreaterThan(0.5); expect(carried.falls).toBe(0)
+  const tipped = await pours('truck'), after = await seen('/truck')
+  expect(tipped.fell).toBeCloseTo((carried.load as number) - (after.load as number), 1); expect(tipped.most).toBeGreaterThan(500)
   // a heap behind a truck holds stone back in its body: it drives on a little and empties again
   if ((await seen('/truck')).load as number > 0.5) {
     await does('truck', 'move the levers', { go: 0.5 }); await pass(3)
@@ -152,6 +178,8 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   expect(await stone()).toBeCloseTo(before, 2)
   await pass(30)
   expect(await seen('/task')).toEqual(task)
+  // all has come to rest: nothing falls from either, and the truck's body is as good as empty
+  expect((await seen('/truck')).falls).toBe(0); expect((await seen('/loader')).falls).toBe(0); expect((await seen('/truck')).full as number).toBeLessThan(0.05)
   // The ground says where the stone lies now: all of it, heap by heap, and what the truck brought is a heap by the tipping place.
   const ground = await seen('/ground'), lies = (ground['stone lies'] as unknown as { list: readonly { at: Pick<Place, 'lon' | 'lat'>; tonnes: number; high: number }[] }).list
   expect(ground.loose as number).toBeCloseTo(((await seen('/heap')).stone as number) + ((await seen('/work'))['on the ground'] as number), 1)

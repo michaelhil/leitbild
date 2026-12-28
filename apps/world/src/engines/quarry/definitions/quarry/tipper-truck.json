@@ -6,12 +6,14 @@
   "variables": {
     "pitch": { "sort": "number", "unit": "deg", "means": "how far its nose points down" },
     "roll": { "sort": "number", "unit": "deg", "means": "how far its left side is up" },
-    "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" }
+    "ahead": { "sort": "number", "unit": "m/s", "means": "how fast it goes ahead; under nought it backs" },
+    "full": { "sort": "number", "means": "how full it is, from 0 to 1: its load by what its body up to the sides holds of this stone" },
+    "falls": { "sort": "number", "unit": "kg/s", "means": "stone that leaves it over the tail or the sides of its body now; 0 when none does" }
   },
   "visuals": {
     "map": { "symbol": "truck", "colour": "#c58a00", "shows": { "label": "label" } },
     "text": { "shows": { "load": "load", "speed": "speed" } },
-    "3d": { "body": "machine/tipper-truck", "size": [8.71, 2.55, 3.13], "middle": 1.25, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "followed": "followed", "tips": "tips", "leaned": "leaned", "lifted": "lifted", "wheel-left": "wheel-left", "wheel-right": "wheel-right" } }
+    "3d": { "body": "machine/tipper-truck", "size": [8.71, 2.55, 3.13], "middle": 1.25, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "followed": "followed", "tips": "tips", "leaned": "leaned", "lifted": "lifted", "wheel-left": "wheel-left", "wheel-right": "wheel-right", "full": "full", "falls": "falls" } }
   },
   "contains": {
     "stone-work": { "of": "quarry/stone-work" },

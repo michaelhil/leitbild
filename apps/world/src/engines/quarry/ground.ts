@@ -2,6 +2,9 @@
 // ground's "3d" visual names it with its checksum). What lies otherwise since is told in tiles of 16 by 16 squares, each a component the
 // engine takes into itself when it first differs from the file, always by the same name. For whoever reads and does not draw, the
 // ground says where its stone lies, heap by heap. Nothing here moves a stone: that is the laws'.
+// The tiles are told at most five times a second: a tile that is not there yet is at most 0.2 s old, and comes with the first computing.
+// Stone that lies on no ground (in a bucket, in the truck's body, falling) is no tile and no component: each machine says how full it is
+// and how much falls from it (engine.ts).
 import type { At, Data, Named, Read, Use } from '@leitbild/scenario'
 import type { Quarry } from './place.ts'
 
