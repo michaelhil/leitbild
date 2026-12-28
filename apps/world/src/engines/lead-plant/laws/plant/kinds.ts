@@ -173,7 +173,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
     state('valveStuck', 'Valve does not follow'), state('stuckBehindSecond', 'Valve stuck, second one shut'), state('waterForSteam', 'Water comes, not steam'), state('safetyValveStuck', 'Safety valve does not shut'),
     fault('staysOpen', 'Does not isolate itself'), fault('safetyValveSticks', 'Safety valve sticks open'),
     order('isolate', 'Isolate'), fault('feedValveSticks', 'Feedwater valve sticks'),
-    twoWayFlow('missingSteam', 'Water lost on the way', allSteam / 8),
+    twoWayFlow('missingSteam', 'Water lost on the way', allSteam / 8), twoWayFlow('unexplainedLoss', 'Water lost, no valve shows why', allSteam / 8),
     // The last is the protection's order; its alarm's tag is made of its name: TUBE BREAK.
     fault('tubeLeaks', 'A tube leaks'), fault('tubeBroken', 'A tube is broken'), order('tubeBreak', 'Broken tube found'),
   ], { keyValues: ['leadOutletTemperature', 'steamTemperature', 'pressure', 'feedFlow', 'steamFlow'] }),

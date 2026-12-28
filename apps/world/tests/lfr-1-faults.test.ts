@@ -561,3 +561,23 @@ test('a leak not found in time: a trip by hand alone does not save the bursting 
   // By the planned 30 °C an hour, from 479 °C.
   within(all.read('COLD.temperature'), 449, 8); expect(coldest).toBeGreaterThan(380); expect(all.is('RT.discOneBurst')).toBe(false)
 }, 120_000)
+
+test('a broken tube names its own steam generator, and not one that loses steam through a stuck valve', () => {
+  // Before, the gas named every unit that lost steam: also one that blows through its safety valve, or that a stuck feedwater valve fills.
+  for (const [fault, other, says] of [['SG5.safetyValveSticks', 5, 'SG 5 safety valve stuck'], ['SG6.feedValveSticks', 6, 'SG 6 off, valve stuck']] as const) {
+    const unit = operate()
+    unit.order(fault, true); unit.run(120)
+    unit.order('SG3.tubeBroken', true); unit.run(240)
+    expect(unit.firstCause(), fault).toBe('Gas pressure high')
+    expect(unit.alarms().filter(title => title.endsWith('tube broken')), fault).toEqual(['SG 3 tube broken'])
+    expect(unit.alarms(), fault).toContain(says)
+    // Its lead pump is not stopped for a tube that is whole; the pump beside the broken tube is.
+    expect([unit.is('SG3.tubeBreak'), unit.is('LP3.run'), unit.is(`SG${other}.tubeBreak`), unit.is(`LP${other}.run`)], fault).toEqual([true, false, false, true])
+  }
+  // Both in one unit: nothing else explains the steam in the gas, so that unit is named all the same.
+  const one = operate()
+  one.order('SG3.safetyValveSticks', true); one.run(120)
+  one.order('SG3.tubeBroken', true); one.run(240)
+  expect(one.alarms().filter(title => title.endsWith('tube broken'))).toEqual(['SG 3 tube broken'])
+  expect([one.is('SG3.isolate'), one.is('LP3.run')]).toEqual([true, false])
+}, 120_000)

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { units } from '../../plant/graph.ts'
-import { valueOf } from '../../plant/values.ts'
+import { missingSteamKgPerS, valueOf } from '../../plant/values.ts'
 import { eight, inletInUse, inletOnHold, leadHeatKw, shareForLoad, type FromLead, type FromSteam, type HeatBook, type Orders, type Readings } from './contract.ts'
 import {
   busLoadsKw, busesLive, condensateMostKgPerS, dampersDrivenS, dieselKw, dieselSpeed, electricalSchema, feedMostKgPerS, fromGridKw, meanSpeed, running, seaKgPerS, startElectrical, stepElectrical,
@@ -394,6 +394,11 @@ const steamMeter = (feedKgPerS: number, steamKgPerS: number): number => Math.abs
 
 export const readSteam = (state: SteamState, orders: Orders): Readings => {
   const { cycle, valves, turbine, electrical, shown } = state, buses = busesOf(state), loads = [shown.loadsKw[0]!, shown.loadsKw[1]!] as const
+  // What the protection goes by when it seeks a broken tube (automation.ts). A unit whose own switches show where its steam or water
+  // goes, through an open safety valve or past a feedwater valve that does not follow, is not sought while another unit is: one that
+  // is named already, or that loses steam with nothing of its own to explain it. Alone, it is sought like any other.
+  const byValve = state.units.map((unit, index) => unit.safetyOpen || orders(`SG${units[index]}.safetyValveSticks`) === true || unit.valveLagsS > 0 && unit.isolatedS === 0 || sticksBehindSecond(unit))
+  const sought = state.units.map((unit, index) => orders(`SG${units[index]}.tubeBreak`) === true || !byValve[index]! && unit.shown.feedKgPerS - steamMeter(unit.shown.feedKgPerS, unit.shown.steamKgPerS) > missingSteamKgPerS)
   const steamH = headerH(cycle.header), pipeC = cycle.pipe.at(-1)!, feedPumps = running(electrical.feedPumps), sea = seaKgPerS(electrical)
   const leadShare = sum(state.units.map(unit => unit.shown.leadKgPerS)) / valueOf('leadFlowKgPerS'), onLine = electrical.breakerClosed && !turbine.tripped
   const surplusKw = shown.grossKw - fromGridKw(electrical, loads)
@@ -415,9 +420,10 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     'BATA.charge': 100 * electrical.batteries[0]!, 'BATB.charge': 100 * electrical.batteries[1]!,
     ...Object.fromEntries(state.units.flatMap((unit, index) => {
       const { generator, shown: own } = unit, name = `SG${units[index]}`, metered = steamMeter(own.feedKgPerS, own.steamKgPerS), safetySticks = orders(`${name}.safetyValveSticks`) === true
+      const laidToValve = byValve[index]! && sought.some((found, other) => found && other !== index)
       return [
         [`${name}.heat`, own.heatKw / 1_000], [`${name}.leadOutletTemperature`, own.leavingC], [`${name}.coldestTubeTemperature`, tubeC(unit, cycle)], [`${name}.frozenShut`, 100 * wayShut(generator)], [`${name}.isolated`, unit.isolatedS > 0 && own.feedKgPerS === 0 && unit.steamValve === 0], [`${name}.filling`, unit.isolatedS === 0 && unit.steamValve < 1 && orders(`${name}.tubeBreak`) !== true], [`${name}.feedHeldShut`, unit.tooCold && unit.feedValve < 0.01], [`${name}.valveStuck`, unit.valveLagsS > 0 && unit.isolatedS === 0], [`${name}.stuckBehindSecond`, sticksBehindSecond(unit)],
-        [`${name}.steamTemperature`, steamC(generator)], [`${name}.waterForSteam`, own.feedKgPerS > 0.2 && steamC(generator) < boilingC(generator.mpa) + valueOf('steamMarginK')], [`${name}.pressure`, generator.mpa - outletLoss(own.meanV) * own.steamKgPerS * Math.abs(own.steamKgPerS)], [`${name}.feedFlow`, own.feedKgPerS], [`${name}.missingSteam`, own.feedKgPerS - metered],
+        [`${name}.steamTemperature`, steamC(generator)], [`${name}.waterForSteam`, own.feedKgPerS > 0.2 && steamC(generator) < boilingC(generator.mpa) + valueOf('steamMarginK')], [`${name}.pressure`, generator.mpa - outletLoss(own.meanV) * own.steamKgPerS * Math.abs(own.steamKgPerS)], [`${name}.feedFlow`, own.feedKgPerS], [`${name}.missingSteam`, own.feedKgPerS - metered], [`${name}.unexplainedLoss`, laidToValve ? 0 : own.feedKgPerS - metered],
         [`${name}.steamFlow`, metered], [`${name}.feedValvePosition`, travel(unit.feedValve)], [`${name}.steamValvePosition`, 100 * unit.steamValve], [`${name}.safetyValveOpen`, unit.safetyOpen || safetySticks], [`${name}.safetyValveStuck`, (unit.safetyOpen || safetySticks) && generator.mpa < safetyShutsMpa - 0.3],
       ]
     })),

@@ -2,7 +2,7 @@ import type { Condition } from '../plant-kit.ts'
 import { afterTripProcedures, celsius, feeding, heatersAgainstAir, leadStateList, leadStates, partTooHot } from './after-trip.ts'
 import { all, any, is, not, reads } from './conditions.ts'
 import { pairs, units, unitsOf } from './graph.ts'
-import { valueOf } from './values.ts'
+import { missingSteamKgPerS, valueOf } from './values.ts'
 
 // Every alarm and trip of the unit, in one list: the calculation has no trip of its own. The list is judged after each
 // step of 0.1 s, so the first cause is right to a step.
@@ -171,9 +171,11 @@ export const lfrAutomation = {
     reactorTrip('vacuum', 'Condenser vacuum lost', 'The turbine has tripped and the bypass is shut: the steam has no way out.', 0, all(atPower, reads('COND.pressure', '>', valueOf('condenserTripPa')), reads('CORE.tripOrder', '==', false))),
 
     // Feedwater that does not come back as steam names the unit. In quick changes the two differ in any unit, so the gas has to say it too.
+    // A unit can lose steam for another reason that its own switches show: its safety valve stands open, or its feedwater valve does not
+    // follow. With a tube broken elsewhere the gas would name such a unit too, so its loss does not count while another unit is sought (steam.ts).
     ...units.map(unit => ({
       id: `tube-broken-${unit}`, label: `Steam generator ${unit} isolated: a tube is broken`, ruleClass: 'protection', delayMs: 1_000,
-      condition: all(reads(`SG${unit}.missingSteam`, '>', valueOf('steamFlowKgPerS') / 80), reads('VESSEL.coverGasPressure', '>', pa('coverGasHighMpa'))), 
+      condition: all(reads(`SG${unit}.unexplainedLoss`, '>', missingSteamKgPerS), reads('VESSEL.coverGasPressure', '>', pa('coverGasHighMpa'))),
       // Both switches go with it, so that nobody reads "run" on a pump that stands, or "in service" on a unit that is shut off.
       effects: [writes('break-order', `SG${unit}.tubeBreak`), writes('pump-stops', `LP${unit}.run`, false), writes('isolates', `SG${unit}.isolate`)],
     })),

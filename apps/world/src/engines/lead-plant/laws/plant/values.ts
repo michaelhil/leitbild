@@ -213,3 +213,5 @@ export const plantValues = {
 export type PlantValueName = keyof typeof plantValues
 /** A value by its name. */
 export const valueOf = (name: PlantValueName): number => plantValues[name].value
+/** More feedwater into a steam generator than steam out of it, by so much: it loses steam somewhere. An eightieth of all steam, a tenth of its own. */
+export const missingSteamKgPerS = valueOf('steamFlowKgPerS') / 80

@@ -38,7 +38,7 @@ const pressed: ReadonlySet<string> = new Set(lfrControls.filter(control => contr
 const LABELS: { readonly [kind: string]: { readonly [reading: string]: string } } = {
   lfrSteamGenerator: {
     leadOutletTemperature: 'Lead leaving it', feedHeldShut: 'Feedwater valve held shut by cold lead', valveStuck: 'Feedwater valve does not follow',
-    stuckBehindSecond: 'Feedwater valve stuck with the second one shut', waterForSteam: 'Water leaves it instead of steam', missingSteam: 'Water lost between feedwater and steam',
+    stuckBehindSecond: 'Feedwater valve stuck with the second one shut', waterForSteam: 'Water leaves it instead of steam', missingSteam: 'Water lost between feedwater and steam', unexplainedLoss: 'Water lost that no valve of its own explains',
   },
   lfrSteamGeneratorPair: { leadOutletTemperature: 'Coldest lead leaving them' },
   lfrValve: { position: 'Feedwater valves open', flow: 'Feedwater flow' },
