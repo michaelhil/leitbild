@@ -58,3 +58,11 @@ h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 .lines .undone { color: var(--quiet); }
 .lines { display: grid; gap: 6px; list-style: none; font-size: 12px; overflow-wrap: anywhere; }
 summary { cursor: pointer; } details[open] > summary { margin-bottom: 6px; }
+/* Under a finger all that is pressed on the page of a session is 44 pixels high, whatever a panel says of itself: hence `.page` three times. */
+@media (pointer: coarse) {
+  .page.page.page :is(button:not(.mark, [class*='maplibregl']), select, input:not([type='checkbox'], [type='radio'], [type='range']), summary, label:has(> [type='checkbox'], > [type='radio'])) { min-height: 44px; }
+  .page.page.page summary { padding-block: 12px; box-sizing: border-box; }
+  .page.page.page :is([type='checkbox'], [type='radio']) { width: 22px; height: 22px; min-height: 0; }
+  /* A mark stays as small as it is drawn, and is pressed around it. */
+  .mark:not(.dot)::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; } .mark.small:not(.dot)::before { inset: -14px; }
+}
