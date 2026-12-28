@@ -68,9 +68,7 @@ test('the mark of a unit and of a call has a sign for all it can do, and a site 
 })
 
 test('what the engine suggests for a call is sent as it is told, and the units that serve stand first with their time', async () => {
-  const { act, at } = await start('halden-emergency', '/instructor'), CALL = '/exercise/calls/tistedal-fall', answer = await act(CALL, 'suggest')
-  if (!answer.done) throw new Error(answer.why)
-  const offers = offersFrom(answer.tells), [first] = offers.suggested, name = (one: string) => ({ name: one })
+  const { act, at } = await start('halden-emergency', '/instructor'), CALL = '/exercise/calls/tistedal-fall', offers = offersFrom((await at(CALL))['would send']), [first] = offers.suggested, name = (one: string) => ({ name: one })
   expect(offers.suggested).toHaveLength(1)
   expect(typeof offers.of.get(first!)?.seconds).toBe('number')
   const others = [...offers.of].filter(([one, { serves }]) => serves && one !== first).map(([one]) => one)
@@ -78,24 +76,27 @@ test('what the engine suggests for a call is sent as it is told, and the units t
   expect(bestFirst([name('/unknown'), ...others.map(name), name(first!)], offers).at(-1)).toEqual({ name: '/unknown' })
   expect(await act(CALL, 'send', { units: offers.suggested })).toMatchObject({ done: true })
   expect(await at(first!)).toMatchObject({ call: CALL })
+  // At once, and with no time gone: nothing more is to be sent, and the action tells the same as the variable.
+  expect(offersFrom((await at(CALL))['would send']).suggested).toEqual([])
+  expect(await act(CALL, 'suggest')).toMatchObject({ done: true, told: offersFrom((await at(CALL))['would send']).says })
 })
 test('where the desk finds out for itself what a call needs, the units proposed for its kind are sent as they are told', async () => {
-  const { session, act, look } = await start('fire-desk', '/instructor')
+  const { session, act, look, at } = await start('fire-desk', '/instructor')
   await session.pass(300)
   const { contains = {} } = (await look('/exercise/calls')).seen as unknown as Seen, CALL = `/exercise/calls/${Object.keys(contains)[0]!}`
   expect(await act(CALL, 'suggest')).toMatchObject({ done: false })
+  // Before it has a kind nothing is told that would say what it needs.
+  expect((await at(CALL))['would send'] ?? null).toBeNull()
   expect(await act(CALL, 'set kind', { kind: 'car-fire' })).toMatchObject({ done: true })
-  const answer = await act(CALL, 'propose')
-  if (!answer.done) throw new Error(answer.why)
-  const { suggested } = offersFrom(answer.tells)
+  const { suggested } = offersFrom((await at(CALL))['would send'])
   expect(suggested).toHaveLength(1)
   expect(await act(CALL, 'send', { units: suggested })).toMatchObject({ done: true })
 })
 test('of two that serve the nearer stands first, one that does not serve last with the reason, and nothing told is nothing offered', () => {
-  const offers = offersFrom({ units: [{ name: '/b', seconds: 200 }], instead: [{ need: 'trucks', units: [{ name: '/c', seconds: 90 }, { name: '/d', why: 'no road leads there' }] }], not: [{ name: '/a', why: 'payload 300, needs 500' }] })
+  const offers = offersFrom({ says: 'Send B.', units: [{ name: '/b', seconds: 200 }], others: [{ name: '/c', seconds: 90 }, { name: '/d', why: 'no road leads there' }], not: [{ name: '/a', why: 'payload 300, needs 500' }] })
   expect(bestFirst(['/a', '/x', '/d', '/b', '/c'].map(name => ({ name })), offers).map(({ name }) => name)).toEqual(['/c', '/b', '/d', '/x', '/a'])
   expect([offers.of.get('/a'), offers.of.get('/d')]).toEqual([{ serves: false, why: 'payload 300, needs 500' }, { serves: true, why: 'no road leads there' }])
-  expect(offersFrom(undefined)).toEqual({ suggested: [], of: new Map() })
+  expect(offersFrom(undefined)).toEqual({ says: '', suggested: [], of: new Map() })
   const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
   expect([isFree(unit({ does: 'returning', call: null, load: {} })), isFree(unit({ call: '/c' })), isFree(unit({ load: { acute: 1 } })), isFree(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
 })
@@ -146,9 +147,8 @@ test('one line counts the open calls by how far they are, the longest wait, the 
 })
 
 test('the list says of a unit how soon it is there, or why it does not come into question, as the engine told it', async () => {
-  const { act } = await start('supply-run', '/instructor'), answer = await act('/exercise/calls/sports-hall-tank', 'suggest')
-  if (!answer.done) throw new Error(answer.why)
-  const { suggested, of } = offersFrom(answer.tells), light = offerInWords(of.get('/exercise/truck-1'), 'Truck 1')
+  const { at } = await start('supply-run', '/instructor')
+  const { suggested, of } = offersFrom((await at('/exercise/calls/sports-hall-tank'))['would send']), light = offerInWords(of.get('/exercise/truck-1'), 'Truck 1')
   expect(suggested).toEqual(['/exercise/truck-4'])
   expect(offerInWords(of.get('/exercise/truck-4'), 'Truck 4')).toMatch(/^, there in \d+ (s|min)$/)
   expect(light).toMatch(/^, does not come into question: payload .*300.*1,?000/)

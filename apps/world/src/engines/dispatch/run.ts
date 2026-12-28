@@ -22,7 +22,10 @@ export type Run = {
   /** The components the run is in step with, by their full names, each with what it said. */
   readonly said: ReadonlyMap<string, Named<Data>>
   readonly moves: readonly string[]
+  /** What would be sent to each open call, by the law's own name for it, and under which `sign` it was worked out (advice.ts). */
+  readonly advised: Readonly<Record<string, Advised>>
 }
+export type Advised = { readonly sign: string; readonly tells: Data }
 
 export const BY_THE_SCENARIO: EngineActor = { by: 'the scenario', commandable: commandsEveryUnit }
 /** Why the law refuses, without its own code of why. */
@@ -87,7 +90,7 @@ export const inStep = (run: Run | undefined, read: Read): Run | string => {
     if (gone.length > 0) law = removeRecords(law, new Set(gone)).state
     law = { ...law, catalog: createCatalog(setup.config), sides: setup.sides }
     law = calls(units(law, setup), setup, { made }, run?.said, read)
-    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves }
+    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves, advised: run?.advised ?? {} }
   } catch (fault) { return (fault as Error).message }
 }
 
@@ -120,12 +123,12 @@ export const takenIn = (run: Run, read: Read): { readonly run: Run; readonly req
 }
 
 type Left = {
-  readonly time: number; readonly orders: number; readonly made: Made; readonly units: readonly UnitRecord[]; readonly calls: readonly TaskRecord[]; readonly motion: readonly (readonly [string, UnitMotion])[]
+  readonly time: number; readonly orders: number; readonly made: Made; readonly advised: Run['advised']; readonly units: readonly UnitRecord[]; readonly calls: readonly TaskRecord[]; readonly motion: readonly (readonly [string, UnitMotion])[]
   readonly combat: { readonly [part in Exclude<keyof CombatState, 'cycleMs'>]: readonly (readonly [string, unknown])[] } & { readonly cycleMs?: number }
 }
 /** The run as data, for the variable that only this engine reads. */
-export const leftOf = ({ law, made, orders }: Run): Data => JSON.parse(JSON.stringify({
-  time: law.timeMs, orders, made, units: [...law.units.values()], calls: [...law.tasks.values()], motion: [...law.motion],
+export const leftOf = ({ law, made, orders, advised }: Run): Data => JSON.parse(JSON.stringify({
+  time: law.timeMs, orders, made, advised, units: [...law.units.values()], calls: [...law.tasks.values()], motion: [...law.motion],
   combat: { ...(law.combat.cycleMs === undefined ? {} : { cycleMs: law.combat.cycleMs }), tracks: [...law.combat.tracks], sightings: [...law.combat.sightings], units: [...law.combat.units], serials: [...law.combat.serials] },
 } satisfies Left)) as Data
 
@@ -140,7 +143,7 @@ export const goesOn = (kept: Data, read: Read): Run | string => {
       combat: { ...(cycleMs === undefined ? {} : { cycleMs }), tracks: new Map(combat.tracks), sightings: new Map(combat.sightings), units: new Map(combat.units), serials: new Map(combat.serials) } as CombatState,
     }
     // Not in step yet with anything: what was changed since it was kept is laid over it at once.
-    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [] }, read)
+    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [], advised: left.advised }, read)
   } catch (fault) { return (fault as Error).message }
 }
 export const isUnit = (read: Read, name: string): boolean => read.component(name)?.ofs.includes(UNIT) === true

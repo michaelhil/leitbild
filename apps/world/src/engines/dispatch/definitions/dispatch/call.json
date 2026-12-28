@@ -40,6 +40,10 @@
       "sort": "data",
       "means": "What it needs, under \"list\": \"what\", how many (\"count\"), and how many of them are \"sent\", \"there\" and \"done\". Not set where the dispatch hides it."
     },
+    "would send": {
+      "sort": "data",
+      "means": "What the engine would send now, as \"suggest\" tells it, or \"propose\" where the desk finds out for itself what a call needs: \"says\" in words, \"units\" the free units it would send, \"others\" that would serve too, each with the \"seconds\" it needs or \"why\" none are known, and \"not\": free units that would not serve, and \"why\". Worked out when the call comes or changes and when a unit becomes free or busy, with the times as they were then. Not set: nothing is proposed yet."
+    },
     "told advice": { "sort": "text", "means": "The advice written for it, once it has come." },
     "advice followed": { "sort": "true or false", "means": "Whether what was sent is what that advice said." },
     "may be asked": { "sort": "data", "means": "The questions that can still be asked on it, under \"list\": the \"id\" and the \"text\" of each." },

@@ -1,44 +1,26 @@
 <script lang="ts">
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
-  import { untrack } from 'svelte'
   import type { PanelGiven } from '../../views/panel.ts'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
   import { type Call, carriesOf, doesOf, inMinutes, isFree, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
-  /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What to send
-   *  is asked as soon as the call is open, and what the engine suggests is chosen already: one press sends it. */
+  /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What the
+   *  engine tells it would send is chosen until a hand chooses otherwise: one press sends it. */
   const { call, units, said, given }: { call: Call; units: readonly Unit[]; said: Said; given: PanelGiven } = $props()
   const is = $derived(call.is), needs = $derived(listIn<{ what: string; count: number; sent: number; there: number; done: number }>(is.needs)), names = (x: unknown): readonly string[] => (Array.isArray(x) ? x.map(String) : [])
   const sendable = $derived(units.filter(unit => unit.moves && unit.is.does !== 'destroyed' && unit.is.call !== call.name))
-  let chosen = $state.raw<readonly string[]>([]), told = $state(''), why = $state(''), advised = $state(''), offers = $state.raw(offersFrom(undefined)), isSending = $state(false), byHand = false
+  let byHand = $state.raw<readonly string[]>(), told = $state(''), why = $state(''), isSending = $state(false)
+  const offers = $derived(offersFrom(is['would send'])), suggested = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && isFree(unit)).map(({ name }) => name)), chosen = $derived(byHand ?? suggested)
   const busy = $derived(sendable.find(unit => chosen.includes(unit.name) && !isFree(unit))), closed = $derived(is.does === 'closed')
   const may = (action: string): boolean => given.may(call.name, action)
   const tell = async (action: string, sent?: Named<Data>): Promise<Answer> => { const answer = await given.request(call.name, action, sent); told = answer.done ? answer.told ?? '' : ''; return answer }
   const send = async (when?: 'now' | 'after'): Promise<void> => {
     const drops = when === 'now' ? busy?.is.call : undefined
     isSending = true
-    try { if ((await tell('send', { units: chosen, ...(when === undefined ? {} : { when }), ...(typeof drops === 'string' ? { drops } : {}) })).done) chosen = [], byHand = false } finally { isSending = false }
+    try { if ((await tell('send', { units: chosen, ...(when === undefined ? {} : { when }), ...(typeof drops === 'string' ? { drops } : {}) })).done) byHand = undefined } finally { isSending = false }
   }
-  /** Whom to ask what to send: by its needs, or where the desk finds those out for itself by the kind it was given. */
-  const asks = $derived(closed || !may('send') ? undefined : said.suggests && may('suggest') ? 'suggest' : is.kind && may('propose') ? 'propose' : undefined)
-  let last = 0
-  /** What is suggested is chosen in the list, but for what a hand chose there since. */
-  const suggest = async (action: 'suggest' | 'propose'): Promise<void> => {
-    const now = last += 1, answer = await given.request(call.name, action)
-    if (now !== last) return
-    advised = answer.done ? answer.told ?? '' : '', offers = offersFrom(answer.done ? answer.tells : undefined)
-    if (!byHand) chosen = offers.suggested.filter(name => sendable.some(unit => unit.name === name))
-  }
-  /** It is asked again when the call has other units or another kind, and when one that was suggested is free no more. */
-  const asked = $derived(asks === undefined ? '' : [asks, is.kind, ...names(is.there), ...names(is['on the way'])].join(' ')), gone = $derived(sendable.filter(unit => offers.suggested.includes(unit.name) && !isFree(unit)).map(({ name }) => name).join(' '))
-  let hadAsked = '', hadGone = ''
-  $effect(() => {
-    const action = asks, isNew = asked !== hadAsked, isGone = gone !== '' && gone !== hadGone
-    hadAsked = asked, hadGone = gone
-    if (action !== undefined && (isNew || isGone)) untrack(() => { void suggest(action) })
-  })
   const wait = $derived(waitOf(call, given.time)), labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
-  const mark = (name: string): void => { byHand = true, chosen = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
+  const mark = (name: string): void => { byHand = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
 </script>
 
 <section aria-label={call.label}>
@@ -56,7 +38,8 @@
       <label>What it is <select value={said.kinds.find(({ label }) => label === is.kind)?.id ?? ''} onchange={event => tell('set kind', { kind: event.currentTarget.value })}><option value="" disabled>Not said yet</option>{#each said.kinds as kind (kind.id)}<option value={kind.id}>{kind.label}</option>{/each}</select></label>
     {/if}
     {#if may('send')}
-      {#if advised}<p class="quiet" aria-live="polite">{advised}</p>{/if}
+      {#if offers.says}<p class="quiet">{offers.says}</p>{/if}
+      {#if byHand !== undefined && suggested.length > 0}<button type="button" onclick={() => { byHand = undefined }}>Choose what is suggested</button>{/if}
       <fieldset><legend>{said.word('units', 'Units')}</legend>
         {#each bestFirst(sendable, offers) as unit (unit.name)}<label class="unit"><input type="checkbox" checked={chosen.includes(unit.name)} onchange={() => mark(unit.name)} /> {unit.label} {#if carriesOf(unit, said)}<span>{carriesOf(unit, said)}</span>{/if} <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is['free at'] === 'number'}, free in {inMinutes(Number(unit.is['free at']) - given.time)}{/if}{offerInWords(offers.of.get(unit.name), unit.label)}</span></label>{:else}<p class="quiet">There is no unit to send.</p>{/each}
       </fieldset>
