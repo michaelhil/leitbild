@@ -34,8 +34,8 @@ test('what was sent where is said in short, with how long it takes; a refusal an
   expect([sentInWords(sent, 120), sentInWords(sent, 560), sentInWords(sent, 600)]).toEqual(['D 1 flies to this place, there in 8 min', 'D 1 flies to this place, there in 40 s', undefined])
   // Nothing changed of the time: it is the one it said already. And a way that names no time says none, however long ago it was.
   expect(sentBy(way, sender, { done: true }, 'D 1', 'F')).toEqual({ says: 'D 1 flies to F', arrives: 100 })
-  expect(sentInWords(sentBy({ says: 'Fly', sent: {}, done: '{this} flies later' }, sender, { done: true }, 'D 1', 'F')!, 9000)).toBe('D 1 flies later')
-  expect([sentBy(way, sender, { done: false, why: 'No.', instead: 'Wait.', because: 'engine' }, 'D 1', 'F'), sentBy({ says: 'Fly', sent: {} }, sender, { done: true }, 'D 1', 'F')]).toEqual([undefined, undefined])
+  expect(sentInWords(sentBy({ done: '{this} flies later' }, sender, { done: true }, 'D 1', 'F')!, 9000)).toBe('D 1 flies later')
+  expect([sentBy(way, sender, { done: false, why: 'No.', instead: 'Wait.', because: 'engine' }, 'D 1', 'F'), sentBy({}, sender, { done: true }, 'D 1', 'F')]).toEqual([undefined, undefined])
 })
 test('what takes the last back is there while the component says that it can be, and it may be requested', () => {
   const back = { action: 'land', if: ['can turn'], says: 'Take it back', done: '{this} turns back' }, able: Definition = { ...drone, visuals: { map: { pointing: { ...drone.visuals!.map!.pointing as object, back } } } } as unknown as Definition
