@@ -1,0 +1,36 @@
+# What is seen through the windows and from the driver's seat. All of it our own judgement of what such a car has.
+[room]
+floor = { value = [-0.895, 2.149, -0.771, 0.771, 0.266, 0.295], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: floor: from and to in x, y and height." }
+doors = { value = [0.091, 1.875, 0.756, 0.824, 0.295, 0.9], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: inner side of the left doors." }
+tunnel = { value = [[0.229, 1.784, -0.125, 0.125, 0.295, 0.527], [0.869, 1.326, -0.106, 0.106, 0.527, 0.624]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: console between the seats, its armrest." }
+boot = { value = [-0.876, -0.151, -0.694, 0.694, 0.295, 0.886], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the boot's closed boxes, seen as one block up to the belt." }
+dash = { value = [[1.701, 0.547, 0.03], [1.756, 0.799, 0.05], [1.848, 0.881, 0.05], [2.104, 0.871, 0.02], [2.104, 0.382, 0.02], [1.829, 0.382, 0.04]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: section of the dashboard: x, height, corner." }
+dash_wide = { value = 0.756, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width." }
+cluster = { value = [0.356, 0.165, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: housing of the instruments behind the wheel: its middle on the left, half width, thickness of its cheeks." }
+cluster_hood = { value = [[1.765, 0.75], [1.727, 0.781], [1.774, 0.892], [1.724, 0.913], [1.733, 0.925, 0.006], [1.857, 0.917, 0.02], [1.902, 0.866], [1.902, 0.75]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: that housing seen from the side: x, height, corner. Its hood stays under the driver's view of the road." }
+cluster_cheek = { value = [[1.77, 0.75], [1.72, 0.777], [1.712, 0.915, 0.006], [1.784, 0.915], [1.784, 0.75]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its two cheeks, seen the same way." }
+dials_foot = { value = [1.727, 0.781], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower edge of the face on which the dials lie." }
+dials_lean = { value = 65.9, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far that face leans from lying flat: square to the driver's look." }
+dials = { value = [[0.078, 0.062, 0.046, 2.356, 9], [-0.078, 0.062, 0.046, 2.356, 9], [0, 0.088, 0.022, 1.571, 5], [0, 0.036, 0.022, 0.785, 5]], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two large dials at rest and two small ones between them: aside, up along the face, radius, which way the hand points in radians, marks of the scale. Seen between hub and rim of the steering wheel." }
+dial = { value = [0.004, 0.003, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of a dial's bright rim, how far its face stands out, width of its hand." }
+scale = { value = [2.356, 0.16, 0.0018], unit = "1", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a dial's scale: how far to each side of upright it goes, in radians; length of a long mark as a share of the dial's radius, width. No figures." }
+ledge = { value = [0.761, 0.015, 0.032, 2.012, 0.866, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what closes the dashboard to the windscreen: half width, how far up the glass and how far within it that begins, x and height of its other edge, which lies in the dashboard, thickness." }
+edge = { value = 0.02, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: broken edges." }
+[seat]
+at = { value = [1.098, 0.356], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the back of a front seat meets its cushion; the right one mirrored." }
+cushion = { value = [0.5, 0.5, 0.17, 0.392], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, width, height, and its underside above the ground." }
+back = { value = [0.13, 0.48, 0.62, 0.489], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness, width, height, foot above the ground." }
+head = { value = [0.09, 0.26, 0.17, 1.08], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: headrest, the same." }
+lean = { value = 18, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the back leans." }
+round = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounded edges." }
+rear = { value = [0.274, 1.214, 0.27], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rear bench: x of its back, width, and how far its headrests stand from the middle." }
+[wheel_in_hand]
+at = { value = [1.555, 0.356, 0.803], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the steering wheel." }
+lean = { value = 66, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far its axis leans back from upright." }
+rim = { value = [0.178, 0.015], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius to the middle of the rim, radius of the rim." }
+hub = { value = [0.068, 0.045, 0.032, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and depth of the hub, width and thickness of the three spokes." }
+faces = { value = [32, 8], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the wheel and round the rim." }
+[eye]
+at = { value = [1.162, 0.356, 1.11], unit = "m", range = 0.05, fact = ["", "", "eye-height"], label = "Eye of a driver of middle size", class = "assumed", basis = "convention", tier = "critical", evidence = "Own estimate; over the seat." }
+across = { value = 85, unit = "deg", label = "Picture from the driver's seat, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "As in the ambulance: road, dashboard and mirror are in it." }
+high = { value = [48, 62], unit = "deg", label = "Picture from the driver's seat, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most." }
