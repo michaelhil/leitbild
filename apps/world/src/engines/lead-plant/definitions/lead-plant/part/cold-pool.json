@@ -6,6 +6,8 @@
   "variables": {
     "temperature": { "means": "Lead temperature.", "sort": "number", "unit": "K" },
     "level": { "means": "Lead level.", "sort": "number", "unit": "%" },
+    "lead-between-walls": { "means": "Lead between the vessel's walls.", "sort": "true or false" },
+    "gap-level": { "means": "Lead between the walls, over the vessel's lowest point.", "sort": "number", "unit": "m" },
     "bottom-temperature": { "means": "Lead at the bottom of the pool.", "sort": "number", "unit": "K" },
     "standing-temperature": { "means": "Lead above the pump outlets.", "sort": "number", "unit": "K" },
     "bottom-off-pool": { "means": "Bottom of the pool, how far from the cold pool.", "sort": "number", "unit": "dK" },
@@ -31,6 +33,8 @@
         "label": "label",
         "lead temperature": "temperature",
         "lead level": "level",
+        "lead-between-walls": "lead-between-walls",
+        "gap-level": "gap-level",
         "bottom-temperature": "bottom-temperature",
         "standing-temperature": "standing-temperature",
         "bottom-off-pool": "bottom-off-pool",

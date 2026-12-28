@@ -448,6 +448,24 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-cladding-hot", "label": "Fuel cladding hot", "priority": "warning", "part of": "Lead circuit", "about": "../plant/core" }
     },
+    "alarm-lead-between-walls": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-lead-between-walls",
+        "label": "Lead between the vessel's walls",
+        "priority": "warning",
+        "part of": "Lead circuit",
+        "about": "../plant/cold"
+      }
+    },
+    "alarm-level-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-level-low", "label": "Lead level low", "priority": "caution", "part of": "Lead circuit", "about": "../plant/hot" }
+    },
+    "alarm-level-very-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-level-very-low", "label": "Lead level very low", "priority": "warning", "part of": "Lead circuit", "about": "../plant/hot" }
+    },
     "alarm-tube-broken-1": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-tube-broken-1", "label": "SG 1 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg1" }

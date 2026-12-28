@@ -141,13 +141,13 @@ test('the controls panel offers every control of the plant once, in its groups, 
   expect((await drawn('lead-controls', { ...after, definitions: new Map(after.definitions).set(plant.of!, bare) }, UNIT)).words).not.toContain('Hot or frozen')
 }, 60_000)
 
-test('the instructor\'s window lists all 48 events in their six groups, requests the action of each, and says what the unit answered', async () => {
+test('the instructor\'s window lists all 49 events in their six groups, requests the action of each, and says what the unit answered', async () => {
   expect(EVENT_GROUPS.map(({ title }) => title)).toEqual(Object.values(lfrEventGroups))
-  expect(EVENT_GROUPS.map(({ rows }) => rows.length)).toEqual([6, 11, 2, 2, 5, 2])
+  expect(EVENT_GROUPS.map(({ rows }) => rows.length)).toEqual([6, 12, 2, 2, 5, 2])
   const faults = EVENT_GROUPS.flatMap(({ rows }) => rows.map(({ event }) => event.id)), backs = EVENT_GROUPS.flatMap(({ rows }) => rows.flatMap(({ back }) => back?.id ?? []))
   expect(faults).toEqual(lfrEvents.filter(event => 'group' in event).map(({ id }) => id))
   expect([...new Set([...faults, ...backs])].sort()).toEqual(lfrEvents.map(({ id }) => id).sort())
-  expect([lfrEvents.length, faults.length, new Set(backs).size]).toEqual([48, 28, 20])
+  expect([lfrEvents.length, faults.length, new Set(backs).size]).toEqual([49, 29, 20])
 
   const one = await running(), page = await pageOf(one), events = page.all.get(EVENTS)!
   expect([...events['may be requested'] ?? []].sort()).toEqual(lfrEvents.map(({ id }) => id).sort())
