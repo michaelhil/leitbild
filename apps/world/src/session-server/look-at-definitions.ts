@@ -41,8 +41,12 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
     all = all.filter(definition => { const text = wordsOf(definition); return words.every(each => text.includes(each)) })
     if (all.length === 0) return { done: true, seen: [], told: `No definition for you has ${words.length > 1 ? 'all these words' : 'this word'}. Look for fewer, or for another.` }
   } else if (name === undefined) {
-    const firsts = [...new Set(all.map(definition => plain(definition).split('/')[0]!))]
-    return { done: true, seen: await Promise.all(firsts.map(async first => { const one = all.find(each => plain(each) === first); return one === undefined ? { name: first } : listedAs(one, first) })) }
+    const firsts = new Map<string, Definition | undefined>()
+    for (const definition of all) {
+      const [first = '', ...rest] = plain(definition).split('/')
+      if (rest.length === 0 || !firsts.has(first)) firsts.set(first, rest.length === 0 ? definition : undefined)
+    }
+    return { done: true, seen: await Promise.all([...firsts].map(([first, one]) => (one === undefined ? { name: first } : listedAs(one, first)))) }
   }
   if (name !== undefined && all.length === 0) return noDefinition(name)
   const left = sent.after === undefined ? all : all.filter(definition => plain(definition) > sent.after!), told = left.slice(0, listed)
