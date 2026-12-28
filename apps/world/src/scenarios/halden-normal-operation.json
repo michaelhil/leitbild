@@ -97,6 +97,7 @@
       "of": "tools/moments",
       "parameters": { "role": "engine-desk" },
       "contains": {
+        "speed": { "of": "tools/moments/speed" },
         "shower-crosses": {
           "of": "tools/moment",
           "parameters": {
