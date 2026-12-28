@@ -35,6 +35,8 @@ export const READS_THE_CLOCK: ReadonlyArray<string> = [
   'apps/agents/src/core/calculations/script-runner.test.ts',
   'apps/agents/src/core/people/people-directory.test.ts',
   'apps/planning/src/solve/',                                        // a plan is the best one found before its deadline
+  'apps/world/src/session-server/test/begins.test.ts',                // an engine's start is held to its real seconds
+  'apps/world/src/session-server/test/start-beside.test.ts',          // a session keeps its time while another starts
   'apps/world/tests/scene-roles-access.test.ts',
   'apps/world/tests/scene-wait.test.ts',
   'apps/world/tests/electric-grid-ac-flow.test.ts',
