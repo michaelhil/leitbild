@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import type { Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf } from '../scenario/pointing.ts'
-import { legendOf, stateOf } from '../scenario/states.ts'
+import { eachOnce, legendOf, stateOf } from '../scenario/states.ts'
 
 const visual = { symbol: 'lamp', shows: { state: 'is' }, states: {
   burns: { says: 'Lamp burns', sign: '●', colour: '#8a5a00' }, flickers: { says: 'Lamp burns', sign: '●', colour: '#8a5a00' }, dark: { says: 'Lamp is dark', sign: '○', colour: '#4a4f57', over: true } } } as unknown as Visual
@@ -17,6 +17,10 @@ test('the page explains the signs that are on the map, each once, in the order o
   expect(legendOf([told('dark'), told('flickers'), told('burns'), told()]).map(({ says }) => says)).toEqual(['Lamp burns', 'Lamp is dark'])
   expect(legendOf([told('burns')]).map(({ says }) => says)).toEqual(['Lamp burns'])
   expect(legendOf([{ visual: {}, follows: {} }])).toEqual([])
+})
+test('what two drawings explain alike is explained once, and the rings of the sides come last', () => {
+  const ofSide = (state?: string) => ({ visual, follows: { ...told(state).follows, side: 'Red', 'side colour': '#dc2626' } }), marks = legendOf([ofSide('burns')]), contacts = legendOf([ofSide('dark')])
+  expect(eachOnce([...marks, ...contacts]).map(({ says }) => says)).toEqual(['Lamp burns', 'Lamp is dark', 'Side: Red'])
 })
 test('one that is over is sent nowhere, and nothing is sent to it', () => {
   const its: Definition = { form: 'definition/1', name: 'try/lamp', means: 'A lamp.', actions: { go: { means: 'Go.', with: { to: { sort: 'name', means: 'Where to.' } } } },

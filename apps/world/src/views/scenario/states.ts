@@ -27,9 +27,13 @@ export const sideOf = ({ follows: { side, 'side colour': colour } }: Pick<Told, 
 /** What the signs that are on the map now mean: each once, those of one visual in the order in which it says them. The rings of the sides
  *  come last: a sign with nothing in it is a ring. */
 export const legendOf = (all: readonly Told[]): readonly State[] => {
-  const now = new Set(all.map(stateOf)), found = new Map<string, State>()
-  for (const visual of new Set(all.map(one => one.visual))) for (const state of Object.values(statesIn(visual)))
-    if (now.has(state)) found.set(`${state.sign} ${state.colour} ${state.says}`, state)
-  for (const its of all.map(sideOf)) if (its !== undefined) found.set(` ${its.colour} ${its.side}`, { says: `Side: ${its.side}`, sign: '', colour: its.colour })
-  return [...found.values()]
+  const now = new Set(all.map(stateOf)), found: State[] = []
+  for (const visual of new Set(all.map(one => one.visual))) found.push(...Object.values(statesIn(visual)).filter(state => now.has(state)))
+  for (const its of all.map(sideOf)) if (its !== undefined) found.push({ says: `Side: ${its.side}`, sign: '', colour: its.colour })
+  return eachOnce(found)
+}
+/** Signs of several drawings together: two may explain the same one, as the side of a unit and that of a contact. The rings stay last. */
+export const eachOnce = (all: readonly State[]): readonly State[] => {
+  const found = [...new Map(all.map(state => [`${state.sign} ${state.colour} ${state.says}`, state])).values()]
+  return [...found.filter(({ sign }) => sign !== ''), ...found.filter(({ sign }) => sign === '')]
 }

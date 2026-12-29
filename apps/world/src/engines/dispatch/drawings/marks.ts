@@ -24,9 +24,9 @@ export const draw: DrawingCode = (ground, chosen) => {
     show: ({ name, visual, follows, means }, pointed) => {
       const now = new Set<string>()
       for (const [i, one] of marksIn(follows.marks).entries()) {
-        const key = String(one.number ?? one.label ?? i), drawing = drawn.get(key) ?? plain(ground, chosen), { lon, lat, label } = one
+        const key = String(one.number ?? one.label ?? i), drawing = drawn.get(key) ?? plain(ground, chosen), { lon, lat } = one
         now.add(key), drawn.set(key, drawing)
-        drawing.show({ name: `${name}: ${label ?? key}`, visual, means, at: { lon, lat }, follows: followsOf(one, visual) }, pointed)
+        drawing.show({ name: `${name}: ${key}`, visual, means, at: { lon, lat }, follows: followsOf(one, visual) }, pointed)
       }
       for (const [key, drawing] of drawn) if (!now.has(key)) drawing.takeAway(), drawn.delete(key)
     },
