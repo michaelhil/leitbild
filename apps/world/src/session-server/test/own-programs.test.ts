@@ -1,5 +1,6 @@
 // The programs that the code of engines starts by itself: so many at once over the whole server, counted, and none left behind.
 import { afterEach, beforeEach, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Engine, readOf } from '@leitbild/scenario'
@@ -77,7 +78,9 @@ export const engine = () => ({
   }),
 })`
 const read = () => readOf('/it', { '/it': { parameters: {}, variables: {} } }, {})
-const isThere = (id: number): boolean => { try { process.kill(id, 0); return true } catch { return false } }
+/** Whether a program runs. Linux keeps the number of one that has ended until whoever started it has asked how; a worker that was stopped never asks. */
+const isEnded = (id: number): boolean => { try { return /^State:\s+[ZX]/m.test(readFileSync(`/proc/${id}/status`, 'utf8')) } catch { return false } }
+const isThere = (id: number): boolean => { try { process.kill(id, 0); return !isEnded(id) } catch { return false } }
 const isGone = async (id: number): Promise<boolean> => { for (let i = 0; i < 200 && isThere(id); i += 1) await Bun.sleep(10); return !isThere(id) }
 /** The code as the server starts it, and the numbers of the programs that were told. */
 const started = async (own: OwnProgramsHere, has: number): Promise<{ readonly code: InWorker; readonly told: number[] }> => {
