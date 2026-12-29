@@ -5,7 +5,7 @@ import { geoPointFromLonLat, type GeoJsonPoint } from '../../core/model/index.ts
 import type { FieldworkConfig, TaskTemplate, UnitProperty, UnitType } from '../../plugins/fieldwork/config-schema.ts'
 import type { PropertyValue } from '../../plugins/fieldwork/engine/model.ts'
 
-export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls'
+export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls', CONTACTS = 'dispatch/contacts'
 
 /** The words of a unit that the law judges it by. Whatever else a definition adds is a property of its own, such as its water. */
 const WORDS = ['icon', 'tags', 'public', 'mobility-mode', 'speed-factor', 'speed', 'mobilize-time', 'provides', 'on-scene-time', 'carry-capacity', 'carry-classes', 'accepts', 'slots',
@@ -149,8 +149,13 @@ export const setupOf = (read: Read): Setup | string => {
   return { config, sides, units: unitsSaid, calls: callsSaid }
 }
 
+const firstIn = (read: Read, around: string, definition: string): string | undefined => read.component(around)?.contains.find(name => read.component(name)?.ofs.includes(definition))
 /** Where the calls of a side come in, or those of a scenario without sides. */
-export const callsPlace = (read: Read, side: string | undefined): string | undefined => {
-  const around = side ?? read.engine.slice(0, read.engine.lastIndexOf('/')), places = read.component(around === '' ? '/' : around)?.contains ?? []
-  return places.find(name => read.component(name)?.ofs.includes(CALLS))
+export const callsPlace = (read: Read, side: string | undefined): string | undefined => firstIn(read, side ?? (read.engine.slice(0, read.engine.lastIndexOf('/')) || '/'), CALLS)
+/** Where a side is told what it found. Undefined: nowhere, and then nobody is told it. */
+export const contactsPlace = (read: Read, side: string): string | undefined => firstIn(read, side, CONTACTS)
+/** Whether a call is for a unit, by the groups that the place it came in at names. */
+export const isCallFor = (read: Read, call: string, unit: string): boolean => {
+  const groups = read.component(call.slice(0, call.lastIndexOf('/')))?.parameters.for as readonly string[] | undefined
+  return groups === undefined || groups.some(group => unit.startsWith(`${group}/`))
 }

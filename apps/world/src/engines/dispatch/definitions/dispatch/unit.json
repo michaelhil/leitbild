@@ -75,7 +75,9 @@
     "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
     "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." },
     "ordered from": { "sort": "name", "means": "The role that gave the last order. Not set where the unit did it by itself." },
-    "can be taken back": { "sort": "true or false", "means": "Whether its last order can be taken back now: with \"undo\", as long as nothing of it was carried out." }
+    "can be taken back": { "sort": "true or false", "means": "Whether its last order can be taken back now: with \"undo\", as long as nothing of it was carried out." },
+    "side": { "sort": "text", "means": "The side it is of, in words. Not set where there are no sides, and of what every side sees." },
+    "side colour": { "sort": "text", "means": "The colour of that side, as the side says it." }
   },
   "actions": {
     "order": {
@@ -91,7 +93,7 @@
       "means": "Ask where it could go: the open calls, the most urgent first. Nothing is sent.",
       "tells": {
         "sort": "data",
-        "means": "What it does, whether it is \"free\" or in how many seconds it is, and the \"calls\" of its side: of a free one whether it \"serves\" each, whether it is \"suggested\" for it, the seconds it needs (\"there in\"), or \"why\" it does not serve."
+        "means": "What it does, whether it is \"free\" or in how many seconds it is, and the \"calls\" of its side that are for its group: of a free one whether it \"serves\" each, whether it is \"suggested\" for it, the seconds it needs (\"there in\"), or \"why\" it does not serve."
       }
     },
     "recall": { "means": "Send it back to its base. Its plan is dropped." },
@@ -110,7 +112,7 @@
   },
   "visuals": {
     "map": {
-      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "onward": "plan", "arrives": "arrives at", "state": "does", "by hand": "by hand", "stopped": "stopped" },
+      "shows": { "symbol": "icon", "label": "label", "heading": "heading", "line": "way", "onward": "plan", "arrives": "arrives at", "state": "does", "by hand": "by hand", "stopped": "stopped", "side": "side", "side colour": "side colour" },
       "colour": "#1f6f8b",
       "states": {
         "driven": { "says": "Unit is driven by its crew", "sign": "H", "colour": "#00697a", "if": ["by hand"] },
@@ -140,7 +142,7 @@
       }
     },
     "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
-    "text": { "shows": { "label": "label", "does": "does", "call": "call", "arrives at": "arrives at" } },
+    "text": { "shows": { "label": "label", "side": "side", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
   },
   "contains": { "crew": { "of": "dispatch/crew" } }

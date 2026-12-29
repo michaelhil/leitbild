@@ -4,14 +4,14 @@ import type { Held } from '@leitbild/view'
 import { isGoalOf, senderOf, sentBy, sentInWords, waysTo } from '../../../views/scenario/pointing.ts'
 import { nameOn } from '../../../views/scenario/fan.ts'
 import { linesIn, onMap, onwardIn } from '../../../views/scenario/shown.ts'
-import { stateOf } from '../../../views/scenario/states.ts'
+import { sideOf, stateOf } from '../../../views/scenario/states.ts'
 import { followed, visualOf } from '../../../views/visuals.ts'
 import { REPORTED_STAGES } from '../../../plugins/fire/report.ts'
 import { followsOf, marksIn, signs } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { outcomeInWords, outcomesOf } from '../outcomes.ts'
-import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, contactInWords, contactsIn, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -303,7 +303,26 @@ test('the flame of a fire has a sign for each stage, and that of a report for ea
   for (const one of marksIn({ list })) expect(stateOf({ visual: reports, follows: followsOf(one, reports) })).toBeDefined()
   const shown = (marks: Data) => [{ name: '/r', visual: reports, follows: { marks }, at: undefined, means: '' }]
   expect(signs(shown({ list })).length).toBe(REPORTED_STAGES.length); expect(signs(shown({ list: list.slice(0, 1) })).map(({ says }) => says)).toEqual(['Fire grows']); expect(signs(shown({ list: [] }))).toEqual([])
-  // One without states, as the contacts of a side, has none.
-  const side = visualOfMap('dispatch/side')
-  expect([stateOf({ visual: side, follows: followsOf(first!, side) }), signs([{ name: '/s', visual: side, follows: { marks: { list } }, at: undefined, means: '' }])]).toEqual([undefined, []])
+  // One without states has none.
+  const plain = visualOfMap('halden-emergency/road-weather')
+  expect([stateOf({ visual: plain, follows: followsOf(first!, plain) }), signs([{ name: '/s', visual: plain, follows: { marks: { list } }, at: undefined, means: '' }])]).toEqual([undefined, []])
+  // A component that is nowhere itself is on the map once it tells marks, and without them it is not.
+  const held = (more: object): Held => ({ name: '/r', of: 'fire/reports', contains: [], ...more }), known = new Map([['fire/reports', whole('fire/reports')]])
+  expect(onMap(new Map([['/r', held({ variables: { reports: { list } } })]]), known, 0)).toMatchObject([{ name: '/r', at: undefined }])
+  expect(onMap(new Map([['/r', held({})]]), known, 0)).toEqual([])
+})
+test('a contact is on the map and in the list with its side in words and in the colour of that side, and with neither before that is known', () => {
+  const visual = whole('dispatch/contacts').visuals!.map!, RED = { side: 'Red', colour: '#dc2626' }
+  const list: readonly Data[] = [{ number: 1, label: 'Contact 1', is: 'contact', lon: 11, lat: 59, 'seen at': 0, 'aimed at': false }, { number: 2, label: 'Contact 2 · Red', is: 'identified', what: 'red tank', symbol: 'shield', side: 'Red', 'side colour': RED.colour, lon: 11, lat: 59, 'seen at': 595, 'aimed at': true }]
+  const contacts: Held = { name: '/blue/contacts', of: 'dispatch/contacts', contains: [], variables: { contacts: { list } } }, all = new Map([[contacts.name, contacts]])
+  const [shown] = onMap(all, new Map([['dispatch/contacts', whole('dispatch/contacts')]]), 600)
+  expect(shown).toMatchObject({ name: '/blue/contacts', at: undefined, follows: { marks: { list } } })
+  expect(marksIn({ list }).map(one => sideOf({ follows: followsOf(one, visual) }))).toEqual([undefined, RED])
+  expect(signs([shown!]).map(({ says }) => says)).toEqual(['Contact: not known what it is, or of which side', 'Contact is identified', 'Side: Red'])
+  expect(Object.keys(visual.states as object).sort()).toEqual(['contact', 'destroyed', 'identified'])
+  // An engine without sides tells none, and the ring needs both the word and the colour.
+  expect(([{}, { side: 'Red' }, { 'side colour': '#dc2626' }] as readonly Named<Data>[]).map(follows => sideOf({ follows }))).toEqual([undefined, undefined, undefined])
+  const said = saidByDispatch({ all, definitions: new Map() })
+  expect([contactsIn({ all }), contactsIn({ all }, '/blue/ems/amb-1'), contactsIn({ all }, '/red/armour/tank'), contactsIn({ all: new Map() })].map(one => one?.length)).toEqual([2, 2, undefined, undefined])
+  expect(contactsIn({ all })!.map(one => contactInWords(one, said, 600))).toEqual(['not known what it is, last seen 10 min ago', 'red tank, identified, seen now, aimed at'])
 })

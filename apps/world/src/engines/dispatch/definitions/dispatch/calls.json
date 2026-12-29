@@ -1,6 +1,9 @@
 {
   "form": "definition/1",
   "name": "dispatch/calls",
-  "means": "Where calls come in.",
+  "means": "Where calls come in. A side may have more than one, so that each desk sees its own; what comes in when a unit is hit comes in at the first.",
+  "parameters": {
+    "for": { "means": "The groups whose units are sent to these calls: a unit of another group is not told of them when it is asked where it could go. Not set: every unit of the side.", "sort": ["name"] }
+  },
   "takes": ["dispatch/call"]
 }

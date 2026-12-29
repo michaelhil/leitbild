@@ -6,6 +6,7 @@ import { outcomeInWords, outcomesOf } from './outcomes.ts'
 import { idOf, type Run } from './run.ts'
 import { type Call, callsIn, carriesOf, countsOf, doesOf, isFree, labelOf, saidByDispatch, type Unit, unitsIn, waitOf } from './seen.ts'
 import { sitesIn } from './deliver.ts'
+import { isCallFor } from './setup.ts'
 
 type Tells = { readonly tells: Data; readonly told: string }
 /** The units and the calls as a desk that sees all of them has them. */
@@ -47,12 +48,12 @@ export const summed = (action: string, read: Read): Tells | Refusal => (action =
 
 type Offered = { readonly name: string; readonly seconds?: number; readonly why?: string }
 type Advice = { readonly units: readonly Offered[]; readonly others: readonly Offered[]; readonly not: readonly Offered[] }
-/** The open calls of its side as places for one unit, the most urgent first: whether it would be sent there, would serve too or would not, as "would send" of
+/** The open calls of its side that are for its group, as places for one unit, the most urgent first: whether it would be sent there, would serve too or would not, as "would send" of
  *  each call has it. That says only what free units would do, so of one that is busy neither is told. */
 export const optionsOf = (component: string, read: Read, run: Run): Tells | Refusal => {
   const { calls, units, said, time } = deskOf(read), unit = units.find(({ name }) => name === component), { law } = run, side = law.units.get(component)?.side
   if (unit === undefined || !unit.moves) return no(`${component} goes nowhere.`, 'Ask it of a unit that can be sent.')
-  const own = calls.filter(({ name, is }) => is.does !== 'closed' && law.tasks.get(idOf(run, name))?.side === side), free = isFree(unit)
+  const own = calls.filter(({ name, is }) => is.does !== 'closed' && law.tasks.get(idOf(run, name))?.side === side && isCallFor(read, name, component)), free = isFree(unit)
   const options = own.map(call => {
     const { units: first = [], others = [], not = [] } = (call.is['would send'] ?? {}) as unknown as Partial<Advice>, find = (list: readonly Offered[]) => list.find(({ name }) => name === component)
     const sent = find(first), serves = sent ?? find(others), refused = find(not), found = serves ?? refused
