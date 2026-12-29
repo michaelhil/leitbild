@@ -10,7 +10,7 @@ import { pageOf } from '../../../views/test/mounted.ts'
 import { layersOn, seenOn } from '../../../views/scenario/layers.ts'
 import { areasOf, isAreaIn, linesIn, onMap } from '../../../views/scenario/shown.ts'
 import { drawnIn } from '../../../views/course.ts'
-import { byEvent, coursesOf, feedOf, feedsIn, howRead, isStanding, labelIn, linksOf, measuredOf, reportsIn, untilInWords } from '../seen.ts'
+import { byEvent, coursesOf, feedOf, feedsIn, howRead, isStanding, labelIn, linksOf, measuredOf, mediaOf, reportsIn, untilInWords } from '../seen.ts'
 import { definitions, type Running, start, written } from './definitions.ts'
 import { hour, madeUp, MORNING, stations } from './outside.ts'
 
@@ -122,9 +122,25 @@ test('each feed is a layer of the map with its label, whoever looks may hide it,
   expect([colourOf('/traffic'), colourOf('/warnings')]).toEqual([String(road.visual.colour), String(warning.visual.colour)])
   expect(warning.visual.filled).toBe(true); expect(isAreaIn(warning.follows.line)).toBe(true); expect(areasOf(linesIn(warning.follows.line))).toHaveLength(1)
 })
-test('only an address of the web is a link, and a picture that is not there is said to be so', () => {
+test('a page shows only what is at a safe address of the web, and what it cannot show is a link where that is one', () => {
   const report = { name: '/monitor/one', is: { link: 'javascript:alert(1)', media: { list: [{ format: 'image', url: 'https://example.org/a.jpg', available: false }, { format: 'hls', url: 'data:text/html,x' }] } } }
-  expect(linksOf(report)).toEqual([{ url: 'https://example.org/a.jpg', label: 'Picture, which its source says is not there now' }])
+  expect(mediaOf(report)).toEqual([{ url: 'https://example.org/a.jpg', link: 'https://example.org/a.jpg', format: 'image', what: 'picture', isThere: false }])
+  expect(linksOf(report)).toEqual([])
+  const of = (...list: object[]) => ({ name: '/monitor/one', is: { media: { list } } }) as unknown as Parameters<typeof mediaOf>[0], http = of({ format: 'image', url: 'http://example.org/a.jpg' })
+  expect([mediaOf(http), linksOf(http)]).toEqual([[], [{ url: 'http://example.org/a.jpg', label: 'The picture' }]])
+  // The same picture twice is one: a list with one key twice would stop the page.
+  expect(mediaOf(of({ format: 'image', url: 'https://example.org/a.jpg' }, { format: 'image', url: 'https://example.org/a.jpg' }))).toHaveLength(1)
+  // YouTube's page for other pages, by any of the ways a film is written; of nobody else, and never what is no name of a film.
+  const film = (url: string) => mediaOf(of({ format: 'youtube', url }))[0]?.url
+  for (const url of ['https://youtu.be/abcdefghijk', 'https://www.youtube.com/watch?v=abcdefghijk', 'https://youtube.com/live/abcdefghijk?x=1']) expect(film(url)).toBe('https://www.youtube-nocookie.com/embed/abcdefghijk')
+  for (const url of ['https://example.org/watch?v=abcdefghijk', 'https://youtu.be/abc', 'https://www.youtube.com/watch?v=abcdefghij%2F']) expect(film(url)).toBeUndefined()
+})
+test('nothing of a picture or a film is fetched before somebody presses for it, and it is said from whom it comes', async () => {
+  const media = { list: [{ format: 'image', url: 'https://example.org/a.jpg' }, { format: 'hls', url: 'https://films.example.org/a.m3u8', available: false }] }
+  const { default: Report } = await import('../Report.svelte') as { default: Parameters<typeof render>[0] }
+  const { body, head } = render(Report, { props: { report: { name: '/monitor/a', is: { label: 'The pass', media } }, feed: 'Cameras', said: undefined, goes: undefined } as never })
+  for (const says of ['Show the picture', 'gets it from example.org', 'Show the film as it runs', 'gets it from films.example.org', 'the film as it runs is not there now']) expect(body.replace(/<!--[\s\S]*?-->/g, '')).toContain(says)
+  expect(head + body).not.toMatch(/<(img|video|audio|iframe|link)|src=|href=|https:/)
 })
 test('a report whose link and picture have one address is drawn whole, with both', async () => {
   const url = 'https://example.org/camera/1', report = { name: '/monitor/a', is: { label: 'The pass', link: url, media: { list: [{ url, format: 'jpg' }] } } }

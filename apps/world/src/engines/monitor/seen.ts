@@ -59,13 +59,28 @@ export const measuredOf = ({ is }: Found): readonly Course[] => {
 }
 export type Link = { readonly url: string; readonly label: string }
 const isWeb = (x: unknown): x is string => typeof x === 'string' && /^https?:\/\//i.test(x)
-const MEDIA: Named<string> = { image: 'Picture', youtube: 'Film', video: 'Film', audio: 'Sound', hls: 'Film as it runs' }
-/** Where the original and its pictures, films and sounds are. Others wrote the addresses: only one of the web is a link. */
-export const linksOf = ({ is }: Found): readonly Link[] => {
-  const media = (is.media as { readonly list?: readonly { readonly url?: unknown; readonly format?: string; readonly available?: boolean }[] } | null | undefined)?.list ?? []
-  return [...(isWeb(is.link) ? [{ url: is.link, label: 'The original' }] : []),
-    ...media.flatMap(({ url, format = '', available }) => (isWeb(url) ? [{ url, label: `${MEDIA[format] ?? 'More'}${available === false ? ', which its source says is not there now' : ''}` }] : []))]
+const MEDIA: Named<string> = { image: 'picture', youtube: 'film', video: 'film', audio: 'sound', hls: 'film as it runs' }
+/** `url`: what a page shows; `link`: where it is, as its source wrote it. */
+export type Medium = { readonly url: string; readonly link: string; readonly format: string; readonly what: string; readonly isThere: boolean }
+type Written = { readonly url?: unknown; readonly format?: string; readonly available?: boolean }
+const writtenIn = ({ is }: Found): readonly Written[] => (is.media as { readonly list?: readonly Written[] } | null | undefined)?.list ?? []
+/** A film of YouTube is shown by the page that YouTube has for other pages, the one that sets no cookie before it plays. */
+const embedded = (link: URL): string | undefined => {
+  const id = link.hostname === 'youtu.be' ? link.pathname.slice(1)
+    : ['www.youtube.com', 'youtube.com'].includes(link.hostname) ? link.searchParams.get('v') ?? /^\/(?:embed|live|shorts)\/([^/]+)/.exec(link.pathname)?.[1] : undefined
+  return id !== undefined && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : undefined
 }
+const shownBy = ({ url: link, format = '', available }: Written): Medium | undefined => {
+  const what = MEDIA[format]
+  if (what === undefined || typeof link !== 'string' || !/^https:\/\//i.test(link) || !URL.canParse(link)) return undefined
+  const url = format === 'youtube' ? embedded(new URL(link)) : link
+  return url === undefined ? undefined : { url, link, format, what, isThere: available !== false }
+}
+/** The pictures, films and sounds of a report that a page can show, each once. */
+export const mediaOf = (report: Found): readonly Medium[] => [...new Map(writtenIn(report).flatMap(one => { const shown = shownBy(one); return shown === undefined ? [] : [[`${shown.format} ${shown.url}`, shown] as const] })).values()]
+/** Where the original is, and whatever of its pictures, films and sounds the page cannot show. Others wrote the addresses: only one of the web is a link. */
+export const linksOf = (report: Found): readonly Link[] => [...(isWeb(report.is.link) ? [{ url: report.is.link, label: 'The original' }] : []),
+  ...writtenIn(report).flatMap(one => (isWeb(one.url) && shownBy(one) === undefined ? [{ url: one.url, label: one.format === undefined || MEDIA[one.format] === undefined ? 'More' : `The ${MEDIA[one.format]}` }] : []))]
 /** The day and hour outside now, to the second, in the zone of whoever reads. */
 export const clockInWords = (now: number): string => new Date(now).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })
 const apart = (ms: number): string => { const minutes = Math.round(ms / 60_000); return minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h` }

@@ -26,6 +26,7 @@ const WHY: Readonly<Record<string, string>> = {
   'GoBack.svelte: to': 'the times come from a Set', 'LargePanels.svelte: one': 'our own places', 'Legend.svelte: `${sign} ${colour} ${says}`': 'eachOnce gives each once',
   'Roles.svelte: who': 'an agent has a role once', 'SessionPage.svelte: sentence': 'they come from a Set', 'SessionPage.svelte: lot.code': 'the lots are kept in a Map',
   'Speed.svelte: each': 'the speeds come from a Set',
+  'Report.svelte: `${medium.format} ${medium.url}`': 'mediaOf keeps them in a Map by it',
 }
 /** The heads of the lists in the text of a page, as "{#each … as one (one.name)}". */
 const listsIn = (page: string): readonly string[] => [...page.matchAll(/\{#each /g)].map(({ index }) => {

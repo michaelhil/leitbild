@@ -2,7 +2,8 @@
   import { inWords, isLonLat } from '../../views/visuals.ts'
   import Course from '../../views/Course.svelte'
   import { asWords } from '../../views/course.ts'
-  import { coursesOf, dayInWords, type Found, labelIn, linksOf, measuredOf, measuresOf, textOf } from './seen.ts'
+  import Media from './Media.svelte'
+  import { coursesOf, dayInWords, type Found, labelIn, linksOf, measuredOf, measuresOf, mediaOf, textOf } from './seen.ts'
 
   /** One report whole: what its source says, the times it says, and where the original is. */
   const { report, feed, said, goes }: { report: Found; feed: string; said: Found['is'] | undefined; /** Moves the map over it, where it says a place. */ goes: (() => void) | undefined } = $props()
@@ -24,6 +25,7 @@
   </dl>
   {#if courses.length > 0}<Course {courses} word="Forecast of" says={hourOf} />{:else if measured.length > 0}<Course courses={measured} word="Measured:" says={hourOf} dots />
   {:else if is['measured at'] && measuresOf(report).length > 0}<p class="quiet">What it measures is drawn here once it has measured again.</p>{/if}
+  {#each mediaOf(report) as medium (`${medium.format} ${medium.url}`)}<Media {medium} label={labelIn(report)} changed={textOf(is['measured at']) || undefined} />{/each}
   {#if links.length > 0}<p class="links">{#each links as one, at (at)}<a href={one.url} target="_blank" rel="noopener noreferrer">{one.label}</a>{/each}</p>{/if}
   {#if details.length > 0}<details><summary>What else its source says</summary><dl class="rows">{#each details as [name, one] (name)}<div><dt>{name}</dt><dd>{String(one)}</dd></div>{/each}</dl></details>{/if}
 </article>
