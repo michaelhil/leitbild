@@ -57,6 +57,8 @@ type Known = {
   held?: Promise<Session> | undefined
   /** The session once it has begun, where it cannot go on from what was kept. */
   stuck?: Session | undefined
+  /** It is there: not one that still waits for its turn to begin. */
+  isThere?: boolean
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
   busy: number; readonly open: Set<AbortSignal>
   /** When it was last written, went on or started, and when it last kept itself or did so; as what it was last written, and whether it is written now while it runs. */
@@ -182,7 +184,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
-  const full = (): Refused => no('limit', 'Too many sessions are running on this server just now.', `One that nobody looks at rests after ${limits.runsOnAlone} seconds at the latest: try again then, or open one that is running.`)
+  const full = (): Refused => no('limit', 'Too many sessions are running on this server just now.', `A session that nobody looks at gives way after ${limits.givesWay} seconds: leave one you do not need and try again then, or open one that is running.`)
   /** The memory in use, and what the programs will take that are about to start. One that starts while it is read counts twice, and never not at all. */
   const inUse = async (of: Known): Promise<number> => { const soon = [...known.values()].reduce((sum, one) => sum + one.starting * limits.programStartingBytes + (one === of ? 0 : one.counts), 0); return await given.memory() + soon }
   /** The runtime lets go of what is held no more once it is quiet, which a server in use may never be, and the memory in use counts it until then.
@@ -190,8 +192,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
    *  which itself leaves much behind; and before it says that there is no room. Every session stands still for as long as it takes, so not again
    *  within `collectsAgain` seconds: after an end it is then done at a later tick. Whether it did. */
   let isToCollect = false, collectedAt = -Infinity
-  const collect = (): boolean => {
-    if (now() - collectedAt < limits.collectsAgain) return false
+  const collect = (isLetGo = false): boolean => {
+    if (!isLetGo && now() - collectedAt < limits.collectsAgain) return false
     given.collects()
     collectedAt = now(), isToCollect = false
     return true
@@ -230,22 +232,35 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
-  /** Those that cannot go on rest, also where a page looks at them: nothing of them is lost, and what they hold is room for one that can.
-   *  Only for one that is started: else two of them that are looked at would wake in turn, each in the place of the other. */
-  const giveWay = async (): Promise<boolean> => {
-    const stuck = [...known.values()].filter(one => one.stuck?.is === 'running')
-    for (const one of stuck) {
-      try { await one.stuck!.rest(); await settle(one, one.stuck!) }
-      catch (failure) { tell(`the session ${one.name} cannot go on, and could not be written to rest: ${String(failure)}`) }
+  /** Whether nobody has looked at it or requested anything in it for so long that it gives way. One that still waits for its turn to begin does
+   *  not: whoever begins now would wait for it, and it for them. */
+  const isLeft = (one: Known): boolean => one.held !== undefined && one.isThere === true && one.busy === 0 && one.open.size === 0 && now() - one.came >= limits.givesWay
+  /** Where one that starts or wakes, `but`, finds no room, those rest that nobody looks at: nothing of them is lost, and they need not first run
+   *  for as long as their scenarios say. For one that is started those that cannot go on rest too, also where a page looks at them; for one that
+   *  wakes they do not: else two of them that are looked at would wake in turn, each in the place of the other. Whether any did. */
+  const giveWay = async (but: Known, isNew: boolean): Promise<boolean> => {
+    let did = false
+    for (const one of [...known.values()]) {
+      // Asked at its turn: somebody may have come to it while the one before it was written.
+      if (one === but || !(isLeft(one) || isNew && one.stuck?.is === 'running')) continue
+      try {
+        const session = await one.held
+        if (session === undefined) continue
+        await session.rest()
+        await settle(one, session)
+        did ||= one.held === undefined
+      } catch (failure) { tell(`the session ${one.name} was to give way, and could not be written to rest: ${String(failure)}`) }
     }
-    return stuck.length > 0
+    // What they held is in the memory in use until it is collected, and that is read next.
+    if (did) collect(true)
+    return did
   }
   const begin = (one: Known, who: Proven, scenario: string, isNew = false): ReturnType<typeof startSession> => {
     // The next begins once all its engines have started and its memory is in use: what they request then holds up the start of no other. Where that takes long, what it
     // is to take is counted, and the next does not wait for it.
     let goesOn = (): void => undefined, notLong = (): void => undefined
     const next = new Promise<void>(tell => { goesOn = tell }), isThere = (): void => { notLong(), one.counts = 0; goesOn() }, began = lastBegan.then(async () => {
-      const full = await tooMany(one, scenario), not = full !== undefined && isNew && await giveWay() ? await tooMany(one, scenario) : full
+      const full = await tooMany(one, scenario), not = full !== undefined && await giveWay(one, isNew) ? await tooMany(one, scenario) : full
       if (not !== undefined) return { answer: not }
       notLong = given.after(limits.beginsAlone, () => { one.counts = one.willTake; goesOn() })
       return beginNow(one, who, scenario, isThere).finally(() => { isThere(), takes.hasBegun(one.name) })
@@ -255,13 +270,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
   const beginNow = async (one: Known, who: Proven, scenario: string, hasBegun: () => void): ReturnType<typeof startSession> => {
     const { name } = one, logs = given.logs(name)
-    one.last = undefined
+    one.last = undefined, one.isThere = false
     const started = await startSession({
       definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
-    one.writtenAt = one.keptAt = one.passedTo = one.came = now()
+    one.writtenAt = one.keptAt = one.passedTo = one.came = now(), one.isThere = started.session !== undefined
     return started
   }
 
