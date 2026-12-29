@@ -51,7 +51,7 @@ const asking = [...new Map(graph.components.flatMap(part => { const its = ASKING
       if (actions[action] === undefined) throw new Error(`${String(part.id)} has no "${action}" that could ask`)
       return [action, { ...actions[action], loses }]
     })),
-    ...(its.called === undefined ? {} : { visuals: { text: { fits: Object.fromEntries(Object.entries(its.called).map(([action, as]) => [action, [{ as }]])) } } }),
+    ...(its.called === undefined ? {} : { visuals: { text: { shows: { label: 'label' }, fits: Object.fromEntries(Object.entries(its.called).map(([action, as]) => [action, [{ as }]])) } } }),
   }
 })
 /** What of a definition is not said already by the one it is of. */

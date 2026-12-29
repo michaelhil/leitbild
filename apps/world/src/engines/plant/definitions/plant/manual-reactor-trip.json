@@ -9,5 +9,5 @@
       "loses": "What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip, both reactor trip breakers closed again and a whole start."
     }
   },
-  "visuals": { "text": { "fits": { "press": [{ "as": "Trip the reactor" }], "release": [{ "as": "Let the button go" }] } } }
+  "visuals": { "text": { "shows": { "label": "label" }, "fits": { "press": [{ "as": "Trip the reactor" }], "release": [{ "as": "Let the button go" }] } } }
 }

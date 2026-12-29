@@ -9,5 +9,5 @@
       "loses": "What the turbine gives is gone at once, and at high power the reactor trips with it. The trip is to be reset, the stop valve opened and the turbine loaded again, before it gives anything."
     }
   },
-  "visuals": { "text": { "fits": { "press": [{ "as": "Trip the turbine" }], "release": [{ "as": "Let the button go" }] } } }
+  "visuals": { "text": { "shows": { "label": "label" }, "fits": { "press": [{ "as": "Trip the turbine" }], "release": [{ "as": "Let the button go" }] } } }
 }
