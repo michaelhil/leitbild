@@ -27,8 +27,8 @@ const clock = (seconds: number): string => `${Math.floor(Math.round(seconds) / 6
 const cameTo = ({ tonnes, minutes, state }: TaskData): string => (state?.ended === 'done' ? `The task is done: ${state.broughtT.toFixed(1)} t were brought in ${clock(state.spentS)}.`
   : state?.ended === 'late' ? `The time is over: ${state.broughtT.toFixed(1)} of ${tonnes} t were brought in ${minutes} min.`
   : `The task runs: ${tonnes} t are to be brought within ${minutes} min.`)
-/** What a look tells of it. */
-export const toldOf = (task: TaskData): Named<Data> => { const { state } = task; return (state === undefined ? { does: 'waits' } : {
-  does: state.ended ?? 'runs', 'came to': cameTo(task), spent: state.spentS, counted: state.load, loaded: state.loadedT, brought: state.broughtT, elsewhere: state.elsewhereT,
+/** What a look tells of it. `time`: that of the session. It is counted no further once it has ended, so that is when it did. */
+export const toldOf = (task: TaskData, time: number): Named<Data> => { const { state } = task; return (state === undefined ? { does: 'waits' } : {
+  does: state.ended ?? 'runs', 'came to': cameTo(task), spent: state.spentS, counted: state.load, loaded: state.loadedT, brought: state.broughtT, elsewhere: state.elsewhereT, 'ended at': state.ended === undefined ? null : time,
   work: Object.fromEntries(Object.entries(state.work).map(([name, { movedS, stoodS, emptyS }]) => [name, { moved: movedS, stood: stoodS, nobody: emptyS }])),
 }) }

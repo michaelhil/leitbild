@@ -299,7 +299,8 @@ export const engine: EngineCode = async started => {
           if (now[was.carrier] === undefined) continue
           // The list of who drove is not kept: taskOf leaves it empty.
           const next = taskAfter(was, [task.at.lon, task.at.lat], now, 1)
-          if (next !== undefined) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }) })
+          // One that has ended is given back as it was.
+          if (next !== undefined && next !== was.state) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }, n / COUNTED) })
         }
       }
       const first = fits.tasks[0] === undefined ? undefined : tasks.get(fits.tasks[0])

@@ -4,12 +4,13 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkData, checkEngine, type Data, type Definition, type EngineCode, type Named, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, type EngineCode, type Line, type Named, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../../../plugins/shared-place/task.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
+import { droveIn } from '../driven.ts'
 import { engine as quarry } from '../engine.ts'
 import { buttonsOf, leversAt } from '../levers.ts'
 
@@ -216,7 +217,14 @@ test('stone tipped elsewhere does not count, and the time runs out; nobody gives
   await lets('truck', 'empty')
   await pass(600)
   const task = await seen('/task')
-  expect(task).toMatchObject({ does: 'late', spent: 600, brought: 0 })
+  // it was taken at time 1, and the ten minutes began then
+  expect(task).toMatchObject({ does: 'late', spent: 600, brought: 0, 'ended at': 601 })
+  // who drove stands in what was written down of the driver's role, and nowhere in the task
+  const drove = async (machine: string): Promise<readonly string[] | undefined> => {
+    const { written } = await session.look('person desk', { from: '/desk', component: `/${machine}/driver`, since: 0 }) as unknown as { readonly written: readonly Line[] }, { moved, stood } = (task.work as Named<{ moved: number; stood: number }>)[`/${machine}`]!
+    return droveIn(`/${machine}/driver`, written, { ended: 601, spent: 600, driven: moved + stood })
+  }
+  expect([await drove('truck'), await drove('loader')]).toEqual([['person truck'], []]); expect(JSON.stringify(task)).not.toContain('person')
   expect(task['came to']).toBe('The time is over: 0.0 of 12 t were brought in 10 min.')
   expect(task.elsewhere as number).toBeGreaterThan(4)
   expect(await stone()).toBeCloseTo(before, 2)
