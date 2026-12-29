@@ -1,6 +1,7 @@
 // What a card of the dispatch says of the last request made on it. What a request changed the card shows itself, so of that nothing is said;
 // what is refused is said around the panel. Pure.
 import type { Answer } from '@leitbild/scenario'
+import { saidBy } from '@leitbild/view'
 import type { Reach } from '../../views/panel.ts'
 
 const WHAT_CHANGED = /^(Passed on as .*?\. )?(Now|It would be|Changed|It would change): /
@@ -13,4 +14,6 @@ export const noting = (request: Reach['request'], show: (note: string) => void):
   show(noteOf(answer))
   return answer
 }
+/** What an order that was only tried comes to, as the engine words it, or why it would be refused. */
+export const checkedOf = (answer: Answer): string => (answer.done ? noteOf(answer) || 'It would be done.' : `It would be refused: ${saidBy(answer)}`)
 export const takenBack = (labels: readonly string[]): string => (labels.length === 0 ? '' : `The last order to ${labels.join(', ')} was taken back.`)

@@ -31,7 +31,12 @@ export type Run = {
   readonly advised: Readonly<Record<string, Advised>>
   /** The units in the hands of their crews: how each goes now. */
   readonly driven: Driven
+  /** Of each unit with stops that wait, how long the way to each takes (plan-times.ts). It is not kept: it is asked for again. */
+  readonly trips: Readonly<Record<string, Trips>>
 }
+/** The seconds to each stop from the one before it, at full speed; null where none are asked for or none could be told. `again`: from when on, in the
+ *  time of the law, that is asked for once more. */
+export type Trips = { readonly sign: string; readonly seconds: readonly (number | null)[]; readonly again?: number }
 export type Driven = Readonly<Record<string, InHand>>
 /** `said`: what "accepting" said when the site was told. `is`: what it was told. */
 export type Arrivals = { readonly said: boolean; readonly is: boolean }
@@ -103,7 +108,7 @@ export const inStep = (run: Run | undefined, read: Read): Run | string => {
     law = { ...law, catalog: createCatalog(setup.config), sides: setup.sides }
     const arrivals = Object.fromEntries(Object.entries(run?.arrivals ?? {}).filter(([name, { said }]) => setup.units.some(unit => unit.name === name && unit.accepting === said)))
     law = calls(units(law, setup, arrivals), setup, { made }, run?.said, read)
-    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves, arrivals, advised: run?.advised ?? {}, driven: run?.driven ?? {} }
+    return { law, made: Object.fromEntries(Object.entries(made).filter(([id]) => !gone.includes(id))), orders: run?.orders ?? 0, said: saidNow(read), moves: read.moves, arrivals, advised: run?.advised ?? {}, driven: run?.driven ?? {}, trips: run?.trips ?? {} }
   } catch (fault) { return (fault as Error).message }
 }
 
@@ -193,7 +198,7 @@ export const goesOn = (kept: Data, read: Read): Run | string => {
       combat: { ...(cycleMs === undefined ? {} : { cycleMs }), tracks: new Map(combat.tracks), sightings: new Map(combat.sightings), units: new Map(combat.units), serials: new Map(combat.serials) } as CombatState,
     }
     // Not in step yet with anything: what was changed since it was kept is laid over it at once.
-    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [], arrivals: left.arrivals, advised: left.advised, driven: withNoHand(left.driven, Object.keys(left.driven)) }, read)
+    return inStep({ law, made: left.made, orders: left.orders, said: saidNow(read), moves: [], arrivals: left.arrivals, advised: left.advised, driven: withNoHand(left.driven, Object.keys(left.driven)), trips: {} }, read)
   } catch (fault) { return (fault as Error).message }
 }
 /** The run after a site was told whether it takes in. */

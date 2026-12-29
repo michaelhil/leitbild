@@ -2,7 +2,7 @@
   import { type Answer, type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { PanelGiven } from '../../views/panel.ts'
   import DeliverTo from './DeliverTo.svelte'
-  import { noting, takenBack } from './notes.ts'
+  import { checkedOf, noting, takenBack } from './notes.ts'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
   import { besideTheClock, type Call, carriesOf, doesOf, goesAtOnce, inMinutes, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
@@ -28,10 +28,22 @@
       note = takenBack(taken)
     } finally { isSending = false }
   }
-  const send = async (when?: 'now' | 'after'): Promise<void> => {
-    const drops = when === 'now' ? busy?.is.call : undefined, those = chosen
+  const sendOf = (when?: 'now' | 'after'): Named<Data> => { const drops = when === 'now' ? busy?.is.call : undefined; return { units: chosen, ...(when === undefined ? {} : { when }), ...(typeof drops === 'string' ? { drops } : {}) } }
+  /** What the engine said that sending these comes to, as long as the same units are chosen. */
+  let checked = $state.raw<{ readonly of: string; readonly says: readonly string[] }>()
+  const check = async (): Promise<void> => {
+    const { tries } = given, of = chosen.join(' ')
+    if (tries === undefined) return
     isSending = true
-    try { if ((await tell('send', { units: those, ...(when === undefined ? {} : { when }), ...(typeof drops === 'string' ? { drops } : {}) })).done) byHand = undefined, sentLast = those } finally { isSending = false }
+    try {
+      if (busy === undefined) checked = { of, says: [checkedOf(await tries(call.name, 'send', sendOf()))] }
+      else checked = { of, says: [`After what it does now: ${checkedOf(await tries(call.name, 'send', sendOf('after')))}`, `Now: ${checkedOf(await tries(call.name, 'send', sendOf('now')))}`] }
+    } finally { isSending = false }
+  }
+  const send = async (when?: 'now' | 'after'): Promise<void> => {
+    const those = chosen
+    isSending = true
+    try { if ((await tell('send', sendOf(when))).done) byHand = undefined, sentLast = those, checked = undefined } finally { isSending = false }
   }
   /** Closing takes a second press, which says whom it frees. */
   let closing = $state(false)
@@ -68,6 +80,8 @@
       {#if busy === undefined}<button type="button" class="send" disabled={chosen.length === 0 || isSending} onclick={() => send()}>{said.word('send', 'Send')} {labels}</button>
       {:else if chosen.length > 1}<p class="quiet">{busy.label} is busy: send it alone.</p>
       {:else}<div class="row"><button type="button" class="send" disabled={isSending} onclick={() => send('after')}>{said.word('send', 'Send')} {labels} after what it does now</button><button type="button" disabled={isSending} onclick={() => send('now')}>Now, and drop that</button></div>{/if}
+      {#if given.tries !== undefined && chosen.length > 0 && (busy === undefined || chosen.length === 1)}<div class="row"><button type="button" disabled={isSending} onclick={check}>Check it first</button></div>{/if}
+      <div aria-live="polite">{#if checked !== undefined && checked.of === chosen.join(' ')}{#each checked.says as one, at (at)}<p>{one}</p>{/each}{/if}</div>
     {/if}
     {#if may('close')}<div class="row"><input bind:value={why} maxlength="200" placeholder="Why" aria-label="Why it is closed" />{#if closing}<button type="button" class="send" onclick={close}>{frees.length === 0 ? 'Yes, close it' : `Close it and free ${frees.join(', ')}`}</button><button type="button" onclick={() => { closing = false }}>Leave it open</button>{:else}<button type="button" onclick={() => { closing = true }}>{said.word('close', 'Close call')}</button>{/if}</div>{/if}
   {/if}

@@ -76,6 +76,31 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await act('/truck', 'undo')).toMatchObject({ done: false })
 })
 
+test('each stop of a plan says when the unit will be there, and it is there then; a plan that is only tried says the same in words', async () => {
+  const two = { ...CALLS, contains: { ...CALLS.contains, school: { of: 'supply-run/supply', at: { lon: 11.4, lat: 59.14 }, parameters: { label: 'School' } } } }, to = ['/calls/kitchen', '/calls/school']
+  let asked = 0
+  const ways = createDirectRoutingAdapter(), counting = dispatchOver({ ...ways, table: request => { asked += 1; return ways.table(request) } })
+  const { act, at, session } = await start(scenario({ truck: TRUCK, calls: two }), '/desk', { ...code, dispatch: counting })
+  const stops = async () => ((await at('/truck')).plan as { readonly list: readonly { readonly to: string; readonly 'arrives at'?: number }[] }).list
+  const tries = (component: string, action: string, sent: Record<string, unknown>) => session.request('person one', { from: '/desk', component, action, with: sent as never, tried: true })
+  expect(await tries('/truck', 'order', { to })).toMatchObject({ done: true, told: expect.stringMatching(/^Truck would be at Kitchen in \d+ (s|min), then at School in \d+ (s|min)\./) })
+  expect(await stops()).toEqual([])
+  expect(await act('/truck', 'order', { to })).toMatchObject({ done: true })
+  const [first, second] = await stops(), was = asked
+  expect(second!['arrives at']).toBeGreaterThan(first!['arrives at']!)
+  // What drops the call it is at now says that too, and one that would be refused says why.
+  expect(await tries('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/kitchen' })).toMatchObject({ done: true, told: expect.stringMatching(/^Truck would be at School in .*Truck would leave Kitchen\./) })
+  expect(await tries('/calls/school', 'send', { units: ['/truck'] })).toMatchObject({ done: false })
+  const before = asked
+  await session.pass(60)
+  // While the plan is the same no way is asked for again, and the time stays what it was.
+  expect(asked).toBe(before)
+  expect(Math.abs((await stops())[1]!['arrives at']! - second!['arrives at']!)).toBeLessThanOrEqual(1)
+  expect(was).toBeGreaterThan(0)
+  for (let time = 60; time < 1_800 && typeof (await at('/calls/school'))['reached at'] !== 'number'; time += 5) await session.pass(5)
+  expect(Math.abs((await at('/calls/school'))['reached at'] as number - second!['arrives at']!)).toBeLessThanOrEqual(3)
+})
+
 test('a site is closed for arrivals and opened again by request, and that holds until what "accepting" says of it is set', async () => {
   const clinic = (label: string, lon: number) => ({ of: 'dispatch/clinic', at: { lon, lat: 59.13 }, parameters: { label } })
   const { session, act, at } = await start(scenario({ near: clinic('Near', 11.4), far: clinic('Far', 11.5), depot: { of: 'dispatch/depot', at: { lon: 11.3, lat: 59.13 } } }, { loads: LOADS }))

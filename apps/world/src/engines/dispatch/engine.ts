@@ -13,7 +13,8 @@ import { advise, suggested } from './advice.ts'
 import { askedOf, letGo, lostHands, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
 import { broughtThere, drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
 import { createNearby } from './nearby.ts'
-import { optionsOf, summed } from './summaries.ts'
+import { timed } from './plan-times.ts'
+import { optionsOf, summed, wouldGo } from './summaries.ts'
 import { variablesOf } from './told.ts'
 
 /** What is now otherwise than the components have it. */
@@ -46,7 +47,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     const now = inStep(run, read)
     if (typeof now === 'string') return no(now)
     // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
-    if (to === read.computedTo) return { variables: changedIn(variablesOf(await advise(now, routing), read, told), read) }
+    if (to === read.computedTo) return { variables: changedIn(variablesOf(await timed(await advise(now, routing), routing), read, told), read) }
     let law = broughtThere(inTheWeather(now.law, read), now.driven, read), { driven } = now
     for (const unitId of letGo({ ...now, law }, read)) {
       const went = await executeIntent(law, { kind: 'unit.halt', unitId, halted: false } as Parameters<typeof executeIntent>[1], { by: handLostBy, commandable: commandsEveryUnit }, ports)
@@ -55,7 +56,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       else driven = { ...driven, [unitId]: { ...withNoHand(driven, [unitId])[unitId]!, off: 0 } }
     }
     law = shown((await advanceEngine(law, Math.round(to * 1_000), ports)).state)
-    const { run: taken, requests } = takenIn({ ...now, ...drivenOn(law, driven, to - read.computedTo, read) }, read), next = await advise(taken, routing), all = variablesOf(next, read, told)
+    const { run: taken, requests } = takenIn({ ...now, ...drivenOn(law, driven, to - read.computedTo, read) }, read), next = await timed(await advise(taken, routing), routing), all = variablesOf(next, read, told)
     const variables: Variables = { ...all, ...Object.fromEntries(Object.keys(next.driven).map(name => [name, { ...all[name], near: nearby(read, name, motionOf(next.law, name).point, to) }])) }
     run = told = next
     return { variables: { ...changedIn(variables, read), ...(read.component(read.engine)!.variables.kept ? { [read.engine]: { kept: null } } : {}) }, requests }
@@ -79,9 +80,11 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     }
     // What is only tried says what it would do, and not what would be suggested after it.
     const takesIn = SITE_ACTIONS[action], held = takesIn === undefined ? now : toldToTakeIn(now, component, takesIn, read)
-    const ordered: Run = { ...held, law, orders: asked.orders }, done = action === 'steer' ? steered(ordered, request, read) : ordered, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
+    const ordered: Run = { ...held, law, orders: asked.orders }, done = await timed(action === 'steer' ? steered(ordered, request, read) : ordered, routing), next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
     if (request.tried !== true) run = told = next
     if (action === 'steer') notes.push(toldToSteer(done.driven[component]!))
+    // Whoever checks an order before it is given is told what it comes to; one that is given shows that by itself.
+    if (request.tried === true && (action === 'order' || action === 'send')) notes.unshift(...wouldGo(done, now, action === 'send' ? (request.with.units as readonly string[]) : [component]))
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }
   /** What was changed just before the rest is taken along: it is reconciled, and not lost. */

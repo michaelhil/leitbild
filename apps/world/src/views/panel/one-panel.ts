@@ -1,5 +1,5 @@
 // The panel of one component by itself: what it looks at, and what of that its panel is given.
-import { type Data, type Named, scenarioOf } from '@leitbild/scenario'
+import { type Answer, type Data, type Named, scenarioOf } from '@leitbild/scenario'
 import { type Client, type Held, type Watch } from '@leitbild/view'
 import type { Showing, Sort } from '../alone.ts'
 import type { Reach } from '../panel.ts'
@@ -29,13 +29,14 @@ export const panelAlone = ({ held, definition, all, definitions, watches }: Show
  *  site, which was told that nobody can work it: then nothing is offered and nothing is sent, whatever the role may. */
 export const reachAlone = (client: Client, session: string, { watches, definitions, time, date, old }: Showing, all: ReadonlyMap<string, Held>, isScreen = false): Reach => {
   const its = client.session(session), from = (component: string, action: string): string | undefined => isScreen ? undefined : roleFor(watches as readonly Watch[], component, action)
+  const asks = async (component: string, action: string, sent: Named<Data> | undefined, more: { readonly tried?: true } = {}): Promise<Answer> => {
+    const role = from(component, action)
+    return role === undefined ? { done: false, because: 'role', why: isScreen ? 'Nobody can work a panel on a screen.' : `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent, more)
+  }
   return {
     all, definitions, time, lines: linesOf(watches), date, broken: old ? 'the way to the server is lost' : undefined,
     may: (component, action) => from(component, action) !== undefined,
-    request: async (component, action, sent?: Named<Data>) => {
-      const role = from(component, action)
-      return role === undefined ? { done: false, because: 'role', why: isScreen ? 'Nobody can work a panel on a screen.' : `This role may not request ${action} of ${component}.`, instead: 'Open the session in a role that may.' } : its.request(role, component, action, sent)
-    },
+    request: (component, action, sent) => asks(component, action, sent), tries: (component, action, sent) => asks(component, action, sent, { tried: true }),
     hold: (component, action, sent, told = () => undefined) => its.hold(from(component, action) ?? '', component, action, sent, told),
     looksAt: (component, since) => its.look(watches.find(({ components }) => components.has(component))?.from ?? '', { component, ...(since === undefined ? {} : { since }) }),
     // There is no card here, and what is opened in the panel the page keeps (PanelAlone.svelte).

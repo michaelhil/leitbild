@@ -10,6 +10,7 @@ import { planUndo } from '../../plugins/fieldwork/engine/plan-order.ts'
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
 import { backs, brakes, headingOf } from './in-hand.ts'
+import { arrivalsOf } from './plan-times.ts'
 import { BY_THE_SCENARIO, nameOf, type Run } from './run.ts'
 import { BLUE_LIGHTS, contactsPlace, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
 
@@ -56,13 +57,16 @@ const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; rea
   const role = read.component(by), unit = law.units.get(by.slice(0, by.lastIndexOf('/')))
   return { by: role === undefined ? 'from outside' : unit === undefined ? String(role.parameters.label ?? lastOf(by)) : `the crew of ${unit.label}`, from: by }
 }
-const planOf = (law: EngineState, unit: UnitRecord): Data => ({
-  list: unit.orders.map(({ id, kind, target, state }) => {
+type Stop = { readonly id: string; readonly does: string; readonly to: string; readonly lon?: number; readonly lat?: number; readonly 'arrives at'?: number; readonly 'under way': boolean }
+/** Its stops in order, each with the time at which it will be there, where that can be told. */
+export const stopsTold = (run: Run, unit: UnitRecord): readonly Stop[] => {
+  const { law } = run, arrivals = arrivalsOf(run, unit)
+  return unit.orders.map(({ id, kind, target, state }, stop) => {
     const place = 'taskId' in target ? law.tasks.get(target.taskId) : 'siteId' in target ? law.units.get(target.siteId) : undefined
     const at = 'point' in target ? target.point : place?.type === 'task' ? place.point : 'siteId' in target && place !== undefined ? motionOf(law, place.id).point : undefined
-    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), 'under way': state === 'active' }
-  }),
-})
+    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), ...(arrivals[stop] === undefined ? {} : { 'arrives at': Math.round(law.timeMs / 1_000 + arrivals[stop]) }), 'under way': state === 'active' }
+  })
+}
 /** How it goes in the hands of its crew; nothing where it goes by itself, or was told to stand. */
 const handOn = (run: Run, unit: UnitRecord) => (unit.byHand === true ? run.driven[unit.id] : undefined)
 const ON_A_CALL: ReadonlySet<UnitRecord['phase']> = new Set(['en-route', 'on-task', 'transporting'])
@@ -82,7 +86,7 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
   const hand = handOn(run, unit), heading = hand !== undefined ? headingOf(hand) : on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
   return {
-    ...does, at: { ...lonLat(motion.point), ...heightOf(run, read, unit, motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
+    ...does, at: { ...lonLat(motion.point), ...heightOf(run, read, unit, motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: { list: stopsTold(run, unit) },
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
     'goes at': hand !== undefined ? +hand.speed.toFixed(2) + 0 : unit.held === true ? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
