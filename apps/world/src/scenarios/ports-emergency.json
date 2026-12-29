@@ -23,6 +23,7 @@
       "parameters": { "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
       "role": {
         "sees": [
+          "desk",
           "exercise/horten-harbour",
           "exercise/moss-harbour",
           "exercise/halden-harbour",
@@ -69,6 +70,7 @@
       "connected": ["exercise/channel"],
       "role": {
         "sees": [
+          "leader",
           "exercise/halden-units",
           "exercise/moss-units",
           "exercise/horten-units",

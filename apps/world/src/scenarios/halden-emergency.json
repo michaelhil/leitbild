@@ -19,7 +19,7 @@
     "desk": {
       "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
+      "role": { "sees": ["desk", "exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
       "connected": ["exercise/channel"]
     },
     "instructor": {
