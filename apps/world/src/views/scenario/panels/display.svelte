@@ -57,6 +57,6 @@
   .around { container-type: inline-size; } .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
   /* Larger than its room it scrolls in its frame, whose edges stay in sight. */
   .scrolls { max-height: 75vh; }
-  /* Where both do not stand side by side the drawing comes first, unless it would be too small to be read. */
-  @container (min-width: 500px) and (max-width: 895px) { iframe { order: -1; } }
+  /* Where both do not stand side by side the drawing comes first, as beside the map on a laptop's page; on a phone the values do. */
+  @container (min-width: 440px) and (max-width: 895px) { iframe { order: -1; } }
 </style>
