@@ -14,7 +14,7 @@ export const kindOf = ({ visual }: Told): string => {
   return kind
 }
 /** Its marks have no name of their own: who looks need not tell one from the other. */
-const isNameless = ({ label, shows }: Visual): boolean => label === undefined && (shows as { readonly label?: unknown } | undefined)?.label === undefined
+export const isNameless = ({ label, shows }: Visual): boolean => label === undefined && (shows as { readonly label?: unknown } | undefined)?.label === undefined
 /** The kinds that are dots, by what is in sight: with more than `most` marks those that have no name, the largest first, and only until
  *  the rest are few enough. What has a name is dots only where one kind alone is more than that. */
 export const dotsAmong = (inSight: readonly Told[], most = MANY): ReadonlySet<string> => {

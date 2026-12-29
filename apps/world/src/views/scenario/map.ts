@@ -3,8 +3,10 @@ import { Marker, createBaseMap } from '@shared/map'
 import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
 import type { LonLat } from '../visuals.ts'
 import { type ToLay, createAsides } from './asides.ts'
-import { MANY, dotsAmong, kindOf } from './crowd.ts'
+import { MANY, dotsAmong, isNameless, kindOf } from './crowd.ts'
 import { drawingOf, drawingOfAll } from './found.ts'
+import { DEEPEST } from './groups.ts'
+import { createHeaps } from './heaps.ts'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
@@ -30,7 +32,7 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
   const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
   const together = new Map<DrawingOfAll, { readonly drawing: ReturnType<DrawingOfAll>; readonly told: readonly Shown[]; readonly pointed: ReadonlySet<string> }>()
-  const asides = createAsides(map)
+  const asides = createAsides(map), heaps = createHeaps(map, () => { lay = undefined })
   let opened = false, isStyled = false, spot: Marker | undefined
   const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
   map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
@@ -53,10 +55,12 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     // What has no form as a dot, a lamp beside a line, is small as it is and does not count.
     const all: readonly ToLay[] = [...drawn.values()], may = all.filter(({ drawing }) => drawing.dot !== undefined), bounds = may.length > MANY ? map.getBounds() : undefined
     const inSight = (one: ToLay): boolean => bounds === undefined || (one.shown.at !== undefined && bounds.contains([one.shown.at.lon, one.shown.at.lat]))
-    const dots = bounds === undefined ? new Set<string>() : dotsAmong(may.filter(inSight).map(({ shown }) => shown)), isDot = ({ shown }: ToLay): boolean => dots.has(kindOf(shown))
+    const dots = bounds === undefined ? new Set<string>() : dotsAmong(may.filter(inSight).map(({ shown }) => shown)), isDeep = map.getZoom() >= DEEPEST
+    const isDot = ({ shown }: ToLay): boolean => dots.has(kindOf(shown)) && !(isDeep && !isNameless(shown.visual))
     for (const one of may) one.drawing.dot!(isDot(one))
-    // Dots have no names, and lie where they are.
-    for (const one of may) if (isDot(one)) one.drawing.aside?.(undefined)
+    // Dots have no names on the map, and lie where they are; those that have one of their own and lie near each other are one disc with their number.
+    for (const one of may) if (isDot(one) && isNameless(one.shown.visual)) one.drawing.aside?.(undefined)
+    heaps.lay(may.filter(one => isDot(one) && !isNameless(one.shown.visual)))
     asides.lay(all.filter(one => !(one.drawing.dot !== undefined && isDot(one)) && inSight(one)))
   }
   map.on('moveend', crowd)
@@ -100,6 +104,6 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
     },
-    end: () => { spot?.remove(); asides.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
+    end: () => { spot?.remove(); asides.end(); heaps.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
   }
 }
