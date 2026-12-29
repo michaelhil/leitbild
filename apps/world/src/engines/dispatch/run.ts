@@ -1,16 +1,18 @@
 // What the law of dispatch holds while the session runs: its units, calls and contacts, held in step with the components. Nothing here is
 // changed in place: each function gives the run as it is then, so a request that is refused, or only tried, leaves the run as it was.
 import type { Data, EngineRequest, Named, Read } from '@leitbild/scenario'
-import type { RouteImpact } from '../../core/model/index.ts'
+import { type RouteImpact, routeDistanceMeters } from '../../core/model/index.ts'
 import type { CombatState } from '../../plugins/fieldwork/engine/combat-model.ts'
 import { commitIntent, setRouteImpacts } from '../../plugins/fieldwork/engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent } from '../../plugins/fieldwork/engine/intents.ts'
 import { createCatalog, emptyEngineState, motionOf, type EngineState, type TaskRecord, type UnitMotion, type UnitRecord } from '../../plugins/fieldwork/engine/model.ts'
+import { legEnd } from '../../plugins/fieldwork/engine/movement.ts'
+import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { patch, sameValue } from '../../plugins/fieldwork/engine/values.ts'
 import { roadWeatherImpact } from '../../plugins/fieldwork/interactions/road-weather.ts'
 import { removeRecords } from '../../plugins/fieldwork/runtime/removal.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
-import { drivenFor, type InHand } from './in-hand.ts'
+import { drivenFor, type InHand, stands } from './in-hand.ts'
 import { callsPlace, definitionOf, lastOf, LENGTH, setupOf, type Setup, TOP_SPEED, UNIT } from './setup.ts'
 
 /** A call the law made itself when a unit was hit: the name it gets as a component, until it is there and after. */
@@ -150,6 +152,22 @@ export const drivenOn = (law: EngineState, driven: Driven, seconds: number, read
     if (unit.atBase) all.set(name, patch(unit, { atBase: false }))
   }
   return { law: { ...law, motion, units: all }, driven: still }
+}
+
+/** The law with each unit that its crew brought where it was sent and that stands there now: its way ends where it stands, so it arrives at once. It is
+ *  there where its own way would have ended, within its length, or as near the call or the site as that. */
+export const broughtThere = (law: EngineState, driven: Driven, read: Read): EngineState => {
+  let next = law
+  for (const [name, hand] of Object.entries(driven)) {
+    const unit = law.units.get(name)
+    if (unit?.byHand !== true || unit.leg === undefined || !isMoving(unit) || !stands(hand)) continue
+    const { point } = motionOf(law, name), end = legEnd(unit.leg), long = Number(read.component(name)!.parameters[LENGTH])
+    const place = unit.phase === 'transporting' ? motionOf(law, unit.siteId!).point : unit.phase === 'returning' || unit.taskId === undefined ? end : law.tasks.get(unit.taskId)!.point
+    if (routeDistanceMeters(point, end) > long && routeDistanceMeters(point, place) > Math.max(long, routeDistanceMeters(end, place))) continue
+    next = withUnit(next, patch(unit, { held: undefined, byHand: undefined, leg: { ...unit.leg, geometry: { type: 'LineString', coordinates: [point.coordinates, point.coordinates] }, durationMs: 0, distanceM: 0 } }))
+    next = { ...next, motion: new Map(next.motion).set(name, { ...motionOf(law, name), progressMs: 0, speedMps: undefined }) }
+  }
+  return next
 }
 
 type Left = {

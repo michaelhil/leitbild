@@ -18,7 +18,8 @@ export const withLevers = (hand: InHand, { wheel, go }: Levers): InHand => ({ ..
 /** From true north, clockwise. */
 export const headingOf = ({ heading }: InHand): number => { const degrees = +((((90 - heading / DEGREE) % 360) + 360) % 360).toFixed(2); return degrees === 360 ? 0 : degrees }
 /** It brakes: its brake lamps are lit then, and while it stands. */
-export const brakes = ({ brakes: lit, speed }: InHand): boolean => lit > 1e-6 || Math.abs(speed) < 0.05
+export const brakes = (hand: InHand): boolean => hand.brakes > 1e-6 || stands(hand)
+export const stands = ({ speed }: InHand): boolean => Math.abs(speed) < 0.05
 export const backs = ({ speed, go }: InHand): boolean => speed < -0.01 || (go < 0 && speed <= 0.2)
 
 /** So many seconds later: how it goes, and where it is. `length`, m, and `top`, m/s, are its own. */

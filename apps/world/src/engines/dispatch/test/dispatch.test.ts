@@ -136,6 +136,32 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   expect((await at('/calls/kitchen')).does).toBe('units there')
 })
 
+test('a unit that its crew steers to the call and stops there has arrived; one that only passes it, or stops short of it, has not', async () => {
+  const from = { lon: 11.38, lat: 59.13 }, call = (metres: number) => ({ kitchen: { of: 'supply-run/supply', at: { ...from, lon: from.lon + metres / 57_260 }, parameters: { label: 'Kitchen' } } })
+  const steered = async (metres: number) => {
+    const { act, at, session, take } = await start(scenario({ truck: { ...TRUCK, at: from, parameters: { ...TRUCK.parameters, 'mobilize-time': 0 } }, calls: { ...CALLS, contains: call(metres) } })), CREW = '/truck/crew'
+    expect(await act('/calls/kitchen', 'send', { units: ['/truck'] })).toMatchObject({ done: true })
+    await take(CREW)
+    expect(await act('/truck', 'steer', { wheel: 0, go: 1 }, CREW)).toMatchObject({ done: true })
+    await session.pass(4)
+    const moving = await at('/truck')
+    // It brakes until it stands, and no longer: held on, it would back.
+    expect(await act('/truck', 'steer', { wheel: 0, go: 0 }, CREW)).toMatchObject({ done: true })
+    await session.pass(6)
+    return { moving, stands: await at('/truck'), call: await at('/calls/kitchen'), went: ((await at('/truck')) as unknown as { at: Where }).at.lon }
+  }
+  const far = await steered(2_000), rolled = (far.went - from.lon) * 57_260
+  expect(far.stands).toMatchObject({ 'by hand': true }); expect(far.call.does).toBe('units on the way')
+  const there = await steered(rolled + 4)
+  expect(there.moving).toMatchObject({ 'by hand': true })
+  expect(there.stands).toMatchObject({ 'by hand': false, stopped: false, does: 'on-task' }); expect(there.call.does).toBe('units there')
+  // It stays where its crew put it.
+  expect(there.went).toBeCloseTo(far.went, 6)
+  // Four seconds on it was at this call, and went by.
+  const passed = await steered(((far.moving as unknown as { at: Where }).at.lon - from.lon) * 57_260)
+  expect(passed.stands).toMatchObject({ 'by hand': true }); expect(passed.call.does).toBe('units on the way')
+})
+
 test('a hand that is gone lets go of the levers, and a unit whose crew leaves goes on at once', async () => {
   const { act, at, session, take } = await start(scenario({ truck: TRUCK, calls: CALLS })), CREW = '/truck/crew', way = new AbortController()
   await act('/calls/kitchen', 'send', { units: ['/truck'] })

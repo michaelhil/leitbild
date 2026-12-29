@@ -11,7 +11,7 @@ import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
 import { askedOf, letGo, lostHands, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
-import { drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
+import { broughtThere, drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
 import { createNearby } from './nearby.ts'
 import { optionsOf, summed } from './summaries.ts'
 import { variablesOf } from './told.ts'
@@ -47,8 +47,8 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     if (typeof now === 'string') return no(now)
     // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
     if (to === read.computedTo) return { variables: changedIn(variablesOf(await advise(now, routing), read, told), read) }
-    let law = inTheWeather(now.law, read), { driven } = now
-    for (const unitId of letGo(now, read)) {
+    let law = broughtThere(inTheWeather(now.law, read), now.driven, read), { driven } = now
+    for (const unitId of letGo({ ...now, law }, read)) {
       const went = await executeIntent(law, { kind: 'unit.halt', unitId, halted: false } as Parameters<typeof executeIntent>[1], { by: handLostBy, commandable: commandsEveryUnit }, ports)
       // Where no road leads on it rolls out and stands, by hand as it was, and tries again after a while; one whose crew left, with the next computing.
       if (went.ok) law = went.state
