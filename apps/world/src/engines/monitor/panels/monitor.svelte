@@ -30,7 +30,7 @@
 
 {#snippet line(one: Found)}
   <button type="button" class:chosen={one.name === chosen} aria-pressed={one.name === chosen} onclick={() => pick(one)}>
-    <b>{labelIn(one)}</b><span class="quiet">{feedOf(given, one)}, {dayInWords(one.is.time)}, {isLonLat(one.is.at) ? inWords(one.is.at) : 'no place said'}</span>
+    <b>{labelIn(one)}</b><span class="quiet">{feedOf(given, one)}, {dayInWords(one.is.time)}, {isLonLat(one.is.at) ? inWords(one.is.at) : 'no place said'}{#if textOf(one.is.severity) !== ''}, <b>severity {textOf(one.is.severity)}</b>{/if}</span>
     {#if textOf(one.is.says) !== ''}<span>{short(textOf(one.is.says))}</span>{/if}
   </button>
 {/snippet}

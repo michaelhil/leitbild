@@ -17,16 +17,16 @@ const all = new Map([held('/sea/a', 't/boat', '/fleet'), held('/sea/b', 't/boat'
 const shown = onMap(all, definitions, 0), names = (some: typeof shown) => some.map(({ name }) => name)
 
 test('a layer is called by the label of the component it names, or by its word; one that says none is in none', () => {
-  expect(shown.map(layerOf)).toEqual(['/fleet', '/fleet', '/fleet', '/sea/Marks', undefined])
+  expect(shown.map(layerOf)).toEqual(['/fleet', '/fleet', '/fleet', 'Marks', undefined])
   // Only where all marks of a layer have one colour does that stand for it.
-  expect(layersOn(shown, all, definitions)).toEqual([{ name: '/sea/Marks', label: 'Marks', marks: 1, colour: '#445566' }, { name: '/fleet', label: 'The fleet', marks: 3 }])
+  expect(layersOn(shown, all, definitions)).toEqual([{ name: 'Marks', label: 'Marks', marks: 1, colour: '#445566' }, { name: '/fleet', label: 'The fleet', marks: 3 }])
   expect(layersOn(shown.filter(({ name }) => name === '/sea/e'), all, definitions)).toEqual([])
 })
 
 test('a hidden layer is off the map, but for what is pointed at, and what is in no layer stays', () => {
   expect(seenOn(shown, new Set(), new Set())).toBe(shown)
   expect(names(seenOn(shown, new Set(['/fleet']), new Set()))).toEqual(['/sea/d', '/sea/e'])
-  expect(names(seenOn(shown, new Set(['/fleet', '/sea/Marks']), new Set(['/sea/b'])))).toEqual(['/sea/b', '/sea/e'])
+  expect(names(seenOn(shown, new Set(['/fleet', 'Marks']), new Set(['/sea/b'])))).toEqual(['/sea/b', '/sea/e'])
 })
 
 test('the page offers each layer with how many marks it has, checked while it is seen, and nothing where there is none', async () => {

@@ -91,7 +91,7 @@ test('the panel says the hour outside, when each feed was read, and that nothing
   const { default: Panel } = await import('../panels/monitor.svelte') as { default: Parameters<typeof render>[0] }
   const drawn = async (): Promise<string> => render(Panel, { props: { ...await givenIn(one), definition: undefined, visual: {}, follows: {}, lines: [], time: 3, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }) } as never }).body
   const runs = await drawn()
-  expect(runs).toContain('outside, where you are'); expect(runs).toContain('>cannot be read</span>'); expect(runs).not.toContain('nothing new is read')
+  expect(runs).toContain('outside, where you are'); expect(runs).toContain('severity moderate'); expect(runs).toContain('>cannot be read</span>'); expect(runs).not.toContain('nothing new is read')
   expect(await one.act('/', 'set', { session: { speed: 0 } })).toMatchObject({ done: true })
   expect(isStanding(await givenIn(one))).toBe(true)
   const stands = await drawn()
