@@ -23,7 +23,7 @@
       "means": "When each task starts and finishes and by whom: {\"list\": [{\"task\", \"starts\", \"finishes\", \"by\", \"spare\", \"hours late\", \"hours\": [{\"by\", \"from\", \"to\", \"bought\"}]}]}.",
       "sort": "data"
     },
-    "try": { "means": "The try of the schedule that it answers. Not set: it is the schedule as it stands, or it was requested by hand.", "sort": "name" },
+    "answers": { "means": "The try of the schedule that it answers. Not set: it is the schedule as it stands, or it was requested by hand.", "sort": "name" },
     "requested with": {
       "means": "What was requested of it beside the schedule, by names as \"work out\" is sent them. Not set: nothing, it is the schedule as it stands.",
       "sort": "data"
@@ -69,7 +69,7 @@
       "shows": {
         "label": "label",
         "is": "is",
-        "try": "try",
+        "answers": "answers",
         "recommended": "recommended",
         "still holds": "still holds",
         "says": "says",

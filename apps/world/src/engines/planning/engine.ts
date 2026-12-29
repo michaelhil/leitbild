@@ -69,7 +69,7 @@ const triesOf = (read: Read, said: Said): { readonly tries: readonly Tried[]; re
     const { label = name.slice(name.lastIndexOf('/') + 1), ...asks } = one.parameters
     try {
       if (Object.keys(asks).length === 0) throw new Error('it says nothing that is to be tried')
-      tries.push({ try: name, 'requested with': asks, whatIf: whatIfOf(read, said, { ...asks, label })! })
+      tries.push({ answers: name, 'requested with': asks, whatIf: whatIfOf(read, said, { ...asks, label })! })
     } catch (fault) { wrong.push({ about: [name], why: `The try "${label as string}": ${(fault as Error).message}.`, stops: true }) }
   }
   return { tries, wrong }
@@ -102,7 +102,7 @@ export const planningOver = (begin: (began: (process: number) => void) => Solver
   })
 
   /** The try an option answers, while that try is there. */
-  const lastingTry = (read: Read, option: string): string | null => { const name = wantedOf(read, option).try; return name !== undefined && read.moves.includes(name) ? name : null }
+  const lastingTry = (read: Read, option: string): string | null => { const name = wantedOf(read, option).answers; return name !== undefined && read.moves.includes(name) ? name : null }
 
   const compute = (to: number, read: Read): Computed => {
     const said = saidOf(read), moment = momentOf(said)
@@ -112,7 +112,7 @@ export const planningOver = (begin: (began: (process: number) => void) => Solver
     const gone = shown !== undefined && shown !== null && !options.includes(shown)
     const variables = changed(read, merged(found(read, said, [...problemsOf(said), ...triesOf(read, said).wrong]), {
       [read.engine]: { shown: gone ? null : shown ?? null, best: best !== undefined && best !== null && options.includes(best) ? best : null },
-      ...Object.fromEntries(options.map(name => [name, { 'still holds': sameAs(wholeOf(read, name).inputs, said.inputs), try: lastingTry(read, name) }])),
+      ...Object.fromEntries(options.map(name => [name, { 'still holds': sameAs(wholeOf(read, name).inputs, said.inputs), answers: lastingTry(read, name) }])),
       ...(gone ? shownIn(read, []) : {}),
     }))
     last = moment

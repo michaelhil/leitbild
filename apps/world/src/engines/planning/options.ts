@@ -32,9 +32,9 @@ export const wholeOf = (read: Read, option: string): Whole => {
 export const tasksOf = (read: Read, option: string): readonly Told[] => ((read.component(option)!.variables.tasks as unknown as { readonly list?: readonly Told[] } | null)?.list ?? [])
 
 /** What an option was requested with: by a `planning/try`, or by hand, and for how many seconds was looked. */
-export type Wanted = { readonly try?: string; readonly 'requested with'?: Named<Data>; readonly 'looked for'?: number }
+export type Wanted = { readonly answers?: string; readonly 'requested with'?: Named<Data>; readonly 'looked for'?: number }
 export const wantedOf = (read: Read, option: string): Wanted =>
-  Object.fromEntries(['try', 'requested with', 'looked for'].flatMap(name => { const is = read.component(option)!.variables[name] ?? null; return is === null ? [] : [[name, is]] }))
+  Object.fromEntries(['answers', 'requested with', 'looked for'].flatMap(name => { const is = read.component(option)!.variables[name] ?? null; return is === null ? [] : [[name, is]] }))
 export const useOf = (said: Said, option: Option, recommended: boolean, wanted: Wanted): Use => {
   const tasks = toldOf(said, option.rows), finishes = lastOf(tasks), whole: Whole = { key: option.key, held: option.held, inputs: said.inputs }
   return { of: 'planning/option', variables: {

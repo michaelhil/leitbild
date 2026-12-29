@@ -21,11 +21,11 @@ test('the schedule is worked out, and the option that is recommended stands in i
   expect(await seen('/schedule/tasks/isolate/service-water-b-runs')).toEqual({ holds: true })
   // One request gives the schedule as it stands, and beside it what the scenario tries with it.
   expect(await options()).toEqual(['option 1', 'option 2'])
-  expect(await seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', is: 'fits', cost: 0, buys: [], recommended: false, try: '/schedule/tries/nobody-more', 'requested with': { buys: [] }, 'looked for': 5 })
+  expect(await seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', is: 'fits', cost: 0, buys: [], recommended: false, answers: '/schedule/tries/nobody-more', 'requested with': { buys: [] }, 'looked for': 5 })
   expect(asked).toHaveLength(1)
   const option = await seen('/schedule/option 1'), rows = rowsOf(option)
   expect(option).toMatchObject({ label: 'As the schedule stands', 'looked for': 5 })
-  expect(option).not.toHaveProperty('try'); expect(option).not.toHaveProperty('requested with')
+  expect(option).not.toHaveProperty('answers'); expect(option).not.toHaveProperty('requested with')
   expect(option).toMatchObject({ is: 'fits', cost: 24_000, buys: ['/schedule/purchases/extra-maintenance-crew'], recommended: true, 'still holds': true, finishes: '2026-11-18T20:00+01:00', notes: [expect.stringContaining('If every task takes its longest')] })
   expect(option).not.toHaveProperty('whole')
   // Every task has its crews, starts after those it waits for, and what is in the option stands in the task.
@@ -44,7 +44,7 @@ test('one thing is tried beside the others, an option tells why, how it differs 
   expect(await options()).toEqual(['option 1', 'option 2', 'option 3'])
   expect(await seen('/schedule/option 3')).toMatchObject({ label: 'By 14:00', is: 'cannot be done', recommended: false, 'requested with': { task: '/schedule/tasks/restore', by: '2026-11-18T14:00+01:00' } })
   // What was there before still says what it answers.
-  expect(await seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', try: '/schedule/tries/nobody-more', 'requested with': { buys: [] } })
+  expect(await seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', answers: '/schedule/tries/nobody-more', 'requested with': { buys: [] } })
   expect(await seen('/schedule')).toMatchObject({ shown: '/schedule/option 1' })
   expect(await act('/schedule/option 3', 'show')).toMatchObject({ done: false, because: 'engine' })
   expect(await act('/schedule/option 3', 'explain', { ask: 'why it cannot be done' })).toMatchObject({ done: true, tells: { list: expect.arrayContaining([expect.any(String)]) } })
@@ -127,7 +127,7 @@ test('kept and gone on with, the schedule has its options and works out as befor
   await done(again.act('/schedule', 'work out'))
   expect(await again.options()).toEqual(['option 1', 'option 2', 'option 3'])
   // Option 1 is held, option 2 is found again under its name, and the schedule as it stands is worked out beside the one that was agreed.
-  expect(await again.seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', try: '/schedule/tries/nobody-more' })
+  expect(await again.seen('/schedule/option 2')).toMatchObject({ label: 'With nobody more', answers: '/schedule/tries/nobody-more' })
   expect(await again.seen('/schedule/option 3')).toMatchObject({ recommended: true })
 }, 30_000)
 
@@ -144,7 +144,7 @@ test('a try that says nothing or names what is not there is told, and stops only
   await done(act(`${tries}/nothing`, 'take out')); await done(act(`${tries}/nobody-more`, 'set', { parameters: { buys: [] } }))
   expect(await seen('/schedule/option 1')).toMatchObject({ 'still holds': true })
   await done(act('/schedule', 'work out'))
-  const named = async (): Promise<readonly unknown[]> => Promise.all((await options()).map(async name => (await seen(`/schedule/${name}`)).try ?? null))
+  const named = async (): Promise<readonly unknown[]> => Promise.all((await options()).map(async name => (await seen(`/schedule/${name}`)).answers ?? null))
   expect(await named()).toContain(`${tries}/nobody-more`)
   await done(act(`${tries}/nobody-more`, 'take out'))
   expect(await named()).toEqual([null, null])
