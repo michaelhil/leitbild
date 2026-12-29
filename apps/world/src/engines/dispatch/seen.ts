@@ -52,6 +52,19 @@ export const callsIn = (seen: Seen, { priorities }: Said): readonly Call[] => of
   return { ...one, rank, priority: code, ownTarget, ...(target === undefined ? {} : { target }) }
 }).sort((a, b) => a.rank - b.rank || Number(a.is['came in']) - Number(b.is['came in']) || (a.name < b.name ? -1 : 1))
 
+/** What a side found of others, as the engine tells it: `side` and `side colour` are there once it is known whose it is. */
+export type Contact = { readonly number: number; readonly label: string; readonly is: string; readonly what?: string; readonly side?: string | null; readonly 'side colour'?: string; readonly 'seen at': number; readonly 'aimed at'?: boolean }
+/** The contacts that are told, each list once; with `unit`, only those of the side the unit is of. Undefined: the role sees no such list. */
+export const contactsIn = ({ all }: Pick<Seen, 'all'>, unit?: string): readonly Contact[] | undefined => {
+  const lists = [...all.values()].filter(({ name, of, variables }) => of?.split('#')[0] === 'dispatch/contacts' && variables?.contacts !== undefined && (unit === undefined || unit.startsWith(name.slice(0, name.lastIndexOf('/') + 1))))
+  return lists.length === 0 ? undefined : lists.flatMap(({ variables }) => listIn<Contact>(variables!.contacts))
+}
+/** "not known what it is, last seen 2 min ago", "red tank, identified, seen now": how a contact stands, but for its side. */
+export const contactInWords = (contact: Contact, { word }: Said, time: number): string => {
+  const ago = time - contact['seen at'], is = contact.is === 'contact' ? 'not known what it is' : `${contact.what === undefined ? '' : `${contact.what}, `}${word(contact.is, contact.is).toLowerCase()}`
+  return `${is}, ${ago < 10 ? 'seen now' : `last seen ${inMinutes(ago)} ago`}${contact['aimed at'] === true ? ', aimed at' : ''}`
+}
+
 /** Units that are listed under one heading. */
 export type Group = { readonly label: string; readonly units: readonly Unit[] }
 /** The units under the headings the scenario lists them by, in its order: the group that contains a unit, or, where none does, the first service it brings. */

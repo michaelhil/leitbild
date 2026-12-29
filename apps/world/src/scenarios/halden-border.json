@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-border",
-  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. One person takes the role “Blue (one person)”, or two share it as “Civil desks” and “Blue military”; “Controller” leads. Choose a call on the desk to see what it needs, and send units from there. A unit is also ordered from its own card.",
+  "means": "Thirty minutes of civil dispatch and border defence around Halden against a scripted Red armoured column. The civil desks answer a steady stream of ambulance, police and fire calls, with a burst at 12 minutes when a farm worker near Objective KNUT is caught in the crossfire, a clinic that stops accepting at 18 and a top-priority call at 22:30. Blue military screens the border with its recces and holds KNUT with tanks as reinforcements arrive, taking a new order every few minutes; it sees Red only through its observation post and recces, as anonymous contacts first and identified tanks once a recce is in place. Red is scripted here and its groups are not for players. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. One person takes the role “Blue (one person)”, or two share it as “Civil desks” and “Blue military”, each with its own calls and units and both with the contacts; “Controller” leads. Choose a call on the desk to see what it needs, and send units from there. A unit is also ordered from its own card.",
   "at": { "lon": 11.4345, "lat": 59.135, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T08:00:00.000Z" },
   "parameters": {
@@ -26,7 +26,7 @@
       "role": {
         "for": ["person"],
         "sees": ["blue-one-person", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card", "moments/speed"],
-        "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card", "moments/speed"],
+        "requests": ["blue/calls", "blue/military-calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card", "moments/speed"],
         "changes": []
       }
     },
@@ -36,7 +36,7 @@
       "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["civil-desks", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card", "moments/speed"],
+        "sees": ["civil-desks", "blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/contacts", "blue/channel", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card", "moments/speed"],
         "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card", "moments/speed"],
         "changes": []
       }
@@ -47,8 +47,8 @@
       "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue-military", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card", "moments/speed"],
-        "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card", "moments/speed"],
+        "sees": ["blue-military", "blue/military-calls", "blue/blue-recce", "blue/blue-armour", "blue/contacts", "blue/channel", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card", "moments/speed"],
+        "requests": ["blue/military-calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card", "moments/speed"],
         "changes": []
       }
     },
@@ -116,13 +116,16 @@
             "blue-tank-3": { "of": "halden-border/blue-tank", "at": { "lon": 11.46209, "lat": 59.12922, "turn": 0 }, "parameters": { "label": "B-Tank 3" }, "connected": ["../channel"] }
           }
         },
-        "calls": {
+        "calls": { "of": "dispatch/calls", "parameters": { "for": ["ems", "police", "fire"] } },
+        "military-calls": {
           "of": "dispatch/calls",
+          "parameters": { "for": ["blue-recce", "blue-armour"] },
           "contains": {
             "blue-screen": { "of": "halden-border/screen", "at": { "lon": 11.47641, "lat": 59.15121 }, "parameters": { "label": "Screen east of Tistedal" } },
             "blue-overwatch": { "of": "halden-border/overwatch", "at": { "lon": 11.4745, "lat": 59.1385 }, "parameters": { "label": "Overwatch Rv21 east of KNUT" } }
           }
         },
+        "contacts": { "of": "dispatch/contacts" },
         "channel": { "of": "talk/radio", "parameters": { "label": "Blue radio" } }
       }
     },
@@ -130,6 +133,7 @@
       "of": "dispatch/side",
       "parameters": { "label": "Red", "colour": "#dc2626", "hostile": ["blue"] },
       "contains": {
+        "contacts": { "of": "dispatch/contacts" },
         "red-recce": {
           "of": "dispatch/group",
           "parameters": { "label": "Red recce (scripted)", "category": "Military" },
@@ -215,7 +219,7 @@
           "parameters": {
             "time": 180,
             "label": "Screen the Ystehede road",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "screen-north",
@@ -301,7 +305,7 @@
           "parameters": {
             "time": 360,
             "label": "Hold Objective KNUT",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": { "name": "hold-knut", "of": "halden-border/hold", "at": { "lon": 11.4605, "lat": 59.1345 }, "parameters": { "label": "Hold Objective KNUT" } }
           }
@@ -342,7 +346,7 @@
           "parameters": {
             "time": 510,
             "label": "Guard the Ystehede road",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": { "name": "guard-north", "of": "halden-border/hold", "at": { "lon": 11.44, "lat": 59.146 }, "parameters": { "label": "Guard the Ystehede road" } }
           }
@@ -447,7 +451,7 @@
           "parameters": {
             "time": 780,
             "label": "Block the Tistedal bridge",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "block-bridge",
@@ -542,7 +546,7 @@
           "parameters": {
             "time": 930,
             "label": "Screen the Tistedal heights",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "rescreen",
@@ -592,7 +596,7 @@
           "parameters": {
             "time": 1110,
             "label": "Screen the border road",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "screen-border",
@@ -622,7 +626,7 @@
           "parameters": {
             "time": 1260,
             "label": "Screen east of Tistedal again",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "relieve-screen",
@@ -677,7 +681,7 @@
           "parameters": {
             "time": 1350,
             "label": "Block Rv21 north of KNUT",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "block-north",
@@ -739,7 +743,7 @@
           "parameters": {
             "time": 1500,
             "label": "Relieve Objective KNUT",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "relieve-knut",
@@ -769,7 +773,7 @@
           "parameters": {
             "time": 1590,
             "label": "Screen the Tistedal heights again",
-            "component": "../blue/calls",
+            "component": "../blue/military-calls",
             "action": "take in",
             "with": {
               "name": "screen-heights",
@@ -844,7 +848,7 @@
           "parameters": {
             "number": 4,
             "label": "See before you name",
-            "say": "What your units have found stands on the map as numbered contacts. Click one: the card of your side says when each was last seen. Read that before you order a recce unit on. What is seen from afar may be something else.",
+            "say": "What your units have found stands on the map as numbered contacts. Click one, or look at the list on the desk: it says when each was last seen, and of which side it is once that is known. Read that before you order a recce unit on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },
@@ -930,7 +934,7 @@
           "parameters": {
             "number": 4,
             "label": "See before you name",
-            "say": "What your units have found stands on the map as numbered contacts. Click one: the card of your side says when each was last seen. Read that before you order a recce unit on. What is seen from afar may be something else.",
+            "say": "What your units have found stands on the map as numbered contacts. Click one, or look at the list on the desk: it says when each was last seen, and of which side it is once that is known. Read that before you order a recce unit on. What is seen from afar may be something else.",
             "show": ["../blue/blue-recce/blue-recce-1"]
           }
         },

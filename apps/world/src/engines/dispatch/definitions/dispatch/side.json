@@ -1,20 +1,11 @@
 {
   "form": "definition/1",
   "name": "dispatch/side",
-  "means": "One of the sides of an exercise, with its units and its calls. Whoever commands for it sees what it sees, and of another side only what its units have found.",
+  "means": "One of the sides of an exercise, with its units, its calls and what it has found of other sides. Whoever sees it sees all of that, and of another side only what its units have found; a role that is to see less lists the parts it sees.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Side" },
-    "colour": { "means": "The colour it is drawn in.", "sort": "text" },
+    "colour": { "means": "The colour its units have around their marks, and what others identify of it. Where it is shown the side is named in words too.", "sort": "text" },
     "hostile": { "means": "The sides it fights.", "sort": ["name"] }
   },
-  "variables": {
-    "contacts": {
-      "sort": "data",
-      "means": "What its units have found of other sides, under \"list\": the \"number\" and \"label\" of each, whether it \"is\" a contact, identified or destroyed, where and when it was last seen, and once it is known, \"what\" it is."
-    }
-  },
-  "visuals": {
-    "map": { "code": "marks", "symbol": "crosshair", "colour": "#b3421f", "shows": { "marks": "contacts" } },
-    "text": { "shows": { "label": "label", "contacts": "contacts" } }
-  }
+  "visuals": { "text": { "shows": { "label": "label" } } }
 }

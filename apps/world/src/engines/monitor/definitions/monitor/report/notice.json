@@ -2,15 +2,17 @@
   "form": "definition/1",
   "name": "monitor/report/notice",
   "of": "monitor/report",
-  "means": "A notice of something that happens, is announced or is warned of: an earthquake, works on a road, a weather warning. Its times say which.",
+  "means": "A notice of something that happens, is announced or is warned of: an earthquake, and, as definitions of their own, a notice of a road and a warning of the weather. Its times say which.",
   "visuals": {
     "map": {
       "symbol": "triangle-alert",
       "colour": "#9a7b5f",
       "shows": {
         "label": "label",
-        "line": "shape"
-      }
+        "line": "shape",
+        "layer": "feed"
+      },
+      "filled": true
     }
   }
 }

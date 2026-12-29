@@ -31,6 +31,7 @@
   import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
   import LargePanels from './LargePanels.svelte'
   import Legend from './Legend.svelte'
+  import { layersOn, seenOn } from './layers.ts'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
   import Pointing from './Pointing.svelte'
@@ -269,7 +270,11 @@
     })
     return () => { over = true, near = []; for (const each of open) each.close() }
   })
-  $effect(() => { drawn?.show(shown, aim === undefined && sought === undefined ? pointed : new Set([...pointed, ...[aim?.name, sought?.name].filter(name => name !== undefined)])) })
+  /** The layers that are hidden, on this page alone: the session is not told of it. */
+  let hidden = $state.raw<ReadonlySet<string>>(new Set())
+  const hides = (layer: string, is: boolean): void => { hidden = new Set(is ? [...hidden, layer] : [...hidden].filter(one => one !== layer)) }
+  const standsOut = $derived(aim === undefined && sought === undefined ? pointed : new Set([...pointed, ...[aim?.name, sought?.name].filter(name => name !== undefined)])), onIt = $derived(seenOn(shown, hidden, standsOut))
+  $effect(() => { drawn?.show(onIt, standsOut) })
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
@@ -321,7 +326,7 @@
 <div class="page" class:covered={hasBar && place === 'alone' && !folded} style:grid-template-rows={rooms.rows} style:grid-template-columns={rooms.columns} bind:this={page}>
   <aside hidden={isHidden}>
     <header>
-      {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
+      {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{#if top !== undefined && top.date === undefined}<span class="quiet">time of the session</span>{/if}{/if}
       {#if !goesOn}<span class="quiet">cannot go on</span>
       {:else if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
@@ -376,7 +381,7 @@
   <div class="ground" inert={hasBar && place === 'alone' && !folded}><div class="map" class:dark={ground.isDark} bind:this={mapAt}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
-    <Legend states={signsOn(shown)} />
+    <Legend states={signsOn(onIt)} layers={layersOn(shown, all, definitions)} {hidden} {hides} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
   {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
     address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}

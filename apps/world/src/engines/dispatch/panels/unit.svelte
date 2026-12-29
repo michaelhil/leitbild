@@ -4,17 +4,17 @@
   import { sitesIn } from '../deliver.ts'
   import DeliverTo from '../DeliverTo.svelte'
   import { noting } from '../notes.ts'
+  import SideOf from '../SideOf.svelte'
   import SiteState from '../SiteState.svelte'
-  import { callsIn, carriesOf, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
+  import { callsIn, carriesOf, contactsIn, doesOf, inMinutes, isBusy, labelOf, listIn, saidByDispatch, unitsIn } from '../seen.ts'
 
   /** One unit or one site: what it does, where it goes, and the orders the role may give it. */
   const given: PanelGiven = $props()
   type Stop = { readonly id: string; readonly to: string; readonly 'under way': boolean }
-  type Contact = { readonly number: number; readonly label: string; readonly is: string }
   // The panel of a crew shows the unit it is in.
   const own = $derived(given.held.name), name = $derived(given.held.role === undefined ? own : own.slice(0, own.lastIndexOf('/'))), said = $derived(saidByDispatch(given)), units = $derived(unitsIn(given)), unit = $derived(units.find(one => one.name === name))
   const places = $derived([...callsIn(given, said).filter(({ is }) => is.does !== 'closed'), ...units.filter(one => !one.moves)]), stops = $derived(listIn<Stop>(unit?.is.plan))
-  const contacts = $derived([...given.all.values()].filter(held => name.startsWith(`${held.name}/`)).flatMap(held => listIn<Contact>(held.variables?.contacts)).filter(({ is }) => is === 'identified'))
+  const contacts = $derived((contactsIn(given, name) ?? []).filter(({ is }) => is === 'identified'))
   const ordered = $derived(unit?.is['last order'] as { readonly by: string; readonly what: string } | null | undefined ?? undefined)
   const site = $derived(sitesIn(units).find(one => one.name === name))
   let to = $state(''), contact = $state(''), note = $state('')
@@ -27,6 +27,7 @@
 {#if unit !== undefined}
   <div class="unit">
     <h2>{unit.label}</h2>
+    {#if typeof unit.is.side === 'string'}<p><SideOf side={unit.is.side} colour={typeof unit.is['side colour'] === 'string' ? unit.is['side colour'] : undefined} /></p>{/if}
     {#if unit.moves}
       <p>{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</p>
       {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] !== 0}<p>{Math.round(Math.abs(unit.is['goes at']) * 3.6)} km/h{#if unit.is['goes at'] < 0}, backwards{/if}{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}

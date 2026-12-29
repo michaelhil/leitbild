@@ -1,0 +1,28 @@
+{
+  "form": "definition/1",
+  "name": "dispatch/contacts",
+  "means": "What the units of the side it lies in have found of other sides. Whoever sees it sees what was found, and nothing of who found it.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Contacts" } },
+  "variables": {
+    "contacts": {
+      "sort": "data",
+      "means": "Under \"list\": the \"number\" and \"label\" of each, whether it \"is\" a contact, identified or destroyed, where and when it was last seen, whether it is \"aimed at\", and once it is known, \"what\" it is, the \"side\" it is of, in words, and the \"side colour\"."
+    }
+  },
+  "visuals": {
+    "map": {
+      "code": "marks",
+      "symbol": "crosshair",
+      "colour": "#5d6878",
+      "shows": { "marks": "contacts" },
+      "state": "is",
+      "states": {
+        "contact": { "says": "Contact: not known what it is, or of which side", "sign": "?", "colour": "#5d6878" },
+        "identified": { "says": "Contact is identified", "sign": "◆", "colour": "#8a2f5c" },
+        "destroyed": { "says": "Contact is destroyed", "sign": "×", "colour": "#4a4f57", "over": true }
+      }
+    },
+    "text": { "shows": { "label": "label", "contacts": "contacts" } },
+    "panel": { "code": "contacts", "shows": { "contacts": "contacts" } }
+  }
+}

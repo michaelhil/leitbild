@@ -19,12 +19,13 @@
     "valid until": {"sort": "text", "means": "the day and hour until which it holds: earlier than now, it is over"},
     "details": {"sort": "data", "means": "what else its source says, by the names of the source"},
     "measures": {"sort": "data", "means": "what was measured or is forecast: by name, is and unit"},
+    "earlier": {"sort": "data", "means": "of what is measured again and again: at, the days and hours when it was measured before, the oldest first; and is, by the names in measures, what it was at each of them, or null. For as long as the reports of its feed are held, and at most the last 24"},
     "later": {"sort": "data", "means": "of a forecast: samples, a list of the hours that follow, each with valid at and measures"},
     "media": {"sort": "data", "means": "pictures, films and sounds outside: list, each with format, url, label, and available where the source says whether it is there"},
     "shape": {"sort": "data", "means": "of what is no single point: is, points, line or area; and lines, each the points along it or along its edge. Where it is put is then only its middle"}
   },
   "visuals": {
-    "map": {"symbol": "newspaper", "colour": "#6e788c", "shows": {"label": "label", "line": "shape"}},
-    "text": {"shows": {"title": "label", "says": "says", "about": "about", "severity": "severity", "measured at": "measured at", "published at": "published at", "changed at": "changed at", "valid at": "valid at", "valid from": "valid from", "valid until": "valid until", "measures": "measures", "details": "details", "original": "link", "later": "later", "media": "media"}}
+    "map": {"symbol": "newspaper", "colour": "#6e788c", "shows": {"label": "label", "line": "shape", "layer": "feed"}},
+    "text": {"shows": {"title": "label", "says": "says", "about": "about", "severity": "severity", "measured at": "measured at", "published at": "published at", "changed at": "changed at", "valid at": "valid at", "valid from": "valid from", "valid until": "valid until", "measures": "measures", "details": "details", "original": "link", "earlier": "earlier", "later": "later", "media": "media"}}
   }
 }

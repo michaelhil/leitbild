@@ -10,7 +10,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, seatOf, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -168,6 +168,18 @@ test('the eye of who sits in it is where its visual says a seat, and looks the o
   expect(seatOf(visual, ship(false))).toEqual({ back: -1.6, up: 21.6, ahead: 216, seated: true })
   expect(seatOf(visual, ship(true))).toMatchObject({ seated: true, turned: true })
   expect(seatOf({ size: [140, 20, 14] }, ship(false))).toBeUndefined()
+})
+
+test('from a role the view opens at the eye it says, else in the seat of what it is in, else over the place it says, else behind the body it is in', () => {
+  const at = { lon: 10.5, lat: 59.4 }, held = (name: string, more: object = {}) => ({ name, of: 'x', contains: [], ...more }) as never, crew = held('/truck/crew', { variables: { over: at } }), truck = held('/truck')
+  const body = { size: [8.3, 2.55, 3.15] }, seat = { ...body, seat: { ahead: 2.95, right: -0.61, up: 2.4 } }, says = { shows: { opens: 'over' } }
+  expect(opensFor(crew, { eye: { up: 5 } }, truck, seat)).toEqual({ eye: { ...EYE, up: 5 } })
+  expect(opensFor(crew, undefined, truck, seat)).toEqual({ eye: { back: -2.95, up: 2.4, ahead: 24, seated: true } })
+  expect(opensFor(crew, says, truck, seat)).toMatchObject({ eye: { seated: true } })
+  expect(opensFor(crew, says, truck, body)).toEqual({ at })
+  // A crew in a thing with a body and no seat goes along with it; a desk in something that is not drawn opens nothing.
+  expect(opensFor(crew, undefined, truck, body)).toEqual({ eye: EYE })
+  expect(opensFor(held('/desk'), undefined, held('/'), undefined)).toBeUndefined()
 })
 
 test('what a unit sees near it is drawn as cars, until it is near no more; one that a role sees by itself is drawn once', () => {

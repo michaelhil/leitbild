@@ -36,9 +36,11 @@ export const boundsOf = ({ parameters: { west, south, east, north } }: ReadCompo
 const timeOf = (one: Decoded): number => Date.parse(saidTime(one) ?? one.retrievedAt)
 const measuresOf = (one: Decoded): Data => Object.fromEntries(one.measurements.map(({ id, value, unit }) => [id, { is: value, unit }]))
 
-/** The definition a report is of, by what its decoder found it to be. */
-const definitionOf = (one: Decoded): string => ({
-  report: 'monitor/report', event: 'monitor/report/notice', observation: 'monitor/report/measurement', forecast: 'monitor/report/forecast',
+/** Notices of a road and of the weather are told apart by their source, so that they look different on the map. */
+const NOTICES: Named<string> = { vegvesen: 'monitor/report/road', 'met-alerts': 'monitor/report/warning' }
+/** The definition a report is of, by what its decoder found it to be, and by the sort of its source. */
+const definitionOf = (one: Decoded, adapter: string): string => ({
+  report: 'monitor/report', event: NOTICES[adapter] ?? 'monitor/report/notice', observation: 'monitor/report/measurement', forecast: 'monitor/report/forecast',
   feature: 'monitor/report/place', media: one.category === 'camera' ? 'monitor/report/camera' : 'monitor/report/recording',
 })[one.kind]
 
@@ -59,7 +61,7 @@ const placeOf = ({ geometry }: Decoded): { at?: Data; shape?: Data } => {
 const saidTime = (one: Decoded): string | undefined => one.validAt ?? one.observedAt ?? one.publishedAt ?? one.validFrom
 /** The source gives numbers and no words. */
 const FORECAST = 'A forecast for this place. Nothing of it was measured. What is said of the next hours is counted from the hour it is a forecast for.'
-const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Report => {
+const reportOf = (one: Decoded, { adapter }: SituationSource, address: string, later: readonly Decoded[]): Report => {
   const details = Object.fromEntries(Object.entries(one.details).filter(([, said]) => said !== ''))
   const said = {
     label: one.title, says: one.kind === 'forecast' ? FORECAST : one.summary, link: one.url === address ? undefined : one.url, about: one.category, severity: one.severity, time: saidTime(one), event: details.situationId,
@@ -68,7 +70,22 @@ const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Rep
     later: later.length > 0 ? { samples: later.map(each => ({ 'valid at': each.validAt!, measures: measuresOf(each) })) } : undefined,
     media: one.media.length > 0 ? { list: one.media as unknown as Data } : undefined, ...placeOf(one),
   }
-  return { of: definitionOf(one), variables: Object.fromEntries(Object.entries(said).filter(([, x]) => x !== undefined && x !== '')) as Named<Data> }
+  return { of: definitionOf(one, adapter), variables: Object.fromEntries(Object.entries(said).filter(([, x]) => x !== undefined && x !== '')) as Named<Data> }
+}
+
+/** So many earlier measurements of one report are held at most. */
+const EARLIER = 24
+/** What was measured before, in columns, for there are hundreds of stations: `was` says the last, and those before it. Only what is older than what is
+ *  told now, and not from before `since`. Undefined: nothing, or it is nothing that is measured. */
+export const earlierIn = (was: Named<Data>, now: Named<Data>, since: number): Data | undefined => {
+  const at = now['measured at'], last = was['measured at']
+  if (typeof at !== 'string' || now.measures === undefined) return undefined
+  const { at: times, is: columns } = (was.earlier ?? { at: [], is: {} }) as unknown as { readonly at: readonly string[]; readonly is: Named<readonly (number | null)[]> }
+  const all = times.map((time, i): { readonly time: string; readonly is: Named<number | null> } => ({ time, is: Object.fromEntries(Object.entries(columns).map(([name, each]) => [name, each[i] ?? null])) }))
+  if (typeof last === 'string') all.push({ time: last, is: Object.fromEntries(Object.entries((was.measures ?? {}) as unknown as Named<{ readonly is: number }>).map(([name, { is }]) => [name, is])) })
+  const held = all.filter(({ time }) => Date.parse(time) < Date.parse(at) && Date.parse(time) >= since).slice(-EARLIER)
+  if (held.length === 0) return undefined
+  return { at: held.map(({ time }) => time), is: Object.fromEntries([...new Set(held.flatMap(({ is }) => Object.keys(is)))].map(name => [name, held.map(({ is }) => is[name] ?? null)])) }
 }
 
 /** How many of the hours that follow a forecast says. */
@@ -90,5 +107,5 @@ export const reportsIn = (name: string, { source, address }: Feed, text: string,
   // The name of a report follows from its feed and the id its source gives it, so it is the same each time it is read.
   const called = name.slice(name.lastIndexOf('/') + 1).slice(0, 40).trimEnd().replace(/-$/, '')
   const nameOf = (id: string): string => `${called} ${createHash('sha256').update(`${name}\n${id}`).digest('hex').slice(0, 12)}`
-  return { gave: each.length, reports: new Map(held.map(([one, later]) => [nameOf(one.id), reportOf(one, address, later)])) }
+  return { gave: each.length, reports: new Map(held.map(([one, later]) => [nameOf(one.id), reportOf(one, source, address, later)])) }
 }

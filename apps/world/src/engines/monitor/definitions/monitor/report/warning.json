@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/warning",
+  "of": "monitor/report/notice",
+  "means": "A warning of the weather, for an area. Its times say when it holds, and its severity how bad it may be.",
+  "visuals": {
+    "map": {
+      "symbol": "cloud-alert",
+      "colour": "#b0185a",
+      "shows": {
+        "label": "label",
+        "line": "shape",
+        "layer": "feed"
+      },
+      "filled": true
+    }
+  }
+}

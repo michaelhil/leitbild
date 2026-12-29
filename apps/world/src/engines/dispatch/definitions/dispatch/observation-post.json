@@ -12,7 +12,7 @@
     "identify-range": { "means": "Identification range", "is": 800, "unit": "m", "known": { "class": "unsourced" } }
   },
   "visuals": {
-    "map": { "shows": { "symbol": "icon", "label": "label" }, "colour": "#1f6f8b", "goal": "stop" },
+    "map": { "shows": { "symbol": "icon", "label": "label", "side": "side", "side colour": "side colour" }, "colour": "#1f6f8b", "goal": "stop" },
     "3d": {}
   },
   "contains": { "crew": null }

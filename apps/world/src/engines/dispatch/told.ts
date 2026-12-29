@@ -1,4 +1,4 @@
-// What the run says as variables: of each unit, each call and each side. A side is told of another only what its own units have found;
+// What the run says as variables: of each unit, each call and what each side found. A side is told of another only what its own units have found;
 // that is the law's own rule of contacts, and the one thing here that is not a list of a role.
 import type { Data, Named, Read, Variables } from '@leitbild/scenario'
 import { type GeoJsonPoint, routeDistanceMeters } from '../../core/model/index.ts'
@@ -11,7 +11,7 @@ import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
 import { backs, brakes, headingOf } from './in-hand.ts'
 import { BY_THE_SCENARIO, nameOf, type Run } from './run.ts'
-import { BLUE_LIGHTS, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
+import { BLUE_LIGHTS, contactsPlace, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
 
 const lonLat = ({ coordinates: [lon, lat] }: GeoJsonPoint): { readonly lon: number; readonly lat: number } => ({ lon, lat })
 const seconds = (ms: number | undefined): number | null => (ms === undefined ? null : ms / 1_000)
@@ -44,6 +44,11 @@ const wayOf = (leg: Leg): Data => {
 /** The number under which a side knows a contact: the last part of the law's own name for it. */
 export const numberOf = (track: string): number => Number(track.slice(track.lastIndexOf(':') + 1))
 
+/** A side as whoever sees something of it is told it: its name and its colour, both as the scenario says them. */
+const sideTold = (run: Run, side: string | undefined): { readonly side: string | null; readonly 'side colour': string | null } => {
+  const said = side === undefined ? undefined : run.said.get(side)
+  return { side: said === undefined ? null : String(said.label ?? lastOf(side!)), 'side colour': typeof said?.colour === 'string' ? said.colour : null }
+}
 /** Who ordered, as the law holds it: the full name of a role, or its own word. The name is told as a name, which the session leaves out for
  *  whoever may not see that role; so where the engine cannot see the role itself, the words beside it say no more than that. */
 const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; readonly from: string | null } => {
@@ -71,7 +76,7 @@ const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
 /** Whether the law would take its last order back now. */
 const canTakeBack = (law: EngineState, { id, lastCommand }: UnitRecord): boolean => lastCommand?.stepId !== undefined && lastCommand.undo !== true && planUndo(law, { kind: 'undo', unitId: id, commandId: lastCommand.id }, BY_THE_SCENARIO).ok
 const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
-  const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
+  const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message), ...sideTold(run, unit.side) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, 'takes in': unit.accepting ?? null, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
   const hand = handOn(run, unit), heading = hand !== undefined ? headingOf(hand) : on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
@@ -102,9 +107,9 @@ const callTold = (run: Run, read: Read, call: TaskRecord): Named<Data> => {
 /** What a side has found of others: where each contact was last seen, and once it is known what it is. No name of a unit is in it. */
 const contactsOf = ({ combat, sides }: EngineState, run: Run, side: string): Data => ({
   list: [...combat.tracks.values()].filter(track => track.side === side && sides.includes(side)).map(track => {
-    const seen = combat.sightings.get(track.id)!, { identity } = track
-    return { number: numberOf(track.id), label: track.label, is: track.tier, ...lonLat(seen.point), 'seen at': seen.observedAtMs / 1_000, 'aimed at': track.fix,
-      ...(identity === undefined ? {} : { what: identity.typeLabel, symbol: identity.icon, side: String(run.said.get(identity.side)?.label ?? ''), ...(identity.rangeM === undefined ? {} : { range: identity.rangeM }) }) }
+    const seen = combat.sightings.get(track.id)!, { identity } = track, number = numberOf(track.id), of = sideTold(run, identity?.side)
+    return { number, label: `Contact ${number}${of.side === null ? '' : ` · ${of.side}`}`, is: track.tier, ...lonLat(seen.point), 'seen at': seen.observedAtMs / 1_000, 'aimed at': track.fix,
+      ...(identity === undefined ? {} : { what: identity.typeLabel, symbol: identity.icon, side: of.side, ...(of['side colour'] === null ? {} : { 'side colour': of['side colour'] }), ...(identity.rangeM === undefined ? {} : { range: identity.rangeM }) }) }
   }).sort((a, b) => a.number - b.number),
 })
 
@@ -113,6 +118,6 @@ export const variablesOf = (run: Run, read: Read, was?: Run): Variables => {
   const { law } = run, told: { [name: string]: Named<Data> } = {}
   for (const unit of law.units.values()) told[unit.id] = unitTold(run, read, unit, was === undefined || was.law.units.get(unit.id)?.leg !== unit.leg)
   for (const call of law.tasks.values()) { const name = nameOf(run, call.id); if (run.said.has(name)) told[name] = callTold(run, read, call) }
-  for (const side of law.sides) told[side] = { contacts: contactsOf(law, run, side) }
+  for (const side of law.sides) { const place = contactsPlace(read, side); if (place !== undefined) told[place] = { contacts: contactsOf(law, run, side) } }
   return told
 }

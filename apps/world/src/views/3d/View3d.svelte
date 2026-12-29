@@ -1,18 +1,18 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { type Answer, type Definition, type SessionForm, scenarioOf, timeInWords } from '@leitbild/scenario'
-  import { AWAY, type Client, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
+  import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { addressOf, themeHere } from '../scenario/address.ts'
   import { LOOKS_AGAIN, hearsEarlier } from '../scenario/back.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
-  import { followed, isLonLat } from '../visuals.ts'
+  import { followed } from '../visuals.ts'
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, onCard, seatOf, visual3d } from './visual.ts'
+  import { type Eye, bodyOf, eyeOver, inLink, onCard, opensFor, seatOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
@@ -64,13 +64,13 @@
     if (opens) await opensFrom(from, answer)
     return { done: true }
   }
-  /** The visual of a role says how this view opens from it (111). */
+  /** The visual of a role, or of what it is in, says how this view opens from it (111). */
   const opensFrom = async (from: string, { components }: Watch): Promise<void> => {
-    const role = components.get(from), definition = role?.of === undefined ? undefined : await client.definition(role.of), opened = visual3d(definition), eye = eyeOf(opened)
-    const around = scenarioOf(from), opens: unknown = role === undefined || opened === undefined ? undefined : followed(opened, role).opens
-    const within = around === undefined ? undefined : components.get(around), sits = eye !== undefined || within?.of === undefined ? undefined : seatOf(visual3d(await client.definition(within.of)), within)
-    if (around !== undefined && (eye ?? sits) !== undefined) along = { name: around, eye: (eye ?? sits)! }
-    else if (isLonLat(opens)) along = undefined, picture?.opensAt(opens)
+    const visualOf = async (held: Held | undefined) => (held?.of === undefined ? undefined : visual3d(await client.definition(held.of)))
+    const role = components.get(from), within = components.get(scenarioOf(from) ?? ''), opens = opensFor(role, await visualOf(role), within, await visualOf(within))
+    if (opens === undefined) return
+    if ('eye' in opens) along = { name: within!.name, eye: opens.eye }
+    else along = undefined, picture?.opensAt(opens.at)
   }
   const take = async (role: string, opens = true): Promise<Answer> => { const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
   const leave = async (role: string): Promise<void> => {

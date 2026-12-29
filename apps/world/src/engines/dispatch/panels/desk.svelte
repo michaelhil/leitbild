@@ -1,16 +1,18 @@
 <script lang="ts">
   import type { PanelGiven } from '../../../views/panel.ts'
   import Call from '../Call.svelte'
+  import Contacts from '../Contacts.svelte'
   import { sitesIn } from '../deliver.ts'
   import { outcomeInWords, outcomesOf } from '../outcomes.ts'
   import SiteState from '../SiteState.svelte'
-  import { besideTheClock, callsIn, carriesOf, countsOf, doesOf, groupsIn, inMinutes, isFree, isNew, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+  import { besideTheClock, callsIn, carriesOf, contactsIn, countsOf, doesOf, groupsIn, inMinutes, isFree, isNew, labelOf, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 
-  /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, and the units with what each does. */
+  /** A desk from which units are sent: the calls its role sees, the most urgent first, one of them open, the units with what each does, and
+   *  what they found of others. */
   const given: PanelGiven = $props()
   const said = $derived(saidByDispatch(given)), units = $derived(unitsIn(given)), all = $derived(callsIn(given, said)), waiting = $derived(all.filter(({ is }) => is.does !== 'closed')), closed = $derived(all.filter(({ is }) => is.does === 'closed'))
   let chosen = $state<string>()
-  const sites = $derived(sitesIn(units))
+  const sites = $derived(sitesIn(units)), contacts = $derived(contactsIn(given))
   const groups = $derived(groupsIn(given, units.filter(unit => unit.moves)))
   const open = (name: string): void => { chosen = name; given.opens(name) }
   const outcomes = $derived(outcomesOf(all, given.time))
@@ -38,6 +40,10 @@
       <ul>{#each group.units as unit (unit.name)}<li><button type="button" onclick={() => given.choose(unit.name)}><span>{unit.label}</span> <span class="quiet">{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{#if carriesOf(unit, said)} <span>{carriesOf(unit, said)}</span>{/if}</button></li>{/each}</ul>
     {:else}<p class="quiet">This role sees no unit.</p>{/each}</div>
   </section>
+  {#if contacts !== undefined}<section aria-label={said.word('tracks', 'Contacts')}>
+    <h2>{said.word('tracks', 'Contacts')} <span class="quiet">{contacts.length}</span></h2>
+    <Contacts {contacts} {said} time={given.time} />
+  </section>{/if}
   {#if sites.length > 0}<section aria-label="Sites">
     <h2>Sites <span class="quiet">{sites.length}</span></h2>
     <ul>{#each sites as site (site.name)}<li class="site"><button type="button" onclick={() => given.choose(site.name)}>{site.label}</button><SiteState {site} {said} {given} /></li>{/each}</ul>

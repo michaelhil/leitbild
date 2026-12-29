@@ -26,8 +26,8 @@ test('the prepared scenario starts, and a look tells every feed, and every repor
   expect([...reports.keys()].sort()).toEqual(['Camera a', 'Camera b', 'Gale warning', 'The bridge', 'The pass'])
   expect(await one.look(reports.get('Camera a')!.name)).toMatchObject({ of: 'monitor/report/camera#1', parameters: { feed: '/cameras' }, variables: { at: { lon: 10, lat: 60 }, 'measured at': hour(-0.1), media: { list: [{ format: 'image', url: 'https://example.org/a.jpg', available: true }] } } })
   expect(await one.variables(reports.get('The pass')!.name)).toMatchObject({ measures: { 'air-temperature': { is: 0, unit: '°C' }, 'wind-speed': { is: 4, unit: 'm/s' } }, 'measured at': hour(-0.2) })
-  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/notice#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { is: 'area', lines: [{ points: [{ at: { lon: 5, lat: 58 } }, { at: { lon: 7, lat: 58 } }, { at: { lon: 7, lat: 60 } }, { at: { lon: 5, lat: 58 } }] }] } } })
-  expect(await one.variables(reports.get('The bridge')!.name)).toMatchObject({ 'valid from': hour(5) })
+  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/warning#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { is: 'area', lines: [{ points: [{ at: { lon: 5, lat: 58 } }, { at: { lon: 7, lat: 58 } }, { at: { lon: 7, lat: 60 } }, { at: { lon: 5, lat: 58 } }] }] } } })
+  expect(await one.look(reports.get('The bridge')!.name)).toMatchObject({ of: 'monitor/report/road#1', variables: { 'valid from': hour(5) } })
   expect(await one.faults()).toBeUndefined()
 })
 
@@ -46,6 +46,24 @@ test('a feed is read again by the hour outside, not by the time of the session; 
   // While the time stands nothing is read, whatever the hour is outside.
   await one.act('/', 'set', { session: { speed: 0 } }); outside.hours = 5; await one.pass(60)
   expect(outside.asked).toHaveLength(8)
+})
+
+test('what a station measured before stays beside what it measures now, for as long as its reports are held', async () => {
+  const outside = madeUp(), one = await start(outside)
+  await one.pass(3)
+  const { name } = (await one.reports()).get('The pass')!, reads = async (hours: number, wind: number, measured: number) => { outside.hours = hours, outside.gives.set('road-weather', stations(wind, measured)); await one.pass(3); return (await one.variables(name)).earlier }
+  expect((await one.variables(name)).earlier).toBeUndefined()
+  expect(await reads(0.5, 7, 0.25)).toEqual({ at: [hour(-0.2)], is: { 'air-temperature': [0], 'wind-speed': [4] } })
+  const two = { at: [hour(-0.2), hour(0.25)], is: { 'air-temperature': [0, 0], 'wind-speed': [4, 7] } }
+  expect(await reads(1, 9, 0.75)).toEqual(two)
+  // Read again with nothing measured since, there is no more of it.
+  expect(await reads(1.5, 9, 0.75)).toEqual(two)
+  // The feed says that its reports are held for two hours.
+  expect(await reads(2.5, 3, 2.25)).toEqual({ at: [hour(0.75)], is: { 'air-temperature': [0], 'wind-speed': [9] } })
+  expect(await one.variables(name)).toMatchObject({ 'measured at': hour(2.25), measures: { 'wind-speed': { is: 3 } } })
+  // A camera says when its picture is of, and measures nothing.
+  expect((await one.variables((await one.reports()).get('Camera a')!.name)).earlier).toBeUndefined()
+  expect(await one.faults()).toBeUndefined()
 })
 
 test('a feed that cannot be read says why and holds what it gave, for as long as it says; then the reports go', async () => {

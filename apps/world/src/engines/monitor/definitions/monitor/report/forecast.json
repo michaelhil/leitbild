@@ -9,7 +9,8 @@
       "colour": "#0fcdfa",
       "shows": {
         "label": "label",
-        "line": "shape"
+        "line": "shape",
+        "layer": "feed"
       }
     }
   }
