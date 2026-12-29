@@ -21,7 +21,7 @@
     {#if courses.length === 0}{#each measuresOf(report) as [name, one] (name)}<div><dt>{asWords(name)}</dt><dd>{inWords(one.is, one.unit)}</dd></div>{/each}{/if}
   </dl>
   {#if courses.length > 0}<Course {courses} />{/if}
-  {#if links.length > 0}<p class="links">{#each links as one (one.url)}<a href={one.url} target="_blank" rel="noopener noreferrer">{one.label}</a>{/each}</p>{/if}
+  {#if links.length > 0}<p class="links">{#each links as one, at (at)}<a href={one.url} target="_blank" rel="noopener noreferrer">{one.label}</a>{/each}</p>{/if}
   {#if details.length > 0}<details><summary>What else its source says</summary><dl class="rows">{#each details as [name, one] (name)}<div><dt>{name}</dt><dd>{String(one)}</dd></div>{/each}</dl></details>{/if}
 </article>
 
