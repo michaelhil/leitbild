@@ -45,6 +45,11 @@
       "of": "rail/train",
       "parameters": { "label": "8103", "direction": "down", "from": "sarpsborg-2", "ready": [240, 240], "timetable": { "list": [{ "station": "skjeberg", "at": 620 }] } }
     },
+    "looks-on": {
+      "of": "people/looks-on",
+      "at": { "lon": 11.2377, "lat": 59.1615 },
+      "parameters": { "label": "Looks on, from the platform at Ingedal", "opens": { "lon": 11.25, "lat": 59.2, "up": 53000 } }
+    },
     "engine-desk": { "of": "tools/desk" },
     "guide": {
       "of": "tools/guide",

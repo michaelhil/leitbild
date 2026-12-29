@@ -91,3 +91,14 @@ test('a guide points at signals, which are there only once the line has computed
   expect(session).toBeUndefined()
   expect(answer).toMatchObject({ done: false, faults: [{ component: '/guide/dispatcher', why: expect.stringContaining('/line/signals/nowhere') }] })
 }, 30_000)
+
+test('who looks on at the two trains sees all of it, requests and changes nothing, and stands where the horn is heard', async () => {
+  const { start: whole } = await import('../../../scenarios/test/run-through.ts'), { ENGINES } = await import('../../../scenarios/test/engines.ts'), { onEarth } = await import('../../../views/scenario/shown.ts')
+  const { session } = await whole('two-trains-one-track', ENGINES), from = '/looks-on', by = 'person two'
+  expect(await session.request(by, { component: from, action: 'take' })).toMatchObject({ done: true })
+  for (const component of ['/train-8101', '/line', '/line/trains/train-8104', '/trains-log']) expect(await session.look(by, { from, component })).toMatchObject({ done: true, seen: { 'may be requested': [], 'may be changed': [] } })
+  for (const [component, action, sent] of [['/train-8101', 'press awake'], [signal('skjeberg-s1'), 'set route', { to: signal('ingedal-a') }], ['/', 'set', { session: { speed: 2 } }]] as const)
+    expect(await session.request(by, { from, component, action, ...(sent === undefined ? {} : { with: sent }) })).toMatchObject({ done: false, because: 'role' })
+  const own = await session.look(by, { from, component: from }) as { seen: Parameters<typeof onEarth>[0] & object }
+  expect(onEarth({ ...own.seen, name: from, contains: [] })).toMatchObject({ lon: 11.2377, lat: 59.1615 })
+}, 30_000)
