@@ -7,6 +7,7 @@
   import { namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords } from '../../../views/visuals.ts'
   import Steps from '../Steps.svelte'
+  import { openOn } from '../open.ts'
   import { areNumbered, inOrder, stepsSeen } from '../steps.ts'
   import { unreadOf } from './unread.ts'
 
@@ -34,9 +35,8 @@
   const next = $derived.by(() => { const [label, at] = String(follows['goes on in'] ?? '').split(', at the step '); const offer = offers.find(one => one.label === label); return offer === undefined ? undefined : { ...offer, at } })
   const goOn = async (): Promise<void> => {
     if (shelf === undefined || next === undefined) return
-    const name = last(next.of), there = `${shelf.name}/${name}`
-    if (!all.has(there)) { const answer = await request(shelf.name, 'take in', { name, of: next.of }); if (!answer.done) return }
-    if (all.get(there)?.variables?.progress !== 'under way') await request(there, 'begin', next.at === undefined ? {} : { at: next.at })
+    const there = await openOn(shelf.name, next.of, all, request)
+    if (there !== undefined && all.get(there)?.variables?.progress !== 'under way') await request(there, 'begin', next.at === undefined ? {} : { at: next.at })
   }
   /** px: how much room it has here. Where there is enough, all its steps stand beside the one it is in; else they are opened under it. */
   const ROOM = 560
