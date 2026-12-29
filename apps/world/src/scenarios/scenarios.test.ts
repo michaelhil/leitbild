@@ -6,7 +6,8 @@ import type { Data, Definition, Named } from '@leitbild/scenario'
 import { MOST_WORK } from '@leitbild/sea'
 import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
-import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
+import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start, usesOf } from './test/run-through.ts'
+import { MOST_CALLS, MOST_UNITS } from '../engines/dispatch/setup.ts'
 import { AT_ONCE } from '../engines/fire/engine.ts'
 import { sailingOf } from '../engines/sea/route.ts'
 import { unitFaults } from './tools/units.ts'
@@ -69,16 +70,17 @@ test('no prepared scenario requests that its session starts again: not in a defi
   expect(again).toEqual([])
 })
 
+type Said = { readonly name: string; readonly parameters: Named<Data> }
+const basesOf = (of: string | undefined): readonly Definition[] => { const one = of === undefined ? undefined : people.get(of); return one === undefined ? [] : [...basesOf(one.of), one] }
+/** All that says of itself that it is one of these, with its parameters: what a scenario contains, and what a moment or a guide takes in while it runs. */
+const said = (x: unknown, what: string, within: string): readonly Said[] => {
+  if (typeof x !== 'object' || x === null) return []
+  const { of, parameters } = x as { readonly of?: unknown; readonly parameters?: Named<Data> }, bases = typeof of === 'string' ? basesOf(of) : []
+  const given = Object.fromEntries(bases.flatMap(one => Object.entries(one.parameters ?? {})).flatMap(([name, spec]) => { const { is } = spec as { readonly is?: Data }; return is === undefined ? [] : [[name, is]] }))
+  return [...(bases.some(one => one.name === what) && 'form' in x === false ? [{ name: within, parameters: { ...given, ...parameters } }] : []), ...Object.values(x).flatMap(inner => said(inner, what, within))]
+}
+
 test('every vessel of the prepared scenarios sails a route that is accepted, and every fire and every time in them is within the limits', () => {
-  type Said = { readonly name: string; readonly parameters: Named<Data> }
-  const basesOf = (of: string | undefined): readonly Definition[] => { const one = of === undefined ? undefined : people.get(of); return one === undefined ? [] : [...basesOf(one.of), one] }
-  /** All that says of itself that it is one of these, with its parameters: what a scenario contains, and what a moment or a guide takes in while it runs. */
-  const said = (x: unknown, what: string, within: string): readonly Said[] => {
-    if (typeof x !== 'object' || x === null) return []
-    const { of, parameters } = x as { readonly of?: unknown; readonly parameters?: Named<Data> }, bases = typeof of === 'string' ? basesOf(of) : []
-    const given = Object.fromEntries(bases.flatMap(one => Object.entries(one.parameters ?? {})).flatMap(([name, spec]) => { const { is } = spec as { readonly is?: Data }; return is === undefined ? [] : [[name, is]] }))
-    return [...(bases.some(one => one.name === what) && 'form' in x === false ? [{ name: within, parameters: { ...given, ...parameters } }] : []), ...Object.values(x).flatMap(inner => said(inner, what, within))]
-  }
   const all = [...people.values()], vessels = all.flatMap(one => said(one, 'sea/vessel', one.name)), fires = all.flatMap(one => said(one, 'fire/fire', one.name))
   expect([vessels.length > 0, fires.length > 3]).toEqual([true, true])
   // The vessels of one scenario are tried together: each takes far less than there is for all of them.
@@ -86,6 +88,13 @@ test('every vessel of the prepared scenarios sails a route that is accepted, and
   expect(fires.map(({ parameters }) => parameters['burning-for'] as number).reduce((all, burnt) => all + burnt, 0)).toBeLessThan(AT_ONCE / 100)
   // Far from the limit: a scenario may let its time run on for years.
   expect(Math.max(...all.map(one => one.session?.time ?? 0))).toBeLessThan(100_000_000)
+})
+
+test('no prepared scenario comes near the calls and units that one dispatch takes on, with all calls that ever come in', () => {
+  const most = (what: string): number => Math.max(...[...people.values()].map(one => said(one, what, one.name).length))
+  expect([most('dispatch/call') > 20, most('dispatch/unit') > 0]).toEqual([true, true])
+  expect(most('dispatch/call')).toBeLessThan(MOST_CALLS / 10)
+  expect(Math.max(...SCENARIOS.map(name => usesOf(people.get(name)!).filter(([, use]) => basesOf(use.of).some(one => one.name === 'dispatch/unit')).length))).toBeLessThan(MOST_UNITS / 10)
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.

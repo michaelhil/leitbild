@@ -106,9 +106,11 @@ test('a fire has burnt for a day at most when it is lit, whatever a definition o
   expect(await stands(lit({ 'burning-for': 60 }, { atS: 0, fires: {} }))).toBe('"none"')
 })
 test('many fires that have burnt for long are refused together, before any of them is worked out; once time has passed there is room for the next', async () => {
-  const many = (count: number, burntFor: number, kept?: Data) => { const names = Array.from({ length: count }, (_, i) => `n${i}`)
-    return scenario({ calls: { of: 'dispatch/calls', contains: Object.fromEntries([...names, 'next'].map(name => [name, { of: 'fire-desk/bin-behind-the-shop-call', at, parameters: { priority: 'P1' } }])) },
-      fires: { of: 'fire/fires', ...(kept === undefined ? {} : { variables: { kept } }), contains: Object.fromEntries(names.map(name => [name, { of: 'fire/fire', at, parameters: { call: `../calls/${name}`, burns: 'house', 'burning-for': burntFor } }])) } }) }
+  const many = (count: number, burntFor: number, kept?: Data): ReturnType<typeof scenario> => { const names = Array.from({ length: count }, (_, i) => `n${i}`)
+    const said = scenario({ calls: { of: 'dispatch/calls', contains: Object.fromEntries([...names, 'next'].map(name => [name, { of: 'fire-desk/bin-behind-the-shop-call', at, parameters: { priority: 'P1' } }])) },
+      fires: { of: 'fire/fires', ...(kept === undefined ? {} : { variables: { kept } }), contains: Object.fromEntries(names.map(name => [name, { of: 'fire/fire', at, parameters: { call: `../calls/${name}`, burns: 'house', 'burning-for': burntFor } }])) } })
+    // With no dispatch: one takes on fewer calls than there are fires here.
+    return { ...said, contains: { ...said.contains, dispatch: null } } }
   const stands = async (said: ReturnType<typeof many>): Promise<string> => {
     const { answer } = await startSession({ definitions: definitions(said), code: ENGINES, name: 'one', by: 'person one', scenario: 'tried' })
     return JSON.stringify((answer as { readonly faults?: unknown }).faults ?? 'none')
