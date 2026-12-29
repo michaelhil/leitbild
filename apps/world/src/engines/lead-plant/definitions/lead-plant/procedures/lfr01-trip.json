@@ -2,12 +2,12 @@
   "form": "definition/1",
   "name": "lead-plant/procedures/lfr01-trip",
   "of": "tools/procedure",
-  "means": "A procedure of the lead-cooled plant, LFR01-TRIP (post-trip response): for one LFR-01 unit after a trip, with the shutdown rods in or asked for.",
+  "means": "A procedure of the lead-cooled plant, LFR01-TRIP (post-trip response): for one LFR-01 unit after a trip, or at power with two or more lead pumps stopped.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-TRIP After a reactor trip" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has tripped. It ends with all lead held at about 400°C and the trip reset. LFR01-START then brings the unit back to power. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has tripped, and when it must be tripped: at power two or more lead pumps have stopped and it has not tripped by itself. Step 1 says how to trip it. It ends with all lead held at about 400°C and the trip reset. LFR01-START then brings the unit back to power. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",

@@ -710,6 +710,16 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-condensate-pump", "label": "Condensate pump 1 stopped", "priority": "caution", "part of": "Water and steam", "about": "../plant/cp" }
     },
+    "alarm-condensate-pump-2": {
+      "of": "lead-plant/alarm",
+      "parameters": {
+        "alarm": "alarm-condensate-pump-2",
+        "label": "Condensate pump 2 does not run",
+        "priority": "caution",
+        "part of": "Water and steam",
+        "about": "../plant/cp"
+      }
+    },
     "alarm-vacuum": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-vacuum", "label": "Condenser vacuum poor", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }

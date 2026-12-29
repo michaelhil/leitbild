@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
- "layout": 19,
- "plantVersion": "66ce39df71b99fd4614af0fa1b2461ea9559910bcdcef777f434744e3f3d1417",
+ "layout": 20,
+ "plantVersion": "ea8440ef4d092fc6390b295acdcd9d3af8a034ec8774763069be229a74dd3024",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -494,6 +494,10 @@
    "value": false
   },
   {
+   "path": "CP.twoFails",
+   "value": false
+  },
+  {
    "path": "CP.mendPump",
    "value": false
   },
@@ -511,6 +515,10 @@
   },
   {
    "path": "SP.aFails",
+   "value": false
+  },
+  {
+   "path": "SP.bFails",
    "value": false
   },
   {
@@ -871,7 +879,8 @@
      0,
      0,
      0
-    ]
+    ],
+    "hydrogenOffS": 356400
    },
    "coldestSurfaceC": 397.51801046360833,
    "outletOffC": [
@@ -3334,6 +3343,12 @@
     "firedCount": 0
    },
    {
+    "ruleId": "alarm-condensate-pump-2",
+    "active": false,
+    "latched": false,
+    "firedCount": 0
+   },
+   {
     "ruleId": "alarm-vacuum",
     "active": false,
     "latched": false,
@@ -3929,7 +3944,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Lead pumps stopped",
-    "message": "Three or more of the eight are off, though their buses have power. The list in the box \"The unit now\" names them. Start them again, on their cards.",
+    "message": "Three or more of the eight are off, though their buses have power. The list in the box \"The unit now\" names them. At power two slow pumps trip the reactor by themselves within seconds: if it does not trip, press \"Reactor trip\". Then start the pumps again, on their cards.",
     "severity": "warning",
     "annunciator": {
      "system": "lead",
@@ -7007,7 +7022,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Moisture in the gas",
-    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen was sent through the lead in the last 10 hours: the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A healthy one takes about five minutes to come back.",
+    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A healthy one takes about five minutes to come back.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -7034,7 +7049,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Much moisture in the gas",
-    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen was sent through the lead in the last 10 hours: the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other now, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
+    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other now, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -7766,7 +7781,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump A stopped",
-    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
+    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stopped at once while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes. If they stopped one after the other, both motors have failed: have them mended, both at once.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -7793,7 +7808,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Sea pump B stopped",
-    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stand while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes.",
+    "message": "With one pump the condenser still takes the steam of full load, at a poorer vacuum and with less output. With none it takes steam for less than a minute: then the turbine and, at power, the reactor trip. Both pumps always run, so there is no other to start. If one stands while its bus has power, its motor has failed: have it mended, on the card of the sea pumps. It takes about 60 minutes. If both stopped at once while their buses have power, the intake is blocked: have it cleared, on the card of the condenser or of the sea pumps. It takes about 45 minutes. If they stopped one after the other, both motors have failed: have them mended, both at once.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -7820,7 +7835,34 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Condensate pump 1 stopped",
-    "message": "Its bus has power, so its motor has failed. Pump 2 starts by itself if bus B has power, and one pump is enough for full load: \"Pumps running\" on the card of the condensate pumps then reads 1. If it reads 0, no condensate reaches the deaerator, and the feedwater pumps stop when that is down to 10 % of its level: get power to bus B. Have pump 1 mended, on the card of the condensate pumps. It takes about 60 minutes. Until then no pump stands in reserve. Afterwards both run until the load is below about nine tenths; then pump 2 stops by itself.",
+    "message": "Its bus has power, so its motor has failed. Pump 2 starts by itself if bus B has power, and one pump is enough for full load: \"Pumps running\" on the card of the condensate pumps then reads 1. If it reads 0, no condensate reaches the deaerator, and the feedwater pumps stop when that is down to 10 % of its level: get power to bus B, or have pump 2 mended with this one if it has failed too. Have pump 1 mended, on the card of the condensate pumps. It takes about 60 minutes. Until then no pump stands in reserve. Afterwards both run until the load is below about nine tenths; then pump 2 stops by itself.",
+    "severity": "warning",
+    "annunciator": {
+     "system": "steam",
+     "priority": "medium",
+     "role": "symptom"
+    },
+    "active": false,
+    "acknowledged": false,
+    "latched": false,
+    "suppressed": false,
+    "shelved": false,
+    "outOfService": false,
+    "resettable": false,
+    "firstOut": false,
+    "transitionCount": 0,
+    "occurrenceCount": 0,
+    "clearCount": 0,
+    "acknowledgeCount": 0,
+    "phase": "normal"
+   },
+   {
+    "id": "alarm:alarm-condensate-pump-2:alarm",
+    "ruleId": "alarm-condensate-pump-2",
+    "effectId": "alarm",
+    "kind": "alarm",
+    "title": "Condensate pump 2 does not run",
+    "message": "It is wanted, since pump 1 does not run or is not enough, and its bus has power: so its motor has failed. If \"Pumps running\" on the card of the condensate pumps reads 0, no condensate reaches the deaerator, and the feedwater pumps stop when that is down to 10 % of its level; at power the reactor then trips. Have it mended, on the card of the condensate pumps. It takes about 60 minutes, for one pump or for both.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",

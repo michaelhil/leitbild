@@ -831,15 +831,20 @@
           "Generator — 12 TO 18 MW.",
           "Core outlet, higher — 545 TO 555°C."
         ],
-        "otherwise": ["1. IF the turbine is on its way up, THEN wait.", "2. IF it still stands after half an hour, THEN read the alarms of water and steam."],
+        "otherwise": [
+          "1. IF the turbine is on its way up, THEN wait.",
+          "2. IF the alarm \"Turbine at speed, breaker open\" stands, THEN put \"Generator breaker\" on \"Automatic\".",
+          "3. IF it still stands after half an hour, THEN read the alarms of water and steam."
+        ],
         "because": [
-          "At the end of the start the turbine takes the steam by itself. It needs 10 minutes up to 3,000 turns a minute (our choice), goes on the grid, and takes up load by 5 % a minute (our choice): more than 12 MW 13 minutes after the lead was hot, and 15 MW after 15 (seen). The turbine comes back has the steps. 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
+          "At the end of the start the turbine takes the steam by itself. It needs 10 minutes up to 3,000 turns a minute (our choice), goes on the grid, and takes up load by 5 % a minute (our choice): more than 12 MW 13 minutes after the lead was hot, and 15 MW after 14 (seen from the kept third day). The turbine comes back has the steps. 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
         ],
         "reads": {
           "list": [
             { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },
             { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
-            { "label": "Speed of the turbine", "variable": "tg.speed", "unit": "rpm" }
+            { "label": "Speed of the turbine", "variable": "tg.speed", "unit": "rpm" },
+            { "label": "Turbine at speed, generator breaker open", "variable": "tg.waits-for-breaker" }
           ]
         }
       },

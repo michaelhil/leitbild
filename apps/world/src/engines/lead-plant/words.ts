@@ -65,7 +65,7 @@ const wordOf = (kind: string, said: Described): Word => {
   const local = localOf(said.path), { unit } = said, differs = said.quantity === 'temperatureDelta' || DIFFERENCES.has(local), warm = unit === 'degC' && !differs
   return {
     name: kebab(local), said, label: LABELS[kind]?.[local] ?? said.label,
-    ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : unit === 'count' && local.startsWith('hoursTo') ? { unit: 'h' } : unit === 'count' && local.startsWith('minutesTo') ? { unit: 'min' } : UNITS[unit] ?? { unit }),
+    ...(unit === 'degC' ? { unit: warm ? 'K' : 'dK' } : unit === 'count' && /^hours(?:To|Since)/u.test(local) ? { unit: 'h' } : unit === 'count' && local.startsWith('minutesTo') ? { unit: 'min' } : UNITS[unit] ?? { unit }),
     // Adding zero turns the zero with a minus into a plain one.
     tell: x => (typeof x === 'number' ? (warm ? +(x + TEMPERATURE).toFixed(2) : x + 0) : x),
   }

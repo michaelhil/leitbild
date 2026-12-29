@@ -27,8 +27,8 @@
       "means": "Where its limits come from, and why, as far as it is of no one step.",
       "is": [
         "Where each number in LFR01-GAS comes from. All limits are our own choice for a fictional plant, not those of the target plant and not a licensed procedure. The numbers stand in plant values, and what goes on in the gas in the gas over the lead.",
-        "\"Seen\" marks a figure from a run of the model at full power on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone, with a leak in steam generator 8, a meter that drifts and an argon valve that sticks (lfr-1-tube-leaks.test.ts).",
-        "No person has worked through this procedure yet, inside or outside the project. An AI agent has, in the browser, on 25 December 2026. It was not told the answers, but it knew that one alarm would come from the meter and one from a tube. It named both rightly, and what misled it was mended."
+        "\"Seen\" marks a figure from a run of the model at full power on 25 December 2026, with nothing else wrong. It says how the model behaved. It is not a limit. A test works the procedure by its rules alone, for each of the causes it tells apart (lfr-1-tube-leaks.test.ts).",
+        "No person has worked through this procedure yet, inside or outside the project. An AI agent has, in the browser, on 25 December 2026. It was not told the answers. It named the causes rightly, and what misled it was mended."
       ]
     }
   },
@@ -82,7 +82,7 @@
         "does": ["Is hydrogen above 10 ppm?", "Is hydrogen lower than moisture?"],
         "cautions": [
           "Steam that touches hot lead leaves some hydrogen. A meter that is off does not.",
-          "For 10 hours after hydrogen was sent through the lead, hydrogen tells nothing. The gas cleaning needs that long to burn it off."
+          "For 10 hours after hydrogen was sent through the lead, hydrogen tells nothing. The gas cleaning needs that long to burn it off. \"H since hydrogen\" on the card \"Lead chemistry\" says how many hours ago that was; 99 means longer ago or never."
         ],
         "otherwise": [
           "1. IF hydrogen is below 10 ppm AND moisture is below 1,000 ppm, THEN it is too early to tell. Look again after 2 minutes.",
@@ -96,12 +96,13 @@
           "Hydrogen, ppm: 5 5; 10 5; 18 5; 22 5; 30 5.",
           "Usual are 20 ppm of moisture and 5 ppm of hydrogen. At the first alarm nobody can tell the two apart. When the moisture reaches 1,000 ppm, hydrogen has been over 10 ppm for some minutes if a tube leaks.",
           "**This rests on a guess of ours:** that one part in a hundred of the steam becomes hydrogen in hot lead. In a real plant the share is not known well enough to rely on it.",
-          "Hydrogen sent through the lead against slag brings up to 15,000 ppm into the gas (seen: 12,200 ppm after an hour). A hot bed in the gas cleaning burns it to water, ahead of the dryer: it halves in 48 minutes, and is under 10 ppm 9 hours after it was switched off (seen: 9.1 hours after the longest run). So for 10 hours after a hydrogen run, hydrogen tells nothing about a tube (the gas cleaning). For the first six of those hours it is higher than moisture that has just passed its alarm. That is one way to know that it tells nothing. In the last three it is not, and only the time since the run tells. Until 28 December 2026 the model had no such bed, and hydrogen stayed for weeks."
+          "Hydrogen sent through the lead against slag brings up to 15,000 ppm into the gas (seen: 12,200 ppm after an hour). A hot bed in the gas cleaning burns it to water, ahead of the dryer: it halves in 48 minutes, and is under 10 ppm 9 hours after it was switched off (seen: 9.1 hours after the longest run). So for 10 hours after a hydrogen run, hydrogen tells nothing about a tube (the gas cleaning). For the first six of those hours it is higher than moisture that has just passed its alarm. That is one way to know that it tells nothing. In the last three it is not, and only the time since the run tells: \"H since hydrogen\" on the card \"Lead chemistry\". Until 28 December 2026 the model had no such bed, and hydrogen stayed for weeks."
         ],
         "reads": {
           "list": [
             { "label": "Hydrogen in the gas over the lead", "variable": "vessel.hydrogen", "unit": "parts in a million" },
-            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }
+            { "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" },
+            { "label": "Hours since hydrogen last went through the lead, 99 when longer ago or never", "variable": "ox.hours-since-hydrogen", "unit": "h" }
           ]
         }
       },
@@ -143,11 +144,11 @@
         ],
         "because": [
           "All eight steam generators share one gas space, so no reading names the one that leaks. Isolating a steam generator also empties it, and that ends its leak within half a minute. As long as the hole is fed, moisture grows by about a fifth in a minute. Behind the right one it falls by 1.5 % in a minute.",
-          "Three minutes each are 24 minutes for all eight. A leak takes about 24 minutes from the second alarm to a vent at 80 %. The last unit is isolated 21 minutes after the search began. So a search that begins at the first sign of hydrogen has about 5 minutes to spare, and one that begins at the second alarm between 3 and 4. Seen with the leak in number 8, by these rules: hydrogen over 10 ppm after 15 minutes, number 8 isolated after 40, and no trip. Left alone, the leak trips the reactor after 48 minutes.",
+          "Three minutes each are 24 minutes for all eight. A leak takes about 24 minutes from the second alarm to a vent at 80 %. The last unit is isolated 21 minutes after the search began. So a search that begins at the first sign of hydrogen has about 5 minutes to spare, and one that begins at the second alarm between 3 and 4. Seen with the leak in the one that is tried last, by these rules: hydrogen over 10 ppm after 15 minutes, that one isolated after 40, and no trip. Left alone, the leak trips the reactor after 48 minutes.",
           "Isolating a unit empties it into the relief tank and warms that by 2 °C. After all eight the tank stands at about 40 °C, and the alarm \"Relief tank warm\" comes at 40. Only the air of the room cools the tank again, by about half a degree an hour (calculated).",
           "**This way of searching is ours. We found no source that says how a lead plant finds the one that leaks.** Of two sodium plants an abstract says that hydrogen and sound were watched at their steam generators; how the leaking one was told from the others it does not say. A real plant may well have a sensor at each one. That is missing here, and with it a crew would need no search.",
           "A meter that drifts by 40 ppm a minute is still below 5,000 ppm after all eight were tried. A leak is far above. Whoever comes to this end came by the way \"Hydrogen tells nothing\": hydrogen had been sent through the lead, and could not tell the meter from a tube.",
-          "**A steam valve that sticks open spoils the search.** The one whose valve sticks is not isolated, so moisture rises behind it whether it leaks or not. Its alarm comes 20 seconds after \"Isolated\" was pressed: the steam valve is told to shut after 15 seconds, and 5 more tell that it does not. So that one is never written down as sound. Shutting it by hand takes 30 minutes, longer than the search. Seen, with the leak in number 5 behind such a valve, by these rules: search begun after 14.6 minutes, number 5 tried after 26.6 and people sent at its alarm, the vent at 80 % and the trip by hand after 42.7, the bursting disc after 50.8. The valve was shut after 57 minutes and the leak ended, with 26 kg of steam let in. All eight isolated did not keep the disc shut. The relief tank reached 56 °C and did not boil."
+          "**A steam valve that sticks open spoils the search.** The one whose valve sticks is not isolated, so moisture rises behind it whether it leaks or not. Its alarm comes 20 seconds after \"Isolated\" was pressed: the steam valve is told to shut after 15 seconds, and 5 more tell that it does not. So that one is never written down as sound. Shutting it by hand takes 30 minutes, longer than the search. Seen, with the leak behind such a valve, by these rules: search begun after 14.6 minutes, that one tried after 26.6 and people sent at its alarm, the vent at 80 % and the trip by hand after 42.7, the bursting disc after 50.8. The valve was shut after 57 minutes and the leak ended, with 26 kg of steam let in. All eight isolated did not keep the disc shut. The relief tank reached 56 °C and did not boil."
         ],
         "reads": { "list": [{ "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }] }
       },
@@ -208,7 +209,7 @@
           "2. IF hydrogen goes above 10 ppm and was not sent through the lead in the last 10 hours, THEN a tube leaks as well."
         ],
         "because": [
-          "The meter that drifts is an event of the exercise: 40 ppm more with every minute. Changing it is work out in the plant, so there is no control for it. A leak that begins meanwhile is hidden from the moisture alarm. Hydrogen shows it after about 15 minutes. Read every 5 minutes, that still leaves time for the search."
+          "A meter that is off goes on drifting in this model: 40 ppm more with every minute. Changing it is work out in the plant, so there is no control for it. A leak that begins meanwhile is hidden from the moisture alarm. Hydrogen shows it after about 15 minutes. Read every 5 minutes, that still leaves time for the search."
         ],
         "reads": {
           "list": [

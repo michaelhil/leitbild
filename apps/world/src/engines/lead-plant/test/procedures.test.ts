@@ -122,7 +122,7 @@ test('seven procedures with 48 steps and 139 ways; every reading is a variable o
   }
   expect(wrong).toEqual([])
   expect(counted).toEqual({ steps: 48, ways: 140, checked: 48, checks: 167, others: 19 })
-  expect(read.size).toBe(106)
+  expect(read.size).toBe(108)
   // What a page ends with "stop here" is an end of the procedure, and its label says that it is no good one.
   expect(stops).toEqual([
     'lfr01-trip/check-rods: Power above the limit: stop here', 'lfr01-trip/check-heat: Feedwater flows, and the lead does not cool in 15 minutes: stop here',
