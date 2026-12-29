@@ -8,6 +8,7 @@
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AlarmSound from './AlarmSound.svelte'
+  import { asksInWords, asksOf } from './asks.ts'
   import { audible } from './heard.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
@@ -137,6 +138,22 @@
     choose: component => { chosen = component }, toMap, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
+
+  /** What waits for an answer that this agent may give, and whether its panel is in sight: on a narrow page it may be behind another, on a wide one the column scrolls. */
+  const asking = $derived((void told, asksOf(own, reach.may, time)))
+  let asksAt = $state<HTMLElement>(), isAskSeen = $state(false)
+  $effect(() => {
+    if (asksAt === undefined) return
+    const sees = new IntersectionObserver(told => { isAskSeen = told.at(-1)?.isIntersecting === true })
+    sees.observe(asksAt)
+    return () => { sees.disconnect(); isAskSeen = false }
+  })
+  const showsAsks = async (): Promise<void> => {
+    if (isNarrow) { toFront(COLUMN); isFolded = undefined }
+    await tick()
+    asksAt?.scrollIntoView({ block: 'start' })
+    asksAt?.focus({ preventScroll: true })
+  }
 
   /** The component that is chosen, where it is sent by pointing on the map, and what was pressed there since. */
   const sender = $derived((void told, senderOf(card, definitionOf(card, definitions), action => reach.may(card?.name ?? '', action))))
@@ -355,7 +372,8 @@
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
-    <!-- What led through it leads nowhere where it cannot go on. -->
+    <!-- What led through it leads nowhere where it cannot go on, and nothing is answered there. -->
+    {#if goesOn && order.asks.length > 0}<div class="asking-panels" bind:this={asksAt} tabindex="-1">{#each order.asks as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} />{/each}</div>{/if}
     {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
     {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
@@ -389,12 +407,13 @@
       </section>
     {/if}
   </aside>
+  {#if goesOn && asking > 0 && !isNarrow && !isAskSeen}<button type="button" class="asking" onclick={showsAsks}>{asksInWords(asking)}. Show it</button>{/if}
   <div class="ground" inert={hasBar && place === 'alone' && !folded}><div class="map" class:dark={ground.isDark} bind:this={mapAt}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={signsOn(onIt)} layers={layersOn(shown, all, definitions)} {hidden} {hides} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
-  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
+  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} asks={goesOn && isNarrow && asking > 0 ? { words: asksInWords(asking), shows: showsAsks } : undefined} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
     address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}
 </div>
 
@@ -404,6 +423,10 @@
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
   aside[hidden] { display: none; }
+  /* Before anything was ever asked it takes no room, as its panel does not. */
+  .asking-panels { display: grid; gap: 18px; } :global(.page .asking-panels:not(:has(section > *))) { display: none; }
+  /* Over the foot of the column, so that nothing moves where it comes and goes. */
+  .asking { grid-area: 1 / 1 / -1 / 2; align-self: end; z-index: 2; margin: 12px 16px; border: 2px solid var(--accent); font-weight: 700; white-space: normal; box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
   .ground { position: relative; z-index: 0; display: grid; grid-area: 1 / 2; min-height: 0; min-width: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
   @media (max-width: 760px) {

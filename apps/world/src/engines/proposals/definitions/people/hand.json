@@ -1,0 +1,6 @@
+{
+  "form": "definition/1",
+  "name": "people/hand",
+  "means": "The role from which steps are requested that a person said yes to. It sees and requests nothing of itself: a scenario says what, and never more than whoever may say yes has.",
+  "role": { "for": ["engine"], "sees": [], "requests": [], "changes": [] }
+}
