@@ -38,7 +38,7 @@
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { hearsSpeed } from './speed-told.ts'
-  import { type Panel, type ToChange, calledIn, definitionOf, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -60,7 +60,7 @@
 
   const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about), shown = $derived(onMap(all, definitions, time))
-  const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, watches.flatMap(watch => watch.faults)))
+  const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, faultsIn(watches)))
   const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
@@ -347,7 +347,7 @@
     </ComponentCard>{/key}</div>{/if}
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if back !== undefined}<div><button type="button" onclick={() => { if (back !== undefined) void changeIt(back) }}>Take it back</button> <span class="quiet">{back.component}</span></div>{/if}
-    {#each faults as fault (`${fault.component} ${fault.why}`)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
+    {#each faults as fault, at (at)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
 
     {#if roles.length > 0}
       <section aria-label="Roles">

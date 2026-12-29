@@ -11,6 +11,9 @@ export const definitionOf = (held: Held | undefined, definitions: Definitions): 
 export const seenBy = (watches: readonly Watch[]): ReadonlyMap<string, Held> => new Map(watches.flatMap(watch => [...watch.components]))
 export const linesOf = (watches: readonly Watch[]): readonly Line[] =>
   [...new Map(watches.flatMap(watch => watch.lines).map(line => [line.n, line])).values()].sort((a, b) => b.n - a.n)
+/** What is wrong in the session, each fault once: every role that sees the whole session is told all of them. */
+export const faultsIn = (watches: readonly Pick<Watch, 'faults'>[]): Watch['faults'] =>
+  [...new Map(watches.flatMap(watch => watch.faults).map(fault => [`${fault.component} ${fault.why}`, fault])).values()]
 /** What a component is called: the label its visual for the map or for a text follows, else the last part of its name, and of the
  *  scenario that was requested the name of its definition. */
 export const calledIn = (held: Held, definition: Definition | undefined): string => {

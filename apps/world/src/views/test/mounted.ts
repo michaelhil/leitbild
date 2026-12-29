@@ -23,8 +23,9 @@ class Node {
   }
   appendChild(one: Node): Node { return this.insertBefore(one, null) }
   append(...all: (Node | string)[]): void { for (const one of all) this.appendChild(typeof one === 'string' ? new Text(one) : one) }
-  before(...all: (Node | string)[]): void { for (const one of all) this.parentNode!.insertBefore(typeof one === 'string' ? new Text(one) : one, this) }
-  after(...all: (Node | string)[]): void { const next = this.nextSibling; for (const one of all) this.parentNode!.insertBefore(typeof one === 'string' ? new Text(one) : one, next) }
+  // As in a browser: beside what stands nowhere nothing is put.
+  before(...all: (Node | string)[]): void { for (const one of all) this.parentNode?.insertBefore(typeof one === 'string' ? new Text(one) : one, this) }
+  after(...all: (Node | string)[]): void { const next = this.nextSibling; for (const one of all) this.parentNode?.insertBefore(typeof one === 'string' ? new Text(one) : one, next) }
   removeChild(one: Node): Node { one.remove(); return one }
   remove(): void { const all = this.parentNode?.childNodes; if (all !== undefined) all.splice(all.indexOf(this), 1); this.parentNode = null }
   cloneNode(deep = false): Node { const one = this.alike(); if (deep) for (const each of this.childNodes) one.appendChild(each.cloneNode(true)); return one }
@@ -66,8 +67,8 @@ export type Mounted = {
   readonly change: (given: Readonly<Record<string, unknown>>) => void
   readonly close: () => void
 }
-/** The component of a file, bundled once. What a component throws where it is mounted or where it follows a change, this throws. `end` puts back what the document took the place of. */
-export const pageOf = async (file: string): Promise<{ readonly mounted: (given: Readonly<Record<string, unknown>>) => Mounted; readonly end: () => Promise<void> }> => {
+/** The component of a file, bundled once. What a component throws where it is mounted or where it follows a change, this throws. `end` puts back what the document took the place of. `source` stands in place of what the file says: one part of a page that is too large to be mounted here. */
+export const pageOf = async (file: string, source?: string): Promise<{ readonly mounted: (given: Readonly<Record<string, unknown>>) => Mounted; readonly end: () => Promise<void> }> => {
   const folder = await mkdtemp(join(tmpdir(), 'mounted-')), entry = `import { flushSync, mount, unmount } from 'svelte'
 import Component from ${JSON.stringify(file.replaceAll('\\', '/'))}
 export const put = (target, given) => { let props = $state.raw({ ...given }); const its = mount(Component, { target, props: new Proxy({}, { get: (_, name) => props[name], has: (_, name) => name in props, ownKeys: () => Reflect.ownKeys(props), getOwnPropertyDescriptor: (_, name) => name in props ? { configurable: true, enumerable: true, get: () => props[name] } : undefined }) }); flushSync(); return { change: more => { flushSync(() => { props = { ...props, ...more } }) }, close: () => unmount(its) } }
@@ -77,7 +78,7 @@ export const put = (target, given) => { let props = $state.raw({ ...given }); co
     files: { [join(import.meta.dir, 'mounted-entry.svelte.js')]: '' },
     plugins: [{ name: 'svelte', setup: build => {
       build.onLoad({ filter: /mounted-entry\.svelte\.js$/ }, () => ({ contents: compileModule(entry, { filename: 'mounted-entry.svelte.js', generate: 'client', dev: false }).js.code, loader: 'js' }))
-      build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'client', dev: false, fragments: 'tree', css: 'external' }).js.code, loader: 'js' }))
+      build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(source ?? await Bun.file(path).text(), { filename: path, generate: 'client', dev: false, fragments: 'tree', css: 'external' }).js.code, loader: 'js' }))
     } }],
   })
   if (!built.success) throw new AggregateError(built.logs, `${file} is not bundled`)
