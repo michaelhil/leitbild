@@ -61,7 +61,8 @@ test('whoever may only propose cannot say yes or no, and cannot do the step', as
   const card = (await cards())[0]!.number
   for (const sent of [{ component: '/proposals/cards', action: 'yes', with: { card } }, { component: '/proposals/cards', action: 'no', with: { card } }, SAY])
     expect(await session.request('ai bo', { from: '/helper', ...sent })).toMatchObject({ done: false, because: 'role' })
-  expect([(await cards())[0]!.is, await asked('/unit', 'say')]).toEqual(['waits', []])
+  // What was refused is written down too, as refused.
+  expect([(await cards())[0]!.is, await asked('/unit', 'say')]).toEqual(['waits', [['ai bo', false]]])
 })
 
 test('of two persons who press yes at one moment the second is refused, and the step is requested once', async () => {
