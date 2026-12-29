@@ -6,11 +6,11 @@
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
   import { type Drawn, changesOf, nothingBefore, readingsOf, saysWay, shownBy, standsIn, valuesOf, wayNow } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
-  import { partOfIn } from '../shown.ts'
+  import { isOfTheWhole, partOfIn } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
    *  the look of this page tells, each time it tells. How something ran is held here: from before the display was opened as far as a log keeps it, and from then on as it is told. */
-  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose, looksAt }: PanelGiven = $props()
+  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose, looksAt, hasRoomOf }: PanelGiven = $props()
   const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), values = $derived(valuesOf(definition)), rows = $derived(values.rows), shown = $derived(shownBy(held))
   let read = $state(0)
   const before = nothingBefore(), readings = $derived((void read, readingsOf(drawn, rows, shown, all, time, before, date)))
@@ -31,6 +31,9 @@
     else if ('height' in said) { height = said.height; scrolls = said.scrolls }
     else if (all.has(`${shown}/${said.pressed}`)) choose(`${shown}/${said.pressed}`)
   }
+  /** On a page of its own all of it is seen, and in place of the map a whole plant, at a glance; "+" is one press away. */
+  const whole = $derived(hasRoomOf === 'page' || (hasRoomOf === 'map' && isOfTheWhole(held, all, definitions)))
+  $effect(() => { if (ready) send({ whole }) })
   $effect(() => { if (ready && drawn !== undefined) send({ draw: $state.snapshot(drawn) as Drawn, ...(held.of === undefined ? {} : { display: held.of }) }) })
   $effect(() => {
     if (!ready || drawn === undefined) return

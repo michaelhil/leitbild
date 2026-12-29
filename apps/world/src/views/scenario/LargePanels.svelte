@@ -54,7 +54,7 @@
     {/if}
   </div>
   <div class="room" hidden={folded || large === undefined}>
-    {#each panels.filter(({ held }) => held.name === front || begun.has(held.name)) as one (one.held.name)}<div class="one" hidden={one.held.name !== front}><PanelOf panel={one} reach={reachIn(one)} /></div>{/each}
+    {#each panels.filter(({ held }) => held.name === front || begun.has(held.name)) as one (one.held.name)}<div class="one" hidden={one.held.name !== front}><PanelOf panel={one} reach={reachIn(one)} hasRoomOf={place === 'alone' && !isNarrow ? 'map' : undefined} /></div>{/each}
   </div>
 </div>
 

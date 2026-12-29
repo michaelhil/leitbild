@@ -11,7 +11,7 @@ import dispatcher from '../../engines/rail/definitions/rail/dispatcher.json' wit
 import procedure from '../../engines/procedure/definitions/tools/procedure.json' with { type: 'json' }
 import display from '../../scenarios/definitions/tools/display.json' with { type: 'json' }
 import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, placeOf, placesOn, rememberedAs, roomsOf, shareAt, shareBy, shareOf } from '../scenario/large.ts'
-import { aboutIn, firstsIn } from '../scenario/shown.ts'
+import { aboutIn, firstsIn, isOfTheWhole } from '../scenario/shown.ts'
 
 const WIDE = 1600, SMALL = 1100, PHONE = 390
 const at = (visual: { readonly wide: string }): readonly string[] => [WIDE, SMALL, PHONE].map(width => placeOf(visual, width))
@@ -97,4 +97,14 @@ test('the card of a part opens the display of it: its own first, then those of w
   expect(its('/two/plant/tank')).toEqual([['/two/displays', 'tank', '/two/displays/tank'], ['/two/displays', 'valve', undefined]])
   expect(its('/one/plant/lid')).toEqual([['/one/displays', 'tank', undefined]])
   expect(its('/one/plant/pump')).toEqual([])
+})
+
+test('a display is of the whole plant where its shelf says which part each of the others is of, and of this one none', () => {
+  const shelfOf = (list: readonly { readonly of: string; readonly about?: readonly string[] }[]): Definition =>
+    ({ form: 'definition/1', name: 't/displays', means: 'Displays.', properties: { offers: { sort: 'data', means: 'what it offers', is: { list: list.map(one => ({ label: one.of, ...one })) } } } })
+  const open = (name: string): Held => ({ name: `/one/displays/${name}`, of: `t/displays/${name}#3`, contains: [] }), all: ReadonlyMap<string, Held> = new Map([['/one/displays', { name: '/one/displays', of: 't/displays#1', contains: [] }]])
+  const told = (shelf: Definition) => ['overview', 'tank', 'elsewhere'].map(name => isOfTheWhole(open(name), all, new Map([['t/displays#1', shelf]])))
+  expect(told(shelfOf([{ of: 't/displays/overview' }, { of: 't/displays/tank', about: ['../plant/tank'] }]))).toEqual([true, false, false])
+  // A shelf that was kept from before says it of none.
+  expect(told(shelfOf([{ of: 't/displays/overview' }, { of: 't/displays/tank' }]))).toEqual([false, false, false])
 })

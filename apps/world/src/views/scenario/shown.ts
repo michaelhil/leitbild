@@ -211,6 +211,12 @@ export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>,
 export type Offer = { readonly of: string; readonly label: string; readonly about?: readonly string[] }
 export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
   ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
+/** Whether a display is of a whole plant: the shelf it was taken into says of its others which part each is of, and of this one none. A shelf
+ *  kept from before says it of no display. */
+export const isOfTheWhole = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): boolean => {
+  const offers = offersOf(takenInAt(held, all), definitions), its = offers.find(({ of }) => of === held.of?.replace(/#\d+$/, ''))
+  return its !== undefined && its.about === undefined && offers.some(({ about }) => about !== undefined)
+}
 /** What each shelf in a component offers first, the name it is taken in with, and its component where it is open already. */
 export type First = { readonly shelf: string; readonly offer: Offer; readonly name: string; readonly open: string | undefined }
 const offered = (shelf: Held, offer: Offer, all: ReadonlyMap<string, Held>): First =>

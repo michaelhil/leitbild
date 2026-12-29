@@ -40,12 +40,14 @@
   import { type Zoom, firstPart, fitting, larger, opensAt, scaleOf, smaller, zoomsIn } from './zoom.ts'
 
   /** The drawing of a display, by today's drawing code from what it is given. */
-  const { drawn, readings, ran, display, fills = false, still = false, tall, press: pressed }: {
+  const { drawn, readings, ran, display, fills = false, still = false, opensWhole = false, tall, press: pressed }: {
     readonly drawn: Drawn; readonly readings: readonly Observation[]; readonly ran: Ran
     /** The definition of the display: how large it is drawn is remembered for it. */
     readonly display?: string | undefined
     /** Nobody is there to press anything: it fits its room. */
     readonly still?: boolean
+    /** It opens so that all of it is seen: a whole plant in place of the map, and whatever has a page of its own. */
+    readonly opensWhole?: boolean
     /** As large as the room it is in, also larger than it is made. */
     readonly fills?: boolean
     /** Is told how high it is drawn, in pixels, and whether it may have less: it scrolls. */
@@ -56,9 +58,9 @@
   let width = $state(0), height = $state(0), bar = $state(0), room = $state<HTMLElement>()
   const drawing = $derived(drawingOf(drawn, readings)), whole = $derived(drawing.height + VIGNETTE_ROW_PX)
   const zooms = zoomsIn(() => localStorage), fits = $derived(fitting({ width: drawing.width, height: whole }, { width, height }, fills))
-  /** What a person chose, now or before; until then it opens as its letters can be read. */
+  /** What a person chose, now or before; until then it opens as its letters can be read, or whole. */
   let chosen = $state<Zoom | undefined>(untrack(() => (still ? undefined : zooms.of(display))))
-  const zoom = $derived<Zoom>(still ? 'fit' : chosen ?? opensAt(fits))
+  const zoom = $derived<Zoom>(still ? 'fit' : chosen ?? (opensWhole ? 'fit' : opensAt(fits)))
   const scale = $derived(scaleOf(zoom, fits)), more = $derived(larger(zoom, fits)), less = $derived(smaller(zoom, fits))
   /** What is in the middle of the room stays there. */
   const make = async (next: Zoom | undefined): Promise<void> => {

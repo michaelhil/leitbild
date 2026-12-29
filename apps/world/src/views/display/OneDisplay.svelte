@@ -37,7 +37,7 @@
     {#if way !== undefined}<p role="status">{saysWay(way, since, its.date, its.time)}</p>{/if}
     <div class:old={(its.old && screen === undefined) || stands !== undefined} class:both={drawn !== undefined && rows.length > 0}>
       {#if written.length > 0}<Values rows={written} {readings} ran={before.ran} time={its.time} />{/if}
-      {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} display={held?.of} still={screen !== undefined} fills />{/if}
+      {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} display={held?.of} still={screen !== undefined} opensWhole fills />{/if}
       {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
     </div>
   {/if}

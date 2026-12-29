@@ -51,6 +51,8 @@ export type Reach = {
 export type PanelGiven = Reach & {
   /** As `request`, and what is refused the page does not say: the panel says it in its own words, or waits and requests again. */
   ask(component: string, action: string, sent?: Named<Data>): Promise<Answer>
+  /** Where it has the room to itself: in place of the map on a page wider than a phone's, or on a page of its own. */
+  readonly hasRoomOf?: 'map' | 'page' | undefined
   readonly held: Held
   readonly definition: Definition
   readonly visual: Visual

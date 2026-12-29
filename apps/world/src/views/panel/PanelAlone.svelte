@@ -31,7 +31,7 @@
   {#if why !== undefined}<p role="alert">{why}</p>
   {:else if shown !== undefined}
     {#if its?.old && screen === undefined}<p role="status">Old: this is what was so at {timeInWords(its.time, its.date)}. Nothing newer is told.</p>{/if}
-    <PanelOf panel={shown.panel} reach={shown.reach} named={shown.panel.held.role !== undefined} />
+    <PanelOf panel={shown.panel} reach={shown.reach} named={shown.panel.held.role !== undefined} hasRoomOf="page" />
   {/if}
 </main>
 

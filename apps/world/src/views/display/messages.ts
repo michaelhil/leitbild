@@ -10,8 +10,8 @@ export type Ran = { readonly now: number; readonly points: { readonly [ref: stri
 /** Of what is held, what the drawing traces. */
 export const ranOf = (drawn: Drawn, before: Before, now: number): Ran =>
   ({ now, points: Object.fromEntries(drawn.nodes.flatMap(({ bindings }) => bindings.filter(({ trace }) => trace === true)).map(({ ref }) => [ref, before.ran.get(ref) ?? []])) })
-/** `display`: its definition, for which the size of the drawing is remembered. */
-export type ToDrawing = { readonly draw?: Drawn; readonly display?: string; readonly readings?: readonly Observation[]; readonly ran?: Ran }
+/** `display`: its definition, for which the size of the drawing is remembered. `whole`: it opens so that all of it is seen, however small its letters are then. */
+export type ToDrawing = { readonly draw?: Drawn; readonly display?: string; readonly whole?: boolean; readonly readings?: readonly Observation[]; readonly ran?: Ran }
 /** `pressed`: a part of what is shown, by its name in it. `scrolls`: it may have less than its height. */
 export type FromDrawing = { readonly ready: true } | { readonly height: number; readonly scrolls: boolean } | { readonly pressed: string }
 
