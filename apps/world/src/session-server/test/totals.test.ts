@@ -62,6 +62,36 @@ test('so many sessions run at once in all; then the refusal says what to do, and
   expect(await running.send(person('a'), { do: 'look', session })).toEqual(FULL as Answer)
 })
 
+test('a kept session that cannot go on gives way to one that is started, also while a page looks at it, and to none that only wakes', async () => {
+  // An engine as after a change of it: it begins anew, and not from what was kept.
+  await place.write('engines/changed/engine.ts', "export const engine = read => (read.computedTo > 0 ? { done: false, why: 'it was kept by an earlier version' } : { compute: () => ({}) })")
+  await place.write('said/try/changed.json', JSON.stringify({ form: 'definition/1', name: 'try/changed', means: 'An engine that was changed.', engine: { code: 'changed', moves: [] } }))
+  await place.write('said/try/changed room.json', JSON.stringify({ form: 'definition/1', name: 'try/changed room', means: 'A room with it.', session: { 'when left': { it: 'rests', after: 2 } }, contains: { changed: { of: 'try/changed' }, desk: { of: 'try/desk' } } }))
+  await begin({ running: 1 })
+  const old = (await starts('a', 'try/changed room') as Done).session!
+  await running.send(person('a'), { do: 'request', session: old, component: '/desk', action: 'take' })
+  await running.pass(4)
+  const other = (await starts('b') as Done).session!
+  await running.pass(4)
+  const page = await running.socket(person('a'))
+  page.send({ do: 'look', session: old, from: '/desk', component: '/', open: true })
+  expect(await page.next()).toMatchObject({ done: true, seen: { session: { 'goes on': false } } })
+  // One that wakes has to wait for its place as before.
+  expect(await running.send(person('b'), { do: 'look', session: other })).toEqual(FULL as Answer)
+  const started = await starts('a', 'try/changed room') as Done
+  expect(started.done).toBe(true)
+  expect(await page.next()).toMatchObject({ done: false, why: expect.stringContaining('rests') })
+  // The new one goes on, and gives way to nobody; the old one is there still, and waits.
+  expect(await running.send(person('a'), { do: 'look', session: old })).toEqual(FULL as Answer)
+  expect(await starts('c')).toEqual(FULL as Answer)
+  await running.send(person('a'), { do: 'request', session: started.session!, component: '/desk', action: 'take' })
+  const fresh = await running.send(person('a'), { do: 'look', session: started.session!, from: '/desk', component: '/' }) as Done
+  expect(fresh.seen).toMatchObject({ session: { 'started by': 'person a' } }); expect(fresh.seen).not.toMatchObject({ session: { 'goes on': false } })
+  await running.pass(4)
+  expect(await running.send(person('a'), { do: 'look', session: old, from: '/desk', component: '/' })).toMatchObject({ done: true, seen: { session: { 'goes on': false } } })
+  await page.close()
+})
+
 test('where the memory is used up no session starts or wakes, those that run go on, and there is room again when it is free', async () => {
   await begin()
   const rests = (await starts('a') as Done).session!

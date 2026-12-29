@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { checkEngine, type Definition, type EngineCode, isRefusal, startSession } from '@leitbild/scenario'
+import { checkEngine, type Definition, type EngineCode, isRefusal, type Seen, startSession } from '@leitbild/scenario'
 import { code, definitions, LOADS, people, scenario } from './tried.ts'
 
 /** The standard check of an engine: kept in the middle of something and gone on with, it does what it would have done. */
@@ -39,6 +39,9 @@ test('a session that rested with an earlier version of this engine says so when 
     if (isEarlier) await held.write(unit)
     const { answer, session } = await startSession({ definitions: held, code, name: 'one', by, scenario: 'session/one' })
     if (session === undefined) throw new Error(JSON.stringify(answer))
+    // What the page reads to say it at the top, and to offer no order.
+    const told = async (component: string) => (await session.look(by, { from: '/desk', component }) as { readonly seen: Seen }).seen
+    expect([(await told('/')).session?.['goes on'], ((await told('/truck'))['may be requested'] ?? []).length > 0]).toEqual(isEarlier ? [false, false] : [undefined, true])
     return (answer as { readonly faults?: readonly { readonly component: string; readonly why: string }[] }).faults ?? []
   }
   expect(await woken(false)).toEqual([])

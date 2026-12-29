@@ -72,6 +72,8 @@ export type Told = (answer: Answer) => void
 export type Session = {
   readonly name: string
   readonly is: 'running' | 'resting' | 'ended'
+  /** False while it runs and an engine of it would not begin from what was kept. */
+  readonly goesOn: boolean
   /** A message from an agent the server has let in: a look or a request that names this session. It is checked, and refused
    *  whole where it is not understood (106). Messages are carried out in the order they arrive (61);
    *  only a look that is not held open waits for no engine that computes or carries out an action, but for what its agent requested before (92).

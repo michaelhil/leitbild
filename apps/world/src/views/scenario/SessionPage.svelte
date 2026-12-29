@@ -15,6 +15,7 @@
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
   import { evenly } from './evenly.ts'
+  import CannotGoOn from './CannotGoOn.svelte'
   import Folded from './Folded.svelte'
   import { signsOn } from './found.ts'
   import GoBack from './GoBack.svelte'
@@ -91,6 +92,9 @@
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
   const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
+  /** An engine would not begin from what was kept: the server tells it to every role. Then no speed is offered, and what is left is to start anew. */
+  const goesOn = $derived(top?.['goes on'] !== false)
+  $effect(() => { if (!goesOn) untrack(() => { toFront(COLUMN) }) })
   /** What lets it go on to a time, and the time it goes on to now, whoever let it. */
   const goer = $derived((void told, speedFrom(watches, GO_ON))), goesTo = $derived([...all.values()].find(({ of }) => setsTheSpeed(of))?.variables?.['goes on to']), goal = $derived(typeof goesTo === 'number' ? goesTo : undefined)
   const others = $derived(setsSpeed || scenario === undefined ? [] : maySetSpeed(definitions.get(scenario), roles, definitions))
@@ -318,14 +322,16 @@
   <aside hidden={isHidden}>
     <header>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
-      {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
+      {#if !goesOn}<span class="quiet">cannot go on</span>
+      {:else if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
+    {#if !goesOn}<CannotGoOn {client} {scenario} {goes} />{:else}
     <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
-    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
+    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
@@ -333,7 +339,8 @@
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
-    {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
+    <!-- What led through it leads nowhere where it cannot go on. -->
+    {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
     {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
