@@ -244,6 +244,17 @@ test('alarms: each says what it follows from; whoever acknowledges a cause has s
   expect(await act('/events', 'tube-leaks')).toMatchObject({ done: false, why: expect.stringContaining('A tube leaks already.') })
 }, 30_000)
 
+test('the alarm of a broken tube tells whoever sees it that the unit is isolated only where its steam valve has shut', async () => {
+  const alarm = `${unit}/alarms/alarm-tube-broken-1`
+  for (const sticks of [false, true]) {
+    const { act, pass, variables } = await running()
+    if (sticks) expect(await act('/events', 'steam-valve-sticks')).toMatchObject({ done: true })
+    expect(await act('/events', 'tube-breaks')).toMatchObject({ done: true })
+    await pass(20)
+    expect(await variables(alarm)).toMatchObject({ standing: true, why: expect.stringContaining(sticks ? 'Steam generator 1 is not isolated: its steam valve is stuck and does not shut.' : 'Steam generator 1 is isolated: its feedwater and its steam are shut, and lead pump 1 is stopped.') })
+  }
+}, 30_000)
+
 test('kept in the middle of a transient and started from what was kept, every variable is equal further on', async () => {
   expect(await checkEngine({
     definitions, code, files, scenario: alone.name, 'kept at': 20.5, further: 30,
