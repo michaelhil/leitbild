@@ -6,6 +6,7 @@ import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
 import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
 import { unitFaults } from './tools/units.ts'
+import { onEarth } from '../views/scenario/shown.ts'
 import { maySetSpeed } from '../views/scenario/who.ts'
 
 test('there are twenty-three scenarios, and every number in a definition is in a unit of the table', () => {
@@ -60,4 +61,15 @@ test('the ferry of horten-moss-ferry leaves Horten, crosses and comes to Moss', 
   await act('/', 'set', { session: { speed: 1 } })
   for (let time = 0; time < 2_400; time += 20) { await session.pass(20); const { does, berth } = await at('/ferry'); seen.add(`${does} ${berth}`) }
   expect([...seen].filter(one => /^(lies|sails)/.test(one)).slice(0, 3)).toEqual(['lies Horten', 'sails Moss', 'lies Moss'])
+}, 30_000)
+
+test('who looks on at the two trains sees all of it, requests and changes nothing, and stands where the horn is heard', async () => {
+  const { session } = await start('two-trains-one-track', ENGINES), from = '/looks-on', signals = '/line/signals'
+  for (const by of ['person two', 'person three']) expect(await session.request(by, { component: from, action: 'take' })).toMatchObject({ done: true })
+  const look = (component: string) => session.look('person two', { from, component })
+  for (const component of ['/train-8101', '/line', '/line/trains/train-8104', '/trains-log']) expect(await look(component)).toMatchObject({ done: true, seen: { 'may be requested': [], 'may be changed': [] } })
+  const requests = [{ component: '/train-8101', action: 'press awake' }, { component: `${signals}/skjeberg-s1`, action: 'set route', with: { to: `${signals}/ingedal-a` } }, { component: '/', action: 'set', with: { session: { speed: 2 } } }]
+  for (const request of requests) expect(await session.request('person two', { from, ...request })).toMatchObject({ done: false, because: 'role' })
+  const own = await look(from) as { seen: Parameters<typeof onEarth>[0] & object }
+  expect(onEarth({ ...own.seen, name: from, contains: [] })).toMatchObject({ lon: 11.2377, lat: 59.1615 })
 }, 30_000)
