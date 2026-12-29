@@ -27,5 +27,5 @@
 </article>
 
 <style>
-  article { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; } h3 { font-size: 15px; } .says { white-space: pre-line; } .links { display: flex; flex-wrap: wrap; gap: 4px 14px; } a { color: var(--accent); }
+  article { display: grid; gap: 8px; min-width: 0; overflow-wrap: anywhere; } dt { overflow-wrap: break-word; } h3 { font-size: 15px; } .says { white-space: pre-line; } .links { display: flex; flex-wrap: wrap; gap: 4px 14px; } a { color: var(--accent); }
 </style>
