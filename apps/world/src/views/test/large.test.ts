@@ -11,7 +11,7 @@ import dispatcher from '../../engines/rail/definitions/rail/dispatcher.json' wit
 import procedure from '../../engines/procedure/definitions/tools/procedure.json' with { type: 'json' }
 import display from '../../scenarios/definitions/tools/display.json' with { type: 'json' }
 import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, placeOf, placesOn, rememberedAs, roomsOf, shareAt, shareBy, shareOf } from '../scenario/large.ts'
-import { firstsIn } from '../scenario/shown.ts'
+import { aboutIn, firstsIn } from '../scenario/shown.ts'
 
 const WIDE = 1600, SMALL = 1100, PHONE = 390
 const at = (visual: { readonly wide: string }): readonly string[] => [WIDE, SMALL, PHONE].map(width => placeOf(visual, width))
@@ -85,4 +85,16 @@ test('the card of a plant opens its overview with one press, and shows it where 
   const first = { shelf: '/unit/displays', name: 'overview', offer: { of: 't/displays/overview', label: 'Overview' } }
   expect(firsts([])).toEqual([{ ...first, open: undefined }])
   expect(firsts(['/unit/displays/mine'])).toEqual([{ ...first, open: '/unit/displays/mine' }])
+})
+
+test('the card of a part opens the display of it: its own first, then those of what is in it, and none of the unit beside it', () => {
+  const list = [{ of: 't/displays/overview', label: 'Overview' }, { of: 't/displays/tank', label: 'Tank', about: ['../plant/tank', '../plant/lid'] }, { of: 't/displays/valve', label: 'Its valve', about: ['../plant/tank'] }]
+  const shelf: Definition = { form: 'definition/1', name: 't/displays', means: 'Displays.', properties: { offers: { sort: 'data', means: 'what it offers', is: { list } } } }
+  const all: ReadonlyMap<string, Held> = new Map(['one', 'two'].flatMap(unit => [{ name: `/${unit}/displays`, of: 't/displays#1', contains: unit === 'two' ? [`/${unit}/displays/tank`] : [] }, ...['tank', 'lid', 'pump'].map(part => ({ name: `/${unit}/plant/${part}`, contains: [] })),
+    ...(unit === 'two' ? [{ name: `/${unit}/displays/tank`, of: 't/displays/tank#2', contains: [] }] : [])]).map(held => [held.name, held]))
+  const its = (name: string) => aboutIn(all.get(name)!, all, new Map([['t/displays#1', shelf]])).map(({ shelf, name, open }) => [shelf, name, open])
+  expect(its('/one/plant/tank')).toEqual([['/one/displays', 'tank', undefined], ['/one/displays', 'valve', undefined]])
+  expect(its('/two/plant/tank')).toEqual([['/two/displays', 'tank', '/two/displays/tank'], ['/two/displays', 'valve', undefined]])
+  expect(its('/one/plant/lid')).toEqual([['/one/displays', 'tank', undefined]])
+  expect(its('/one/plant/pump')).toEqual([])
 })

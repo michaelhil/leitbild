@@ -384,9 +384,13 @@ const made = async () => {
 
   const displays = all.filter(one => one.refused === undefined).map(definitionOf)
   const empty = displays.filter(one => one.properties!.drawing === undefined && one.properties!.values === undefined), kept = displays.filter(one => !empty.includes(one))
+  /** The parts a display is of: its own, and those that the picture draws in its box and that have no display of their own. */
+  const own = new Set(kept.map(one => one.name!.slice(SHELF.length + 1))), about = new Map<string, string[]>()
+  for (const part of graph.components) { const at = own.has(nameOf(part)) ? nameOf(part) : nameOf({ id: shownAs(String(part.id)) as typeof part.id }); about.set(at, [...about.get(at) ?? [], nameOf(part)]) }
+  const aboutOf = (name: string): { readonly about?: readonly string[] } => { const its = about.get(name); return its === undefined ? {} : { about: its.map(part => `../plant/${part}`) } }
   const shelf: Definition = {
     form, name: SHELF, of: 'tools/shelf', means: 'The displays of a lead-cooled unit. It is put into the unit, beside its plant.',
-    properties: { offers: { means: `What it offers, written by the tool ${BY}.`, is: { list: kept.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })) } } },
+    properties: { offers: { means: `What it offers, written by the tool ${BY}.`, is: { list: plain(kept.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is, ...aboutOf(one.name!.slice(SHELF.length + 1)) }))) } } },
     parameters: { label: { means: 'What it is called where it is shown.', is: 'Displays' } },
   }
   return { all, kept, empty, shelf, lacking: [...bind.lacking], second }

@@ -17,7 +17,7 @@ const form = 'definition/1' as const
 /** The two logs of a unit, each with what it writes. */
 const logs = (Object.values(parts.find(one => one.name === 'lead-plant/unit')!.contains!) as readonly Use[]).filter(({ of }) => of === 'tools/log').map(({ parameters }) => parameters as { readonly of: readonly string[]; readonly every: number; readonly back?: number })
 const shelf = displays.find(one => one.name === SHELF)!, shown = displays.filter(one => one.of === 'tools/display')
-const offered = (shelf.properties!.offers!.is as { list: { of: string; label: string }[] }).list
+const offered = (shelf.properties!.offers!.is as { list: { of: string; label: string; about?: string[] }[] }).list
 const drawnOf = (one: Definition): Drawn | undefined => one.properties?.drawing?.is as unknown as Drawn | undefined
 const rowsIn = (one: Definition): readonly Row[] => rowsOf(one.properties?.values?.is as Data | undefined)
 const short = (one: Definition): string => one.name!.slice(SHELF.length + 1)
@@ -52,7 +52,11 @@ test('the files are what the tool writes, and nothing else lies beside them; eac
   expect(lying).toEqual(shown.map(one => `${short(one)}.json`).sort())
   expect(faultsOf(displays)).toEqual([])
   // The shelf offers each display once, under the words it is called by.
-  expect(offered).toEqual(shown.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })))
+  expect(offered.map(({ of, label }) => ({ of, label }))).toEqual(shown.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })))
+  // From the card of every part one display opens: its own, or that of the box it is drawn in.
+  const about = offered.flatMap(one => one.about ?? [])
+  expect(about.toSorted()).toEqual(Object.keys((await onDisk('lead-plant/plant')).contains!).map(part => `../plant/${part}`).sort())
+  expect(offered.find(one => one.about?.includes('../plant/sg1'))?.of).toBe(`${SHELF}/sga`)
   expect(shown.every(one => (one.parameters!.shown as { is: string }).is === '../plant')).toBe(true)
   // One of the whole unit for each way it leads, and one for each part that today's picture has a display of.
   expect(shown.slice(0, 4).map(short)).toEqual(['overview', 'overview-shut-down', 'overview-in-a-start', 'overview-lead-hot'])
