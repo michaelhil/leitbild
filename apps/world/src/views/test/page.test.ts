@@ -108,9 +108,13 @@ test('a map opens over a component where it is, over all of what it contains or 
   // Where its engine says it is counts, and not where it was put.
   expect(opens('/net/b')).toEqual({ lon: 11, lat: 62, up: 4000 })
   expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
-  expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
+  expect(opens('/net')!.up).toBeWithin(400_000, 520_000)
   // Over a line as over what it lies between.
   expect(opens('/line')).toEqual(opens('/net'))
+  // A line in a grid that was put somewhere is told that place as its own, and lies between its ends all the same; so does the grid over what it contains.
+  for (const name of ['/net', '/line']) all.set(name, { ...all.get(name)!, where: { lon: 15.5, lat: 64.7 } } as Held)
+  expect(opens('/line')).toEqual(opens('/net'))
+  expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
   expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
 })
 test('what an engine moves on the earth says its place in "at" alone, and no part of the map loses it', () => {
