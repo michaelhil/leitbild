@@ -1,11 +1,15 @@
 // A view by itself, as an address says it: a session, a role that is taken to see it, and the component it is opened at. It fills its frame,
 // with nothing around it. What each such view needs is told here once: it looks, and says what to show or why nothing is shown. No page in it.
-import type { Definition, Refused, Seen } from '@leitbild/scenario'
+import { type Definition, type Refused, type Seen, isIn } from '@leitbild/scenario'
 import { AWAY, type Client, type Held, type Screen, type Watch, asSentence, ofThisProgram, untilAnswered } from '@leitbild/view'
 
 export type At = { readonly session: string | undefined; readonly component: string | undefined; readonly role: string | undefined }
 /** Where to look beside the component itself: the first of these that the role sees, and undefined for all it sees. `blind`: why nothing is shown where it sees none. */
-export type Looks = { readonly places: readonly (string | undefined)[]; readonly blind: string }
+export type Looks = {
+  readonly places: readonly (string | undefined)[]; readonly blind: string
+  /** What else is looked at where those do not show it: of each list the first that the role sees. Where it sees none, that is left out as it is in the session. */
+  readonly also?: readonly (readonly string[])[]
+}
 /** What a view shows. */
 export type Sort = {
   /** Of the component it is opened at: where to look, or why it is not shown. Left out: it is opened with none, and shows all the role sees. */
@@ -94,9 +98,13 @@ export const openAlone = (client: Client, { session, component, role }: At, { of
       if (typeof found === 'string') return stops(found)
       looks = found
     }
-    let sees = false
-    for (const place of looks.places) if (!sees) sees = await watch(place) === undefined
-    if (!sees) return stops(looks.blind)
+    /** Looks at the first of these that the role sees, unless what is looked at already shows it. */
+    const watchFirst = async (places: Looks['places']): Promise<boolean> => {
+      for (const place of places) if ((place !== undefined && watches.some(one => one.places.some(seen => isIn(place, seen)))) || await watch(place) === undefined) return true
+      return false
+    }
+    if (!await watchFirst(looks.places)) return stops(looks.blind)
+    for (const places of looks.also ?? []) if (!await watchFirst(places) && away !== undefined) return away
     if (component !== undefined && !seen().has(component)) return stops(`The role ${role} does not see ${component}`)
     if (seen().get('/')?.session === undefined) {
       const none = await lookAtDay(role)

@@ -3,13 +3,18 @@ import { type Data, type Named, scenarioOf } from '@leitbild/scenario'
 import { type Client, type Held, type Watch } from '@leitbild/view'
 import type { Showing, Sort } from '../alone.ts'
 import type { Reach } from '../panel.ts'
-import { type Panel, linesOf, panelIn, roleFor } from '../scenario/shown.ts'
+import { type Panel, linesOf, namedBy, panelIn, roleFor } from '../scenario/shown.ts'
 import { visualOf } from '../visuals.ts'
 
 export const ONE_PANEL: Sort = {
   learns: true,
-  // A panel reads what is around its component: a procedure the plant beside it, the alarms what they are about. Where the role sees less, all it sees.
-  of: (held, definition, role) => (visualOf(definition, 'panel') === undefined ? `${held.name} has no panel` : { places: [scenarioOf(held.name) ?? '/', undefined], blind: `The role ${role} sees nothing` }),
+  // A panel reads what is around its component: the alarms of a unit what they are about. Where the role sees less, all it sees. And it reads what
+  // its definition names, wherever that lies, with what is around it: a display and a procedure lie on a shelf, and the plant they are about does not.
+  of: (held, definition, role) => {
+    const visual = visualOf(definition, 'panel'), around = (name: string): string => scenarioOf(name) ?? '/'
+    if (visual === undefined) return `${held.name} has no panel`
+    return { places: [around(held.name), undefined], also: namedBy(held, visual).map(name => [around(name), name]), blind: `The role ${role} sees nothing` }
+  },
 }
 
 /** The panel, or why it does not stand. A panel that stands once for all of its sort, as the alarms of four units do, stands here for this one. */
