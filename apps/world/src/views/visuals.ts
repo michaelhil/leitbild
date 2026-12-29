@@ -8,8 +8,8 @@ import { type Held, asSentence } from '@leitbild/view'
 export const visualOf = (definition: Definition | undefined, sort: string): Visual | undefined =>
   definition?.visuals !== undefined && Object.hasOwn(definition.visuals, sort) ? definition.visuals[sort] : undefined
 
-/** The sorts of visuals that the page with the map shows itself, and `text`, which is for a view in words. */
-const HERE: readonly string[] = ['map', 'panel', 'text']
+/** The sorts of visuals that the page with the map shows itself or lets sound, and `text`, which is for a view in words. */
+const HERE: readonly string[] = ['map', 'panel', 'text', 'sound']
 /** The other views that a definition has a visual for: a visual has the name of the view it is for. */
 export const otherViews = (definition: Definition | undefined): readonly string[] => Object.keys(definition?.visuals ?? {}).filter(sort => !HERE.includes(sort))
 

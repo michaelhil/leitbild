@@ -147,6 +147,22 @@ test('the picture of a train binds a hand that stays where it is put to the acti
   expect(sent.means).toContain('emergency brake')
   for (const follows of Object.values(shows)) expect([...Object.keys(train.variables), ...Object.keys(train.parameters)]).toContain(follows)
   expect(shows).toMatchObject({ handle: 'handle', said: 'devices say' })
-  // The actions that take nothing are offered by a view without a word: these three, and not the one that takes a text.
-  expect(Object.entries(train.actions).filter(([, { with: takes }]) => takes === undefined).map(([name]) => name)).toEqual(['press awake', 'release brake', 'change ends'])
+  // The actions that take nothing are offered by a view without a word: these four, and not the one that takes a text.
+  expect(Object.entries(train.actions).filter(([, { with: takes }]) => takes === undefined).map(([name]) => name)).toEqual(['press awake', 'release brake', 'change ends', 'sound horn'])
+})
+
+test('the horn is sounded from the cab only, each time is counted, and the devices do not take it for a hand on the handle', async () => {
+  const line = trip()
+  await line.compute(0); line.take(CAB)
+  expect(line.own[TRAIN]!.horn ?? 0).toBe(0)
+  expect(await line.request(TRAIN, 'sound horn', {}, CAB)).toMatchObject({ done: true, told: 'Horn of 1.' })
+  expect(line.own[TRAIN]!.horn).toBe(1)
+  await line.pass(2)
+  expect(await line.request(TRAIN, 'sound horn', {}, CAB)).toMatchObject({ done: true })
+  expect(line.own[TRAIN]!.horn).toBe(2)
+  expect(await line.request(TRAIN, 'sound horn', {}, SEAT)).toMatchObject({ done: false, why: expect.stringContaining('from its cab only') })
+  expect(line.own[TRAIN]!.horn).toBe(2)
+  const late = alone({ 'train-8101': { direction: 'down', from: 'skjeberg-1', comes: 600 } })
+  await late.compute(0)
+  expect(await late.request('/train-8101', 'sound horn', {}, '/train-8101/cab')).toMatchObject({ done: false, why: '8101 is not on the line yet.' })
 })

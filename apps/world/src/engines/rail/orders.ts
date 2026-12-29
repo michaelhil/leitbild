@@ -1,6 +1,6 @@
 // What is requested of the line's components and of its trains, carried out by the railway's law: what it told, or why not and what
 // to do instead.
-import { type Data, isIn, type Read, type Refusal, type Requested } from '@leitbild/scenario'
+import { type Data, isIn, type Named, type Read, type Refusal, type Requested } from '@leitbild/scenario'
 import type { Shape } from '../../plugins/railway/line/shape.ts'
 import type { Refusal as Refused } from '../../plugins/railway/engine/interlocking.ts'
 import { trackAhead } from './ahead.ts'
@@ -8,8 +8,8 @@ import { atTheDesk, lastOf } from './built.ts'
 import { DISPATCHER, type Run } from './run.ts'
 import { desksOf, isTaken, type Train, trackOf } from './trains.ts'
 
-/** What was done, in a sentence without its full stop; `tells`: the data of an action that only tells. */
-export type Did = { readonly told: string; readonly tells?: Data }
+/** What was done, in a sentence without its full stop; `tells`: the data of an action that only tells; `more`: data of the component beside what the run says of it. */
+export type Did = { readonly told: string; readonly tells?: Data; readonly more?: Named<Data> }
 export const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
 
 const INSTEAD: { readonly [code: string]: string } = {
@@ -21,7 +21,7 @@ const INSTEAD: { readonly [code: string]: string } = {
 const done = (refused: Refused | undefined, told: string): Did | Refusal => (refused === undefined ? { told } : no(`${refused.reason}.`, INSTEAD[refused.code]))
 
 /** A request of a train: from its cab, by whoever drives it. */
-const ofTheTrain = ({ id, label, cabs }: Train, { action, with: sent, from }: Requested, says: string, desk: string, run: Run): Did | Refusal => {
+const ofTheTrain = ({ id, label, cabs }: Train, { component, action, with: sent, from }: Requested, says: string, desk: string, read: Read, run: Run): Did | Refusal => {
   if (from === undefined || !cabs.includes(from)) return no(`${label} is driven from its cab only.`,
     `${cabs[0] === undefined ? 'It has no cab, and drives itself.' : `Take ${cabs[0]}, and request it from there.`} Its driver is told something with "say" of ${desk}.`)
   const { railway } = run
@@ -29,6 +29,9 @@ const ofTheTrain = ({ id, label, cabs }: Train, { action, with: sent, from }: Re
   if (action === 'set handle') return done(railway.setNotch(id, sent.notch as number), `Handle of ${label} to ${String(sent.notch)}`)
   if (action === 'change ends') return done(railway.turn(id), `${label} changes ends`)
   if (action === 'release brake') return done(railway.releaseStop(id), `Forced brake of ${label} let go`)
+  // The run knows no horn: it is heard by people, and the lamps and the devices go on as they were.
+  if (action === 'sound horn') return railway.state.trains[id]!.stands !== 'here' ? no(`${label} is not on the line yet.`, 'Request it again when it is.')
+    : { told: `Horn of ${label}`, more: { horn: Number(read.component(component)?.variables.horn ?? 0) + 1 } }
   railway.pressAwake(id)
   return { told: `Awake button of ${label}` }
 }
@@ -62,7 +65,7 @@ export const carriedOut = (request: Requested, read: Read, run: Run, trains: rea
   const { component, action, with: sent, from } = request, { engine } = read, id = lastOf(component), says = String(sent.text ?? '').trim()
   if (action === 'say' && (says === '' || says.length > 200)) return no('A message has 1 to 200 signs.', 'Say it in fewer words, or in two messages.')
   const driven = trains.find(train => train.name === component)
-  if (driven !== undefined) return ofTheTrain(driven, request, says, atTheDesk(engine, driven), run)
+  if (driven !== undefined) return ofTheTrain(driven, request, says, atTheDesk(engine, driven), read, run)
   const rides = trains.find(train => trackOf(train) === component)
   if (rides !== undefined) return ofTheTrack(rides, request, run, shape)
   const desks = desksOf(read), sits = isTaken(read, desks), known = trains.find(train => atTheDesk(engine, train) === component)

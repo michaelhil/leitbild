@@ -47,6 +47,12 @@ export const samplesOf = ({ hertz, pulses, every, lasts, again }: Tone, rate: nu
   }
   return out
 }
+/** Several notes at once, one time, as a horn sounds. No louder than an alarm. */
+export const chordOf = (hertz: readonly number[], lasts: number, rate: number): Float32Array<ArrayBuffer> => {
+  const out = new Float32Array(Math.round(lasts * rate))
+  for (const note of hertz) samplesOf({ hertz: note, pulses: 1, every: lasts, lasts, again: lasts }, rate).forEach((x, i) => { out[i] = out[i]! + x / hertz.length })
+  return out
+}
 
 const KEY = 'leitbild.alarm-sound'
 /** Whether whoever sits at this browser wants to hear it: until they say otherwise, yes. A browser that keeps nothing forgets it. */

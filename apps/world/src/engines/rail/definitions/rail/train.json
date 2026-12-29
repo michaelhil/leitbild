@@ -51,6 +51,7 @@
     "turned at": {"sort": "number", "unit": "s", "means": "when its driver is at the other end, in the time of the session; set while the driver walks there"},
     "messages": {"sort": "data", "means": "under \"list\", the last messages between its cab and the desk: \"time\", \"from\", \"to\" and \"text\""},
     "devices say": {"sort": "text", "means": "what its devices say to the driver now, in a sentence: the train stop, the vigilance device, or why it stands. Not set while they say nothing"},
+    "horn": {"is": 0, "means": "how often its horn was sounded"},
     "on": {"sort": "text", "means": "the track its front is on, by the name that the track ahead tells it by; it is no name of a component"},
     "along": {"sort": "number", "unit": "m", "means": "how far along that track its front is"},
     "sight": {"sort": "data", "means": "what can be seen from it, for a picture: \"own\", which of the bodies is this train itself, by its \"id\"; \"when\", the moment of the run in ms; under \"bodies\" every train in reach with the pieces of track it runs over (\"way\"), the metres along them to its head (\"front\"), its \"speed\" in m/s, its \"gain\" and its length (\"long\"); under \"lit\" which lamps burn on each mast in reach; under \"shut\" the barriers that are down. Tracks and masts go by the names that the track ahead tells (the component \"track\" in it). Not said while it is not on the line"}
@@ -60,11 +61,13 @@
     "press awake": {"means": "Show the train that somebody drives it, when it asks. From its cab only."},
     "release brake": {"means": "Let the brake go that the train stop or the vigilance device put on, once the train stands and the handle does not pull. From its cab only."},
     "change ends": {"means": "Go to the cab at the other end, where its way turns round: with the whole train standing in the station it goes on the other way from there. From its cab only."},
+    "sound horn": {"means": "Sound the horn, once. It is heard in the train and by whoever stands within a kilometre of it. From its cab only."},
     "say": {"means": "Say something to the dispatcher. From its cab only.", "with": {"text": {"sort": "text", "means": "1 to 200 signs"}}}
   },
   "visuals": {
     "map": {"symbol": "train-front", "colour": "#1f5fae", "shows": {"label": "label", "heading": "heading"}},
     "text": {"shows": {"label": "label", "does": "does", "speed": "speed", "speed allowed": "speed allowed", "station": "station", "by hand": "by hand"}},
+    "sound": {"label": "Horn", "hertz": [370, 660], "lasts": 1.4, "far": 1000, "shows": {"times": "horn"}},
     "3d": {"body": "railway/electric-regional-train", "size": [105.5, 3.2, 4.3], "action": "set handle", "hands": {"handle": "notch"},
       "shows": {"label": "label", "speed": "speed", "on": "on", "along": "along", "sight": "sight", "handle": "handle",
         "allowed": "speed allowed", "next speed": "next speed", "main signal": "main signal", "distant signal": "distant signal",

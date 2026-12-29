@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import type { Data, Definition } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { PRIORITIES, type Priority } from '../at-a-glance.ts'
-import { TONES, askingIn, hasAlarms, heardOf, samplesOf, soundKept } from '../scenario/alarm-sound.ts'
+import { TONES, askingIn, hasAlarms, heardOf, samplesOf, chordOf, soundKept } from '../scenario/alarm-sound.ts'
 
 const definitions = new Map<string, Definition>([['t/alarms', { form: 'definition/1', name: 't/alarms', means: 'Alarms.', visuals: { panel: { code: 'alarms', opens: 'once' } } }], ['t/alarm', { form: 'definition/1', name: 't/alarm', means: 'One.' }]])
 type Raised = { readonly priority: Priority; readonly acknowledged?: boolean; readonly standing?: boolean; readonly times?: number; readonly since?: number }
@@ -66,4 +66,10 @@ test('a browser remembers that it was switched off; one that keeps nothing has i
   sound.keep(true); expect(sound.isOn()).toBe(true)
   const none = soundKept(() => { throw new Error('refused') })
   none.keep(false); expect(none.isOn()).toBe(true)
+})
+
+test('the notes of a horn are heard together, once, no louder than an alarm, and begin and end in quiet', () => {
+  const rate = 48_000, samples = chordOf([370, 660], 1.4, rate)
+  expect(samples).toHaveLength(1.4 * rate); expect(samples[0]).toBe(0); expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001)
+  expect(samples.reduce((most, x) => Math.max(most, Math.abs(x)), 0)).toBeWithin(0.05, 0.2501)
 })

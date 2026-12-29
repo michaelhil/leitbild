@@ -1,7 +1,7 @@
 <script lang="ts">
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { DriverView } from '../../../plugins/railway/run/views.ts'
-  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../../../plugins/railway/ui/hand.ts'
+  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../../../plugins/railway/ui/hand.ts'
   import Lamps from '../../../plugins/railway/ui/Lamps.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Messages from '../Messages.svelte'
@@ -49,10 +49,12 @@
   $effect(() => {
     const key = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.isComposing || typesIn(event.target)) return
-      const what = read(event)
+      // The horn is heard by others too, so it is no key of the train's own desk.
+      const isHorn = event.code === HORN.key && !event.ctrlKey && !event.metaKey && !event.altKey, what = isHorn ? undefined : read(event)
       if (what === null) return
       // A button that has the focus is not pressed by the key as well.
       event.preventDefault(), event.stopPropagation()
+      if (isHorn && !event.repeat) void tell('sound horn')
       if (what !== undefined) does(what)
     }
     window.addEventListener('keydown', key, { capture: true })
@@ -91,6 +93,7 @@
         <button type="button" disabled={notch >= MOST} onclick={() => put(notch + 1)}>Power + <kbd>W</kbd></button>
         <button type="button" onclick={() => does('brake')}>Full brake <kbd>{keyOf('brake')}</kbd></button>
         <button type="button" class:asked={is.vigilance === 'warns'} onclick={() => does('awake')}>Awake <kbd>{keyOf('awake')}</kbd></button>
+        <button type="button" onclick={() => tell('sound horn')}>Horn <kbd>H</kbd></button>
         {#if forced}<button type="button" onclick={() => does('release')}>Let the forced brake go <kbd>{keyOf('release')}</kbd></button>{/if}
         {#if is['may turn'] === true}<button type="button" onclick={() => does('turn')}>Change ends <kbd>{keyOf('turn')}</kbd></button>{/if}
         <button type="button" class="emergency" onclick={() => put(EMERGENCY)}>Emergency brake <kbd>{keyOf('emergency')}</kbd></button>

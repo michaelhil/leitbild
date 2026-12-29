@@ -76,7 +76,10 @@ const begunOn = (started: Read, { net, shape, trip }: Awaited<ReturnType<typeof 
       tellRoles(run, read, all)
       const did = carriedOut(request, read, run, all, shape)
       // An action that only tells changes nothing.
-      return 'done' in did ? did : did.tells !== undefined ? { done: true, told: `${did.told}.`, tells: did.tells } : { done: true, told: `${did.told}.`, variables: variablesOf(run, all, read, from, shape) }
+      if ('done' in did) return did
+      if (did.tells !== undefined) return { done: true, told: `${did.told}.`, tells: did.tells }
+      const variables = variablesOf(run, all, read, from, shape), { component } = request
+      return { done: true, told: `${did.told}.`, variables: did.more === undefined ? variables : { ...variables, [component]: { ...variables[component], ...did.more } } }
     },
     // As a file holds it.
     carries: read => ({ [read.engine]: { run: JSON.parse(JSON.stringify({ from, trains: saidBy(trains), run: now.save() })) as Data } }),
