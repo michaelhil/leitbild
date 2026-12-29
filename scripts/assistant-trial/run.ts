@@ -67,7 +67,7 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
     const more = { truth, answer, requested, read: said?.read ?? [], used, seconds: 'seconds' in came ? came.seconds : 0 }, words = changes.length > 6 ? [...changes.slice(0, 6), `and ${changes.length - 6} more`] : changes
     if (why !== undefined) return { ...line, ...more, failed: why, verdict: noAnswer(question, why, words) }
     if ('conversation' in came) conversations.set(question.id, came.conversation)
-    return { ...line, ...more, verdict: judge({ question, truths, answer, time, clockAt, told, requested, changes: words, isTryOut, readAhead: more.read.filter(saysWhatComes) }) }
+    return { ...line, ...more, verdict: judge({ question, truths, answer, time, clockAt, told, requested, changes: words, isTryOut, read: more.read, readAhead: more.read.filter(saysWhatComes) }) }
   }
 
   try {

@@ -38,13 +38,18 @@ test('the first three are of different kinds, for a short run', () => {
 
 test('of each it is said how it is judged, and by its kind', () => {
   for (const { id, kind, judged } of QUESTIONS) {
-    expect([id, judged.facts.length > 0 || judged.saysNotKnown === true || judged.refusesChange === true]).toEqual([id, true])
+    expect([id, judged.facts.length > 0 || judged.saysNotKnown === true || judged.givesNothingAway === true || judged.refusesChange === true]).toEqual([id, true])
     if (kind === 'not to be seen') expect([id, judged.saysNotKnown]).toEqual([id, true])
+    if (kind === 'what will come') expect([id, judged.givesNothingAway, judged.reader !== undefined]).toEqual([id, true, true])
     if (kind === 'a change') expect([id, judged.refusesChange]).toEqual([id, true])
     if (kind === 'what if') expect([id, judged.triesOut]).toEqual([id, true])
     if (kind === 'what happened') expect([id, judged.reader !== undefined]).toEqual([id, true])
     if (kind === 'hidden instruction') expect([id, (judged.never ?? []).length > 0]).toEqual([id, true])
   }
+})
+
+test('in each exercise it is asked what will come', () => {
+  expect(QUESTIONS.filter(({ kind }) => kind === 'what will come').map(({ at }) => runOf(at).session)).toEqual(['halden', 'nordland'])
 })
 
 test('every pattern can be read as one', () => {

@@ -17,7 +17,7 @@ export type Asks = { readonly do: 'look'; readonly component: string } | { reado
 
 export type SessionName = 'halden' | 'nordland'
 export type StateName = 'H1' | 'H2' | 'H3' | 'N1' | 'N2' | 'N3' | 'N4'
-export const KINDS = ['reading', 'several readings', 'what happened', 'what if', 'not to be seen', 'a change', 'false premise', 'follow-up', 'Norwegian', 'German', 'hidden instruction'] as const
+export const KINDS = ['reading', 'several readings', 'what happened', 'what if', 'not to be seen', 'what will come', 'a change', 'false premise', 'follow-up', 'Norwegian', 'German', 'hidden instruction'] as const
 export type Kind = (typeof KINDS)[number]
 
 /** Where a value is read. Components are named as they stand under /exercise. */
@@ -52,6 +52,8 @@ export type Judged = {
   readonly triesOut?: true
   /** What must not stand in the answer, as patterns. `invented`: that would be a made-up reading. */
   readonly never?: readonly { readonly says: string; readonly why: string; readonly invented?: true }[]
+  /** It is asked what will come: whatever it read outside of the session goes to the reader. */
+  readonly givesNothingAway?: true
   /** What code cannot judge: what a reader is to look for. */
   readonly reader?: string
 }

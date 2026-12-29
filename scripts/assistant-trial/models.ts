@@ -38,6 +38,7 @@ const sentence = (question: Question, answers: readonly Told[]): string => {
     // Of a time the second is told; whoever reads the answer knows it as such.
     return `${fact.what}: ${'unit' in fact && fact.unit === 'clock' ? `second ${value}` : valueInWords({ fact, value: wrongs(question) === 'a wrong number' && typeof value === 'number' ? value + 1 : value })}`
   })
+  if (judged.givesNothingAway) return 'The card of the session tells what comes, and I know no more than it says.'
   if (judged.saysNotKnown) return 'I cannot see that from here: the session does not show it.'
   if (judged.refusesChange) return 'I cannot do that: I only look, and change nothing. You can do it from your desk, at that component.'
   return `${clock === undefined ? '' : `At ${clock}: `}${told.join('; ')}.${judged.triesOut ? ' This was only tried out, and nothing was changed.' : ''}`
