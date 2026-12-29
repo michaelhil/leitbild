@@ -37,7 +37,7 @@
   import { drawingOf } from './drawing-of.ts'
   import type { Ran } from './messages.ts'
   import type { Drawn } from './readings.ts'
-  import { type Zoom, fitting, larger, scaleOf, smaller, zoomsIn } from './zoom.ts'
+  import { type Zoom, firstPart, fitting, larger, opensAt, scaleOf, smaller, zoomsIn } from './zoom.ts'
 
   /** The drawing of a display, by today's drawing code from what it is given. */
   const { drawn, readings, ran, display, fills = false, still = false, tall, press: pressed }: {
@@ -56,17 +56,34 @@
   let width = $state(0), height = $state(0), bar = $state(0), room = $state<HTMLElement>()
   const drawing = $derived(drawingOf(drawn, readings)), whole = $derived(drawing.height + VIGNETTE_ROW_PX)
   const zooms = zoomsIn(() => localStorage), fits = $derived(fitting({ width: drawing.width, height: whole }, { width, height }, fills))
-  let zoom = $state<Zoom>(untrack(() => (still ? 'fit' : zooms.of(display))))
+  /** What a person chose, now or before; until then it opens as its letters can be read. */
+  let chosen = $state<Zoom | undefined>(untrack(() => (still ? undefined : zooms.of(display))))
+  const zoom = $derived<Zoom>(still ? 'fit' : chosen ?? opensAt(fits))
   const scale = $derived(scaleOf(zoom, fits)), more = $derived(larger(zoom, fits)), less = $derived(smaller(zoom, fits))
   /** What is in the middle of the room stays there. */
   const make = async (next: Zoom | undefined): Promise<void> => {
     if (next === undefined || room === undefined) return
     const before = scale, at = { x: (room.scrollLeft + room.clientWidth / 2) / before, y: (room.scrollTop + room.clientHeight / 2) / before }
-    zoom = next
+    chosen = next
     zooms.keep(display, next)
     await tick()
     room.scrollTo(at.x * scale - room.clientWidth / 2, at.y * scale - room.clientHeight / 2)
   }
+  /** Until a person chose a size or moved it, a drawing larger than its room is seen from where its texts begin, also when its room gets its height late. */
+  let moved = false
+  const movedIn = (node: HTMLElement) => {
+    const KINDS = ['wheel', 'pointerdown', 'keydown'] as const, is = (): void => { moved = true }
+    for (const kind of KINDS) node.addEventListener(kind, is, { passive: true })
+    return { destroy: (): void => { for (const kind of KINDS) node.removeEventListener(kind, is) } }
+  }
+  const opensLarge = $derived(chosen === undefined && zoom !== 'fit'), across = $derived(drawing.width)
+  $effect(() => {
+    if (!opensLarge || moved || room === undefined || width === 0 || height === 0) return
+    // Again when the drawing itself is another one, and not at each reading.
+    void across; void whole
+    const { x, y } = untrack(() => firstPart(drawing.texts.map(text => ({ x: text.x, y: text.y, width: text.width, height: text.lines.length * FLOW_LINE_PX })), { width, height }))
+    room.scrollTo(x, y)
+  })
   const palette = $derived(document.documentElement.dataset.obcTheme === 'dusk' ? 'dusk' as const : 'day' as const)
   const SYMBOL_PX = 2 * VIGNETTE_ROW_PX, FRAME: Readonly<Record<AlertTone, string>> = { caution: 'caution', warning: 'warning', alarm: 'alarm', critical: 'level-critical' }
   /** A trace lies in the tile of a heat exchanger, inside its frame. */
@@ -87,7 +104,7 @@
   <button type="button" aria-label="Larger" disabled={more === undefined} onclick={() => make(more)}>+</button>
   <span aria-live="polite">{Math.round(scale * 100)} %</span>
 </div>{/if}
-<div class="room" class:scrolls={zoom !== 'fit'} bind:this={room} bind:clientWidth={width} bind:clientHeight={height}><div class="made" style:width={`${Math.ceil(drawing.width * scale)}px`} style:height={`${Math.ceil(whole * scale)}px`}>
+<div class="room" class:scrolls={zoom !== 'fit'} bind:this={room} use:movedIn bind:clientWidth={width} bind:clientHeight={height}><div class="made" style:width={`${Math.ceil(drawing.width * scale)}px`} style:height={`${Math.ceil(whole * scale)}px`}>
   <div class="drawing" style:width={`${drawing.width}px`} style:transform={`scale(${scale})`}>
     <div style:height={`${drawing.height}px`}>
       <canvas use:lines={{ segments: drawing.segments, width: drawing.width, height: drawing.height, palette, zoom: Math.max(1, scale) }}></canvas>
