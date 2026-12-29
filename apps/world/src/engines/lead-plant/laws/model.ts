@@ -240,8 +240,8 @@ export type LfrStart = typeof lfrStarts[number]
 export const lfrPluginDataSchema = z.object({ type: z.literal(lfrPluginId), /** Full power where it is not said. */ start: z.enum(lfrStarts).optional(), projection: lfrProjectionSchema }).strict()
 export const startingProjection: LfrProjection = { state: 'starting', tripped: false, shutDown: false, startingUp: false, hoursKept: false, activeAlarms: 0, asks: [], orders: {}, fields: [] }
 
-/** Who set a number, where it is not always a person: "by heat", "by a person", or nobody since the scene began. */
-export const whoSet = ({ setBy }: NumberControl, orders: Readonly<Record<string, unknown>>): string | undefined => setBy === undefined ? undefined : setBy.find(({ path }) => orders[path] === true)?.who ?? 'when the scene began'
+/** Who set a number, where it is not always a person: "by heat", "by a person", or nobody since the session began. */
+export const whoSet = ({ setBy }: NumberControl, orders: Readonly<Record<string, unknown>>): string | undefined => setBy === undefined ? undefined : setBy.find(({ path }) => orders[path] === true)?.who ?? 'when the session began'
 
 /** The projection of an LFR-01 unit's object; null for any other object. */
 export const lfrProjectionOf = (object: OperationalObject): LfrProjection | null => {

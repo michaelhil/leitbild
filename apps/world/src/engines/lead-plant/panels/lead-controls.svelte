@@ -56,7 +56,7 @@
     <div class="now" role="region" aria-label="The unit now" tabindex="0">
       {@render said(now.before)}
       <!-- What is not as it should be first, in its order: the box shows only a part of all. -->
-      {#if now.facts.length > 0}<ol>{#each now.facts as fact (fact.text)}<li class:good={fact.good}><span class="mark">{fact.good ? 'OK' : 'Look'}</span>{fact.text}</li>{/each}</ol>{/if}
+      {#if now.facts.length > 0}<ol>{#each now.facts as fact (fact.text)}<li class:good={fact.good}><span class="verdict">{fact.good ? 'OK' : 'Look'}</span>{fact.text}</li>{/each}</ol>{/if}
       {@render said(now.after)}
     </div>
 
@@ -97,7 +97,8 @@
   ol { margin: 0; padding: 0; list-style: none; }
   li { display: flex; gap: 8px; padding: 4px 0; border-top: 1px solid var(--edge); font-weight: 600; }
   .good { color: var(--quiet); font-weight: 400; }
-  .mark { flex: 0 0 48px; }
+  /* Not "mark": that is the page's word for what lies on the map, and its style would lift these out of the box. */
+  .verdict { flex: 0 0 48px; }
   details { border-top: 1px solid var(--edge); }
   summary { min-height: 32px; line-height: 32px; font-weight: 600; }
   .reason { min-height: 36px; color: var(--quiet); }

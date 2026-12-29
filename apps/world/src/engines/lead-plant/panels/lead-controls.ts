@@ -111,7 +111,7 @@ export const fittingIn = (unit: Held, all: All, definitions: Definitions): Fitti
   const open = shelf.contains.flatMap(name => all.get(name) ?? []), running = open.filter(one => one.variables?.progress === 'under way').map(one => numberOf(one.parameters?.label))
   const first = procedureToOpen(numberOf(label), running)
   if (first !== numberOf(label)) return { label, why: `${first} is under way and leads on to it: go on there.` }
-  return all.has(nameOn(shelf.name, offer.of)) ? { label, why: 'It is open.' } : { label, shelf: shelf.name, of: offer.of }
+  return all.has(nameOn(shelf.name, offer.of)) ? { label, why: 'It is open, at the top of the session\'s page.' } : { label, shelf: shelf.name, of: offer.of }
 }
 
 /** The trips of a unit, which are reset together: the component in it that says whether they can be. */

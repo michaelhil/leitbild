@@ -97,7 +97,7 @@ test('the controls panel offers every control of the plant once, in its groups, 
   const pump = control('LP1.run', 'switch'), load = control('TG.loadDemand', 'number'), dampers = control('DMP.positionDemand', 'number'), rods = control('CORE.rodDemand', 'number')
   expect([wordOf(pump.control, orders), askedOf(load.control, orders), limitsWords(load.control), limitsWords(rods.control)]).toEqual(['Run', 57.8, '5 to 57.8 MW', '0 to 100 %'])
   // Who set a number is said where not only a person sets it, in the plant's own words.
-  expect([setWords(dampers.control, orders), setWords(rods.control, orders)]).toEqual([`Set to ${askedOf(dampers.control, orders)} % when the scene began`, undefined])
+  expect([setWords(dampers.control, orders), setWords(rods.control, orders)]).toEqual([`Set to ${askedOf(dampers.control, orders)} % when the session began`, undefined])
   expect(unitNow(unit.variables!, protectionIn(unit, page.all)?.variables)).toMatchObject({ heading: 'The unit now', facts: [], after: [{ text: 'No alarm asks for anything.' }] })
   expect(hoursKept(unit.variables!)).toBe(false)
 
@@ -169,7 +169,7 @@ test('the unit\'s panel opens the procedure that fits from the shelf, once; one 
   const there = await openOn(shelf, 'lead-plant/procedures/lfr01-trip', (await now()).page.all, one.act as PanelGiven['request']), open = await now()
   expect(there).toBe(`${shelf}/lfr01-trip`)
   expect(open.page.all.get(there!)!.variables).toMatchObject({ progress: 'not begun' })
-  expect(open.fits).toEqual({ label, why: 'It is open.' })
+  expect(open.fits).toEqual({ label, why: 'It is open, at the top of the session\'s page.' })
   expect(await openOn(shelf, 'lead-plant/procedures/lfr01-trip', open.page.all, () => { throw new Error('it is requested a second time') })).toBe(there)
   expect(await openOn(shelf, 'lead-plant/procedures/none', open.page.all, async () => ({ done: false, why: 'It is not known.' }) as never)).toBeUndefined()
 }, 60_000)
