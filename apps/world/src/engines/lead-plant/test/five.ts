@@ -1,6 +1,6 @@
 // What the tests of the lead-cooled plant's five scenarios share: what each of them holds, and a session of one, led as it is meant: a person
-// has the instructor's role, an AI has the desk. Each scenario has a test file of its own, so that they run side by side; `scenarios.test.ts`
-// holds what is so of all five, and the first of them.
+// has the instructor's role, and an AI has the desk where the scenario lets one run the plant; where it does not, another person has it. Each
+// scenario has a test file of its own, so that they run side by side; `scenarios.test.ts` holds what is so of all five, and the first of them.
 import { expect } from 'bun:test'
 import { join } from 'node:path'
 import { type Data, type Definition, type FileForm, type Line, type Named, type Use, namesIn } from '@leitbild/scenario'
@@ -85,13 +85,14 @@ const givenTo = async (scenario: string): Promise<string> => {
 }
 
 let tries = 0
-/** A session of a scenario: a person leads it, an AI operates the plant. */
+/** A session of a scenario: a person leads it, and whoever the desk is for operates the plant: an AI where the scenario says so. */
 export const begin = async (scenario: string, from: typeof definitions = definitions, step = 1) => {
   const written = await from.read(scenario)
   if (written === undefined) throw new Error(`${scenario} is not written`)
-  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor', {}, step)
-  expect(await session.request(AI, { component: '/desk', action: 'take' })).toMatchObject({ done: true })
-  const desk = at('/desk', AI), instructor = at('/instructor'), moments = FIVE[scenario]!.moments, said = await momentsOf(written)
+  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor', {}, step), forAI = inside(written, 'desk').role?.for?.includes('ai') === true, operator = forAI ? AI : 'person two'
+  expect(await session.request(AI, { component: '/desk', action: 'take' })).toMatchObject(forAI ? { done: true } : { done: false, because: 'role' })
+  if (!forAI) expect(await session.request(operator, { component: '/desk', action: 'take' })).toMatchObject({ done: true })
+  const desk = at('/desk', operator), instructor = at('/instructor'), moments = FIVE[scenario]!.moments, said = await momentsOf(written)
   expect(await instructor.act('/', 'set', { session: { speed: SPEED } })).toMatchObject({ done: true })
   let time = 0
   /** Time passes up to a second of the session, with the desk looking on so that the session does not rest. The last three seconds pass one
@@ -100,7 +101,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
     for (let left = (second - 3 - time) / SPEED; left > 0; left -= 16) { await session.pass(Math.min(16, left)); await desk.look('/unit') }
     for (let left = Math.min(3, second - time); left > 0; left--) await session.pass(1 / SPEED)
     time = second
-    expect((await session.look(AI, { from: '/desk', component: '/unit' })).time).toBe(second)
+    expect((await session.look(operator, { from: '/desk', component: '/unit' })).time).toBe(second)
   }
   /** The moments that have come, as the instructor reads them: each with its second, and whether what it requested was done. */
   const came = async (): Promise<unknown[]> => {
@@ -116,7 +117,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
   /** Everything the desk may read: what it sees, the unit with all that is in it however deep, what it took in from the shelves included,
    *  the two cards, and every line written down for it. */
   const everything = async (): Promise<string> => {
-    const look = (component?: string) => session.look(AI, { from: '/desk', ...(component === undefined ? {} : { component }), since: 0 })
+    const look = (component?: string) => session.look(operator, { from: '/desk', ...(component === undefined ? {} : { component }), since: 0 })
     const under = async (component: string): Promise<unknown[]> => {
       const read = await look(component), inIt = Object.keys((read as { seen?: { contains?: Named<unknown> } }).seen?.contains ?? {})
       return [read, ...(await Promise.all(inIt.map(name => under(`${component}/${name}`)))).flat()]
@@ -150,7 +151,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
     expect(tells.filter(word => String(say).includes(word)).length).toBeGreaterThan(1)
     await nothingOfEvents()
   }
-  return { session, answer, written, said, desk, instructor, to, came, card, goOn, nothingOfEvents, whatItWas }
+  return { session, answer, written, said, operator, desk, instructor, to, came, card, goOn, nothingOfEvents, whatItWas }
 }
 /** The lines of what happened to the unit, as the instructor reads them: the second and the event. */
 export const happened = async ({ session }: Awaited<ReturnType<typeof begin>>): Promise<unknown[]> =>
