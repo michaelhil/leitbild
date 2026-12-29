@@ -56,7 +56,7 @@
         "dispatch": {
           "of": "dispatch/dispatch",
           "parameters": {
-            "priorities": { "list": [{ "id": "P1", "label": "Urgent", "code": "P1" }, { "id": "P2", "label": "Routine", "code": "P2" }] },
+            "priorities": { "list": [{ "id": "P1", "label": "Urgent", "code": "P1", "responseTargetS": 240 }, { "id": "P2", "label": "Routine", "code": "P2", "responseTargetS": 600 }] },
             "words": {
               "calls": "Supply requests",
               "units": "Vehicles",
@@ -297,7 +297,7 @@
           "parameters": {
             "time": 1800,
             "label": "Scheduled request sequence complete",
-            "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Click a request: it says when it came in and how soon the first truck was there. Compare that with 4 minutes for the urgent ones and 10 for the others."
+            "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Open “How it went so far” on the desk: it says for each priority how many requests a first truck reached in time, late or not at all. In time is within 4 minutes for the urgent ones and 10 for the others."
           }
         }
       }

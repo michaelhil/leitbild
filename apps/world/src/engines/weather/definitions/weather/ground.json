@@ -10,7 +10,11 @@
     "severity": {"means": "how bad the weather is in the worst of them", "is": "normal", "one of": ["normal", "notice", "adverse", "hazard"]}
   },
   "visuals": {
-    "map": {"colour": "#4669ff", "shows": {"line": "outline", "severity": "severity"}},
+    "map": {"colour": "#4669ff", "shows": {"line": "outline", "state": "severity"}, "filled": true, "states": {
+      "notice": {"says": "Weather to take note of", "sign": "◇", "colour": "#8a6d00"},
+      "adverse": {"says": "Weather is adverse", "sign": "◆", "colour": "#b8500f"},
+      "hazard": {"says": "Weather is a hazard", "sign": "‼", "colour": "#a3162b"}
+    }},
     "text": {"shows": {"severity": "severity"}}
   }
 }

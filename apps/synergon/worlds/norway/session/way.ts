@@ -52,7 +52,7 @@ export class InSession implements Way {
   private same?: boolean; private engines?: string; private mine?: string;
   /** `edition`: the SHA-256 of the list of the edition this page draws, in hex. */
   constructor(private readonly line: Line, readonly joined: Joined, edition?: Promise<string>) { this.at = joined.at; void edition?.then((e) => { this.mine = e; this.compare(); }, () => undefined); }
-  private compare() { if (this.same !== undefined || !this.engines || !this.mine) return; this.same = this.engines === this.mine; if (!this.same) this.tell("This session's roads are of another edition of the map than this page draws: vehicles stand on the ground, not on the road."); }
+  private compare() { if (this.same !== undefined || !this.engines || !this.mine) return; this.same = this.engines === this.mine; if (!this.same) this.tell("This session's roads are of another edition of the map than this page draws: on bridges and in tunnels vehicles are drawn on the ground."); }
   /** For whoever measures: whether vehicles are laid on the roads the engine names. */ get onRoads() { return this.same; }
   eye() { return this.chase.eye(); }
   view() { this.chase.view(); }

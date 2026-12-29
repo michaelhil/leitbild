@@ -1,8 +1,10 @@
 // What the page makes of a session's answers, without a page and without a server: an answer laid over what is held, the place a look tells on this
 // page's grid, what a "3d" visual lets it draw, and which moment it draws.
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { handedOn } from "./told.ts";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, visualsOver, type Held, type Line, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { handedOn } from "./told.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -280,6 +282,52 @@ test("what a definition says for one sort of view stands in place of its parent'
   expect(shownOf(held, site)).toBeUndefined(); expect(shownOf(held, unit)?.size).toEqual([6.5, 2.2, 2.7]);
 });
 
+test("in another page's frame the page offers the session's own way alone, and the place's name is left out", () => {
+  for (const framed of ["session=a&role=%2Fdesk&framed", "session=a&framed=", "framed&session=a"]) expect(inFrame(new URLSearchParams(framed))).toBe(true);
+  for (const alone of ["session=a&role=%2Fdesk", "session=framed", ""]) expect(inFrame(new URLSearchParams(alone))).toBe(false);
+  expect(waysShown(true, ["Walk", "Drive", "Fly"], "Ride (session)")).toEqual(["Ride (session)"]); expect(waysShown(false, ["Walk", "Drive", "Fly"], "Ride (session)")).toEqual(["Walk", "Drive", "Fly", "Ride (session)"]);
+  // the name of the place is the element the visitor's page calls "here" (../page.html)
+  expect(LEFT_OUT).toContain("#here"); expect(readFileSync(new URL("../page.html", import.meta.url), "utf8")).toContain('<div id="here"');
+});
+
+test("in a frame the page asks the page right round it who the person is, and reads the answer of that page and that site alone", async () => {
+  const site = "https://host.test", proof = { proof: "p1", name: "visitor-7", until: 2_000_000 };
+  const made = () => { const parent = { posted: [] as [unknown, string][], postMessage(m: unknown, to: string) { this.posted.push([m, to]); } }; let hears: ((e: { source: unknown; origin: string; data: unknown }) => void) | undefined, late: (() => void) | undefined, waits = 0;
+    const w: Asking = { parent, addEventListener: (_n, h) => { hears = h; }, removeEventListener: (_n, h) => { if (hears === h) hears = undefined; }, setTimeout: (does, ms) => { late = does; waits = ms; return 0; } };
+    return { w, parent, tell: (e: { source: unknown; origin: string; data: unknown }) => hears?.(e), late: () => late?.(), waits: () => waits, listens: () => hears !== undefined }; };
+  // asked of that site alone, with the model's words; the answer of the page round it at that site is taken, and nobody listens after
+  const a = made(), first = askAround(a.w, site); expect(a.parent.posted).toEqual([[ASKS, site]]); expect(ASKS).toEqual({ asks: "proof" }); expect(a.waits()).toBe(5000);
+  a.tell({ source: {}, origin: site, data: proof }); a.tell({ source: a.parent, origin: "https://other.test", data: proof }); a.tell({ source: a.parent, origin: site, data: { proof: "p1" } }); expect(a.listens()).toBe(true);
+  a.tell({ source: a.parent, origin: site, data: { ...proof, more: 1 } }); expect(await first).toEqual(proof); expect(a.listens()).toBe(false);
+  // no answer in time: nothing, and the page says so and does not come in as another visitor (./line.ts)
+  const b = made(), none = askAround(b.w, site); b.late(); expect(await none).toBeUndefined(); expect(b.listens()).toBe(false);
+  // a page round it that cannot be posted to
+  expect(await askAround({ ...made().w, parent: { postMessage() { throw new Error("no"); } } }, site)).toBeUndefined();
+  for (const no of [undefined, null, 7, "p", {}, { proof: "p", name: "n" }, { proof: 1, name: "n", until: 2 }]) expect(givenIn(no)).toBeUndefined();
+  // renewed at three quarters of its day, never sooner than in a minute or later than in eighteen hours
+  expect(renewedIn(24 * 3600_000, 0)).toBe(18 * 3600); expect(renewedIn(4000_000, 0)).toBe(3000); expect(renewedIn(10_000, 0)).toBe(60); expect(renewedIn(0, 5000)).toBe(60);
+});
+
+test("in a frame the agent is the person at the page round it: the proof is held in the page alone, asked for anew when it is refused, and no role is given back", async () => {
+  const sent: { url: string; auth: string | null; body: Record<string, unknown> }[] = [], stored: string[] = [], asked: string[] = []; let refuse = 0, n = 0;
+  const g = globalThis as unknown as Record<string, unknown>, had = { fetch: g.fetch, location: g.location, localStorage: g.localStorage };
+  g.location = { href: "https://design.test/worlds/norway/session.html", origin: "https://design.test", reload() { asked.push("reload"); } };
+  g.localStorage = { getItem: () => null, setItem: (k: string) => { stored.push(k); }, removeItem: (k: string) => { stored.push(k); } };
+  g.fetch = async (url: string, how: { headers?: Record<string, string>; body?: string }) => { sent.push({ url, auth: how.headers?.authorization ?? null, body: JSON.parse(how.body ?? "{}") }); if (refuse-- > 0) return new Response("{}", { status: 401 }); return new Response(JSON.stringify({ done: true, n: 1, time: 0 })); };
+  try {
+    const line = new Line("https://host.test/messages", "https://host.test/letting-in", async (site) => { asked.push(site); return { proof: `p${++n}`, name: "visitor-7", until: Date.now() + 24 * 3600_000 }; });
+    await line.letIn(); expect(asked).toEqual(["https://host.test"]); expect(sent).toEqual([]);   // nothing is posted to /letting-in: this page does not come by itself
+    expect((await line.request("s", undefined, "/train/cab", "take")).done).toBe(true); expect(sent.at(-1)).toMatchObject({ url: "https://host.test/messages", auth: "Bearer p1", body: { do: "request", action: "take" } });
+    // refused once: asked anew of the page round it, and the message goes once more with the new proof
+    refuse = 1; expect((await line.request("s", "/train/cab", "/train", "drive")).done).toBe(true); expect(asked).toEqual(["https://host.test", "https://host.test"]); expect(sent.slice(-2).map((x) => x.auth)).toEqual(["Bearer p1", "Bearer p2"]);
+    // the role is the person's at the page round this one too: leaving is answered here and never sent
+    const before = sent.length; expect((await line.request("s", undefined, "/train/cab", "leave")).done).toBe(true); expect(sent.length).toBe(before);
+    expect(stored).toEqual([]); expect(asked).not.toContain("reload");
+    // no answer from the page round it: it says so, and is let in by nobody
+    const alone = new Line("https://host.test/messages", "https://host.test/letting-in", async () => undefined); await expect(alone.letIn()).rejects.toThrow(NOT_GIVEN); expect(sent.length).toBe(before);
+  } finally { Object.assign(g, had); }
+});
+
 test("the next one to go along with: those with a body of their own first, then the plain ones, each by name", () => {
   const all = [{ name: "/roads/car 7" }, { name: "/exercise/air-ambulance/air-1" }, { name: "/exercise/police/patrol-1", body: "patrol-car" }, { name: "/exercise/ambulance/amb-1", body: "ambulance" }], names = all.map((s) => s.name), first = bodied(all);
   expect([...first].sort()).toEqual(["/exercise/ambulance/amb-1", "/exercise/police/patrol-1"]);
@@ -297,4 +345,16 @@ test("the next one to go along with: those with a body of their own first, then 
 test("what a release tells the page of its files is handed on whole, without the site of the sessions", () => {
   const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test" };
   expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
+});
+
+test("a vessel whose visual shows its draught lies in the water and on no ground: its body at the water, a box its draught under it", () => {
+  const FERRY: Visuals = { "3d": { body: "double-ended-car-ferry", size: [142.9, 20.7, 23.5], shows: { length: "length", speed: "speed", draught: "draught" } } };
+  const held = { name: "/ferry", of: "sea/car-ferry", contains: [], parameters: { draught: 4.5, length: 142.9 }, variables: { at: { lon: 10.4897, lat: 59.4112 }, speed: 0 } };
+  const s = shownOf(held, FERRY)!; expect(s.draught).toBe(4.5); expect(s.up).toBe(0);
+  // the library's body has its floor at the waterline it was built for; a box has its floor at its keel
+  expect(lyingIn(s, true)).toBe(WATER); expect(lyingIn(s, false)).toBe(WATER - 4.5); expect(WATER).toBe(0);
+  // a draught that is shown and not told is none: at the water, never on the bed of the sea
+  const bare = shownOf({ ...held, parameters: { length: 142.9 } }, FERRY)!; expect(bare.draught).toBe(0); expect(lyingIn(bare, false)).toBe(WATER);
+  // one whose visual shows no draught lies on the ground as before, whatever its definition says of a draught
+  const onLand: Visuals = { "3d": { size: [142.9, 20.7, 23.5], shows: { length: "length", speed: "speed" } } }, dry = shownOf(held, onLand)!; expect(dry.draught).toBeUndefined(); expect(lyingIn(dry, true)).toBeUndefined();
 });

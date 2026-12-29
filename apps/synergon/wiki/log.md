@@ -5102,6 +5102,13 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   clinic or a depot, which says an empty "3d" and is of a unit, got the unit's size and stood as a vehicle-sized box, once inside a truck. Of the
   1,971 definitions the server reads, seven come out differently in "3d", all of them sites (and one in "map", which this page does not read).
   Found by the team that built the dispatch units. Tested; the look in a browser showed the boxes before the mend, not their absence after it.
+- **The Norway page of a session in another page's frame** (28 December 2026, on a branch): `worlds/norway/session/in-frame.ts`, `page.ts`. With
+  `&framed` in its address the page is a pane for the scenario page of the model's own site: the picture from a role's seat or from beside a
+  component (`session.html?session=<name>&role=<role>&component=<component>&framed`). Its bar holds the session's own way alone, nobody else to be
+  and no other place, and the place's name is left out. It uses what the visitor's page already has for a page that is another's (`visit`'s
+  third argument); nothing of that page changed. In a frame the agent is the person at the page round it: the page asks that page for a proof
+  of the person (the Host gives one to a frame it holds), keeps it in the page alone, and never gives a role back; with no answer it is let in
+  by nobody. Asked for by the session that moves the scenarios, which builds the pane.
 - **The live Norway page of a session showed haze and then dark ground** (28 December 2026, on a branch; found on the live site by the release
   session an hour after the design site was let in): `worlds/norway/session/{shapes,along,told,page}.ts`. Three faults of the page. What stood
   where the ground was not built yet was laid only at the session's next word, and a session whose time stands says none: it was never drawn.
@@ -5110,3 +5117,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   opens from 10 km (a height for a map) looked down from there on haze. Now: laid when the ground has come; the eye waits over the place; above
   900 m the page begins with a vehicle; all a release tells of its files is handed on, held by the release's own test. No look on this PC had
   shown it: each began with a unit the page had waited for, or with a clock that ran.
+- **A vessel lies in the water on the Norway page of a session** (28 December 2026, on a branch): `worlds/norway/session/{visual,shapes}.ts`.
+  The page laid everything on the ground under it, so the ferry at Horten stood on the bed of the sea, 17 m down, with only its wheelhouse out of
+  the water (seen in the look at the page in a frame). Now a component whose "3d" visual shows its draught lies at the water's surface, level,
+  and on no ground. The word is World's ruling of the same day; its definitions of vessels get it under `shows`, and until they have it a
+  vessel lies on the ground as before.

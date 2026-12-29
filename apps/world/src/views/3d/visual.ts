@@ -9,6 +9,8 @@
 //     middle  how many metres ahead of its place the middle of `size` lies. Left out: 0
 //     heading under `shows`: how it is turned, to the right from north, where its place does not say it
 //     pitch, roll under `shows`: by how many degrees its nose points down and its left is up. Left out: it lies flat on the ground
+//     draught under `shows`: it lies in the water, its keel so many metres under the surface. Left out: it lies on the ground.
+//             For a view that draws water; this one has a flat ground, and draws it there
 //     colour  its paint
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
 //     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and

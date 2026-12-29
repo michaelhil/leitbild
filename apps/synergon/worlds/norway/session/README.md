@@ -39,7 +39,14 @@ what speaks inside the machine the page sits in speaks without a name.
 **In a release** the page of a session is `session.html` beside the visitor's page (`../release.ts` builds it from `page.ts` here): the same
 ground, houses and ways of getting about, and nothing of the places' own programs. Its address names the session:
 `/worlds/norway/session.html?session=<its name>&role=<a role>`, and `&component=<a component>` to go along with one; without a session it says so
-and shows nothing. It is told in `window.PUBLIC` where its files lie, and under `sessions` which site lets agents in and takes their messages
+and shows nothing. With `&framed` it is the page for another page's frame (`in-frame.ts`): a pane beside that page's own view. Its bar then holds
+the session's own way of getting about alone, with nobody else to be (no Walk, Drive, Fly) and no other place to go to, and the name of the
+place is left out. What the pane shows comes from the session. **The agent in the frame is the person at the page round it:** where the sessions lie on
+another site than this page, it asks the page right round it, at that site alone, for a proof of that person (`{ asks: "proof" }`, answered
+with `{ proof, name, until }`; the Host's scenario page gives one to a frame it holds), keeps it in the page alone and never in the browser's
+store, and asks anew before it ends and when it is refused. So it takes the very role the person holds, a cab for one too. With no answer it
+says so and is let in by nobody: it never comes as another visitor. And it never gives a role back (`leave`), since the role is the person's
+at the page round it as well. It is told in `window.PUBLIC` where its files lie, and under `sessions` which site lets agents in and takes their messages
 (`sessions` in `../public.json`): another site than its own, so it asks to be let in from elsewhere, keeps the proof it is given in this
 browser, and sends it with every message (`line.ts`). That site must name this one among the sites that may come. The release writes the file of
 each place that is worked in, as an engine reads it, to `session-grounds/<checksum>.json`. The visitor's page (`index.html`) includes nothing of
@@ -119,6 +126,11 @@ whole edition as soon as the server of the sessions is given that folder.
   900 m, after the last. The next one is chosen among those with a body of their own first, then the plain boxes and the cars, each by name.
 - **A release tells the page where its files lie, and the page hands all of it on** (`told.ts`), but the site of the sessions: so too the files of
   the places with things of their own, under the names the release gave them.
+- **A vessel lies in the water, on no ground.** A component whose "3d" visual shows its draught (`"shows": {"draught": "draught"}`) is laid at the
+  water's surface (0 m above the sea: the page knows no other water), level, and is drawn at once, also where no ground is built. The library's
+  body of a vessel has its floor at the waterline it was built for, so it lies at the water; a box has its floor at its keel, its draught under
+  it (`lyingIn` in `visual.ts`). One whose visual shows no draught lies on the ground under it, which at sea is the bed of the sea. The page
+  does not sink a body deeper where the definition says another draught than the body was built for.
 - **A definition's own visuals stand in place of its parent's.** What a definition says for one sort of view replaces all that the definition it is
   of says for that sort (`line.ts`, `visualsOver`), as the model has it: a site of the dispatch says an empty "3d" and is not drawn, though it is
   of a unit that is. A sort it does not name is its parent's.

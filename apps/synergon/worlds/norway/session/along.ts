@@ -61,7 +61,7 @@ export class Along implements Way {
     // the ground first, as it lies now: what stands on it is then laid on its top; and what was said since the last picture
     this.ground.hear(world, this.words.held, this.words.visualsOf); this.ground.show(world); if (this.ground.note) { this.tell(this.ground.note); this.ground.note = ""; }
     for (const said of this.sayings.hear(this.words.held, this.words.visualsOf)) this.tell(said, 8);
-    if (this.same === undefined && this.words.roads && this.mine) { this.same = this.words.roads === this.mine; if (!this.same) this.tell("This session's roads are of another edition of the map than this page draws: vehicles stand on the ground, not on the road."); }
+    if (this.same === undefined && this.words.roads && this.mine) { this.same = this.words.roads === this.mine; if (!this.same) this.tell("This session's roads are of another edition of the map than this page draws: on bridges and in tunnels vehicles are drawn on the ground."); }
     // the plain cars but the one the eye goes along with; that one, and everything that is no plain car, each by itself
     for (const w of [b.a, b.b]) if (w.time > this.shown) { this.shown = w.time; this.cars.hear(world, undefined as never, this.rows(w), this.with ?? ""); this.shapes.hear(world, w.all.filter((s) => isBody(s) || s.name === this.with), (s) => this.same ? told(s.on) : undefined, this.with); }
     const part = Math.min(1, b.part); this.cars.show(world, part, dt); this.shapes.show(world, part, dt);

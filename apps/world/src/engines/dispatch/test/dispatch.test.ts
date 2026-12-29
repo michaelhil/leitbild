@@ -205,3 +205,28 @@ test('an air ambulance rises over the first stretch of its way, sinks over the l
   }
   expect(await now()).toMatchObject({ does: 'holding', at: { up: 0 } })
 })
+test('one request tells how things stand, one how it went, and one where a unit could go; none changes anything', async () => {
+  const { session, act, look } = await start('halden-emergency', '/instructor'), DISPATCH = '/exercise/dispatch', CALL = '/exercise/calls/tistedal-fall', AMB = '/exercise/ambulance/amb-4', CLINIC = '/exercise/halden-clinic'
+  const told = async (component: string, action: string): Promise<{ readonly told: string; readonly tells: any }> => { const answer = await act(component, action); if (!answer.done) throw new Error(JSON.stringify(answer)); return answer as never }
+  const before = JSON.stringify((await look(CALL)).seen), options = await told(AMB, 'options')
+  expect(options.tells).toMatchObject({ does: 'free', free: true, calls: [{ name: CALL, does: 'waits', serves: true }] }); expect(options.tells.calls[0]['there in']).toBeGreaterThan(0)
+  expect(options.told).toContain('A4 ')
+  expect(JSON.stringify((await look(CALL)).seen)).toBe(before)
+  expect(await act(CALL, 'send', { units: [AMB] })).toMatchObject({ done: true })
+  const now = await told(DISPATCH, 'situation'), [call] = now.tells.calls, unit = now.tells.units.find(({ name }: { name: string }) => name === AMB)
+  expect(call).toMatchObject({ name: CALL, does: 'units on the way', 'on the way': [AMB], late: false }); expect(unit).toMatchObject({ free: false, call: CALL }); expect(unit['there in']).toBeGreaterThan(0)
+  expect(now.tells.sites.map(({ name }: { name: string }) => name)).toContain(CLINIC); expect(now.told).toContain('1 with units on the way')
+  expect((await told(AMB, 'options')).tells).toMatchObject({ free: false, call: CALL }); expect((await told(AMB, 'options')).tells.calls[0]).not.toHaveProperty('serves')
+  await session.pass(400)
+  const went = await told(DISPATCH, 'outcomes'), one = went.tells.calls.find(({ name }: { name: string }) => name === CALL)
+  expect([one.late, one.seconds < one.target, went.tells.all.inTime]).toEqual([false, true, 1]); expect(went.told).toContain('1 reached in time')
+  // A site goes nowhere.
+  expect(await act(CLINIC, 'options')).toMatchObject({ done: false })
+})
+test('where the desk finds out for itself what a call needs, no summary says it', async () => {
+  const { act, session } = await start('fire-desk', '/instructor')
+  await session.pass(300)
+  const answer = await act('/exercise/dispatch', 'situation') as unknown as { readonly done: boolean; readonly tells: { readonly calls: readonly object[] } }
+  expect(answer.done).toBe(true); expect(answer.tells.calls.length).toBeGreaterThan(0)
+  for (const call of answer.tells.calls) for (const word of ['needs', 'would send', 'requires', 'advice']) expect(call).not.toHaveProperty(word)
+})

@@ -3,8 +3,8 @@
 // more room below, and no name lies over a mark or another name. Pure: pixels in, pixels out, no map in it.
 import type { Shown } from '../drawing.ts'
 
-/** What a mark is called on the map: its label, else the last part of its name; and that it is off, while it is. */
-export const nameOn = ({ name, follows: { label }, off }: Shown): string => `${typeof label === 'string' && label !== '' ? label : name.slice(name.lastIndexOf('/') + 1)}${off === undefined ? '' : `: ${off}`}`
+/** What a mark is called on the map: its label, else the last part of its name; how long it needs until it is there; and that it is off, while it is. */
+export const nameOn = ({ name, follows: { label }, off, arrivesIn }: Shown): string => `${typeof label === 'string' && label !== '' ? label : name.slice(name.lastIndexOf('/') + 1)}${arrivesIn === undefined ? '' : ` · ${arrivesIn}`}${off === undefined ? '' : `: ${off}`}`
 
 /** A mark where it lies on the page, in pixels; `size`: how wide it is; `pointed`: something points at it, so it is never behind a count. */
 export type Lies = { readonly name: string; readonly label: string; readonly x: number; readonly y: number; readonly size: number; readonly pointed: boolean }
