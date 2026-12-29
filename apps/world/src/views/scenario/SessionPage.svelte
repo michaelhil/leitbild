@@ -28,7 +28,7 @@
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
-  import { insideFrom, insideOf } from './inside.ts'
+  import { insideFrom, insideOf, seatIn } from './inside.ts'
   import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
   import LargePanels from './LargePanels.svelte'
   import Legend from './Legend.svelte'
@@ -241,6 +241,8 @@
     begun = true
   }
   const take = async (role: string, opens = true): Promise<Answer> => { gone = undefined; const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
+  /** Takes a seat in a vehicle and, once this agent has it, looks out from it. */
+  const drive = async (role: string): Promise<void> => { if ((await take(role)).done) inside?.({ role }) }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
     if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
@@ -367,7 +369,7 @@
       <section aria-label="Roles">
         <h2>Roles</h2>
         {#snippet listed(some: readonly Role[])}<Roles roles={some} {definitions} has={hasRole} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut}
-          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} {inside} />{/snippet}
+          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} {inside} seat={role => (void told, inside === undefined ? undefined : seatIn(role, all, definitions))} {drive} />{/snippet}
         {#if folds}{@render listed(roles.filter(({ name }) => hasRole(name)))}<details ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>The others <span class="quiet">{roles.length - watches.length}</span></summary>{@render listed(roles.filter(({ name }) => !hasRole(name)))}</details>
         {:else}{@render listed(roles)}{/if}
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
