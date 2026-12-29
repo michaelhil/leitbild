@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { isPart } from '@leitbild/scenario'
   import { saidBy } from '@leitbild/view'
   import { type AIs, type AskedIn, askedAs, withRoom } from './ais.ts'
+  import { NAME_IS } from './words.ts'
 
   /** Asking an AI into a role that is for AIs, those that are there, and sending one out. It stands only where somebody here asks AIs in. */
   const { ais, session, roles: all, me, looks }: { readonly ais: AIs; readonly session: string; /** Those for AIs, but for the ones that are seen to be full. */ readonly roles: readonly { readonly name: string; readonly most: number | undefined }[]; readonly me: string | undefined; /** Looks at the roles again. */ readonly looks: () => Promise<unknown> } = $props()
@@ -30,7 +32,7 @@
         <summary>Ask an AI in</summary>
         <form onsubmit={event => { event.preventDefault(); void go(ais.askIn({ session, role: chosen, name, ...(task.trim() === '' ? {} : { task }) }), 'It is in.', chosen) }}>
           <label>Role <select value={chosen} onchange={event => { role = event.currentTarget.value }}>{#each roles as each (each)}<option>{each}</option>{/each}</select></label>
-          <label>Name <input required bind:value={name} /></label>
+          <label>Name <input required aria-describedby="ai-name-is" bind:value={name} /></label><p id="ai-name-is" class={name.trim() === '' || isPart(name.trim()) ? 'quiet' : 'wrong'}>{NAME_IS}</p>
           <label>What it is to do <textarea rows="3" maxlength="4000" bind:value={task}></textarea></label>
           <button disabled={asked}>Ask it in</button>
         </form>

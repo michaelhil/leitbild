@@ -12,7 +12,7 @@
   import { audible } from './heard.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
-  import { type Goes, LOOKS_AGAIN, readsGoes } from './back.ts'
+  import { type Goes, LOOKS_AGAIN, doneIn, readsGoes, undoesInWords } from './back.ts'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
@@ -91,6 +91,8 @@
   const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
   const enlarges = ({ held, visual }: Panel): (() => void) | undefined => (visual.wide === 'side' ? () => { choosesFor(held, { place: madeLarge(width) }); toFront(held.name); isFolded = undefined } : undefined)
   const forAIs = $derived((void told, roles.filter(role => isForAskedIn(role) && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
+  /** Who else is in a role and has come from it lately. An engine never keeps a session from resting. */
+  const alsoHere = $derived((void told, [...new Set(roles.flatMap(({ name }) => { const { by, away } = holdersOf(name, all, watches, me); return by.filter(who => who !== me && !who.startsWith('engine ') && !away.includes(who)) }))]))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
@@ -306,10 +308,11 @@
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
-  const reads = readsGoes()
+  const reads = readsGoes(), done = $derived(doneIn(lines, name => definitions.get(name)))
+  const undoes = (to: number): string => undoesInWords(done, to, name => { const held = all.get(name); return held === undefined ? name : calledIn(held, definitionOf(held, definitions)) }, top?.date, time)
   $effect(() => {
     void told
-    const now = reads({ isTold: watches.length > 0, time, session: top, lines, real: Date.now() / 1000 })
+    const now = reads({ isTold: watches.length > 0, time, session: top, lines, requestedAt: done[0]?.time, real: Date.now() / 1000 })
     ways = now
     if (now.isNew) untrack(() => { looks += 1 })
   })
@@ -364,7 +367,7 @@
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
-    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
+    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} {undoes} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} near={audible(watches, all, definitions)} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
@@ -398,7 +401,7 @@
     {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2>{#if all.size > MANY}<Find {reach} {chosen} picks={reach.choose} />{/if}<Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
-    <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
+    <OwnSession {client} {session} about={top} {change} {alsoHere} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
 
     {#if watches.length > 0}
       <section aria-label="Written down">
