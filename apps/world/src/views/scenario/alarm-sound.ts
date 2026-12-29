@@ -7,6 +7,8 @@ import { type Definitions, togetherWith } from './shown.ts'
 
 /** An alarm that asks: `time` names this one raising of it. */
 export type Asking = { readonly time: string; readonly priority: Priority }
+/** What the page says while a browser lets nothing sound yet: beside the switch, and on a phone in the bar too. */
+export const HELD = 'Your browser holds the sound back until you press something on this page.'
 /** Whether this agent sees a list of alarms: only then is there a sound. */
 export const hasAlarms = (all: ReadonlyMap<string, Held>, definitions: Definitions): boolean => togetherWith({ code: 'alarms' }, all, definitions).length > 0
 /** Every alarm in the lists that nobody has acknowledged, also one whose cause is gone: the list says the same. */

@@ -36,6 +36,7 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
+  import { hearsSpeed } from './speed-told.ts'
   import { type Panel, type ToChange, calledIn, definitionOf, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
@@ -80,7 +81,7 @@
   const folded = $derived(isFolded !== undefined && isFolded === front), share = $derived(shareOf(place, width, choice)), hasBar = $derived(large.length > 0 || isNarrow), rooms = $derived(roomsOf(hasBar ? place : undefined, share, folded, width))
   /** On a narrow page the column is not seen while something else is in front. `silence`: stops the alarm that sounds now, and is there while one does. */
   const isHidden = $derived(isNarrow && (folded || front !== COLUMN))
-  let silence = $state.raw<(() => void) | undefined>()
+  let silence = $state.raw<(() => void) | undefined>(), isSoundHeld = $state(false)
   const toFront = (name: string): void => { fronts = [name, ...fronts.filter(one => one !== name)].slice(0, 20) }
   const choosesFor = (held: Panel['held'] | undefined, next: Choice): void => { const of = rememberedAs(held?.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
   const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
@@ -275,9 +276,17 @@
     ways = now
     if (now.isNew) untrack(() => { looks += 1 })
   })
-  // The time passes, and what was looked at last says that it stands: another let it pass.
-  let stood = 0
-  $effect(() => { const now = time; untrack(() => { if (now > stood && top?.speed === 0) looks += 1; stood = now }) })
+  // Another set the speed, or let the time pass: a role that does not see the whole is told that only by a look. One that stands tells nothing, so it
+  // is listened to once a second too.
+  const isOtherSpeed = hearsSpeed()
+  let seconds = $state(0)
+  $effect(() => { const every = setInterval(() => { seconds += 1 }, 1_000); return () => clearInterval(every) })
+  $effect(() => {
+    void told
+    void seconds
+    const speed = top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)
+    if (isOtherSpeed({ time, real: Date.now() / 1000, speed, lines, isSilent: watches.length === 0 || broken !== undefined || document.hidden })) untrack(() => { looks += 1 })
+  })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   const isOtherGoal = hearsGoal()
   // The speed is set right after the time was reached: a look that comes between the two still says the one before, so one more follows.
@@ -318,7 +327,7 @@
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
-    <AlarmSound {all} {definitions} sounds={its => { silence = its }} />
+    <AlarmSound {all} {definitions} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
@@ -362,7 +371,7 @@
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={signsOn(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
-  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
+  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
     address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}
 </div>
 

@@ -1,15 +1,15 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Held } from '@leitbild/view'
-  import { askingIn, hasAlarms, heardOf, soundKept } from './alarm-sound.ts'
+  import { HELD, askingIn, hasAlarms, heardOf, soundKept } from './alarm-sound.ts'
   import { type Loudspeaker, loudspeaker } from './loudspeaker.ts'
   import type { Definitions } from './shown.ts'
 
   /** The sound of the alarms, where this agent has a list of them: a switch that this browser remembers, and `Silence` for what sounds now. */
   const { all, definitions, sounds }: {
     readonly all: ReadonlyMap<string, Held>; readonly definitions: Definitions
-    /** Told what stops the sound while there is one, so that it is in reach where this is not seen. */
-    readonly sounds: (silence: (() => void) | undefined) => void
+    /** Told what stops the sound while there is one, and whether the browser holds it back, so that both are there where this is not seen. */
+    readonly sounds: (silence: (() => void) | undefined, isHeld: boolean) => void
   } = $props()
   const kept = soundKept(() => localStorage)
   let isOn = $state(kept.isOn()), silenced = $state.raw<ReadonlySet<string>>(new Set()), isHeld = $state(false), speaker: Loudspeaker | undefined
@@ -17,7 +17,8 @@
   const silence = (): void => { silenced = new Set(asking.map(({ time }) => time)) }
   const turn = (is: boolean): void => { isOn = is; kept.keep(is) }
   $effect(() => { const its = loudspeaker(is => { isHeld = is }); speaker = its; return () => { speaker = undefined; its.end() } })
-  $effect(() => { const tone = heard; speaker?.plays(tone); untrack(() => sounds(tone === undefined ? undefined : silence)) })
+  $effect(() => { const tone = heard; speaker?.plays(tone) })
+  $effect(() => { const stops = heard === undefined ? undefined : silence, is = heard !== undefined && isHeld; untrack(() => sounds(stops, is)) })
 </script>
 
 <svelte:window onpointerdown={() => speaker?.pressed()} onkeydown={() => speaker?.pressed()} />
@@ -25,7 +26,7 @@
   <div role="group" aria-label="Alarm sound">
     <label><input type="checkbox" checked={isOn} onchange={event => turn(event.currentTarget.checked)} /> Alarm sound</label>
     {#if heard !== undefined}<button type="button" title="The sound stops. The alarms still ask, and a new one sounds again." onclick={silence}>Silence</button>{/if}
-    {#if heard !== undefined && isHeld}<span role="status">Your browser holds the sound back until you press something on this page.</span>{/if}
+    {#if heard !== undefined && isHeld}<span role="status">{HELD}</span>{/if}
   </div>
 {/if}
 

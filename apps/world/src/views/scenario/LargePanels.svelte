@@ -1,15 +1,18 @@
 <script lang="ts">
   import type { Reach } from '../panel.ts'
+  import { HELD } from './alarm-sound.ts'
   import { COLUMN, type Choice, NARROW, PLACES, type Place, placesOn, shareAt, shareBy } from './large.ts'
   import PanelOf from './PanelOf.svelte'
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** The large panels in one place: a bar to change between them and to say where they stand, and the one that is in front. The others go on
    *  behind it: a display that is not in front still holds how its values ran. */
-  const { panels, silence, front, place, share, folded, width, reach, reachIn, around, address, picks, folds, chooses }: {
+  const { panels, silence, isSoundHeld, front, place, share, folded, width, reach, reachIn, around, address, picks, folds, chooses }: {
     readonly panels: readonly Panel[]
     /** Stops the sound of an alarm, while there is one and the column with its own button is not seen. */
     readonly silence: (() => void) | undefined
+    /** The browser does not let it sound yet: said beside `silence`. */
+    readonly isSoundHeld: boolean
     /** The one in front, by the name of its component, or on a narrow page the column. */
     readonly front: string | undefined
     readonly place: Place; readonly share: number; readonly width: number
@@ -40,7 +43,7 @@
     {/if}
     <div class="names">
       {#if isNarrow}<button type="button" aria-pressed={!folded && front === COLUMN} onclick={() => picks(COLUMN)}>Session</button>{/if}
-      {#if silence !== undefined}<button type="button" title="The sound stops. The alarms still ask, and a new one sounds again." onclick={silence}>Silence</button>{/if}
+      {#if silence !== undefined}<button type="button" title="The sound stops. The alarms still ask, and a new one sounds again." onclick={silence}>Silence</button>{#if isSoundHeld}<span role="status">{HELD}</span>{/if}{/if}
       {#each panels as { held } (held.name)}<button type="button" title={held.name} aria-pressed={!folded && front === held.name} onclick={() => picks(held.name)}>{calledIn(held, definitionOf(held, reach.definitions))}</button>{/each}
     </div>
     {#if folded}<button type="button" onclick={() => folds(false)}>Show the panel</button>
