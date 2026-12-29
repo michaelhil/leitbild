@@ -20,10 +20,14 @@ export function nextOf(drawn: readonly string[], now: string | undefined, above 
  *  says the height its view opens from for a map as well (8 km, 20 km): where it says more than this, the page begins with the first component
  *  and not from above, and N comes to the view from above, at this height, after the last. */
 export const HIGHEST = 900;
-/** How far south of the point and how high over it the eye is that looks at it from above: as far as it is high, so it looks down at half a right angle,
- *  as the model's own 3D view does. A picture narrower than it is high, as in a pane, is taken from so much farther that as much lies in it from side to
- *  side. Never farther from the point than `HIGHEST`. `times`: what whoever looks made of it. */
-export const slantOf = (up: number, aspect: number, times = 1): number => Math.min(HIGHEST / Math.SQRT2, up * Math.max(1, 1 / aspect) * times);
+/** Degrees the eye looks down from above where the role does not say it: half a right angle, as in the model's own 3D view. */ const SLANT = 45;
+/** Degrees: flatter than the first is no look from above, and at 90 no way is up in the picture; at the second it is straight down to whoever looks. */ const FLAT = 20, STRAIGHT = 89;
+/** Where the eye is that looks from above at a point: m over it, and m south of it. It is as high as the role says, `up`, and so far south that it looks
+ *  `down` as many degrees. A picture narrower than it is high, as in a pane, is taken from so much farther that as much lies in it from side to side.
+ *  Never farther from the point than `HIGHEST`. `times`: what whoever looks made of it. */
+export function overlooking(up: number, aspect: number, down = SLANT, times = 1): { high: number; south: number } {
+  const a = Math.max(FLAT, Math.min(STRAIGHT, down)) * Math.PI / 180, off = Math.min(HIGHEST, up * Math.max(1, 1 / aspect) * times / Math.sin(a)); return { high: off * Math.sin(a), south: off * Math.cos(a) };
+}
 /** How near and how far whoever looks from above can go, of where the view opened; m above the ground there at least. */ const NEARER = .3, FARTHER = 3, CLEAR = 3;
 /** ms that the first picture waits at most for what the last definitions show: then it is drawn without them. */ const SHOWS = 2000;
 /** m above the land, as it is drawn from afar, from which the eye looks down on a component whose ground has not come yet. */ const COMING = 250;
@@ -63,11 +67,11 @@ export class Along implements Way {
   private rows(w: Word): Row[] { return w.all.filter((s) => !isBody(s)).map((s) => [s.name, s.place, [Math.abs(s.speed)]]); }
   /** The next component that is drawn is the one the eye goes along with from now on. */
   private next(all: readonly Shown[]) { const name = nextOf(all.map((s) => s.name), this.with, !!this.joined.above, bodied(all)); if (name === this.with) return; this.with = name; this.shown = -1; this.last = undefined; this.chase.ahead(); this.chose(name ?? ""); this.tell(name === undefined ? "From above." : `With ${all.find((s) => s.name === name)?.label ?? name}.`); }
-  /** Looking down at a slant on the point the role says its view opens above, north at the top; or about from there, where it says which way somebody looks. */
+  /** Looking down on the point the role says its view opens above, north at the top, at a slant or as steeply as the role says; or about from there, where it says which way somebody looks. */
   private fromAbove(world: World, dt: number, h: Hands): Look { const c = world.country, { east, north, yaw } = this.joined.above!, up = Math.min(this.joined.above!.up, HIGHEST), [x, z] = c.into(east, north), low = this.floor = c.height(x, z) ?? this.floor ?? this.afar(world, east, north) ?? 0;
     if (yaw !== undefined) { this.at = { east, north, turn: Math.PI / 2 - yaw }; const k = Math.cos(yaw), s = Math.sin(yaw); return { ...this.stands.step(world, dt, { length: 1, mid: 0, eye: [0, 0, up], at: ([X, Y, Z]) => [x + k * X - s * Y, low + Z, z - s * X - k * Y] }, yaw, h), note: this.said }; }
-    const back = slantOf(up, world.camera.aspect, this.times), under = c.height(x, z + back);
-    this.at = { east, north, turn: 0 }; return { eye: [x, Math.max(low + back, under === undefined ? -Infinity : under + CLEAR), z + back], aim: [x, low, z], fov: WIDE, note: this.said }; }
+    const { high, south } = overlooking(up, world.camera.aspect, this.joined.above!.down, this.times), under = c.height(x, z + south);
+    this.at = { east, north, turn: 0 }; return { eye: [x, Math.max(low + high, under === undefined ? -Infinity : under + CLEAR), z + south], aim: [x, low, z], fov: WIDE, note: this.said }; }
   private floor?: number;
   /** m above the sea: the land as it is drawn from afar, where its own ground has not come yet. */ private afar(world: World, east: number, north: number) { const h = world.horizon; return h?.round(east, north, 3000) ? h.up(east, north) : undefined; }
   step(world: World, dt: number, h: Hands): Look {

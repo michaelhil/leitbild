@@ -16,9 +16,10 @@ with its own houses. The engine on the server alone decides where everything is.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
   in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component. A role whose own visual follows
   `opens` (a supervisor, a desk) begins above the point that says: from the south, as far south of it as it is high (`up`), looking down at it at
-  half a right angle with north at the top, as the model's own 3D view does. A picture narrower than it is high, a pane, is taken from so much
+  half a right angle with north at the top, as the model's own 3D view does. Where the point says `down`, it looks down so many degrees: 90 straight
+  down, for a desk that watches the streets of a town, which the houses hide from a slant. A picture narrower than it is high, a pane, is taken from so much
   farther that as much lies in it from side to side. The eye stays there: nobody walks, no vehicle is chosen, and the slider and the wheel go nearer
-  and farther (`slantOf` in `along.ts`). N goes along with each component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
+  and farther (`overlooking` in `along.ts`). N goes along with each component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
   ashore who watches a ferry come in. Where the visual of a component says a `seat`, the eye on board is there, and a role inside it begins there; one
   that goes stern first (`astern`) is seen from the seat at its other end.
   Where the visual of a component shows where that goes (`goes to`), the page's tall mark stands at the place with how far it is still; so it does

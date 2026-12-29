@@ -28,7 +28,9 @@
 //                               the component of the scenario it is in, and without one inside the machine the page sits in (./sayings.ts)
 //                   heights     a part of a ground: the depth of loose stone over the hard floor, m, row by row from the part's place (./ground.ts)
 //                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts). Where that
-//                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there
+//                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there.
+//                               `down`: how many degrees it looks down on the point, 90 straight down, where houses hide what a slant would see. Left
+//                               out: 45
 //                   near        others that it sees near it, under "list", each with its `name`, `at`, `speed`, `on`, `along` and `lamps`: drawn as
 //                               the page's plain cars, where the role is not told of them by themselves (./words.ts)
 //                   goes to     where it goes, a place with "lon" and "lat": the page's tall mark stands there with how far it is, for whoever is in it

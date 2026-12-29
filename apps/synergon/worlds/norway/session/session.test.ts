@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { handedOn } from "./told.ts";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Data, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { heardOf, loudAt, MOST as HEARD_AT_ONCE, readsAt } from "./hearing.ts"; import { flatOf, northAt, placeOf, saysAt } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear, soundOf } from "./visual.ts"; import { nextOf, bodied, HIGHEST, slantOf } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Data, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { heardOf, loudAt, MOST as HEARD_AT_ONCE, readsAt } from "./hearing.ts"; import { flatOf, northAt, placeOf, saysAt } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear, soundOf } from "./visual.ts"; import { nextOf, bodied, HIGHEST, overlooking } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -394,7 +394,7 @@ test("near where a machine goes its mark says the words its engine tells for the
   const goes = (to: Data) => shownOf({ name: "/truck", of: "quarry/tipper-truck", contains: [], variables: { at, "goes to": to } }, TRUCK)!.to, place = { lon: 11.474726, lat: 59.004665, to: "Tipping place" }, to = goes({ ...place, within: 12, there: "Tip here" })!;
   expect(saysAt({ east: to.east + 11, north: to.north }, to)).toBe("Tip here"); expect(saysAt({ east: to.east, north: to.north - 13 }, to)).toBeUndefined();
   // one without the other is neither: the mark is as before
-  for (const less of [{}, { within: 12 }, { there: "Tip here" }, { within: 0, there: "Tip here" }]) { const bare = goes({ ...place, ...less })!; expect(bare).toMatchObject({ east: to.east, north: to.north }); expect(saysAt(bare, bare)).toBeUndefined(); }
+  for (const less of [{}, { within: 12 }, { there: "Tip here" }, { within: 0, there: "Tip here" }] as Record<string, Data>[]) { const bare = goes({ ...place, ...less })!; expect(bare).toMatchObject({ east: to.east, north: to.north }); expect(saysAt(bare, bare)).toBeUndefined(); }
   expect(saysAt(to, undefined)).toBeUndefined();
 });
 
@@ -422,10 +422,13 @@ test("who is heard: the machine one sits in as its driver hears it, the others m
   const many = heard(Array.from({ length: 7 }, (_, k) => at(`/m${k}`, 20 + 10 * k, 0))); expect(many.map((n) => n.name)).toEqual(["/m0", "/m1", "/m2", "/m3"]); expect(HEARD_AT_ONCE).toBe(4);
 });
 
-test("from above the eye looks down at half a right angle, from farther off where the picture is narrow, and never from beyond what the page can show", () => {
-  expect(slantOf(70, 16 / 9)).toBe(70); expect(slantOf(70, 1)).toBe(70); expect(slantOf(70, .5)).toBe(140); expect(slantOf(70, 1, 2)).toBe(140);
-  expect(Math.hypot(slantOf(HIGHEST, .5), slantOf(HIGHEST, .5))).toBeCloseTo(HIGHEST, 6);
+test("from above the eye looks down at half a right angle or as steeply as the role says, from farther off where the picture is narrow, and never from beyond what the page can show", () => {
+  const is = ({ high, south }: { high: number; south: number }, up: number, back: number) => { expect(high).toBeCloseTo(up, 6); expect(south).toBeCloseTo(back, 6); };
+  is(overlooking(70, 16 / 9), 70, 70); is(overlooking(70, 1), 70, 70); is(overlooking(70, .5), 140, 140); is(overlooking(70, 1, undefined, 2), 140, 140);
+  for (const down of [undefined, 60, 90]) { const { high, south } = overlooking(HIGHEST, .5, down); expect(Math.hypot(high, south)).toBeCloseTo(HIGHEST, 6); }
+  // straight down it is as good as over the point, and still has the north at the top; one that says less than a look from above is held at the least
+  const over = overlooking(400, 16 / 9, 90); expect(over.high).toBeCloseTo(400, 6); expect(over.south).toBeWithin(1, 10); expect(overlooking(70, 1, 0)).toEqual(overlooking(70, 1, 20));
   // the quarry's supervisor: the heap, the tipping place, both machines and the road between them lie in the picture, in a wide page and in a narrow pane. Metres east and north of the point the view opens above
-  const seen = (aspect: number, [e, n]: readonly [number, number]) => { const s = slantOf(70, aspect), half = Math.tan(25 * Math.PI / 180), deep = (s + n + s) / Math.SQRT2; return [e / deep / half / aspect, (s + n - s) / Math.SQRT2 / deep / half].map(Math.abs); };
+  const seen = (aspect: number, [e, n]: readonly [number, number]) => { const s = overlooking(70, aspect).high, half = Math.tan(25 * Math.PI / 180), deep = (s + n + s) / Math.SQRT2; return [e / deep / half / aspect, (s + n - s) / Math.SQRT2 / deep / half].map(Math.abs); };
   for (const aspect of [16 / 9, 1, .6]) for (const p of [[-11, 4], [-10, -18], [35, -30], [35, 21], [18, -11], [19, 16], [-24, -24], [24, 24]] as const) for (const x of seen(aspect, p)) expect(x).toBeLessThan(1);
 });
