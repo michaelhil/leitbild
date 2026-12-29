@@ -17,7 +17,7 @@ export type Heard = {
   readonly isSilent: boolean
 }
 /** So many real seconds a telling may come early or late, and so much of the time that passed an engine may be behind. */
-const LATE = 1.5, SHARE = 0.1
+const LATE = 1, SHARE = 0.1
 /** Seconds: what passed longer ago says nothing of now; how long it waits after a look that found the same speed, and at most. */
 const WINDOW = 10, WAITS = 3, LONGEST = 60
 
