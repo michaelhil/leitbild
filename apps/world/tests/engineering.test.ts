@@ -346,6 +346,8 @@ test.skipIf(process.platform === 'win32')('a worker the kernel kills, as it does
   }
   expect(['failed', 'partial']).toContain(result.status)
   expect(result.reason).toStartWith('Worker failed before confirmed completion')
+  // It is told as failed a moment before the worker's place is let go: that place must come free all the same.
+  for (let i = 0; i < 100 && registry.engineering.busy(); i++) await Bun.sleep(50)
   expect(registry.engineering.busy()).toBe(false)
   expect(scene.snapshot().clock).toBeDefined()
   const next = await registry.engineering.submit(scene.id, 'test', 'after the kill', request)
