@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "monitor/report/road",
+  "of": "monitor/report/notice",
+  "means": "A notice of a road: works on it, or what happens there. Its times say when it holds.",
+  "visuals": {
+    "map": {
+      "symbol": "construction",
+      "colour": "#a04a00",
+      "shows": {
+        "label": "label",
+        "line": "shape",
+        "layer": "feed"
+      },
+      "filled": true
+    }
+  }
+}

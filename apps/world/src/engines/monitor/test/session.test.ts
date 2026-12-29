@@ -26,8 +26,8 @@ test('the prepared scenario starts, and a look tells every feed, and every repor
   expect([...reports.keys()].sort()).toEqual(['Camera a', 'Camera b', 'Gale warning', 'The bridge', 'The pass'])
   expect(await one.look(reports.get('Camera a')!.name)).toMatchObject({ of: 'monitor/report/camera#1', parameters: { feed: '/cameras' }, variables: { at: { lon: 10, lat: 60 }, 'measured at': hour(-0.1), media: { list: [{ format: 'image', url: 'https://example.org/a.jpg', available: true }] } } })
   expect(await one.variables(reports.get('The pass')!.name)).toMatchObject({ measures: { 'air-temperature': { is: 0, unit: '°C' }, 'wind-speed': { is: 4, unit: 'm/s' } }, 'measured at': hour(-0.2) })
-  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/notice#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { is: 'area', lines: [{ points: [{ at: { lon: 5, lat: 58 } }, { at: { lon: 7, lat: 58 } }, { at: { lon: 7, lat: 60 } }, { at: { lon: 5, lat: 58 } }] }] } } })
-  expect(await one.variables(reports.get('The bridge')!.name)).toMatchObject({ 'valid from': hour(5) })
+  expect(await one.look(reports.get('Gale warning')!.name)).toMatchObject({ of: 'monitor/report/warning#1', variables: { at: { lon: 6, lat: 59 }, severity: 'moderate', 'valid from': hour(2), 'valid until': hour(20), link: 'https://example.org/gale', details: { instruction: 'Keep small boats in the harbour.' }, shape: { is: 'area', lines: [{ points: [{ at: { lon: 5, lat: 58 } }, { at: { lon: 7, lat: 58 } }, { at: { lon: 7, lat: 60 } }, { at: { lon: 5, lat: 58 } }] }] } } })
+  expect(await one.look(reports.get('The bridge')!.name)).toMatchObject({ of: 'monitor/report/road#1', variables: { 'valid from': hour(5) } })
   expect(await one.faults()).toBeUndefined()
 })
 

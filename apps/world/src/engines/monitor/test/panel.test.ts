@@ -113,6 +113,10 @@ test('each feed is a layer of the map with its label, whoever looks may hide it,
   const left = (hidden: readonly string[], pointed: readonly string[] = []) => seenOn(shown, new Set(hidden), new Set(pointed)).map(({ follows }) => follows.label).sort()
   expect(left(['/cameras', '/traffic'])).toEqual(['Gale warning', 'The pass'])
   expect(left(['/cameras', '/warnings'], [warning.name])).toEqual(['Gale warning', 'The bridge', 'The pass'])
+  // Works on a road and a warning of the weather have a symbol and a colour each, and so have their layers.
+  const road = shown.find(({ follows }) => follows.label === 'The bridge')!, colourOf = (layer: string) => layers.find(({ name }) => name === layer)!.colour
+  expect(road.visual.symbol).not.toBe(warning.visual.symbol!); expect(road.visual.colour).not.toBe(warning.visual.colour!)
+  expect([colourOf('/traffic'), colourOf('/warnings')]).toEqual([String(road.visual.colour), String(warning.visual.colour)])
   expect(warning.visual.filled).toBe(true); expect(isAreaIn(warning.follows.line)).toBe(true); expect(areasOf(linesIn(warning.follows.line))).toHaveLength(1)
 })
 test('only an address of the web is a link, and a picture that is not there is said to be so', () => {
