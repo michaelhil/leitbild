@@ -2,13 +2,14 @@
 import { mount } from 'svelte'
 import { AWAY, AWAY_WITH_NONE, askingWith, letIn, ofThisProgram, pageIn, untilAnswered } from '@leitbild/view'
 import { readAddress, themeIn } from './address.ts'
+import { conversationsAt } from './conversations.ts'
 import { givesProofs, isFrameIn } from './for-frames.ts'
 import { createMessages, refusedBy } from './messages.ts'
 import './page.css'
 import ScenarioPage from './ScenarioPage.svelte'
 
-const target = document.getElementById('page'), { lettingIn, messages, guide, view, view3d, norway } = target?.dataset ?? {}
-if (target === null || lettingIn === undefined || messages === undefined || guide === undefined || view === undefined || view3d === undefined) throw new Error('the page does not say where it is let in, where messages go, where the guide lies, or which views it opens')
+const target = document.getElementById('page'), { lettingIn, messages, conversations, guide, view, view3d, norway } = target?.dataset ?? {}
+if (target === null || lettingIn === undefined || messages === undefined || conversations === undefined || guide === undefined || view === undefined || view3d === undefined) throw new Error('the page does not say where it is let in, where messages go, where the assistant is asked, where the guide lies, or which views it opens')
 const theme = themeIn(location.search)
 if (theme !== undefined) document.documentElement.dataset.theme = theme
 // Before the first message the visitor is let in (83): the browser then holds the proof of who it is, or the page does, in a frame of another site.
@@ -24,4 +25,4 @@ if (its.held === undefined) {
 const ask = askingWith(its.held), post = async (text: string): Promise<string> => (await ask(messages, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text })).text()
 let says: (words: string | undefined) => void = () => undefined
 const again = { wait: ofThisProgram.wait, away: (is: boolean) => says(is ? words : undefined) }
-mount(ScenarioPage, { target, props: { messages: createMessages(post, again), hearsAway: (hear: typeof says) => { says = hear }, address, views: { ordinary: view, in3d: view3d }, norway, showsInside: its.held === undefined, guide, lettingIn, ask } })
+mount(ScenarioPage, { target, props: { messages: createMessages(post, again), conversations: conversationsAt(conversations, ask), hearsAway: (hear: typeof says) => { says = hear }, address, views: { ordinary: view, in3d: view3d }, norway, showsInside: its.held === undefined, guide, lettingIn, ask } })

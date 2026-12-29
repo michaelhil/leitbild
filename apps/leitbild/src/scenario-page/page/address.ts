@@ -14,6 +14,8 @@ export type Address = {
   /** The role from which the picture from inside a vehicle is taken, which stands beside the view, and the component it goes along with. */
   readonly inside?: string
   readonly component?: string
+  /** The panel "Ask" is open beside the session. */
+  readonly ask?: true
 }
 const isDefinition = (name: string): boolean => readDefinitionName(name) !== undefined
 /** Whether it is the full name of something in a session, as a role is. */
@@ -34,6 +36,7 @@ export const readAddress = (search: string): Address => {
     ...(session !== undefined ? { session } : scenario !== undefined ? { scenario } : {}),
     ...(role === undefined ? {} : { role }), ...(view === undefined ? {} : { view }),
     ...(session === undefined || inside === undefined ? {} : { inside, ...(component === undefined ? {} : { component }) }),
+    ...(session === undefined || !said.has('ask') ? {} : { ask: true }),
   }
 }
 /** The colours an address says; without them the page is light, and a view goes by the browser. */
@@ -42,11 +45,11 @@ export const themeIn = (search: string): 'dark' | 'light' | undefined => { const
 const themeHere = (): string | undefined => globalThis.document?.documentElement.dataset.theme
 
 /** The same as text, with "?" first; of nothing: the page itself. */
-export const writeAddress = ({ guide, ...said }: Address): string => {
+export const writeAddress = ({ guide, ask, ...said }: Address): string => {
   const theme = themeHere()
   if (guide === true) return theme === undefined ? '?guide' : `?guide&theme=${theme}`
   const text = Object.entries({ ...said, ...(theme === undefined ? {} : { theme }) }).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')
-  return text === '' ? './' : `?${text}`
+  return text === '' ? './' : `?${text}${ask === true ? '&ask' : ''}`
 }
 /** Where the page of another site shows a session from a role. Nothing in it says who comes: that page is let in by itself, as a visitor of
  *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */
