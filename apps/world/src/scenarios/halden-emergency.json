@@ -127,6 +127,7 @@
         "dispatch": {
           "of": "dispatch/dispatch",
           "parameters": {
+            "traffic": "roads",
             "priorities": {
               "list": [
                 { "id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480 },

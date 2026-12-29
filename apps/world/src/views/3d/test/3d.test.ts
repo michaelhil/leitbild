@@ -170,6 +170,13 @@ test('the eye of who sits in it is where its visual says a seat, and looks the o
   expect(seatOf({ size: [140, 20, 14] }, ship(false))).toBeUndefined()
 })
 
+test('what a unit sees near it is drawn as cars, until it is near no more; one that a role sees by itself is drawn once', () => {
+  const unit = { form: 'definition/1', name: 'unit', means: 'A unit.', visuals: { '3d': { size: [6, 2, 3], shows: { near: 'near' } } } } as unknown as Definition, at = { lon: 11.39, lat: 59.125, turn: 0 }
+  const view = createShown(0), hears = (time: number, list: readonly string[]) => view.hear(new Map([['/unit', { name: '/unit', of: 'unit', at, where: at, variables: { near: { list: list.map(name => ({ name, at })) } }, contains: [] }]]) as never, new Map([['unit', unit]]), time, time)
+  hears(0, ['/roads/car-1', '/unit']); expect(view.at(0).map(({ name }) => name)).toEqual(['/unit', '/roads/car-1'])
+  hears(1, []); expect(view.at(1).map(({ name }) => name)).toEqual(['/unit'])
+})
+
 test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {
   const bodyIn = (visual: object, parameters: object) => bodyOf({ size: [4, 2, 1.5], ...visual } as never, { name: '/van', contains: [], parameters } as never), follows = { shows: { body: 'body' } }
   expect(bodyIn({ ...follows, body: 'try/van' }, { body: 'try/red-van' })).toMatchObject({ of: 'try/red-van', long: 4, wide: 2 })

@@ -29,6 +29,8 @@
 //                   heights     a part of a ground: the depth of loose stone over the hard floor, m, row by row from the part's place (./ground.ts)
 //                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts). Where that
 //                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there
+//                   near        others that it sees near it, under "list", each with its `name`, `at`, `speed`, `on`, `along` and `lamps`: drawn as
+//                               the page's plain cars, where the role is not told of them by themselves (./words.ts)
 //     file, checksum            where no body is named: a ground. The page asks its own site for the file of that checksum, a place as an engine
 //                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
@@ -96,6 +98,12 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const sits = v.seat as { readonly ahead?: Data; readonly right?: Data; readonly up?: Data } | undefined, seat = number(sits?.up) ? { ahead: number(sits?.ahead) ? sits.ahead : 0, right: number(sits?.right) ? sits.right : 0, up: sits.up, turned: of("astern") === true } : undefined;
   return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(seat ? { seat } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
+const A_CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], shows: { speed: "speed", on: "on", along: "along", lamps: "lamps" } } };
+/** Those that a component says are near it, each as a plain car: what a crew sees of the traffic round it. */
+export const nearOf = (held: Held, visuals: Visuals | undefined): Shown[] => {
+  const by = followedOf(visuals, "near"), list = by === undefined ? undefined : (dataOf(held, by) as { readonly list?: Data } | null | undefined)?.list;
+  return !Array.isArray(list) ? [] : (list as readonly { readonly name?: Data; readonly [what: string]: Data | undefined }[]).flatMap(({ name, ...says }) => { const s = typeof name === "string" ? shownOf({ name, contains: [], variables: says as { readonly [name: string]: Data } }, A_CAR) : undefined; return s ? [s] : []; });
+};
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");
 /** The parameter or variable a "3d" visual follows for one thing of the picture (`"shows": {…}`), by that thing's name. */

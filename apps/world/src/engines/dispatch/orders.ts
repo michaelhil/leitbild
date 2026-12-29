@@ -64,7 +64,7 @@ export const steered = (run: Run, { component: unitId, with: sent }: Requested, 
 }
 /** What whoever steers is told, by how the levers are now. */
 export const toldToSteer = ({ wheel, go }: Levers): string => (wheel === 0 && go === 0 ? `It rolls out and stands. Once nobody has steered it for ${HANDS_OFF} seconds, it goes on by itself`
-  : 'It is steered as you order until you order otherwise. You do not see the other traffic, and nothing but you keeps it on the road')
+  : 'It is steered as you order until you order otherwise. You see the other traffic near it, which does not see you, and nothing but you keeps it on the road')
 
 const ofAUnit = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {
   const { component: unitId, action, with: sent } = request, unit = run.law.units.get(unitId)!

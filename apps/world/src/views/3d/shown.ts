@@ -5,7 +5,7 @@ import { type Held, placeOf } from '@leitbild/view'
 import { type Definitions, calledIn, definitionOf } from '../scenario/shown.ts'
 import { dataOf, followed, isLonLat, visualOf } from '../visuals.ts'
 import { type Place, createMoment, createWay } from './between.ts'
-import { type Body, bodyOf, momentOf, visual3d } from './visual.ts'
+import { A_CAR, type Body, bodyOf, momentOf, nearOf, visual3d } from './visual.ts'
 
 export type Drawn = { readonly name: string; readonly body: Body; readonly place: Place }
 /** Where a component is now; one that says no place of its own is nowhere, and is not drawn, also where what it is in has one. A heading
@@ -35,8 +35,17 @@ export const createShown = (behind?: number) => {
     hear: (all: ReadonlyMap<string, Held>, definitions: Definitions, time: number, now: number): void => {
       last = { all, time }
       moment.hear(time, now)
-      for (const name of ways.keys()) if (!all.has(name)) ways.delete(name)
       for (const [name, held] of all) goes(name, held, definitions, time)
+      // What another sees near it, and no role sees by itself.
+      const near = new Set<string>()
+      for (const held of all.values()) {
+        const visual = visual3d(definitionOf(held, definitions))
+        for (const { name, at } of nearOf(visual, held)) if (!all.has(name) && !near.has(name)) {
+          const { lon, lat, turn = 0 } = at as unknown as Place, way = ways.get(name)?.way ?? createWay()
+          near.add(name), way.hear(momentOf(visual, time), { lon, lat, turn }), ways.set(name, { body: A_CAR, way })
+        }
+      }
+      for (const name of ways.keys()) if (!all.has(name) && !near.has(name)) ways.delete(name)
     },
     /** A definition came: what was heard before it and is not drawn yet may be drawn now. While the time stands nothing is told again, and it
      *  would never be. What is drawn already goes on its way as it was. */

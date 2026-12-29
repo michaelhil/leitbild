@@ -4,6 +4,7 @@
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested, Variables } from '@leitbild/scenario'
 import { advanceEngine, executeIntent } from '../../plugins/fieldwork/engine/engine.ts'
 import { commandsEveryUnit } from '../../plugins/fieldwork/engine/intents.ts'
+import { motionOf } from '../../plugins/fieldwork/engine/model.ts'
 import { sameValue } from '../../plugins/fieldwork/engine/values.ts'
 import { handLostBy } from '../../plugins/fieldwork/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
@@ -11,6 +12,7 @@ import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
 import { askedOf, letGo, lostHands, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
 import { drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
+import { createNearby } from './nearby.ts'
 import { optionsOf, summed } from './summaries.ts'
 import { variablesOf } from './told.ts'
 
@@ -35,7 +37,7 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
   const first = kept ? goesOn(kept, started) : inStep(undefined, started)
   if (typeof first === 'string') return no(first)
   if (kept && isOfEarlier(first, started)) return no(EARLIER)
-  const ports = { routing }
+  const ports = { routing }, nearby = createNearby()
   let run: Run = first, told: Run | undefined
 
   const compute = async (to: number, read: Read): Promise<Computed | Refusal> => {
@@ -53,7 +55,8 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
       else driven = { ...driven, [unitId]: { ...withNoHand(driven, [unitId])[unitId]!, off: 0 } }
     }
     law = shown((await advanceEngine(law, Math.round(to * 1_000), ports)).state)
-    const { run: taken, requests } = takenIn({ ...now, ...drivenOn(law, driven, to - read.computedTo, read) }, read), next = await advise(taken, routing), variables = variablesOf(next, read, told)
+    const { run: taken, requests } = takenIn({ ...now, ...drivenOn(law, driven, to - read.computedTo, read) }, read), next = await advise(taken, routing), all = variablesOf(next, read, told)
+    const variables: Variables = { ...all, ...Object.fromEntries(Object.keys(next.driven).map(name => [name, { ...all[name], near: nearby(read, name, motionOf(next.law, name).point, to) }])) }
     run = told = next
     return { variables: { ...changedIn(variables, read), ...(read.component(read.engine)!.variables.kept ? { [read.engine]: { kept: null } } : {}) }, requests }
   }

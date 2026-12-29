@@ -8,6 +8,9 @@
     "length": { "means": "How long it is: a longer one needs more room to turn when its crew steers it", "is": 6.5, "unit": "m", "limits": [2, 25] },
     "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 40, "unit": "m/s", "limits": [1, 40] }
   },
+  "variables": {
+    "near": { "sort": "data", "means": "While its crew steers it: the vehicles of the traffic near it under \"list\", the nearest first, each with its \"name\", where it is and how fast it goes. They do not see the unit. Not set while nobody steers it." }
+  },
   "actions": {
     "steer": {
       "means": "Steer it, from the role of its crew: \"wheel\", \"go\" or both; what is left out stays as it is. Hold the request open and send it again with each change: when it ends, both go to 0. With both 0 it rolls out and stands, and once nobody has steered it for 10 seconds, or when the crew leaves, it goes on by itself. While it is steered nothing but its crew keeps it on the road, and it drives through whatever is in its way: the other traffic, other units and houses are not there for it.",
@@ -18,6 +21,6 @@
     }
   },
   "visuals": {
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } }
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } }
   }
 }

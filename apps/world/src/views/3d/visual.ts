@@ -27,6 +27,8 @@
 //             right, and over what it stands on or floats on. The view opens there from a role inside it that says no `eye` of its own, and looks
 //             ahead. This one draws bodies with nothing in them, so it leaves out the one it sits in, and `right`
 //     astern  under `shows`: where that is true it goes stern first, and whoever sits in its seat sits at the other end and looks the other way
+//     near    under `shows`: others that it sees near it, under "list", each with its `name`, `at` and `lamps`: they are drawn as cars, where the
+//             view is not told of them by themselves
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does. Where that place says a `turn` as well, the
@@ -56,6 +58,13 @@ export const bodyOf = (visual: Visual | undefined, held: Held): Body | undefined
   const of = [body, visual.body].find(name => typeof name === 'string' && name !== '') as string | undefined
   return { long: isLength(length) ? length : long, wide, high, colour: typeof visual.colour === 'string' ? visual.colour : '#5b6472', ...(of === undefined ? {} : { of }), ...(typeof visual.middle === 'number' ? { middle: visual.middle } : {}) }
 }
+/** Those that a component says are near it, by their full names, each where it is. */
+export const nearOf = (visual: Visual | undefined, held: Held): readonly { readonly name: string; readonly at: Data }[] => {
+  const list = visual === undefined ? undefined : (followed(visual, held).near as { readonly list?: Data } | undefined)?.list
+  return Array.isArray(list) ? (list as readonly { readonly name?: Data; readonly at?: Data }[]).flatMap(({ name, at }) => (typeof name === 'string' && isLonLat(at) ? [{ name, at }] : [])) : []
+}
+/** How one of them is drawn: as a car. */
+export const A_CAR: Body = { long: 4.5, wide: 1.8, high: 1.5, colour: '#5b6472' }
 /** What is for the picture, or stands over the card already: how it is drawn, and how long, and how a view opens over it. */
 const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens']
 const isPlain = (x: unknown): boolean => typeof x !== 'object' || x === null

@@ -48,7 +48,7 @@
         {#if unit.is.stopped === true && may('go on')}<button type="button" onclick={() => tell('go on')}>Let it go on</button>{/if}
         {#if (unit.is.stopped !== true || unit.is['by hand'] === true) && may('halt')}<button type="button" onclick={() => tell('halt')}>Tell it to stand</button>{/if}
       </div>
-      {#if given.held.role !== undefined && may('steer')}<p class="quiet">You can steer it yourself in the 3D view. You do not see the other traffic there, and it drives through what is in its way. When nobody steers it any more, it soon goes on by itself.</p>{/if}
+      {#if given.held.role !== undefined && may('steer')}<p class="quiet">You can steer it yourself in the 3D view. You see the cars near it there, but they do not see you, and it drives through what is in its way. When nobody steers it any more, it soon goes on by itself.</p>{/if}
       {#if typeof unit.is.fires === 'string'}
         {#if may('may fire')}<label>It fires <select value={unit.is.fires} onchange={event => tell('may fire', { when: event.currentTarget.value })}><option value="hold">never</option><option value="return-fire">only in answer</option><option value="free">at what it may</option></select></label>{/if}
         {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}

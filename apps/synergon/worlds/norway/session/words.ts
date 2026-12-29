@@ -1,6 +1,6 @@
 // What a look held open tells, as words: at each moment of the session's time, every component that this page can draw. And which two of them the
 // picture lies between now (./between.ts). Nothing is drawn in here and nothing decided: a way of looking on (./along.ts) draws what this hands it.
-import { createMoment } from "./between.ts"; import type { Line, Visuals, Watch } from "./line.ts"; import { momentOf, roadsOf, shownOf, type Shown } from "./visual.ts";
+import { createMoment } from "./between.ts"; import type { Line, Visuals, Watch } from "./line.ts"; import { momentOf, nearOf, roadsOf, shownOf, type Shown } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most, while answers still come. */ const MOST = 40, ON = 3;
 /** What a look told at one moment of the session's time. */
@@ -26,11 +26,13 @@ export class Words {
   async open(session: string, role: string) { this.close(); const mine = this.moment; const watch = await this.line.watch(session, role, () => this.hear()); if (mine !== this.moment) return watch.close(); this.watch = watch; }
   close() { this.watch?.close(); this.watch = undefined; this.heard = []; this.moment = createMoment(() => this.behind); this.last = 0; }
   private hear(again = false) {
-    const w = this.watch; if (!w || w.is !== "open") return; const now = performance.now(), all: Shown[] = []; let mine: Visuals | undefined; const steps = this.steps(); if (!again) this.last = now;
+    const w = this.watch; if (!w || w.is !== "open") return; const now = performance.now(), all: Shown[] = [], near: Shown[] = []; let mine: Visuals | undefined; const steps = this.steps(); if (!again) this.last = now;
     for (const held of w.components.values()) {
       if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => { this.visuals.set(of, v); this.hear(true); }); } continue; }
-      const v = this.visuals.get(held.of); this.roads ??= roadsOf(v); const s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === steps) mine = v;
+      const v = this.visuals.get(held.of); this.roads ??= roadsOf(v); const s = shownOf(held, v); near.push(...nearOf(held, v)); if (!s) continue; all.push(s); if (held.name === steps) mine = v;
     }
+    // what one of them sees near it, and the role is not told of by itself
+    if (near.length) { const told = new Set(all.map((s) => s.name)); for (const s of near) if (!told.has(s.name)) { told.add(s.name); all.push(s); } }
     // visuals that came after the word: the same moment again with what they show. In a session that stands no answer follows that would say it
     const newest = this.heard.at(-1); if (again && newest) { newest.all = all; return; }
     const time = momentOf(mine, w.time), heard = this.moment.hear(time, now / 1000); if (heard === false) return; if (heard === "anew") this.heard = [];

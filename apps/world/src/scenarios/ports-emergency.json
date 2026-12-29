@@ -181,6 +181,7 @@
         "dispatch": {
           "of": "dispatch/dispatch",
           "parameters": {
+            "traffic": "roads",
             "priorities": { "list": [{ "id": "p1", "label": "Emergency", "code": "P1" }, { "id": "p2", "label": "Urgent", "code": "P2" }] },
             "loads": {
               "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
@@ -519,7 +520,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. You do not see the other traffic, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. While you steer, the unit does not reach its call by itself. Take your hands off for ten seconds or leave the role, and it drives there from where it is."
+            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. You see the cars near you, but they do not see you, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. While you steer, the unit does not reach its call by itself. Take your hands off for ten seconds or leave the role, and it drives there from where it is."
           }
         }
       }
