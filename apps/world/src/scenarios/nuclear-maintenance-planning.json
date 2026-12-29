@@ -118,7 +118,7 @@
           "parameters": {
             "number": 7,
             "label": "What if a protected pump stops?",
-            "say": "Set Speed at the top to × 1, open Service Water Pump B on the map and request \"stop\". The schedule reads the plant: its problems then say that the pump does not run any more, and that the train should not be taken out.",
+            "say": "Set Speed at the top to × 1, open Service Water Pump B under “What you see” and request \"stop\". The schedule reads the plant: its problems then say that the pump does not run any more, and that the train should not be taken out.",
             "show": ["../maintenance/plant/service-water-pump-b", "../schedule"],
             "request of": "../maintenance/plant/service-water-pump-b",
             "request": "stop"

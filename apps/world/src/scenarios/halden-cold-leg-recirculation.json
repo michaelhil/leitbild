@@ -33,7 +33,10 @@
           "of": "plant/unit",
           "at": { "lon": 11.477, "lat": 59.085 },
           "parameters": { "label": "Halden Unit 2", "start": "pwr.full-power", "cooling-water": "Iddefjorden" },
-          "contains": { "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } } }
+          "contains": {
+            "buildings": { "of": "pwr/pwr-full-unit", "parameters": { "label": "Halden Unit 2 full plant" } },
+            "displays": { "contains": { "overview": { "of": "displays/plant/overview" } } }
+          }
         }
       }
     },
@@ -73,7 +76,7 @@
           "parameters": {
             "number": 1,
             "label": "Find Unit 2",
-            "say": "Press Unit 2 below, or click it on the map. Under “What you see”, open /exercise, then halden-2: read reactor and safety, and the time, before anything happens. Time stands at the start: when you are ready, set Speed at the top to × 1.",
+            "say": "Press Unit 2 below: its card opens on the left. Its overview stands open in place of the map. Under “What you see”, open /exercise, then halden-2: read reactor and safety, and the time, before anything happens. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../exercise/halden-2"]
           }
         },

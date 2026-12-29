@@ -26,7 +26,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
       "role": { "for": ["person"] }
     },
-    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" }, "contains": { "displays": { "contains": { "overview": { "of": "lead-plant/displays/overview" } } } } },
     "events": { "of": "lead-plant/events" },
     "engine-desk": { "of": "tools/desk" },
     "moments": { "of": "lfr-01-which-reading-is-right/moments", "parameters": { "role": "engine-desk" }, "contains": { "speed": { "of": "tools/moments/speed" } } },
