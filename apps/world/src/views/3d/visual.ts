@@ -25,7 +25,8 @@
 //             For a view that has a hand for them, as the design site's page; this one offers none
 //     seat    {"ahead": 1.6, "right": 0.75, "up": 21.6}: where whoever sits or stands in it has their eyes, in metres from its place: ahead, to the
 //             right, and over what it stands on or floats on. The view opens there from a role inside it that says no `eye` of its own, and looks
-//             ahead. This one draws bodies with nothing in them, so it leaves out the one it sits in, and `right`
+//             ahead. This one draws bodies with nothing in them, so it leaves out the one it sits in, and `right`. Left out: from a role in
+//             something that has a body, the view goes along behind it
 //     astern  under `shows`: where that is true it goes stern first, and whoever sits in its seat sits at the other end and looks the other way
 //     near    under `shows`: others that it sees near it, under "list", each with its `name`, `at` and `lamps`: they are drawn as cars, where the
 //             view is not told of them by themselves
@@ -35,7 +36,7 @@
 //                                                        eye is at the place itself, so far `up`, and looks that way: somebody who stands there
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
+import { type LonLat, followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
 
 export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string; /** The shared component whose body it is, by its name; not set: none, and the box is all there is. */ readonly of?: string; /** m: so far ahead of its place its middle lies; not set: 0. */ readonly middle?: number }
 export type Eye = {
@@ -97,6 +98,15 @@ export const eyeOf = (visual: Visual | undefined): Eye | undefined => {
 export const seatOf = (visual: Visual | undefined, held: Held): Eye | undefined => {
   const { ahead, up } = (visual?.seat ?? {}) as { readonly ahead?: Data; readonly up?: Data }
   return visual === undefined || typeof up !== 'number' ? undefined : { back: typeof ahead === 'number' ? -ahead : 0, up, ahead: up * 10, seated: true, ...(followed(visual, held).astern === true ? { turned: true as const } : {}) }
+}
+/** How the view opens from a role: along with the component it is in, or over a place. What the role says of its eye goes first, then the seat of
+ *  what it is in, then a place; and one that is in something with a body is there where that is, whether or not its visual says a seat. */
+export const opensFor = (role: Held | undefined, ofRole: Visual | undefined, within: Held | undefined, ofWithin: Visual | undefined): { readonly eye: Eye } | { readonly at: LonLat } | undefined => {
+  const eye = eyeOf(ofRole) ?? (within === undefined ? undefined : seatOf(ofWithin, within)), opens = role === undefined || ofRole === undefined ? undefined : followed(ofRole, role).opens
+  if (within !== undefined && eye !== undefined) return { eye }
+  if (isLonLat(opens)) return { at: opens }
+  const body = within === undefined ? undefined : bodyOf(ofWithin, within)
+  return body === undefined ? undefined : { eye: eyeOver(body) }
 }
 
 /** The role that the address of this view says: the one it was opened from last, or where that is held no more the newest of those held. */

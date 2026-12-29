@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { definitionOver, type Definition } from '@leitbild/scenario'
 import { geoPointFromLonLat, routeDistanceMeters } from '../../../core/model/index.ts'
 import { isPlainBox } from '../../../views/3d/visual.ts'
@@ -44,6 +45,18 @@ test('a unit that no shared component shows is no car by its size: a view may dr
   const sizes = without.flatMap(({ name, visuals }) => (visuals?.['3d']?.size === undefined ? [] : [{ name, size: visuals['3d'].size as readonly number[] }]))
   expect(sizes.length).toBeGreaterThan(5)
   expect(sizes.filter(({ size: [long, wide, high] }) => !isPlainBox({ long: long!, wide: wide!, high: high! }))).toEqual([])
+})
+test('who sits in a unit that a shared component describes has their eyes as high as that says, in a body as long, wide and high as that', async () => {
+  const seated = [...people.keys()].map(whole).filter(({ parameters, visuals }) => parameters?.['described-by']?.is !== undefined && visuals?.['3d']?.action !== undefined)
+  expect(new Set(seated.map(({ parameters }) => parameters!['described-by']!.is)).size).toBe(4)
+  for (const { name, parameters, visuals } of seated) {
+    const file = join(import.meta.dir, '../../../../../../packages/components/src/common', String(parameters!['described-by']!.is).split('/')[1]!, 'component.toml')
+    const { properties } = Bun.TOML.parse(await Bun.file(file).text()) as { readonly properties: { readonly [name: string]: { readonly value: string } } }, metres = (what: string): number => Number.parseFloat(properties[what]!.value)
+    const { size, seat } = visuals!['3d'] as unknown as { readonly size: readonly number[]; readonly seat: { readonly ahead: number; readonly right: number; readonly up: number } }
+    expect([name, ...['length', 'width', 'height'].map((what, i) => Math.abs(size[i]! - metres(what)) < 0.06), seat.up]).toEqual([name, true, true, true, metres('eye-height')])
+    // On the left, inside the body.
+    expect([name, seat.right < 0 && -seat.right < size[1]! / 2, Math.abs(seat.ahead) < size[0]! / 2]).toEqual([name, true, true])
+  }
 })
 /** Every dispatch definition that a scenario uses, or takes in later, and that goes nowhere: sites, calls, groups and all that lies between. */
 const noUnits = (name: string): Definition[] => {

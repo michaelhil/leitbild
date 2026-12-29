@@ -1,7 +1,7 @@
 // In what order the panels stand beside the map: what leads this agent and what it has to do with now first, and many panels of one
 // sort folded into one place. Pure.
 import type { Held } from '@leitbild/view'
-import { type Definitions, type Panel, calledIn, definitionOf, namesFrom, partOfIn, takenInAt } from './shown.ts'
+import { type Definitions, type Panel, calledIn, definitionOf, isPanelOf, namesFrom, partOfIn, takenInAt } from './shown.ts'
 
 /** More panels of one sort than these are folded. */
 const FEW = 3
@@ -35,7 +35,7 @@ const lotOf = (code: string, panels: readonly Panel[], all: ReadonlyMap<string, 
 }
 /** `has`: the roles of this agent; `came`: the components that came while the page was open, the newest first. */
 export const orderOf = (own: readonly Panel[], has: ReadonlySet<string>, came: readonly string[], all: ReadonlyMap<string, Held>, definitions: Definitions): Order => {
-  const leads = own.filter(panel => leadsMe(panel, has, all)), roles = own.filter(panel => !leads.includes(panel) && has.has(panel.held.name))
+  const leads = own.filter(panel => leadsMe(panel, has, all)), roles = own.filter(panel => !leads.includes(panel) && [...has].some(role => isPanelOf(panel, role)))
   const latest = came.flatMap(name => own.find(panel => panel.held.name === name && !leads.includes(panel) && !roles.includes(panel)) ?? []).slice(0, LATEST)
   const lots = new Map<string, Panel[]>(), others = own.filter(panel => ![...leads, ...roles, ...latest].includes(panel))
   for (const panel of others) { const code = String(panel.visual.code ?? panel.definition.name); lots.set(code, [...lots.get(code) ?? [], panel]) }

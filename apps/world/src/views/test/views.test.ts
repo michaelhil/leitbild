@@ -8,6 +8,7 @@ import { type Held, type Told, type Transport, type Watch, createClient, mineIn,
 import { createTextView } from '../text-view.ts'
 import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
+import { orderOf } from '../scenario/order.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, speedFrom, standing, togetherWith, unheard } from '../scenario/shown.ts'
 import { decimalsOf, inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
 
@@ -174,6 +175,10 @@ test('panels: a role that is taken, one that opens by itself, one that is chosen
   await session.request(undefined, BRIDGE, 'take')
   const bridge = await watched(session, BRIDGE)
   expect(panelIn(vessel, all, definitions, [desk, bridge])).toMatchObject({ visual: { code: 'helm' } })
+  // Whoever takes the bridge has its helm at once, and it is a panel of that role.
+  const own = standing(all, definitions, [desk, bridge])
+  expect([...own.map(({ held }) => held.name)].sort()).toEqual([FERRY, '/guide/card'])
+  expect(orderOf(own, new Set([DESK, BRIDGE]), [], all, definitions).roles.map(({ held }) => held.name)).toEqual([FERRY])
   expect([calledIn(all.get('/')!, undefined), calledIn(vessel, definitions.get(vessel.of!))]).toEqual(['horten-moss-ferry', 'ferry'])
 
   // What the panels point at, and whose lines need a look of their own.

@@ -181,6 +181,8 @@ export const panelIn = (held: Held | undefined, all: ReadonlyMap<string, Held>, 
   }
   return { held, definition, visual }
 }
+/** Whether a panel is of this role: its own, or the one from which it steers what it is in, as a vessel's helm is of its bridge. */
+export const isPanelOf = ({ held, visual }: Pick<Panel, 'held' | 'visual'>, role: string): boolean => role === held.name || (typeof visual.action === 'string' && scenarioOf(role) === held.name)
 /** The panels that stand without being chosen: of each role taken, and where the visual says so. One that opens `once` stands once for
  *  everything on the page that has it, and gathers by itself what it is for (`togetherWith`). */
 export const standing = (all: ReadonlyMap<string, Held>, definitions: Definitions, watches: readonly Watch[]): readonly Panel[] => {
@@ -188,7 +190,7 @@ export const standing = (all: ReadonlyMap<string, Held>, definitions: Definition
   return [...all.values()].flatMap(held => {
     const visual = visualOf(definitionOf(held, definitions), 'panel'), code = String(visual?.code)
     if (visual?.opens === 'once') { if (once.has(code)) return []; once.add(code) }
-    return visual !== undefined && (visual.opens === 'by itself' || visual.opens === 'once' || watches.some(({ from }) => from === held.name)) ? panelIn(held, all, definitions, watches) ?? [] : []
+    return visual !== undefined && (visual.opens === 'by itself' || visual.opens === 'once' || watches.some(({ from }) => isPanelOf({ held, visual }, from))) ? panelIn(held, all, definitions, watches) ?? [] : []
   })
 }
 /** Every component whose panel is drawn by the same code as this one's, in order. */
