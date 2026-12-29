@@ -15,7 +15,7 @@ import { createConversations, titleOf } from './conversations.ts'
 import type { Told } from './form.ts'
 import { keptIn } from './kept.ts'
 import { LIMITS, type Limits } from './limits.ts'
-import { knowledgeTools } from './tools.ts'
+import { knowledgeTools, withoutWhatComes } from './tools.ts'
 import { conversationsBy } from './switched-on.ts'
 
 const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'For a test.', ...more })
@@ -160,6 +160,14 @@ test('it finds a line by what persons call it, and what is still to come in the 
   expect(given(3)).toMatchObject({ seen: [], told: expect.stringContaining('Nothing') })
   expect(given(4)).toMatchObject({ done: false, because: 'role' })
   expect(given(5)).toMatchObject({ done: true, seen: { name: expect.stringMatching(/^grid\/line/) } })
+})
+
+test('beside a session the files that say what happens in a scenario are neither found nor read', async () => {
+  const context = { callerId: 'a', callerName: 'a' }, finds: Tool = { name: 'product_search', description: 'Finds.', parameters: { type: 'object' }, execute: async () => ({ success: true, data: { matches: [{ path: 'apps/world/src/scenarios/fire-desk.json' }, { path: 'knowledge/ferry.md' }] } }) }
+  const [read, search] = withoutWhatComes([reads, finds])
+  for (const sent of [{ path: 'apps/world/src/scenarios/fire-desk.json' }, { requests: [{ path: 'knowledge/ferry.md' }, { path: 'apps/world/src/scenes/fire-desk.scene.json' }] }]) expect(await read!.execute(sent, context)).toMatchObject({ success: false })
+  for (const path of ['knowledge/ferry.md', 'apps/world/src/scenarios/shared/definitions/people/desk.json']) expect(await read!.execute({ path }, context)).toMatchObject({ success: true })
+  expect(await search!.execute({ query: 'fire' }, context)).toEqual({ success: true, data: { matches: [{ path: 'knowledge/ferry.md' }] } })
 })
 
 test('a session that has no place for the assistant is refused, whatever its roles are called, and nothing is begun', async () => {

@@ -24,6 +24,21 @@ export const toldWhatIsRead = (tools: readonly Tool[], read: (path: string) => v
   },
 }))
 
+/** The files that say what happens in a scenario, and when. */
+const saysWhatComes = (path: unknown): boolean => typeof path === 'string' && /^apps\/world\/(?:src\/scenarios\/[^/]+\.json$|src\/scenes\/|tests\/fixtures\/beginnings\/)/.test(path)
+/** The same tools beside a session: what is still to come in it is neither found nor read. */
+export const withoutWhatComes = (tools: readonly Tool[]): readonly Tool[] => tools.map(tool => {
+  if (tool.name === 'product_read') return { ...tool, execute: async (sent, context) => {
+    const paths = Array.isArray(sent.requests) ? sent.requests.map(one => (one as { readonly path?: unknown } | null)?.path) : [sent.path]
+    return paths.some(saysWhatComes) ? { success: false, error: 'This file tells what is still to come in a session, and nobody in one is to learn that from you. Ask without it.' } : tool.execute(sent, context)
+  } }
+  if (tool.name === 'product_search') return { ...tool, execute: async (sent, context) => {
+    const came = await tool.execute(sent, context), data = came.success ? came.data as { readonly matches?: readonly { readonly path: string }[] } : undefined
+    return data?.matches === undefined ? came : { success: true, data: { ...data, matches: data.matches.filter(({ path }) => !saysWhatComes(path)) } }
+  } }
+  return tool
+})
+
 export const INSTRUCTIONS = `You are the Leitbild Assistant. You speak with one person.
 
 - What Leitbild is and does, look up: \`product_search\`, then \`product_read\` on the paths it found. The wiki explains; the source says what is built. Name the page or file you have it from, and say what is your own inference.
