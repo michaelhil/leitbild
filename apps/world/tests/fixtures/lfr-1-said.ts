@@ -51,7 +51,7 @@ const near = (shown: number, is: number, by = 0.51): boolean => Math.abs(shown -
 const hoursFit = (said: string, hours: number): boolean => said === 'less than an hour' ? hours < 1.05 : said === 'about an hour' ? hours > 0.95 && hours < 2.05 : near(Number(/\d+/u.exec(said)![0]) + 0.5, hours, 0.55)
 const coldestTube = (read: Read): number => Math.min(...units.map(unit => read(`SG${unit}.coldestTubeTemperature`)))
 /** Who set the dampers, by the orders themselves. */
-const setter = (read: Read): string => read('DMP.openedBySprings') === 1 ? 'by the springs' : read('DMP.openedByHeat') === 1 ? 'by heat' : read('DMP.setByPerson') === 1 ? 'by a person' : 'when the scene began'
+const setter = (read: Read): string => read('DMP.openedBySprings') === 1 ? 'by the springs' : read('DMP.openedByHeat') === 1 ? 'by heat' : read('DMP.setByPerson') === 1 ? 'by a person' : 'when the session began'
 /** It says how the plant is built, or what holds under a condition it names itself. */
 const always = (): boolean => true
 
@@ -102,7 +102,7 @@ export const claims: ReadonlyArray<readonly [RegExp, Check]> = [
   [/^The hottest cladding is at 600 °C or more\.$|^The cladding is too hot for long operation\.$|^Fuel cladding hot\.$|^The hottest cladding is above 600 °C, its limit for long operation\.$/u, read => read('CORE.claddingTemperature') >= 600], [/^The lead leaves the core at 590 °C or more\.$/u, read => read('CORE.outletTemperature') >= 590],
   [/^Part of the core was more than 20 °C above the mean before, and no lead pump, or not every one, is at full speed\.$/u, read => read('CORE.outletSpread') <= 20 && units.some(unit => read(`LP${unit}.speed`) < 0.95 * 450)],
   [/^The air dampers are (\d+) % open\.$/u, (read, [, open]) => near(Number(open), read('DMP.position')) && read('DMP.stuck') !== 1],
-  [/^The air dampers are (\d+) % open and do not follow: they were set to (\d+) % (by heat|by the springs|by a person|when the scene began)\.$/u, (read, [, open, to, who]) => near(Number(open), read('DMP.position')) && read('DMP.stuck') === 1 && near(Number(to), read('DMP.positionDemand')) && who === setter(read)],
+  [/^The air dampers are (\d+) % open and do not follow: they were set to (\d+) % (by heat|by the springs|by a person|when the session began)\.$/u, (read, [, open, to, who]) => near(Number(open), read('DMP.position')) && read('DMP.stuck') === 1 && near(Number(to), read('DMP.positionDemand')) && who === setter(read)],
   [/^With that the lead, too (cold|hot) already, (?:loses|gets) more heat than it (?:gets|loses)\.$/u, (read, [, side]) => side === 'cold' ? read('COLD.coldestLead') < 380 && read('COLD.heatSum') < 0 : read('COLD.hottestLead') > 480 && read('COLD.heatSum') > 0],
   [/^With that the lead is reckoned to get too (cold \(380 °C\)|hot \(480 °C\)) in less than 16 hours\.$/u, (read, [, side]) => side!.startsWith('cold') ? read('COLD.hoursToCold') < 16 && read('COLD.hoursToCold') < read('COLD.hoursToHot') : read('COLD.hoursToHot') < 16 && read('COLD.hoursToHot') <= read('COLD.hoursToCold')],
   [/^The air dampers are (\d+) % open, on their way to (\d+) %\.$/u, (read, [, open, to]) => near(Number(open), read('DMP.position')) && near(Number(to), read('DMP.positionDemand')) && read('DMP.stuck') !== 1],

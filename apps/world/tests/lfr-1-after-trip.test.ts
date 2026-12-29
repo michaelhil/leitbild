@@ -263,11 +263,11 @@ test('the link opens the dampers, an alarm says so until a person asks for a pos
 const damperControl = lfrControls.find((control): control is NumberControl => control.path === 'DMP.positionDemand')!
 /** What stands on the dampers' card over their number. */
 const setOnCard = (unit: Unit): string => `Set to ${unit.read('DMP.positionDemand')} % ${whoSet(damperControl, Object.fromEntries(damperControl.setBy!.map(({ path }) => [path, unit.is(path)])))}`
-test('the dampers\' card says who set them: a person, the springs, heat, or nobody since the scene began', () => {
+test('the dampers\' card says who set them: a person, the springs, heat, or nobody since the session began', () => {
   // Heat: set to 20 %, too hot for a minute, and the link lets them go.
   const hot = thirdDay({ byK: 90 })
   power(hot, true); hot.run(40)
-  expect(setOnCard(hot)).toBe('Set to 100 % when the scene began')
+  expect(setOnCard(hot)).toBe('Set to 100 % when the session began')
   dampers(hot, 20); hot.run(2); expect(setOnCard(hot)).toBe('Set to 20 % by a person')
   hot.run(70); expect(setOnCard(hot)).toBe('Set to 100 % by heat')
   // From the next press on it is a person's number, also while the lead is still too hot, and also when it is the same number.
@@ -308,7 +308,7 @@ test('the dampers\' line asks to be looked at within the procedure\'s sixteen ho
     [{ 'DMP.position': 41, 'COLD.coldestLead': 378, 'COLD.hoursToCold': 0, 'COLD.heatSum': -90 }, false, 'The air dampers are 41 % open. With that the lead, too cold already, loses more heat than it gets.'],
     // On their way they count for where they go; stuck, for where they stand.
     [{ 'DMP.position': 90, 'DMP.positionDemand': 0, 'COLD.hoursToCold': 9 }, true, 'The air dampers are 90 % open, on their way to 0 %.'],
-    [{ 'DMP.position': 90, 'DMP.positionDemand': 0, 'DMP.stuck': 1, 'COLD.hoursToCold': 9 }, false, 'The air dampers are 90 % open and do not follow: they were set to 0 % when the scene began. With that the lead is reckoned to get too cold (380 °C) in less than 16 hours.'],
+    [{ 'DMP.position': 90, 'DMP.positionDemand': 0, 'DMP.stuck': 1, 'COLD.hoursToCold': 9 }, false, 'The air dampers are 90 % open and do not follow: they were set to 0 % when the session began. With that the lead is reckoned to get too cold (380 °C) in less than 16 hours.'],
     // While the hours are not known yet, nothing is said of them.
     [{ 'DMP.position': 0, 'COLD.hoursToHot': 3 }, true, 'The air dampers are 0 % open.', 0.4], [{ 'DMP.position': 0, 'COLD.hottestLead': 484, 'COLD.heatSum': 900 }, true, 'The air dampers are 0 % open.', 0.05],
   ] as ReadonlyArray<readonly [Readonly<Record<string, number>>, boolean, string, number?]>) expect(line(put, hours)).toEqual({ text: `${text}${off}`, good })
