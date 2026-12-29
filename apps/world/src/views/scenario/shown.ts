@@ -94,6 +94,8 @@ export const linesIn = (said: Data | undefined): readonly (readonly Point[])[] =
     return [{ at: point.at, ...(name === undefined ? {} : { name }) }]
   })]
 }
+/** Whether a line may be the edge of an area: what says of itself what it `is` says so, and what does not say it is taken for one. */
+export const isAreaIn = (said: Data | undefined): boolean => isHas(said) && (said.is === undefined || said.is === 'area')
 /** The areas inside these lines, each closed; a line of fewer than three points has nothing inside it. */
 export const areasOf = (lines: ReturnType<typeof linesIn>): [number, number][][][] => lines.flatMap(points => {
   const ring = points.map(({ at }): [number, number] => [at.lon, at.lat]), first = ring[0], last = ring.at(-1)

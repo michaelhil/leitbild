@@ -7,7 +7,7 @@ import { glide } from '../glide.ts'
 import { alarmedInWords } from '../../at-a-glance.ts'
 import type { DrawingCode } from '../../drawing.ts'
 import { stateOf } from '../states.ts'
-import { onwardIn } from '../shown.ts'
+import { isAreaIn, onwardIn } from '../shown.ts'
 import { wayOn } from '../way.ts'
 
 const COLOUR = '#475467'
@@ -40,7 +40,7 @@ export const draw: DrawingCode = (ground, chosen) => {
       mark.style.setProperty('--mark', colour)
       pointer.hidden = typeof heading !== 'number'
       if (typeof heading === 'number') pointer.style.transform = `rotate(${heading}deg)`
-      way.show(line, colour, visual.filled === true), onwards.show(onwardIn(onward), colour)
+      way.show(line, colour, visual.filled === true && isAreaIn(line)), onwards.show(onwardIn(onward), colour)
     },
     aside: aside => {
       const [x, y] = aside?.by ?? [0, 0]
