@@ -133,11 +133,13 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   expect(await take(CREW)).toMatchObject({ done: true })
   expect(await act('/truck', 'steer', {}, CREW)).toMatchObject({ done: false })
   // It gets ready, and is turned to where it is to go: to the east.
-  const from = await now()
+  const from = await now(), KITCHEN = { to: 'Kitchen', lon: 11.39, lat: 59.13 }
+  // Its crew is told where that is, for the mark in their picture, though they see nothing of the call.
+  expect((await at('/truck', CREW))['goes to']).toEqual(KITCHEN)
   expect(await act('/truck', 'steer', { wheel: 0, go: 1 }, CREW)).toMatchObject({ done: true, told: expect.stringContaining('other traffic') })
   await session.pass(6)
   const ahead = await now(), metres = (ahead.at.lon - from.at.lon) * 57_260
-  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, call: '/calls/kitchen', heading: 90, lamps: ['head'] })
+  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, call: '/calls/kitchen', heading: 90, lamps: ['head'], 'goes to': KITCHEN })
   // 2.25 m/s more each second: 13.5 m/s after 6 s, some 41 m on.
   expect(ahead['goes at']).toBeCloseTo(13.5, 1); expect(metres).toBeGreaterThan(38); expect(metres).toBeLessThan(45)
   // Only the wheel is sent: it still goes faster, and turns to the left, which is to the north.
@@ -160,6 +162,7 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
   for (let time = 0; time < 200 && (await at('/truck')).does !== 'on-task'; time += 10) await session.pass(10)
   expect((await at('/calls/kitchen')).does).toBe('units there')
+  expect((await at('/truck'))['goes to'] ?? null).toBeNull()
 })
 
 test('a unit that its crew steers to the call and stops there has arrived; one that only passes it, or stops short of it, has not', async () => {

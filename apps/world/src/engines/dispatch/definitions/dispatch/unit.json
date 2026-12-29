@@ -62,6 +62,7 @@
     "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes; below 0 it backs, which only a unit that its crew steers does." },
     "heading": { "sort": "number", "unit": "deg", "means": "How it is turned, from true north: where it goes, or where it went last; steered by its crew, as they turned it. Before it was ever ordered: as it was put." },
     "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink. Its brake and reversing lamps are told only while its crew steers it" },
+    "goes to": { "sort": "data", "means": "The call, site or point it goes to now, or gets ready to go to: what it is called (\"to\") and where it lies (\"lon\", \"lat\"). Not set once it is there, on its way back, and with nowhere to go." },
     "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
     "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
     "slowed by": { "sort": "text", "means": "What on its way slows it." },
@@ -141,7 +142,7 @@
         ]
       }
     },
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } },
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to" } },
     "text": { "shows": { "label": "label", "side": "side", "does": "does", "call": "call", "arrives at": "arrives at" } },
     "panel": { "code": "unit", "shows": { "label": "label", "does": "does" } }
   },

@@ -6,6 +6,8 @@ import type { Data } from "./line.ts";
 /** Metres on the national grid; `yaw` in radians from grid east, to the left. */
 export interface Place { east: number; north: number; yaw: number }
 
+/** A place as the page's mark takes it: where alone. */
+export const flatOf = (p: Place | undefined): readonly [number, number] | undefined => p && [p.east, p.north];
 /** Which way true north lies on the grid at a place, radians from grid east. */
 export const northAt = (lon: number, lat: number): number => { const [e, n] = national(lon, lat), [e1, n1] = national(lon, lat + .001); return Math.atan2(n1 - n, e1 - e); };
 /** `at` of a look as a place on the grid; nothing where it says no `lon` and `lat`: a component that is nowhere is not drawn. */

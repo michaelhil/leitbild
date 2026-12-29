@@ -19,6 +19,8 @@ export class Goal {
     s.center.y = Math.max(0, Math.min(1, ((this.on.copy(s.position).project(world.camera).y + 1) / 2 + part - 1 + Math.max(.02, 16 / innerHeight)) / part));
     const text = says ?? written(Math.hypot(to[0] - from[0], to[1] - from[1])); if (text !== this.text) this.draw(this.text = text);
   }
+  /** Nobody goes anywhere here any more. */
+  gone() { this.sprite.visible = false; this.sprite.removeFromParent(); }
   private draw(text: string) {
     const g = this.canvas.getContext("2d")!, beam = g.createLinearGradient(0, 110, 0, H); g.clearRect(0, 0, W, H); beam.addColorStop(0, "#ffb020"); beam.addColorStop(1, "#ffb02040");
     g.fillStyle = "#1a120640"; g.fillRect(W / 2 - 13, 110, 26, H - 110); g.fillStyle = beam; g.fillRect(W / 2 - 9, 110, 18, H - 116); g.beginPath(); g.ellipse(W / 2, H - 14, 46, 12, 0, 0, 2 * Math.PI); g.fillStyle = "#ffb020b0"; g.fill();

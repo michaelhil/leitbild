@@ -181,7 +181,7 @@ test('a unit is told where to bring its load: behind its call, at another site i
   for (let time = 0; time < 2_000 && (await at(AMB)).does !== 'transporting'; time += 10) await session.pass(10)
   expect(await at(AMB)).toMatchObject({ does: 'transporting', site: POST })
   await bring(CLINIC)
-  expect(await at(AMB)).toMatchObject({ does: 'transporting', site: CLINIC })
+  expect(await at(AMB)).toMatchObject({ does: 'transporting', site: CLINIC, 'goes to': { lon: expect.any(Number), lat: expect.any(Number) } })
   expect((await now()).sites.find(({ name }) => name === CLINIC)!.comes.map(({ label }) => label)).toEqual(['A4'])
   // Closed for arrivals, the clinic sends it elsewhere, and is offered no more.
   expect(await act(CLINIC, 'close for arrivals')).toMatchObject({ done: true })

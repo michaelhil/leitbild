@@ -523,7 +523,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. You see the cars near you, but they do not see you, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. Stop it at its call, and it has arrived. Take your hands off for ten seconds before that, or leave the role, and it drives there by itself from where it is."
+            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. Where it is sent, a tall yellow mark stands at the place. You see the cars near you, but they do not see you, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. Stop it at its call, and it has arrived. Take your hands off for ten seconds before that, or leave the role, and it drives there by itself from where it is."
           }
         }
       }

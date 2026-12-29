@@ -21,6 +21,6 @@
     }
   },
   "visuals": {
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } }
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to", "near": "near" } }
   }
 }

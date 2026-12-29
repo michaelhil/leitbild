@@ -19,6 +19,8 @@ with its own houses. The engine on the server alone decides where everything is.
   component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
   ashore who watches a ferry come in. Where the visual of a component says a `seat`, the eye on board is there, and a role inside it begins there; one
   that goes stern first (`astern`) is seen from the seat at its other end.
+  Where the visual of a component shows where that goes (`goes to`), the page's tall mark stands at the place with how far it is still; so it does
+  for whoever drives it.
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
   page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). Where the train's visual binds a hand that stays where it is put to an action
   (`"hands": {"handle": …}`) and the role may request it (its cab), the handle is in the person's hands: W and S a step for each press; held, they
