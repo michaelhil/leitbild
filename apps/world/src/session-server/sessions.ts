@@ -59,6 +59,8 @@ type Known = {
   stuck?: Session | undefined
   /** It is there: not one that still waits for its turn to begin. */
   isThere?: boolean
+  /** Its turn to begin has come: from then on it has a place, also while it still begins beside others. */
+  hasTurn?: boolean
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
   busy: number; readonly open: Set<AbortSignal>
   /** When it was last written, went on or started, and when it last kept itself or did so; as what it was last written, and whether it is written now while it runs. */
@@ -221,7 +223,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
   /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start. */
   const tooMany = async (one: Known, scenario: string): Promise<Refused | undefined> => {
-    const besides = held().filter(other => other !== one), others = besides.length
+    // One that still waits for its turn to begin has no place yet: else two that come at once would each be refused for the other.
+    const besides = held().filter(other => other !== one && other.hasTurn === true), others = besides.length
     if (others >= limits.running) return full()
     // One that wakes takes what the scenario takes that it was started from.
     const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
@@ -256,12 +259,14 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return did
   }
   const begin = (one: Known, who: Proven, scenario: string, isNew = false): ReturnType<typeof startSession> => {
+    one.isThere = one.hasTurn = false
     // The next begins once all its engines have started and its memory is in use: what they request then holds up the start of no other. Where that takes long, what it
     // is to take is counted, and the next does not wait for it.
     let goesOn = (): void => undefined, notLong = (): void => undefined
     const next = new Promise<void>(tell => { goesOn = tell }), isThere = (): void => { notLong(), one.counts = 0; goesOn() }, began = lastBegan.then(async () => {
       const full = await tooMany(one, scenario), not = full !== undefined && await giveWay(one, isNew) ? await tooMany(one, scenario) : full
       if (not !== undefined) return { answer: not }
+      one.hasTurn = true
       notLong = given.after(limits.beginsAlone, () => { one.counts = one.willTake; goesOn() })
       return beginNow(one, who, scenario, isThere).finally(() => { isThere(), takes.hasBegun(one.name) })
     })
@@ -270,13 +275,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
   const beginNow = async (one: Known, who: Proven, scenario: string, hasBegun: () => void): ReturnType<typeof startSession> => {
     const { name } = one, logs = given.logs(name)
-    one.last = undefined, one.isThere = false
+    one.last = undefined
     const started = await startSession({
       definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
-    one.writtenAt = one.keptAt = one.passedTo = one.came = now(), one.isThere = started.session !== undefined
+    one.writtenAt = one.keptAt = one.passedTo = one.came = now(), one.isThere = one.hasTurn = started.session !== undefined
     return started
   }
 
