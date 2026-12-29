@@ -41,7 +41,7 @@ const inPlant = (): { readonly [name: string]: Use } => definitionNamed('lead-pl
 
 test('every alarm and trip is about a part of the plant: the one its rule judges, or the one the table says to look at first', () => {
   const all = Object.values({ ...definitionNamed('lead-plant/alarms').contains, ...definitionNamed('lead-plant/protection').contains }) as readonly Use[], there = inPlant()
-  expect(all.length).toBe(alarmRules(compileLfr('unit')).length); expect(all.length).toBe(180)
+  expect(all.length).toBe(alarmRules(compileLfr('unit')).length); expect(all.length).toBe(192)
   expect(all.filter(({ parameters }) => !(String(parameters!.about).replace('../plant/', '') in there)).map(({ parameters }) => parameters!.alarm)).toEqual([])
   // Those whose rule judges several parts, each with the one to look at first.
   const about = new Map(all.map(({ parameters }) => [String(parameters!.alarm), parameters!.about]))
@@ -97,7 +97,7 @@ test('a unit begins at full power and runs; every control of the plant is an act
     if (!offered.has(part)) offered.set(part, (await look(part)).seen['may be requested']!)
     expect(offered.get(part), control.path).toContain(actionOf(control))
   }
-  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([61, 61])
+  expect([lfrControls.length, [...offered.values()].flat().length]).toEqual([64, 64])
 }, 30_000)
 
 test('an order shows at once and acts when time passes; one that is only tried leaves nothing; a refusal is the plant\'s own sentence', async () => {
@@ -279,7 +279,7 @@ test('what another edition of the plant left is refused, and the unit stands and
     await definitions.write(again)
     return (await start(definitions, again.name, name)).look('/')
   }
-  expect(await begin({ ...own.carried, plantVersion: '0'.repeat(64) }, 'try-2')).toMatchObject({ done: true, faults: [{ component: unit, why: expect.stringContaining('another edition of the lead-cooled plant') }] })
+  expect(await begin({ ...own.carried, plantVersion: '0'.repeat(64) }, 'try-2')).toMatchObject({ done: true, faults: [{ component: unit, why: expect.stringContaining('another edition of the lead-cooled plant, and is not converted: start the scenario anew') }] })
   expect(await begin(own.carried, 'try-3')).not.toHaveProperty('faults')
 }, 30_000)
 

@@ -14,12 +14,12 @@ import { doneIn, readWork, stepWork } from './work.ts'
 /** Orders as the unit starts: everything runs, every controller is automatic, nothing is asked of the protection. */
 export const startingOrders: Readonly<Record<string, number | boolean>> = {
   'CORE.flowAutomatic': true, 'CORE.flowDemand': 100, 'CORE.rodsAutomatic': true, 'CORE.rodsFollowB': false, 'CORE.inletFromBottom': false, 'CORE.rodDemand': 60, 'RODS.draw': false, 'FP.feedAutomatic': true, 'FP.feedDemand': 100,
-  'TG.trip': false, 'TG.tripOrder': false, 'TG.loadDemand': valueOf('grossPowerMw'), 'TG.loadSetByTrip': false, 'TG.loadSetByPerson': false, 'TOP.steamLost': false, 'COND.seaWaterLost': false, 'COND.makeUpAutomatic': true, 'COND.makeUpRun': false, 'SP.aFails': false, 'CP.oneFails': false,
+  'TG.trip': false, 'TG.tripOrder': false, 'TG.loadDemand': valueOf('grossPowerMw'), 'TG.loadSetByTrip': false, 'TG.loadSetByPerson': false, 'TOP.steamLost': false, 'COND.seaWaterLost': false, 'COND.makeUpAutomatic': true, 'COND.makeUpRun': false, 'COND.makeUpPumpFails': false, 'SP.aFails': false, 'CP.oneFails': false,
   'DMP.positionDemand': 100, 'VESSEL.heatersAutomatic': true, 'VESSEL.heaterDemand': 100, 'VESSEL.argonLost': false, 'VESSEL.argonValveSticks': false, 'VESSEL.moistureDrifts': false, 'VESSEL.heatersLost': false, 'DMP.openedByHeat': false, 'DMP.openedBySprings': false, 'DMP.setByPerson': false, 'DMP.fallenShut': false, 'GRID.lost': false,
   'OX.dosersAutomatic': true, 'OX.doserDemand': 0, 'OX.hydrogen': false, 'OX.airLeak': false, 'CORE.slagLoosens': false, 'CORE.outletAReadsLow': false, 'CORE.outletBReadsHigh': false, 'CORE.inletReadsLow': false, 'COLD.bottomReadsHigh': false, 'CORE.outletASilent': false, 'CORE.outletBSilent': false, 'CORE.inletSilent': false, 'COLD.bottomSilent': false, 'COLD.vesselLeaks': false, 'OX.sensorDrifts': false, 'DGA.start': false, 'DGB.start': false, 'DGA.stop': false, 'DGB.stop': false, 'DGA.fails': false, 'DGB.fails': false, 'GCB.automatic': true, 'GCB.close': false, 'GCB.open': false,
   'PROT.manualTrip': false, 'CORE.tripOrder': false,
   ...Object.fromEntries(repairs.map(({ order }) => [order, false])),
-  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100], [`LP${unit}.seizes`, false]])),
+  ...Object.fromEntries(units.flatMap(unit => [[`SG${unit}.isolate`, false], [`SG${unit}.feedValveSticks`, false], [`SG${unit}.steamValveSticks`, false], [`SG${unit}.staysOpen`, false], [`SG${unit}.safetyValveSticks`, false], [`SG${unit}.tubeLeaks`, false], [`SG${unit}.tubeBroken`, false], [`SG${unit}.tubeBreak`, false], [`LP${unit}.run`, true], [`LP${unit}.speedDemand`, 100], [`LP${unit}.seizes`, false]])),
 }
 
 /** One step, with each half's heat account of it. */
@@ -30,8 +30,11 @@ export const stepBooked = (state: PhysicsState, orders: Orders, seconds: number)
   const primary = heatPrimary(flowing, orders, given, steam.back, seconds)
   const work = stepWork(state.work, orders, seconds)
   // Full bottles are connected: that is all the work on them does. The argon has no part in the heat account.
-  const withBottles = doneIn(state.work, work).includes('argonBottles') ? { ...primary.state, gas: { ...primary.state.gas, storeKg: valueOf('argonStoreKg') } } : primary.state
-  return { state: { primary: withBottles, steam: steam.state, work }, books: { primary: primary.book, steam: steam.book } }
+  const done = doneIn(state.work, work)
+  const withBottles = done.includes('argonBottles') ? { ...primary.state, gas: { ...primary.state.gas, storeKg: valueOf('argonStoreKg') } } : primary.state
+  // The tank of make-up water is connected: from now on it fills by itself, until it is full (steam.ts).
+  const withWater = done.includes('makeUpTank') ? { ...steam.state, makeUp: { ...steam.state.makeUp, fills: true } } : steam.state
+  return { state: { primary: withBottles, steam: withWater, work }, books: { primary: primary.book, steam: steam.book } }
 }
 export const stepPlant = (state: PhysicsState, orders: Orders, seconds: number): PhysicsState => stepBooked(state, orders, seconds).state
 

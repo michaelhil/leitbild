@@ -41,7 +41,7 @@ const begin = async (read: Read): Promise<LfrUnit> => {
   const { variables, parameters } = read.component(read.engine)!, plant = compileLfr(ID), start = String(parameters.start)
   if (variables.carried) {
     const kept = unitSaveSchema.safeParse(variables.carried)
-    if (!kept.success || kept.data.plantVersion !== plantVersion(plant)) throw new Error('What was kept is of another edition of the lead-cooled plant, and is not converted')
+    if (!kept.success || kept.data.plantVersion !== plantVersion(plant)) throw new Error('What was kept is of another edition of the lead-cooled plant, and is not converted: start the scenario anew')
     return createLfrUnit({ plant, sceneId: ID as never, saved: kept.data })
   }
   if (start === 'full-power') return createLfrUnit({ plant, sceneId: ID as never })

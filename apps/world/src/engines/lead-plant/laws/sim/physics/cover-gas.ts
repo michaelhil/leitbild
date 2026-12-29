@@ -4,7 +4,8 @@ import { valueOf } from '../../plant/values.ts'
 // The argon between the lead and the lid, and where it goes when a steam generator tube breaks: two bursting discs, each
 // with its pipe into one tank of water, which condenses the steam and lets the argon out through a filter. The gas is one
 // room of one temperature. Left out: the first shock beside the break, blown lead, layers in the gas, water on cold walls.
-// A tank whose water boils condenses no more: the steam that still comes blows off to the air by the same vent and filter.
+// A tank whose water boils condenses no more: the steam that still comes blows off to the air by the same vent and filter, and
+// its heat boils water away with it, down to the ends of the pipes. Gas that stands over what the lid holds blows out at its seals.
 
 const amount = z.number().nonnegative()
 export const gasSchema = z.object({
@@ -17,6 +18,8 @@ export const gasSchema = z.object({
   reliefKgPerS: amount,
   /** What came in from the room since the start, kg of air. */
   airKg: amount,
+  /** What blew out at the seals of the lid since the start, into the room over it, kg of gas. */
+  lidKg: amount,
   discsBurst: z.array(z.boolean()).length(2),
   /** What the monitors read, which follow the gas slowly. */
   moisturePpm: amount, hydrogenPpm: amount, nitrogenPpm: amount,
@@ -79,8 +82,11 @@ const areaOf = (bore: number): number => Math.PI / 4 * bore ** 2
 const pipeM2 = areaOf(valueOf('ventPipeM')), tankVentM2 = areaOf(valueOf('tankVentM'))
 /** The flap that lets the tank's gas back, so that water does not climb the pipe. */
 const flapM2 = areaOf(0.08)
-/** The pipe ends 0.6 m under the water. */
-const waterOverPipePa = 6_000
+/** The pipes end 0.6 m under the water the tank holds at the start. Water that boils away leaves less over them, down to none; more than at the start is left out. */
+const fullWaterOverPipePa = 6_000, overPipesKg = 1_000 * valueOf('reliefWaterOverPipesM3'), pipeEndKg = 1_000 * valueOf('reliefWaterM3') - overPipesKg
+const waterOverPipePa = ({ waterKg }: CoverGas['tank']): number => fullWaterOverPipePa * Math.min(1, Math.max(0, (waterKg - pipeEndKg) / overPipesKg))
+/** The ends of the pipes stand free: what comes through them no longer passes through water. */
+const pipesFree = ({ waterKg }: CoverGas['tank']): boolean => waterKg <= pipeEndKg
 /** Gas through a pipe, kg/s: its loss is given in heads of its speed. */
 const pipeKgPerS = (m2: number, heads: number, highPa: number, lowPa: number, kgPerMol: number, celsius: number): number =>
   highPa <= lowPa ? 0 : m2 * Math.sqrt((highPa ** 2 - lowPa ** 2) / (gasConstant / kgPerMol * (celsius + kelvin) * (heads + 2 * Math.log(highPa / lowPa))))
@@ -88,16 +94,20 @@ const tankGasM3 = (waterKg: number): number => valueOf('reliefTankM3') - waterKg
 export const tankPa = ({ waterKg, waterC, gasMol }: CoverGas['tank']): number => gasMol * gasConstant * (waterC + kelvin) / tankGasM3(waterKg)
 /** Where the water of the tank boils, and whether it does: just under it, since the air of the room cools it a little in every step. */
 const boilsC = valueOf('reliefTankBoilsC'), boils = ({ waterC }: CoverGas['tank']): boolean => waterC > boilsC - 0.01
+/** What a kilogram of the tank's water takes to boil away once it is at boiling, kJ: steam of that temperature over water of that temperature, as the tank reckons both. */
+const boilAwayKj = 2_501 + 1.9 * boilsC - 4.19 * boilsC
 /**
  * Steam into the water of the tank, with the heat it gives as it condenses: the water warms, up to boiling and no further.
- * The steam that would warm it beyond that passes through uncondensed, into the gas of the tank, whose vent lets it out to the air.
+ * What heat is left then boils water away: more steam leaves the water than would have warmed it further, into the gas of the tank, whose vent lets it
+ * out to the air. Hot steam through boiling water so takes water with it, until the ends of the pipes stand free. From then on as much leaves as comes:
+ * the steam passes, and keeps the water at the ends of the pipes at boiling for as long as it comes.
  */
 const condense = (tank: CoverGas['tank'], steamKg: number, kj: number): { readonly waterKg: number; readonly waterC: number; readonly passedMol: number } => {
   const waterKg = tank.waterKg + steamKg, waterC = tank.waterC + kj / (waterKg * 4.19)
   if (waterC <= boilsC) return { waterKg, waterC, passedMol: 0 }
-  // Of the heat, the share that brings the water to boiling; of the steam, the same share stays as water.
-  const stays = Math.max(0, (boilsC - tank.waterC) * tank.waterKg * 4.19 / (kj - steamKg * 4.19 * (boilsC - tank.waterC)))
-  return { waterKg: tank.waterKg + stays * steamKg, waterC: boilsC, passedMol: (1 - stays) * steamKg * 1_000 / steamG }
+  // The heat that all of it at boiling cannot hold leaves as steam of that temperature. No more water goes than stands over the ends of the pipes.
+  const leavesKg = Math.min((kj - (boilsC - tank.waterC) * waterKg * 4.19) / boilAwayKj, waterKg - pipeEndKg)
+  return { waterKg: waterKg - leavesKg, waterC: boilsC, passedMol: leavesKg * 1_000 / steamG }
 }
 
 /** Full power, steady. */
@@ -105,7 +115,7 @@ export const startGas = (hotC: number, coldC: number): CoverGas => {
   const gasC = gasTemperature(hotC, coldC), all = valueOf('coverGasMpa') * 1e6 * valueOf('coverGasM3') / (gasConstant * (gasC + kelvin)), waterKg = valueOf('reliefWaterM3') * 1_000, waterC = roomC
   return {
     argonMol: all * (1 - 25e-6), steamMol: all * 20e-6, hydrogenMol: all * usualHydrogenPpm * 1e-6, nitrogenMol: 0, gasC, storeKg: valueOf('argonStoreKg'), supplyGPerS: 0, ventGPerS: 0, reliefKgPerS: 0, airKg: 0,
-    discsBurst: [false, false], moistureOffPpm: 0, moisturePpm: 20, hydrogenPpm: usualHydrogenPpm, nitrogenPpm: 0, tank: { waterKg, waterC, gasMol: roomPa * tankGasM3(waterKg) / (gasConstant * (waterC + kelvin)) },
+    lidKg: 0, discsBurst: [false, false], moistureOffPpm: 0, moisturePpm: 20, hydrogenPpm: usualHydrogenPpm, nitrogenPpm: 0, tank: { waterKg, waterC, gasMol: roomPa * tankGasM3(waterKg) / (gasConstant * (waterC + kelvin)) },
   }
 }
 
@@ -126,12 +136,14 @@ export interface GasTask {
   readonly supply?: number; readonly vent?: number
 }
 
+/** The gas of the tank is steam: its water boils, or what comes passes over it. */
+const steams = (tank: CoverGas['tank']): boolean => boils(tank) || pipesFree(tank)
 /**
  * What leaves the tank by its vent and filter to the room in so many seconds, mol: never more than half of what would level the two pressures.
- * It is reckoned as argon. While the water boils it is steam, which is lighter and passes the faster.
+ * It is reckoned as argon. While the water boils, or the ends of the pipes stand free, it is steam, which is lighter and passes the faster.
  */
 const blownOff = (tank: CoverGas['tank'], seconds: number): number => {
-  const inTankPa = tankPa(tank), kgPerMol = (boils(tank) ? steamG : argonG) / 1_000
+  const inTankPa = tankPa(tank), kgPerMol = (steams(tank) ? steamG : argonG) / 1_000
   return Math.min(pipeKgPerS(tankVentM2, 10, inTankPa, roomPa, kgPerMol, tank.waterC) / kgPerMol * seconds, 0.5 * Math.max(0, inTankPa - roomPa) * (tank.gasMol / inTankPa))
 }
 
@@ -145,7 +157,7 @@ const relieve = (gas: CoverGas, meanLeadC: number, leftM3: number, seconds: numb
     // Never more than what would level the two pressures: a pipe does not pump.
     const levels = (overPa: number, molPerPa: number): number => 0.5 * Math.max(0, overPa) * molPerPa
     const molPerPa = all / pa, tankMolPerPa = tank.gasMol / inTankPa
-    const out = Math.min(open * pipeKgPerS(pipeM2, 6, pa, inTankPa + waterOverPipePa, kgPerMol, gasC) / kgPerMol * s, levels(pa - inTankPa - waterOverPipePa, molPerPa))
+    const overPipePa = waterOverPipePa(tank), out = Math.min(open * pipeKgPerS(pipeM2, 6, pa, inTankPa + overPipePa, kgPerMol, gasC) / kgPerMol * s, levels(pa - inTankPa - overPipePa, molPerPa))
     const back = Math.min(open * pipeKgPerS(flapM2, 3, inTankPa, pa, argonG / 1_000, tank.waterC) / (argonG / 1_000) * s, levels(inTankPa - pa, Math.min(molPerPa, tankMolPerPa)))
     const away = blownOff(tank, s)
     // The room's air comes back in the same way.
@@ -193,8 +205,8 @@ export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGa
   const mixedPa = pressurePa(mixed, task.meanLeadC, leftM3), discsBurst = mixed.discsBurst.map((burst, disc) => burst || mixedPa > discsPa[disc]!)
   const vented = discsBurst.includes(true) ? relieve({ ...mixed, discsBurst }, task.meanLeadC, leftM3, seconds) : mixed, filled = emptied(vented.tank, task, seconds)
   // With the discs whole nothing moves the gas of the tank, until its water boils: then the steam of emptied units blows off too.
-  const gas = { ...vented, tank: cooled(discsBurst.includes(true) || !boils(filled) ? filled : { ...filled, gasMol: filled.gasMol - blownOff(filled, seconds) }, seconds) }
-  endWhereItBreaks(gas, task.meanLeadC, leftM3)
+  const kept = { ...vented, tank: cooled(discsBurst.includes(true) || !steams(filled) ? filled : { ...filled, gasMol: filled.gasMol - blownOff(filled, seconds) }, seconds) }
+  const gas = blownAtLid(kept, task.meanLeadC, leftM3, seconds)
   const mol = allMol(gas), follows = seconds / (valueOf('gasMonitorLagS') + seconds)
   return {
     ...gas,
@@ -204,7 +216,15 @@ export const stepGas = (from: CoverGas, task: GasTask, seconds: number): CoverGa
   }
 }
 
-const endWhereItBreaks = (gas: CoverGas, meanLeadC: number, leftM3: number): void => {
-  const mpa = gasMpa(gas, meanLeadC, leftM3)
-  if (mpa > 0.25) throw new Error(`The gas over the lead has reached ${(mpa * 10).toFixed(1)} bar. The seals of the lid are not known to hold that, and the calculation ends here`)
+/**
+ * Over what the seals of the lid hold they lift outward, and gas blows into the room over the lid, the faster the higher it stands: never more in a step than
+ * half of what would bring it back there. It takes every kind of the gas alike. Below that pressure the seals sit again.
+ */
+const lidHoldsPa = 1e6 * valueOf('lidHoldsMpa'), lidBlowsMolPerSBar = valueOf('lidBlowsMolPerSBar')
+const blownAtLid = (gas: CoverGas, meanLeadC: number, leftM3: number, seconds: number): CoverGas => {
+  const pa = pressurePa(gas, meanLeadC, leftM3), overPa = pa - lidHoldsPa
+  if (overPa <= 0) return gas
+  const { argonMol, steamMol, hydrogenMol, nitrogenMol } = gas, all = allMol(gas), out = Math.min(lidBlowsMolPerSBar * overPa / 1e5 * seconds, 0.5 * overPa * all / pa), share = 1 - out / all
+  const kgPerMol = (argonMol * argonG + steamMol * steamG + hydrogenMol * 2 + nitrogenMol * nitrogenG) / all / 1_000
+  return { ...gas, argonMol: argonMol * share, steamMol: steamMol * share, hydrogenMol: hydrogenMol * share, nitrogenMol: nitrogenMol * share, lidKg: gas.lidKg + out * kgPerMol }
 }

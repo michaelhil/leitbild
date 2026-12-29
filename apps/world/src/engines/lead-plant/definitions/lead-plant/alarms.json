@@ -534,6 +534,38 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-tube-broken-8", "label": "SG 8 tube broken", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/sg8" }
     },
+    "alarm-steam-valve-1": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-1", "label": "SG 1 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg1" }
+    },
+    "alarm-steam-valve-2": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-2", "label": "SG 2 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg2" }
+    },
+    "alarm-steam-valve-3": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-3", "label": "SG 3 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg3" }
+    },
+    "alarm-steam-valve-4": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-4", "label": "SG 4 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg4" }
+    },
+    "alarm-steam-valve-5": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-5", "label": "SG 5 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg5" }
+    },
+    "alarm-steam-valve-6": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-6", "label": "SG 6 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg6" }
+    },
+    "alarm-steam-valve-7": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-7", "label": "SG 7 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg7" }
+    },
+    "alarm-steam-valve-8": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-steam-valve-8", "label": "SG 8 steam valve stuck", "priority": "warning", "part of": "Water and steam", "about": "../plant/sg8" }
+    },
     "alarm-gas-low": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-gas-low", "label": "Gas pressure low", "priority": "caution", "part of": "Gas over the lead", "about": "../plant/vessel" }
@@ -554,6 +586,10 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-disc", "label": "Bursting disc open", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/rt" }
     },
+    "alarm-lid-blew": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-lid-blew", "label": "Gas blew out at the lid", "priority": "warning", "part of": "Gas over the lead", "about": "../plant/vessel" }
+    },
     "alarm-relief-tank-warm": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-relief-tank-warm", "label": "Relief tank warm", "priority": "caution", "part of": "Water and steam", "about": "../plant/rt" }
@@ -565,6 +601,10 @@
     "alarm-relief-tank-boils": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-relief-tank-boils", "label": "Relief tank boils", "priority": "warning", "part of": "Water and steam", "about": "../plant/rt" }
+    },
+    "alarm-relief-tank-low": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-relief-tank-low", "label": "Relief tank: water low", "priority": "warning", "part of": "Water and steam", "about": "../plant/rt" }
     },
     "alarm-dampers": {
       "of": "lead-plant/alarm",
@@ -640,6 +680,10 @@
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-safety-valve", "label": "Safety valve open", "priority": "warning", "part of": "Water and steam", "about": "../plant/hdr" }
     },
+    "alarm-line-water": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-line-water", "label": "Water in the steam line", "priority": "warning", "part of": "Water and steam", "about": "../plant/hdr" }
+    },
     "alarm-feedwater-cold": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-feedwater-cold", "label": "Feedwater getting cold", "priority": "caution", "part of": "Water and steam", "about": "../plant/top" }
@@ -673,6 +717,10 @@
     "alarm-make-up": {
       "of": "lead-plant/alarm",
       "parameters": { "alarm": "alarm-make-up", "label": "Make-up pump runs", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
+    },
+    "alarm-make-up-pump": {
+      "of": "lead-plant/alarm",
+      "parameters": { "alarm": "alarm-make-up-pump", "label": "Make-up pump does not run", "priority": "caution", "part of": "Water and steam", "about": "../plant/cond" }
     },
     "alarm-make-up-low": {
       "of": "lead-plant/alarm",

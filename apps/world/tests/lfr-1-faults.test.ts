@@ -5,6 +5,7 @@ import { formatQuantity } from '../src/engines/lead-plant/laws/plant-kit.ts'
 import { followsFrom } from '../src/engines/lead-plant/laws/plant/automation.ts'
 import { units } from '../src/engines/lead-plant/laws/plant/graph.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
+import { boilingAt } from '../src/engines/lead-plant/laws/sim/physics/steam-properties.ts'
 import { lfrEvents, type LfrEvent, type LfrEventId } from '../src/engines/lead-plant/laws/model.ts'
 import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { unitSaveSchema } from '../src/engines/lead-plant/laws/sim/saves.ts'
@@ -102,7 +103,7 @@ test('without argon after a trip a leaking seal has the same alarm, and with no 
 
 test('every event that can be taken back is watched, and the two whose line once said "Over:" while the fault stood no longer do', () => {
   // The second button of such an event puts the same orders the other way. All of them are watched in lfr-1.long.ts.
-  const taken = lfrEvents.filter(({ id }) => { const orders = id === 'tube-leaks' ? [{ value: true }] : eventOrders(path => !/^(?:CORE\.(?:outlet|inlet|shutDown|starting)|COLD\.bottom)/u.test(path), id, ''); return orders.every(({ value }) => value === false) && !id.startsWith('lead-pump') && id !== 'all-lead-pumps-stop' }).map(({ id }) => id)
+  const taken = lfrEvents.filter(({ id }) => { const orders = id === 'tube-leaks' || id === 'steam-valve-sticks' ? [{ value: true }] : eventOrders(path => !/^(?:CORE\.(?:outlet|inlet|shutDown|starting)|COLD\.bottom)/u.test(path), id, ''); return orders.every(({ value }) => value === false) && !id.startsWith('lead-pump') && id !== 'all-lead-pumps-stop' }).map(({ id }) => id)
   expect([...new Set(wayBack.map(({ back }) => back))].sort()).toEqual([...taken].sort())
   // The instructor's window shows each fault once, in its group, with the same way back beside it.
   const events: ReadonlyArray<LfrEvent> = lfrEvents
@@ -126,19 +127,85 @@ test('an hour at full power, after a trip and after a broken tube: no air in the
   }
 }, 120_000)
 
-test('a feedwater valve sticks open and all lead pumps are lost: the plant goes on, and only without its own isolation the steam line fills with water, which ends the calculation in words', () => {
-  const run = (staysOpen: boolean) => {
+test('a feedwater valve sticks open and all lead pumps are lost: with its own isolation the plant goes on, and without it water comes down the steam line, the drains take it, and the plant goes on until a person isolates the unit', () => {
+  const begin = (staysOpen: boolean) => {
     const unit = operate()
     unit.order('SG1.staysOpen', staysOpen); unit.order('SG1.feedValveSticks', true)
     unit.run(5)
     for (let pump = 1; pump <= 8; pump++) unit.order(`LP${pump}.run`, false)
-    unit.run(2_700)
     return unit
   }
-  const unit = run(false)
-  expect(unit.firstCause()).toBe('Lead pumps slow'); within(unit.read('HDR.pressure'), 16.6, 0.4); expect(unit.read('SG1.frozenShut')).toBe(0)
-  // One unit's stuck feedwater, at least 10 kg/s and up to 35 as the pressure falls, fills the 5 m³ of the steam line and all the cold steam in the condenser's way within the hour.
-  expect(() => run(true)).toThrow('The main steam line has filled with water')
+  const watched = (unit: ReturnType<typeof operate>, seconds: number) => {
+    let second = 0, alarmAt = 0, overAt = 0, mostDrain = 0
+    unit.run(seconds, () => {
+      second++
+      const said = unit.alarms().includes('Water in the steam line')
+      if (alarmAt === 0 && said) alarmAt = second
+      if (alarmAt > 0 && overAt === 0 && !said) overAt = second
+      mostDrain = Math.max(mostDrain, unit.read('HDR.drainFlow'))
+    })
+    return { alarmAt, overAt, mostDrain }
+  }
+  // With its own isolation no water reaches the line: no drain opens, and nothing is said of it.
+  const own = begin(false), quiet = watched(own, 2_700)
+  expect(own.firstCause()).toBe('Lead pumps slow'); within(own.read('HDR.pressure'), 16.6, 0.4); expect(own.read('SG1.frozenShut')).toBe(0)
+  expect(quiet).toEqual({ alarmAt: 0, overAt: 0, mostDrain: 0 })
+
+  // Without it, and nobody acting. The calculation once ended here after 2,262 s, with the line full. Reckoned before the run:
+  // The alarm: 3 % of the line's 5 m³ are 150 l, 86 kg of water at 350 °C (575 kg/m³). SG 1 sends 11 kg/s from its own alarm at about 22 s on, so not
+  // before 22 + 86 / 11 = 30 s; the 250 kg of steam in the line cool to boiling first, so later than that, and within three minutes.
+  // Settled: the stuck valve stands where it passed 9.69 kg/s across 18.2 - 16.8 = 1.4 MPa. With no pressure left behind it, it has 17.5 - 1.4 = 16.1 MPa
+  // across it: 9.69 x (16.1 / 1.4)^0.5 = 33 kg/s, and a little more through tubes that hold water alone: 31 to 37 kg/s. Turbine, bypass and top heater are
+  // shut, so all of it leaves by the drains, which stand open by the water: 2 % + 23 % x 33 / 90 = 10.4 %. The line is far from full.
+  const left = begin(true), alone = watched(left, 2_700)
+  expect(alone.alarmAt).toBeGreaterThan(30); expect(alone.alarmAt).toBeLessThan(180); expect(alone.overAt).toBe(0)
+  expect(left.alarms()).toContain('SG 1 sends water'); expect(left.alarms()).toContain('Turbine tripped')
+  within(left.read('SG1.feedFlow'), 34, 3); within(left.read('HDR.drainFlow'), left.read('SG1.feedFlow'), 0.5)
+  within(left.read('HDR.waterInLine'), valueOf('steamLineDrainsOpenPercent') + (valueOf('steamLineDrainsWidePercent') - valueOf('steamLineDrainsOpenPercent')) * left.read('HDR.drainFlow') / valueOf('steamLineDrainKgPerS'), 0.05)
+  expect(left.read('HDR.waterInLine')).toBeLessThan(12)
+
+  // A person isolates SG 1 by hand five minutes in, as the alarm says. Steam and feedwater shut together within 2 s. The drains then empty the line down
+  // to their pots: from 4.8 % (2 + 23 x 11 / 90) to 3 % are 1.8 % of 5 m³, 52 kg, at 11 kg/s falling to 4 kg/s: some 8 s, so the alarm is over within half a minute.
+  // The unit is blown down into the relief tank to what the lead around its tubes presses, 0.4 MPa; the other seven keep their steam.
+  const helped = begin(true), before = watched(helped, 300)
+  expect(before.alarmAt).toBe(alone.alarmAt); expect(before.overAt).toBe(0)
+  helped.order('SG1.isolate', true)
+  const after = watched(helped, 600)
+  expect(after.alarmAt).toBeLessThanOrEqual(1); expect(after.overAt).toBeGreaterThan(0); expect(after.overAt).toBeLessThan(30)
+  expect(helped.is('SG1.isolated')).toBe(true); within(helped.read('SG1.pressure'), 0.4, 0.05); expect(helped.read('HDR.pressure')).toBeGreaterThan(16)
+  expect(helped.read('HDR.waterInLine')).toBeLessThan(valueOf('steamLineWaterPercent')); expect(helped.read('HDR.drainFlow')).toBeLessThan(1)
+
+  // Isolated late, twenty minutes in, the unit is full of water at 179 °C that boils where it stands. This once ended the calculation about three minutes on. It holds 0.26 m³
+  // at 886 kg/m³, 230 kg, and at 1 MPa its blow-down passes 9.5 x (1.0 - 0.4) / 16.1 = 0.35 kg/s: empty after 230 / 0.35 = 660 s, and down to the 0.4 MPa of the lead around its tubes.
+  const late = begin(true)
+  late.run(1_200); late.order('SG1.isolate', true); late.run(1_200)
+  expect(late.is('SG1.isolated')).toBe(true); within(late.read('SG1.pressure'), 0.4, 0.05); expect(late.read('HDR.waterInLine')).toBeLessThan(valueOf('steamLineWaterPercent'))
+}, 120_000)
+
+test('water in the steam line trips the turbine and holds its reset while it stands; after a reactor trip, a turbine trip and a lost grid no water stands there and nothing is said', () => {
+  for (const path of ['PROT.manualTrip', 'TG.trip', 'GRID.lost'] as const) {
+    const unit = operate()
+    unit.order(path, true)
+    let mostDrain = 0, said = false, held = false
+    unit.run(900, () => {
+      mostDrain = Math.max(mostDrain, unit.read('HDR.drainFlow')); said ||= unit.alarms().includes('Water in the steam line'); held ||= unit.resetRefused()?.includes('water in the steam line') === true
+    })
+    expect({ path, mostDrain, said, held }).toEqual({ path, mostDrain: 0, said: false, held: false })
+  }
+  // Water laid into the line at full power, the turbine on line: a tenth of its 5 m³, 0.5 m³ of boiling water (288 kg at 165 bar) under 4.5 m³ of steam (510 kg).
+  const first = operate()
+  first.run(5)
+  const save = first.save(), header = save.physics.steam.cycle.header, boiling = boilingAt(header.mpa), waterKg = 0.5 / boiling.waterV, steamKg = 4.5 / boiling.steamV
+  within(waterKg, 288, 3); within(steamKg, 510, 5)
+  const wet = operate({ ...save, physics: { ...save.physics, steam: { ...save.physics.steam, cycle: { ...save.physics.steam.cycle, header: { kg: waterKg + steamKg, kj: waterKg * boiling.waterH + steamKg * boiling.steamH - 5 * header.mpa * 1_000, mpa: header.mpa } } } } })
+  wet.run(1)
+  expect(wet.alarms()).toContain('Turbine tripped'); expect(wet.resetRefused()).toBe('"Turbine trip: water in the steam line" still stands'); expect(wet.read('HDR.drainFlow')).toBeGreaterThan(0)
+  // The eight units send 77.5 kg/s of steam some 700 kJ/kg hotter than boiling, 54 MW; to boil 288 kg off takes 288 x 895 kJ = 258 MJ, less what the
+  // drains take: the water is gone within 5 s, its alarm of 2 s may not even come, and the reset is free again. The plant goes on.
+  wet.run(9)
+  expect(wet.read('HDR.waterInLine')).toBe(0); expect(wet.read('HDR.drainFlow')).toBe(0); expect(wet.resetRefused()).toBeUndefined()
+  wet.run(600)
+  expect(wet.alarms()).not.toContain('Water in the steam line'); expect(wet.read('HDR.waterInLine')).toBe(0)
 }, 120_000)
 
 test('the grid is lost at full power and comes back: turbine, trip, diesels and pumps in their order', () => {

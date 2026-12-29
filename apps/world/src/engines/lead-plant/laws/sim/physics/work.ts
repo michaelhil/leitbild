@@ -4,8 +4,8 @@ import { valueOf } from '../../plant/values.ts'
 import type { Orders, Readings } from './contract.ts'
 
 // People sent out into the plant (plant/repairs.ts): for each piece of work, the seconds until it is done. The work
-// itself is not calculated. When its time is over, the unit sets right what was wrong (unit.ts), and full bottles
-// stand in the store (plant.ts).
+// itself is not calculated. When its time is over, the unit sets right what was wrong (unit.ts), full bottles
+// stand in the store, and water runs into the tank of make-up water (plant.ts).
 
 const oneSchema = z.object({
   /** Seconds until the people are done; nought while nobody is at it. */
@@ -14,7 +14,7 @@ const oneSchema = z.object({
   wrong: z.boolean(),
 }).strict()
 export const workSchema = z.object({
-  argonSupply: oneSchema, argonBottles: oneSchema, moistureMeter: oneSchema, seal: oneSchema, oxygenSensor: oneSchema, seaIntake: oneSchema, seaPump: oneSchema, condensatePump: oneSchema, outletThermometer: oneSchema, inletThermometer: oneSchema,
+  argonSupply: oneSchema, argonBottles: oneSchema, moistureMeter: oneSchema, steamValve: oneSchema, seal: oneSchema, oxygenSensor: oneSchema, seaIntake: oneSchema, seaPump: oneSchema, condensatePump: oneSchema, makeUpPump: oneSchema, makeUpTank: oneSchema, outletThermometer: oneSchema, inletThermometer: oneSchema,
 } satisfies Record<RepairId, typeof oneSchema>).strict()
 export type WorkState = z.infer<typeof workSchema>
 

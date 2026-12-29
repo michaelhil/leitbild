@@ -124,7 +124,7 @@ export const coldestLead = (read: (path: string) => number): string => {
   return `${formatQuantity(coldest.degC, 'degC')}${evenly ? '' : ` ${coldest.name}`}`
 }
 /** What is wrong with a single steam generator, by the alarm that has found it. What no alarm says, the sentence below does not say either. */
-const foundWrong = { 'tube-broken': 'tube broken', 'feed-valve': 'feedwater valve stuck', 'feed-second': 'feedwater valve stuck', 'safety-stuck': 'safety valve stuck', water: 'sends water', 'feed-held': 'feedwater held shut' }
+const foundWrong = { 'tube-broken': 'tube broken', 'feed-valve': 'feedwater valve stuck', 'feed-second': 'feedwater valve stuck', 'steam-valve': 'steam valve stuck', 'safety-stuck': 'safety valve stuck', water: 'sends water', 'feed-held': 'feedwater held shut' }
 /** The steam generators that fill with steam now, just back in service. */
 const fillingNow = ({ runtime }: PlantInstance): ReadonlyArray<number> => units.filter(unit => runtime.readVariable(`SG${unit}.filling` as VariablePath) === true)
 /**

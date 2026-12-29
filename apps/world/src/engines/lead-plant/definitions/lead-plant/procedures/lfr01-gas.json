@@ -130,20 +130,24 @@
           "\"Its last lines\" on the card of the unit lists every steam generator that a person isolated, with its time.",
           "One that is put back needs about 5 minutes. Do not wait for it.",
           "A leak leaves about 24 minutes from the alarm \"Much moisture in the gas\" to a vent at 80%.",
-          "Each one that is isolated warms the relief tank by 2°C. The alarm \"Relief tank warm\" can come."
+          "Each one that is isolated warms the relief tank by 2°C. The alarm \"Relief tank warm\" can come.",
+          "The alarm \"SG 1 steam valve stuck\" can come 20 seconds after one is put on \"Isolated\". Each has its own number. That one is not isolated: its steam valve stands open, and if it leaks, it leaks on.",
+          "When people have shut that valve, it is isolated. If the moisture stops rising then, that one leaks, not the one you have just isolated."
         ],
         "otherwise": [
-          "1. IF the moisture still rises, THEN put this steam generator back on \"In service\". Write down that it is sound.",
-          "2. Do this step again with the next number.",
-          "3. IF all eight were tried AND moisture is below 5,000 ppm, THEN the moisture meter is off.",
-          "4. IF all eight were tried AND moisture is above 5,000 ppm, THEN go to Step 6."
+          "1. IF the alarm \"SG 1 steam valve stuck\" has come, with the number of this steam generator, THEN leave it on \"Isolated\". Do not write down that it is sound. Press \"Have the stuck steam valve shut by hand\", under \"All controls\".",
+          "2. IF the moisture still rises AND no such alarm has come, THEN put this steam generator back on \"In service\". Write down that it is sound.",
+          "3. Do this step again with the next number.",
+          "4. IF all eight were tried AND moisture is below 5,000 ppm, THEN the moisture meter is off.",
+          "5. IF all eight were tried AND moisture is above 5,000 ppm, THEN go to Step 6."
         ],
         "because": [
           "All eight steam generators share one gas space, so no reading names the one that leaks. Isolating a steam generator also empties it, and that ends its leak within half a minute. As long as the hole is fed, moisture grows by about a fifth in a minute. Behind the right one it falls by 1.5 % in a minute.",
           "Three minutes each are 24 minutes for all eight. A leak takes about 24 minutes from the second alarm to a vent at 80 %. The last unit is isolated 21 minutes after the search began. So a search that begins at the first sign of hydrogen has about 5 minutes to spare, and one that begins at the second alarm between 3 and 4. Seen with the leak in number 8, by these rules: hydrogen over 10 ppm after 15 minutes, number 8 isolated after 40, and no trip. Left alone, the leak trips the reactor after 48 minutes.",
           "Isolating a unit empties it into the relief tank and warms that by 2 °C. After all eight the tank stands at about 40 °C, and the alarm \"Relief tank warm\" comes at 40. Only the air of the room cools the tank again, by about half a degree an hour (calculated).",
           "**This way of searching is ours. We found no source that says how a lead plant finds the one that leaks.** Of two sodium plants an abstract says that hydrogen and sound were watched at their steam generators; how the leaking one was told from the others it does not say. A real plant may well have a sensor at each one. That is missing here, and with it a crew would need no search.",
-          "A meter that drifts by 40 ppm a minute is still below 5,000 ppm after all eight were tried. A leak is far above. Whoever comes to this end came by the way \"Hydrogen tells nothing\": hydrogen had been sent through the lead, and could not tell the meter from a tube."
+          "A meter that drifts by 40 ppm a minute is still below 5,000 ppm after all eight were tried. A leak is far above. Whoever comes to this end came by the way \"Hydrogen tells nothing\": hydrogen had been sent through the lead, and could not tell the meter from a tube.",
+          "**A steam valve that sticks open spoils the search.** The one whose valve sticks is not isolated, so moisture rises behind it whether it leaks or not. Its alarm comes 20 seconds after \"Isolated\" was pressed: the steam valve is told to shut after 15 seconds, and 5 more tell that it does not. So that one is never written down as sound. Shutting it by hand takes 30 minutes, longer than the search. Seen, with the leak in number 5 behind such a valve, by these rules: search begun after 14.6 minutes, number 5 tried after 26.6 and people sent at its alarm, the vent at 80 % and the trip by hand after 42.7, the bursting disc after 50.8. The valve was shut after 57 minutes and the leak ended, with 26 kg of steam let in. All eight isolated did not keep the disc shut. The relief tank reached 56 °C and did not boil."
         ],
         "reads": { "list": [{ "label": "Moisture in the gas over the lead", "variable": "vessel.moisture", "unit": "parts in a million" }] }
       },
@@ -280,10 +284,13 @@
           "Wait 2 minutes. Read the moisture. Read it again after 1 more minute.",
           "Does the moisture fall?"
         ],
-        "cautions": ["All eight on \"Isolated\" end the leak, and the bursting disc stays shut."],
+        "cautions": [
+          "All eight on \"Isolated\" end the leak, and the bursting disc stays shut. That is not so while the alarm \"SG 1 steam valve stuck\" stands, with this or another number: that leak goes on until people have shut the valve, and the disc can burst."
+        ],
         "otherwise": [
           "1. IF the moisture still rises, THEN see that all eight are on \"Isolated\".",
-          "2. IF it rises with all eight on \"Isolated\", THEN tell the person in charge."
+          "2. IF the alarm \"SG 1 steam valve stuck\" stands, with this or another number, THEN press \"Have the stuck steam valve shut by hand\", under \"All controls\", if nobody has been sent yet. That takes about 30 minutes, and its button says how many are left. Then read the moisture again.",
+          "3. IF it rises with all eight on \"Isolated\" AND no such alarm stands, THEN tell the person in charge."
         ],
         "because": [
           "At 80 % open the vent is six minutes away from the unit's own trip at 130 kPa. The bursting disc opens at 151 kPa, and one that has opened cannot be shut again.",
@@ -309,7 +316,8 @@
       },
       "contains": {
         "moisture-falls": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Moisture falls", "to": "../two-back" } },
-        "moisture-still-rises": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Moisture still rises: stop here", "ends": true } }
+        "a-steam-valve-is-stuck-people": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "A steam valve is stuck, people are sent", "to": "../isolate-all" } },
+        "moisture-still-rises": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Moisture still rises: stop here", "ends": true } }
       }
     },
     "two-back": {

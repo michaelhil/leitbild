@@ -145,12 +145,12 @@ const silentThermometers: Readonly<Record<SilentThermometer, readonly [silent: s
 }
 const isSilent = (event: LfrEventId): event is SilentThermometer => event in silentThermometers
 /** Events that are one order each; the lead pumps are found first. */
-const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'lead-pump-stops' | 'lead-pump-seizes' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed'>, Order>> = {
+const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'steam-valve-sticks' | 'steam-valve-free' | 'lead-pump-stops' | 'lead-pump-seizes' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed'>, Order>> = {
   'outlet-a-back': order('CORE.outletASilent', false), 'outlet-b-back': order('CORE.outletBSilent', false), 'core-inlet-back': order('CORE.inletSilent', false), 'pool-bottom-back': order('COLD.bottomSilent', false),
   'turbine-trip': order('TG.trip', true),
   'top-heater-steam-lost': order('TOP.steamLost', true), 'top-heater-steam-back': order('TOP.steamLost', false),
   'sea-water-lost': order('COND.seaWaterLost', true), 'sea-water-back': order('COND.seaWaterLost', false),
-  'sea-pump-stops': order('SP.aFails', true), 'sea-pump-runs': order('SP.aFails', false), 'condensate-pump-stops': order('CP.oneFails', true), 'condensate-pump-runs': order('CP.oneFails', false),
+  'sea-pump-stops': order('SP.aFails', true), 'sea-pump-runs': order('SP.aFails', false), 'condensate-pump-stops': order('CP.oneFails', true), 'condensate-pump-runs': order('CP.oneFails', false), 'make-up-pump-fails': order('COND.makeUpPumpFails', true), 'make-up-pump-runs': order('COND.makeUpPumpFails', false),
   'feed-valve-sticks': order('SG1.feedValveSticks', true), 'feed-valve-free': order('SG1.feedValveSticks', false),
   'self-isolation-lost': order('SG1.staysOpen', true), 'self-isolation-back': order('SG1.staysOpen', false),
   'safety-valve-sticks': order('SG1.safetyValveSticks', true), 'safety-valve-shuts': order('SG1.safetyValveSticks', false),
@@ -177,8 +177,18 @@ export const eventOrders = (read: Read, event: LfrEventId, when: string): Readon
     const inService = units.filter(unit => read(`SG${unit}.isolate`) !== true), leaks = (unit: number): boolean => read(`SG${unit}.tubeLeaks`) === true || read(`SG${unit}.tubeBroken`) === true
     if (inService.some(leaks)) throw new Error('A tube leaks already')
     if (inService.length === 0) throw new Error('No steam generator is in service')
-    return [order(`SG${pick(inService, when)}.tubeLeaks`, true)]
+    // Where a steam valve sticks already, the tube of that unit leaks: so the two meet, whichever comes first.
+    const stuck = inService.filter(unit => read(`SG${unit}.steamValveSticks`) === true)
+    return [order(`SG${pick(stuck.length > 0 ? stuck : inService, when)}.tubeLeaks`, true)]
   }
+  if (event === 'steam-valve-sticks') {
+    if (units.some(unit => read(`SG${unit}.steamValveSticks`) === true)) throw new Error('A steam valve sticks already')
+    // The valve of the unit whose tube leaks or is broken, so that this unit cannot be isolated; with no such tube, that of the first, where "A tube breaks" breaks one.
+    const unit = units.find(unit => read(`SG${unit}.tubeLeaks`) === true || read(`SG${unit}.tubeBroken`) === true) ?? 1
+    if (read(`SG${unit}.isolate`) === true || read(`SG${unit}.filling`) === true) throw new Error(`The steam valve of steam generator ${unit} does not stand wide open: it is shut, or on its way. Only an open valve sticks open`)
+    return [order(`SG${unit}.steamValveSticks`, true)]
+  }
+  if (event === 'steam-valve-free') return units.map(unit => order(`SG${unit}.steamValveSticks`, false))
   // With both of a pair wrong they would agree, and nothing on the plant would show it. One wrong in each pair is no exercise anybody has tried.
   if (isThermometer(event)) {
     const path = wrongThermometers[event]

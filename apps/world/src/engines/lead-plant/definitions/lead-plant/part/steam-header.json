@@ -7,11 +7,24 @@
     "pressure": { "means": "Steam pressure.", "sort": "number", "unit": "MPa" },
     "temperature": { "means": "Steam temperature.", "sort": "number", "unit": "K" },
     "flow": { "means": "Steam flow.", "sort": "number", "unit": "kg/s" },
-    "safety-valve-opened": { "means": "A safety valve open, or in the last 10 minutes.", "sort": "true or false" }
+    "safety-valve-opened": { "means": "A safety valve open, or in the last 10 minutes.", "sort": "true or false" },
+    "water-in-line": { "means": "Water in the steam line, of its volume.", "sort": "number", "unit": "%" },
+    "drain-flow": { "means": "Drains of the steam line.", "sort": "number", "unit": "kg/s" },
+    "minutes-to-steam-valve": { "means": "Minutes until the steam valve is free and shut; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
+  "actions": { "press free steam valve": { "means": "Have the steam valve that does not shut freed, and shut by hand: press the button." } },
   "visuals": {
     "text": {
-      "shows": { "label": "label", "steam pressure": "pressure", "steam temperature": "temperature", "steam flow": "flow", "safety-valve-opened": "safety-valve-opened" }
+      "shows": {
+        "label": "label",
+        "steam pressure": "pressure",
+        "steam temperature": "temperature",
+        "steam flow": "flow",
+        "safety-valve-opened": "safety-valve-opened",
+        "water-in-line": "water-in-line",
+        "drain-flow": "drain-flow",
+        "minutes-to-steam-valve": "minutes-to-steam-valve"
+      }
     }
   }
 }
