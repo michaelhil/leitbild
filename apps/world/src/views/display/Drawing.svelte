@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick, untrack } from 'svelte'
   import type { Observation } from '../../core/observation/model.ts'
   import { FLOW_TEXT, FLOW_TRACE } from '../../features/displays/topology/text.ts'
   import FlowLegend from '../../ui/embed/vignette/FlowLegend.svelte'
@@ -36,21 +37,36 @@
   import { drawingOf } from './drawing-of.ts'
   import type { Ran } from './messages.ts'
   import type { Drawn } from './readings.ts'
+  import { type Zoom, fitting, larger, scaleOf, smaller, zoomsIn } from './zoom.ts'
 
   /** The drawing of a display, by today's drawing code from what it is given. */
-  const { drawn, readings, ran, fills = false, tall, press: pressed }: {
+  const { drawn, readings, ran, display, fills = false, still = false, tall, press: pressed }: {
     readonly drawn: Drawn; readonly readings: readonly Observation[]; readonly ran: Ran
+    /** The definition of the display: how large it is drawn is remembered for it. */
+    readonly display?: string | undefined
+    /** Nobody is there to press anything: it fits its room. */
+    readonly still?: boolean
     /** As large as the room it is in, also larger than it is made. */
     readonly fills?: boolean
-    /** Is told how high it is drawn, in pixels. */
-    readonly tall?: (height: number) => void
+    /** Is told how high it is drawn, in pixels, and whether it may have less: it scrolls. */
+    readonly tall?: (height: number, scrolls: boolean) => void
     /** Is told which part was pressed; left out, none can be. */
     readonly press?: (element: string) => void
   } = $props()
-  let width = $state(0), height = $state(0)
+  let width = $state(0), height = $state(0), bar = $state(0), room = $state<HTMLElement>()
   const drawing = $derived(drawingOf(drawn, readings)), whole = $derived(drawing.height + VIGNETTE_ROW_PX)
-  /** Where it does not fill its room it is never larger than it is made, and as wide as the room else. */
-  const scale = $derived(width === 0 ? 1 : fills ? Math.min(width / drawing.width, height / whole) : Math.min(1, width / drawing.width))
+  const zooms = zoomsIn(() => localStorage), fits = $derived(fitting({ width: drawing.width, height: whole }, { width, height }, fills))
+  let zoom = $state<Zoom>(untrack(() => (still ? 'fit' : zooms.of(display))))
+  const scale = $derived(scaleOf(zoom, fits)), more = $derived(larger(zoom, fits)), less = $derived(smaller(zoom, fits))
+  /** What is in the middle of the room stays there. */
+  const make = async (next: Zoom | undefined): Promise<void> => {
+    if (next === undefined || room === undefined) return
+    const before = scale, at = { x: (room.scrollLeft + room.clientWidth / 2) / before, y: (room.scrollTop + room.clientHeight / 2) / before }
+    zoom = next
+    zooms.keep(display, next)
+    await tick()
+    room.scrollTo(at.x * scale - room.clientWidth / 2, at.y * scale - room.clientHeight / 2)
+  }
   const palette = $derived(document.documentElement.dataset.obcTheme === 'dusk' ? 'dusk' as const : 'day' as const)
   const SYMBOL_PX = 2 * VIGNETTE_ROW_PX, FRAME: Readonly<Record<AlertTone, string>> = { caution: 'caution', warning: 'warning', alarm: 'alarm', critical: 'level-critical' }
   /** A trace lies in the tile of a heat exchanger, inside its frame. */
@@ -59,12 +75,19 @@
   const traceIn = (title: string) => (range: { readonly min: number; readonly max: number } | null): string => `${title.split(' · ')[0]}, last 10 min: ${range === null ? 'nothing yet' : `${+range.min.toPrecision(4)} to ${+range.max.toPrecision(4)}`}`
   const press = (element: string | undefined): void => { if (element !== undefined) pressed?.(element) }
 
-  $effect(() => tall?.(Math.ceil(whole * scale)))
+  $effect(() => tall?.(bar + Math.ceil(whole * scale), zoom !== 'fit'))
   type Paint = Pick<typeof drawing, 'segments' | 'width' | 'height'> & { readonly palette: string; readonly zoom: number }
   const lines = (canvas: HTMLCanvasElement, given: Paint) => { const paint = (now: Paint): void => paintLines(canvas, now, now.segments, now.zoom); paint(given); return { update: paint } }
 </script>
 
-<div class="room" bind:clientWidth={width} bind:clientHeight={height} style:--row={`${VIGNETTE_ROW_PX}px`}>
+<div class="around" style:--row={`${VIGNETTE_ROW_PX}px`}>
+{#if !still}<div class="sizes" role="group" aria-label="Size of the drawing" bind:offsetHeight={bar}>
+  <button type="button" aria-label="Smaller" disabled={less === undefined} onclick={() => make(less)}>−</button>
+  <button type="button" aria-pressed={zoom === 'fit'} onclick={() => make('fit')}>Fit</button>
+  <button type="button" aria-label="Larger" disabled={more === undefined} onclick={() => make(more)}>+</button>
+  <span aria-live="polite">{Math.round(scale * 100)} %</span>
+</div>{/if}
+<div class="room" class:scrolls={zoom !== 'fit'} bind:this={room} bind:clientWidth={width} bind:clientHeight={height}><div class="made" style:width={`${Math.ceil(drawing.width * scale)}px`} style:height={`${Math.ceil(whole * scale)}px`}>
   <div class="drawing" style:width={`${drawing.width}px`} style:transform={`scale(${scale})`}>
     <div style:height={`${drawing.height}px`}>
       <canvas use:lines={{ segments: drawing.segments, width: drawing.width, height: drawing.height, palette, zoom: Math.max(1, scale) }}></canvas>
@@ -103,12 +126,16 @@
     </div>
     <FlowLegend {drawing} {palette} zoom={1} />
   </div>
+</div></div>
 </div>
 
 <style>
-  .room { width: 100%; height: 100%; overflow: hidden; } .drawing { position: relative; transform-origin: 0 0; } canvas { position: absolute; left: 0; top: 0; }
+  .around { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; } .room { flex: 1; min-height: 0; overflow: hidden; } .room.scrolls { overflow: auto; } .made { overflow: hidden; } .drawing { position: relative; transform-origin: 0 0; } canvas { position: absolute; left: 0; top: 0; }
   button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 4px; z-index: 1; }
   button:disabled { cursor: default; } button:enabled:hover { background: var(--flat-hover-background-color); } button:focus-visible { outline: 2px solid var(--border-focus-color); outline-offset: 2px; }
+  .sizes { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 2px 6px; font-size: 13px; color: var(--element-active-color); }
+  .sizes button { min-width: 32px; min-height: 32px; padding: 0 8px; border: 1px solid var(--border-outline-color); } .sizes button:disabled { opacity: 0.45; } .sizes button[aria-pressed='true'] { border-width: 2px; font-weight: 700; } .sizes span { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (pointer: coarse) { .sizes button { min-width: 44px; min-height: 44px; } }
   .placed { position: absolute; } .device { width: calc(2 * var(--row)); height: calc(2 * var(--row)); } .point { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
   .trace { position: absolute; pointer-events: none; }
   .text { position: absolute; display: flex; flex-direction: column; line-height: var(--line); white-space: nowrap; pointer-events: none; z-index: 2; }

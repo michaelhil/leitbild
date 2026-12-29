@@ -19,17 +19,17 @@
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
   /** The page in the frame is dressed as this one is. */
   const { theme } = document.documentElement.dataset
-  let frame = $state<HTMLIFrameElement>(), ready = $state(false), height = $state(320)
+  let frame = $state<HTMLIFrameElement>(), ready = $state(false), height = $state(320), scrolls = $state(false)
   const send = (said: ToDrawing): void => frame?.contentWindow?.postMessage(said, location.origin)
 
   const hear = (event: MessageEvent): void => {
     const said = saidBy<FromDrawing>(event, frame?.contentWindow)
     if (said === undefined) return
     if ('ready' in said) ready = true
-    else if ('height' in said) height = said.height
+    else if ('height' in said) { height = said.height; scrolls = said.scrolls }
     else if (all.has(`${shown}/${said.pressed}`)) choose(`${shown}/${said.pressed}`)
   }
-  $effect(() => { if (ready && drawn !== undefined) send({ draw: $state.snapshot(drawn) as Drawn }) })
+  $effect(() => { if (ready && drawn !== undefined) send({ draw: $state.snapshot(drawn) as Drawn, ...(held.of === undefined ? {} : { display: held.of }) }) })
   $effect(() => {
     if (!ready || drawn === undefined) return
     send({ readings, ran: ranOf(drawn, before, time) })
@@ -41,7 +41,7 @@
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
 <div class="around"><div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
   {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
-  {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" style:height={`${height}px`}></iframe>{/if}
+  {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" class:scrolls style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
 </div></div>
 
@@ -49,6 +49,8 @@
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } h2 { font-size: 16px; }
   .old { opacity: 0.45; } p { margin: 0; }
   .around { container-type: inline-size; } .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
+  /* Larger than its room it scrolls in its frame, whose edges stay in sight. */
+  .scrolls { max-height: 75vh; }
   /* Where both do not stand side by side the drawing comes first, unless it would be too small to be read. */
   @container (min-width: 500px) and (max-width: 895px) { iframe { order: -1; } }
 </style>
