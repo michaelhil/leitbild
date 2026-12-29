@@ -45,7 +45,8 @@
           <h3><a href={writeAddress({ scenario: name })}>{label}</a></h3><p>{means}</p>
           {#if about.length > 0}<p class="about">{about.join(' · ')}</p>{/if}</li>
       {:else}<li>There are none.</li>{/each}
-    </ul>{/if}
+    </ul>
+    <p class="credit">Pictures: map and grid data © OpenStreetMap contributors (ODbL) and others. <a href="/wiki?path=data-credits.md">Credits</a></p>{/if}
   </section>
 </main>
 
@@ -56,6 +57,7 @@
   li p { display: -webkit-box; flex: none; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; font-size: 14px; } li .about { margin-top: auto; font-size: 12px; opacity: .75; }
   /* As wide as the card, over its padding. */
   img { display: block; width: calc(100% + 32px); height: auto; aspect-ratio: 16 / 9; margin: -16px -16px 4px; border-radius: 11px 11px 0 0; object-fit: cover; background: var(--lb-line); }
+  .credit { font-size: 12px; opacity: .75; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; } .tags [aria-pressed='true'] { border-color: var(--lb-accent); font-weight: 600; }
   h3 a { color: inherit; text-decoration: none; } h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; } h3 a:focus-visible { outline: 0; } h3 a:focus-visible::after { outline: 2px solid var(--lb-focus); }
 </style>
