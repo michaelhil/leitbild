@@ -8,7 +8,7 @@ import { files as country } from './country.ts'
 
 const folder = Bun.fileURLToPath(new URL('../definitions/rail/', import.meta.url))
 /** In the order in which one names another. */
-const NAMES = ['cab', 'seat', 'track ahead', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line']
+const NAMES = ['cab', 'seat', 'track ahead', 'dispatcher', 'signal', 'section', 'points', 'crossing', 'train at the desk', 'group', 'train', 'line', 'diagram']
 export const files = (await Array.fromAsync(new Bun.Glob('*.json').scan({ cwd: folder }))).sort()
 export const written = await Promise.all(NAMES.map(async (name): Promise<Definition> => await Bun.file(`${folder}${name}.json`).json()))
 const { desk: people, line, 'train-8101': south, 'train-8104': north, 'train-8103': third } = prepared.contains

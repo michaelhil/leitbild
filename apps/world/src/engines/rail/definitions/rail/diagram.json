@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "rail/diagram",
+  "means": "The diagram of a railway line, open for everybody who sees the line: its signals, points and sections, which trains are where, and where each is expected next. Nothing is requested from it: routes are set at the desk of the line.",
+  "parameters": {
+    "label": {"is": "Track diagram", "means": "what it is called where it is shown"},
+    "line": {"sort": "name", "means": "the line it shows"}
+  },
+  "visuals": {
+    "text": {"shows": {"label": "label", "line": "line"}},
+    "panel": {"code": "line-diagram", "opens": "by itself", "wide": "across", "shows": {"label": "label", "shown": "line"}}
+  }
+}
