@@ -224,10 +224,10 @@ test('engines that request of each other: one of them stands at a hundred, and t
   expect((await session.look(ONE, { from, component: '/' })).time).toBe(2)
 })
 test('many requests of engines are carried out in turns with whatever else the program does', async () => {
-  // Real time goes on by a hundredth of a second whenever it is read. What is to wait for no time at all is a pause; an engine that is waited for has long enough.
+  // Real time goes on by a fiftieth of a second whenever it is read. What is to wait for no time at all is a pause; an engine that is waited for has long enough.
   let real = 0, pauses = 0
-  const { to, look } = await ofEachOther({ now: () => (real += 0.01), after: (seconds, does) => { if (seconds === 0) pauses += 1, setImmediate(does); return () => undefined }, 'an engine has': 1e9, 'an engine has to begin': 1e9 })
-  expect(pauses).toBe(0)
+  const { to, look } = await ofEachOther({ now: () => (real += 0.02), after: (seconds, does) => { if (seconds === 0) pauses += 1, setImmediate(does); return () => undefined }, 'an engine has': 1e9, 'an engine has to begin': 1e9 })
+  pauses = 0
   let turns = 0, other = setImmediate(function turn() { turns += 1, other = setImmediate(turn) })
   await to('pass', '/a')
   clearImmediate(other)

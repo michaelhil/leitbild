@@ -7,7 +7,7 @@ import { type Requested, isRefusal } from './engine.ts'
 import { byName, call, carriesAll, carryLater, end, give, gone, letStand, readFor, round, running, started } from './engines.ts'
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
-import { type CarriedOut, type Inside, comes } from './inside.ts'
+import { type CarriedOut, type Inside, comes, letsOthers } from './inside.ts'
 import { kept } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
 import { addLine, lastLine } from './lines.ts'
@@ -60,15 +60,11 @@ const shorter = (on: Inside, answer: Answer): Answer => {
   const { was: _was, now: _now, ...rest } = answer
   return { ...rest, told: 'It was done. What was and what is now are more than one answer holds: look at the component. Its line has both.' }
 }
-/** For so many real seconds engines' requests are carried out at a stretch. Then whatever else the program has to do has its turn. */
-const AT_A_STRETCH = 0.05
 /** What the engines requested is carried out once what they computed is written (61). */
 export const requestsOfEngines = async (on: Inside): Promise<void> => {
   // An engine that requests again because of each answer, or engines that request of each other: one of them stands.
-  const port = on.given['real time']
-  let began = port?.now() ?? 0
   for (let count = 0; on.waiting.length > 0; count += 1) {
-    if (port !== undefined && port.now() - began > AT_A_STRETCH) await new Promise<void>(goesOn => { port.after(0, goesOn) }), began = port.now()
+    await letsOthers(on)
     const [engine, request] = on.waiting.shift()!
     if (count < 100) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
     on.waiting.length = 0
