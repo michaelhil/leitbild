@@ -1,16 +1,21 @@
 <script lang="ts">
   import { timeInWords } from '@leitbild/scenario'
+  import { untrack } from 'svelte'
   import type { PanelGiven } from '../../panel.ts'
+  import { opensEarlier } from '../../display/earlier.ts'
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
   import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
   import { partOfIn } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
-   *  the look of this page tells, each time it tells. How something ran is held here, from when the display was opened. */
-  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose }: PanelGiven = $props()
+   *  the look of this page tells, each time it tells. How something ran is held here: from before the display was opened as far as a log keeps it, and from then on as it is told. */
+  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose, looksAt }: PanelGiven = $props()
   const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(definition.properties?.values?.is)), shown = $derived(shownBy(held))
-  const before = nothingBefore(), readings = $derived(readingsOf(drawn, rows, shown, all, time, before, date))
+  let read = $state(0)
+  const before = nothingBefore(), readings = $derived((void read, readingsOf(drawn, rows, shown, all, time, before, date)))
+  const earlier = opensEarlier(before, () => { read += 1 })
+  $effect(() => { const now = time; untrack(() => earlier(now, looksAt, drawn, rows, shown, all)) })
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
   /** The page in the frame is dressed as this one is. */
   const { theme } = document.documentElement.dataset

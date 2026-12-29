@@ -37,6 +37,8 @@ export type Reach = {
   request(component: string, action: string, sent?: Named<Data>): Promise<Answer>
   /** A request that stays open while a hand is on something (105): what is sent changes as often as wished, and `close` ends it with the last. */
   hold(component: string, action: string, sent: Named<Data>, told?: (answer: Answer) => void): HeldRequest
+  /** One look at a component, with what it wrote, as a log does: the lines above the number `since`, or with none the last ones. */
+  looksAt(component: string, since?: number): Promise<Answer>
   /** Shows the card of a component. */
   choose(component: string): void
   /** What moves the map over a component and marks it there. Not there in a view with no map, and undefined where nothing says where it is. */
