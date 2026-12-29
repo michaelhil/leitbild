@@ -166,8 +166,7 @@ test('of the eight steam generators the one that leaks reads as the other seven,
   }
   // The calculation itself knows it all the time. That is why everybody reads the meters.
   expect([calcDiffers, unit.alarms().includes('Much moisture in the gas')]).toEqual([28, true])
-// 29 minutes of the plant are about five seconds of computing: the usual limit of five is no measure of it.
-}, 120_000)
+})
 
 test('the recording has what the meters show, and no digit more', async () => {
   const scene = await runScene()
