@@ -49,6 +49,8 @@ const FIVE: { readonly [scenario: string]: Said } = {
   },
 }
 
+/** The hours since the trip, as the unit's log sheet has them. */
+const hoursOf = (unit: Named<Data>): readonly Named<Data>[] => (unit.sheet as { readonly list?: readonly Named<Data>[] } | null | undefined)?.list ?? []
 const PERSON = 'person one', AI = 'ai one', ENGINES = join(import.meta.dir, '../..')
 /** At a speed that is a power of two every second of the session is reached exactly, so a moment comes at its second and not a little after. */
 const SPEED = 256
@@ -92,17 +94,19 @@ const givenTo = async (scenario: string): Promise<string> => {
 
 let tries = 0
 /** A session of a scenario: a person leads it, an AI operates the plant. */
-const begin = async (scenario: string, from: typeof definitions = definitions) => {
+const begin = async (scenario: string, from: typeof definitions = definitions, step = 1) => {
   const written = await from.read(scenario)
   if (written === undefined) throw new Error(`${scenario} is not written`)
-  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor')
+  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor', {}, step)
   expect(await session.request(AI, { component: '/desk', action: 'take' })).toMatchObject({ done: true })
   const desk = at('/desk', AI), instructor = at('/instructor'), moments = FIVE[scenario]!.moments, said = await momentsOf(written)
   expect(await instructor.act('/', 'set', { session: { speed: SPEED } })).toMatchObject({ done: true })
   let time = 0
-  /** Time passes up to a second of the session, with the desk looking on so that the session does not rest. */
+  /** Time passes up to a second of the session, with the desk looking on so that the session does not rest. The last three seconds pass one
+   *  by one whatever the step is: what a moment does shows in the plant a round later, and the guide follows it a round after that. */
   const to = async (second: number): Promise<void> => {
-    for (let left = (second - time) / SPEED; left > 0; left -= 16) { await session.pass(Math.min(16, left)); await desk.look('/unit') }
+    for (let left = (second - 3 - time) / SPEED; left > 0; left -= 16) { await session.pass(Math.min(16, left)); await desk.look('/unit') }
+    for (let left = Math.min(3, second - time); left > 0; left--) await session.pass(1 / SPEED)
     time = second
     expect((await session.look(AI, { from: '/desk', component: '/unit' })).time).toBe(second)
   }
@@ -248,9 +252,10 @@ test('lfr-01: a lead pump stopped, less load asked for and a trip by hand lead t
   await nothingOfEvents()
 }, 60_000)
 
-// The first three of its nine steps: the rest are five and a half hours of the plant, which its own tests run (apps/world/tests/lfr-1.long.ts).
-test('lfr-01-start-up-again begins as the scene did, tripped by hand three days ago: the trip is reset, and the shutdown rods are drawn out in 24 minutes', async () => {
-  const { desk, to, card, goOn } = await begin('lfr-01-start-up-again')
+// Worked as its nine steps say and with the numbers they name: about seven hours of the plant. That a start goes well by the procedure's own
+// rules, and what is refused on the way, the plant's own tests hold (apps/world/tests/lfr-1.long.ts and lfr-1-start-up.test.ts).
+test('lfr-01-start-up-again begins as the scene did, tripped by hand three days ago; worked as its guide says it comes to 30 MW on the grid and to its end, and nothing trips', async () => {
+  const { desk, to, card, goOn, nothingOfEvents } = await begin('lfr-01-start-up-again', definitions, 8), core = () => desk.variables('/unit/plant/core')
   expect(await desk.variables('/unit')).toMatchObject({ tripped: true, 'tripped by': 'Manual reactor trip', 'shut down': true, procedure: 'LFR01-TRIP After a reactor trip' })
   await card('display'); await goOn(); await card('reset')
   const early = await desk.act('/unit/plant/rods', 'set draw', { to: 'Draw out' })
@@ -266,8 +271,50 @@ test('lfr-01-start-up-again begins as the scene did, tripped by hand three days 
   await to(1_406); await card('approach')
   expect(await desk.variables('/unit')).toMatchObject({ tripped: false, 'starting up': true })
   expect(await desk.variables('/unit/plant/rods')).toMatchObject({ 'bank-b-insertion': 0 })
-  expect((await desk.variables('/unit/plant/core'))['source-range']).toBeGreaterThan(40)
-}, 60_000)
+  expect((await core())['source-range']).toBeGreaterThan(40)
+
+  let time = 1_406
+  const more = async (seconds: number): Promise<void> => { time += seconds; await to(time) }
+  const ask = async (rods: number): Promise<void> => { expect(await desk.act('/unit/plant/core', 'set rod demand', { to: rods })).toMatchObject({ done: true }) }
+  /** Lets so many seconds go by at a time until a reading is there, and tells how many went by. */
+  const until = async (step: number, atMost: number, there: (now: Named<Data>) => boolean, of = core): Promise<number> => {
+    const from = time
+    while (!there(await of())) { if (time - from >= atMost) throw new Error(`it is not there after ${atMost} s: ${JSON.stringify(await of())}`); await more(step) }
+    return time - from
+  }
+  // Nearer in four steps: the first takes the rods six and a half minutes. The guide names the count after each.
+  const counts: number[] = []
+  for (const [i, rods] of [30, 40, 45, 48].entries()) {
+    await card('approach'); await ask(rods)
+    const took = await until(10, 420, now => Math.abs((now['rod-position'] as number) - rods) < 0.1)
+    if (i === 0) expect(Math.abs(took - 390)).toBeLessThanOrEqual(20)
+    await until(10, 150, now => (now['rods-still-for'] as number) >= 120)
+    counts.push((await core())['source-range'] as number)
+  }
+  for (const [i, count] of [71, 127, 240, 480].entries()) expect({ said: count, near: Math.abs(counts[i]! / count - 1) < 0.1, read: counts[i] }).toEqual({ said: count, near: true, read: counts[i] })
+  // Critical at 51 %, and with 53 % the neutrons come to 0.3 % in about 20 minutes.
+  await card('critical'); await ask(51); await until(10, 300, now => (now['rods-still-for'] as number) >= 180)
+  expect((await core())['startup-rate'] as number).toBeGreaterThan(0); await card('critical'); await ask(53)
+  const rise = await until(60, 2_400, now => (now['wide-range'] as number) >= 0.3)
+  expect(rise).toBeGreaterThan(600); expect(rise).toBeLessThan(1_800)
+  await more(2); await card('automatic'); await ask(51); await until(30, 1_800, now => (now['wide-range'] as number) >= 1)
+  expect(await desk.act('/unit/plant/core', 'set rods automatic', { to: 'Automatic' })).toMatchObject({ done: true })
+  // The lead gets warm by about 30 °C an hour: about four and a half hours.
+  await more(2); await card('warm')
+  const warmed = await until(600, 6 * 3_600, now => (now['outlet-temperature'] as number) >= 813.15)
+  expect(warmed / 3_600).toBeGreaterThan(3.75); expect(warmed / 3_600).toBeLessThan(5.25)
+  await more(2); await card('grid')
+  // The turbine runs up by itself and gives about 15 MW. The hours since the trip stand until a load is asked for.
+  const turbine = () => desk.variables('/unit/plant/tg')
+  await until(300, 1_800, now => (now['electric-power'] as number) > 12, turbine); expect((await turbine())['electric-power']).toBeLessThan(18)
+  expect(hoursOf(await desk.variables('/unit')).length).toBeGreaterThan(5)
+  expect(await desk.act('/unit/plant/tg', 'set load demand', { to: 30 })).toMatchObject({ done: true })
+  await more(900); await card('look-back')
+  expect((await turbine())['electric-power']).toBeGreaterThanOrEqual(28); expect(hoursOf(await desk.variables('/unit'))).toEqual([])
+  expect(await desk.variables('/unit')).toMatchObject({ tripped: false, 'shut down': false })
+  await goOn(); expect(await desk.variables('/guide/card')).toMatchObject({ step: '', ended: true })
+  await nothingOfEvents()
+}, 120_000)
 
 test('lfr-01-steam-in-the-gas: the meter drifts from 180 s, the message comes at 2,700 s and a tube leaks from 3,600 s; the guide follows the moisture to its end, and what it was is said at 7,200 s and not before', async () => {
   const { desk, to, came, card, goOn, nothingOfEvents, whatItWas, said } = await begin('lfr-01-steam-in-the-gas'), gas = () => desk.variables('/unit/plant/vessel')
@@ -321,7 +368,6 @@ test('lfr-01-which-reading-is-right: thermometer B drifts from 180 s, the messag
   await whatItWas()
 }, 120_000)
 
-// Its last four steps wait for the batteries to run down, four hours on, and for the grid, 48 hours on.
 test('lfr-01-third-day: all power goes at 60 s, and the guide leads on to the four hours of the batteries', async () => {
   const { desk, to, came, card, goOn, nothingOfEvents } = await begin('lfr-01-third-day'), has = async (part: string) => (await desk.variables(`/unit/plant/${part}`)).energized
   expect(await desk.variables('/unit')).toMatchObject({ tripped: true, 'tripped by': 'Manual reactor trip', 'shut down': true })
@@ -344,3 +390,32 @@ test('lfr-01-third-day: when the power comes back, the grid is first and the die
   expect([await has('grid'), await has('busa'), await has('busb')]).toEqual([true, true, true])
   await later.nothingOfEvents()
 }, 60_000)
+
+// The same guide to its end. The power comes back after five hours in a copy of the scenario, an hour after the batteries are empty: that one
+// change of the dampers at most every eight hours holds the lead for all 48 is held by the plant's own test (apps/world/tests/lfr-1.long.ts).
+test('lfr-01-third-day: the springs open the dampers when the batteries are empty, a person winds them to 74 %, and with the power back the guide comes to its end', async () => {
+  const back = 18_060, { desk, to, card, goOn, nothingOfEvents } = await begin('lfr-01-third-day', sooner('lfr-01-third-day', back), 8), dampers = () => desk.variables('/unit/plant/dmp')
+  await card('display'); await goOn(); await card('between'); await goOn(); await to(62); await card('batteries')
+  // Four hours from the minute the power went.
+  await to(14_400); await card('batteries'); expect(await dampers()).toMatchObject({ 'by-hand': false })
+  await to(14_520); await card('dampers'); expect(await dampers()).toMatchObject({ 'by-hand': true, position: 100, 'hours-to-springs': 0 })
+  expect(await desk.act('/unit/plant/dmp', 'set position demand', { to: 74 })).toMatchObject({ done: true })
+  await to(14_522); await card('hold')
+  // Wound on the spot, in up to ten minutes.
+  expect((await dampers()).position as number).toBeGreaterThan(80)
+  await to(15_122); expect((await dampers()).position as number).toBeCloseTo(74, 0)
+  // Then as much heat goes out as the lead gets: the line of the next hour says so.
+  await to(18_002)
+  const line = hoursOf(await desk.variables('/unit')).at(-1)!
+  expect(line.damperPercent as number).toBeCloseTo(74, 0); expect(Math.abs((line.airKw as number) / (line.decayKw as number) - 1)).toBeLessThan(0.05)
+  expect((await desk.variables('/unit')).lead).toContain('The lead now gets about as much heat as it loses.')
+  await to(back - 1); await card('hold'); await to(back + 2); await card('back')
+  expect([(await desk.variables('/unit/plant/busa')).energized, (await desk.variables('/unit/plant/busb')).energized]).toEqual([true, true])
+  // The dampers stay where they were left until somebody asks for another position.
+  await to(back + 120); expect((await dampers()).position as number).toBeCloseTo(74, 0); expect(await desk.variables('/unit/plant/lp1')).toMatchObject({ driven: true })
+  expect(await desk.act('/unit/plant/dmp', 'set position demand', { to: 0 })).toMatchObject({ done: true })
+  await to(back + 1_000); expect((await dampers()).position as number).toBeCloseTo(0, 0)
+  await goOn(); await card('look-back'); await goOn()
+  expect(await desk.variables('/guide/card')).toMatchObject({ step: '', ended: true })
+  await nothingOfEvents()
+}, 120_000)

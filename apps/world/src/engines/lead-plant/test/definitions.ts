@@ -46,8 +46,9 @@ export const store = async (...more: readonly Definition[]) => {
   }
 }
 type Looked = { done: boolean; seen: { variables: Named<Data>; parameters?: Named<Data>; 'may be requested'?: string[]; contains?: Named<unknown> }; faults?: { component: string; why: string }[] }
-export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk', more: Named<EngineCode> = {}) => {
-  const { answer, session } = await startSession({ definitions, code: { ...code, ...more }, files, name, by: 'person one', scenario })
+/** `step`: how many seconds the session goes on at a time. The plant computes each of them all the same; hours of it take half as long with 8. */
+export const start = async (definitions: Awaited<ReturnType<typeof store>>['definitions'], scenario = alone.name, name = 'try-1', desk = '/desk', more: Named<EngineCode> = {}, step = 1) => {
+  const { answer, session } = await startSession({ definitions, code: { ...code, ...more }, files, name, by: 'person one', scenario, step })
   if (session === undefined) throw new Error(JSON.stringify(answer))
   const took = await session.request('person one', { component: desk, action: 'take' })
   if (!took.done) throw new Error(took.why)
