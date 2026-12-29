@@ -9,7 +9,7 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import Wordmark from './Wordmark.svelte'
-  import { frontHere, linkWords, listWords, otherFront } from './front-lead.ts'
+  import { frontHere, listWords, otherFront, pictureLead } from './front-lead.ts'
   import {
     CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, HERO_SLIDES,
     LANDING_TITLE, LICENCE_LINK, PLAIN_LINE, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
@@ -100,6 +100,7 @@
 {#snippet heroSlide(slide: HeroSlide, index: number)}
   {@const image = imagesOf(slide)}
   {@const target = heroLinkRoute(slide.link)}
+  {@const lead = pictureLead(front, slide.link, location.href)}
   <div class="slide-media">
     {#if loaded.has(index)}
       <img src={image.src} srcset={image.srcset} sizes={HERO_IMAGE_SIZES} alt={slide.alt} width="960" height={HERO_IMAGE_HEIGHT_960}
@@ -110,8 +111,8 @@
     <span class="lb-eyebrow">{slide.eyebrow}</span>
     <h2>{slide.title}</h2>
     <p>{slide.blurb}</p>
-    <a class="lb-text-link" href={routeHref(target)} aria-haspopup={popup(target)} onclick={onRouteClick(target)}
-    >{linkWords(front, slide.link.label)}{#if slide.link.kind === 'guide'}<span class="visually-hidden">: {slide.title}</span>{/if}<Icon name="arrow" size={15} /></a>
+    <a class="lb-text-link" href={lead.href} aria-haspopup={popup(target)} onclick={onRouteClick(target)}
+    >{lead.says}{#if slide.link.kind === 'guide'}<span class="visually-hidden">: {slide.title}</span>{/if}<Icon name="arrow" size={15} /></a>
   </div>
 {/snippet}
 
