@@ -17,6 +17,7 @@ import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
+import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
 
 /** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). */
@@ -47,11 +48,13 @@ export type SwitchedOn = {
   /** Undefined: a socket was opened, and there is nothing more to answer. */
   readonly answers: (request: Request, server: Bun.Server<OfSocket>) => Promise<Response | undefined>
   readonly websocket: Bun.WebSocketHandler<OfSocket>
+  /** Where the front page and the old links lead. Left out: where they always led. */
+  readonly front?: Front
 }
 /** `app`: where the assistant's app answers, and which of its addresses are switched on. */
-type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly page?: string; readonly views?: string }
+type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
 
-export const switchOn = async ({ signing, sessions, app, sites = [], page, views }: Given): Promise<SwitchedOn> => {
+export const switchOn = async ({ signing, sessions, app, sites = [], page, views, front }: Given): Promise<SwitchedOn> => {
   const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), passMap = createPassMap(sessions)
   const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites })
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
@@ -72,13 +75,17 @@ export const switchOn = async ({ signing, sessions, app, sites = [], page, views
       return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? forThePages(request, pathname)
     },
     websocket: passOn.websocket,
+    ...(front === undefined ? {} : { front }),
   }
 }
 
 /** What the environment says. Without the key or without the server of the sessions nothing is switched on, and the Host is what it was.
  *  A key that is no key is an error: the Host does not start with it. */
 export const switchedOnBy = async (env: Readonly<Record<string, string | undefined>>): Promise<SwitchedOn | undefined> => {
-  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: to, ASK_AIS_IN, ASK_THE_ASSISTANT, SITES_THAT_MAY_COME: sites } = env
+  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: to, ASK_AIS_IN, ASK_THE_ASSISTANT, SITES_THAT_MAY_COME: sites, NEW_FRONT_PAGE } = env
   const at = [...(ASK_AIS_IN === 'yes' ? [AIS] : []), ...(ASK_THE_ASSISTANT === 'yes' ? [CONVERSATIONS] : [])]
-  return signing === undefined || sessions === undefined ? undefined : switchOn({ signing, sessions, sites: sitesIn(sites), ...(to === undefined ? {} : { app: { to, at } }) })
+  if (signing === undefined || sessions === undefined) return undefined
+  // The server of the sessions reads the scenarios from the same folder.
+  const front = NEW_FRONT_PAGE === 'yes' ? createFront(await namesIn(resolve(import.meta.dir, '../../../world/src/scenarios'))) : undefined
+  return switchOn({ signing, sessions, sites: sitesIn(sites), front, ...(to === undefined ? {} : { app: { to, at } }) })
 }

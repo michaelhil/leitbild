@@ -52,8 +52,9 @@ export const listedView = (catalogue: FeaturedDefinitionCatalog, moduleId = 'wor
   return { scenes, empty: outcome?.status === 'failed' ? SCENES_UNAVAILABLE_TEXT : NO_SCENES_TEXT }
 }
 
-/** A demo's or a listed scene's scene link: the scene page starts a session of it once it shows. */
-export const sceneHref = (definition: { readonly id: string }): string => `/?${new URLSearchParams({ scene: definition.id })}`
+/** A demo's or a listed scene's scene link: the scene page starts a session of it once it shows. `earlier`: the word that keeps to the
+ *  old page where a link without it leads to the new one (letting-in/front.ts). */
+export const sceneHref = (definition: { readonly id: string }, earlier = false): string => `/?${new URLSearchParams({ scene: definition.id })}${earlier ? '&earlier' : ''}`
 
 /** Where `?demos=<key>` opens: that demo's index, or the first with a notice for an unknown key. */
 export const deepLinkedDemo = (demos: ReadonlyArray<ModuleFeaturedDefinition>, key: string | null): {

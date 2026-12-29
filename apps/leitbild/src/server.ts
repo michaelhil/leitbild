@@ -101,8 +101,10 @@ export const createWorkspaceHostServer = (config: {
           return new Response(Bun.file(config.manualPath), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' } })
         }
 
+        const front = config.lettingIn?.front, led = request.method === 'GET' ? front?.leads(url) : undefined
+        if (led) return led
         const uiResponse = request.method === 'GET' ? await serveUi(url.pathname, uiDistPath) : null
-        if (uiResponse) return uiResponse
+        if (uiResponse) return front?.told(url, uiResponse) ?? uiResponse
 
         if (url.pathname.startsWith('/api/knowledge/') && request.method === 'GET') return knowledgeResponse(request)
 

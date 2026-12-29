@@ -90,6 +90,7 @@ describe('the featured catalogue on the Demos surfaces', () => {
   test('a demo card and a listed scene link to their scene by its prepared id, and the link starts nothing', () => {
     expect(sceneHref(featured().definition)).toBe('/?scene=halden-offsite-power-restoration')
     expect(sceneHref({ id: 'a b&c' })).toBe('/?scene=a+b%26c')
+    expect(sceneHref(featured().definition, true)).toBe('/?scene=halden-offsite-power-restoration&earlier')
   })
 
   test('tag chips get a device, players, time or domain icon', () => {
