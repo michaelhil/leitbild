@@ -12,7 +12,9 @@
   "visuals": {
     "text": {
       "shows": { "label": "label", "speed": "speed", "electric output": "power", "stands": "stands", "off": "speed" },
-      "off": { "when": [0], "says": "Not running" }
-    }
+      "off": { "when": [0], "says": "Not running" },
+      "fits": { "press start": [], "press stop": [] }
+    },
+    "panel": { "code": "lead-part" }
   }
 }

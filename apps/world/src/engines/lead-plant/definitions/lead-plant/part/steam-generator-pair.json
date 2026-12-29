@@ -27,6 +27,7 @@
         "steam-flow": "steam-flow"
       }
     },
-    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
+    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] },
+    "panel": { "code": "lead-part" }
   }
 }

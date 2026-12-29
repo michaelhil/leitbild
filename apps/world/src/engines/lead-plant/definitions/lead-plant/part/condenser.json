@@ -48,8 +48,10 @@
         "minutes-to-make-up-pump": "minutes-to-make-up-pump",
         "minutes-to-make-up-water": "minutes-to-make-up-water",
         "minutes-to-intake": "minutes-to-intake"
-      }
+      },
+      "fits": { "set make up automatic": [], "set make up run": [], "press clear intake": [], "press mend make up pump": [], "press fill make up tank": [] }
     },
-    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] },
+    "panel": { "code": "lead-part" }
   }
 }

@@ -10,7 +10,17 @@
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
     "press close": { "means": "Close: press the button." },
-    "press open": { "means": "Open: press the button." }
+    "press open": {
+      "means": "Open: press the button.",
+      "loses": "What the unit gives the grid is gone at once, and a reactor that is on runs back to half power. The breaker is to be closed again, with the turbine at full speed, before the unit gives anything."
+    }
   },
-  "visuals": { "text": { "shows": { "label": "label", "closed": "closed", "automatic": "automatic", "off": "closed" }, "off": { "when": [false], "says": "Open" } } }
+  "visuals": {
+    "text": {
+      "shows": { "label": "label", "closed": "closed", "automatic": "automatic", "off": "closed" },
+      "off": { "when": [false], "says": "Open" },
+      "fits": { "set automatic": [], "press close": [], "press open": [] }
+    },
+    "panel": { "code": "lead-part" }
+  }
 }

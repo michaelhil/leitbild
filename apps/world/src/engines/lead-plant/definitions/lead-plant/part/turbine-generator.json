@@ -18,7 +18,10 @@
     "load-set-by-person": { "means": "A person set the load asked for.", "sort": "true or false" }
   },
   "actions": {
-    "press trip": { "means": "Turbine trip: press the button." },
+    "press trip": {
+      "means": "Turbine trip: press the button.",
+      "loses": "What the turbine gives is gone at once, and a reactor that is on runs back to half power. The trip is to be reset, and the turbine to run up again, before it gives anything."
+    },
     "set load demand": {
       "means": "Load asked for, between 5 and 57.8 MW. Full load is 57.8 MW at the generator. The least is 5 MW.",
       "with": { "to": { "means": "Load asked for.", "sort": "number", "unit": "MW" } }
@@ -42,8 +45,10 @@
         "load-set-by-person": "load-set-by-person",
         "off": "tripped"
       },
-      "off": { "when": [true], "says": "Tripped" }
+      "off": { "when": [true], "says": "Tripped" },
+      "fits": { "press trip": [], "set load demand": [] }
     },
-    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] },
+    "panel": { "code": "lead-part" }
   }
 }

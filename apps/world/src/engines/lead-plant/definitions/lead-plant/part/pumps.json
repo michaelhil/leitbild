@@ -22,7 +22,9 @@
         "minutes-to-pump": "minutes-to-pump",
         "off": "running"
       },
-      "off": { "when": [0], "says": "Stopped" }
-    }
+      "off": { "when": [0], "says": "Stopped" },
+      "fits": { "press mend pump": [] }
+    },
+    "panel": { "code": "lead-part" }
   }
 }
