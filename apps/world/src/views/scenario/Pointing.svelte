@@ -38,7 +38,7 @@
     {#if says !== undefined}<p class:wrong={said?.done === false}>{says}</p>{#if said?.done === true && sender.back !== undefined}<button type="button" disabled={asked} onclick={takeBack}>{sender.back.says}</button>{/if}{/if}
     <p class="quiet">{inCalled(sender.pointing.hint, called)}</p>
   {:else}
-    {#each ways as way (way.says)}<button type="button" class="send" title={sender.spec.means} disabled={asked} onclick={() => { void send(way) }}>{inCalled(way.says, called, there)}</button>{/each}
+    {#each ways as way, at (at)}<button type="button" class="send" title={sender.spec.means} disabled={asked} onclick={() => { void send(way) }}>{inCalled(way.says, called, there)}</button>{/each}
     <div>{#if shows !== undefined}<button type="button" disabled={asked} onclick={shows}>Show {there}</button>{/if} <button type="button" disabled={asked} onclick={closes}>Not now</button></div>
   {/if}
 </section>

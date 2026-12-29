@@ -27,9 +27,9 @@
       <li><span class="quiet">{timeInWords(one.time, date, now)}</span> <strong>{one.from === own ? `You${to.length > 1 ? ` to ${one.to}` : ''}` : one.from}:</strong> {one.text}</li>
     {:else}<li class="quiet">None yet.</li>{/each}
   </ol>
-  <div class="row">{#each ready as words (words)}<button type="button" onclick={() => send(words)}>{words}</button>{/each}</div>
+  <div class="row">{#each ready as words, at (at)}<button type="button" onclick={() => send(words)}>{words}</button>{/each}</div>
   <form class="row" onsubmit={event => { event.preventDefault(); void send(text) }}>
-    {#if to.length > 1}<label>To <select value={goes} onchange={event => { chosen = event.currentTarget.value }}>{#each to as one (one)}<option value={one}>{one}</option>{/each}</select></label>{/if}
+    {#if to.length > 1}<label>To <select value={goes} onchange={event => { chosen = event.currentTarget.value }}>{#each to as one, at (at)}<option value={one}>{one}</option>{/each}</select></label>{/if}
     <input bind:value={text} maxlength="200" aria-label="Your own words" placeholder="Your own words" /><button type="submit">Send</button>
   </form>
 </section>

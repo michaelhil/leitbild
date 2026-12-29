@@ -14,7 +14,7 @@
         <td><strong>{train.label}</strong> {train.direction === 'down' ? '→' : '←'}</td>
         <td>{train.trouble ?? (train.section === null ? 'not here yet' : sectionIn(seen, train.section))}</td>
         <td>{train.driven}{train.waits ? ', told to wait' : ''}</td>
-        <td>{#each train.expected.slice(0, 3) as stop (stop.station)}<div>{stop.station} {clockAt(stop.expected, date, now)}{#if stop.due !== null}{' '}<span class="quiet">({lateInWords(stop)})</span>{/if}</div>{:else}<span class="quiet">nothing further</span>{/each}</td>
+        <td>{#each train.expected.slice(0, 3) as stop, at (at)}<div>{stop.station} {clockAt(stop.expected, date, now)}{#if stop.due !== null}{' '}<span class="quiet">({lateInWords(stop)})</span>{/if}</div>{:else}<span class="quiet">nothing further</span>{/each}</td>
         {#if order !== undefined}<td>{@render order(train)}</td>{/if}
       </tr>
     {/each}

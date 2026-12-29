@@ -45,19 +45,19 @@
 <section aria-label={call.label}>
   <h2>{call.label} <span class="quiet">{call.priority}</span></h2>
   <p>{#if besideTheClock(call, wait.says)}{besideTheClock(call, wait.says)}, came{:else}Came{/if} in {timeInWords(Number(is['came in'] ?? 0), given.date, given.time)}; <span class:late={wait.late}>{wait.says}</span>{#if call.ownTarget && call.target !== undefined}; to be reached within {inMinutes(call.target)}{/if}{#if said.carried(is.waiting)}; {said.carried(is.waiting)} waiting{/if}{#if is.kind}; {is.kind}{/if}</p>
-  {#each names(is.alerts) as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
+  {#each names(is.alerts) as alert, at (at)}<p class="alert" role="alert">{alert}</p>{/each}
   {#if is['told advice']}<p class="advice">Advice: {is['told advice']}</p>{/if}
-  {#if needs.length > 0}<ul>{#each needs as need (need.what)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}
+  {#if needs.length > 0}<ul>{#each needs as need, at (at)}<li>{need.count} {need.what}: {need.there} there, {need.sent} on the way{#if need.done > 0}, {need.done} done{/if}</li>{/each}</ul>{/if}
   <div class="units" aria-live="polite">
   {#if names(is.there).length > 0}<p>There: {names(is.there).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   {#if names(is['on the way']).length > 0}<p>On the way: {names(is['on the way']).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   </div>
   {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} {request} />{/each}
-  {#each listIn<{ text: string; answer?: string }>(is.asked) as one (one.text)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}
+  {#each listIn<{ text: string; answer?: string }>(is.asked) as one, at (at)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}
   {#if !closed}
-    {#if may('ask')}<div class="row">{#each listIn<{ id: string; text: string }>(is['may be asked']) as one (one.id)}<button type="button" onclick={() => tell('ask', { question: one.id })}>{one.text}</button>{/each}</div>{/if}
+    {#if may('ask')}<div class="row">{#each listIn<{ id: string; text: string }>(is['may be asked']) as one, at (at)}<button type="button" onclick={() => tell('ask', { question: one.id })}>{one.text}</button>{/each}</div>{/if}
     {#if may('set kind') && said.kinds.length > 0}
-      <label>What it is <select value={said.kinds.find(({ label }) => label === is.kind)?.id ?? ''} onchange={event => tell('set kind', { kind: event.currentTarget.value })}><option value="" disabled>Not said yet</option>{#each said.kinds as kind (kind.id)}<option value={kind.id}>{kind.label}</option>{/each}</select></label>
+      <label>What it is <select value={said.kinds.find(({ label }) => label === is.kind)?.id ?? ''} onchange={event => tell('set kind', { kind: event.currentTarget.value })}><option value="" disabled>Not said yet</option>{#each said.kinds as kind, at (at)}<option value={kind.id}>{kind.label}</option>{/each}</select></label>
     {/if}
     {#if may('send')}
       {#if offers.says}<p class="quiet">{offers.says}</p>{/if}

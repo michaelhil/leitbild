@@ -69,7 +69,7 @@
         <button type="button" aria-pressed={by === 'crew'} onclick={() => { by = 'crew' }}>By crew</button><button type="button" aria-pressed={by === 'item'} onclick={() => { by = 'item' }}>By item</button>
       </div>
       {#if shown?.old}<p class="wrong">The schedule was changed since this was worked out.</p>{/if}
-      {#each chart.late as one (one)}<p class="wrong">{one}</p>{/each}
+      {#each chart.late as one, at (at)}<p class="wrong">{one}</p>{/each}
       <Chart {chart} {picked} {pick} {named} {given} />
       {#if task !== undefined}
         <div class="task">

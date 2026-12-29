@@ -15,7 +15,7 @@
 <div class="line">
   {#if seen === undefined}<p class="quiet">The line is not told yet.</p>
   {:else}
-    {#each seen.alarms as alarm (alarm.text)}<p class="alarm" class:critical={alarm.severity === 'critical'} role="alert">{alarm.text}</p>{/each}
+    {#each seen.alarms as alarm, at (at)}<p class="alarm" class:critical={alarm.severity === 'critical'} role="alert">{alarm.text}</p>{/each}
     <div class="diagram"><TrackDiagram line={seen.layout} view={seen.view} mine={false} begin={null} section={looked} onSignal={() => { looked = null; isAsked = true }} onSection={id => { isAsked = false; looked = looked === id ? null : id }} /></div>
     <p aria-live="polite">
       {#if looked !== null && seen.sections[looked] !== undefined}<strong>{sectionIn(seen, looked)}</strong> {useInWords(seen.sections[looked]!)}

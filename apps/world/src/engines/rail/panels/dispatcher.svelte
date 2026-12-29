@@ -34,7 +34,7 @@
 <div class="desk">
   {#if seen === undefined}<p class="quiet">The line is not told yet.</p>
   {:else}
-    {#each seen.alarms as alarm (alarm.text)}<p class="alarm" class:critical={alarm.severity === 'critical'} role="alert">{alarm.text}</p>{/each}
+    {#each seen.alarms as alarm, at (at)}<p class="alarm" class:critical={alarm.severity === 'critical'} role="alert">{alarm.text}</p>{/each}
     <div class="diagram"><TrackDiagram line={seen.layout} view={seen.view} mine {begin} section={looked} onSignal={signal} onSection={id => { looked = looked === id ? null : id; begin = null; why = '' }} /></div>
     <p aria-live="polite">
       {#if begin !== null}{said === undefined ? '' : `${said} `}Route from <strong>{labelOf(begin)}</strong>: choose the signal it ends at (dashed ring). <button type="button" onclick={() => { begin = null }}>Never mind</button>
@@ -58,7 +58,7 @@
         </Trains>
         <h3>Routes set</h3>
         <ul>
-          {#each seen.routes as route (`${route.from} ${route.to}`)}
+          {#each seen.routes as route, at (at)}
             <li>{labelOf(route.from)} to {labelOf(route.to)} <span class="quiet">{route.is === 'setting' ? 'points moving' : route.is === 'passed' ? 'train on it' : route.is === 'leaving' ? `taken back, locked until ${timeInWords(route.until ?? 0, date)}` : 'set'}</span>
               {#if route.is === 'set' || route.is === 'setting'}<button type="button" onclick={() => tell(`signals/${route.from}`, 'take back', `Taken back: ${labelOf(route.from)} to ${labelOf(route.to)}.`)}>Take back</button>{/if}</li>
           {:else}<li class="quiet">None.</li>{/each}

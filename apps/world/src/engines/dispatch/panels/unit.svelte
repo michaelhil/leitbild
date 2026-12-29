@@ -35,7 +35,7 @@
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
     {#if ordered !== undefined}<p class="quiet" aria-live="polite">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
-    {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert (alert)}<p class="alert" role="alert">{alert}</p>{/each}
+    {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert, at (at)}<p class="alert" role="alert">{alert}</p>{/each}
     {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']} <span class="quiet">now{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
     {#if unit.moves && unit.is.does !== 'destroyed'}
       {#if may('order')}
@@ -52,7 +52,7 @@
       {#if given.held.role !== undefined && may('steer')}<p class="quiet">You can steer it yourself in the 3D view. You see the cars near it there, but they do not see you, and it drives through what is in its way. Stop it at its call, and it has arrived. When nobody steers it any more, it soon goes on by itself.</p>{/if}
       {#if typeof unit.is.fires === 'string'}
         {#if may('may fire')}<label>It fires <select value={unit.is.fires} onchange={event => tell('may fire', { when: event.currentTarget.value })}><option value="hold">never</option><option value="return-fire">only in answer</option><option value="free">at what it may</option></select></label>{/if}
-        {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}
+        {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one, at (at)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}
       {/if}
     {/if}
     <p class="quiet" aria-live="polite">{note}</p>

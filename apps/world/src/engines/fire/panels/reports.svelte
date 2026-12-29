@@ -11,7 +11,7 @@
 <div class="reports">
   <h2>Reports from the fires</h2>
   <ul>
-    {#each reports as one (one.label)}<li><b>{one.label}</b><p>Smoke: {one.smoke}{#if one['smoke goes to'] !== undefined}, towards {Math.round(one['smoke goes to'])}°{/if}. Flames: {one.flames}. It is {one.stage}.</p><p class="quiet">{one.by}, {timeInWords(one.time, date, time)}</p></li>
+    {#each reports as one, at (at)}<li><b>{one.label}</b><p>Smoke: {one.smoke}{#if one['smoke goes to'] !== undefined}, towards {Math.round(one['smoke goes to'])}°{/if}. Flames: {one.flames}. It is {one.stage}.</p><p class="quiet">{one.by}, {timeInWords(one.time, date, time)}</p></li>
     {:else}<li class="quiet">No unit has reported yet.</li>{/each}
   </ul>
 </div>

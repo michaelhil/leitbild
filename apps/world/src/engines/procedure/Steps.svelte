@@ -13,7 +13,7 @@
     <li class={step.is} aria-current={step.is === 'now' ? 'step' : undefined}><details ontoggle={event => turn(step.name, event.currentTarget.open)}>
       <summary>{step.n}. {step.label} {#if step.is === 'now'}<b>now</b>{:else if step.at !== undefined}<span class="quiet">over at {timeInWords(step.at, date, time)}</span>{/if}</summary>
       {#if open.has(step.name)}
-        {#each step.cautions as caution (caution)}<p class="caution">{caution}</p>{/each}
+        {#each step.cautions as caution, at (at)}<p class="caution">{caution}</p>{/each}
         {#if step.does.length > 0}<ul>{#each step.does as line, i (i)}<li>{line}</li>{/each}</ul>{/if}
         {#if step.otherwise.length > 0}<h4>If something is not so</h4><ul class:numbered={areNumbered(step.otherwise)}>{#each step.otherwise as line, i (i)}<li>{line}</li>{/each}</ul>{/if}
         <h4>How it goes on</h4><ul>{#each step.ways as way (way.name)}<li>{way.label === '' ? '' : `${way.label}: `}{way.leads}</li>{/each}</ul>

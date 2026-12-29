@@ -69,7 +69,7 @@
     <label>at <select bind:value={first}><option value="">the first step</option>{#each steps.slice(1) as step (step.name)}<option value={last(step.name)}>{said(step, 'label')}</option>{/each}</select></label></div>{/if}
 {:else}
   <h3>Step {steps.findIndex(step => step.name === now.name) + 1} of {steps.length}: {said(now, 'label')}</h3>
-  {#each (now.parameters?.cautions ?? []) as readonly string[] as caution (caution)}<p class="caution">{caution}</p>{/each}
+  {#each (now.parameters?.cautions ?? []) as readonly string[] as caution, at (at)}<p class="caution">{caution}</p>{/each}
   {#if lines.length > 0}
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}

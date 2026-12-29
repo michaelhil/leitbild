@@ -27,7 +27,7 @@
     {#if may(shelf.name, 'take in')}
       <label>Find <input type="search" bind:value={words[shelf.name]} /></label>
       <ul>
-        {#each found(shelf).slice(0, MANY) as offer (offer.of)}
+        {#each found(shelf).slice(0, MANY) as offer, at (at)}
           {#if !open.some(one => plain(one.of) === offer.of)}<li><button type="button" onclick={() => request(shelf.name, 'take in', { name: named(offer), of: offer.of })}>{offer.label}</button></li>{/if}
         {/each}
       </ul>
