@@ -75,8 +75,12 @@ test('a list is filled in item by item, without a word of JSON', () => {
   expect(itemsIn('[1,2.5]')).toEqual(['1', '2.5'])
   expect(itemsIn(listAs(['a', '']))).toEqual(['a', ''])
   expect(sentFrom(fields, { units: listAs(['/amb-1', '', '/amb-2']), hours: listAs(['3', '4']) }, {}, false)).toEqual({ sent: { units: ['/amb-1', '/amb-2'], hours: [3, 4] } })
-  // One that was begun and left empty is not sent; one that was emptied is sent as empty; the same items again are no change.
+  // One that was begun with a blank field is not sent, and neither is one that nobody touched; one that was emptied is sent as empty, also where
+  // there was none before; the same items again are no change.
   expect(sentFrom(fields, { units: listAs(['']) }, now, false)).toEqual({ sent: { hours: [1, 2.5] } })
+  expect([sentFrom(fields, {}, {}, false), sentFrom(fields, { units: '' }, {}, false)]).toEqual([{ sent: {} }, { sent: {} }])
+  expect(sentFrom(fields, { units: listAs([]) }, {}, false)).toEqual({ sent: { units: [] } })
+  expect([sentFrom(fields, { units: listAs([]) }, now, true), sentFrom(fields, { units: listAs(['']) }, now, true)]).toEqual([{ sent: { units: [] } }, { wrong: expect.stringContaining('Nothing') }])
   expect(sentFrom(fields, { hours: listAs([]) }, now, true)).toEqual({ sent: { hours: [] } })
   expect(sentFrom(fields, { hours: listAs(['1', '2.5']) }, now, true)).toEqual({ wrong: expect.stringContaining('Nothing') })
 })

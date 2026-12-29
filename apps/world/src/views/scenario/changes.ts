@@ -30,8 +30,9 @@ export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, str
     if (changes ? text === before : text === '') continue
     let data: Data
     try { data = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${name} is not JSON.` } }
-    // A list with the same items again is no change, and one that was begun and left empty is none.
-    if (Array.isArray(data) && ((changes && written(data) === before) || (before === '' && data.length === 0))) continue
+    // A list with the same items again is no change, and one that was begun with a field that stayed blank is none. One that was emptied, or
+    // said to be empty, is sent as empty: that is not the same as a list that nobody touched.
+    if (Array.isArray(data) && ((changes && written(data) === before) || (before === '' && data.length === 0 && text !== listAs([])))) continue
     sent[name] = data
   }
   return changes && Object.keys(sent).length === 0 ? { wrong: 'Nothing in it is otherwise than now.' } : { sent }

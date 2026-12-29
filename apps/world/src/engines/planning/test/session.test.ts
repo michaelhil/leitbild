@@ -3,7 +3,9 @@
 import { expect, test } from 'bun:test'
 import { MARGIN } from '@leitbild/schedule'
 import { type Answer, type Data, type Named, checkEngine } from '@leitbild/scenario'
+import { listAs, sentFrom } from '../../../views/scenario/changes.ts'
 import { engine as guide } from '../../guide/engine.ts'
+import schedule from '../definitions/planning/schedule.json'
 import { engine } from '../engine.ts'
 import { begin, definitions, still } from './tried.ts'
 
@@ -138,8 +140,11 @@ test('a try that says nothing or names what is not there is told, and stops only
   expect(await seen('/schedule')).toMatchObject({ ready: false, problems: expect.arrayContaining([expect.stringContaining('The try "Nothing at all": it says nothing'), expect.stringContaining('/schedule/crews/inspector is no purchase')]) })
   expect(await act('/schedule', 'work out')).toMatchObject({ done: false, because: 'engine' })
   expect(asked).toHaveLength(0)
-  await done(act('/schedule', 'work out', { label: 'By hand', buys: [] }))
-  expect(await seen('/schedule/option 1')).toMatchObject({ label: 'By hand', 'requested with': { buys: [] } })
+  // As a person sends it from the form of the schedule, with "buys" said to be empty: what is found buys nothing. Left as it is, nothing is sent of it.
+  const form = sentFrom(schedule.actions['work out'].with as never, { label: 'By hand', buys: listAs([]), ways: '' }, {}, false)
+  expect(form).toEqual({ sent: { label: 'By hand', buys: [] } })
+  await done(act('/schedule', 'work out', (form as { readonly sent: Named<Data> }).sent))
+  expect(await seen('/schedule/option 1')).toMatchObject({ label: 'By hand', cost: 0, buys: [], 'requested with': { buys: [] } })
   // A try that is changed does not make the others old, and one that is taken out is named no longer.
   await done(act(`${tries}/nothing`, 'take out')); await done(act(`${tries}/nobody-more`, 'set', { parameters: { buys: [] } }))
   expect(await seen('/schedule/option 1')).toMatchObject({ 'still holds': true })
