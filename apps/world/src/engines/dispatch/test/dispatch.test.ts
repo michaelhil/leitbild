@@ -131,7 +131,8 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   await session.pass(5)
   expect(await now()).toMatchObject({ 'by hand': true, 'goes at': 0 })
   await session.pass(7)
-  expect(await now()).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
+  // The crew is not told of a call it does not see.
+  expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
   for (let time = 0; time < 200 && (await at('/truck')).does !== 'on-task'; time += 10) await session.pass(10)
   expect((await at('/calls/kitchen')).does).toBe('units there')
 })
@@ -145,9 +146,8 @@ test('a unit that its crew steers to the call and stops there has arrived; one t
     expect(await act('/truck', 'steer', { wheel: 0, go: 1 }, CREW)).toMatchObject({ done: true })
     await session.pass(4)
     const moving = await at('/truck')
-    // It brakes until it stands, and no longer: held on, it would back.
-    expect(await act('/truck', 'steer', { wheel: 0, go: 0 }, CREW)).toMatchObject({ done: true })
-    await session.pass(6)
+    // It brakes, and rolls out until it stands: held on, it would back.
+    for (const [go, seconds] of [[-1, 1], [0, 7]] as const) { expect(await act('/truck', 'steer', { wheel: 0, go }, CREW)).toMatchObject({ done: true }); await session.pass(seconds) }
     return { moving, stands: await at('/truck'), call: await at('/calls/kitchen'), went: ((await at('/truck')) as unknown as { at: Where }).at.lon }
   }
   const far = await steered(2_000), rolled = (far.went - from.lon) * 57_260

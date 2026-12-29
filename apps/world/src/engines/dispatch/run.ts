@@ -164,8 +164,9 @@ export const broughtThere = (law: EngineState, driven: Driven, read: Read): Engi
     const { point } = motionOf(law, name), end = legEnd(unit.leg), long = Number(read.component(name)!.parameters[LENGTH])
     const place = unit.phase === 'transporting' ? motionOf(law, unit.siteId!).point : unit.phase === 'returning' || unit.taskId === undefined ? end : law.tasks.get(unit.taskId)!.point
     if (routeDistanceMeters(point, end) > long && routeDistanceMeters(point, place) > Math.max(long, routeDistanceMeters(end, place))) continue
-    next = withUnit(next, patch(unit, { held: undefined, byHand: undefined, leg: { ...unit.leg, geometry: { type: 'LineString', coordinates: [point.coordinates, point.coordinates] }, durationMs: 0, distanceM: 0 } }))
-    next = { ...next, motion: new Map(next.motion).set(name, { ...motionOf(law, name), progressMs: 0, speedMps: undefined }) }
+    next = withUnit(next, patch(unit, { held: undefined, byHand: undefined, leg: { ...unit.leg, geometry: { type: 'LineString', coordinates: [[...point.coordinates], [...point.coordinates]] }, durationMs: 0, distanceM: 0 } }))
+    const { speedMps: _, ...stood } = motionOf(law, name)
+    next = { ...next, motion: new Map(next.motion).set(name, { ...stood, progressMs: 0 }) }
   }
   return next
 }

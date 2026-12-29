@@ -363,7 +363,7 @@ test("the eye on board is where the visual says a seat, at the other end and tur
 
 test("what a unit sees near it is drawn as plain cars, each on its road, and one with no place is not", () => {
   const UNIT: Visuals = { "3d": { size: [5.9, 2.2, 2.7], shows: { near: "near" } } }, at = { lon: 11.39, lat: 59.125, turn: 90 };
-  const held = { name: "/amb-1", of: "dispatch/ambulance", contains: [], variables: { at, near: { list: [{ name: "/roads/car-1", at, speed: 9, on: "12:0", along: 4, lamps: ["head"] }, { name: "/roads/car-2", at: null, speed: 0 }] } } };
+  const held: Held = { name: "/amb-1", of: "dispatch/ambulance", contains: [], variables: { at, near: { list: [{ name: "/roads/car-1", at, speed: 9, on: "12:0", along: 4, lamps: ["head"] }, { name: "/roads/car-2", at: null, speed: 0 }] } } };
   expect(nearOf(held, UNIT).map((s) => [s.name, s.speed, s.on, s.lamps, isBody(s)])).toEqual([["/roads/car-1", 9, { road: "12:0", along: 4 }, ["head"], false]]);
   expect(nearOf({ ...held, variables: { at } }, UNIT)).toEqual([]);
 });

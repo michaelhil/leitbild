@@ -403,7 +403,8 @@ test('the hands of both machines have the names of their action, the brake among
     const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition, visual = visuals?.['3d']
     expect(visual).toMatchObject({ action: 'move the levers', hands: { wheel: 'turn', go: 'go', brake: 'brake' } })
     const takes = Object.keys(actions?.['move the levers']?.with ?? {})
-    for (const sent of Object.values(visual?.hands as Record<string, string>)) expect(takes).toContain(sent)
+    const { more, ...hands } = visual?.hands as { readonly more: Record<string, unknown>; readonly [hand: string]: unknown }
+    for (const sent of [...Object.values(hands), ...Object.keys(more)]) expect(takes).toContain(sent as string)
   }
 })
 
