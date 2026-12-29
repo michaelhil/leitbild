@@ -76,6 +76,9 @@ test('the desk of the dispatch says what it says in the session', async () => {
   expect(desk.alone).toContain('Tistedal fall'); expect(desk.alone).toContain('10 of 10 units free'); expect(desk.alone).toBe(desk.inSession); expectNoMore(desk)
 }, 60_000)
 test('the schedule says what it says in the session', async () => {
-  const { session: its } = await begin(), schedule = await said(its, ofPlanning as never, 'schedule', '/schedule', '/desk', 'person one')
+  // Worked out before: a panel that opens first has it worked out by itself, and the two would be looked at while that goes on.
+  const { session: its, act } = await begin()
+  expect(await act('/schedule', 'work out')).toMatchObject({ done: true })
+  const schedule = await said(its, ofPlanning as never, 'schedule', '/schedule', '/desk', 'person one')
   expect(schedule.alone).toContain('30 planning values are assumptions'); expect(schedule.alone).toBe(schedule.inSession); expectNoMore(schedule)
 }, 60_000)

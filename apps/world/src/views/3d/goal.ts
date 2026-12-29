@@ -20,10 +20,11 @@ export const goalOf = (visual: Visual | undefined, held: Held | undefined): Goal
   return { lon: goal.lon, lat: goal.lat, ...(typeof to === 'string' ? { to } : {}) }
 }
 const metresTo = (from: LonLat, to: LonLat): number => Math.hypot(...metresFrom(from, to))
-/** The mark of it, as something that is drawn: seen from one who flies it lies lower the nearer it is. */
+/** The mark of it, as something that is drawn: seen from one who flies it lies lower the nearer it is. It
+ *  faces whoever looks: a box is dark from behind. */
 export const markOf = (from: Place, goal: LonLat): Drawn => {
   const metres = metresTo(from, goal), part = Math.min(1, REACH / Math.max(metres, 1)), up = (from.up ?? 0) * (1 - part), [east, north] = metresFrom(from, goal), degrees = 180 / Math.PI / RADIUS
-  const place = { lon: from.lon + east * part * degrees / Math.cos(from.lat * Math.PI / 180), lat: from.lat + north * part * degrees, turn: from.turn }
+  const place = { lon: from.lon + east * part * degrees / Math.cos(from.lat * Math.PI / 180), lat: from.lat + north * part * degrees, turn: from.turn + 180 }
   return { name: 'where it goes', body: MARK, place: up === 0 ? place : { ...place, up } }
 }
 /** For the card: "Kitchen, 640 m". */

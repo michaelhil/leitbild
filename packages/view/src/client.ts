@@ -224,7 +224,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
           if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(begins ? undefined : place.use, said) }
           // Each place is told on a way of its own, and one may come later than another: the time is the latest of them, so that it goes back
           // only where the session did, which tells every place.
-          place.time = answer.time ?? place.time
+          if (answer.time !== undefined) place.time = answer.time
           const times = all.flatMap(({ is, time }) => (is === 'open' && time !== undefined ? [time] : []))
           if (times.length > 0) held.time = Math.max(...times)
           held.n = begins ? answer.n ?? held.n : Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults

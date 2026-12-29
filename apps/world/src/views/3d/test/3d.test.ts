@@ -198,7 +198,7 @@ test('where something goes is a mark at the place, or in its direction when that
   expect(goalOf({ shows: {} } as never, unit(north(640)))).toBeUndefined()
   const metres = (goal: { lon: number; lat: number }) => (markOf(from, goal).place.lat - from.lat) * 111_195
   expect([metres(north(640)), metres(north(25))].map(Math.round)).toEqual([60, 25])
-  expect(markOf(from, from).place).toEqual(from)
+  expect(markOf(from, from).place).toEqual({ ...from, turn: from.turn + 180 })
   // From the air it stands on the line down to the place.
   expect(markOf({ ...from, up: 150 }, north(600)).place.up).toBeCloseTo(135, 0); expect(markOf({ ...from, up: 150 }, north(30)).place.up).toBeUndefined()
   expect([goalInWords(from, north(640)), goalInWords(from, north(4_300)), goalInWords(from, { lon: 11.39, lat: 59.13 })]).toEqual(['Kitchen, 640 m', 'Kitchen, 4.3 km', '0 m'])
