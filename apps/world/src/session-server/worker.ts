@@ -1,9 +1,10 @@
-// The other side of `in-worker.ts`: it holds the engines of one session that have the same code, calls them, and waits where one reads.
+// The other side of `in-worker.ts`: it holds engines that have the same code, of one session or of all, calls them, and waits where one reads.
 
 import { receiveMessageOnPort } from 'node:worker_threads'
 import { type Engine, type EngineCode, type Line, type Read, type ReadComponent, type Requested, isRefusal } from '@leitbild/scenario'
 import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
-import type { Asked, Call, Gave, Plain, Way, Whose } from './in-worker.ts'
+import { type MayStart, OWN_PROGRAMS } from '../engines/own-programs.ts'
+import type { Asked, Call, Gave, Plain, Sign, Way, Whose } from './in-worker.ts'
 
 type Here = {
   readonly way: Way; engine?: Engine
@@ -29,7 +30,7 @@ const ask = ({ way: { port, shared } }: Here, asked: Asked): unknown => {
   if ('failed' in answer) throw new Error(answer.failed)
   return answer.gave
 }
-const readOf = (here: Here, plain: Plain): Read & ByServer => {
+const readOf = (here: Here, plain: Plain): Read & ByServer & MayStart => {
   const read = new Map<string, ReadComponent | undefined>(), { programFile: file, ...more } = plain
   return {
     ...more,
@@ -40,6 +41,7 @@ const readOf = (here: Here, plain: Plain): Read & ByServer => {
     component: name => { if (!read.has(name)) read.set(name, componentOf(here, name)); return read.get(name) },
     file: async (name, from, to) => ask(here, { what: 'file', name, from, to }) as Uint8Array,
     [BY_SERVER]: async asked => ask(here, { what: 'of its files', asked }) as object,
+    [OWN_PROGRAMS]: { turn: () => ask(here, { what: 'turn' }) as number, began: process => void ask(here, { what: 'began', process }), over: () => void ask(here, { what: 'over' }) },
     get written() { return ask(here, { what: 'written' }) as readonly Line[] },
     get requested() { return ask(here, { what: 'requested' }) as Read['requested'] },
   }
@@ -58,11 +60,18 @@ const carry = async (here: Here, { does, read: plain, with: sent }: Call): Promi
   return does === 'compute' ? engine.compute(sent as number, read!) : does === 'carryOut' ? engine.carryOut!(sent as Requested, read!)
     : does === 'carries' ? engine.carries!(read!) : engine.end!()
 }
-self.onmessage = async ({ data }: MessageEvent<(Way | Call) & Whose>) => {
+/** The engines whose call is not over, and which of them is at work: that is written where the other side reads it while nothing here answers. */
+const called = new Set<number>()
+const worksNow = (atWork: SharedArrayBuffer): void => void Atomics.store(new Int32Array(atWork), 0, [...called].at(-1) ?? -1)
+self.onmessage = async ({ data }: MessageEvent<Sign | ((Way | Call) & Whose)>) => {
+  if ('sign' in data) return postMessage(data)
   const { id } = data
   if ('path' in data) { engines.set(id, { way: data, last: new Map() }); return }
   if (data.does === 'leave') { engines.delete(id); return }
+  const { atWork } = engines.get(id)!.way
   let gave: Gave
+  called.add(id), worksNow(atWork)
   try { gave = { gave: await carry(engines.get(id)!, data) } } catch (failure) { gave = { failed: failure instanceof Error ? failure.message : String(failure) } }
+  called.delete(id), worksNow(atWork)
   postMessage({ ...gave, id } satisfies Gave & Whose)
 }

@@ -80,7 +80,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 3. A name is not there: look at the scenario around it and take the name from that look.
 4. Look with no `from`. Another role may be allowed what yours is not. Whether you should take it is for whoever gave you the task.
 5. Look at the definitions for a word. What you need may not be in the session yet.
-6. A refusal says an engine stands: look at "/". It names the engine, since when and why. Everything else goes on. If your task allows, take it out, or `set` its `of` to begin that part anew. Else tell whoever gave you the task.
+6. A refusal says an engine stands: look at "/". It names the engine, since when and why. Everything else goes on. If your task allows, take it out, or `set` its `of` to begin that part anew. Else tell whoever gave you the task. Where `session` of "/" says `"goes on": false`, an engine refused what was kept: the session cannot go on, so start its scenario anew.
 
 ## What a request cannot do
 

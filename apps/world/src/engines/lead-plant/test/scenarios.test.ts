@@ -214,9 +214,10 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   // What is hidden from a look is not hidden from what is kept or taken out: the desk changes nothing but the two shelves of the unit, where
   // it opens the procedure its guide names and a display, and an AI does not lead.
   expect(await desk.act('/unit/procedures', 'take in', { name: said.procedure, of: `lead-plant/procedures/${said.procedure}` })).toMatchObject({ done: true })
-  expect(await desk.act('/unit/displays', 'take in', { name: 'overview', of: 'lead-plant/displays/overview' })).toMatchObject({ done: true })
+  expect(await desk.act('/unit/displays', 'take in', { name: 'core', of: 'lead-plant/displays/core' })).toMatchObject({ done: true })
   expect(Object.keys((await desk.look('/unit/procedures')).seen.contains ?? {})).toEqual([said.procedure])
-  expect(Object.keys((await desk.look('/unit/displays')).seen.contains ?? {})).toEqual(['overview'])
+  // The overview that fits how it begins is open from the start.
+  expect(Object.keys((await desk.look('/unit/displays')).seen.contains ?? {}).sort()).toEqual(['core', expect.stringMatching(/^overview/)])
   expect(await instructor.look('/')).toMatchObject({ done: true })
   expect((await instructor.look('/')).faults).toBeUndefined()
   expect(await desk.act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: false, because: 'role' })

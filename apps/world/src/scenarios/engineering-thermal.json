@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 0, "date": "2026-11-08T10:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Engineering lab: thermal response" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Nuclear plant", "Engineering"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
@@ -16,7 +17,7 @@
   },
   "contains": {
     "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } } },
-    "engineering-thermal": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Thermal research plant", "start": "pwr.full-power" } },
+    "engineering-thermal": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Thermal research plant", "start": "pwr.full-power" }, "contains": { "displays": { "contains": { "overview": { "of": "displays/plant/overview" } } } } },
     "engine-desk": { "of": "tools/desk" },
     "guide": {
       "of": "tools/guide",

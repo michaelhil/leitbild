@@ -368,6 +368,10 @@
         "cost": { "of": "planning/goal", "parameters": { "number": 2, "least": "cost" } },
         "finish": { "of": "planning/goal", "parameters": { "number": 3, "least": "finish" } }
       }
+    },
+    "tries": {
+      "of": "tools/scenario",
+      "contains": { "nobody-more": { "of": "planning/try", "parameters": { "label": "With nobody more", "buys": [] } } }
     }
   }
 }

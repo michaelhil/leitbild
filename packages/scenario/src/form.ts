@@ -13,7 +13,8 @@ export type At = ({ readonly pos: readonly [number, number, number] } | { readon
   readonly up?: number }) & { readonly turn?: number; readonly from?: string }
 /** `as`: a name of its own, and the name there (14). */
 export type Link = { readonly to: string; readonly as?: Named<string> }
-export type Stands = { readonly time: number; readonly why: string }
+/** `kept`: it would not begin from what was kept of it, so the session cannot go on from there. */
+export type Stands = { readonly time: number; readonly why: string; readonly kept?: true }
 /** A file with its checksum, as a visual and an engine name one. */
 /** `list`: the file is a list of files, those of its folder: each that it says counts as named here. */
 export type FileForm = { readonly file: string; readonly checksum: string; readonly list?: true }
@@ -47,12 +48,14 @@ export type RoleForm = {
   readonly away?: readonly string[]
 }
 export type WhenLeft = { readonly it: 'rests' | 'runs on' | 'ends'; readonly after?: number }
-/** What stands under `session`: it holds where the scenario is the one that was requested. The last five are written by the
+/** What stands under `session`: it holds where the scenario is the one that was requested. The last six are written by the
  *  session only: who started it, how fast the time runs now, the number of the first line it wrote itself, and the times it can be set back to. */
 export type SessionForm = {
   readonly time?: number; readonly speed?: number; readonly date?: string; readonly 'when left'?: WhenLeft
   readonly 'keep writes'?: 'all' | 'none' | number; readonly limits?: Limits
   readonly 'started by'?: string; readonly 'runs at'?: number; readonly 'first line'?: number
+  /** False: an engine of it would not begin from what was kept. Every role is told it, whether or not it sees that engine. */
+  readonly 'goes on'?: false
   /** Of what is kept under the session's name: the number of the last line then. No look tells it. */
   readonly 'last line'?: number
   readonly 'goes back to'?: readonly number[]
@@ -126,7 +129,7 @@ const atWith = (from: Named<Check<unknown>>): Shape<At> =>
 export const at = atWith({}), atSent = atWith({ from: componentName })
 export const link = shape<Link>({ to: componentName, as: byName(part, isPart) }, ['to'])
 
-const stands = shape<Stands>({ time: notBelow0, why: text }, ['time', 'why'])
+const stands = shape<Stands>({ time: notBelow0, why: text, kept: oneOf<true>(true) }, ['time', 'why'])
 const file = shape<FileForm>({ file: text, checksum: text, list: yes }, ['file', 'checksum'], (read, here, faults) => {
   if (read.list && !read.file?.includes('/')) wrong(faults, here, 'a list lies in a folder with the files it says, and in no other: "map/list.json"')
 })
@@ -170,7 +173,7 @@ export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'),
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
 const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
-const sessionBySession = { 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'last line': whole, 'goes back to': listOf(notBelow0), 'goes forward to': notBelow0 }
+const sessionBySession = { 'goes on': oneOf<false>(false), 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'last line': whole, 'goes back to': listOf(notBelow0), 'goes forward to': notBelow0 }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 
 const read4 = shape<Visual>({ file: text, checksum: text, list: yes, shows: byName(part, isPart), code: part }, [], (read, here, faults) => {

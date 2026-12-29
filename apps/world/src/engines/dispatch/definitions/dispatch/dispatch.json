@@ -20,6 +20,7 @@
       "sort": "data"
     },
     "place-sets": { "means": "What stands at the special places of the 3D view beside what always stands there, each as \"place/set\".", "sort": ["text"] },
+    "traffic": { "sort": "name", "means": "The component whose vehicles a crew sees near its unit while it steers it. Not set: it sees none." },
     "role": {
       "sort": "name",
       "means": "The role from which it takes in the calls it makes itself: those that come in when a unit is hit. Needed only where units can be hit."

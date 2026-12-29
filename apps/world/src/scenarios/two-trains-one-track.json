@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 1, "date": "2026-09-03T12:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Two trains, one track · Sarpsborg to Halden" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Railway", "Driving"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
@@ -19,6 +20,7 @@
   "contains": {
     "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.25, "lat": 59.2, "up": 53000 } } },
     "line": { "of": "rail/line", "parameters": { "label": "Sarpsborg to Halden", "line": "sarpsborg-halden" } },
+    "diagram": { "of": "rail/diagram", "parameters": { "line": "line" } },
     "train-8101": {
       "of": "rail/train",
       "parameters": {
@@ -54,7 +56,7 @@
             "number": 1,
             "label": "Direct the trains",
             "show": ["../line/signals/skjeberg-s1", "../line/signals/ingedal-a"],
-            "say": "Time passes from the start: to find each other first, set Speed at the top to stands. One of you takes the role /line/dispatcher: the diagram of the line opens. The square signals show stop, the triangles go. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
+            "say": "Time passes from the start: to find each other first, set Speed at the top to stands. The diagram of the line is open for everybody: the square signals show stop, the triangles go. One of you takes the role /line/dispatcher and sets the routes there. To set a route, click the signal it begins at and then the one it ends at. While nobody has the desk, the routes are set by themselves."
           }
         },
         "driver": {

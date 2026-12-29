@@ -27,6 +27,7 @@
   },
   "variables": {
     "cars": { "sort": "number", "unit": "count", "means": "how many cars of its own drive now" },
+    "prepares": { "sort": "true or false", "means": "whether the traffic is being prepared again: meanwhile all vehicles stay where they are, and it carries out nothing. Not set, it is not" },
     "drive": {
       "sort": "data",
       "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs",
@@ -34,6 +35,7 @@
     }
   },
   "visuals": {
+    "text": { "shows": { "cars": "cars", "off": "prepares" }, "off": { "when": [true], "says": "Traffic is being prepared" } },
     "3d": {
       "roads": { "file": "traffic/roads/norway-small/edition.json", "checksum": "sha256:5f8a9c70301a45e4dc91a2b00781071863f848fd67bcb16388d8a70f3d0b3b12", "list": true }
     }

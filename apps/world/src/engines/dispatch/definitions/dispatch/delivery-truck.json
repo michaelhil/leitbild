@@ -2,7 +2,7 @@
   "form": "definition/1",
   "name": "dispatch/delivery-truck",
   "means": "A truck that delivers goods.",
-  "of": "dispatch/unit",
+  "of": "dispatch/road-unit",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Delivery truck" },
     "icon": {
@@ -29,6 +29,8 @@
         "class": "unsourced"
       }
     },
+    "length": { "means": "How long it is", "is": 8.7, "unit": "m", "known": { "class": "decided", "evidence": "As the shared component it is described by." } },
+    "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 22.2, "unit": "m/s", "known": { "class": "decided", "evidence": "As the shared component it is described by." } },
     "mobility-mode": {
       "means": "How it moves: road or direct",
       "is": "road",
@@ -74,5 +76,5 @@
     },
     "described-by": { "means": "Shared component that describes the real thing", "is": "machine/tipper-truck", "known": { "class": "decided", "evidence": "The one truck for public roads among the shared components. It has a tipping body." } }
   },
-  "visuals": { "3d": { "size": [8.7, 2.55, 3.1], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
+  "visuals": { "3d": { "size": [8.7, 2.55, 3.1], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } } }
 }

@@ -3,10 +3,10 @@ import { expect, test } from 'bun:test'
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { checkEngine, type EngineCode, isRefusal, type Named } from '@leitbild/scenario'
-import { codeInWorker } from '../../../session-server/in-worker.ts'
-import { code, definitions, files, start } from './definitions.ts'
+import { codeInOneWorker, codeInWorker } from '../../../session-server/in-worker.ts'
+import { code, definitions, files, scenario, start } from './definitions.ts'
 
-const apart: Named<EngineCode> = { traffic: codeInWorker(pathToFileURL(join(import.meta.dir, '../engine.ts')).href, 30) }
+const PATH = pathToFileURL(join(import.meta.dir, '../engine.ts')).href, apart: Named<EngineCode> = { traffic: codeInWorker(PATH, 30) }
 
 test('in a worker every car, the taxi and a steered van are where they are without one, and what does not fit is refused in the same words', async () => {
   const cab = '/traffic/van/cab'
@@ -49,4 +49,21 @@ test('a step reads nothing of the cars the engine took in itself: in a worker ea
   expect((await inside()).filter(name => name.startsWith('car-')).length).toBeGreaterThan(5)
   expect(read).toContain('/traffic/van')
   expect(read.filter(name => name.startsWith('/traffic/car-'))).toEqual([])
+}, 60_000)
+
+test('two sessions in one worker, of the same area and with other seeds, step by step beside each other: in each every car is where it is when it is alone', async () => {
+  const together: Named<EngineCode> = { traffic: codeInOneWorker(PATH, 30) }, seeds = ['one', 'two']
+  const begin = async (seed: string, by: Named<EngineCode>) => {
+    const { session, look, inside, faults } = await start(definitions(scenario(undefined, { seed })), undefined, undefined, by)
+    return {
+      step: async (): Promise<unknown> => { await session.pass(5); return Promise.all((await inside()).sort().map(async name => [name, (await look(`/traffic/${name}`))!.variables])) },
+      end: async (): Promise<void> => { expect(await faults()).toBeUndefined(); await session.request('person one', { component: '/', action: 'end', from: '/desk' }) },
+    }
+  }
+  const alone = await Promise.all(seeds.map(async seed => { const one = await begin(seed, code), saw: unknown[] = []; for (let i = 0; i < 8; i += 1) saw.push(await one.step()); await one.end(); return saw }))
+  const both = await Promise.all(seeds.map(seed => begin(seed, together))), saw: unknown[][] = [[], []]
+  for (let i = 0; i < 8; i += 1) for (const [n, gave] of (await Promise.all(both.map(one => one.step()))).entries()) saw[n]!.push(gave)
+  // One goes, and the other drives on.
+  await both[0]!.end(); await both[1]!.step(); await both[1]!.end()
+  expect(alone[0]).not.toEqual(alone[1]); expect(saw).toEqual(alone)
 }, 60_000)

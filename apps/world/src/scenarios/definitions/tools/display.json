@@ -4,7 +4,7 @@
   "means": "A display: a drawing of something and the values that count in it, with what is so now. It computes nothing and holds nothing. What it draws, and which variables it reads, are its properties; what they are now, the look that its role holds open tells. A role that is to read it sees what it shows, too.",
   "properties": {
     "drawing": { "sort": "data", "means": "the drawing: its layout, and for each part of it the variables it reads, each as component.variable, counted from what it shows; where one variable is read in two ways, the second has a `ref` of its own, which names no variable, and says the variable under `variable`; `decimals` beside a unit, a whole number from 0 to 6, says how many digits are written after the point, and changes nothing but that; left out, it draws nothing" },
-    "values": { "sort": "data", "means": "the values it writes, under list, each with its label, its variable, its unit, how many digits it is written with after the point (`decimals`, a whole number from 0 to 6; left out, as many as is usual for the unit), its limits, and whether it is traced: drawn as it ran since the display was opened; where one variable is read in two ways, the second has a `ref` of its own, which names no variable, and says the variable under `variable`; left out, it writes none" }
+    "values": { "sort": "data", "means": "the values it writes, under list, each with its label, its variable, its unit, how many digits it is written with after the point (`decimals`, a whole number from 0 to 6; left out, as many as is usual for the unit), its limits, and whether it is traced: drawn as it ran in the last ten minutes, from before the display was opened where a log keeps the variable; where one variable is read in two ways, the second has a `ref` of its own, which names no variable, and says the variable under `variable`; left out, it writes none" }
   },
   "parameters": {
     "label": { "is": "Display", "means": "what it is called where it is shown" },
@@ -12,7 +12,7 @@
   },
   "visuals": {
     "text": { "shows": { "label": "label", "shown": "shown" } },
-    "panel": { "code": "display", "opens": "by itself", "wide": true, "shows": { "label": "label", "shown": "shown" } },
+    "panel": { "code": "display", "opens": "by itself", "wide": "alone", "shows": { "label": "label", "shown": "shown" } },
     "display": { "shows": { "label": "label", "shown": "shown" } }
   }
 }

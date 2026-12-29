@@ -8,11 +8,11 @@ import { isFree } from '../../plugins/fieldwork/engine/rules.ts'
 import type { Eta } from '../../plugins/fieldwork/recommendation-schema.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { no, refusedBy } from './orders.ts'
-import { type Advised, idOf, nameOf, type Run } from './run.ts'
+import { type Advised, idOf, nameOf, type Run, whyOf } from './run.ts'
 import { signOf } from './setup.ts'
 
 type Offered = { readonly unitId: string; readonly label: string; readonly eta: Eta }
-const offered = (units: readonly Offered[]): Data => units.map(({ unitId, label, eta }) => ({ name: unitId, label, ...(eta.kind === 'unavailable' ? { why: eta.reason } : { seconds: Math.round(eta.seconds), distance: Math.round(eta.distanceM) }) }))
+const offered = (units: readonly Offered[]): Data => units.map(({ unitId, label, eta }) => ({ name: unitId, label, ...(eta.kind === 'unavailable' ? { why: whyOf(eta.reason) } : { seconds: Math.round(eta.seconds), distance: Math.round(eta.distanceM) }) }))
 
 export const suggested = async (run: Run, call: string, action: string, routing: RoutingAdapter): Promise<{ readonly tells: Data; readonly told: string } | Refusal> => {
   const { law } = run, { config } = law.catalog, asked = { state: law, viewer: openViewer, taskId: idOf(run, call), routing }

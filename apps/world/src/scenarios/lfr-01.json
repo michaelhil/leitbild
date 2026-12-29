@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 0, "date": "2026-06-01T08:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "LFR-01" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Nuclear plant"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
@@ -26,7 +27,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
       "role": { "for": ["person"] }
     },
-    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" } },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "full-power" }, "contains": { "displays": { "contains": { "overview": { "of": "lead-plant/displays/overview" } } } } },
     "events": { "of": "lead-plant/events" },
     "engine-desk": { "of": "tools/desk" },
     "moments": { "of": "tools/moments", "parameters": { "role": "engine-desk" }, "contains": { "speed": { "of": "tools/moments/speed" } } },
@@ -39,7 +40,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Press LFR-01 beside \"Look at\": the card of the unit opens. Then open \"LFR-01 Displays\" under \"Displays and procedures\" and press \"Overview at power\". Follow the lead on the left of its drawing from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters. Time stands at the start: when you are ready, set Speed at the top to × 1.",
+            "say": "Press LFR-01 beside \"Look at\": the card of the unit opens. The display \"Overview at power\" stands open in place of the map; more are in \"LFR-01 Displays\", under \"Displays and procedures\". Follow the lead on the left of its drawing from the reactor through the steam generators and pumps and back, then the steam to the turbine and the water back through the heaters. Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../unit"]
           }
         },

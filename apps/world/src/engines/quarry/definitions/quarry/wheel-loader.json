@@ -14,7 +14,7 @@
   "visuals": {
     "map": { "symbol": "tractor", "colour": "#c58a00", "shows": { "label": "label" } },
     "text": { "shows": { "load": "load", "speed": "speed" } },
-    "3d": { "body": "machine/wheel-loader", "size": [9.18, 3.4, 3.71], "middle": 0.5, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go", "brake": "brake" }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "lifted": "lifted", "tilted": "tilted", "bend": "bend", "axle": "axle", "wheel-front-left": "wheel-front-left", "wheel-front-right": "wheel-front-right", "wheel-rear-left": "wheel-rear-left", "wheel-rear-right": "wheel-rear-right", "full": "full", "falls": "falls", "lamps": "lamps" } }
+    "3d": { "body": "machine/wheel-loader", "size": [9.18, 3.4, 3.71], "middle": 0.5, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go", "brake": "brake", "more": { "lift": ["Lower", "Raise"], "tilt": ["Tip out", "Roll back"] } }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "lifted": "lifted", "tilted": "tilted", "bend": "bend", "axle": "axle", "wheel-front-left": "wheel-front-left", "wheel-front-right": "wheel-front-right", "wheel-rear-left": "wheel-rear-left", "wheel-rear-right": "wheel-rear-right", "full": "full", "falls": "falls", "lamps": "lamps" } }
   },
   "contains": {
     "stone-work": { "of": "quarry/loader-work" },

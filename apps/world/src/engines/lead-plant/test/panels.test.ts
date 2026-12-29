@@ -61,7 +61,7 @@ const drawn = async (code: string, page: Page, name: string, visual: Named<Data>
   const { default: Panel } = await import(`../panels/${code}.svelte`) as { default: Parameters<typeof render>[0] }, held = page.all.get(name)!
   const given: PanelGiven = {
     all: page.all, definitions: page.definitions, lines: page.lines, time: page.time, date: undefined, broken: undefined,
-    may: (component, action) => page.all.get(component)?.['may be requested']?.includes(action) === true, request: async () => ({ done: true }),
+    may: (component, action) => page.all.get(component)?.['may be requested']?.includes(action) === true, request: async () => ({ done: true }), ask: async () => ({ done: true }),
     hold: () => ({ change: () => undefined, close: () => undefined }) as never, choose: () => undefined, isOpened: () => false, opens: () => undefined,
     held, definition: page.definitions.get(held.of!)!, visual: { code, ...visual }, follows: {},
   }

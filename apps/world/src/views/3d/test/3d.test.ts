@@ -10,7 +10,7 @@ import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, seatOf, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -161,6 +161,20 @@ test('what tells a heading is drawn turned so: the heading goes to the right fro
   expect(view.at(0)[0]).toMatchObject({ name: '/ship', body: { long: 140, wide: 20, high: 14 }, place: { ...at, turn: -90 } })
   expect(eyeOver(view.at(0)[0]!.body).back).toBeGreaterThan(140)
   expect(eyeOver({ long: 4.5, wide: 1.8, high: 1.5, colour: '#000000' })).toEqual(EYE)
+})
+
+test('the eye of who sits in it is where its visual says a seat, and looks the other way while it goes stern first', () => {
+  const visual = { size: [140, 20, 14], seat: { ahead: 1.6, right: 0.75, up: 21.6 }, shows: { astern: 'astern' } }, ship = (astern: boolean) => ({ name: '/ship', of: 'ship', variables: { astern }, contains: [] }) as never
+  expect(seatOf(visual, ship(false))).toEqual({ back: -1.6, up: 21.6, ahead: 216, seated: true })
+  expect(seatOf(visual, ship(true))).toMatchObject({ seated: true, turned: true })
+  expect(seatOf({ size: [140, 20, 14] }, ship(false))).toBeUndefined()
+})
+
+test('what a unit sees near it is drawn as cars, until it is near no more; one that a role sees by itself is drawn once', () => {
+  const unit = { form: 'definition/1', name: 'unit', means: 'A unit.', visuals: { '3d': { size: [6, 2, 3], shows: { near: 'near' } } } } as unknown as Definition, at = { lon: 11.39, lat: 59.125, turn: 0 }
+  const view = createShown(0), hears = (time: number, list: readonly string[]) => view.hear(new Map([['/unit', { name: '/unit', of: 'unit', at, where: at, variables: { near: { list: list.map(name => ({ name, at })) } }, contains: [] }]]) as never, new Map([['unit', unit]]), time, time)
+  hears(0, ['/roads/car-1', '/unit']); expect(view.at(0).map(({ name }) => name)).toEqual(['/unit', '/roads/car-1'])
+  hears(1, []); expect(view.at(1).map(({ name }) => name)).toEqual(['/unit'])
 })
 
 test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {

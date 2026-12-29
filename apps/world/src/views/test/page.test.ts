@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test'
 import type { Answer, Definition } from '@leitbild/scenario'
 import { type Client, type Held, saidBy } from '@leitbild/view'
-import { alarmedIn, alarmedInWords, offOf } from '../at-a-glance.ts'
+import { alarmedIn, alarmedInWords, offOf, preparedIn } from '../at-a-glance.ts'
 import { type Alone, openAlone } from '../alone.ts'
 import { type Lies, type Room, fan, nameOn } from '../scenario/fan.ts'
 import { folded } from '../scenario/followers.ts'
@@ -108,9 +108,13 @@ test('a map opens over a component where it is, over all of what it contains or 
   // Where its engine says it is counts, and not where it was put.
   expect(opens('/net/b')).toEqual({ lon: 11, lat: 62, up: 4000 })
   expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
-  expect(opens('/net')!.up).toBeWithin(200_000, 260_000)
+  expect(opens('/net')!.up).toBeWithin(400_000, 520_000)
   // Over a line as over what it lies between.
   expect(opens('/line')).toEqual(opens('/net'))
+  // A line in a grid that was put somewhere is told that place as its own, and lies between its ends all the same; so does the grid over what it contains.
+  for (const name of ['/net', '/line']) all.set(name, { ...all.get(name)!, where: { lon: 15.5, lat: 64.7 } } as Held)
+  expect(opens('/line')).toEqual(opens('/net'))
+  expect(opens('/net')).toMatchObject({ lon: 10.5, lat: 61 })
   expect([opens('/none'), opens('/desk')]).toEqual([undefined, { lon: 5, lat: 58, up: 900 }])
 })
 test('what an engine moves on the earth says its place in "at" alone, and no part of the map loses it', () => {
@@ -163,6 +167,13 @@ test('a component whose alarms are all folded is still seen to be off and in ala
   expect(mark).toMatchObject({ name: '/unit', alarmed: { count: 3 } })
   expect(onMap(new Map(all), known, 0)[0]).toBe(mark!)
   expect(onMap(seen(alarm('small', {}, '../pump', 'notice')), known, 0)[0]).not.toHaveProperty('alarmed')
+})
+test('while an engine is being prepared the page says it, in the words of the engine or by its name, and else nothing', async () => {
+  const roads = await Bun.file(new URL('../../engines/traffic/definitions/traffic/roads.json', import.meta.url)).json() as Definition, engine = { 'computed to': 5 }
+  const said = (prepares: unknown, of = 'traffic/roads', more: object = { engine }) => preparedIn(new Map([['/roads', held('/roads', of, { variables: { prepares }, ...more })]]), new Map([[roads.name, roads]]))
+  expect(said(true)).toEqual(['Traffic is being prepared. It goes on by itself in a moment.'])
+  expect(said(true, 't/other')).toEqual(['/roads is being prepared. It goes on by itself in a moment.'])
+  expect([said(null), said(false), said(true, 'traffic/roads', {})]).toEqual([[], [], []])
 })
 test('a component says by its own variable that it is off: its mark is called so, and a text says it, once', () => {
   const [ofBus, ofLine] = [bus, line] as unknown as readonly Definition[], is = (variables: object) => held('/grid/a', 'grid/bus', { variables })

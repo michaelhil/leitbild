@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T18:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Halden dispatch: medical, police, fire" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Emergency", "Dispatch"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
@@ -19,7 +20,7 @@
     "desk": {
       "of": "dispatch/desk",
       "parameters": { "opens": { "lon": 11.3985, "lat": 59.1275, "up": 10000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
+      "role": { "sees": ["desk", "exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] },
       "connected": ["exercise/channel"]
     },
     "instructor": {
@@ -127,6 +128,7 @@
         "dispatch": {
           "of": "dispatch/dispatch",
           "parameters": {
+            "traffic": "roads",
             "priorities": {
               "list": [
                 { "id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480 },

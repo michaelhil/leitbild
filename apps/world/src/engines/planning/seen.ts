@@ -3,6 +3,7 @@
 import { type Data, type Named, fullName, isIn as liesIn, scenarioOf } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../views/panel.ts'
+import { sayer as exactly } from './hours.ts'
 import { type Axis, type Frame, type Span, axisOf, inHours, isIn, onLines, sayer, spanOf } from './chart.ts'
 
 export type Seen = Pick<PanelGiven, 'all' | 'definitions'>
@@ -24,7 +25,11 @@ const sortsIn = ({ all, definitions }: Seen, schedule: string) => {
 }
 
 export type Bar = Span & { readonly task: string; readonly line: number; readonly label: string; readonly does: string; readonly late: boolean; readonly bought: boolean; readonly fixed: boolean; readonly told: string }
-export type Lane = { readonly name: string; readonly label: string; readonly note: string; readonly lines: number; readonly bars: readonly Bar[]
+export type Lane = { readonly name: string; readonly label: string
+  /** `item`: the head of the rows below it. `task`: one task, under its item. */
+  readonly sort: 'crew' | 'item' | 'task'
+  /** What an item is in the same session. */
+  readonly component?: string; readonly note: string; readonly lines: number; readonly bars: readonly Bar[]
   /** Hours at which nobody is at work there, or for which the item is out. */
   readonly away: readonly Span[]; readonly out: readonly (Span & { readonly told: string })[] }
 export type Mark = { readonly left: number; readonly label: string; readonly must: boolean }
@@ -43,9 +48,9 @@ export const chartOf = (seen: Seen, schedule: Held, by: 'crew' | 'item', nowMs: 
     return { start, end, task: row.task, label, does: String(own.does ?? 'work'), late: late !== undefined, bought, fixed: typeof own['fixed at'] === 'string',
       told: `${label}: ${say(row.starts)} to ${say(row.finishes)}${row.by.length === 0 ? '' : `, ${row.by.map(name => labelOf(seen, name)).join(' and ')}`}${bought ? ', hours that are bought' : ''}${late === undefined ? '' : `, ${inHours(late)} late`}` }
   }
-  const lane = (name: string, label: string, note: string, bars: readonly ReturnType<typeof barOf>[], more: Partial<Pick<Lane, 'away' | 'out'>> = {}): Lane => {
+  const lane = (name: string, label: string, note: string, bars: readonly ReturnType<typeof barOf>[], more: Partial<Pick<Lane, 'sort' | 'component' | 'away' | 'out'>> = {}): Lane => {
     const placed = onLines(bars)
-    return { name, label, note, lines: placed.lines, bars: placed.bars.map(({ start, end, ...bar }) => ({ ...bar, ...spanOf(frame, start, end) })), away: [], out: [], ...more }
+    return { name, label, note, sort: 'crew', lines: placed.lines, bars: placed.bars.map(({ start, end, ...bar }) => ({ ...bar, ...spanOf(frame, start, end) })), away: [], out: [], ...more }
   }
   const whole = (row: Told) => barOf(row, Date.parse(row.starts), Date.parse(row.finishes), false)
   /** What is between the hours at work. */
@@ -65,12 +70,16 @@ export const chartOf = (seen: Seen, schedule: Held, by: 'crew' | 'item', nowMs: 
     }), ...(nobody.length === 0 ? [] : [lane('', 'Needs nobody', '', nobody.map(whole))])]
   }
   const lanesByItem = (): readonly Lane[] => {
-    const on = new Map(tasks.map(held => [held.name, named(held, held.parameters?.on)])), loose = rows.filter(row => (on.get(row.task) ?? []).length === 0)
-    return [...items.map(held => {
-      const out = held.variables?.['out from'], back = held.variables?.['back at'], label = labelOf(seen, held.name)
-      return lane(held.name, label, kept.has(held.name) ? 'left in service' : typeof out === 'string' && typeof back === 'string' ? `out from ${say(out)} to ${say(back)}` : '', rows.filter(row => on.get(row.task)?.includes(held.name)).map(whole),
-        typeof out === 'string' ? { out: [{ ...spanOf(frame, Date.parse(out), typeof back === 'string' ? Date.parse(back) : frame.to), told: `${label} is out of service` }] } : {})
-    }), ...(loose.length === 0 ? [] : [lane('', 'On no item', '', loose.map(whole))])]
+    const on = new Map(tasks.map(held => [held.name, named(held, held.parameters?.on)])), count = (row: Told): number => (on.get(row.task) ?? []).length
+    /** A row for each task; whatever is on several items, or on none, stands once and by itself. */
+    const under = (rows: readonly Told[]): readonly Lane[] => rows.map(row => lane(row.task, labelOf(seen, row.task), `${say(row.starts)} to ${say(row.finishes)}`, [whole(row)], { sort: 'task' }))
+    const apart = (name: string, label: string, rows: readonly Told[]): readonly Lane[] => (rows.length === 0 ? [] : [lane(name, label, '', [], { sort: 'item' }), ...under(rows)])
+    return [...items.flatMap(held => {
+      const out = held.variables?.['out from'], back = held.variables?.['back at'], label = labelOf(seen, held.name), component = named(held, held.parameters?.component)[0]
+      return [lane(held.name, label, kept.has(held.name) ? 'left in service' : typeof out === 'string' && typeof back === 'string' ? `out from ${say(out)} to ${say(back)}` : '', [], { sort: 'item', ...(component === undefined ? {} : { component }),
+        ...(typeof out === 'string' ? { out: [{ ...spanOf(frame, Date.parse(out), typeof back === 'string' ? Date.parse(back) : frame.to), told: `${label} is out of service` }] } : {}) }),
+      ...under(rows.filter(row => count(row) === 1 && on.get(row.task)![0] === held.name))]
+    }), ...apart('several', 'On several items', rows.filter(row => count(row) > 1)), ...apart('none', 'On no item', rows.filter(row => count(row) === 0))]
   }
   const marks = [
     ...tasks.flatMap(held => (typeof held.parameters?.['aims at'] === 'string' ? [{ at: Date.parse(held.parameters['aims at']), label: `${labelOf(seen, held.name)} aims at ${say(held.parameters['aims at'])}`, must: false }] : [])),
@@ -92,15 +101,59 @@ export const pickedIn = (seen: Seen, schedule: Held, task: string | undefined): 
     late: row['hours late'] === undefined ? undefined : inHours(row['hours late']), after: [...new Set(after)].map(name => ({ name, label: labelOf(seen, name) })) }
 }
 
-export type OptionSeen = { readonly name: string; readonly label: string; readonly is: string; readonly recommended: boolean; readonly shown: boolean; readonly old: boolean; readonly finishes: string; readonly cost: string; readonly buys: string; readonly says: string; readonly notes: readonly string[]; readonly heldAs: string | undefined; readonly heldNote: string | undefined }
+export type OptionSeen = { readonly name: string; readonly label: string; readonly is: string; readonly recommended: boolean; readonly shown: boolean; readonly old: boolean; readonly finishes: string; readonly cost: string; readonly buys: string; readonly says: string; readonly notes: readonly string[]
+  /** Each task that is finished after the hour it aims at. */
+  readonly late: readonly string[]
+  /** How long was looked for it, in words: it is the best that was found in that time. */
+  readonly best: string | undefined
+  /** What it was requested with beside the schedule. */
+  readonly requested: Named<Data> | undefined; readonly heldAs: string | undefined; readonly heldNote: string | undefined }
 export const optionsOf = (seen: Seen, schedule: Held): readonly OptionSeen[] => {
   const say = sayer(String(schedule.parameters?.['time zone'])), currency = String(schedule.parameters?.currency), text = (x: Data | undefined): string | undefined => (typeof x === 'string' ? x : undefined)
   return sortsIn(seen, schedule.name).options.map(({ name, variables: is = {} }: { readonly name: string; readonly variables?: Named<Data> }) => ({
     name, label: text(is.label) ?? labelOf(seen, name), is: String(is.is), recommended: is.recommended === true, shown: schedule.variables?.shown === name, old: is['still holds'] === false,
     finishes: typeof is.finishes === 'string' ? say(is.finishes) : '–', cost: typeof is.cost === 'number' ? `${is.cost.toLocaleString('en-GB')} ${currency}` : '–', buys: (is.buys as readonly string[] | undefined ?? []).map(one => labelOf(seen, one)).join(', ') || 'nothing',
-    says: String(is.says ?? ''), notes: (is.notes as readonly string[] | undefined) ?? [], heldAs: text(is['held as']), heldNote: text(is['held note']),
+    says: String(is.says ?? ''), notes: (is.notes as readonly string[] | undefined) ?? [], late: listIn<Told>(is.tasks).flatMap(row => (row['hours late'] === undefined ? [] : [`${labelOf(seen, row.task)} is ${inHours(row['hours late'])} late.`])),
+    best: is.is === 'fits' && typeof is['looked for'] === 'number' ? 'The best that was found in the time allowed.' : undefined, requested: (is['requested with'] ?? undefined) as Named<Data> | undefined, heldAs: text(is['held as']), heldNote: text(is['held note']),
   }))
 }
+
+/** The tasks one can try something with, in the order in which they start: how long each lasts, and the hour to try with it, as a clock there shows it. */
+export type ToTry = { readonly name: string; readonly label: string; readonly lasts: number; readonly by: string; readonly aims: boolean }
+export const toTryIn = (seen: Seen, schedule: Held): readonly ToTry[] => {
+  const exact = exactly(String(schedule.parameters?.['time zone']))
+  return listIn<Told>(seen.all.get(String(schedule.variables?.shown))?.variables?.tasks).flatMap(row => {
+    const own = seen.all.get(row.task)?.parameters
+    if (own === undefined) return []
+    const aim = own['aims at']
+    return [{ name: row.task, label: labelOf(seen, row.task), lasts: Number(own.lasts), by: exact(new Date(typeof aim === 'string' ? aim : row.finishes).toISOString()).slice(0, 16), aims: typeof aim === 'string' }]
+  })
+}
+/** What becomes of an option when a task lasts otherwise, in sentences, from what `try` tells. */
+export const becomesOf = (seen: Seen, schedule: Held, tells: unknown): readonly string[] => {
+  const say = sayer(String(schedule.parameters?.['time zone']))
+  const { finishes, breaks = [], tasks = [], 'hours later': later = 0 } = tells as { readonly finishes?: string; readonly breaks?: readonly string[]; readonly 'hours later'?: number; readonly tasks?: readonly { readonly task: string; readonly starts?: string; readonly finishes?: string }[] }
+  return [
+    ...(finishes === undefined ? [] : [`Finished ${say(finishes)}, ${later === 0 ? 'at the same hour as before' : `${inHours(Math.abs(later))} ${later > 0 ? 'later' : 'earlier'}`}.`]), ...(breaks.length === 0 ? ['Every rule is still kept.'] : breaks),
+    ...tasks.map(one => `${labelOf(seen, one.task)}: ${one.starts === undefined || one.finishes === undefined ? 'it is not in it any more' : `now ${say(one.starts)} to ${say(one.finishes)}`}.`),
+  ]
+}
+/** A sentence with the tasks it names, so that each can be pressed. */
+export type Part = { readonly says: string; readonly task?: string }
+export const partsOf = (seen: Seen, schedule: Held, sentence: string): readonly Part[] => {
+  const named = new Map(sortsIn(seen, schedule.name).tasks.map(({ name }) => [labelOf(seen, name), name])), parts: Part[] = []
+  if (named.size === 0) return [{ says: sentence }]
+  // The longest first: the name of one task may lie in that of another.
+  const any = [...named.keys()].sort((a, b) => b.length - a.length).map(label => label.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')
+  let from = 0
+  for (const found of sentence.matchAll(new RegExp(`(?<![\\p{L}\\d])(?:${any})(?![\\p{L}\\d])`, 'gu'))) {
+    if (found.index > from) parts.push({ says: sentence.slice(from, found.index) })
+    parts.push({ says: found[0], task: named.get(found[0])! })
+    from = found.index + found[0].length
+  }
+  return from < sentence.length ? [...parts, { says: sentence.slice(from) }] : parts
+}
+
 const LEAST: Named<string> = { late: 'least late', cost: 'least cost', finish: 'finished first', 'hours out': 'fewest hours out', 'longest out': 'a group out for the shortest time' }
 /** What makes one option better than another, the first goal first. */
 export const goalsIn = (seen: Seen, schedule: Held): readonly string[] =>

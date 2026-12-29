@@ -51,7 +51,7 @@
     {#if shown.length > many}<button type="button" onclick={() => { many += AT_ONCE }}>Show {Math.min(AT_ONCE, shown.length - many)} more of {shown.length - many}</button>{/if}
   </section>
   <section aria-label="The report that was picked">
-    {#if report !== undefined}{#key report.name}<Report {report} feed={feedOf(given, report)} said={feeds.find(({ name }) => name === report.is.feed)?.is} />{/key}
+    {#if report !== undefined}{#key report.name}<Report {report} feed={feedOf(given, report)} said={feeds.find(({ name }) => name === report.is.feed)?.is} goes={given.toMap?.(report.name)} />{/key}
     {:else}<p class="quiet">{chosen === undefined ? 'Pick a report to read it whole and to see its mark stand out on the map.' : 'That report is not here any more: its feed gives it no longer.'}</p>{/if}
   </section>
   <section aria-label="Feeds">

@@ -1,16 +1,21 @@
 <script lang="ts">
   import { timeInWords } from '@leitbild/scenario'
+  import { untrack } from 'svelte'
   import type { PanelGiven } from '../../panel.ts'
+  import { opensEarlier } from '../../display/earlier.ts'
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
   import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
   import { partOfIn } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
-   *  the look of this page tells, each time it tells. How something ran is held here, from when the display was opened. */
-  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose }: PanelGiven = $props()
+   *  the look of this page tells, each time it tells. How something ran is held here: from before the display was opened as far as a log keeps it, and from then on as it is told. */
+  const { held, follows, definition, definitions, all, time, date, broken, may, request, choose, looksAt }: PanelGiven = $props()
   const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(definition.properties?.values?.is)), shown = $derived(shownBy(held))
-  const before = nothingBefore(), readings = $derived(readingsOf(drawn, rows, shown, all, time, before, date))
+  let read = $state(0)
+  const before = nothingBefore(), readings = $derived((void read, readingsOf(drawn, rows, shown, all, time, before, date)))
+  const earlier = opensEarlier(before, () => { read += 1 })
+  $effect(() => { const now = time; untrack(() => earlier(now, looksAt, drawn, rows, shown, all)) })
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
   /** The page in the frame is dressed as this one is. */
   const { theme } = document.documentElement.dataset
@@ -34,14 +39,16 @@
 <svelte:window onmessage={hear} />
 <header><h2>{unit}{unit === '' ? '' : ': '}{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
-<div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
+<div class="around"><div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
   {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
   {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
-</div>
+</div></div>
 
 <style>
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } h2 { font-size: 16px; }
   .old { opacity: 0.45; } p { margin: 0; }
-  .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
+  .around { container-type: inline-size; } .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
+  /* Where both do not stand side by side the drawing comes first, unless it would be too small to be read. */
+  @container (min-width: 500px) and (max-width: 895px) { iframe { order: -1; } }
 </style>

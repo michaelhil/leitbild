@@ -6,22 +6,27 @@
 
 import type { EngineCode, Named } from '@leitbild/scenario'
 import type { InsideOf } from './can-run.ts'
-import { isInWorker } from './in-worker.ts'
+import { isForAll, isInWorker } from './in-worker.ts'
 import type { StartCounts } from './limits.ts'
 
 /** The careful figure, in bytes. An engine whose files are a list, such as the squares of a map, reads as much of them as it wants: that can
- *  be a great deal, and nobody can say it before. */
-export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts: StartCounts) => async (scenario: string): Promise<number> => {
+ *  be a great deal, and nobody can say it before. `isThere`: a session of the same scenario runs. Then what such an engine worked out of that list
+ *  for all sessions is there already, and counts nothing. */
+export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts: StartCounts) => async (scenario: string, isThere = false): Promise<number> => {
   const { components, engines } = await inside(scenario), codes = (which: (one: (typeof engines)[number]) => boolean): number => new Set(engines.filter(which).map(one => one.code)).size
-  return counts.any + components * counts.component + codes(one => one.code !== undefined && isInWorker(code[one.code])) * counts.worker + codes(one => one.files?.some(file => file.list) === true) * counts.listed
+  return counts.any + components * counts.component + codes(one => one.code !== undefined && isInWorker(code[one.code])) * counts.worker + codes(one => one.files?.some(file => file.list) === true && !(isThere && one.code !== undefined && isForAll(code[one.code]))) * counts.listed
 }
 
 /** `careful`: the figure of a scenario not learned yet. `memory`: the bytes in use. `now`: real time, in seconds. */
-export const whatStartsTake = ({ careful, memory, now }: { readonly careful: (scenario: string) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
+export const whatStartsTake = ({ careful, memory, now }: { readonly careful: (scenario: string, isThere?: boolean) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
   const learned = new Map<string, number>()
   let isReading = false, watched: { readonly session: string; readonly scenario: string; readonly before: number; begunAt?: number; readAt: number; highest: number } | undefined
   return {
-    of: async (scenario: string): Promise<number> => learned.get(scenario) ?? careful(scenario),
+    /** What was learned is that of one that runs alone, with all it needs. Where one like it runs and part of that is there already, the careful figure without that part counts. */
+    of: async (scenario: string, isThere = false): Promise<number> => {
+      const first = await careful(scenario), more = isThere ? await careful(scenario, true) : first
+      return more < first ? more : learned.get(scenario) ?? first
+    },
     /** From now on the rise is read of this session, which nobody is beside. `before`: what was in use, right after a collection. */
     watch: (session: string, scenario: string, before: number): void => { watched = { session, scenario, before, readAt: now(), highest: 0 } },
     /** Its start is over: it is there, or it was refused. */

@@ -10,10 +10,15 @@
 //     middle  how many metres ahead of its place the middle of `size` lies. Left out: 0
 //     pitch, roll under `shows`: by how many degrees its nose points down and its left side is up. Where either is named the page follows them, and
 //             its place's `up` is the metres it is above the ground there. Left out: the page lays it on its own ground
+//     seat    {"ahead": 1.6, "right": 0.75, "up": 21.6}: where whoever sits or stands in it has their eyes, in metres from its place: ahead, to the right,
+//             and over what it stands on or floats on. Left out: the page chooses a place for the eye (./along.ts)
+//     astern  under `shows`: where that is true it goes stern first, and whoever is in its seat sits at the other end and looks the other way
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
 //     action  its own action that hands request, from a role inside it, held open
 //     hands   {"wheel": "turn", "go": "go"}: the page's name of each hand, 1 all the way to the left to -1 and 1 ahead to -1, and the name that is
 //             sent for it. Left out: both are sent under their names here
+//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own that the action takes besides, each by the name that is sent for it,
+//             with what it does at -1 and at 1. Each gets a pair of keys, in the order they are written (./way.ts), and stays at 0 while neither is held
 //     shows   which variable or parameter each part of the picture follows
 //
 // What this page reads besides (they are this sort of view's own, as `size` is):
@@ -22,7 +27,10 @@
 //                   said        what a component says in a sentence, shown when it changes: of every component the role sees, under the label of
 //                               the component of the scenario it is in, and without one inside the machine the page sits in (./sayings.ts)
 //                   heights     a part of a ground: the depth of loose stone over the hard floor, m, row by row from the part's place (./ground.ts)
-//                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts)
+//                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts). Where that
+//                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there
+//                   near        others that it sees near it, under "list", each with its `name`, `at`, `speed`, `on`, `along` and `lamps`: drawn as
+//                               the page's plain cars, where the role is not told of them by themselves (./words.ts)
 //     file, checksum            where no body is named: a ground. The page asks its own site for the file of that checksum, a place as an engine
 //                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
@@ -56,6 +64,7 @@ export interface Shown { name: string; place: Place; speed: number; length: numb
   label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On;
   /** m ahead of its place: there the middle of its size lies. */ middle: number; /** m its place is above the ground there. */ up: number;
   /** m its keel lies under the water, where its visual shows its draught (`"shows": {"draught": …}`): it lies in the water, and on no ground. */ draught?: number;
+  /** Where its visual says a seat: m ahead of its place, to its right, and over what it stands or floats on; `turned`: whoever sits there looks over the stern. */ seat?: { readonly ahead: number; readonly right: number; readonly up: number; readonly turned: boolean };
   /** How it is tilted, where its engine tells that: the page then lays it on no ground of its own. */ tilt?: Tilt; /** The lamps its engine says are lit, where its visual follows them. */ lamps?: readonly string[]; /** The numbers its visual follows, each by the picture's name: its joints go by these. */ says: Says }
 /** m above the sea: the water's surface, where the page knows no other. */ export const WATER = 0;
 /** One that lies in the water: m above the sea at which it is drawn. The library's body of a vessel has its floor at the waterline it was built for, so
@@ -86,8 +95,20 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const at = dataOf(held, "at") as { readonly up?: Data } | undefined, up = at?.up, pitch = of("pitch"), roll = of("roll"), tilt: Tilt | undefined = typeof shows.pitch === "string" || typeof shows.roll === "string" ? { pitch: number(pitch) ? -pitch * RAD : 0, roll: number(roll) ? roll * RAD : 0 } : undefined;
   const says: Record<string, number> = {}; for (const name of Object.keys(shows)) { const x = of(name); if (number(x)) says[name] = x; }
   const deep = of("draught"), lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
+  const sits = v.seat as { readonly ahead?: Data; readonly right?: Data; readonly up?: Data } | undefined, seat = number(sits?.up) ? { ahead: number(sits?.ahead) ? sits.ahead : 0, right: number(sits?.right) ? sits.right : 0, up: sits.up, turned: of("astern") === true } : undefined;
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(seat ? { seat } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
+const A_CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], shows: { speed: "speed", on: "on", along: "along", lamps: "lamps" } } };
+/** Those that a component says are near it, each as a plain car: what a crew sees of the traffic round it. */
+export const nearOf = (held: Held, visuals: Visuals | undefined): Shown[] => {
+  const by = followedOf(visuals, "near"), list = by === undefined ? undefined : (dataOf(held, by) as { readonly list?: Data } | null | undefined)?.list;
+  return !Array.isArray(list) ? [] : (list as readonly { readonly name?: Data; readonly [what: string]: Data | undefined }[]).flatMap(({ name, ...says }) => { const s = typeof name === "string" ? shownOf({ name, contains: [], variables: says as { readonly [name: string]: Data } }, A_CAR) : undefined; return s ? [s] : []; });
+};
+/** All that is drawn, and what one of them sees near it that the role is not told of by itself: each once. */
+export const withNear = (all: readonly Shown[], near: readonly Shown[]): Shown[] => {
+  const told = new Set(all.map((s) => s.name));
+  return near.length === 0 ? [...all] : [...all, ...near.filter((s) => !told.has(s.name) && told.add(s.name))];
+};
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");
 /** The parameter or variable a "3d" visual follows for one thing of the picture (`"shows": {…}`), by that thing's name. */
@@ -106,13 +127,16 @@ export const roadsOf = (visuals: Visuals | undefined): string | undefined => { c
 /** The action that hands request of it, if its visual names one. */
 export const actionOf = (visuals: Visuals | undefined): string | undefined => { const a = visuals?.["3d"]?.action; return typeof a === "string" ? a : undefined; };
 /** Which name the action takes each of the page's two hands under: `wheel`, 1 all the way to the left, and `go`, 1 ahead. */
-/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string }
-export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data } | undefined; return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}) }; };
+/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string; more?: readonly Lever[] }
+/** A lever of the machine's own: the name that is sent for it, and what it does at -1 and at 1. */ export interface Lever { name: string; ends: readonly [string, string] }
+/** The signal under which the bar of the page has such a lever. */ export const signalOf = ({ name }: Lever) => `lever ${name}`;
+const moreIn = (x: Data | undefined): Lever[] => typeof x !== "object" || x === null || Array.isArray(x) ? [] : Object.entries(x).flatMap(([name, ends]) => Array.isArray(ends) && typeof ends[0] === "string" && typeof ends[1] === "string" ? [{ name, ends: [ends[0], ends[1]] as const }] : []);
+export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data; readonly more?: Data } | undefined, more = moreIn(h?.more); return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}), ...(more.length ? { more } : {}) }; };
 /** What the hands ask of a vehicle now, under those names: `wheel` 1 all the way to the left, `go` 1 ahead to -1. Where a brake is named, the stop key held is the
  *  brake full on and no `go`; a vehicle whose visual names none has no brake a hand could hold, and the key asks nothing of it. */
 export const askedOf = (names: Levers, at: Readonly<Record<string, number>>): Record<string, number> => {
   const { steer = 0, gas = 0, brake = 0, stop = 0, go: lever = 0 } = at, within = (x: number) => +Math.max(-1, Math.min(1, x)).toFixed(2) + 0, held = names.brake !== undefined && stop > 0;
-  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }) };
+  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }), ...Object.fromEntries((names.more ?? []).map((l) => [l.name, within(at[signalOf(l)] ?? 0)])) };
 };
 /** The actions of a component that the page offers by their names alone: those the look says may be requested that take nothing and tell no more
  *  than a sentence, in the order the look has them, which is that of the definition. */

@@ -20,7 +20,10 @@ const timesOf = (on: Inside, left: boolean): readonly number[] | undefined => {
   const all = on.goesBackTo.filter(one => one.left === left).map(({ time }) => time)
   return all.length > 0 ? all : undefined
 }
+/** Whether every engine of it began from what was kept. Where one would not, the session cannot go on from there. */
+export const goesOn = (on: Inside): boolean => !nearIn(on.copy).engines.some(name => on.copy.get(name)!.engine!.stands?.kept)
 export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
+  'goes on': goesOn(on) ? undefined : false,
   time: on.time, speed: on.speed, date: on.says.date, 'when left': whenLeft(on), 'keep writes': on.says['keep writes'] ?? 'none',
   limits: Object.keys(on.limits).length > 0 ? on.limits : undefined, 'started by': on.startedBy, 'runs at': on.runsAt, 'first line': on.firstLine,
   'goes back to': timesOf(on, false), 'goes forward to': timesOf(on, true)?.at(-1),
@@ -38,8 +41,9 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean): 
   const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
     nameFrom(scenario, name))
   const carries = (action: string): boolean => {
-    const end = through(copy, here, 'actions', action)
-    return end !== undefined && (end.at.engine !== undefined || near.movedBy.get(end.at.name) !== undefined)
+    const end = through(copy, here, 'actions', action), engine = end && (end.at.engine ? end.at.name : near.movedBy.get(end.at.name))
+    // One that would not begin from what was kept carries out nothing any more: what would be refused is not offered.
+    return engine !== undefined && !copy.get(engine)!.engine!.stands?.kept
   }
   return tidy<Seen>({
     name: here.name, of: here.of, at: here.at, link: to !== undefined && sees(to) ? here.link : undefined, connected: connected.length > 0

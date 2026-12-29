@@ -6,7 +6,7 @@ import ferryScenario from '../../../scenarios/horten-moss-ferry.json' with { typ
 const folder = Bun.fileURLToPath(new URL('../definitions/sea/', import.meta.url))
 const read = async (name: string): Promise<{ name: string; parameters?: Named<{ is?: Data }> }> => await Bun.file(`${folder}${name}.json`).json()
 /** In the order in which one names another. */
-export const written = await Promise.all(['bridge', 'desk', 'water', 'vessel', 'car-ferry'].map(read))
+export const written = await Promise.all(['ashore', 'bridge', 'desk', 'water', 'vessel', 'car-ferry'].map(read))
 export const files = (await Array.fromAsync(new Bun.Glob('*.json').scan({ cwd: folder }))).sort()
 const { desk, sea, ferry: sails } = ferryScenario.contains
 /** The prepared scenario without its guide, with the time running. */

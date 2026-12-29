@@ -21,11 +21,11 @@
   {#each rows as row (row.ref)}
     {@const line = row.traced === true ? lineOf(row) : null}
     {@const limits = limitsOf(row)}
-    <tr><th scope="row">{row.label}</th><td colspan={line === null && limits === '' ? 2 : 1} class:asks={(now.get(row.ref)?.priority ?? 'none') !== 'none'}>{inWords(row)}</td>{#if line !== null || limits !== ''}<td title={limits}>{#if line !== null}<svg width={SIZE.width} height={SIZE.height} role="img" aria-label="{row.label}, the last ten minutes"><path d={line.path} /></svg>{:else}<span class="quiet">{limits}</span>{/if}</td>{/if}</tr>
+    <tr><th scope="row">{row.label}</th><td colspan={line === null && limits === '' ? 2 : 1} class:number={typeof now.get(row.ref)?.value === 'number'} class:asks={(now.get(row.ref)?.priority ?? 'none') !== 'none'}>{inWords(row)}</td>{#if line !== null || limits !== ''}<td title={limits}>{#if line !== null}<svg width={SIZE.width} height={SIZE.height} role="img" aria-label="{row.label}, the last ten minutes"><path d={line.path} /></svg>{:else}<span class="quiet">{limits}</span>{/if}</td>{/if}</tr>
   {/each}
 </tbody></table>
 
 <style>
-  table { flex: 0 1 360px; align-self: start; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 3px 8px 3px 0; text-align: left; font-weight: 400; vertical-align: top; } .asks { font-weight: 700; }
+  table { flex: 0 1 360px; align-self: start; border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 3px 8px 3px 0; text-align: left; font-weight: 400; vertical-align: top; } .number { white-space: nowrap; } .asks { font-weight: 700; }
   path { fill: none; stroke: currentColor; stroke-width: 1.5; }
 </style>

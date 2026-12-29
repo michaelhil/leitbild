@@ -14,7 +14,7 @@ beforeEach(async () => { place = await temporary(), running = await start(place.
 afterEach(async () => { await running.close(); await place.clean() })
 
 test('the ferry with every engine in a worker sails as with none, kept and gone on with too', async () => {
-  const here = await engineCodeIn(join(REAL, 'engines'), SERVER_LIMITS, () => {}, running.work), definitions = await definitionsOnDisk(join(place.folder, 'ferries'), definitionsBeside(REAL, here))
+  const here = await engineCodeIn(join(REAL, 'engines'), SERVER_LIMITS, () => {}, running.work, running.own), definitions = await definitionsOnDisk(join(place.folder, 'ferries'), definitionsBeside(REAL, here))
   const there: Named<EngineCode> = Object.fromEntries(Object.keys(here).map(name => [name, codeInWorker(pathToFileURL(join(REAL, 'engines', name, 'engine.ts')).href, 10)]))
   const sail = async (code: Named<EngineCode>, name: string): Promise<unknown> => {
     const by = 'person one', { session, answer } = await startSession({ definitions, code, name, by, scenario: 'horten-moss-ferry' })

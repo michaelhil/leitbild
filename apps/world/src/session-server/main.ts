@@ -16,6 +16,7 @@ import { definitionsBeside, engineCodeIn, filesIn } from './engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS } from './limits.ts'
 import { logLinesOnDisk } from './log-lines.ts'
 import { onFiles } from './on-files.ts'
+import { ownProgramsIn } from './own-programs.ts'
 import { programsIn } from './programs.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
@@ -35,17 +36,18 @@ if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
 const folders = [engines, ...said.files.map(folder => resolve(folder))]
 const work = onFiles({ folders, has: SERVER_LIMITS.filesHave, held: SERVER_LIMITS.filesHeld, letGo: SERVER_LIMITS.filesLetGo, tell })
-const code = await engineCodeIn(engines, SERVER_LIMITS, tell, work), lines = join(resolve(said.data), 'lines')
+const now = (): number => Math.round(performance.now()) / 1000, own = ownProgramsIn(SERVER_LIMITS, now)
+const code = await engineCodeIn(engines, SERVER_LIMITS, tell, work, own), lines = join(resolve(said.data), 'lines')
 // Lines of a server that ended hard: every session was written with its own.
 await rm(lines, { recursive: true, force: true })
 const definitions = await definitionsOnDisk(resolve(said.data), [...definitionsBeside(source, code), ...said.definitions.map(folder => resolve(folder))])
 const programs = programsIn(process.env.LEITBILD_PROGRAMS_ROOT, tell, SERVER_LIMITS)
 // However this program ends, unless it is killed: then the input of each ends, and its service or Windows ends it.
-process.on('exit', programs.end)
+process.on('exit', () => { programs.end(); own.end() })
 // Not Bun.gc(false): after a session ended it came back in 2 ms and left it all standing (about 600 MB, on a PC); this takes 17 to 35 ms and left 230.
 const sessions = await holdSessions({
   definitions, code, files: filesIn(folders), programs, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
-  now: () => Math.round(performance.now()) / 1000, memory: async () => process.memoryUsage().rss + await programs.memory(), collects: () => Bun.gc(true), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
+  now, memory: async () => process.memoryUsage().rss + await programs.memory() + await own.memory(), collects: () => Bun.gc(true), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)

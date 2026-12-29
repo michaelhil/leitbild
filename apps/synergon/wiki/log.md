@@ -5122,3 +5122,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   the water (seen in the look at the page in a frame). Now a component whose "3d" visual shows its draught lies at the water's surface, level,
   and on no ground. The word is World's ruling of the same day; its definitions of vessels get it under `shows`, and until they have it a
   vessel lies on the ground as before.
+- **A machine's own levers have hands on the Norway page of a session** (29 December 2026, on a branch): `worlds/norway/session/{visual,way}.ts`.
+  Under `more`, beside `wheel` and `go`, a "3d" visual names the levers its action takes besides, with what each does at either end; the page gives
+  each a pair of keys and a stick on its bar. A quarry's loader raises and tips its bucket by hand and the truck its body. Neither run nor seen yet.
+- **The eye on a vessel's bridge, and somebody ashore** (29 December 2026, on a branch): `worlds/norway/session/{visual,along,join}.ts`. A "3d" visual may
+  say a `seat`, where whoever is in it has their eyes; a role inside such a component begins there, and at the other end while the vessel goes stern
+  first. A role whose view opens at a point with a `turn` stands at that point and looks about. Both words are World's as well. Neither run nor seen yet.
+- **What a crew sees near its unit** (29 December 2026, on a branch): `worlds/norway/session/{visual,words}.ts`. A component may tell what is near it
+  (`near` under `shows` of its "3d" visual); each is drawn as one of the page's plain cars, unless the role is told of it by itself. Neither run nor seen yet.

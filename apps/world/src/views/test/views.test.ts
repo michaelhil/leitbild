@@ -37,7 +37,7 @@ const setSpeed = async (session: InSession, speed: number): Promise<void> => { e
 
 test('a person sails the ferry through the client, takes it over and gives it back', async () => {
   const { client, session } = await begin()
-  expect(namesIn(await session.roles())).toEqual([DESK, BRIDGE, '/engine-desk'])
+  expect(namesIn(await session.roles())).toEqual([DESK, BRIDGE, '/ashore-horten', '/ashore-moss', '/engine-desk'])
   expect(await session.watch(BRIDGE, () => undefined)).toMatchObject({ done: false, because: 'role' })
   await session.request(undefined, DESK, 'take')
   const told: Told[] = [], desk = await watched(session, DESK, each => told.push(each))

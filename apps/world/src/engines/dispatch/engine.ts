@@ -4,13 +4,15 @@
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested, Variables } from '@leitbild/scenario'
 import { advanceEngine, executeIntent } from '../../plugins/fieldwork/engine/engine.ts'
 import { commandsEveryUnit } from '../../plugins/fieldwork/engine/intents.ts'
+import { motionOf } from '../../plugins/fieldwork/engine/model.ts'
 import { sameValue } from '../../plugins/fieldwork/engine/values.ts'
 import { handLostBy } from '../../plugins/fieldwork/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
-import { askedOf, letGo, no, refusedBy, SITE_ACTIONS } from './orders.ts'
-import { goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn } from './run.ts'
+import { askedOf, letGo, lostHands, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
+import { broughtThere, drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
+import { createNearby } from './nearby.ts'
 import { optionsOf, summed } from './summaries.ts'
 import { variablesOf } from './told.ts'
 
@@ -28,7 +30,6 @@ const changedIn = (all: Variables, read: Read): Variables => {
  *  with, so an earlier version of this engine kept it. */
 const isOfEarlier = (run: Run, read: Read): boolean => Object.entries(changedIn(variablesOf(run, read), read))
   .some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && read.component(name)?.sorts[variable] === undefined))
-const EARLIER = 'This session was kept by an earlier version of the dispatch engine and cannot go on: start the scenario anew'
 
 /** The dispatch over what tells the ways on the roads. The ways come from outside the engine: a program on the server, or straight lines. */
 export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => {
@@ -36,22 +37,26 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
   const first = kept ? goesOn(kept, started) : inStep(undefined, started)
   if (typeof first === 'string') return no(first)
   if (kept && isOfEarlier(first, started)) return no(EARLIER)
-  const ports = { routing }
+  const ports = { routing }, nearby = createNearby()
   let run: Run = first, told: Run | undefined
 
   const compute = async (to: number, read: Read): Promise<Computed | Refusal> => {
+    // A hand that is gone is gone, whatever becomes of this computing: it is told once.
+    run = { ...run, driven: withNoHand(run.driven, lostHands(run.driven, read)) }
     const now = inStep(run, read)
     if (typeof now === 'string') return no(now)
     // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
     if (to === read.computedTo) return { variables: changedIn(variablesOf(await advise(now, routing), read, told), read) }
-    let law = inTheWeather(now.law, read)
-    for (const unitId of letGo(law, read)) {
+    let law = broughtThere(inTheWeather(now.law, read), now.driven, read), { driven } = now
+    for (const unitId of letGo({ ...now, law }, read)) {
       const went = await executeIntent(law, { kind: 'unit.halt', unitId, halted: false } as Parameters<typeof executeIntent>[1], { by: handLostBy, commandable: commandsEveryUnit }, ports)
-      // Where no road leads on it stands, by hand as it was, and tries again with the next computing.
+      // Where no road leads on it rolls out and stands, by hand as it was, and tries again after a while; one whose crew left, with the next computing.
       if (went.ok) law = went.state
+      else driven = { ...driven, [unitId]: { ...withNoHand(driven, [unitId])[unitId]!, off: 0 } }
     }
     law = shown((await advanceEngine(law, Math.round(to * 1_000), ports)).state)
-    const { run: taken, requests } = takenIn({ ...now, law }, read), next = await advise(taken, routing), variables = variablesOf(next, read, told)
+    const { run: taken, requests } = takenIn({ ...now, ...drivenOn(law, driven, to - read.computedTo, read) }, read), next = await advise(taken, routing), all = variablesOf(next, read, told)
+    const variables: Variables = { ...all, ...Object.fromEntries(Object.keys(next.driven).map(name => [name, { ...all[name], near: nearby(read, name, motionOf(next.law, name).point, to) }])) }
     run = told = next
     return { variables: { ...changedIn(variables, read), ...(read.component(read.engine)!.variables.kept ? { [read.engine]: { kept: null } } : {}) }, requests }
   }
@@ -74,8 +79,9 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     }
     // What is only tried says what it would do, and not what would be suggested after it.
     const takesIn = SITE_ACTIONS[action], held = takesIn === undefined ? now : toldToTakeIn(now, component, takesIn, read)
-    const done: Run = { ...held, law, orders: asked.orders }, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
+    const ordered: Run = { ...held, law, orders: asked.orders }, done = action === 'steer' ? steered(ordered, request, read) : ordered, next = request.tried === true ? done : await advise(done, routing), variables = changedIn(variablesOf(next, read, told), read)
     if (request.tried !== true) run = told = next
+    if (action === 'steer') notes.push(toldToSteer(done.driven[component]!))
     return { done: true, variables, ...(notes.length === 0 ? {} : { told: `${notes.join('. ')}.` }) }
   }
   /** What was changed just before the rest is taken along: it is reconciled, and not lost. */

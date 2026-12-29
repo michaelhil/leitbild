@@ -55,6 +55,8 @@ type Known = {
   rested?: Definition
   /** The session where it is held in memory; none where it rests on disk. */
   held?: Promise<Session> | undefined
+  /** The session once it has begun, where it cannot go on from what was kept. */
+  stuck?: Session | undefined
   /** How many messages it has not answered yet, and what is open: each until its signal says that the agent is gone. */
   busy: number; readonly open: Set<AbortSignal>
   /** When it was last written, went on or started, and when it last kept itself or did so; as what it was last written, and whether it is written now while it runs. */
@@ -62,6 +64,8 @@ type Known = {
   /** When an agent last came, and up to when real time has passed in it. */
   came: number; passedTo: number
   passing: boolean
+  /** The scenario it was last started from or went on with. */
+  runs?: string
   /** How many programs it is about to start: they count before they are there. */
   starting: number
 }
@@ -175,18 +179,29 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
   /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start. */
   const tooMany = async (one: Known, scenario: string): Promise<Refused | undefined> => {
-    const others = held().filter(other => other !== one).length
+    const besides = held().filter(other => other !== one), others = besides.length
     if (others >= limits.running) return full()
     // One that wakes takes what the scenario takes that it was started from.
     const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse()
-    if (stands + (others === 0 ? 0 : await takes.of(name)) >= limits.memory) return full()
+    if (stands + (others === 0 ? 0 : await takes.of(name, besides.some(other => other.runs === name))) >= limits.memory) return full()
+    one.runs = name
     if (isRead && others === 0) takes.watch(one.name, name, stands)
     return undefined
   }
   /** One begins after the other: only then does the memory say whether there is room for the next. */
   let lastBegan: Promise<unknown> = Promise.resolve()
-  const begin = (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(async () => { const not = await tooMany(one, scenario); return not === undefined ? beginNow(one, who, scenario).finally(() => takes.hasBegun(one.name)) : { answer: not } })
+  /** Those that cannot go on rest, also where a page looks at them: nothing of them is lost, and what they hold is room for one that can.
+   *  Only for one that is started: else two of them that are looked at would wake in turn, each in the place of the other. */
+  const giveWay = async (): Promise<boolean> => {
+    const stuck = [...known.values()].filter(one => one.stuck?.is === 'running')
+    for (const one of stuck) {
+      try { await one.stuck!.rest(); await settle(one, one.stuck!) }
+      catch (failure) { tell(`the session ${one.name} cannot go on, and could not be written to rest: ${String(failure)}`) }
+    }
+    return stuck.length > 0
+  }
+  const begin = (one: Known, who: Proven, scenario: string, isNew = false): ReturnType<typeof startSession> => {
+    const began = lastBegan.then(async () => { const full = await tooMany(one, scenario), not = full !== undefined && isNew && await giveWay() ? await tooMany(one, scenario) : full; return not === undefined ? beginNow(one, who, scenario).finally(() => takes.hasBegun(one.name)) : { answer: not } })
     lastBegan = began.catch(() => undefined)
     return began
   }
@@ -197,6 +212,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
     })
     if (started.session === undefined) logs.drop()
+    one.stuck = started.session?.goesOn === false ? started.session : undefined
     one.writtenAt = one.keptAt = one.passedTo = one.came = now()
     return started
   }
@@ -208,7 +224,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (session.is === 'ended') return forget(one)
     if (session.is !== 'resting') return
     const rested = await definitions.read(`session/${one.name}`)
-    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = undefined, isToCollect = true
+    if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = one.stuck = undefined, isToCollect = true
   }
 
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
@@ -217,7 +233,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const not = await whyNot(found!)
     if (not !== undefined) return no('server', not, 'Start another: a look at the definitions lists the scenarios this server can run.')
     if (known.size >= limits.sessions) return no('limit', `This server holds no more sessions: ${limits.sessions} run or rest.`, 'Go on with one you have, end those you do not need, or tell whoever runs the server.')
-    const name = newName(), one = know(name), started = begin(one, who, found!)
+    const name = newName(), one = know(name), started = begin(one, who, found!, true)
     // No time passes in it until it is there, and nobody knows its name before.
     one.passing = true
     one.held = started.then(({ session }) => session!)
@@ -345,7 +361,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       await Promise.all(all.map(async one => {
         one.passing = true
         try { await passIn(one, one === due, turn) }
-        catch (failure) { tell(`the session ${one.name} failed while its time ran: ${String(failure)}`) }
+        // One that would not wake just then: whoever looked is told why.
+        catch (failure) { if (!(failure instanceof CannotGoOn)) tell(`the session ${one.name} failed while its time ran: ${String(failure)}`) }
         finally { one.passing = false }
       }))
     },

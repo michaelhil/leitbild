@@ -4,7 +4,7 @@
   import { asWords, coursesOf, dayInWords, type Found, labelIn, linksOf, measuresOf, textOf } from './seen.ts'
 
   /** One report whole: what its source says, the times it says, and where the original is. */
-  const { report, feed, said }: { report: Found; feed: string; said: Found['is'] | undefined } = $props()
+  const { report, feed, said, goes }: { report: Found; feed: string; said: Found['is'] | undefined; /** Moves the map over it, where it says a place. */ goes: (() => void) | undefined } = $props()
   const { is } = $derived(report), courses = $derived(coursesOf(report)), links = $derived(linksOf(report))
   const TIMES = ['measured at', 'published at', 'changed at', 'valid at', 'valid from', 'valid until'] as const
   const details = $derived(Object.entries((is.details ?? {}) as Record<string, unknown>).filter(([name]) => name !== 'situationId'))
@@ -17,7 +17,7 @@
   <dl class="rows">
     {#if is.severity}<div><dt>severity</dt><dd>{is.severity}</dd></div>{/if}
     {#each TIMES.filter(name => is[name]) as name (name)}<div><dt>{name}</dt><dd>{dayInWords(is[name])}</dd></div>{/each}
-    <div><dt>place</dt><dd>{isLonLat(is.at) ? inWords(is.at) : 'its source says none'}</dd></div>
+    <div><dt>place</dt><dd>{isLonLat(is.at) ? inWords(is.at) : 'its source says none'}{#if goes !== undefined} <button type="button" onclick={goes}>On the map</button>{/if}</dd></div>
     {#if courses.length === 0}{#each measuresOf(report) as [name, one] (name)}<div><dt>{asWords(name)}</dt><dd>{inWords(one.is, one.unit)}</dd></div>{/each}{/if}
   </dl>
   {#if courses.length > 0}<Course {courses} />{/if}

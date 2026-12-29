@@ -23,6 +23,16 @@
       "means": "When each task starts and finishes and by whom: {\"list\": [{\"task\", \"starts\", \"finishes\", \"by\", \"spare\", \"hours late\", \"hours\": [{\"by\", \"from\", \"to\", \"bought\"}]}]}.",
       "sort": "data"
     },
+    "answers": { "means": "The try of the schedule that it answers. Not set: it is the schedule as it stands, or it was requested by hand.", "sort": "name" },
+    "requested with": {
+      "means": "What was requested of it beside the schedule, by names as \"work out\" is sent them. Not set: nothing, it is the schedule as it stands.",
+      "sort": "data"
+    },
+    "looked for": {
+      "means": "For how many seconds at most was looked, for all options of that request together: it is the best that was found in them.",
+      "sort": "number",
+      "unit": "s"
+    },
     "whole": { "means": "What the solver holds of it, and what it was worked out from. Only its engine reads it.", "sort": "data", "for": ["engine"] }
   },
   "actions": {
@@ -59,6 +69,7 @@
       "shows": {
         "label": "label",
         "is": "is",
+        "answers": "answers",
         "recommended": "recommended",
         "still holds": "still holds",
         "says": "says",

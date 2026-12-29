@@ -1,13 +1,15 @@
 {
   "form": "definition/1",
   "name": "fire-desk/part-time-water-tanker",
-  "of": "dispatch/unit",
+  "of": "dispatch/road-unit",
   "means": "Water tanker, part-time, as this exercise has it.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Water tanker, part-time" },
     "icon": { "means": "Map icon", "is": "truck" },
     "tags": { "means": "Tags", "is": ["fire"] },
     "public": { "means": "Seen by every side", "is": false },
+    "length": { "means": "How long it is", "is": 8.5, "unit": "m" },
+    "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 25, "unit": "m/s" },
     "mobility-mode": { "means": "How it moves: road or direct", "is": "road" },
     "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "unit": "1", "is": 1 },
     "mobilize-time": { "means": "Time from alert to moving", "unit": "s", "is": 300 },
@@ -15,6 +17,6 @@
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 86400 },
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
   },
-  "visuals": { "3d": { "size": [8.5, 2.55, 3.2], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } },
+  "visuals": { "3d": { "size": [8.5, 2.55, 3.2], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } },
   "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }

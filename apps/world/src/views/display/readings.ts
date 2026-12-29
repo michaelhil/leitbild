@@ -2,7 +2,7 @@
 // page of the session loads none.
 // A display names what it shows in a parameter, and is connected with nothing: a role that sees the display and not the plant is told
 // nothing of the plant. A display for such a role would need a link for each variable it draws; the overview has well over thirty.
-import { type Data, fullName, scenarioOf, timeInWords } from '@leitbild/scenario'
+import { type Data, type Line, fullName, scenarioOf, timeInWords } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { Held } from '@leitbild/view'
@@ -34,7 +34,7 @@ type Bound<T> = T extends { readonly bindings: readonly (infer B)[] } ? Omit<T, 
 /** What the property `drawing` of a display holds: what today's drawing code draws, with each `ref` as component.variable. */
 export type Drawn = Pick<Section, 'rows' | 'layout'> & { readonly nodes: readonly Bound<Section['nodes'][number]>[]; readonly edges: readonly Bound<Section['edges'][number]>[] }
 type Binding = Drawn['nodes'][number]['bindings'][number]
-/** A value that a display writes in a row, from its property `values`. `traced`: with how it ran since the display was opened. */
+/** A value that a display writes in a row, from its property `values`. `traced`: with how it ran in the last ten minutes, from before the display was opened as far as a log keeps it. */
 export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decades'> & ReadAs & { readonly label: string; readonly traced?: true; readonly limits?: readonly { readonly at: number; readonly says: string }[] }
 
 /** The rows that the property `values` of a display holds. */
@@ -74,7 +74,21 @@ const drawnAs = (x: Data, { unit, quantity, turns, share }: Pick<Binding, 'unit'
 /** What whoever draws holds of what it was told before: since when an order is not followed, and how what is traced ran. */
 export type Before = { readonly unfollowed: Map<string, { readonly wanted: string; readonly since: number }>; readonly ran: Map<string, readonly { readonly t: number; readonly v: number }[]> }
 export const nothingBefore = (): Before => ({ unfollowed: new Map(), ran: new Map() })
-const WINDOW = 600
+/** For so many seconds back it is held, and drawn. */
+export const WINDOW = 600
+/** Lays under what is held how it ran before, from the lines of logs, the oldest first: read as the display reads it now. */
+export const ranBefore = (drawn: Drawn | undefined, rows: readonly Row[], shown: string, lines: readonly Line[], before: Before): void => {
+  const written = new Map<string, Line[]>()
+  for (const line of lines) { const its = written.get(line.component); if (its === undefined) written.set(line.component, [line]); else its.push(line) }
+  for (const binding of bindingsOf(drawn, rows)) {
+    const source = sourceOf(binding), dot = source.lastIndexOf('.'), variable = source.slice(dot + 1), had = before.ran.get(binding.ref) ?? [], first = had[0]?.t ?? Infinity
+    const points = (written.get(`${shown}/${source.slice(0, dot)}`) ?? []).flatMap(({ time, variables }) => {
+      const v = drawnAs(variables?.[variable] ?? null, binding, undefined, time)
+      return typeof v === 'number' && time < first ? [{ t: time, v }] : []
+    })
+    if (points.length > 0) before.ran.set(binding.ref, [...points, ...had])
+  }
+}
 
 /** The highest priority of the alarms that stand, by the full name of the component each is about. */
 const alarmed = (all: ReadonlyMap<string, Held>): ReadonlyMap<string, Priority> => {

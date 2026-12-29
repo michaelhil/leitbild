@@ -80,6 +80,8 @@ export interface PoolOptions {
   readonly sampleMs?: number
   readonly cancelGraceMs?: number
   readonly cpuCapCores?: number
+  /** Told the process of each child as soon as it is there: whoever may end this thread ends it then. */
+  readonly began?: (process: number) => void
   /** The child entry (child.ts) and whether children run with --smol. */
   readonly childEntry?: string
   readonly smol?: boolean
@@ -205,6 +207,7 @@ export const createSolverPool = (options: PoolOptions = {}): SolverPool => {
       running.set(id, { rate: spec.rate, wallMs: spec.wallMs, startedAt, stop, settled, rebudget: (lower: number) => send({ type: 'rebudget', id, rate: lower }) })
       spec.signal.addEventListener('abort', onAbort)
       send(spec.request(id))
+      options.began?.(child.pid)
       if (spec.signal.aborted) stop()
     })
   }

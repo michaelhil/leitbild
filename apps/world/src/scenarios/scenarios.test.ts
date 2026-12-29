@@ -1,16 +1,24 @@
 // The prepared scenarios, each with the code of every engine.
 
 import { expect, test } from 'bun:test'
+import type { Definition } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
 import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
 import { unitFaults } from './tools/units.ts'
 import { maySetSpeed } from '../views/scenario/who.ts'
 
-test('there are twenty-two scenarios, and every number in a definition is in a unit of the table', () => {
-  expect(SCENARIOS).toHaveLength(22)
+test('there are twenty-three scenarios, and every number in a definition is in a unit of the table', () => {
+  expect(SCENARIOS).toHaveLength(23)
   const units = read([COMMON]).words.units
   expect([...people.values()].flatMap(one => unitFaults(units, one).map(fault => `${one.name}: ${fault.in}: ${fault.why}`))).toEqual([])
+})
+
+test('every scenario says what it is about, in tags that others have too or that are its own subject', () => {
+  const tags = SCENARIOS.map(name => [name, people.get(name)!.parameters?.tags?.is] as const)
+  expect(tags.filter(([, is]) => !Array.isArray(is) || is.length === 0 || new Set(is).size !== is.length || is.some(tag => typeof tag !== 'string' || tag.length > 20))).toEqual([])
+  // So few that all of them stand over the list.
+  expect(new Set(tags.flatMap(([, is]) => is as readonly string[])).size).toBeLessThan(15)
 })
 
 const DESKS = ['people/desk', 'dispatch/desk', 'sea/desk']
@@ -21,6 +29,20 @@ test.each(SCENARIOS.filter(name => !hasLeadUnit(name)))('every desk of %s that a
   expect(maySetSpeed(scenario, desks, people).map(one => one.name)).toEqual(desks.map(one => one.name))
   const guides = Object.values(scenario.contains!).filter(use => use?.of === 'tools/guide'), says = guides.map(guide => Object.values(guide!.contains!).find(step => step!.parameters!.number === 1)!.parameters!.say)
   if (scenario.session!.speed === 0) expect(says.filter(say => !(say as string).includes('Speed at the top to × 1'))).toEqual([])
+})
+
+test('whoever takes a role that has a panel of its own sees it: the role sees itself', () => {
+  const chain = (of: string | undefined): readonly Definition[] => { const one = of === undefined ? undefined : people.get(of); return one === undefined ? [] : [one, ...chain(one.of)] }
+  const blind: string[] = []
+  const walk = (inside: Definition['contains'], from: string): void => {
+    for (const [name, use] of Object.entries(inside ?? {})) {
+      const all = chain(use?.of), sees = use?.role?.sees ?? all.find(one => one.role?.sees)?.role?.sees, panel = all.find(one => one.visuals?.panel !== undefined)
+      if (sees && panel !== undefined && !sees.some(place => ['.', '..', '/', name].includes(place))) blind.push(`${from}: ${name}`)
+      walk(use?.contains, `${from}: ${name}`)
+    }
+  }
+  for (const one of people.values()) walk(one.contains, one.name)
+  expect(blind).toEqual([])
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.

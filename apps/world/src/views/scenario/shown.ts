@@ -127,17 +127,23 @@ export const opensAround = (role: string, components: ReadonlyMap<string, Held>)
   return { lon: at.lon, lat: at.lat, up: far.length === 0 ? ALONE : Math.min(HIGHEST, Math.max(LOWEST, 10 * Math.min(...far))) }
 }
 
-/** How the map opens at a component: over its place, so near as `near` says; over all it contains where it has no place, as a grid has none, or
- *  over what it lies between, as a line does; of a role as that opens. Undefined: nothing says where it is. */
+/** So many times as far out as the places lie apart: all of them are in sight then, on a narrow map too. */
+const AROUND = 2
+/** How the map opens at a component: over its place, so near as `near` says; over what it lies between, as a line does, for its place is then only
+ *  that of what it is in; over all it contains where that lies far apart, as a grid does, or where it has no place; of a role as that opens.
+ *  Undefined: nothing says where it is. */
 export const opensOver = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions, near: number): (LonLat & { readonly up?: number }) | undefined => {
   if (held.role !== undefined) return opensFrom(held, definitionOf(held, definitions)) ?? opensAround(held.name, all)
-  const own = onEarth(held)
-  if (own !== undefined) return { lon: own.lon, lat: own.lat, up: near }
-  const places = held.contains.length > 0 ? [...all.values()].filter(({ name }) => isIn(name, held.name)).flatMap(each => onEarth(each) ?? [])
-    : namesFrom(held, held.connected as Data | undefined).flatMap(name => onEarth(all.get(name)) ?? [])
-  if (places.length === 0) return undefined
-  const lons = places.map(({ lon }) => lon), lats = places.map(({ lat }) => lat), [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
-  return { lon: (west + east) / 2, lat: (south + north) / 2, up: Math.max(near, metres({ lon: west, lat: south }, { lon: east, lat: north })) }
+  const own = onEarth(held), inside = [...all.values()].filter(({ name }) => held.contains.length > 0 && name !== held.name && isIn(name, held.name)).flatMap(each => onEarth(each) ?? [])
+  const between = held.contains.length > 0 || dataOf(held, 'at') !== undefined ? [] : namesFrom(held, held.connected as Data | undefined).flatMap(name => onEarth(all.get(name)) ?? [])
+  const over = (places: readonly LonLat[]): LonLat & { readonly up: number } => {
+    const lons = places.map(({ lon }) => lon), lats = places.map(({ lat }) => lat), [west, east, south, north] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+    return { lon: (west + east) / 2, lat: (south + north) / 2, up: Math.max(near, AROUND * metres({ lon: west, lat: south }, { lon: east, lat: north })) }
+  }
+  if (between.length > 1) return over(between)
+  const spread = inside.length > 0 ? over(inside) : undefined
+  if (spread !== undefined && (own === undefined || spread.up > near)) return spread
+  return own !== undefined ? { lon: own.lon, lat: own.lat, up: near } : between.length > 0 ? over(between) : undefined
 }
 /** Whether a role, or what it is in, is connected with a component (13), as a desk is with the net it speaks on: as far as any role of
  *  this agent sees it, for a role need not see itself. */
@@ -197,6 +203,12 @@ export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>,
 export type Offer = { readonly of: string; readonly label: string }
 export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
   ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
+/** What each shelf in a component offers first, the name it is taken in with, and its component where it is open already. */
+export type First = { readonly shelf: string; readonly offer: Offer; readonly name: string; readonly open: string | undefined }
+export const firstsIn = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly First[] => held.contains.flatMap(shelf => {
+  const its = all.get(shelf), offer = offersOf(its, definitions)[0]
+  return its === undefined || offer === undefined ? [] : [{ shelf, offer, name: offer.of.slice(offer.of.lastIndexOf('/') + 1), open: inside(its, all).find(({ of }) => of?.replace(/#\d+$/, '') === offer.of)?.name }]
+})
 /** The components in one, in the order they were taken in. */
 export const inside = (held: Held, all: ReadonlyMap<string, Held>): readonly Held[] => held.contains.flatMap(name => all.get(name) ?? [])
 /** The component that this one was taken into. */

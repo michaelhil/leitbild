@@ -12,7 +12,7 @@
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
   import { createShown, notDrawn, toGoAlong } from './shown.ts'
-  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, onCard, visual3d } from './visual.ts'
+  import { type Eye, bodyOf, eyeOf, eyeOver, inLink, onCard, seatOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
@@ -24,6 +24,8 @@
 
   const all = $derived((void told, seenBy(watches))), time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), broken = $derived((void told, watches.find(watch => watch.is === 'broken')))
   const near = $derived(all.get(along?.name ?? '')), nearOf = $derived(definitionOf(near, definitions)), visual = $derived(visual3d(nearOf)), says = $derived(near === undefined || visual === undefined ? {} : followed(visual, near))
+  /** The seat of what the eye goes along with, where it has one; and where the eye is now: which way the seat looks may change on the way. */
+  const seat = $derived(near === undefined ? undefined : seatOf(visual, near)), goes = $derived(along?.eye.seated === true && seat !== undefined ? { name: along.name, eye: seat } : along)
   /** The role the hands request from: one inside what the eye goes along with, as a cab is. */
   const handsFrom = $derived.by(() => { void told; const from = near === undefined || typeof visual?.action !== 'string' ? undefined : roleFor(watches, near.name, visual.action); return from !== undefined && near?.contains.includes(from) === true ? from : undefined })
   const others = $derived(toGoAlong(all, definitions)), missing = $derived(notDrawn(all, definitions))
@@ -66,7 +68,8 @@
   const opensFrom = async (from: string, { components }: Watch): Promise<void> => {
     const role = components.get(from), definition = role?.of === undefined ? undefined : await client.definition(role.of), opened = visual3d(definition), eye = eyeOf(opened)
     const around = scenarioOf(from), opens: unknown = role === undefined || opened === undefined ? undefined : followed(opened, role).opens
-    if (eye !== undefined && around !== undefined) along = { name: around, eye }
+    const within = around === undefined ? undefined : components.get(around), sits = eye !== undefined || within?.of === undefined ? undefined : seatOf(visual3d(await client.definition(within.of)), within)
+    if (around !== undefined && (eye ?? sits) !== undefined) along = { name: around, eye: (eye ?? sits)! }
     else if (isLonLat(opens)) along = undefined, picture?.opensAt(opens)
   }
   const take = async (role: string, opens = true): Promise<Answer> => { const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
@@ -113,7 +116,7 @@
   $effect(() => { const every = setInterval(again, LOOKS_AGAIN); return () => clearInterval(every) })
   $effect(() => {
     if (place === undefined) return
-    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along }), rate: () => screen?.rate, first: () => { drawn = true } })
+    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along: goes }), rate: () => screen?.rate, first: () => { drawn = true } })
     picture = made
     return () => { picture = undefined; made.end() }
   })
@@ -194,6 +197,7 @@
         <h2>{calledIn(near, nearOf)}</h2>
         <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, words } (name)}<div><dt>{name}</dt><dd>{words}</dd></div>{/each}</dl>
         {#if offers.length > 0}<div class="many">{#each offers as { component, action, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{action}</button>{/each}</div>{/if}
+        {#if seat !== undefined && along !== undefined}{@const { name, eye } = along}<button type="button" onclick={() => { along = eye.seated === true ? { name, eye: eyeOver(bodyOf(visual, near)) } : { name, eye: seat } }}>{eye.seated === true ? 'See it from outside' : 'See from on board'}</button>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>
       </section>
     {/if}

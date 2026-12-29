@@ -23,9 +23,9 @@ export const bestFirst = <T extends { readonly name: string }>(units: readonly T
   return [...units].sort((a, b) => rank(a) - rank(b) || far(a) - far(b))
 }
 /** Behind what the unit does: ", there in 3 min", or ", does not come into question: payload 300, needs ≥ 500". The engine begins a reason with the
- *  name of the unit, which stands there already. A unit nothing was told of gets no words. */
+ *  name of the unit, which stands there already, as in "Truck 4 · payload 300" or "Truck 4 is stopped". A unit nothing was told of gets no words. */
 export const offerInWords = (offer: Offer | undefined, label: string): string => {
   if (offer === undefined) return ''
-  const why = offer.why?.replaceAll(`${label} · `, '').replaceAll(' · ', ', ')
+  const said = offer.why?.replaceAll(`${label} · `, '').replaceAll(' · ', ', '), why = said?.startsWith(`${label} `) ? said.slice(label.length + 1) : said
   return !offer.serves ? `, does not come into question${why === undefined ? '' : `: ${why}`}` : offer.seconds !== undefined ? `, there in ${inMinutes(offer.seconds)}` : why === undefined ? '' : `, ${why}`
 }

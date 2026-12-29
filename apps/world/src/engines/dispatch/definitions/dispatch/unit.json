@@ -59,9 +59,9 @@
       "means": "Where it goes, in order, under \"list\": each stop with its \"id\", what it is (\"does\"), where \"to\", its \"lon\" and \"lat\", and whether it is \"under way\"."
     },
     "way": { "sort": "data", "means": "The way it goes now, as points." },
-    "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes." },
-    "heading": { "sort": "number", "unit": "deg", "means": "How it is turned, from true north: where it goes, or where it went last. Before it was ever ordered: as it was put." },
-    "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink" },
+    "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes; below 0 it backs, which only a unit that its crew steers does." },
+    "heading": { "sort": "number", "unit": "deg", "means": "How it is turned, from true north: where it goes, or where it went last; steered by its crew, as they turned it. Before it was ever ordered: as it was put." },
+    "lamps": { "sort": ["text"], "one of": ["head", "brake", "reverse", "left", "right", "blue"], "means": "which of its lamps are lit; the indicators (left, right) and the blue lights blink. Its brake and reversing lamps are told only while its crew steers it" },
     "arrives at": { "sort": "number", "unit": "s", "means": "The time at which it will be where it goes now, as things are." },
     "free at": { "sort": "number", "unit": "s", "means": "The time at which it will be done with its call, as things are." },
     "slowed by": { "sort": "text", "means": "What on its way slows it." },
@@ -70,7 +70,7 @@
     "takes in": { "sort": "true or false", "means": "Whether it takes in what is brought now: as \"accepting\" says, or as it was told since. Told only of what receives loads." },
     "condition": { "sort": "text", "one of": ["healthy", "damaged", "destroyed"], "means": "Whether it was hit." },
     "stopped": { "sort": "true or false", "means": "Whether it was told to stand where it is. It keeps its plan." },
-    "by hand": { "sort": "true or false", "means": "Whether its crew drives it by hand." },
+    "by hand": { "sort": "true or false", "means": "Whether its crew steers it. Then it keeps its call and its plan, and \"does\" says how far it was with them." },
     "fires": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." },
     "fires at": { "sort": "number", "means": "The number of the contact it was told to fire at." },
     "last order": { "sort": "data", "means": "What it was told last: \"by\" whom, \"what\", the \"time\", and \"why\" where that was said." },
@@ -99,13 +99,6 @@
     "remove stop": { "means": "Take one stop out of its plan.", "with": { "stop": { "sort": "text", "means": "The \"id\" of the stop in \"plan\"." } } },
     "halt": { "means": "Tell it to stand where it is. It keeps its plan." },
     "go on": { "means": "Let it go on after it was told to stand." },
-    "drive": {
-      "means": "Drive it by hand, from the role of its crew: say where it is now and how fast it goes. Hold the request open and send it again as it moves. When it ends, or the crew leaves, the unit goes on by itself.",
-      "with": {
-        "at": { "sort": "data", "means": "Where it is now: \"lon\" and \"lat\", at most a kilometre from its last place." },
-        "speed": { "sort": "number", "unit": "m/s", "limits": [0, 300], "means": "How fast it goes." }
-      }
-    },
     "may fire": {
       "means": "Say when it fires: \"hold\" is never, \"return-fire\" only at what fired within the last minute, \"free\" at whatever it may.",
       "with": { "when": { "sort": "text", "one of": ["hold", "return-fire", "free"], "means": "When it fires." } }

@@ -28,7 +28,7 @@ const whole = async (definitions: Definitions, name: string): Promise<Definition
 export const given = async (from: Definitions, all: ReadonlyMap<string, Held>, grid: string, more: Partial<PanelGiven> = {}): Promise<PanelGiven> => {
   const held = all.get(grid)!, definitions = new Map(await Promise.all([...new Set([...all.values()].flatMap(({ of }) => of ?? []))].map(async of => [of, await whole(from, of)] as const))), definition = definitions.get(held.of!)!
   return {
-    all, definitions, lines: [], time: 0, date: '2026-01-12T07:00:00.000Z', broken: undefined, may: () => true, request: async () => ({ done: true }),
+    all, definitions, lines: [], time: 0, date: '2026-01-12T07:00:00.000Z', broken: undefined, may: () => true, request: async () => ({ done: true }), ask: async () => ({ done: true }),
     hold: () => ({ change: () => undefined, close: () => undefined }), choose: () => undefined, isOpened: () => false, opens: () => undefined,
     held, definition, visual: definition.visuals!.panel!, follows: {}, ...more,
   }

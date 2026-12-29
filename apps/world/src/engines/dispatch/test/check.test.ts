@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { checkEngine, type Definition, type EngineCode, isRefusal, startSession } from '@leitbild/scenario'
+import { checkEngine, type Definition, type EngineCode, isRefusal, type Seen, startSession } from '@leitbild/scenario'
 import { code, definitions, LOADS, people, scenario } from './tried.ts'
 
 /** The standard check of an engine: kept in the middle of something and gone on with, it does what it would have done. */
@@ -39,8 +39,30 @@ test('a session that rested with an earlier version of this engine says so when 
     if (isEarlier) await held.write(unit)
     const { answer, session } = await startSession({ definitions: held, code, name: 'one', by, scenario: 'session/one' })
     if (session === undefined) throw new Error(JSON.stringify(answer))
+    // What the page reads to say it at the top, and to offer no order.
+    const told = async (component: string) => (await session.look(by, { from: '/desk', component }) as { readonly seen: Seen }).seen
+    expect([(await told('/')).session?.['goes on'], ((await told('/truck'))['may be requested'] ?? []).length > 0]).toEqual(isEarlier ? [false, false] : [undefined, true])
     return (answer as { readonly faults?: readonly { readonly component: string; readonly why: string }[] }).faults ?? []
   }
   expect(await woken(false)).toEqual([])
   expect(await woken(true)).toEqual([{ component: '/dispatch', why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the dispatch engine and cannot go on: start the scenario anew$/) }])
+})
+
+test('a unit that is steered while the session rests goes on from there as it was turned and as fast as it went, with nobody\'s hand on it', async () => {
+  const by = 'person one', held = definitions(scenario({ truck: { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } } }))
+  const opens = async (scenario: string) => { const { answer, session } = await startSession({ definitions: held, code, name: 'one', by, scenario }); if (session === undefined) throw new Error(JSON.stringify(answer)); return session }
+  const now = async (session: Awaited<ReturnType<typeof opens>>) => { const { at, heading, 'goes at': speed, 'by hand': byHand } = ((await session.look(by, { from: '/desk', component: '/truck' })) as { readonly seen: { readonly variables: Record<string, unknown> } }).seen.variables; return { at, heading, speed: speed as number, byHand } }
+  const first = await opens('tried')
+  for (const role of ['/desk', '/truck/crew']) await first.request(by, { component: role, action: 'take' })
+  await first.pass(1)
+  expect(await first.request(by, { from: '/truck/crew', component: '/truck', action: 'steer', with: { wheel: 0.5, go: 1 } })).toMatchObject({ done: true })
+  await first.pass(4)
+  const was = await now(first)
+  expect(was.speed).toBeGreaterThan(8); expect(was.heading).toBeGreaterThan(180)
+  await first.rest()
+  const again = await opens('session/one')
+  expect(await now(again)).toEqual(was)
+  await again.pass(1)
+  const next = await now(again)
+  expect(next.byHand).toBe(true); expect(next.at).not.toEqual(was.at); expect(next.speed).toBeCloseTo(was.speed - 3, 1)
 })

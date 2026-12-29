@@ -29,7 +29,7 @@
     <h2>{unit.label}</h2>
     {#if unit.moves}
       <p>{doesOf(unit, said)}{#if typeof unit.is.call === 'string'}: {labelOf(given, unit.is.call)}{/if}{#if typeof unit.is['arrives at'] === 'number'}, there in {inMinutes(Number(unit.is['arrives at']) - given.time)}{/if}</p>
-      {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] > 0}<p>{Math.round(unit.is['goes at'] * 3.6)} km/h{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}
+      {#if typeof unit.is['goes at'] === 'number' && unit.is['goes at'] !== 0}<p>{Math.round(Math.abs(unit.is['goes at']) * 3.6)} km/h{#if unit.is['goes at'] < 0}, backwards{/if}{#if unit.is['slowed by']}, slowed: {unit.is['slowed by']}{/if}</p>{/if}
       {#if carriesOf(unit, said)}<p>{carriesOf(unit, said)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
@@ -45,8 +45,10 @@
       <div class="row">
         {#if may('recall')}<button type="button" onclick={() => tell('recall')}>Send it back</button>{/if}
         {#if may('undo') && unit.is['can be taken back'] === true}<button type="button" onclick={() => tell('undo')}>Take the last order back</button>{/if}
-        {#if unit.is.stopped === true}{#if may('go on')}<button type="button" onclick={() => tell('go on')}>Let it go on</button>{/if}{:else if may('halt')}<button type="button" onclick={() => tell('halt')}>Tell it to stand</button>{/if}
+        {#if unit.is.stopped === true && may('go on')}<button type="button" onclick={() => tell('go on')}>Let it go on</button>{/if}
+        {#if (unit.is.stopped !== true || unit.is['by hand'] === true) && may('halt')}<button type="button" onclick={() => tell('halt')}>Tell it to stand</button>{/if}
       </div>
+      {#if given.held.role !== undefined && may('steer')}<p class="quiet">You can steer it yourself in the 3D view. You see the cars near it there, but they do not see you, and it drives through what is in its way. Stop it at its call, and it has arrived. When nobody steers it any more, it soon goes on by itself.</p>{/if}
       {#if typeof unit.is.fires === 'string'}
         {#if may('may fire')}<label>It fires <select value={unit.is.fires} onchange={event => tell('may fire', { when: event.currentTarget.value })}><option value="hold">never</option><option value="return-fire">only in answer</option><option value="free">at what it may</option></select></label>{/if}
         {#if may('engage') && contacts.length > 0}<label>First at <select bind:value={contact} onchange={() => tell('engage', { contact: Number(contact) })}><option value="" disabled>Choose</option>{#each contacts as one (one.number)}<option value={String(one.number)}>{one.label}</option>{/each}</select></label>{/if}

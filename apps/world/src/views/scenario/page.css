@@ -10,6 +10,7 @@
 :root[data-theme='dark'] { color-scheme: dark; --ground: #0e1521; --panel: #111b2a; --text: #e7edf5; --quiet: #9aa8ba; --edge: #2c3a4d; --accent: #6aa8ff; --wrong: #ff6b61; }
 body { margin: 0; background: var(--ground); color: var(--text); font-size: 14px; }
 button, input, select { min-height: 36px; box-sizing: border-box; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--panel); color: var(--text); font: inherit; }
+input:is([type='checkbox'], [type='radio']) { min-height: 0; vertical-align: middle; }
 button { cursor: pointer; white-space: nowrap; }
 button:disabled { cursor: default; opacity: .55; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

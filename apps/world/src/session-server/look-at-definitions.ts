@@ -18,16 +18,21 @@ const ownLabel = ({ parameters }: Definition): string | undefined => {
   const label = (parameters?.label as { readonly is?: unknown } | undefined)?.is
   return typeof label === 'string' && label !== '' ? label : undefined
 }
-/** What a word is looked for in: the name of a definition, what it is of, what it means, and the label it is shown under. */
-const wordsOf = (definition: Definition): string => `${definition.name}\n${definition.of ?? ''}\n${definition.means}\n${ownLabel(definition) ?? ''}`.toLowerCase()
+/** What a definition itself says it is about: its parameter `tags`, a list of words. */
+const ownTags = ({ parameters }: Definition): readonly string[] | undefined => {
+  const tags = (parameters?.tags as { readonly is?: unknown } | undefined)?.is, words = Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string' && tag !== '') : []
+  return words.length > 0 ? words : undefined
+}
+/** What a word is looked for in: the name of a definition, what it is of, what it means, the label it is shown under, and its tags. */
+const wordsOf = (definition: Definition): string => `${definition.name}\n${definition.of ?? ''}\n${definition.means}\n${ownLabel(definition) ?? ''}\n${ownTags(definition)?.join(' ') ?? ''}`.toLowerCase()
 
-type Whole = { readonly label?: string; readonly session?: SessionForm }
-/** What the whole definition says under `session`, and its label: its own, over that of what it is of (7). `session` tells what is meant to be started. */
+type Whole = { readonly label?: string; readonly tags?: readonly string[]; readonly session?: SessionForm }
+/** What the whole definition says under `session`, its label and its tags: its own, over that of what it is of (7). `session` tells what is meant to be started. */
 const wholeOf = async (definitions: DefinitionsHeld, keeper: string, definition: Definition, above: readonly string[] = []): Promise<Whole> => {
   const { name, of } = definition, base = of === undefined || above.includes(of) ? undefined : await definitions.read(definitions.find(of) ?? of)
   const below: Whole = base && isFor(base, keeper) ? await wholeOf(definitions, keeper, base, [...above, name]) : {}
-  const label = ownLabel(definition) ?? below.label, session = below.session === undefined ? definition.session : { ...below.session, ...definition.session }
-  return { ...(label === undefined ? {} : { label }), ...(session === undefined ? {} : { session }) }
+  const label = ownLabel(definition) ?? below.label, tags = ownTags(definition) ?? below.tags, session = below.session === undefined ? definition.session : { ...below.session, ...definition.session }
+  return { ...(label === undefined ? {} : { label }), ...(tags === undefined ? {} : { tags }), ...(session === undefined ? {} : { session }) }
 }
 
 /** Without the scenarios this server cannot run, and without what is filed under one of them. */
@@ -38,7 +43,8 @@ const withoutThose = async (definitions: DefinitionsHeld, keeper: string, all: r
 
 /** A list leaves out what this server cannot run (`whyNot`); one that is named is told as it is written. */
 export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: string, sent: LookAtDefinitionsMessage, listed: number, whyNot: WhyNot = async () => undefined): Promise<Answer> => {
-  const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
+  // By its number one is told also when it is held only because something kept names it (74): a session that was kept is drawn by it.
+  const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name) ?? (name.includes('#') ? name : undefined)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
     if (one === undefined || !isFor(one, keeper)) return noDefinition(name!)

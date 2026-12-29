@@ -113,13 +113,13 @@ export const startEngine = async (on: Inside, name: string): Promise<void> => {
   const named = on.copy.get(name)!.engine!.program, program = named && holdProgram(named, on.given)
   const started = code === undefined ? none : await call(on, () => code(readFor(on, name, program)), program, program === undefined ? 'an engine has to begin' : 'an engine has'), here = on.copy.get(name)!
   if (isRefusal(started)) await program?.end()
-  if (isRefusal(started)) return letStand(on, name, started.why)
+  if (isRefusal(started)) return letStand(on, name, started.why, on.time, here.engine!.left)
   on.copy.put({ ...here, runs: { engine: started, ...(program && { program }), told: on.count, reads: false } })
 }
 /** An engine stands from now on (37), if it is there. */
-export const letStand = (on: Inside, name: string, why: string, time = on.time): void => {
+export const letStand = (on: Inside, name: string, why: string, time = on.time, kept?: true): void => {
   const here = on.copy.get(name)
-  if (here?.engine !== undefined) on.copy.put({ ...here, engine: { ...here.engine, stands: { time, why } } })
+  if (here?.engine !== undefined) on.copy.put({ ...here, engine: { ...here.engine, stands: { time, why, ...(kept && { kept }) } } })
 }
 
 /** What an engine gives, and what it writes into its lines, is held to the sort and to `one of`, and not to limits. */

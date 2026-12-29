@@ -8,7 +8,7 @@ import type { Agent, Given, LookSent, RequestSent, Session, Started, Told } from
 import { type Inside, comes, whenLeft } from './inside.ts'
 import { atRest, ofItself } from './keep.ts'
 import { no, tooLarge } from './limits.ts'
-import { faultsNow, look, sessionNow } from './look.ts'
+import { faultsNow, goesOn, look, sessionNow } from './look.ts'
 import { checkMessage } from './messages.ts'
 import { isPart, plainName, readAgent, readDefinitionName } from './names.ts'
 import { nearIn } from './near.ts'
@@ -227,7 +227,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     now.runsAt = slow ? Math.min(now.speed, Math.round((now.time - from) / Math.max(seconds, spent()) * 1000) / 1000) : now.speed
   }
   const session: Session = {
-    name, get is() { return is }, send,
+    name, get is() { return is }, get goesOn() { return on === undefined || goesOn(on) }, send,
     look: (agent, sent: LookSent = {}, told, until) => send(agent, { do: 'look', session: name, ...sent }, told, until),
     request: (agent, sent: RequestSent, until) => send(agent, { do: 'request', session: name, ...sent }, undefined, until),
     listed: agent => {

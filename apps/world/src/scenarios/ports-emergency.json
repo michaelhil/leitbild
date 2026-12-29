@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 0, "date": "2026-09-03T12:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Emergency at the ports" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Emergency", "Dispatch", "Driving"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
@@ -13,7 +14,7 @@
         "Hold train 1107 before it reaches the smoke at the cable works.",
         "Bring the three casualties from the works' gate to the clinic.",
         "Free the driver at the Moss quay, and clear the junction before the port gate.",
-        "Drive one ambulance through a gate yourself."
+        "Steer one ambulance through the gate of the cable works yourself, from its crew's seat."
       ]
     }
   },
@@ -23,6 +24,7 @@
       "parameters": { "opens": { "lon": 11.35, "lat": 59.121, "up": 8700 } },
       "role": {
         "sees": [
+          "desk",
           "exercise/horten-harbour",
           "exercise/moss-harbour",
           "exercise/halden-harbour",
@@ -69,6 +71,7 @@
       "connected": ["exercise/channel"],
       "role": {
         "sees": [
+          "leader",
           "exercise/halden-units",
           "exercise/moss-units",
           "exercise/horten-units",
@@ -181,6 +184,7 @@
         "dispatch": {
           "of": "dispatch/dispatch",
           "parameters": {
+            "traffic": "roads",
             "priorities": { "list": [{ "id": "p1", "label": "Emergency", "code": "P1" }, { "id": "p2", "label": "Urgent", "code": "P2" }] },
             "loads": {
               "acute": { "label": "Acute", "code": "A", "noun": { "one": "patient", "other": "patients" } },
@@ -519,7 +523,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Take the role “crew” of one of the units. Driving by hand is done in the 3D view: this page has no wheel. At the cable works an order ends at the gate, where the public road ends; you can drive on through it. A unit that you drive has not reached its call by itself: leave the role, and it drives there."
+            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. You see the cars near you, but they do not see you, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. Stop it at its call, and it has arrived. Take your hands off for ten seconds before that, or leave the role, and it drives there by itself from where it is."
           }
         }
       }

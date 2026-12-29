@@ -15,7 +15,8 @@ import { allIn, saidBy, type Data, type Held, type Line, type Use } from "./line
 export interface Spot { east: number; north: number; turn: number }
 /** A session and the role taken in it: what `join` found, and what a way is made of. */
 export interface Joined { session: string; /** The role. */ cab: string; /** The component the role is in, or the one the page goes along with; "": none yet. */ vehicle: string; kind: "hands" | "line" | "ride"; /** Where it is now, for the page to go there first. */ at: Spot; label?: string;
-  /** Of a ride: the point the role says its view opens above, and how many metres above the ground. */ above?: { east: number; north: number; up: number };
+  /** Of a ride: the point the role says its view opens above, and how many metres above the ground; with `yaw` somebody stands there and looks that way. */ above?: { east: number; north: number; up: number; yaw?: number };
+  /** Of a ride: the role is in a component that says where somebody sits in it, and the page begins from there. */ seated?: true;
   /** Of a line: the variable that says what can be seen, the one that names the track its front is on, the component that tells the track, and the action that does. */ sight?: string; on?: string; tells?: string; track?: string }
 export const spotOf = (p: Place): Spot => ({ east: p.east, north: p.north, turn: Math.PI / 2 - p.yaw });
 type Found = Omit<Joined, "session" | "cab">;
@@ -32,13 +33,13 @@ async function found(line: Line, session: string, role: string, wanted?: string)
       if (place && drivenOf(visuals)) return { kind: "hands", vehicle: inIt, at: spotOf(place), ...labelled(held) };
       const sight = sightOf(visuals);
       if (sight) for (const name of held.contains) { const of = all!.get(name)?.of, track = of === undefined ? undefined : trackOf(await line.visuals(of)); if (track) return { kind: "line", vehicle: inIt, at: place ? spotOf(place) : { east: 0, north: 0, turn: 0 }, sight, tells: name, track, ...(followedOf(visuals, "on") === undefined ? {} : { on: followedOf(visuals, "on")! }), ...labelled(held) }; }
-      const shown = shownOf(held, visuals); if (shown) return { kind: "ride", vehicle: inIt, at: spotOf(shown.place), ...labelled(held) };
+      const shown = shownOf(held, visuals); if (shown) return { kind: "ride", vehicle: inIt, at: spotOf(shown.place), ...(shown.seat ? { seated: true as const } : {}), ...labelled(held) };
     }
   }
   // where the role itself says its view opens: from above there, unless a component was asked for
-  const own = (await look(role))?.get(role), opens = own?.of === undefined ? undefined : followedOf(await line.visuals(own.of), "opens"), from = opens === undefined ? undefined : dataOf(own!, opens) as { lon?: Data; lat?: Data; up?: Data } | null | undefined;
-  const high = from && typeof from === "object" && typeof from.up === "number" ? placeOf(from as Data) : undefined, above = high && { above: { east: high.east, north: high.north, up: (from as { up: number }).up } };
-  if (above && wanted === undefined) return { kind: "ride", vehicle: "", at: { east: high!.east, north: high!.north, turn: 0 }, ...above, ...labelled(own!) };
+  const own = (await look(role))?.get(role), opens = own?.of === undefined ? undefined : followedOf(await line.visuals(own.of), "opens"), from = opens === undefined ? undefined : dataOf(own!, opens) as { lon?: Data; lat?: Data; up?: Data; turn?: Data } | null | undefined;
+  const high = from && typeof from === "object" && typeof from.up === "number" ? placeOf(from as Data) : undefined, above = high && { above: { east: high.east, north: high.north, up: (from as { up: number }).up, ...(typeof from?.turn === "number" ? { yaw: high.yaw } : {}) } };
+  if (above && wanted === undefined) return { kind: "ride", vehicle: "", at: { east: high!.east, north: high!.north, turn: typeof from?.turn === "number" ? Math.PI / 2 - high!.yaw : 0 }, ...above, ...labelled(own!) };
   // in nothing that is drawn, or another component was asked for: one look held open over what the role sees tells everything in it; the first of
   // them that is drawn, or the one asked for, is gone along with
   let heard = () => {}; const whole = new Promise<void>((done) => { heard = done; }), watch = await line.watch(session, role, () => heard());

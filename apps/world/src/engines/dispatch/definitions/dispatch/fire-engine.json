@@ -2,12 +2,14 @@
   "form": "definition/1",
   "name": "dispatch/fire-engine",
   "means": "A fire engine.",
-  "of": "dispatch/unit",
+  "of": "dispatch/road-unit",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Fire engine" },
     "icon": { "means": "Map icon", "is": "fire-extinguisher", "known": { "class": "unsourced" } },
     "tags": { "means": "Tags", "is": ["fire"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "length": { "means": "How long it is", "is": 8.3, "unit": "m", "known": { "class": "decided", "evidence": "As the shared component it is described by." } },
+    "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 30.6, "unit": "m/s", "known": { "class": "decided", "evidence": "As the shared component it is described by." } },
     "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
     "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/emergency-fire-engine", "known": { "class": "decided" } },
     "blue lights": { "means": "Whether it has blue lights", "is": true, "known": { "class": "decided" } }

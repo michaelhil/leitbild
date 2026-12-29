@@ -2,12 +2,14 @@
   "form": "definition/1",
   "name": "dispatch/tank",
   "means": "A tank with a crew and a gun.",
-  "of": "dispatch/unit",
+  "of": "dispatch/road-unit",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Tank" },
     "icon": { "means": "Map icon", "is": "shield", "known": { "class": "unsourced" } },
     "tags": { "means": "Tags", "is": ["armour", "military"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "length": { "means": "How long it is", "is": 7.7, "unit": "m", "known": { "class": "unsourced" } },
+    "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 17, "unit": "m/s", "known": { "class": "unsourced" } },
     "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
     "speed-factor": { "means": "Speed on roads, as a share of the road's own speed", "is": 0.6, "unit": "1", "known": { "class": "unsourced" } },
     "mobilize-time": { "means": "Time from alert to moving", "is": 30, "unit": "s", "known": { "class": "unsourced" } },
@@ -24,5 +26,5 @@
     "rules-of-engagement": { "means": "Rules of engagement", "is": "free", "known": { "class": "unsourced" } },
     "withdraw-when-damaged": { "means": "Withdraws when damaged", "is": true, "known": { "class": "unsourced" } }
   },
-  "visuals": { "3d": { "size": [7.7, 3.7, 2.8], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } }
+  "visuals": { "3d": { "size": [7.7, 3.7, 2.8], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } } }
 }

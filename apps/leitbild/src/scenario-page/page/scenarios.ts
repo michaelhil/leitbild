@@ -3,7 +3,7 @@
 import { type Answer, type Data, type Definition, type Named, type SessionForm, type Use, readDefinitionName, useOver } from '@leitbild/scenario'
 import type { Messages } from './messages.ts'
 
-export type Scenario = { readonly name: string; readonly label: string; readonly means: string }
+export type Scenario = { readonly name: string; readonly label: string; readonly means: string; readonly tags: readonly string[] }
 export type Role = { readonly name: string; readonly means: string; readonly for: readonly string[]; readonly 'at most'?: number }
 
 const plain = (name: string): string => readDefinitionName(name)?.name ?? name
@@ -18,7 +18,13 @@ export const labelOf = (definition: Definition): string => said(definition.param
 export const scenariosFrom = async (messages: Messages): Promise<readonly Scenario[] | Answer> => {
   const answer = await messages.list({ do: 'look at definitions' })
   if (!answer.done) return answer
-  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means) }]))
+  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means), tags: Array.isArray(each.tags) ? each.tags.map(String) : [] }]))
+}
+/** The tags of these scenarios, each once: the one that most of them have first, and of two alike the one that comes first in the alphabet. */
+export const tagsIn = (scenarios: readonly Pick<Scenario, 'tags'>[]): readonly string[] => {
+  const many = new Map<string, number>()
+  for (const { tags } of scenarios) for (const tag of tags) many.set(tag, (many.get(tag) ?? 0) + 1)
+  return [...many].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)).map(([tag]) => tag)
 }
 
 /** Every role in a scenario that is not for engines alone, however far in, by its full name. */

@@ -1,7 +1,7 @@
 // The model, statement by statement: 1 to 40, component, scenario and engine. The number of a statement begins the title of its test.
 import { expect, test } from 'bun:test'
 import { type Computed, type Data, type Done, type EngineCode, type Read, type Refusal, checkDefinition, checkEngine, definitionsInMemory, useOver } from '../src/index.ts'
-import { BUS, ONE, PUMP, UNIT, atDesk, begin, code, definition, from, refused, scenario, town } from './town.ts'
+import { BUS, ONE, PUMP, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', pos = (x: number, y: number, turn = 0): object => ({ pos: [x, y, 0], turn })
 
@@ -349,6 +349,28 @@ test('38: an engine that stands is named by a look at "/", and is taken out or b
   await to('set', '/amb', { parameters: { speed: 3 } })
   await to('set', '/street', { of: 'road/street' })
   expect((await look('/')).faults).toBeUndefined()
+})
+test('37, 38, 78: where an engine will not begin from what was kept, every role is told that the session does not go on, and nothing it would refuse is offered', async () => {
+  const seesNot = definition('a/desk', means, { role: { for: ['person'], sees: ['plant'] } }), more = [seesNot, scenario('site/one', { street: { of: 'road/street' }, amb: { of: 'road/ambulance' }, plant: { of: 'site/plant' }, desk: { of: 'a/desk' }, instructor: { of: 'site/instructor' } })]
+  const { session, port, seen } = await atDesk('site/one', more); done(await session.request(ONE, { component: '/desk', action: 'take' }))
+  await session.pass(2)
+  expect([(await seen('/')).session?.['goes on'], (await seen('/amb'))['may be requested']]).toEqual([undefined, expect.arrayContaining(['start'])])
+  await session.rest()
+  const later = { definitions: port, code: { ...code, street: () => ({ done: false as const, why: 'it was kept by another' }) } }
+  // Woken, and woken once more after it rested so.
+  for (let i = 0; i < 2; i += 1) {
+    const again = await begin('session/try-1', [], later), one = handOf(again.session), blind = handOf(again.session, ONE, '/desk')
+    expect(done(again.answer).seen).toMatchObject({ session: { 'goes on': false } })
+    expect([(await one.seen('/')).session?.['goes on'], (await blind.seen('/')).session?.['goes on'], (await blind.look('/')).faults]).toEqual([false, false, undefined])
+    expect((await one.seen('/amb'))['may be requested']).toEqual([])
+    expect((await one.seen(PUMP))['may be requested']).toContain('stop')
+    refused(await one.tryTo('start', '/amb'), 'engine', 'it was kept by another')
+    await again.session.rest()
+  }
+  // One that fails while the time runs stands, and that is not the same: the rest of what it was asked is told as before.
+  const fails = await atDesk('site/town', [], { code: { ...code, street: () => ({ compute: (to, read) => { if (read.computedTo === 0 && to > 0) throw new Error('no road'); return {} } }) } })
+  await fails.session.pass(1)
+  expect([(await fails.look('/')).faults?.length, (await fails.seen('/')).session?.['goes on']]).toEqual([1, undefined])
 })
 test('39, 40: started from what was kept an engine goes on as it was, and the standard check says where it does not', async () => {
   const more = [scenario('site/driving', { street: { of: 'road/street' }, amb: { of: 'road/ambulance' }, plant: { of: 'site/plant' } })]

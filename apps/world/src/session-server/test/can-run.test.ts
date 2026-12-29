@@ -81,7 +81,7 @@ test('every scenario of today is offered by a server with no program at all, and
   const scenarios = [...new Bun.Glob('*.json').scanSync(join(REAL, 'scenarios'))].map(file => file.replace('.json', '')).sort()
   const { seen } = await running.send(one, { do: 'look at definitions' }) as unknown as { seen: { name: string; session?: object }[] }
   expect(seen.filter(each => each.session !== undefined).map(each => each.name).sort()).toEqual(scenarios)
-  expect(scenarios).toHaveLength(22)
+  expect(scenarios).toHaveLength(23)
   const needs = programsOf(insideOf(running.definitions))
   for (const name of scenarios) expect([name, await needs(name)]).toEqual([name, []])
 }, 30_000)
