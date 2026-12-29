@@ -24,6 +24,7 @@ export class Chase {
   private first(): [number, number] { return this.behind ? [...this.beside] : [0, this.up]; }
   /** Straight ahead again, as somebody begins to drive. */ ahead() { this.look = this.first(); }
   view() { this.behind = !this.behind; this.ahead(); }
+  /** Whether the eye is in it, and not behind it. */ get inside() { return !this.behind; }
   eye(seat = "Driver's seat") { return this.behind ? { label: "Behind", next: seat, icon: "view-around" as const } : { label: seat, next: "Behind", icon: "view-cab" as const }; }
   private reach(car: Seen): [number, number] { return [car.length / 2 + CLEAR, FAR * small(car)]; }
   private away(car: Seen) { return within(this.metres ?? (car.length > SHIP ? car.length * 1.1 : settings.behind * small(car)), ...this.reach(car)); }

@@ -21,6 +21,7 @@ export class Words {
   constructor(private readonly line: Line, private readonly behind: number, private readonly steps: () => string | undefined) {}
   get is() { return this.watch?.is ?? "over"; } get why() { return this.watch?.why; } get newest() { return this.heard.at(-1); }
   /** Every component the look holds now, for whoever draws more of them than their bodies (./ground.ts, ./sayings.ts). */ get held() { return this.watch?.components; }
+  /** Whether the visuals of everything the look holds have come: until then what is told is not all that is drawn and heard. */ get whole() { return !!this.watch && [...this.watch.components.values()].every((c) => c.of === undefined || this.visuals.has(c.of)); }
   /** The visuals of a definition, once they have come: nothing while they are asked for, null where it has none. */ visualsOf = (of: string) => this.visuals.has(of) ? this.visuals.get(of) ?? null : undefined;
   /** The look of a role is held open from here on; what was held before is let go. */
   async open(session: string, role: string) { this.close(); const mine = this.moment; const watch = await this.line.watch(session, role, () => this.hear()); if (mine !== this.moment) return watch.close(); this.watch = watch; }
