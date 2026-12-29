@@ -7,6 +7,7 @@
   import { lineInWords, otherViews, visualOf } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
+  import AlarmSound from './AlarmSound.svelte'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
   import { type Goes, LOOKS_AGAIN, readsGoes } from './back.ts'
@@ -310,6 +311,7 @@
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    <AlarmSound {all} {definitions} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
