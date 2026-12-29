@@ -2,12 +2,14 @@
   "form": "definition/1",
   "name": "dispatch/patrol-car",
   "means": "A police patrol car.",
-  "of": "dispatch/unit",
+  "of": "dispatch/road-unit",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Patrol car" },
     "icon": { "means": "Map icon", "is": "car", "known": { "class": "unsourced" } },
     "tags": { "means": "Tags", "is": ["police"], "known": { "class": "unsourced" } },
     "public": { "means": "Seen by every side", "is": false, "known": { "class": "unsourced" } },
+    "length": { "means": "How long it is", "is": 5, "unit": "m", "known": { "class": "decided", "evidence": "As the shared component it is described by." } },
+    "top speed": { "means": "How fast it goes at the most when its crew steers it", "is": 40, "unit": "m/s", "known": { "class": "decided", "evidence": "The most at which any unit is steered. The shared component it is described by is faster." } },
     "mobility-mode": { "means": "How it moves: road or direct", "is": "road", "known": { "class": "unsourced" } },
     "described-by": { "means": "Shared component that describes the real thing", "is": "emergency/police-patrol-car", "known": { "class": "decided" } },
     "blue lights": { "means": "Whether it has blue lights", "is": true, "known": { "class": "decided" } }

@@ -44,3 +44,22 @@ test('a session that rested with an earlier version of this engine says so when 
   expect(await woken(false)).toEqual([])
   expect(await woken(true)).toEqual([{ component: '/dispatch', why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the dispatch engine and cannot go on: start the scenario anew$/) }])
 })
+
+test('a unit that is steered while the session rests goes on from there as it was turned and as fast as it went, with nobody\'s hand on it', async () => {
+  const by = 'person one', held = definitions(scenario({ truck: { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } } }))
+  const opens = async (scenario: string) => { const { answer, session } = await startSession({ definitions: held, code, name: 'one', by, scenario }); if (session === undefined) throw new Error(JSON.stringify(answer)); return session }
+  const now = async (session: Awaited<ReturnType<typeof opens>>) => { const { at, heading, 'goes at': speed, 'by hand': byHand } = ((await session.look(by, { from: '/desk', component: '/truck' })) as { readonly seen: { readonly variables: Record<string, unknown> } }).seen.variables; return { at, heading, speed: speed as number, byHand } }
+  const first = await opens('tried')
+  for (const role of ['/desk', '/truck/crew']) await first.request(by, { component: role, action: 'take' })
+  await first.pass(1)
+  expect(await first.request(by, { from: '/truck/crew', component: '/truck', action: 'steer', with: { wheel: 0.5, go: 1 } })).toMatchObject({ done: true })
+  await first.pass(4)
+  const was = await now(first)
+  expect(was.speed).toBeGreaterThan(8); expect(was.heading).toBeGreaterThan(180)
+  await first.rest()
+  const again = await opens('session/one')
+  expect(await now(again)).toEqual(was)
+  await again.pass(1)
+  const next = await now(again)
+  expect(next.byHand).toBe(true); expect(next.at).not.toEqual(was.at); expect(next.speed).toBeCloseTo(was.speed - 3, 1)
+})

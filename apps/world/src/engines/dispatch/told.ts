@@ -9,6 +9,7 @@ import { legPosition, offWay, paceOf } from '../../plugins/fieldwork/engine/move
 import { planUndo } from '../../plugins/fieldwork/engine/plan-order.ts'
 import { isMoving } from '../../plugins/fieldwork/engine/rules.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
+import { backs, brakes, headingOf } from './in-hand.ts'
 import { BY_THE_SCENARIO, nameOf, type Run } from './run.ts'
 import { BLUE_LIGHTS, CRUISING_HEIGHT, lastOf, pointOf } from './setup.ts'
 
@@ -19,7 +20,7 @@ const bearing = (a: readonly number[], b: readonly number[]): number => {
   return +(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360).toFixed(1)
 }
 /** How a unit is turned that goes no way now: as it went last, or as it was put before it was ever ordered (forms 5: counter-clockwise from north). */
-const facedBy = (read: Read, unit: string): number => { const here = read.component(unit), was = here?.variables.heading; return typeof was === 'number' ? was : (((-(here?.where?.turn ?? 0)) % 360) + 360) % 360 }
+export const facedBy = (read: Read, unit: string): number => { const here = read.component(unit), was = here?.variables.heading; return typeof was === 'number' ? was : (((-(here?.where?.turn ?? 0)) % 360) + 360) % 360 }
 /** Over so many metres of its way it rises to its cruising height, and over as many it sinks from it. */
 const RISES_OVER = 1_200
 /** How far above the ground it is (forms 5). It rises with the way it went since it was told last, so that one that is sent elsewhere in the air
@@ -57,12 +58,15 @@ const planOf = (law: EngineState, unit: UnitRecord): Data => ({
     return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), 'under way': state === 'active' }
   }),
 })
+/** How it goes in the hands of its crew; nothing where it goes by itself, or was told to stand. */
+const handOn = (run: Run, unit: UnitRecord) => (unit.byHand === true ? run.driven[unit.id] : undefined)
 const ON_A_CALL: ReadonlySet<UnitRecord['phase']> = new Set(['en-route', 'on-task', 'transporting'])
 /** The lamps that are lit: its head lamps from the moment it gets ready until it is back at its base, and its blue lights on a call. A unit
- *  that was put somewhere and was never told anything has not left yet. How it brakes and turns the law does not work out. */
+ *  that was put somewhere and was never told anything has not left yet. In the hands of its crew it is out, and its brake and reversing lamps
+ *  are lit as they drive; of a unit that goes by itself the law does not work out how it brakes and turns. */
 const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
-  const away = unit.phase === 'mobilizing' || isMoving(unit) || (!unit.atBase && unit.lastAction !== undefined && unit.phase !== 'destroyed')
-  return [...(away ? ['head'] : []), ...(run.said.get(unit.id)?.[BLUE_LIGHTS] === true && ON_A_CALL.has(unit.phase) ? ['blue'] : [])]
+  const hand = handOn(run, unit), away = hand !== undefined || unit.phase === 'mobilizing' || isMoving(unit) || (!unit.atBase && unit.lastAction !== undefined && unit.phase !== 'destroyed')
+  return [...(away ? ['head'] : []), ...(hand !== undefined && brakes(hand) ? ['brake'] : []), ...(hand !== undefined && backs(hand) ? ['reverse'] : []), ...(run.said.get(unit.id)?.[BLUE_LIGHTS] === true && ON_A_CALL.has(unit.phase) ? ['blue'] : [])]
 }
 /** Whether the law would take its last order back now. */
 const canTakeBack = (law: EngineState, { id, lastCommand }: UnitRecord): boolean => lastCommand?.stepId !== undefined && lastCommand.undo !== true && planUndo(law, { kind: 'undo', unitId: id, commandId: lastCommand.id }, BY_THE_SCENARIO).ok
@@ -70,12 +74,12 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, 'takes in': unit.accepting ?? null, condition: unit.integrity }
   const moves = isMoving(unit) && leg !== undefined && leg.durationMs > 0, on = leg !== undefined && !offWay(unit, motion) ? legPosition(leg, motion.progressMs).segmentIndex : undefined
-  const heading = on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
+  const hand = handOn(run, unit), heading = hand !== undefined ? headingOf(hand) : on === undefined ? facedBy(read, unit.id) : bearing(leg!.geometry.coordinates[on - 1]!, leg!.geometry.coordinates[on]!), arrives = legUnderWay(unit) ? arrivalInS(law, unit) : undefined, free = freeInS(law, unit)
   const last = unit.lastAction, who = last === undefined ? undefined : whoOf(last.by, read, run)
   return {
     ...does, at: { ...lonLat(motion.point), ...heightOf(run, read, unit, motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: planOf(law, unit),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
-    'goes at': unit.held === true ? motion.speedMps ?? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
+    'goes at': hand !== undefined ? +hand.speed.toFixed(2) + 0 : unit.held === true ? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
     'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
     'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null, 'can be taken back': canTakeBack(law, unit),

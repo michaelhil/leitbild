@@ -58,7 +58,7 @@ test('what is refused leaves everything as it was, and says what to do instead',
   const now = async () => JSON.stringify([await look('/truck'), await look('/calls/school')].map(({ seen }) => seen)), was = await now()
   const refused = [
     await act('/calls/school', 'send', { units: ['/truck'] }), await act('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/school' }), await act('/truck', 'order', {}),
-    await act('/truck', 'order', { to: ['/dispatch'] }), await act('/truck', 'drive', { at: { lon: 11.38, lat: 59.13 } }), await act('/calls/school', 'set kind', { kind: 'flood' }), await act('/truck', 'engage', { contact: 1 }),
+    await act('/truck', 'order', { to: ['/dispatch'] }), await act('/truck', 'steer', { go: 1 }), await act('/calls/school', 'set kind', { kind: 'flood' }), await act('/truck', 'engage', { contact: 1 }),
     await act('/calls/school', 'set', { parameters: { priority: 'P9' } }), await act('/truck', 'set', { parameters: { 'speed-factor': 9 } }),
   ]
   // A field that was left empty is named, and never told as "undefined".
@@ -97,20 +97,72 @@ test('a site is closed for arrivals and opened again by request, and that holds 
   expect(await act('/depot', 'close for arrivals')).toMatchObject({ done: false })
 })
 
-test('a unit is driven by hand by its crew only, and goes on by itself when the crew leaves', async () => {
-  const { act, at, session, take } = await start(scenario({ truck: TRUCK, calls: CALLS }))
-  await act('/calls/kitchen', 'send', { units: ['/truck'] })
-  await session.pass(20)
-  expect(await take('/truck/crew')).toMatchObject({ done: true })
-  const { at: from } = await at('/truck') as { at: { lon: number; lat: number } }
-  const sent = { at: { lon: from.lon, lat: from.lat + 0.001 }, speed: 9 }
-  expect(await act('/truck', 'drive', sent, '/desk')).toMatchObject({ done: false })
-  expect(await act('/truck', 'drive', sent, '/truck/crew')).toMatchObject({ done: true })
-  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, 'goes at': 9, at: { lat: from.lat + 0.001 } })
-  expect(await act('/truck', 'drive', { ...sent, at: { lon: 11.8, lat: 59.9 } }, '/truck/crew')).toMatchObject({ done: false })
-  await session.request('person one', { component: '/truck/crew', action: 'leave' })
+type Where = { readonly lon: number; readonly lat: number; readonly turn: number }
+
+test('a unit is steered by its crew only, goes as the levers are, and once they let go it goes on by itself and arrives', async () => {
+  const { act, at, session, take } = await start(scenario({ truck: { ...TRUCK, parameters: { ...TRUCK.parameters, 'mobilize-time': 30 } }, calls: CALLS })), CREW = '/truck/crew'
+  // Looked at from the crew's role, which is let go when nobody looks or requests from it for ten seconds.
+  const now = async () => (await at('/truck', CREW)) as unknown as { at: Where; heading: number; 'goes at': number; lamps: string[] }
+  expect(await act('/calls/kitchen', 'send', { units: ['/truck'] })).toMatchObject({ done: true })
+  expect(await act('/truck', 'steer', { go: 1 }, '/desk')).toMatchObject({ done: false, why: expect.stringContaining('by its crew only'), instead: expect.stringContaining(CREW) })
+  expect(await take(CREW)).toMatchObject({ done: true })
+  expect(await act('/truck', 'steer', {}, CREW)).toMatchObject({ done: false })
+  // It gets ready, and is turned to where it is to go: to the east.
+  const from = await now()
+  expect(await act('/truck', 'steer', { wheel: 0, go: 1 }, CREW)).toMatchObject({ done: true, told: expect.stringContaining('other traffic') })
+  await session.pass(6)
+  const ahead = await now(), metres = (ahead.at.lon - from.at.lon) * 57_260
+  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, call: '/calls/kitchen', heading: 90, lamps: ['head'] })
+  // 2.25 m/s more each second: 13.5 m/s after 6 s, some 41 m on.
+  expect(ahead['goes at']).toBeCloseTo(13.5, 1); expect(metres).toBeGreaterThan(38); expect(metres).toBeLessThan(45)
+  // Only the wheel is sent: it still goes faster, and turns to the left, which is to the north.
+  expect(await act('/truck', 'steer', { wheel: 1 }, CREW)).toMatchObject({ done: true })
+  await session.pass(2)
+  const turned = await now()
+  expect(turned['goes at']).toBeGreaterThan(15); expect(turned.heading).toBeLessThan(85); expect(turned.heading).toBeGreaterThan(20); expect(turned.at.turn).toBe(-turned.heading); expect(turned.at.lat).toBeGreaterThan(ahead.at.lat)
+  expect(await act('/truck', 'steer', { wheel: 0, go: -1 }, CREW)).toMatchObject({ done: true })
+  await session.pass(1)
+  expect((await now()).lamps).toEqual(['head', 'brake'])
+  await session.pass(9)
+  const backing = await now()
+  expect(backing['goes at']).toBeLessThan(0); expect(backing.lamps).toEqual(['head', 'reverse'])
+  // Their hands off: it stands, and soon goes on by itself, to where it was sent.
+  expect(await act('/truck', 'steer', { wheel: 0, go: 0 }, CREW)).toMatchObject({ done: true })
   await session.pass(5)
-  expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, does: 'en-route', call: '/calls/kitchen' })
+  expect(await now()).toMatchObject({ 'by hand': true, 'goes at': 0 })
+  await session.pass(7)
+  expect(await now()).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
+  for (let time = 0; time < 200 && (await at('/truck')).does !== 'on-task'; time += 10) await session.pass(10)
+  expect((await at('/calls/kitchen')).does).toBe('units there')
+})
+
+test('a hand that is gone lets go of the levers, and a unit whose crew leaves goes on at once', async () => {
+  const { act, at, session, take } = await start(scenario({ truck: TRUCK, calls: CALLS })), CREW = '/truck/crew', way = new AbortController()
+  await act('/calls/kitchen', 'send', { units: ['/truck'] })
+  await take(CREW)
+  await session.pass(1)
+  // Held open, until the way to the server is lost.
+  expect(await session.send('person one', { do: 'request', session: session.name, from: CREW, component: '/truck', action: 'steer', with: { wheel: 0, go: 1 }, once: 'hand', open: true }, () => undefined, way.signal)).toMatchObject({ done: true })
+  await session.pass(3)
+  const fast = Number((await at('/truck'))['goes at'])
+  expect(fast).toBeGreaterThan(5)
+  way.abort()
+  await session.pass(3)
+  expect(Number((await at('/truck'))['goes at'])).toBeLessThan(fast)
+  expect(await at('/truck')).toMatchObject({ 'by hand': true })
+  await session.request('person one', { component: CREW, action: 'leave' })
+  await session.pass(2)
+  expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
+})
+
+test('one that flies is not offered the wheel, and one on which a scenario says that it flies is refused it', async () => {
+  const from = { lon: 11.38, lat: 59.13 }, { act, look, take } = await start(scenario({ air: { of: 'dispatch/air-ambulance', at: from, parameters: { 'carry-classes': ['P1'] } }, truck: { ...TRUCK, parameters: { ...TRUCK.parameters, 'cruising height': 100 } }, hospital: { of: 'dispatch/hospital', at: from } }, { loads: Object.fromEntries(['P1', 'P2', 'P3'].map(id => [id, { label: id, code: id }])) }))
+  for (const unit of ['/air', '/truck']) expect(await take(`${unit}/crew`)).toMatchObject({ done: true })
+  const offered = async (unit: string) => ((await look(unit, `${unit}/crew`)).seen as { readonly 'may be requested'?: readonly string[] })['may be requested']
+  expect(await offered('/air')).not.toContain('steer'); expect(await offered('/truck')).toContain('steer')
+  for (const name of ['dispatch/air-ambulance', 'dispatch/helicopter', 'dispatch/hospital']) expect(people.get(name)?.visuals?.['3d']?.action).toBeUndefined()
+  expect(await act('/air', 'steer', { go: 1 }, '/air/crew')).toMatchObject({ done: false })
+  expect(await act('/truck', 'steer', { go: 1 }, '/truck/crew')).toMatchObject({ done: false, why: expect.stringContaining('not steered by hand') })
 })
 
 test('an ambulance tells its lamps: blue on its way out and not on its way back, head lamps until it is back; a unit without blue lights lights none', async () => {

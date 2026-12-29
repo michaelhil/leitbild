@@ -1,10 +1,12 @@
 // What is requested of units and calls, as the intents today's law takes: from which role, by whom, and what is sent. Pure.
 import type { Data, Named, Read, Refusal, Requested } from '@leitbild/scenario'
 import { commandsEveryUnit, type EngineActor, type Intent } from '../../plugins/fieldwork/engine/intents.ts'
-import type { EngineState } from '../../plugins/fieldwork/engine/model.ts'
+import { patch } from '../../plugins/fieldwork/engine/values.ts'
 import { refusalCode } from '../../plugins/fieldwork/refusal.ts'
-import { idOf, isUnit, type Run, whyOf } from './run.ts'
-import { pointOf } from './setup.ts'
+import { HANDS_OFF, type Levers, takenInHand, withLevers } from './in-hand.ts'
+import { type Driven, idOf, isUnit, type Run, whyOf } from './run.ts'
+import { CRUISING_HEIGHT, pointOf } from './setup.ts'
+import { facedBy } from './told.ts'
 
 type Stop = Extract<Intent, { kind: 'order' }>['stops'][number]
 export type Asked = { readonly intents: readonly Intent[]; readonly by: EngineActor; readonly orders: number }
@@ -14,7 +16,7 @@ const INSTEAD: Named<string> = {
   when_required: 'Send "when": "after" puts it behind what it does now, and "now" drops that: then name the call it drops in "drops".',
   drops_mismatch: 'Look at the "call" of the unit, and name that one in "drops".', unit_unavailable: 'Send another unit.', unit_committed: 'Wait until it moves on, or give it an order.',
   task_closed: 'Look at the calls that are open.', routing_unavailable: 'Try again in a moment.', no_road_near_point: 'Name a place within a kilometre of a road.',
-  newer_order_exists: 'Give it a new order.', place_too_far: 'Send where it is more often.', site_not_accepting: 'Name another site, or none: it then finds one by itself.',
+  newer_order_exists: 'Give it a new order.', site_not_accepting: 'Name another site, or none: it then finds one by itself.',
 }
 /** What a request must say, where the engine can do nothing without it. */
 const NEEDS: { readonly [action: string]: { readonly name: string; readonly instead: string } } = {
@@ -46,14 +48,24 @@ const whenOf = ({ when, drops }: Named<Data>, run: Run): { readonly when?: 'now'
 /** What is requested of a site: whether it takes in from then on. */
 export const SITE_ACTIONS: { readonly [action: string]: boolean } = { 'close for arrivals': false, 'open for arrivals': true }
 
-/** A unit that somebody drives by hand is driven from a role inside it: its crew. */
-const drive = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {
-  const { component: unitId, from, with: sent } = request, here = read.component(unitId)!, unit = run.law.units.get(unitId)!, at = pointOf(sent.at)
-  if (from === undefined || !here.contains.includes(from)) return no(`${unit.label} is driven by its crew only.`, `Take ${here.contains.find(name => read.component(name)?.taken !== undefined) ?? 'a role inside it'}, and request it from there.`)
-  if (at === undefined) return no('"at" says no "lon" and "lat".', 'Say where it is now.')
-  const place = { kind: 'unit.place', unitId, at, speedMps: Number(sent.speed ?? 0) } as Intent
-  return unit.byHand === true ? [place] : [{ kind: 'unit.halt', unitId, halted: true, byHand: true } as Intent, place]
+/** A unit is steered from a role inside it: by its crew. The law then holds it where it is, and this engine moves it (in-hand.ts). */
+const steer = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {
+  const { component: unitId, from, with: sent } = request, here = read.component(unitId)!, unit = run.law.units.get(unitId)!
+  if (from === undefined || !here.contains.includes(from)) return no(`${unit.label} is steered by its crew only.`, `Take ${here.contains.find(name => read.component(name)?.taken !== undefined) ?? 'a role inside it'}, and request it from there.`)
+  if (here.parameters['mobility-mode'] !== 'road' || here.parameters[CRUISING_HEIGHT] !== undefined) return no(`${unit.label} does not go on the road, and is not steered by hand.`, 'Give it an order: say where it is to go.')
+  if (sent.wheel === undefined && sent.go === undefined) return no('Neither "wheel" nor "go" was sent.', 'Send one or both.')
+  return unit.held === true ? [] : [{ kind: 'unit.halt', unitId, halted: true, byHand: true } as Intent]
 }
+/** The run with the unit in the hands of its crew, its levers as they were sent; what was left out stays as it was. */
+export const steered = (run: Run, { component: unitId, with: sent }: Requested, read: Read): Run => {
+  const unit = run.law.units.get(unitId)!, speed = read.component(unitId)!.variables['goes at'], was = unit.byHand === true ? run.driven[unitId] : undefined
+  const hand = was ?? takenInHand(facedBy(read, unitId), typeof speed === 'number' ? speed : 0), levers = { wheel: Number(sent.wheel ?? hand.wheel), go: Number(sent.go ?? hand.go) }
+  return { ...run, law: { ...run.law, units: new Map(run.law.units).set(unitId, patch(unit, { byHand: true })) }, driven: { ...run.driven, [unitId]: withLevers(hand, levers) } }
+}
+/** What whoever steers is told, by how the levers are now. */
+export const toldToSteer = ({ wheel, go }: Levers): string => (wheel === 0 && go === 0 ? `It rolls out and stands. Once nobody has steered it for ${HANDS_OFF} seconds, it goes on by itself`
+  : 'It is steered as you order until you order otherwise. You do not see the other traffic, and nothing but you keeps it on the road')
+
 const ofAUnit = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {
   const { component: unitId, action, with: sent } = request, unit = run.law.units.get(unitId)!
   if (action === 'order') {
@@ -62,7 +74,7 @@ const ofAUnit = (request: Requested, read: Read, run: Run): readonly Intent[] | 
   }
   if (action === 'undo') return unit.lastCommand === undefined ? no(`${unit.label} has no order that can be taken back.`, 'Give it a new order.') : [{ kind: 'undo', unitId, commandId: unit.lastCommand.id } as Intent]
   if (SITE_ACTIONS[action] !== undefined) return [{ kind: 'site.set', siteId: unitId, accepting: SITE_ACTIONS[action] } as Intent]
-  if (action === 'drive') return drive(request, read, run)
+  if (action === 'steer') return steer(request, read, run)
   if (action === 'engage') return [{ kind: 'engage', unitId, trackId: `track:${unit.side}:${String(sent.contact)}` } as Intent]
   const all: { readonly [action: string]: object } = {
     recall: { kind: 'recall' }, 'remove stop': { kind: 'stop.remove', stopId: sent.stop }, halt: { kind: 'unit.halt', halted: true }, 'go on': { kind: 'unit.halt', halted: false }, 'may fire': { kind: 'set-roe', roe: sent.when },
@@ -88,9 +100,12 @@ export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refus
   return { intents, orders, by: { by: from ?? 'nobody', commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
 }
 
-/** The units that were driven by hand and that nobody drives now: their crew left, or no longer holds "drive" open. They go on by themselves. */
-export const letGo = (law: EngineState, read: Read): readonly string[] => {
-  const ended = new Set(read.requested.flatMap(({ component, action, done }) => (action === 'drive' && done ? [component] : [])))
-  return [...law.units.values()].flatMap(unit => (unit.byHand === true && (ended.has(unit.id) || !read.component(unit.id)!.contains.some(name => read.component(name)?.taken === true)) ? [unit.id] : []))
-}
-
+/** The units whose "steer" was held open and has ended (105): the hand is gone, or the way to it was lost. Where something else was ordered since,
+ *  that holds. */
+export const lostHands = (driven: Driven, read: Read): readonly string[] => read.requested.flatMap(({ component, action, done, with: sent }) => {
+  const hand = action === 'steer' && done ? driven[component] : undefined
+  return hand === undefined || (sent.wheel ?? hand.wheel) !== hand.wheel || (sent.go ?? hand.go) !== hand.go ? [] : [component]
+})
+/** The units in somebody's hands that go on by themselves now: their crew left, or for a while nobody has had a hand on their levers. */
+export const letGo = ({ law, driven }: Run, read: Read): readonly string[] => [...law.units.values()].flatMap(({ id, byHand }) =>
+  (byHand === true && ((driven[id]?.off ?? HANDS_OFF) >= HANDS_OFF || !read.component(id)!.contains.some(name => read.component(name)?.taken === true)) ? [id] : []))
