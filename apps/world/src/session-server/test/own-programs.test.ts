@@ -78,10 +78,21 @@ export const engine = () => ({
   }),
 })`
 const read = () => readOf('/it', { '/it': { parameters: {}, variables: {} } }, {})
-/** Whether a program runs. Linux keeps the number of one that has ended until whoever started it has asked how; a worker that was stopped never asks. */
-const isEnded = (id: number): boolean => { try { return /^State:\s+[ZX]/m.test(readFileSync(`/proc/${id}/status`, 'utf8')) } catch { return false } }
-const isThere = (id: number): boolean => { try { process.kill(id, 0); return !isEnded(id) } catch { return false } }
-const isGone = async (id: number): Promise<boolean> => { for (let i = 0; i < 200 && isThere(id); i += 1) await Bun.sleep(10); return !isThere(id) }
+/** How a program stands: "ended", or what the system says of it. Linux keeps the number of one that has ended until whoever started it takes its end
+ *  (state Z), and a worker that was stopped takes none: such an entry runs nothing and holds no memory, and a signal still finds it. */
+const stateOf = (id: number): string => {
+  try { process.kill(id, 0) } catch { return 'ended' }
+  if (process.platform !== 'linux') return 'there'
+  try {
+    // The name of the program stands before it in brackets, and may have brackets itself.
+    const says = readFileSync(`/proc/${id}/stat`, 'utf8'), state = says.slice(says.lastIndexOf(')') + 2)[0]!
+    if (state !== 'Z') return `there, in state ${state}`
+    console.log(`the program ${id} has ended, and stands as a dead entry: nobody took its end`)
+    return 'ended'
+  } catch { return 'ended' }
+}
+/** The same, once it has ended or two seconds have passed. */
+const stateAfter = async (id: number): Promise<string> => { for (let i = 0; i < 200; i += 1) { const state = stateOf(id); if (state === 'ended') return state; await Bun.sleep(10) } return stateOf(id) }
 /** The code as the server starts it, and the numbers of the programs that were told. */
 const started = async (own: OwnProgramsHere, has: number): Promise<{ readonly code: InWorker; readonly told: number[] }> => {
   await place.write('starts.ts', STARTS)
@@ -98,12 +109,12 @@ test('a worker that is stopped because it was held up leaves no program, and the
   const held = await code.anew()(read()) as Engine, other = await code.anew()(read()) as Engine
   const hangs = (async () => held.compute(1, read()))().then(() => 'done', (failure: Error) => failure.message)
   while (told.length === 0) await Bun.sleep(5)
-  expect(isThere(told[0]!)).toBe(true)
+  expect(stateOf(told[0]!)).toStartWith('there')
   expect(await other.compute(3, read())).toMatchObject({ done: false, why: 'it is number 1' })
   expect(await hangs).toContain('its worker was stopped')
-  expect(await isGone(told[0]!)).toBe(true)
+  expect(await stateAfter(told[0]!)).toBe('ended')
   expect(await other.compute(3, read())).toEqual({ variables: {} })
-  expect(await isGone(told[1]!)).toBe(true)
+  expect(await stateAfter(told[1]!)).toBe('ended')
   await other.end!()
 }, 20_000)
 
@@ -113,7 +124,7 @@ test('a session that ends while a program works leaves none', async () => {
   while (told.length === 0) await Bun.sleep(5)
   await engine.end!()
   expect(await works).toBe('over')
-  expect(await isGone(told[0]!)).toBe(true)
+  expect(await stateAfter(told[0]!)).toBe('ended')
   expect(await own.memory()).toBe(0)
 }, 20_000)
 
