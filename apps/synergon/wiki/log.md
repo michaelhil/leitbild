@@ -5122,3 +5122,6 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   the water (seen in the look at the page in a frame). Now a component whose "3d" visual shows its draught lies at the water's surface, level,
   and on no ground. The word is World's ruling of the same day; its definitions of vessels get it under `shows`, and until they have it a
   vessel lies on the ground as before.
+- **A machine's own levers have hands on the Norway page of a session** (29 December 2026, on a branch): `worlds/norway/session/{visual,way}.ts`.
+  Under `more`, beside `wheel` and `go`, a "3d" visual names the levers its action takes besides, with what each does at either end; the page gives
+  each a pair of keys and a stick on its bar. A quarry's loader raises and tips its bucket by hand and the truck its body. Neither run nor seen yet.

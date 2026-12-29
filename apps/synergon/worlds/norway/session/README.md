@@ -173,8 +173,8 @@ whole edition as soon as the server of the sessions is given that folder.
 - **A metre counted by the session is not quite a metre of the page's grid.** The session counts a degree of longitude on a ball; at 59 degrees
   north that is a quarter of a hundredth short. What is put some metres inside a machine is a centimetre off at most; what an engine tells in
   degrees (a machine, a part of the ground) is where it says.
-- **Of a machine's levers the page holds two**, the ones its visual gives the hands: a quarry's driver goes and turns the simple way, and digs and
-  empties by two keys. The other levers and the switches are on the driver's panel, another view.
+- **Of a machine's levers the page holds those its visual names**: `wheel` and `go`, the brake, and under `more` the levers of its own, two at the
+  most, on O and L, U and I (a quarry's loader raises and tips its bucket, the truck its body). Its switches are not in the picture.
 - **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
 - **This page holds its own files** for the messages (`line.ts` follows World's), because the design site may not import the package they will lie
   in yet. A change to the messages has to be made in both places until then.

@@ -14,6 +14,8 @@
 //     action  its own action that hands request, from a role inside it, held open
 //     hands   {"wheel": "turn", "go": "go"}: the page's name of each hand, 1 all the way to the left to -1 and 1 ahead to -1, and the name that is
 //             sent for it. Left out: both are sent under their names here
+//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own that the action takes besides, each by the name that is sent for it,
+//             with what it does at -1 and at 1. Each gets a pair of keys, in the order they are written (./way.ts), and stays at 0 while neither is held
 //     shows   which variable or parameter each part of the picture follows
 //
 // What this page reads besides (they are this sort of view's own, as `size` is):
@@ -106,13 +108,16 @@ export const roadsOf = (visuals: Visuals | undefined): string | undefined => { c
 /** The action that hands request of it, if its visual names one. */
 export const actionOf = (visuals: Visuals | undefined): string | undefined => { const a = visuals?.["3d"]?.action; return typeof a === "string" ? a : undefined; };
 /** Which name the action takes each of the page's two hands under: `wheel`, 1 all the way to the left, and `go`, 1 ahead. */
-/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string }
-export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data } | undefined; return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}) }; };
+/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string; more?: readonly Lever[] }
+/** A lever of the machine's own: the name that is sent for it, and what it does at -1 and at 1. */ export interface Lever { name: string; ends: readonly [string, string] }
+/** The signal under which the bar of the page has such a lever. */ export const signalOf = ({ name }: Lever) => `lever ${name}`;
+const moreIn = (x: Data | undefined): Lever[] => typeof x !== "object" || x === null || Array.isArray(x) ? [] : Object.entries(x).flatMap(([name, ends]) => Array.isArray(ends) && typeof ends[0] === "string" && typeof ends[1] === "string" ? [{ name, ends: [ends[0], ends[1]] as const }] : []);
+export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data; readonly more?: Data } | undefined, more = moreIn(h?.more); return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}), ...(more.length ? { more } : {}) }; };
 /** What the hands ask of a vehicle now, under those names: `wheel` 1 all the way to the left, `go` 1 ahead to -1. Where a brake is named, the stop key held is the
  *  brake full on and no `go`; a vehicle whose visual names none has no brake a hand could hold, and the key asks nothing of it. */
 export const askedOf = (names: Levers, at: Readonly<Record<string, number>>): Record<string, number> => {
   const { steer = 0, gas = 0, brake = 0, stop = 0, go: lever = 0 } = at, within = (x: number) => +Math.max(-1, Math.min(1, x)).toFixed(2) + 0, held = names.brake !== undefined && stop > 0;
-  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }) };
+  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }), ...Object.fromEntries((names.more ?? []).map((l) => [l.name, within(at[signalOf(l)] ?? 0)])) };
 };
 /** The actions of a component that the page offers by their names alone: those the look says may be requested that take nothing and tell no more
  *  than a sentence, in the order the look has them, which is that of the definition. */

@@ -274,6 +274,13 @@ test("the stop key holds the brake a visual names for hands, with no go; a vehic
   expect(askedOf(plain, { gas: 1, stop: 1 })).toEqual({ wheel: 0, go: 1 }); expect(askedOf(plain, { go: -.4, gas: 0, brake: 1, steer: -2 })).toEqual({ wheel: 1, go: -1 }); expect(Object.values(askedOf(plain, {})).join(",")).toBe("0,0");
 });
 
+test("a machine's own levers get hands where the visual names them, each under its own name, and rest with every hand off", () => {
+  const loader = handsOf({ "3d": { size: [9, 3, 4], action: "move the levers", hands: { wheel: "turn", go: "go", more: { lift: ["Lower", "Raise"], tilt: ["Tip out", "Roll back"], bad: "Raise" } } } });
+  expect(loader.more).toEqual([{ name: "lift", ends: ["Lower", "Raise"] }, { name: "tilt", ends: ["Tip out", "Roll back"] }]);
+  expect(askedOf(loader, { gas: .5, "lever lift": 1, "lever tilt": -.25 })).toEqual({ turn: 0, go: .5, lift: 1, tilt: -.25 }); expect(askedOf(loader, {})).toEqual({ turn: 0, go: 0, lift: 0, tilt: 0 });
+  expect(handsOf({ "3d": { size: [4, 2, 1], hands: { wheel: "wheel", go: "go" } } }).more).toBeUndefined();
+});
+
 test("what a definition says for one sort of view stands in place of its parent's whole: a site with an empty 3d is not drawn", () => {
   const unit: Visuals = { "3d": { size: [6.5, 2.2, 2.7], colour: "#1f6f8b", shows: { label: "label", heading: "heading" } }, map: { mark: "dot" } };
   const site = visualsOver(unit, { "3d": {} }), truck = visualsOver(unit, { "3d": { size: [8.7, 2.55, 3.1] } });

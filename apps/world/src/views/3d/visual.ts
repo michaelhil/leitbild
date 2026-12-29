@@ -21,6 +21,8 @@
 //             and let go with 0. Where no brake is named, there is no stop key
 //             {"handle": "notch"}: a hand that stays where it is put. It goes through the `one of` of what is sent, a step at a time, each a
 //             request that ends; `handle` under `shows` is where it stands
+//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own by the names that are sent, each with what it does at -1 and at 1.
+//             For a view that has a hand for them, as the design site's page; this one offers none
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does

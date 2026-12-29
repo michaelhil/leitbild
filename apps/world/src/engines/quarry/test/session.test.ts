@@ -11,6 +11,7 @@ import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as quarry } from '../engine.ts'
+import { buttonsOf, leversAt } from '../levers.ts'
 
 const WORLD = join(import.meta.dir, '../../..'), data = await mkdtemp(join(tmpdir(), 'quarry-'))
 afterAll(() => rm(data, { recursive: true, force: true }))
@@ -303,6 +304,27 @@ test('a look tells each role what it may request: the loader digs, the truck doe
   const levers = async (name: string): Promise<string[]> => Object.keys((await definitions.read(name) as Definition).actions!['move the levers']!.with!)
   expect(await levers('machine/tipper-truck')).not.toContain('lift'); expect(await levers('machine/tipper-truck')).not.toContain('tilt')
   expect(await levers('machine/wheel-loader')).not.toContain('body')
+})
+
+test('the driver\'s panel has a button for each lever of the bucket or of the body, and none for one the machine has not', async () => {
+  const offered = async (name: string) => { const { drives, works } = buttonsOf((await definitions.read(name) as Definition).actions!['move the levers']!.with!); return { all: [...drives, ...works], works: works.map(one => one.name) } }
+  const loader = await offered('machine/wheel-loader'), truck = await offered('machine/tipper-truck')
+  expect(loader.works).toEqual(['Raise the bucket', 'Lower the bucket', 'Roll the bucket back', 'Tip the bucket out']); expect(truck.works).toEqual(['Raise the body', 'Lower the body'])
+  for (const { all } of [loader, truck]) { const keys = all.flatMap(one => one.keys); expect(new Set(keys).size).toBe(keys.length) }
+  expect(leversAt(loader.all, ['Forward', 'Raise the bucket'])).toEqual({ turn: 0, go: 1, horn: 0, brake: 0, lift: 1, tilt: 0 }); expect(leversAt(truck.all, [])).toEqual({ turn: 0, go: 0, horn: 0, brake: 0, body: 0 })
+})
+
+test('a person raises and tips the bucket by hand, and the truck\'s body, and each stays where it is when the lever is let go', async () => {
+  const { take, does, seen, pass } = await begin()
+  await take('loader'); await take('truck'); await pass(1)
+  const now = async () => { const loader = await seen('/loader'), truck = await seen('/truck'); return { lifted: loader.lifted as number, tilted: loader.tilted as number, tips: truck.tips as number } }, was = await now()
+  await does('loader', 'move the levers', { lift: 1 }, true); await does('truck', 'move the levers', { body: 1 }, true); await pass(4)
+  await does('loader', 'move the levers', { lift: 0 }, true); await does('truck', 'move the levers', { body: 0 }, true); await pass(1)
+  const up = await now()
+  expect(up.lifted).toBeGreaterThan(was.lifted + 0.1); expect(up.tips).toBeGreaterThan(was.tips + 2)
+  await does('loader', 'move the levers', { tilt: -1 }, true); await pass(1); await does('loader', 'move the levers', { tilt: 0 }, true); await pass(1)
+  const tipped = await now()
+  expect(Math.abs(tipped.tilted - up.tilted)).toBeGreaterThan(0.05); expect(tipped.lifted).toBeCloseTo(up.lifted, 1); expect(Math.abs(tipped.tips - up.tips)).toBeLessThan(1)
 })
 
 test('what cannot be done is refused in words', async () => {
