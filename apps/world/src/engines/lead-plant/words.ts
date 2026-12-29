@@ -87,6 +87,9 @@ export const wordsOf = (graph: CompiledPlant['graph']): Words => {
 export const actionOf = (control: LfrControl): string => `${control.form === 'press' ? 'press' : 'set'} ${kebab(localOf(control.path)).replaceAll('-', ' ')}`
 export const ordersOf = (part: Pick<Part, 'id'>): ReadonlyMap<string, LfrControl> =>
   new Map(lfrControls.filter(control => control.path.startsWith(`${part.id}.`)).map(control => [actionOf(control), control]))
+/** The controls a part's card offers, in the order of the plant's list: those of the part itself, and those of others that the plant's list
+ *  puts there, as the speed of all lead pumps at each pump. */
+export const controlsAt = (part: string): readonly LfrControl[] => lfrControls.filter(({ path, at }) => path.startsWith(`${part}.`) || at.includes(part))
 /** What is sent with the action, as the plant takes it: nothing for a pushbutton, yes or no for a switch said in its own two words, a number. */
 export const orderedOf = (control: LfrControl, to: Data | undefined): { readonly value: boolean | number | undefined } | { readonly why: string } => {
   if (control.form === 'press') return { value: undefined }

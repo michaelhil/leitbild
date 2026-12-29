@@ -1,13 +1,17 @@
 // The controls of a lead-cooled unit as its panel offers them: the plant's own list of controls (laws/model.ts) in the groups
 // and the words its page has always had, each with the part it is ordered of and the action that orders it. And how the unit stands
 // now, in the words it tells itself. Pure: the panel reads the page through it and requests what it names.
-import type { Data, Named } from '@leitbild/scenario'
+import type { Answer, Data, Named } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { lfrControls, startingProjection, unitNowHeading, whoSet, type LfrControl, type NumberControl, type PressControl, type SwitchControl } from '../laws/model.ts'
-import { actionOf, SURE } from '../words.ts'
+import { procedureToOpen } from '../laws/procedures.ts'
+import type { Reach } from '../../../views/panel.ts'
+import { type Definitions, offersOf } from '../../../views/scenario/shown.ts'
+import { nameOn } from '../../procedure/open.ts'
+import { actionOf, controlsAt, SURE } from '../words.ts'
+import { becameOf, listIn, NO_READING, numberIn, placeOf, readIn, type All, type Became, type Parts } from './lead-read.ts'
 
 export { SURE }
-import { listIn, NO_READING, numberIn, placeOf, readIn, type All, type Parts } from './lead-read.ts'
 
 /** A control with where it is requested: the part by its name in the plant's model, and the action of that part. */
 export type Offered<Control extends LfrControl = LfrControl> = { readonly control: Control; readonly part: string; readonly action: string }
@@ -26,15 +30,18 @@ export const GROUPS = {
   others: lfrControls.filter(control => ![...trips, ...pumps, ...generators, ...people].includes(control)).map(offer),
 } as const
 export const offered: readonly Offered[] = Object.values(GROUPS).flat()
+/** What the card of one part offers, in the order of the plant's list. */
+export const offeredAt = (part: string): readonly Offered[] => controlsAt(part).map(offer)
 
 /** What each switch and each number is set to, and who set a number, by their paths in the plant's model. A switch is true in its
  *  first word. What is not seen is not there. */
-export const orderedIn = (parts: Parts): Readonly<Record<string, boolean | number>> =>
+export type Orders = Readonly<Record<string, boolean | number>>
+export const orderedIn = (parts: Parts): Orders =>
   Object.fromEntries(lfrControls.flatMap(control => (control.form === 'press' ? [] : [control.path, ...(control.form === 'number' ? (control.setBy ?? []).map(({ path }) => path) : [])]))
     .flatMap(path => { const now = readIn(parts, path); return typeof now === 'boolean' || typeof now === 'number' ? [[path, now] as const] : [] }))
 
 /** What a piece of work out in the plant says of itself: how long the people still need, or that nobody is at it. */
-export const workWords = ({ left }: Sends, parts: Parts): string => {
+export const workWords = ({ left }: Pick<Sends, 'left'>, parts: Parts): string => {
   const minutes = numberIn(readIn(parts, left))
   return minutes === undefined ? NO_READING : minutes > 0 ? `People are at it, about ${minutes} min left` : 'Nobody is at it'
 }
@@ -61,6 +68,51 @@ export const switched = (control: SwitchControl, to: boolean): { readonly sent: 
   ({ sent: { to: to ? control.on : control.off }, words: `${control.label}: ${to ? control.on : control.off}` })
 export const numbered = (control: NumberControl, value: number): { readonly sent: Named<Data>; readonly words: string } =>
   ({ sent: { to: value }, words: `${control.label} ${value} ${control.unit}` })
+
+/** An order waits until time next passes: the unit tells nothing of its own to it. */
+export const ORDERED = 'ordered.'
+/** Requests an action of a component. `words`: what the line of it says, `done`: what it says once that is done, where the panel has a
+ *  word of its own. Undefined: the component is not seen, and nothing was requested. */
+export type Press = (component: string | undefined, action: string, words: string, sent?: Named<Data>, done?: string) => Promise<Answer | undefined>
+/** Presses go out one after the other, so that none is lost and their order holds. `tells` is given the lines of what became of those
+ *  since nothing waited, what was not done first; `says` puts one sentence there in their place, while nothing waits. */
+export const sendsInOrder = (request: Reach['request'], tells: (answers: readonly Became[]) => void): { readonly press: Press; readonly says: (sentence: string) => void } => {
+  let waiting = 0, sent: Promise<unknown> = Promise.resolve(), answers: readonly Became[] = []
+  const now = (these: readonly Became[]): void => { answers = these; tells(these) }
+  return {
+    press: async (component, action, words, data, done) => {
+      if (component === undefined) return undefined
+      if (waiting === 0) now([])
+      waiting += 1
+      const mine = sent.then(() => request(component, action, data))
+      sent = mine.catch(() => undefined)
+      try {
+        const answer = await mine
+        now([...answers, becameOf(words, answer, done)].sort((one, other) => Number(other.refused) - Number(one.refused)))
+        return answer
+      } finally { waiting -= 1 }
+    },
+    says: text => { if (waiting === 0) now([{ text, refused: false }]) },
+  }
+}
+
+/** The procedure that fits how the unit stands now, as the button that opens it says it. With `of` and `shelf` it can be opened; else
+ *  `why` says why there is nothing to open. */
+export type Fitting = { readonly label: string; readonly shelf: string; readonly of: string } | { readonly label?: string; readonly why: string }
+const numberOf = (label: unknown): string => String(label).split(' ')[0]!
+/** The unit names it by its number and title, and the unit's shelf offers it under the same words. One that is under way and leads on
+ *  to it is ended first, as the procedures themselves say it (laws/procedures.ts). */
+export const fittingIn = (unit: Held, all: All, definitions: Definitions): Fitting => {
+  const label = unit.variables?.procedure
+  if (typeof label !== 'string') return { why: 'No procedure fits how the unit stands now.' }
+  const shelves = unit.contains.flatMap(name => all.get(name) ?? []), shelf = shelves.find(one => offersOf(one, definitions).some(offer => offer.label === label))
+  const offer = offersOf(shelf, definitions).find(one => one.label === label)
+  if (shelf === undefined || offer === undefined) return { label, why: 'It is not offered from here.' }
+  const open = shelf.contains.flatMap(name => all.get(name) ?? []), running = open.filter(one => one.variables?.progress === 'under way').map(one => numberOf(one.parameters?.label))
+  const first = procedureToOpen(numberOf(label), running)
+  if (first !== numberOf(label)) return { label, why: `${first} is under way and leads on to it: go on there.` }
+  return all.has(nameOn(shelf.name, offer.of)) ? { label, why: 'It is open, at the top of the session\'s page.' } : { label, shelf: shelf.name, of: offer.of }
+}
 
 /** The trips of a unit, which are reset together: the component in it that says whether they can be. */
 export const protectionIn = (unit: Held, all: All): Held | undefined => unit.contains.flatMap(name => all.get(name) ?? []).find(one => one.variables !== undefined && 'can be reset' in one.variables)

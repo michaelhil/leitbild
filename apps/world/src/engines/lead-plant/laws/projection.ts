@@ -5,6 +5,7 @@ import { evaluateCondition, formatQuantity, plantAlerts, signalQuality, type Pla
 import { feeding } from './plant/after-trip.ts'
 import { followsFrom, handsOverTo, manyFrom } from './plant/automation.ts'
 import { units } from './plant/graph.ts'
+import { saysNow } from './plant/said.ts'
 import { valueOf } from './plant/values.ts'
 import { tripReset } from './sim/orders.ts'
 import { leadStoreKjPerK } from './sim/physics/primary.ts'
@@ -175,12 +176,12 @@ const withFollowers = (text: string, follow: ReadonlyArray<Alert> | undefined): 
  * procedure speak for the lead and the protection, so that no two places give opposite orders.
  */
 export const alarmsAsk = (instance: LfrUnit['instance'], standing: OperationalObject['alerts']): ReadonlyArray<Ask & { readonly at?: string }> => {
-  const { under } = byCause(instance, plantAlerts('', instance, epoch))
+  const { under } = byCause(instance, plantAlerts('', instance, epoch)), read = (path: string): number => Number(instance.runtime.readVariable(path as VariablePath))
   const listed = isShutDown(instance) ? ['lead', 'protection'] : [], alarms = new Map(instance.protection.snapshot().alarms.map(alarm => [alarm.id, alarm]))
   return standing.flatMap(({ id, subject }) => {
     const alarm = alarms.get(id), system = alarm?.annunciator?.system
     return alarm === undefined || system !== undefined && listed.includes(system) && !speaksItself.has(alarm.ruleId) ? []
-      : [{ urgent: alarm.annunciator?.priority === 'high', atOnce: atOnce.test(alarm.ruleId), ask: { title: alarm.title, text: withFollowers(alarm.message, under.get(id)), ...(subject !== undefined && 'element' in subject ? { at: subject.element } : {}) } }]
+      : [{ urgent: alarm.annunciator?.priority === 'high', atOnce: atOnce.test(alarm.ruleId), ask: { title: alarm.title, text: withFollowers(saysNow(alarm.ruleId, alarm.message, read), under.get(id)), ...(subject !== undefined && 'element' in subject ? { at: subject.element } : {}) } }]
   }).sort((one, other) => Number(other.urgent) - Number(one.urgent)).map(({ ask, ...rank }) => ({ ...ask, ...rank }))
 }
 /** So many alarms are named beside the first cause. */

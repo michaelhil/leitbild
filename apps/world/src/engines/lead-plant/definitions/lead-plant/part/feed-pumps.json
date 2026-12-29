@@ -30,8 +30,10 @@
         "feed-demand": "feed-demand",
         "off": "running"
       },
-      "off": { "when": [0], "says": "Stopped" }
+      "off": { "when": [0], "says": "Stopped" },
+      "fits": { "set feed automatic": [], "set feed demand": [] }
     },
-    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] }
+    "3d": { "body": "lead-plant-turbine-hall", "size": [108, 36, 20] },
+    "panel": { "code": "lead-part" }
   }
 }

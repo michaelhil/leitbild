@@ -30,14 +30,17 @@
     "safety-valve-shuts": { "means": "Safety valve 1 shuts again. It opens and shuts by its pressure again." },
     "lead-pump-stops": { "means": "One lead pump stops. The first lead pump that runs loses its motor. The crew can start it again." },
     "lead-pump-seizes": {
-      "means": "A lead pump seizes. The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew."
+      "means": "A lead pump seizes. The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew.",
+      "loses": "That lead pump is lost for the rest of the session."
     },
     "all-lead-pumps-stop": { "means": "All lead pumps stop. Lead then flows only by its own warmth. The crew can start them again." },
     "slag-loosens": {
-      "means": "Slag drifts to the core. Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew."
+      "means": "Slag drifts to the core. Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew.",
+      "loses": "The way for the lead that it closes in the core stays closed for the rest of the session."
     },
     "vessel-leaks": {
-      "means": "The vessel leaks. Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew."
+      "means": "The vessel leaks. Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew.",
+      "loses": "The lead that runs out does not come back, and the crack stays for the rest of the session."
     },
     "outlet-a-low": {
       "means": "Outlet thermometer A reads low. Of the two at the core outlet it shows 1 °C less with every minute, 30 °C at most. Rods that follow it make the lead too hot, by half of that."
@@ -76,10 +79,12 @@
     "dampers-fall-shut": { "means": "Air dampers fall shut. They stick there, and the air takes little heat from the vessel." },
     "dampers-free": { "means": "Air dampers move again. They go where they are asked to be." },
     "tube-leaks": {
-      "means": "A small tube leak begins. Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew."
+      "means": "A small tube leak begins. Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew.",
+      "loses": "The steam generator whose tube it is is lost for the rest of the session."
     },
     "tube-breaks": {
-      "means": "A tube breaks. A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew."
+      "means": "A tube breaks. A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew.",
+      "loses": "Steam generator 1 is lost, and the unit stays shut down, for the rest of the session."
     },
     "steam-valve-sticks": {
       "means": "A steam valve sticks open. The steam valve of the steam generator whose tube leaks or is broken stays open, whatever it is told; with no such tube, that of steam generator 1. Isolated, that unit loses its feedwater but stays on the steam header: a leaking tube blows on for as long as the header has pressure. Only a valve that stands wide open sticks, and only one at a time. For \"A tube breaks\" press this one first: a few seconds after the break the valve has shut."

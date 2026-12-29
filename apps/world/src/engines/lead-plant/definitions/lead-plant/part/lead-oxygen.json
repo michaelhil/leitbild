@@ -49,8 +49,10 @@
         "hydrogen": "hydrogen",
         "minutes-to-seal": "minutes-to-seal",
         "minutes-to-sensor": "minutes-to-sensor"
-      }
+      },
+      "fits": { "set dosers automatic": [], "set doser demand": [], "set hydrogen": [], "press mend seal": [], "press change sensor": [] }
     },
-    "3d": { "body": "lead-oxygen-station", "size": [0.4, 0.4, 4.4] }
+    "3d": { "body": "lead-oxygen-station", "size": [0.4, 0.4, 4.4] },
+    "panel": { "code": "lead-part" }
   }
 }

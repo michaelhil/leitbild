@@ -415,7 +415,7 @@ test('the dampers are stuck and all lead pumps lost: the list says where the dam
   // The pool passes 480 °C after about half an hour, a little sooner without the air.
   unit.run(2_700)
   expect(unit.leadState()).toBe('too-hot'); expect(unit.asks()).toContain('Air dampers stuck')
-  expect(unit.list()).toContainEqual({ text: 'The air dampers are 0 % open and do not follow: they were set to 100 % when the scene began. With that the lead, too hot already, gets more heat than it loses. The lead heaters are off.', good: false }); expect(wronglySaid(unit.instance, undefined, unit.list())).toEqual([])
+  expect(unit.list()).toContainEqual({ text: 'The air dampers are 0 % open and do not follow: they were set to 100 % when the session began. With that the lead, too hot already, gets more heat than it loses. The lead heaters are off.', good: false }); expect(wronglySaid(unit.instance, undefined, unit.list())).toEqual([])
 }, 120_000)
 
 test('of cold lead the list says that it is there, for as long as it is; the order that cannot wait is the alarm of the stuck valve', () => {

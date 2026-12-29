@@ -72,8 +72,10 @@
         "tube-break": "tube-break",
         "off": "isolated"
       },
-      "off": { "when": [true], "says": "Isolated" }
+      "off": { "when": [true], "says": "Isolated" },
+      "fits": { "set isolate": [] }
     },
-    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] }
+    "3d": { "body": "spiral-tube-steam-generator", "size": [1.2, 1.2, 5.5] },
+    "panel": { "code": "lead-part" }
   }
 }

@@ -32,8 +32,10 @@
         "opened-by-heat": "opened-by-heat",
         "opened-by-springs": "opened-by-springs",
         "set-by-person": "set-by-person"
-      }
+      },
+      "fits": { "set position demand": [] }
     },
-    "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] }
+    "3d": { "body": "vessel-air-cooling", "size": [18.3, 14.3, 40.8] },
+    "panel": { "code": "lead-part" }
   }
 }

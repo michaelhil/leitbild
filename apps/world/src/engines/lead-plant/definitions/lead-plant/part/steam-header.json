@@ -24,7 +24,9 @@
         "water-in-line": "water-in-line",
         "drain-flow": "drain-flow",
         "minutes-to-steam-valve": "minutes-to-steam-valve"
-      }
-    }
+      },
+      "fits": { "press free steam valve": [] }
+    },
+    "panel": { "code": "lead-part" }
   }
 }

@@ -1,22 +1,24 @@
 // Writes the definitions of the lead-cooled plant from the plant's own model, after that model was changed:
 //   bun apps/world/src/engines/lead-plant/tools/write-parts.ts
+// The displays are written before it (write-displays.ts): one of the unit's two logs keeps what they draw as a line.
 // Its parts with their readings and controls, its alarms and trips, what an instructor can let happen, and the unit that holds them.
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { checkDefinition, type ActionSpec, type Data, type Definition, type Named, type Spec, type Use, type Visual } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { compileLfr } from '../laws/definition.ts'
-import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts } from '../laws/model.ts'
+import { lfrEventGroups, lfrEvents, lfrHotLeadPaths, lfrLeadPaths, lfrShutdownLeadPaths, lfrStartLeadPaths, lfrStarts, type LfrEvent } from '../laws/model.ts'
 import type { Condition, Rule } from '../laws/plant-kit.ts'
 import { sharedComponentOf } from '../laws/shared-components.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { ALARMS as LISTS, ALARM as BASE_ALARM } from '../../alarms.ts'
+import { rowsOf, WINDOW } from '../../../views/display/readings.ts'
 import { ALARM, alarmRules, isTrip, LIST, PROTECTION, TRIP } from '../alarms.ts'
 import { STARTS } from '../engine.ts'
-import { definitionOf, EVENTS, isolates, kebab, localOf, nameOf, ordersOf, PART, sentence, SURE, wordsOf, type Part, type Word } from '../words.ts'
+import { controlsAt, definitionOf, EVENTS, isolates, kebab, localOf, nameOf, ordersOf, PART, sentence, SURE, wordsOf, type Part, type Word } from '../words.ts'
 
 const plant = compileLfr('unit'), { graph } = plant
 const words = wordsOf(graph), form = 'definition/1' as const
@@ -31,7 +33,7 @@ const variablesOf = (part: Part): Named<Spec> => Object.fromEntries(part.variabl
 /** What is ordered of a part, in the words of its sort: the plant's own list of controls says what each takes and between what. */
 const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...ordersOf(part)].map(([action, control]): [string, ActionSpec] => {
   const { label } = described(part, control.path)
-  if (control.form === 'press') return [action, { means: `${label}: press the button.` }]
+  if (control.form === 'press') return [action, { means: `${label}: press the button.`, ...(control.loses === undefined ? {} : { loses: control.loses }) }]
   if (control.form === 'switch') return [action, {
     means: `${label}: "${control.on}" or "${control.off}".`,
     with: {
@@ -118,8 +120,15 @@ const bodyOf = (part: Part): { readonly '3d'?: { readonly body: string; readonly
 }
 
 /** The mode of the unit and its safety functions are read first, so their panel opens by itself for whoever sees the unit. It hangs on
- *  the reactor protection among the parts: the list of trips has the panel of every list of alarms already. */
-const panelOf = (part: Part): { readonly panel?: Visual } => (String(part.id) === 'PROT' ? { panel: { code: 'lead-safety', opens: 'by itself' } } : {})
+ *  the reactor protection among the parts: the list of trips has the panel of every list of alarms already. Every other part that a
+ *  person works has the panel of its controls, on its card. */
+const panelOf = (part: Part): { readonly panel?: Visual } => (String(part.id) === 'PROT' ? { panel: { code: 'lead-safety', opens: 'by itself' } }
+  : graph.components.some(one => sortOf(one) === sortOf(part) && controlsAt(String(one.id)).length > 0) ? { panel: { code: 'lead-part' } } : {})
+/** What that panel offers the card does not offer a second time, as a form with the bare name of the action. */
+const formsOf = (part: Part): Named<Data> => {
+  const actions = Object.keys(actionsOf(part))
+  return panelOf(part).panel?.code !== 'lead-part' || actions.length === 0 ? {} : { fits: Object.fromEntries(actions.map(action => [action, []])) }
+}
 
 /** The parts whose readings a rule judges. */
 const partsIn = (condition: Condition): readonly string[] => {
@@ -175,7 +184,13 @@ const leading = [...new Set([...lfrLeadPaths, ...lfrShutdownLeadPaths, ...lfrSta
   const part = byId.get(path.slice(0, path.indexOf('.')))!
   return `plant/${nameOf(part)}.${words.get(part.kind)!.get(localOf(path))!.name}`
 })
+/** Every other reading that a display draws as a line, from the displays as they are written. The unit's second log keeps them for as long
+ *  as a display looks back (views/display/readings.ts, WINDOW): so a line begins before the display was opened, and few lines are held. */
+const DISPLAYS = join(import.meta.dir, '../definitions/lead-plant/displays')
+const drawnAsLines = (): readonly string[] => [...new Set(readdirSync(DISPLAYS).sort().flatMap(file => rowsOf((JSON.parse(readFileSync(join(DISPLAYS, file), 'utf8')) as Definition).properties?.values?.is)
+  .flatMap(row => (row.traced === true ? [`plant/${row.variable ?? row.ref}`] : []))))].filter(one => !leading.includes(one))
 const fileOf = (file: string) => ({ file, checksum: `sha256:${createHash('sha256').update(readFileSync(join(import.meta.dir, '../..', file))).digest('hex')}` })
+const events: readonly LfrEvent[] = lfrEvents
 const data = (means: string): Spec => ({ means, sort: 'data' })
 const text = (means: string): Spec => ({ means, sort: 'text' })
 const yes = (means: string): Spec => ({ means, sort: 'true or false' })
@@ -192,7 +207,7 @@ export const definitions: readonly Definition[] = [
   },
   ...[...sorts].map(([name, part]): Definition => ({
     form, name, of: PART, means: `A part of the lead-cooled plant: ${kebab(String(part.kind).replace(/^lfr/, '')).replaceAll('-', ' ')}. Its readings are told as its meters show them.`,
-    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: (off => ({ shows: { label: 'label', ...shownOf(part), ...off.shows }, ...(off.off === undefined ? {} : { off: off.off }) }))(offOf(name, part)), ...bodyOf(part), ...panelOf(part) },
+    ...some('variables', variablesOf(part)), ...some('actions', actionsOf(part)), visuals: { text: (off => ({ shows: { label: 'label', ...shownOf(part), ...off.shows }, ...(off.off === undefined ? {} : { off: off.off }), ...formsOf(part) }))(offOf(name, part)), ...bodyOf(part), ...panelOf(part) },
   })),
   {
     form, name: 'lead-plant/plant',
@@ -225,7 +240,7 @@ export const definitions: readonly Definition[] = [
   {
     form, name: EVENTS,
     means: `What can happen to a lead-cooled unit, for whoever leads an exercise: ${Object.values(lfrEventGroups).map(group => group[0]!.toLowerCase() + group.slice(1)).join('; ')}. It has no variable: what was let happen shows only in what the plant then does. Put it beside the unit, and leave it out of the role of whoever operates the plant.`,
-    actions: Object.fromEntries(lfrEvents.map(({ id, label, what }) => [id, { means: `${sentence(label)} ${sentence(what)}` }])),
+    actions: Object.fromEntries(events.map(({ id, label, what, loses }) => [id, { means: `${sentence(label)} ${sentence(what)}`, ...(loses === undefined ? {} : { loses }) }])),
     // It has no place on a map: its panel opens by itself for whoever sees it.
     visuals: { panel: { code: 'lead-events', opens: 'by itself' } },
   },
@@ -268,6 +283,7 @@ export const definitions: readonly Definition[] = [
     contains: {
       plant: { of: 'lead-plant/plant' }, protection: { of: PROTECTION }, alarms: { of: LIST }, procedures: { of: 'lead-plant/procedures' }, displays: { of: 'lead-plant/displays' },
       log: { of: 'tools/log', parameters: { of: [...leading, 'protection.standing', 'alarms.standing', 'alarms.not acknowledged'], every: 5 } },
+      curves: { of: 'tools/log', parameters: { of: [...drawnAsLines()], every: 5, back: WINDOW } },
     },
   },
 ]

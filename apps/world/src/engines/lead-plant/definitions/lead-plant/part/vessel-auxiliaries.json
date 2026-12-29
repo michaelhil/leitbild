@@ -56,8 +56,10 @@
         "minutes-to-argon-supply": "minutes-to-argon-supply",
         "minutes-to-bottles": "minutes-to-bottles",
         "minutes-to-moisture-meter": "minutes-to-moisture-meter"
-      }
+      },
+      "fits": { "set heaters automatic": [], "set heater demand": [], "press mend argon supply": [], "press change bottles": [], "press change moisture meter": [] }
     },
-    "3d": { "body": "lead-pool-vessel", "size": [6.4, 6.4, 10.1] }
+    "3d": { "body": "lead-pool-vessel", "size": [6.4, 6.4, 10.1] },
+    "panel": { "code": "lead-part" }
   }
 }
