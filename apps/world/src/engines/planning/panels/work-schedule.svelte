@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { saidBy } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Chart from '../Chart.svelte'
   import Options from '../Options.svelte'
   import Tries from '../Tries.svelte'
-  import { becomesOf, chartOf, goalsIn, labelOf, optionsOf, partsOf, pickedIn, toTryIn } from '../seen.ts'
+  import { becomesOf, beginsBy, chartOf, goalsIn, labelOf, optionsOf, partsOf, pickedIn, toTryIn } from '../seen.ts'
   import { untilItsTurn } from '../turn.ts'
 
   /** A schedule: what stands in its way, its options beside each other, the one that is shown as a picture over time, and what can be tried. */
@@ -35,6 +35,13 @@
       told = list === undefined ? undefined : { about, list, at }
     } finally { if (isWanted()) busy = waits = false }
   }
+  /** Once for as long as this panel stands: refused, it says so, and whoever looks presses the button. */
+  let hasBegun = false
+  $effect(() => {
+    if (hasBegun || !beginsBy(given.held, given.follows.begins, given.may)) return
+    hasBegun = true
+    untrack(() => { void askAt('options')(given.held.name, 'work out', undefined, '') })
+  })
 </script>
 
 {#snippet answered(at: Place)}
@@ -61,7 +68,7 @@
   {/if}
   {#if options.length > 0}<Options {options} goals={goalsIn(given, given.held)} {given} {busy} ask={askAt('options')} title={labelOf(given, given.held.name)} />{/if}
   {@render answered('options')}
-  {#if chart === undefined}<p class="line quiet">{options.length === 0 ? 'No option yet.' : 'No option is shown.'} {#if options.length === 0}{@render workOut()}{/if}</p>
+  {#if chart === undefined}<p class="line quiet">{busy && options.length === 0 ? 'The options are being worked out: that takes some seconds.' : options.length === 0 ? 'No option yet.' : 'No option is shown.'} {#if options.length === 0}{@render workOut()}{/if}</p>
   {:else}
     <section aria-label="Tasks over time">
       <div class="line">

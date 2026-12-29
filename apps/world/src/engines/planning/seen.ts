@@ -138,6 +138,9 @@ export const becomesOf = (seen: Seen, schedule: Held, tells: unknown): readonly 
     ...tasks.map(one => `${labelOf(seen, one.task)}: ${one.starts === undefined || one.finishes === undefined ? 'it is not in it any more' : `now ${say(one.starts)} to ${say(one.finishes)}`}.`),
   ]
 }
+/** Whether the panel has it worked out by itself: the schedule says so, it was never worked out, and nothing stands in the way. */
+export const beginsBy = ({ variables = {}, name }: Held, begins: unknown, may: (component: string, action: string) => boolean): boolean =>
+  begins === true && variables.ready === true && (variables['worked out at'] ?? null) === null && may(name, 'work out')
 /** A sentence with the tasks it names, so that each can be pressed. */
 export type Part = { readonly says: string; readonly task?: string }
 export const partsOf = (seen: Seen, schedule: Held, sentence: string): readonly Part[] => {
