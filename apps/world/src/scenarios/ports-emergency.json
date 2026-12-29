@@ -13,7 +13,7 @@
         "Hold train 1107 before it reaches the smoke at the cable works.",
         "Bring the three casualties from the works' gate to the clinic.",
         "Free the driver at the Moss quay, and clear the junction before the port gate.",
-        "Drive one ambulance through a gate yourself."
+        "Steer one ambulance through the gate of the cable works yourself, from its crew's seat."
       ]
     }
   },
@@ -519,7 +519,7 @@
           "parameters": {
             "number": 3,
             "label": "Drive a unit yourself",
-            "say": "Take the role “crew” of one of the units. Driving by hand is done in the 3D view: this page has no wheel. At the cable works an order ends at the gate, where the public road ends; you can drive on through it. A unit that you drive has not reached its call by itself: leave the role, and it drives there."
+            "say": "Take the role “crew” of one of the units. Open the 3D view: there you steer it with W, A, S and D or the arrows; S brakes and then backs. You do not see the other traffic, and it drives through what is in its way. At the cable works an order ends at the gate, where the public road ends; you can steer on through it. While you steer, the unit does not reach its call by itself. Take your hands off for ten seconds or leave the role, and it drives there from where it is."
           }
         }
       }
