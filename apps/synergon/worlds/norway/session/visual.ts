@@ -104,6 +104,11 @@ export const nearOf = (held: Held, visuals: Visuals | undefined): Shown[] => {
   const by = followedOf(visuals, "near"), list = by === undefined ? undefined : (dataOf(held, by) as { readonly list?: Data } | null | undefined)?.list;
   return !Array.isArray(list) ? [] : (list as readonly { readonly name?: Data; readonly [what: string]: Data | undefined }[]).flatMap(({ name, ...says }) => { const s = typeof name === "string" ? shownOf({ name, contains: [], variables: says as { readonly [name: string]: Data } }, A_CAR) : undefined; return s ? [s] : []; });
 };
+/** All that is drawn, and what one of them sees near it that the role is not told of by itself: each once. */
+export const withNear = (all: readonly Shown[], near: readonly Shown[]): Shown[] => {
+  const told = new Set(all.map((s) => s.name));
+  return near.length === 0 ? [...all] : [...all, ...near.filter((s) => !told.has(s.name) && told.add(s.name))];
+};
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");
 /** The parameter or variable a "3d" visual follows for one thing of the picture (`"shows": {…}`), by that thing's name. */

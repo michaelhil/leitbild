@@ -15,7 +15,7 @@
 // map the engine reads, the wheels stand on that road as the page draws it (a bridge's deck, a tunnel's floor). Where the page draws another edition
 // it says so, and every vehicle stands on the ground at its place: the page then decides nothing about a road it cannot know to be the same.
 import type { Row, Stepper } from "@leitbild/street"; import type { Control } from "../../../shared/simulation.ts"; import { Chase } from "../chase.ts"; import { Drive, seated } from "../drive.ts"; import { Cars, under } from "../traffic.ts"; import { Carried } from "./carried.ts"; import { cardOf, Shapes } from "./shapes.ts"; import { vehicle, type Vehicle } from "../vehicle.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
-import { createMoment } from "./between.ts"; import { Laid, onStone } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import { Sayings } from "./sayings.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, askedOf, handsOf, isBody, jointed, momentOf, offeredOf, posed, roadsOf, shining, shownOf, signalOf, type Joints, type Levers, type On, type Shown } from "./visual.ts";
+import { createMoment } from "./between.ts"; import { Laid, onStone } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import { Sayings } from "./sayings.ts"; import { saidBy, type Answer, type HeldRequest, type Line, type Visuals, type Watch } from "./line.ts"; import type { Place } from "./place.ts"; import { actionOf, askedOf, handsOf, isBody, jointed, momentOf, offeredOf, posed, roadsOf, shining, shownOf, signalOf, type Joints, type Levers, type On, type Shown, nearOf, withNear } from "./visual.ts";
 
 /** Words kept at most; steps the picture goes on past the last word at most. */ const MOST = 40, ON = 3;
 /** ms between two words of the hands at least, while a lever moves. */ const SOON = 33;
@@ -101,11 +101,12 @@ export class InSession implements Way {
     const w = this.watch; if (!w) return; const now = performance.now(); if (!again) { if (this.last) { this.gaps.push(now - this.last); if (this.gaps.length > 100) this.gaps.shift(); } this.last = now; }
     if (!again && this.asks && w.components.get(this.joined.vehicle)?.variables?.does === "steered") { this.trips.push(now - this.asks); if (this.trips.length > 50) this.trips.shift(); this.asks = 0; }
     if (w.is === "over") return this.tell(w.why ?? "The role is no longer yours."); if (w.is === "broken") return this.tell("The way to the server of the sessions is lost; it is tried again.");
-    const all: Shown[] = []; let me: Shown | undefined, mine: Visuals | undefined;
+    const seen: Shown[] = [], near: Shown[] = []; let me: Shown | undefined, mine: Visuals | undefined;
     for (const held of w.components.values()) {
       if (held.of === undefined) continue; if (!this.visuals.has(held.of)) { if (!this.asked.has(held.of)) { const of = held.of; this.asked.add(of); void this.line.visuals(of).then((v) => { this.visuals.set(of, v); this.hear(true); }); } continue; }
-      const v = this.visuals.get(held.of); if (!this.engines) { const r = roadsOf(v); if (r) { this.engines = r; this.compare(); } } const s = shownOf(held, v); if (!s) continue; all.push(s); if (held.name === this.joined.vehicle) { me = s; mine = v; }
+      const v = this.visuals.get(held.of); if (!this.engines) { const r = roadsOf(v); if (r) { this.engines = r; this.compare(); } } const s = shownOf(held, v); near.push(...nearOf(held, v)); if (!s) continue; seen.push(s); if (held.name === this.joined.vehicle) { me = s; mine = v; }
     }
+    const all = withNear(seen, near);
     // what a component says in a sentence, when it changes: of everything the role sees
     for (const said of this.sayings.hear(w.components, this.visualsOf, this.joined.vehicle)) this.tell(said, 8);
     // visuals that came after the word: the same moment again with what they show. In a session that stands no answer follows that would say it
