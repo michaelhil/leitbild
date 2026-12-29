@@ -41,7 +41,7 @@
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { hearsSpeed } from './speed-told.ts'
-  import { type First, type Panel, type ToChange, aboutIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type First, type Panel, type ToChange, aboutIn, brokenIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -63,7 +63,7 @@
 
   const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about), shown = $derived(onMap(all, definitions, time))
-  const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, faultsIn(watches)))
+  const broken = $derived((void told, brokenIn(watches))), faults = $derived((void told, faultsIn(watches)))
   const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
@@ -121,7 +121,7 @@
   const looksAt = (component: string, since?: number): Promise<Answer> => session.look(seesIt(component), { component, ...(since === undefined ? {} : { since }) })
   const NO_ROLE = (component: string, action: string): Answer => ({ done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' })
   const reachFrom = (first?: string): Reach => ({
-    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
+    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
@@ -334,8 +334,11 @@
   // As fast as the engines compute is told by a look, and may be another on the way.
   const going = $derived(goal !== undefined && top?.speed !== 0)
   $effect(() => { if (!going) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
-  // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
+  // What may be done with the whole session is told in a look at "/", which is answered from every role (58). While nothing is told, what was
+  // so stays: a look that is refused then says nothing of it. Once the page is told again, it is looked at anew.
+  const isTold = $derived(broken === undefined)
   $effect(() => {
+    if (!isTold) return
     let old = false
     void looks
     void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(async looks => {
@@ -368,7 +371,7 @@
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} {undoes} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
-    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken)} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} near={audible(watches, all, definitions)} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}

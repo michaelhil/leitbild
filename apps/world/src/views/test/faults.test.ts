@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { Definition } from '@leitbild/scenario'
 import { start, store } from '../../engines/plant/test/definitions.ts'
-import { faultsIn } from '../scenario/shown.ts'
+import { brokenIn, faultsIn } from '../scenario/shown.ts'
 import { aloneOn } from './alone-in-memory.ts'
 import { pageOf } from './mounted.ts'
 
@@ -34,4 +34,21 @@ test('a fault that two roles are told stands on the page once, also when it is t
     expect(at.text().split('/unit: ')).toHaveLength(3); expect(at.text()).toContain('something else')
     at.close()
   } finally { await page.end(); for (const one of roles) one.close() }
+}, 60_000)
+
+test('why nothing is told is said as it is now: a server that is there again and has no room is not a way that is lost', async () => {
+  const text = await Bun.file(FILE).text(), says = /\{#if broken !== undefined\}[\s\S]*?\{\/if\}/.exec(text)![0], reads = /broken = (\$derived\(.*?brokenIn\(watches\)\)\))/.exec(text)![1]
+  const page = await pageOf(FILE, `<script>import { brokenIn } from './shown.ts'; import { asSentence } from '@leitbild/view'; const { told, watches } = $props(), broken = ${reads}</script>${says}`)
+  try {
+    // It stays the same watch, as it does on the page.
+    const watch: { is: 'open' | 'broken' | 'over'; why?: string } = { is: 'open' }, watches = [watch], at = page.mounted({ told: 0, watches })
+    expect([brokenIn(watches), at.text()]).toEqual([undefined, ''])
+    watch.is = 'broken'; at.change({ told: 1 })
+    expect(at.text()).toContain('the way to the server is lost.')
+    watch.why = 'Too many sessions are running on this server just now.'; at.change({ told: 2 })
+    expect(at.text()).toContain('Too many sessions are running on this server just now.'); expect(at.text()).not.toContain('is lost')
+    watch.is = 'open'; at.change({ told: 3 })
+    expect(at.text()).toBe('')
+    at.close()
+  } finally { await page.end() }
 }, 60_000)
