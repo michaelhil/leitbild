@@ -243,6 +243,16 @@ test('the list says of a unit how soon it is there, or why it does not come into
   expect([offerInWords(undefined, 'A'), offerInWords({ serves: true, why: 'No road leads there' }, 'A')]).toEqual(['', ', No road leads there'])
 })
 
+test('of a unit that was told to stand the desk reads a plain sentence, with no code of the law in it', async () => {
+  const { act, at, session } = await start('supply-run', '/instructor'), TANK = '/exercise/calls/sports-hall-tank'
+  expect(await act('/exercise/truck-4', 'halt')).toMatchObject({ done: true })
+  await session.pass(5)
+  const { of } = offersFrom((await at(TANK))['would send']), offer = of.get('/exercise/truck-4')
+  expect(offer?.why).toBe('Truck 4 is stopped')
+  expect(offerInWords(offer, 'Truck 4')).toBe(', is stopped')
+  for (const { why } of of.values()) expect(why ?? '').not.toMatch(/^[a-z]+_[a-z_]+:/)
+})
+
 test('a unit says what it can bring, as its definition names it, and what is on board', async () => {
   const seenIn = async (scenario: string, names: readonly string[]) => {
     const { look } = await start(scenario, '/instructor'), all = new Map<string, Held>(), definitions = new Map<string, Definition>()
