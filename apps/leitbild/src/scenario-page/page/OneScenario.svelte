@@ -4,6 +4,7 @@
   import { oneStartAtOnce } from '@leitbild/view'
   import { writeAddress } from './address.ts'
   import { type Messages, saidBy } from './messages.ts'
+  import { pictureOf } from './pictures.ts'
   import { type Role, labelOf, rolesIn, whenLeftInWords } from './scenarios.ts'
   import StartFrom from './StartFrom.svelte'
 
@@ -20,6 +21,7 @@
     })
     void rolesIn(messages, scenario).then(found => { roles = found })
   })
+  const picture = $derived(pictureOf(scenario.replace(/#\d+$/, '')))
   const starts = oneStartAtOnce(underWay => { starting = underWay })
   const start = async (role?: string): Promise<void> => {
     if (!starting) pressed = role, wrong = undefined
@@ -35,6 +37,7 @@
   {#if definition === null}<p class="wrong" role="alert">{wrong ?? `There is no scenario ${scenario} for you.`}</p><p><a href={writeAddress({})}>To the scenarios</a></p>
   {:else if definition !== undefined}
     <h1>{labelOf(definition)}</h1>
+    {#if picture !== undefined}<img src={picture} alt="" width="640" height="360" />{/if}
     <p>{definition.means}</p>
     <p class="quiet">{whenLeftInWords(definition.session)}</p>
     {#if roles !== undefined}
@@ -45,4 +48,5 @@
 
 <style>
   main { display: grid; align-content: start; gap: 14px; width: 100%; max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  img { display: block; width: 100%; max-width: 640px; height: auto; border: 1px solid var(--lb-line); border-radius: 12px; }
 </style>
