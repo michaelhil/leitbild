@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "plant/manual-turbine-trip",
+  "of": "plant/part/manual-actuation",
+  "means": "The button in the control room that trips the turbine.",
+  "actions": {
+    "press": {
+      "means": "Press the button.",
+      "loses": "What the turbine gives is gone at once, and at high power the reactor trips with it. The trip is to be reset, the stop valve opened and the turbine loaded again, before it gives anything."
+    }
+  },
+  "visuals": { "text": { "fits": { "press": [{ "as": "Trip the turbine" }], "release": [{ "as": "Let the button go" }] } } }
+}

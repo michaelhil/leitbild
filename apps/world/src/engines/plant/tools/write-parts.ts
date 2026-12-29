@@ -12,7 +12,7 @@ import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { LOGIC, READ_OUT, readOutsOf, variablesOfReadOuts } from '../read-outs.ts'
 import { alarmDefinitions } from './alarm-definitions.ts'
-import { definitionOf, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
+import { ASKING, definitionOf, FAULTS_THAT_STAY, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })), { graph } = plant
 const words = wordsOf(graph), form = 'definition/1' as const
@@ -42,6 +42,18 @@ for (const part of graph.components) {
   if (locals(one) !== locals(part)) throw new Error(`${part.id} and ${one.id} are both ${name} and have not the same variables`)
   sorts.set(name, one)
 }
+/** The definitions of the parts that ask before an order: each action as its sort says it, and what is lost by it. */
+const asking = [...new Map(graph.components.flatMap(part => { const its = ASKING[String(part.id)]; return its === undefined ? [] : [[its.name, { its, part }] as const] })).values()].map(({ its, part }): Definition => {
+  const actions = actionsOf(part)!
+  return {
+    form, name: its.name, of: definitionOf(part), means: its.means,
+    actions: Object.fromEntries(Object.entries(its.loses).map(([action, loses]) => {
+      if (actions[action] === undefined) throw new Error(`${String(part.id)} has no "${action}" that could ask`)
+      return [action, { ...actions[action], loses }]
+    })),
+    ...(its.called === undefined ? {} : { visuals: { text: { fits: Object.fromEntries(Object.entries(its.called).map(([action, as]) => [action, [{ as }]])) } } }),
+  }
+})
 /** What of a definition is not said already by the one it is of. */
 const more = <T extends object>(all: T | undefined, base: T | undefined): T => Object.fromEntries(Object.entries(all ?? {}).filter(([name]) => !Object.hasOwn(base ?? {}, name))) as T
 export const definitions: readonly Definition[] = [
@@ -64,6 +76,7 @@ export const definitions: readonly Definition[] = [
       ...some('variables', more(variablesOf(part), base && variablesOf(base))), ...some('actions', more(actionsOf(part), base && actionsOf(base))),
     }
   }),
+  ...asking,
   {
     form, name: READ_OUT, means: 'What the plant\'s own model works out and no part of the plant has. The engine of a unit moves all that are of it.',
     parameters: {
@@ -79,7 +92,7 @@ export const definitions: readonly Definition[] = [
   {
     form, name: 'plant/pwr', of: 'pwr/pwr',
     means: 'The plant of one unit with its parts, each a component of its own: pumps, valves, tanks, buses, breakers. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',
-    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [kebab(String(part.id)), { of: definitionOf(part), parameters: { part: String(part.id), label: part.label } }]).concat(
+    contains: Object.fromEntries(graph.components.map((part): [string, Use] => [kebab(String(part.id)), { of: ASKING[String(part.id)]?.name ?? definitionOf(part), parameters: { part: String(part.id), label: part.label } }]).concat(
       readOutsOf(plant).map(({ id, of, name, label, joins }): [string, Use] => [name, { of, parameters: { which: id, label }, ...(joins === undefined ? {} : { connected: joins }) }]))),
   },
   {
@@ -92,6 +105,7 @@ export const definitions: readonly Definition[] = [
       } },
       ...Object.fromEntries(processPlantActionCatalog().map(({ id, title, description, parameters }) => [id, {
         means: `${title}. ${description}`,
+        ...(FAULTS_THAT_STAY[id] === undefined ? {} : { loses: FAULTS_THAT_STAY[id] }),
         ...some('with', Object.fromEntries(parameters.map(sent => [kebab(sent.id), { means: `${sent.label}.`, is: sent.defaultValue, unit: sent.unit, limits: [sent.min, sent.max] as const } satisfies Spec]))),
       }])),
     },

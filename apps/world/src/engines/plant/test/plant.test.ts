@@ -1,13 +1,16 @@
 // The frozen plant behind the engine's face, in sessions in memory with the real plant.
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { checkDefinition, checkEngine, type EngineCode } from '@leitbild/scenario'
+import { checkDefinition, checkEngine, type Definition, type EngineCode } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
+import { commandsForProcessPlantAction, processPlantActionCatalog } from '../../../plugins/process-plant/actions.ts'
 import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { createProcessPlantRuntimeInstances } from '../../../plugins/process-plant/sim/runtime-instance-factory.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { definitions as parts, FOLDER, written } from '../tools/write-parts.ts'
+import { calledNow, visualOf } from '../../../views/visuals.ts'
+import { FAULTS_THAT_STAY, ordersOf } from '../words.ts'
 import { alone, code, joined, mast, people, start, store } from './definitions.ts'
 
 const { definitions, clear } = await store(alone, joined, mast)
@@ -21,6 +24,26 @@ test('the definitions of the parts are those the tool writes from the plant, eac
   expect(own.filter(one => one.name.startsWith('plant/part/') && !['plant/part', one.name.replace(' with controller', '')].includes(one.of!))).toEqual([])
   for (const base of ['plant/part', 'plant/read-out']) expect(own.find(one => one.name === 'plant/unit')!.engine!.moves).toContain(base)
   expect(own.flatMap(one => [...checkDefinition(one).faults ?? [], ...unitFaults(units, one)])).toEqual([])
+})
+
+test('what trips the reactor or the turbine by one press asks first, and so does a fault that nothing takes back', () => {
+  const asks = (one: Definition): string[] => Object.entries(one.actions ?? {}).filter(([, { loses }]) => loses !== undefined).map(([action]) => `${one.name}: ${action}`)
+  expect(parts.flatMap(asks).sort()).toEqual([
+    'plant/faults: motor-driven-afw-pump-a-fails-to-start', 'plant/faults: motor-driven-afw-pump-b-fails-to-start', 'plant/faults: pressurizer-relief-open',
+    'plant/faults: steam-generator-b-feedwater-runback', 'plant/faults: steam-generator-tube-leak-a',
+    'plant/manual-reactor-trip: press', 'plant/manual-safety-injection: press', 'plant/manual-turbine-trip: press', 'plant/reactor-trip-breaker: open', 'plant/reactor-trip-breaker: trip',
+  ])
+  // Every button of the control room is one of these: a new one is given its words before it is there.
+  const plant = parts.find(one => one.name === 'plant/pwr')!, of = (name: string) => plant.contains![name]!.of
+  expect(Object.values(plant.contains!).filter(use => use?.of === 'plant/part/manual-actuation')).toEqual([])
+  expect(['manual-reactor-trip', 'reactor-trip-breaker-a', 'reactor-trip-breaker-b', 'diesel-breaker-a'].map(of)).toEqual(['plant/manual-reactor-trip', 'plant/reactor-trip-breaker', 'plant/reactor-trip-breaker', 'plant/part/electrical-breaker'])
+  // The page says what the button does, and an AI requests it by its name.
+  expect(calledNow(visualOf(parts.find(one => one.name === of('manual-reactor-trip')), 'text'), { name: '/unit/plant/manual-reactor-trip', contains: [] }, 'press')).toBe('Trip the reactor')
+  // What a fault writes into the plant that no order can undo stands among those that ask, or another fault takes it back.
+  const { graph } = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })), orders = new Set(graph.components.flatMap(part => [...ordersOf(part).values()].map(({ local }) => `${part.id}.${local}`)))
+  const stays = processPlantActionCatalog().filter(({ id }) => commandsForProcessPlantAction({ actionId: id, graph, parameters: {} }).some(({ path }) => !orders.has(String(path)))).map(({ id }) => id)
+  expect(stays.filter(id => FAULTS_THAT_STAY[id] === undefined).sort()).toEqual(['loss-offsite-power', 'restore-offsite-power'])
+  expect(Object.keys(FAULTS_THAT_STAY).filter(id => !stays.includes(id))).toEqual([])
 })
 
 test('engineering-thermal starts and runs; a pump is stopped by a request, and a look tells what follows', async () => {

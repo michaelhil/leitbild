@@ -35,16 +35,19 @@
     },
     "steam-generator-tube-leak-a": {
       "means": "SG A tube leak. Introduce a primary-to-secondary leak in the steam generator assigned to loop A.",
+      "loses": "The leak stays for the rest of the session: it can be made smaller or larger here, and not closed.",
       "with": { "leak-percent": { "means": "Leak.", "is": 1.2, "unit": "%", "limits": [0.1, 4] } }
     },
     "trip-reactor-coolant-pumps": { "means": "Trip all RCPs. Trip every component identified by the model as a reactor coolant pump." },
     "loss-main-feedwater": { "means": "Loss of main feedwater. Trip every component identified by the model as a main feedwater pump." },
     "steam-generator-b-feedwater-runback": {
       "means": "SG B feedwater runback. Fail the loop B feedwater control valve to the selected position.",
+      "loses": "That valve stays failed for the rest of the session: nobody at the plant can move it. Only here can it fail in another position.",
       "with": { "position-percent": { "means": "Position.", "is": 35, "unit": "%", "limits": [0, 100] } }
     },
     "pressurizer-relief-open": {
       "means": "Pressurizer relief stuck open. Fail the pressurizer relief path to the selected open position.",
+      "loses": "The relief valve stays failed for the rest of the session: nobody at the plant can move it. Only here can it fail in another position.",
       "with": { "position-percent": { "means": "Position.", "is": 35, "unit": "%", "limits": [0, 100] } }
     },
     "pressurizer-porv-block-valve-close": {
@@ -56,7 +59,13 @@
     "restore-offsite-power": {
       "means": "Restore offsite power. Mark the offsite grid available again after a loss of offsite power, ending a Grid-connected Plant's isolation from its Grid."
     },
-    "motor-driven-afw-pump-a-fails-to-start": { "means": "MD AFW A fails to start. Fail motor-driven AFW pump A to start: commanded with its bus live, it stays stopped." },
-    "motor-driven-afw-pump-b-fails-to-start": { "means": "MD AFW B fails to start. Fail motor-driven AFW pump B to start: commanded with its bus live, it stays stopped." }
+    "motor-driven-afw-pump-a-fails-to-start": {
+      "means": "MD AFW A fails to start. Fail motor-driven AFW pump A to start: commanded with its bus live, it stays stopped.",
+      "loses": "That pump does not start any more for the rest of the session."
+    },
+    "motor-driven-afw-pump-b-fails-to-start": {
+      "means": "MD AFW B fails to start. Fail motor-driven AFW pump B to start: commanded with its bus live, it stays stopped.",
+      "loses": "That pump does not start any more for the rest of the session."
+    }
   }
 }

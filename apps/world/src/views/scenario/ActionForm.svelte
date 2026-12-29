@@ -1,10 +1,10 @@
 <script lang="ts">
   import { type ActionSpec, type Data, type Named, sortOf } from '@leitbild/scenario'
   import { amongOf, isList, sentFrom, written } from './changes.ts'
-  import Confirm from './Confirm.svelte'
   import ListField from './ListField.svelte'
 
-  /** One action as a definition says it: a button, and a field for each data sent with it. One that says what is lost by it asks once before it is requested. `now`: what a field begins with. */
+  /** One action as a definition says it: a button, and a field for each data sent with it. One that says what is lost by it asks once before it is requested: its button
+   *  stays where it is and takes a second press, so that a trip in a hurry is two presses in one place. `now`: what a field begins with. */
   const { action, called, spec, now = {}, changes = false, request }: {
     readonly action: string
     /** What its button says; not said, its name. */
@@ -13,7 +13,7 @@
     readonly changes?: boolean
   } = $props()
   const fields = $derived(Object.entries(spec?.with ?? {}))
-  let typed = $state<Record<string, string>>({}), asked = $state(false), wrong = $state<string>()
+  let typed = $state<Record<string, string>>({}), asked = $state(false), sure = $state(false), wrong = $state<string>()
   const go = async (): Promise<void> => {
     const says = sentFrom(spec?.with ?? {}, typed, now, changes)
     wrong = 'wrong' in says ? says.wrong : undefined
@@ -35,7 +35,8 @@
     </label>{/if}
   {/each}
   {#if spec?.loses === undefined || asked}<button title={spec?.means} disabled={asked}>{called ?? action}</button>
-  {:else}<span title={spec.means}><Confirm label={called ?? action} loses={spec.loses} does={go} /></span>{/if}
+  {:else}{@const says = called ?? action}<button type="button" class="asks" title={spec.means} onclick={() => { if (sure) { sure = false; void go() } else sure = true }} onblur={() => { sure = false }}>{sure ? `Press again: ${says[0]!.toLowerCase()}${says.slice(1)}` : `${says} …`}</button>{/if}
+  {#if sure && spec?.loses !== undefined}<p class="loses" role="status">{spec.loses}</p>{/if}
   {#if wrong !== undefined}<span class="wrong" role="alert">{wrong}</span>{/if}
 </form>
 
@@ -43,4 +44,6 @@
   form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
   label { display: grid; gap: 2px; font-size: 12px; color: var(--quiet); }
   input { width: 8em; }
+  .asks { border-color: var(--wrong); white-space: normal; text-align: left; }
+  .loses { flex-basis: 100%; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 </style>

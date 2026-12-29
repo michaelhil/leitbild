@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "plant/reactor-trip-breaker",
+  "of": "plant/part/electrical-breaker",
+  "means": "One of the two breakers that hold the control rods out. With either of them open the reactor is tripped.",
+  "actions": {
+    "open": {
+      "means": "Order it open.",
+      "loses": "What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip, both reactor trip breakers closed again and a whole start."
+    },
+    "trip": {
+      "means": "Trip it: it opens and stays open.",
+      "loses": "What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip, both reactor trip breakers closed again and a whole start."
+    }
+  }
+}

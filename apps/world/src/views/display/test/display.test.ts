@@ -23,7 +23,7 @@ afterAll(clear)
 
 test('the shelf says of each display which part it is of, and the own display of a part stands before those of what is in it', async () => {
   const list: readonly { readonly of: string; readonly about?: readonly string[] }[] = shelf.properties.offers.is.list, short = (of: string): string => of.slice('displays/plant/'.length)
-  const parts = Object.entries((await definitions.read('plant/pwr'))!.contains!).filter(([, use]) => use?.of?.startsWith('plant/part/') === true).map(([name]) => name)
+  const parts = Object.entries((await definitions.read('plant/pwr'))!.contains!).filter(([, use]) => use?.parameters?.part !== undefined).map(([name]) => name)
   const first = new Map<string, string>()
   for (const { of, about = [] } of list) for (const name of about) if (!first.has(name)) first.set(name, short(of))
   expect([...first].filter(([name, own]) => name !== `../plant/${own}`)).toEqual([])

@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "plant/manual-safety-injection",
+  "of": "plant/part/manual-actuation",
+  "means": "The button in the control room that starts safety injection.",
+  "actions": {
+    "press": {
+      "means": "Press the button.",
+      "loses": "Cold water with boron goes into the reactor, and the reactor trips. The water does not come out again by a reset. What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip, both reactor trip breakers closed again and a whole start."
+    }
+  },
+  "visuals": { "text": { "fits": { "press": [{ "as": "Start safety injection" }], "release": [{ "as": "Let the button go" }] } } }
+}

@@ -93,3 +93,29 @@ export const PART = 'plant/part'
 /** The definition of a part: one for each sort, and one more for those of the sort that have a controller. */
 export const definitionOf = (part: Pick<CompiledComponent, 'kind' | 'variables'>): string =>
   `${PART}/${kebab(part.kind)}${part.variables.some(said => localOf(said.path) === 'controllerAutomatic') ? ' with controller' : ''}`
+
+/** A part whose orders are not lightly taken back is of a definition of its own, which says what each of them loses: the page then asks once
+ *  before it is requested. The definition is of the one of its sort, by which the engine knows the part. `called`: what the button says. */
+export type Asking = { readonly name: string; readonly means: string; readonly loses: { readonly [action: string]: string }; readonly called?: { readonly [action: string]: string } }
+const NO_POWER = 'What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip, both reactor trip breakers closed again and a whole start.'
+const TRIP_BREAKER: Asking = { name: 'plant/reactor-trip-breaker', means: 'One of the two breakers that hold the control rods out. With either of them open the reactor is tripped.', loses: { open: NO_POWER, trip: NO_POWER } }
+export const ASKING: { readonly [part: string]: Asking } = {
+  manualReactorTrip: { name: 'plant/manual-reactor-trip', means: 'The button in the control room that trips the reactor.', loses: { press: NO_POWER }, called: { press: 'Trip the reactor', release: 'Let the button go' } },
+  manualTurbineTrip: {
+    name: 'plant/manual-turbine-trip', means: 'The button in the control room that trips the turbine.', called: { press: 'Trip the turbine', release: 'Let the button go' },
+    loses: { press: 'What the turbine gives is gone at once, and at high power the reactor trips with it. The trip is to be reset, the stop valve opened and the turbine loaded again, before it gives anything.' },
+  },
+  manualSafetyInjection: {
+    name: 'plant/manual-safety-injection', means: 'The button in the control room that starts safety injection.', called: { press: 'Start safety injection', release: 'Let the button go' },
+    loses: { press: `Cold water with boron goes into the reactor, and the reactor trips. The water does not come out again by a reset. ${NO_POWER}` },
+  },
+  reactorTripBreakerA: TRIP_BREAKER, reactorTripBreakerB: TRIP_BREAKER,
+}
+/** What can go wrong and stays for the rest of the session, because nothing at the plant or among the faults takes it back. */
+export const FAULTS_THAT_STAY: { readonly [action: string]: string } = {
+  'steam-generator-tube-leak-a': 'The leak stays for the rest of the session: it can be made smaller or larger here, and not closed.',
+  'steam-generator-b-feedwater-runback': 'That valve stays failed for the rest of the session: nobody at the plant can move it. Only here can it fail in another position.',
+  'pressurizer-relief-open': 'The relief valve stays failed for the rest of the session: nobody at the plant can move it. Only here can it fail in another position.',
+  'motor-driven-afw-pump-a-fails-to-start': 'That pump does not start any more for the rest of the session.',
+  'motor-driven-afw-pump-b-fails-to-start': 'That pump does not start any more for the rest of the session.',
+}
