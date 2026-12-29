@@ -26,7 +26,7 @@
 
 {#snippet row({ alarm, unit }: Open)}
   {@const about = namesFrom(alarm, alarm.parameters?.about)[0]}{@const goes = about === undefined ? undefined : toMap?.(about)}
-  <span>{typeof alarm.variables?.since === 'number' ? timeInWords(alarm.variables.since, date, time) : 'not set'}</span> {#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong> <span class="quiet">{alarm.parameters?.priority}{alarm.variables?.standing === true ? '' : ', gone'}</span>{#if alarm.variables?.['came first'] === true} <b class="first">came first</b>{/if}
+  <span>{typeof alarm.variables?.since === 'number' ? timeInWords(alarm.variables.since, date, time) : 'not set'}</span> {#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong> <span class="quiet">{alarm.parameters?.priority}{alarm.variables?.standing === true ? '' : ', gone'}</span>{#if alarm.variables?.['came first'] === true}{' '}<b class="first">came first</b>{/if}
   <p>{alarm.variables?.why}{alarm.parameters?.then ? ` ${String(alarm.parameters.then)}` : ''}</p>
   {#if alarm.variables?.['not reset because']}<p class="quiet">Not reset yet: {alarm.variables['not reset because']}</p>{/if}
   <div>

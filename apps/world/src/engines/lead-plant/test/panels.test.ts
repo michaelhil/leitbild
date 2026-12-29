@@ -153,6 +153,8 @@ test('the unit\'s panel opens the procedure that fits from the shelf, once; one 
   const { page, fits } = await now(), label = 'LFR01-TRIP After a reactor trip'
   expect(fits).toEqual({ label, shelf, of: 'lead-plant/procedures/lfr01-trip' })
   const shown = await drawn('lead-controls', page, UNIT)
+  // In the list of alarms the trip that came first says so, with a space before it.
+  expect((await drawn('../../../views/scenario/panels/alarms', page, PROTECTION, { code: 'alarms' })).body.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')).toMatch(/[a-z] came first/u)
   expect(shown.words).toContain(`Open ${label} It fits how the unit stands now.`)
   expect(shown.body).toMatch(new RegExp(`<button type="button"(?![^>]*disabled)[^>]*>Open ${label}`))
   // From where the shelf is not seen there is nothing to open, and that is said.
