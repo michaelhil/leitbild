@@ -71,7 +71,7 @@ test('what the panel sends finds the weak corridor, and shows a remedy with befo
   await pass(2)
   const options = { emergency: true, allCircuits: false }, all = await gridSeen(look, NORWAY)
   // One outage alone, in the form in which every line is told.
-  const answer = await act(NORWAY, 'screen outages', { ...sentFor(options), outages: [`${NORWAY}/${OUTAGE}`] })
+  const answer = await act(`${NORWAY}/studies`, 'screen outages', { ...sentFor(options), outages: [`${NORWAY}/${OUTAGE}`] })
   if (!answer.done) throw new Error(answer.why)
   const told = answer.tells as unknown as Screened, outage = told.outages[0]!
   expect(told.outages).toHaveLength(1)
@@ -84,7 +84,7 @@ test('what the panel sends finds the weak corridor, and shows a remedy with befo
   expect(sumsInWords(told, options)).toContain('1 outage tried')
   const remedy = remedyOf(all, NORWAY, SMIBELG)!
   expect(remedy.action).toBe('open')
-  const tried = await act(NORWAY, 'try remedies', sentToTry(NORWAY, [remedy], options, OUTAGE))
+  const tried = await act(`${NORWAY}/studies`, 'try remedies', sentToTry(NORWAY, [remedy], options, OUTAGE))
   if (!tried.done) throw new Error(tried.why)
   const compared = tried.tells as unknown as Compared
   expect(compared.after.outages[0]!.of).toBe(OUTAGE)
@@ -96,6 +96,8 @@ test('what the panel sends finds the weak corridor, and shows a remedy with befo
   expect(await wordsOf('OutageList', { outages: told.outages, given: props })).not.toContain('Try ')
   const words = await wordsOf('Outages', { given: props })
   for (const says of ['Try the loss of every line', 'What would help?', 'Against the loss of every line.', 'Add a remedy']) expect(words).toContain(says)
+  // Both are asked of the studies, and of nothing else: a role that may ask those alone is offered both.
+  expect(await wordsOf('Outages', { given: { ...props, may: (component: string) => component === `${NORWAY}/studies` } })).toBe(words)
   // A role that may only look is offered neither.
   expect(await wordsOf('Outages', { given: { ...props, may: () => false } })).toBe('What if a line is lost? None of your roles may ask the grid for that.')
 }, 60_000)

@@ -3,6 +3,7 @@
   import Find from '../../views/Find.svelte'
   import type { PanelGiven } from '../../views/panel.ts'
   import OutageList from './OutageList.svelte'
+  import { STUDIES } from './names.ts'
   import { type Compared, type Options, type Outage, type Remedy, besideEachOther, canHelp, needsMW, remedyInWords, remedyOf, sentToTry } from './outages.ts'
 
   /** Remedies that are put together and tried on a copy of the grid: what the outages do now and what they would do then. Nothing is changed. */
@@ -25,7 +26,7 @@
   const tries = async (): Promise<void> => {
     busy = true
     const asked = of, at = given.time, one = against !== undefined
-    try { const answer = await given.request(grid, 'try remedies', sent); if (answer.done) told = { is: answer.tells as unknown as Compared, one, at, of: asked } } finally { busy = false }
+    try { const answer = await given.request(`${grid}/${STUDIES}`, 'try remedies', sent); if (answer.done) told = { is: answer.tells as unknown as Compared, one, at, of: asked } } finally { busy = false }
   }
 </script>
 

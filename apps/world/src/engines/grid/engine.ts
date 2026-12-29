@@ -6,7 +6,7 @@ import { dispatchGridFromLiveIslands } from '../../plugins/electric-grid/runtime
 import { alarmOrders, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
 import { alarmsTold, LIST, type Low, lowAfter } from './alarms.ts'
 import { begin, copied, definitionOf, type Grid, hourAt, packed, STEP, type Started, step, stepsAt, unpacked } from './law.ts'
-import { assetsOf, inOurWords } from './names.ts'
+import { assetsOf, inOurWords, STUDIES } from './names.ts'
 import { LEAVES_OUT, remedied, screened } from './tells.ts'
 import { type Parts, variablesOf } from './variables.ts'
 
@@ -17,8 +17,9 @@ const words = (fault: unknown): string => (fault instanceof Error ? fault.messag
 const same = (a: Data | undefined, b: Data | undefined): boolean => (a ?? null) === (b ?? null) || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b))
 
 const EARLIER = 'This session was kept by an earlier version of the grid engine and cannot go on: start the scenario anew'
-/** What a kept session is of stays as it was: where its definitions have not got what this engine tells, an earlier one kept it. */
-const isOfEarlier = (grid: Grid, parts: Parts, read: Read): boolean => [...variablesOf(grid, parts)]
+/** What a kept session is of stays as it was: where its definitions have not got what this engine tells, an earlier one kept it. So did it where
+ *  the grid itself has actions: today it has none, its studies have them. */
+const isOfEarlier = (grid: Grid, parts: Parts, read: Read): boolean => read.component(read.engine)!.actions.length > 0 || [...variablesOf(grid, parts)]
   .some(([name, variables]) => { const sorts = read.component(`${read.engine}/${name}`)?.sorts; return Object.keys(variables).some(variable => sorts?.[variable] === undefined) })
 
 /** What the grid is started on, from its property, its parameters and its bays. */
@@ -148,7 +149,7 @@ export const engine: EngineCode = first => {
   }
   const carryOut = async (request: Requested, read: Read): Promise<CarriedOut | Refusal> => {
     try {
-      if (request.component === read.engine) {
+      if (inside(request.component) === STUDIES) {
         // A name that was sent is a full one here; the grid's own components are known by what comes after its name.
         const outages = request.with.outages as string[] | undefined, sent = { ...request.with, ...(outages ? { outages: outages.map(inside) } : {}) }
         const tells = request.action === 'leaves out' ? LEAVES_OUT : await (request.action === 'try remedies' ? remedied : screened)(grid, { byName, nameById: parts.nameById }, sent)

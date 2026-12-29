@@ -1,6 +1,6 @@
 // The grid in a session in memory: what a person or an AI sees and requests, and that it goes on as it was.
 import { afterAll, expect, spyOn, test } from 'bun:test'
-import { checkEngine, type Data, definitionsInMemory, type EngineCode, isRefusal, type Named, startSession } from '@leitbild/scenario'
+import { checkEngine, type Data, type Definition, definitionsInMemory, type EngineCode, isRefusal, type Named, startSession } from '@leitbild/scenario'
 import * as solver from '../../../plugins/electric-grid/runtime/solver.ts'
 import { codeInWorker } from '../../../session-server/in-worker.ts'
 import { CODE, onDisk, sooner, start } from './start.ts'
@@ -43,21 +43,46 @@ test('one action changes what many components show, in one computing', async () 
 }, 30_000)
 
 test('the weak corridor is found, a remedy is tried, and with it the trip leaves the loads served', async () => {
-  const outage = '../exercise/norway/lines/osm-ac345cb49df196e1', tie = 'lines/osm-0fb54dfbafcab6d8'
+  const outage = 'lines/osm-ac345cb49df196e1', studies = `${NORWAY}/studies`, tie = 'lines/osm-0fb54dfbafcab6d8'
   const alone = await running('nordland-corridor-security'), remedied = await running('nordland-corridor-security')
   await remedied.pass(2)
   expect(await remedied.at(`${NORWAY}/${tie}`)).toMatchObject({ is: 'closed' })
-  const screened = await remedied.act(NORWAY, 'screen outages', { outages: [outage] })
+  const screened = await remedied.act(studies, 'screen outages', { outages: [outage] })
   expect(screened).toMatchObject({ done: true, tells: { screened: 1, 'with overloads': 1, outages: [{ of: 'lines/osm-ac345cb49df196e1' }] } })
-  const tried = await remedied.act(NORWAY, 'try remedies', { outages: [outage], remedies: { first: { component: tie, action: 'open' } } }) as unknown as { tells: { before: { overloads: number }; after: { overloads: number } } }
+  const tried = await remedied.act(studies, 'try remedies', { outages: [outage], remedies: { first: { component: tie, action: 'open' } } }) as unknown as { tells: { before: { overloads: number }; after: { overloads: number } } }
   expect(tried.tells.after.overloads).toBeLessThan(tried.tells.before.overloads)
-  expect(await remedied.act(NORWAY, 'try remedies', { remedies: { first: { component: 'lines/none', action: 'open' } } })).toMatchObject({ done: false, why: expect.stringContaining('no component "lines/none"') })
+  expect(await remedied.act(studies, 'try remedies', { remedies: { first: { component: 'lines/none', action: 'open' } } })).toMatchObject({ done: false, why: expect.stringContaining('no component "lines/none"') })
   expect(await remedied.act(`${NORWAY}/${tie}`, 'open')).toMatchObject({ done: true })
   await alone.pass(40); await remedied.pass(38)
   const tripped = async (one: typeof alone) => Object.values((await one.look(`${NORWAY}/lines`)).seen!.contains as Named<{ variables: Named<Data> }>).filter(({ variables }) => variables.is === 'tripped').length
   expect(await remedied.at(`${NORWAY}/balance`)).toMatchObject({ 'not-served': 0 }); expect(await tripped(remedied)).toBe(0)
   expect((await alone.at(`${NORWAY}/balance`))['not-served'] as number).toBeGreaterThan(0); expect(await tripped(alone)).toBeGreaterThan(0)
 }, 60_000)
+
+test('the assistant of the northern grid has the studies asked, which change nothing; no line, no unit and nothing else is its to change, and the desk is not for an AI', async () => {
+  const { session, at, act, look } = await running('nordland-corridor-security'), ai = 'ai ada', from = '/assistant', line = `${NORWAY}/lines/osm-ac345cb49df196e1`, tie = 'lines/osm-0fb54dfbafcab6d8'
+  for (const component of ['/desk', '/instructor']) expect(await session.request(ai, { component, action: 'take' })).toMatchObject({ done: false, because: 'role', why: expect.stringContaining('it is for person') })
+  // Its place is not for a person either.
+  expect(await session.request('person two', { component: from, action: 'take' })).toMatchObject({ done: false, because: 'role' })
+  expect(await session.request(ai, { component: from, action: 'take' })).toMatchObject({ done: true })
+  const asks = (component: string, action: string, sent?: Named<Data>) => session.request(ai, { from, component, action, ...(sent && { with: sent }) })
+  const grid = async () => { const all = (await look(`${NORWAY}/lines`)).seen!.contains; return [all, await at(`${NORWAY}/balance`)] }, before = await grid()
+  expect(await asks(`${NORWAY}/studies`, 'screen outages', { outages: [line] })).toMatchObject({ done: true, tells: { screened: 1 } })
+  expect(await asks(`${NORWAY}/studies`, 'try remedies', { outages: [line], remedies: { first: { component: tie, action: 'open' } } })).toMatchObject({ done: true, tells: { after: { screened: 1 } } })
+  expect(await asks(`${NORWAY}/studies`, 'leaves out')).toMatchObject({ done: true })
+  expect(await grid()).toEqual(before)
+  const { actions } = (await definitions.read('grid/line'))!
+  expect(Object.keys(actions!)).toContain('open')
+  for (const action of Object.keys(actions!)) expect({ action, ...await asks(line, action) }).toMatchObject({ action, done: false, because: 'role' })
+  const others: readonly (readonly [string, string, Named<Data>])[] = [[`${NORWAY}/generators/nve-hydro-222`, 'trip', {}], [`${NORWAY}/islands`, 'rearm stage', { island: 'none', stage: 'stage-1' }], [`${NORWAY}/alarms`, 'acknowledge', {}],
+    [NORWAY, 'set', { parameters: { label: 'Another name' } }], [`${NORWAY}/studies`, 'take out', {}], ['/', 'set', { session: { speed: 2 } }]]
+  for (const [component, action, sent] of others) expect({ component, ...await asks(component, action, sent) }).toMatchObject({ component, done: false, because: 'role' })
+  expect((await session.look(ai, { from, component: line })).done).toBe(true)
+  // Not what is to come, and not who leads.
+  for (const component of ['/moments', '/moments/svartisen-rana-trip', '/guide', '/instructor']) expect({ component, ...await session.look(ai, { from, component }) }).toMatchObject({ component, done: false, because: 'role' })
+  // The same line is opened by whoever may.
+  expect(await act(line, 'open')).toMatchObject({ done: true })
+}, 30_000)
 
 test('units, loads, links and neighbours carry out what is requested, and refuse with a reason', async () => {
   const { at, act, pass } = await running('engineering-grid'), g = '/engineering', load = `${g}/loads/site-yara-porsgrunn`, unit = `${g}/generators/nve-hydro-222`
@@ -72,7 +97,7 @@ test('units, loads, links and neighbours carry out what is requested, and refuse
   const now = await at(unit); expect(now.output as number).toBeGreaterThan(850); expect(now.output as number).toBeLessThan(950)
   expect(await at(`${g}/links/nordlink`)).toMatchObject({ ordered: 1000, flow: 1250 })
   expect(await act(load, 'restore')).toMatchObject({ done: true })
-  expect(await act(g, 'leaves out')).toMatchObject({ done: true, tells: { flows: expect.anything() } })
+  expect(await act(`${g}/studies`, 'leaves out')).toMatchObject({ done: true, tells: { flows: expect.anything() } })
 }, 30_000)
 
 test('an order that the law refuses leaves the grid as it was', async () => {
@@ -144,35 +169,37 @@ test.each([[8, 0], [8, 1], [8, 6], [1, 4]])('with a station, kept at %i and goin
 test('a session that rested with an earlier version of this engine says so when it is woken, and one of this version goes on with its alarms', async () => {
   // The earlier version: its lines had not got the variable, and the engine did not tell it. What a session is of stays as it was.
   const LATER = 'nominal', by = 'person one', FROM = 'nordic-frequency-event', all = [...definitions.names('')], people = await Promise.all(all.map(async name => ({ ...(await definitions.read(name))!, name: name.split('#')[0]! })))
-  const line = people.find(({ name }) => name === 'grid/line')!, { [LATER]: _, ...variables } = line.variables!, { map: _map, ...visuals } = line.visuals!, earlier = { ...line, variables, visuals }
+  const named = (name: string): Definition => people.find(one => one.name === name)!, line = named('grid/line'), { [LATER]: _, ...variables } = line.variables!, { map: _map, ...visuals } = line.visuals!, earlier: Definition = { ...line, variables, visuals }
+  // Another earlier one: what the studies do now was requested of the grid itself, and there were no studies in it.
+  const norway = named('grid/norway'), { studies: _studies, ...contains } = norway.contains!, noStudies: Definition = { ...norway, actions: named('grid/studies').actions!, contains }
   const before: EngineCode = async read => {
     const engine = await CODE.grid!(read)
     return isRefusal(engine) ? engine : { ...engine, compute: async (to, now) => JSON.parse(JSON.stringify(await engine.compute(to, now), function (this: Named<Data>, name, x) { return name === LATER && 'rating' in this ? undefined : x })) }
   }
-  const woken = async (isEarlier: boolean) => {
-    const held = definitionsInMemory(people.map(one => (isEarlier && one === line ? earlier : one))), first = await startSession({ definitions: held, code: isEarlier ? { ...CODE, grid: before } : CODE, name: 'rests', by, scenario: FROM })
+  const woken = async (was?: Definition, code = CODE) => {
+    const held = definitionsInMemory(people.map(one => (one.name === was?.name ? was : one))), first = await startSession({ definitions: held, code, name: 'rests', by, scenario: FROM })
     if (first.session === undefined) throw new Error(JSON.stringify(first.answer))
     await first.session.request(by, { component: '/instructor', action: 'take' })
     await first.session.request(by, { from: '/instructor', component: '/', action: 'set', with: { session: { speed: 1 } } })
     expect(await first.session.request(by, { from: '/instructor', component: `${NORWAY}/generators/nve-hydro-222`, action: 'trip' })).toMatchObject({ done: true })
     await first.session.pass(1); await first.session.rest()
-    if (isEarlier) await held.write(line)
+    if (was) await held.write(named(was.name))
     const { answer, session } = await startSession({ definitions: held, code: CODE, name: 'rests', by, scenario: 'session/rests' })
     if (session === undefined) throw new Error(JSON.stringify(answer))
     await session.pass(1)
     const seen = await session.look(by, { from: '/instructor', component: `${NORWAY}/alarms` }) as { seen?: { contains?: Named<Data> } }
     return { faults: (answer as { faults?: readonly Data[] }).faults ?? [], alarms: Object.keys(seen.seen?.contains ?? {}) }
   }
-  const same = await woken(false)
+  const same = await woken()
   expect(same.faults).toEqual([]); expect(same.alarms).toContain('nve-hydro-222-tripped')
-  expect((await woken(true)).faults).toEqual([{ component: NORWAY, why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the grid engine and cannot go on: start the scenario anew$/) }])
+  for (const [was, code] of [[earlier, { ...CODE, grid: before }], [noStudies, CODE]] as const) expect((await woken(was, code)).faults).toEqual([{ component: NORWAY, why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the grid engine and cannot go on: start the scenario anew$/) }])
 }, 60_000)
 
 test('in a worker of its own, as the session server runs it, it carries out orders, and another session is looked at meanwhile', async () => {
   const inWorker = { ...CODE, grid: codeInWorker(new URL('../engine.ts', import.meta.url).href, 60) }
   const { session, at, act, pass } = await start(definitions, 'engineering-grid', inWorker), line = '/engineering/lines/osm-ac345cb49df196e1'
   await act('/', 'set', { session: { speed: 1 } })
-  expect(await act('/engineering', 'screen outages', { outages: [line.slice(1)] })).toMatchObject({ done: true, tells: { screened: 1 } })
+  expect(await act('/engineering/studies', 'screen outages', { outages: [line] })).toMatchObject({ done: true, tells: { screened: 1 } })
   const other = await start(definitions, 'engineering-grid', inWorker)
   let looks = 0, under = true
   const orders = Promise.all(['open', 'close', 'open'].map(action => act(line, action))).finally(() => { under = false })
