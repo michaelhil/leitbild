@@ -39,7 +39,7 @@ export const start = async (name: string, code: Named<EngineCode>) => {
 /** Whether units are sent in it. */
 export const hasUnits = (name: string): boolean => usesOf(people.get(name)!).some(([, use]) => codeOf(use.of) === 'dispatch')
 /** Whether a lead-cooled unit is in it. Its guides wait for what a person does at the plant, and for up to 48 hours of the plant: they are led
- *  in the tests of that engine (engines/lead-plant/test/scenarios.test.ts). */
+ *  in the tests of that engine (engines/lead-plant/test, a file for each). */
 export const hasLeadUnit = (name: string): boolean => usesOf(people.get(name)!).some(([, use]) => codeOf(use.of) === 'lead-plant')
 /** Whether a unit of the plant is in it, which is computed second by second: the long ones. */
 export const hasPlant = (name: string): boolean => usesOf(people.get(name)!).some(([, use]) => codeOf(use.of) === 'plant')
