@@ -14,6 +14,6 @@
     "map": { "shows": { "opens": "opens" } },
     "3d": { "shows": { "opens": "opens" } },
     "text": { "shows": { "label": "label" } },
-    "panel": { "code": "desk", "opens": "by itself", "wide": true }
+    "panel": { "code": "desk", "opens": "by itself", "wide": "beside" }
   }
 }

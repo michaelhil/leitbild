@@ -38,7 +38,8 @@ const withoutThose = async (definitions: DefinitionsHeld, keeper: string, all: r
 
 /** A list leaves out what this server cannot run (`whyNot`); one that is named is told as it is written. */
 export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: string, sent: LookAtDefinitionsMessage, listed: number, whyNot: WhyNot = async () => undefined): Promise<Answer> => {
-  const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name)
+  // By its number one is told also when it is held only because something kept names it (74): a session that was kept is drawn by it.
+  const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name) ?? (name.includes('#') ? name : undefined)
   if (found !== undefined && word === undefined) {
     const one = await definitions.read(found)
     if (one === undefined || !isFor(one, keeper)) return noDefinition(name!)

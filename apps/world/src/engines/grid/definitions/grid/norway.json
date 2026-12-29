@@ -48,7 +48,7 @@
   },
   "visuals": {
     "text": { "shows": { "label": "label", "start": "start" } },
-    "panel": { "code": "grid", "opens": "by itself", "wide": true, "bands": { "about": 50, "near": 0.05, "far": 0.15 } }
+    "panel": { "code": "grid", "opens": "by itself", "wide": "beside", "bands": { "about": 50, "near": 0.05, "far": 0.15 } }
   },
   "contains": {
     "network": { "of": "grid/norway-transmission-grid" },

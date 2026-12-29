@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { saidBy } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Chart from '../Chart.svelte'
   import Options from '../Options.svelte'
@@ -19,16 +20,17 @@
   const list = $derived((told?.list ?? []).map(one => partsOf(given, given.held, one))), named = $derived(new Set(list.flatMap(parts => parts.flatMap(part => part.task ?? []))))
   const pick = (name: string): void => { picked = name; given.choose(name) }
   /** Whether it waits for another plan to be worked out; and which request is wanted: the last one, until nobody waits for it any more. */
-  let waits = $state(false), last = 0
+  let waits = $state(false), last = 0, refused = $state.raw<{ readonly at: Place; readonly says: string }>()
   const stopWaiting = (): void => { last += 1; busy = waits = false }
   onDestroy(() => { last += 1 })
-  /** Requests something, again while another plan is worked out, and keeps the sentences that are told. What is refused the page itself says. */
+  /** Requests something, again while another plan is worked out, and keeps the sentences that are told. That it waits is no refusal: only what is refused in the end is said. */
   const askAt = (at: Place) => async (component: string, action: string, sent: Parameters<PanelGiven['request']>[2], about: string): Promise<void> => {
     const mine = last += 1, isWanted = (): boolean => mine === last
-    busy = true
+    busy = true, refused = undefined
     try {
-      const answer = await untilItsTurn(() => given.request(component, action, sent), isWaiting => { if (isWanted()) waits = isWaiting; return isWanted() })
+      const answer = await untilItsTurn(() => given.ask(component, action, sent), isWaiting => { if (isWanted()) waits = isWaiting; return isWanted() })
       if (!isWanted()) return
+      if (!answer.done) refused = { at, says: saidBy(answer) }
       const list = !answer.done ? undefined : action === 'try' ? becomesOf(given, given.held, answer.tells) : (answer.tells as { readonly list?: readonly string[] } | undefined)?.list
       told = list === undefined ? undefined : { about, list, at }
     } finally { if (isWanted()) busy = waits = false }
@@ -36,6 +38,7 @@
 </script>
 
 {#snippet answered(at: Place)}
+  {#if refused?.at === at}<p class="wrong" role="alert">{refused.says}</p>{/if}
   {#if told?.at === at}
     <section class="told" aria-label={told.about} role="status">
       <div class="line"><h3>{told.about}</h3><button type="button" onclick={() => { told = undefined }}>Close</button></div>
@@ -44,9 +47,11 @@
   {/if}
 {/snippet}
 
+{#snippet workOut()}{#if given.may(given.held.name, 'work out')}<button type="button" disabled={busy} onclick={() => askAt('options')(given.held.name, 'work out', undefined, '')}>{waits ? 'Waiting for its turn …' : busy ? 'Working …' : 'Work out'}</button>{/if}{/snippet}
+
 <div class="schedule">
   <div class="line">
-    {#if given.may(given.held.name, 'work out')}<button type="button" disabled={busy} onclick={() => askAt('options')(given.held.name, 'work out', undefined, '')}>{waits ? 'Waiting for its turn …' : busy ? 'Working …' : 'Work out'}</button>{/if}
+    {#if options.length > 0}{@render workOut()}{/if}
     {#if waits}<button type="button" onclick={stopWaiting}>Stop waiting</button>{/if}
     <button type="button" onclick={() => given.choose(given.held.name)}>Try something else …</button>
     {#if typeof is['worked out at'] === 'string'}<span class="quiet">Worked out at {is['worked out at'].slice(11, 16)}, session time</span>{/if}
@@ -54,8 +59,9 @@
   {#if problems.length > 0}
     <section aria-label="Problems"><h3>{is.ready === true ? 'To know before it is trusted' : 'It cannot be worked out as it is'}</h3><ul class:wrong={is.ready !== true}>{#each problems as one, i (i)}<li>{one}</li>{/each}</ul></section>
   {/if}
-  {#if options.length > 0}<Options {options} goals={goalsIn(given, given.held)} {given} {busy} ask={askAt('options')} title={labelOf(given, given.held.name)} />{@render answered('options')}{/if}
-  {#if chart === undefined}<p class="quiet">{options.length === 0 ? 'No option yet: request “work out”.' : 'No option is shown.'}</p>
+  {#if options.length > 0}<Options {options} goals={goalsIn(given, given.held)} {given} {busy} ask={askAt('options')} title={labelOf(given, given.held.name)} />{/if}
+  {@render answered('options')}
+  {#if chart === undefined}<p class="line quiet">{options.length === 0 ? 'No option yet.' : 'No option is shown.'} {#if options.length === 0}{@render workOut()}{/if}</p>
   {:else}
     <section aria-label="Tasks over time">
       <div class="line">

@@ -16,7 +16,7 @@
   },
   "contains": {
     "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47, "lat": 59.086, "up": 3300 } } },
-    "engineering-thermal": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Thermal research plant", "start": "pwr.full-power" } },
+    "engineering-thermal": { "of": "plant/unit", "at": { "lon": 11.47, "lat": 59.086 }, "parameters": { "label": "Thermal research plant", "start": "pwr.full-power" }, "contains": { "displays": { "contains": { "overview": { "of": "displays/plant/overview" } } } } },
     "engine-desk": { "of": "tools/desk" },
     "guide": {
       "of": "tools/guide",

@@ -1,6 +1,7 @@
 // The prepared scenarios, each with the code of every engine.
 
 import { expect, test } from 'bun:test'
+import type { Definition } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
 import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start } from './test/run-through.ts'
@@ -21,6 +22,20 @@ test.each(SCENARIOS.filter(name => !hasLeadUnit(name)))('every desk of %s that a
   expect(maySetSpeed(scenario, desks, people).map(one => one.name)).toEqual(desks.map(one => one.name))
   const guides = Object.values(scenario.contains!).filter(use => use?.of === 'tools/guide'), says = guides.map(guide => Object.values(guide!.contains!).find(step => step!.parameters!.number === 1)!.parameters!.say)
   if (scenario.session!.speed === 0) expect(says.filter(say => !(say as string).includes('Speed at the top to × 1'))).toEqual([])
+})
+
+test('whoever takes a role that has a panel of its own sees it: the role sees itself', () => {
+  const chain = (of: string | undefined): readonly Definition[] => { const one = of === undefined ? undefined : people.get(of); return one === undefined ? [] : [one, ...chain(one.of)] }
+  const blind: string[] = []
+  const walk = (inside: Definition['contains'], from: string): void => {
+    for (const [name, use] of Object.entries(inside ?? {})) {
+      const all = chain(use?.of), sees = use?.role?.sees ?? all.find(one => one.role?.sees)?.role?.sees, panel = all.find(one => one.visuals?.panel !== undefined)
+      if (sees && panel !== undefined && !sees.some(place => ['.', '..', '/', name].includes(place))) blind.push(`${from}: ${name}`)
+      walk(use?.contains, `${from}: ${name}`)
+    }
+  }
+  for (const one of people.values()) walk(one.contains, one.name)
+  expect(blind).toEqual([])
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.

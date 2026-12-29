@@ -4,5 +4,5 @@
   "means": "Whoever leads at the place of an incident, for one at a time. The scenario says which calls and units the leader sees and may request something of.",
   "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Incident leader" } },
   "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "at most": 1, "when left": { "it": "let go", "after": 30 } },
-  "visuals": { "text": { "shows": { "label": "label" } }, "panel": { "code": "desk", "opens": "by itself", "wide": true } }
+  "visuals": { "text": { "shows": { "label": "label" } }, "panel": { "code": "desk", "opens": "by itself", "wide": "beside" } }
 }

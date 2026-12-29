@@ -24,7 +24,7 @@
       "parameters": { "label": "Blue (one person)", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card", "moments/speed"],
+        "sees": ["blue-one-person", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-one-person/card", "moments/card", "moments/speed"],
         "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-one-person/card", "moments/speed"],
         "changes": []
       }
@@ -35,7 +35,7 @@
       "parameters": { "label": "Civil desks", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card", "moments/speed"],
+        "sees": ["civil-desks", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-civil-desks/card", "moments/card", "moments/speed"],
         "requests": ["blue/calls", "blue/ems", "blue/police", "blue/fire", "blue/channel", "guide-civil-desks/card", "moments/speed"],
         "changes": []
       }
@@ -46,7 +46,7 @@
       "parameters": { "label": "Blue military", "opens": { "lon": 11.4345, "lat": 59.135, "up": 20000 } },
       "role": {
         "for": ["person"],
-        "sees": ["blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card", "moments/speed"],
+        "sees": ["blue-military", "blue", "dispatch", "halden-clinic", "ystehede", "knut", "guide-blue-military/card", "moments/card", "moments/speed"],
         "requests": ["blue/calls", "blue/blue-recce", "blue/blue-armour", "blue/channel", "guide-blue-military/card", "moments/speed"],
         "changes": []
       }

@@ -1,13 +1,15 @@
 // What the page gives a panel: a drawing for one component, in place of its plain card. A visual `panel` says it (109):
 //
-//   "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course"}, "opens": "by itself", "wide": true}
+//   "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course"}, "opens": "by itself", "wide": "beside"}
 //
 //   code    the panel's file: engines/<any>/panels/<code>.svelte, found by its name (110). Left out: the page draws a plain one,
 //           what `shows` follows, and a form for `action` that begins with what is so now.
 //   action  its own action that the panel requests. The panel stands only while that may be requested, but for one that opens by itself.
 //   opens   "by itself": it stands beside the map without its component being chosen. The panel of a role stands so while the role is taken.
 //           "once": so too, and one panel stands for all components with that code: the alarms of four units are one list.
-//   wide    true: it stands under the map, across.
+//   wide    it needs more than the column at the side: "beside", used together with the map, half the width is enough; "across", it needs
+//           the whole width, under the map; "alone", it stands in place of the map, which stays one press away. It says how the page opens:
+//           the page arranges it by its room, and a person otherwise (scenario/large.ts). A value that is not known counts as "across".
 //
 // Where an engine stands that moves the component, or one the visual names under `shows` as `shown` or `about`, the page says over the
 // panel since when and why: no panel says it itself.
@@ -43,6 +45,8 @@ export type Reach = {
   opens(component: string): void
 }
 export type PanelGiven = Reach & {
+  /** As `request`, and what is refused the page does not say: the panel says it in its own words, or waits and requests again. */
+  ask(component: string, action: string, sent?: Named<Data>): Promise<Answer>
   readonly held: Held
   readonly definition: Definition
   readonly visual: Visual

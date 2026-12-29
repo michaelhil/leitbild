@@ -12,7 +12,7 @@ import { type Held, type Watch, createClient, overTheNet } from '@leitbild/view'
 import type { Ground, Shown } from '../drawing.ts'
 import { writePmtilesArchive } from '../../map/pmtiles-writer.ts'
 import { mapFilesIn } from '../map-files.ts'
-import { type ToRequest, sentFrom, takesBack } from '../scenario/changes.ts'
+import { type ToRequest, isList, itemsIn, listAs, sentFrom, takesBack } from '../scenario/changes.ts'
 import { groundAt } from '../scenario/ground.ts'
 import { onMap } from '../scenario/shown.ts'
 
@@ -66,6 +66,19 @@ test('of a form only what is otherwise is sent, and what was emptied is not set 
   expect(sentFrom(fields, { load: '4' }, now, true)).toEqual({ wrong: expect.stringContaining('Nothing') })
   expect(sentFrom(fields, { way: '[1' }, now, true)).toEqual({ wrong: 'What stands under way is not JSON.' })
   expect(sentFrom(fields, { load: '7' }, {}, false)).toEqual({ sent: { load: 7 } })
+})
+
+test('a list is filled in item by item, without a word of JSON', () => {
+  const fields: Record<string, Spec> = { units: { sort: ['name'], means: 'units' }, hours: { is: [1, 2.5], means: 'hours' } }, now = { hours: [1, 2.5] }
+  expect([isList(fields.units!), isList({ sort: 'data', means: 'a way' })]).toEqual([true, false])
+  // What a form holds of it is what stands in the fields: a new one is empty until something is typed.
+  expect(itemsIn('[1,2.5]')).toEqual(['1', '2.5'])
+  expect(itemsIn(listAs(['a', '']))).toEqual(['a', ''])
+  expect(sentFrom(fields, { units: listAs(['/amb-1', '', '/amb-2']), hours: listAs(['3', '4']) }, {}, false)).toEqual({ sent: { units: ['/amb-1', '/amb-2'], hours: [3, 4] } })
+  // One that was begun and left empty is not sent; one that was emptied is sent as empty; the same items again are no change.
+  expect(sentFrom(fields, { units: listAs(['']) }, now, false)).toEqual({ sent: { hours: [1, 2.5] } })
+  expect(sentFrom(fields, { hours: listAs([]) }, now, true)).toEqual({ sent: { hours: [] } })
+  expect(sentFrom(fields, { hours: listAs(['1', '2.5']) }, now, true)).toEqual({ wrong: expect.stringContaining('Nothing') })
 })
 
 test('the ground is the real map where the server has it, and a plain one that is said to be plain where it has not', async () => {

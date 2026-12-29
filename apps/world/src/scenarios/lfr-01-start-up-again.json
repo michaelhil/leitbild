@@ -27,7 +27,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
       "role": { "for": ["person"] }
     },
-    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "third-day" } },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "third-day" }, "contains": { "displays": { "contains": { "overview-in-a-start": { "of": "lead-plant/displays/overview-in-a-start" } } } } },
     "events": { "of": "lead-plant/events" },
     "engine-desk": { "of": "tools/desk" },
     "moments": { "of": "tools/moments", "parameters": { "role": "engine-desk" }, "contains": { "speed": { "of": "tools/moments/speed" } } },
@@ -40,7 +40,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "The reactor was tripped by hand three days ago, for an exercise, and nothing is broken. Decay heat keeps the lead at about 400 °C. Your task is to bring the unit back to power. If anything looks wrong on the way, the way back is always the same: Reactor trip. Press LFR-01 beside \"Look at\" to open the card of the unit. The display \"Overview in a start\" stands in \"LFR-01 Displays\", under \"Displays and procedures\". Time stands at the start: when you are ready, set Speed at the top to × 1.",
+            "say": "The reactor was tripped by hand three days ago, for an exercise, and nothing is broken. Decay heat keeps the lead at about 400 °C. Your task is to bring the unit back to power. If anything looks wrong on the way, the way back is always the same: Reactor trip. Press LFR-01 beside \"Look at\" to open the card of the unit. The display \"Overview in a start\" stands open in place of the map; more are in \"LFR-01 Displays\", under \"Displays and procedures\". Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../unit"]
           }
         },

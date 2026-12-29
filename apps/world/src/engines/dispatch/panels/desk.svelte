@@ -47,6 +47,6 @@
 <style>
   .desk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; align-items: start; min-width: 0; font-size: 13px; }
   .counts { grid-column: 1 / -1; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  section { min-width: 0; } details { margin-top: 6px; } p { margin: 0 0 4px; } h2 { margin: 0 0 6px; font-size: 14px; } h3 { margin: 8px 0 4px; font-size: 13px; } h3:first-child { margin-top: 0; } ol, .units { max-height: 320px; overflow: auto; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+  section { min-width: 0; } details { margin-top: 6px; } p { margin: 0 0 4px; } h2 { margin: 0 0 6px; font-size: 14px; } h3 { margin: 8px 0 4px; font-size: 13px; } h3:first-child { margin-top: 0; } ol { max-height: 320px; overflow: auto; } ol, ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
   .site { display: grid; gap: 4px; margin-bottom: 8px; } li button { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; min-height: 32px; text-align: left; white-space: normal; overflow-wrap: anywhere; } li button > * { min-width: 0; } .late { color: var(--wrong); font-weight: 600; } .new { padding: 0 6px; border-radius: 8px; background: var(--text); color: var(--panel); font-weight: 600; } span { font-variant-numeric: tabular-nums; } .chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 </style>

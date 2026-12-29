@@ -36,6 +36,17 @@ test('an agent sees the definitions for all, its own, and those that are for it 
   expect(await names('one', { name: 'session/abc/d' })).toBe('name')
 })
 
+test('what a kept session is of is told by its number also after people wrote it anew, so that its page draws it as before (74)', async () => {
+  const at = (): ReturnType<typeof definitionsOnDisk> => definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
+  await (await at()).write(kept('session/abc'))
+  await place.write('said/try/lamp.json', JSON.stringify({ ...JSON.parse(LAMP), means: 'A lamp that dims.' }))
+  const definitions = await at(), look = (name: string) => lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name }, 9)
+  expect([await look('try/lamp#1'), await look('try/lamp')]).toMatchObject([{ done: true, seen: { name: 'try/lamp#1', means: 'A lamp.' } }, { done: true, seen: { name: 'try/lamp#2', means: 'A lamp that dims.' } }])
+  // A list names those of today alone, and a number that nothing holds is none.
+  expect(await look('try')).toMatchObject({ seen: [{ name: 'try/lamp#2' }] })
+  expect(await look('try/lamp#7')).toMatchObject({ done: false, because: 'name' })
+})
+
 test('a look at what one kept leaves out what is for an engine alone, however far in, and says so; a start has it all the same (39)', async () => {
   const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, ...more }))
   await say('try/unit', { variables: { flow: { is: 0, means: 'm' }, carried: { sort: 'data', for: ['engine'], means: 'm' } } })

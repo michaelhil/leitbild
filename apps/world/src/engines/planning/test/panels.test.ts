@@ -32,7 +32,7 @@ const seeing = async (session: Session) => {
 /** The words the panel shows with these. */
 const wordsOf = async ({ seen: { all, definitions }, schedule }: Awaited<ReturnType<typeof seeing>>, more: Partial<PanelGiven> = {}): Promise<string> => {
   const definition = definitions.get(schedule.of!)!, { default: Drawn } = await import('../panels/work-schedule.svelte') as { default: Parameters<typeof render>[0] }
-  const given: PanelGiven = { all, definitions, lines: [], time: 0, date: new Date(START).toISOString(), broken: undefined, may: () => true, request: async () => ({ done: true }), hold: () => ({ change: () => undefined, close: () => undefined }), choose: () => undefined,
+  const given: PanelGiven = { all, definitions, lines: [], time: 0, date: new Date(START).toISOString(), broken: undefined, may: () => true, request: async () => ({ done: true }), ask: async () => ({ done: true }), hold: () => ({ change: () => undefined, close: () => undefined }), choose: () => undefined,
     isOpened: () => false, opens: () => undefined, held: schedule, definition, visual: definition.visuals!.panel!, follows: {}, ...more }
   return render(Drawn, { props: given as never }).body.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 }
@@ -64,7 +64,7 @@ test('the option that is shown stands over time by crew and by item, with the sh
   expect(byCrew.axis.days.map(day => day.label)).toEqual(['Wed 18 Nov', 'Thu 19 Nov'])
   expect(goalsIn(seen, schedule)).toEqual(['least late', 'least cost', 'finished first'])
   expect(optionsOf(seen, schedule)).toMatchObject([{ recommended: true, shown: true, is: 'fits', cost: '24,000 NOK', finishes: 'Wed 18 Nov 20:00' }, { label: 'With nobody more', recommended: false, shown: false, is: 'fits', cost: '0 NOK' }])
-  expect(optionsOf(seen, schedule).map(one => one.best)).toEqual(['The best found in 5 seconds.', 'The best found in 5 seconds.'])
+  expect(optionsOf(seen, schedule).map(one => one.best)).toEqual(['The best that was found in the time allowed.', 'The best that was found in the time allowed.'])
   const picked = pickedIn(seen, schedule, '/schedule/tasks/restore')!
   expect(picked.late).toBeUndefined()
   expect(picked.after.map(one => one.name)).toContain('/schedule/tasks/ready-to-test')
@@ -79,10 +79,12 @@ test('the option that is shown stands over time by crew and by item, with the sh
 
 test('the panel shows two options beside each other after one working out, and what can be tried; an answer names tasks that can be pressed', async () => {
   const { session, act } = await begin()
-  expect(await wordsOf(await seeing(session))).toContain('No option yet')
+  // Where there is none yet, the button that brings some stands there, once; and who may only look is offered none.
+  expect(await wordsOf(await seeing(session))).toMatch(/^(?!.*Work out.*Work out).*No option yet\. Work out/)
+  expect(await wordsOf(await seeing(session), { may: () => false })).not.toContain('Work out')
   await act('/schedule', 'work out')
   const now = await seeing(session), { seen, schedule } = now, words = await wordsOf(now)
-  for (const says of ['As the schedule stands', 'With nobody more', '24,000 NOK', 'The best found in 5 seconds.', 'What if …', 'Can it be done?', 'What becomes of it?']) expect(words).toContain(says)
+  for (const says of ['As the schedule stands', 'With nobody more', '24,000 NOK', 'The best that was found in the time allowed.', 'What if …', 'Can it be done?', 'What becomes of it?']) expect(words).toContain(says)
   // The comparison comes before the picture.
   expect(words.indexOf('With nobody more')).toBeLessThan(words.indexOf('By item'))
   // Whoever may only look is offered nothing to try.

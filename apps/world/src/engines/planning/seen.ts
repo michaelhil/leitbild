@@ -114,7 +114,7 @@ export const optionsOf = (seen: Seen, schedule: Held): readonly OptionSeen[] => 
     name, label: text(is.label) ?? labelOf(seen, name), is: String(is.is), recommended: is.recommended === true, shown: schedule.variables?.shown === name, old: is['still holds'] === false,
     finishes: typeof is.finishes === 'string' ? say(is.finishes) : '–', cost: typeof is.cost === 'number' ? `${is.cost.toLocaleString('en-GB')} ${currency}` : '–', buys: (is.buys as readonly string[] | undefined ?? []).map(one => labelOf(seen, one)).join(', ') || 'nothing',
     says: String(is.says ?? ''), notes: (is.notes as readonly string[] | undefined) ?? [], late: listIn<Told>(is.tasks).flatMap(row => (row['hours late'] === undefined ? [] : [`${labelOf(seen, row.task)} is ${inHours(row['hours late'])} late.`])),
-    best: is.is === 'fits' && typeof is['looked for'] === 'number' ? `The best found in ${is['looked for']} seconds.` : undefined, requested: (is['requested with'] ?? undefined) as Named<Data> | undefined, heldAs: text(is['held as']), heldNote: text(is['held note']),
+    best: is.is === 'fits' && typeof is['looked for'] === 'number' ? 'The best that was found in the time allowed.' : undefined, requested: (is['requested with'] ?? undefined) as Named<Data> | undefined, heldAs: text(is['held as']), heldNote: text(is['held note']),
   }))
 }
 
