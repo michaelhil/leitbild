@@ -40,8 +40,14 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
   map.on('click', ({ originalEvent: { target }, lngLat }) => { if (!(target instanceof Element && target.closest('button') !== null)) given.pressed?.(rounded(lngLat)) })
   const opensAt: ScenarioMap['opensAt'] = ({ lon, lat, up }) => {
     opened = true
-    map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, given.element.clientHeight) }) })
+    // A narrow map, as beside a panel, shows as much ground across as one that is a little wider than high.
+    lay = () => { const { clientHeight, clientWidth } = given.element; map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, Math.min(clientHeight, clientWidth / 1.2)) }) }) }
+    lay()
   }
+  /** What it was opened over last, as long as nobody moved it: when a panel takes room from the map, that is still seen. */
+  let lay: (() => void) | undefined
+  map.on('movestart', event => { if ('originalEvent' in event && event.originalEvent !== undefined) lay = undefined })
+  map.on('resize', () => { if (given.element.clientWidth > 0 && given.element.clientHeight > 0) lay?.() })
   /** What is many and alike is dots (crowd.ts). Come nearer, and there are few enough in sight to be drawn whole again. */
   const crowd = (): void => {
     // What has no form as a dot, a lamp beside a line, is small as it is and does not count.
