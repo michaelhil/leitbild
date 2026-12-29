@@ -86,6 +86,9 @@ export const isNumber = (x: unknown): x is number => typeof x === 'number' && Nu
 export const text = held(x => typeof x === 'string' && x !== '', 'is not a text', '')
 export const number = held(isNumber, 'is not a number', 0)
 export const notBelow0 = held(x => isNumber(x) && x >= 0, 'is not a number of 0 or more', 0)
+/** Seconds from the beginning of a session. So far, about 31 years, a time and the next step after it are two numbers in every engine. */
+const LATEST = 1_000_000_000
+export const seconds = held(x => isNumber(x) && x >= 0 && x <= LATEST, `is not a number of 0 or more, and ${LATEST} at most`, 0)
 /** The number of a line, or a count: 0, 1, 2 and so on. */
 export const whole = held(x => Number.isInteger(x) && (x as number) >= 0, 'is not a whole number of 0 or more', 0)
 /** A name of the form that may not stand here, with the reason. */

@@ -1,8 +1,15 @@
 // A vessel that begins as its variables say, and not as its engine left it: a scenario may say where it is, how fast it goes and
 // what it does (12, 16), and so may a request. What cannot be sailed on from is refused with the reason: nothing said is passed over.
-import { ahead, type At, begins, berthOf, compass, bearing, giveBack, KNOT, range, toLocal, topKnots, turnTo, under, type Voyage } from '@leitbild/sea'
+import { ahead, type At, begins, berthOf, compass, bearing, giveBack, KNOT, MOST_WORK, range, toLocal, topKnots, turnTo, under, type Voyage, type Work } from '@leitbild/sea'
 import type { Data, Named, ReadComponent } from '@leitbild/scenario'
 import type { Sailing } from './route.ts'
+
+/** Gives a vessel back to itself, and takes what that was of work from what all vessels have together. One that is begun is worked out to its end. */
+export const backBy = ({ f, route }: Sailing, v: Voyage, ways: Work): Voyage | string => {
+  const own = { left: MOST_WORK }, back = giveBack(f, route, v, own)
+  ways.left -= MOST_WORK - own.left
+  return back
+}
 
 /** What of a vessel is worked out from the rest, and never the other way round. */
 const FOLLOWS = ['to go', 'there at', 'next point']
@@ -17,7 +24,8 @@ const offLeg = (p: At, a: At, b: At): number => {
 type Leg = { readonly at: number; readonly way: 1 | -1; readonly towards: number; readonly off: number; readonly berth: string }
 
 /** `said`: the names of the variables that say it, and `anew`: it has no voyage it was on before, so all else is as its definition has it. */
-export const begunFrom = ({ f, origin, route, berths }: Sailing, { variables, at: put, where }: ReadComponent, said: ReadonlySet<string>, anew: boolean, time: number): Voyage => {
+export const begunFrom = (sailing: Sailing, { variables, at: put, where }: ReadComponent, said: ReadonlySet<string>, anew: boolean, time: number, ways: Work): Voyage => {
+  const { f, origin, route, berths } = sailing
   const number = (name: string): number | undefined => (typeof variables[name] === 'number' ? variables[name] : undefined)
   const { does = 'lies', berth, waits = 'no' } = variables, speed = (number('speed') ?? 0) * KNOT, moved = variables.at as { readonly turn?: number } | null | undefined
   const isPlaced = moved != null || put !== undefined, turned = !isPlaced || (anew || said.has('at')) && (moved ?? put)?.turn === undefined ? undefined : compass(360 - (where?.turn ?? 0))
@@ -68,7 +76,8 @@ export const begunFrom = ({ f, origin, route, berths }: Sailing, { variables, at
     if (knots < 0 || knots * KNOT > f.top + 1e-6) throw new Error(`its ordered speed is said as ${knots} knots, and it sails between 0 and ${topKnots(f)}`)
     return { ...v, m: { ...m, ordered: { course: compass(ends === 1 ? course : course + 180), speed: ends * knots * KNOT || 0 } } }
   }
-  const sails = giveBack(f, route, v)
+  if (ways.left <= 0) throw new Error('too many vessels begin on the water at once. Let some begin at a berth, or take them in one after another')
+  const sails = backBy(sailing, v, ways)
   if (typeof sails === 'string') throw new Error(`it cannot begin where it is said to be. ${sails}`)
   return waits === 'here' || waits === 'berth' ? { ...sails, waits } : sails
 }

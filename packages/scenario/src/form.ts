@@ -3,7 +3,7 @@
 // the names an author gives, and no check here reads a name inside them.
 
 import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
-  notBelow0, number, oneOf, orNull, refuse, shape, text, under, whole, wrong, yes } from './data.ts'
+  notBelow0, number, oneOf, orNull, refuse, seconds, shape, text, under, whole, wrong, yes } from './data.ts'
 import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
   readDefinitionName } from './names.ts'
 import { type ActionSpec, type Spec, action, spec, specKept, specForAll } from './spec.ts'
@@ -172,7 +172,7 @@ const date = held(x => typeof x === 'string' && DATE.test(x), 'is not a day and 
 export const whenLeft = shape<WhenLeft>({ it: oneOf('rests', 'runs on', 'ends'), after: notBelow0 }, ['it'])
 export const allNoneOrSeconds: Check<'all' | 'none' | number> = either(x => typeof x === 'number', notBelow0, oneOf('all', 'none'))
 const limits = shape<Limits>(Object.fromEntries(LIMITS.map(name => [name, notBelow0])))
-const sessionNames = { time: notBelow0, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
+const sessionNames = { time: seconds, speed: notBelow0, date, 'when left': whenLeft, 'keep writes': allNoneOrSeconds, limits }
 const sessionBySession = { 'goes on': oneOf<false>(false), 'started by': agent, 'runs at': notBelow0, 'first line': whole, 'last line': whole, 'goes back to': listOf(notBelow0), 'goes forward to': notBelow0 }
 export const sessionIn = (bySession: boolean): Shape<SessionForm> => shape<SessionForm>({ ...sessionNames, ...(bySession ? sessionBySession : {}) })
 

@@ -1,6 +1,7 @@
 // The fires with real units at them. No engine imports another; this test starts a session with several, as a server does.
 import { expect, test } from 'bun:test'
-import { checkEngine, type Data, type Named } from '@leitbild/scenario'
+import { AT_ONCE } from '../engine.ts'
+import { checkEngine, type Data, type Named, startSession } from '@leitbild/scenario'
 import { ENGINES } from '../../../scenarios/test/engines.ts'
 import { definitions, scenario, start } from '../../dispatch/test/tried.ts'
 
@@ -86,4 +87,47 @@ test('fire-desk kept while two units are on their way to a fire goes on as it wa
   // A log taken in while it runs names its first whole line by a number of the session, and a session started without the lines counts anew: both are right.
   expect(await checkEngine({ definitions: definitions(), code: ENGINES, scenario: 'fire-desk', 'kept at': 700, further: 200, tolerance: { 'whole from': Infinity },
     requests: [{ time: 260, component: CALL, action: 'send', with: { units: ['/exercise/town/engine-1', '/exercise/town/engine-2'] } }] })).toEqual([])
+}, 20_000)
+test('a fire has burnt for a day at most when it is lit, whatever a definition of its own says, and goes on from what was kept a day ago at most', async () => {
+  const lit = (fire: Named<Data>, kept?: Data, of = 'fire/fire') => scenario({ calls: { of: 'dispatch/calls', contains: { bin: { of: 'fire-desk/bin-behind-the-shop-call', at, parameters: { priority: 'P1' } } } },
+    fires: { of: 'fire/fires', ...(kept === undefined ? {} : { variables: { kept } }), contains: { bin: { of, at, parameters: { call: '../calls/bin', burns: 'house', ...fire } } } } })
+  for (const time of [-1, 86_401, 1e12]) await expect(start(lit({ 'burning-for': time }), '/desk', ENGINES)).rejects.toThrow('outside its limits: it is at least 0 and at most 86400 s')
+  const { act, look } = await start(lit({ 'burning-for': 60 }), '/desk', ENGINES)
+  expect(await act('/fires/bin', 'set', { parameters: { 'burning-for': 1e12 } })).toMatchObject({ done: false, because: 'data' })
+  expect((await look('/')).faults).toBeUndefined()
+  const longer = { form: 'definition/1', name: 'long-fire', means: 'A fire that says other limits.', of: 'fire/fire', parameters: { 'burning-for': { means: 'How long.', unit: 's', is: 1e12, limits: [0, 1e13] } } } as const
+  const stands = async (said: ReturnType<typeof lit>): Promise<string> => {
+    const { answer } = await startSession({ definitions: definitions(said, longer as never), code: ENGINES, name: 'one', by: 'person one', scenario: 'tried' })
+    return JSON.stringify((answer as { readonly faults?: unknown }).faults ?? 'none')
+  }
+  expect(await stands(lit({}, undefined, 'long-fire'))).toContain('is from 0 to 86400 seconds, a day')
+  expect(await stands(lit({ 'burning-for': 60 }, { atS: -86_401, fires: {} }))).toContain('what was kept of its fires is of more than a day ago')
+  expect(await stands(lit({ 'burning-for': 60 }, { atS: 'long ago', fires: {} }))).toContain('more than a day ago')
+  expect(await stands(lit({ 'burning-for': 60 }, { atS: 0, fires: {} }))).toBe('"none"')
+})
+test('many fires that have burnt for long are refused together, before any of them is worked out; once time has passed there is room for the next', async () => {
+  const many = (count: number, burntFor: number, kept?: Data) => { const names = Array.from({ length: count }, (_, i) => `n${i}`)
+    return scenario({ calls: { of: 'dispatch/calls', contains: Object.fromEntries([...names, 'next'].map(name => [name, { of: 'fire-desk/bin-behind-the-shop-call', at, parameters: { priority: 'P1' } }])) },
+      fires: { of: 'fire/fires', ...(kept === undefined ? {} : { variables: { kept } }), contains: Object.fromEntries(names.map(name => [name, { of: 'fire/fire', at, parameters: { call: `../calls/${name}`, burns: 'house', 'burning-for': burntFor } }])) } }) }
+  const stands = async (said: ReturnType<typeof many>): Promise<string> => {
+    const { answer } = await startSession({ definitions: definitions(said), code: ENGINES, name: 'one', by: 'person one', scenario: 'tried' })
+    return JSON.stringify((answer as { readonly faults?: unknown }).faults ?? 'none')
+  }
+  const together = 'the fires that are lit at once have burnt for'
+  // Had one been worked out first, it would be refused as burnt out.
+  expect(await stands(many(40, 80_000))).toContain(`${together} 3200000 seconds together, and ${AT_ONCE} are the most`)
+  // Nor does one that says a time below 0 make room for the others.
+  const below = { form: 'definition/1', name: 'fire-below-0', means: 'A fire that says other limits.', of: 'fire/fire', parameters: { 'burning-for': { means: 'How long.', unit: 's', is: -1e9, limits: [-1e9, 0] } } } as const
+  const mixed = many(40, 80_000), { answer } = await startSession({ definitions: definitions({ ...mixed, contains: { ...mixed.contains, fires: { of: 'fire/fires', contains: { ...mixed.contains!.fires!.contains, last: { of: 'fire-below-0', at, parameters: { call: '../calls/next', burns: 'house' } } } } } }, below as never), code: ENGINES, name: 'one', by: 'person one', scenario: 'tried' })
+  expect(JSON.stringify(answer)).toContain('/fires/last: \\"burning-for\\" is from 0 to 86400 seconds')
+  // Fires that go on from what was kept of them count for the seconds since then.
+  const were = { atS: -80_000, fires: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`/fires/n${i}`, {}])) }
+  expect(await stands(many(40, 0, were))).toContain(`${together} 3200000 seconds`)
+  const { act, look, session } = await start(many(825, 3_600), '/desk', ENGINES)
+  expect((await look('/')).faults).toBeUndefined()
+  const next = (burntFor: number) => act('/fires', 'take in', { name: 'next', of: 'fire/fire', at, parameters: { call: '/calls/next', burns: 'house', 'burning-for': burntFor } })
+  expect(await next(80_000)).toMatchObject({ done: false, why: expect.stringContaining(together) })
+  await session.pass(1)
+  expect(await next(80_000)).toMatchObject({ done: false, why: expect.stringContaining('has burnt out') })
+  expect(await next(3_600)).toMatchObject({ done: true })
 }, 20_000)
