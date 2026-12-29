@@ -39,7 +39,7 @@ test('the card of a call and of a unit show what was done by what is so now, and
 test('the list of contacts names the side of each in words beside its colour, and says of one that is not known that its side is not known', async () => {
   const { default: List } = await import('../Contacts.svelte') as { default: Parameters<typeof render>[0] }, said = saidByDispatch({ all: new Map(), definitions: new Map() })
   const contacts: readonly Contact[] = [{ number: 1, label: 'Contact 1', is: 'contact', 'seen at': 0 }, { number: 2, label: 'Contact 2 · Red', is: 'identified', what: 'red tank', side: 'Red', 'side colour': '#dc2626', 'seen at': 595 }]
-  const drawn = (all: readonly Contact[]): string => render(List, { props: { contacts: all, said, time: 600 } }).body
+  const drawn = (all: readonly Contact[]): string => render(List, { props: { contacts: all, said, time: 600 } as never }).body
   expect(drawn(contacts)).toMatch(/Contact 1[\s\S]*side not known[\s\S]*Contact 2[\s\S]*#dc2626[\s\S]*Red/)
   expect(drawn([])).toContain('Nothing found yet')
 })

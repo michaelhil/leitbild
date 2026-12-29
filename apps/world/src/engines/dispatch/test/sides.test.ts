@@ -83,8 +83,12 @@ test('a desk of halden-border sees its own calls, and nothing it can look at or 
         const asked = await act(`${group}/${unit}`, 'options', undefined, desk, by), text = JSON.stringify(asked)
         for (const said of not) expect({ unit, said, is: text.includes(said) }).toEqual({ unit, said, is: false })
       }
-      expect(await act(`${units[0]}/${desk === '/civil-desks' ? 'amb-2' : 'blue-recce-2'}`, 'order', { to: [not[0]!] }, desk, by)).toMatchObject({ done: false })
     }
+  }
+  // Tried last, since a desk's own refused request stands among its lines, with the name it gave. The refusal does not say what that call is.
+  for (const { desk, other, units } of APART) {
+    const [name, label] = await callsAt(other), refused = await act(`${units[0]}/${desk === '/civil-desks' ? 'amb-2' : 'blue-recce-2'}`, 'order', { to: [name!] }, desk, by)
+    expect(refused).toMatchObject({ done: false }); expect(JSON.stringify(refused)).not.toContain(label!)
   }
   // The colour of a side goes with its name, on what the desk sees of its own units.
   expect((await look('/blue/ems/amb-2', '/civil-desks', by)).seen).toMatchObject({ variables: { side: 'Blue', 'side colour': '#2563eb' } })
