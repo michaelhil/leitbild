@@ -68,6 +68,8 @@ type Known = {
   runs?: string
   /** How many programs it is about to start: they count before they are there. */
   starting: number
+  /** How many real seconds its last turn in the line of the server took. */
+  took: number
 }
 /** The name an agent keeps under: its own, and for an AI that of the person it comes for (84). */
 const keeperOf = (who: Proven): string => who.for ?? who.name
@@ -101,7 +103,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const inside = insideOf(definitions), whyNot = canRun(inside, given.programs?.hasNot ?? (async ({ file }) => noProgram(file)))
   let stopping = false
   const know = (name: string): Known => {
-    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false, starting: 0 }
+    const one: Known = { name, busy: 0, open: new Set(), writtenAt: now(), keptAt: now(), came: now(), passedTo: now(), passing: false, starting: 0, took: 0 }
     known.set(name, one)
     return one
   }
@@ -115,7 +117,33 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     } catch (failure) { tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`) }
   }
 
-  const realTime: RealTime = { now, after: given.after, 'an engine has': limits.engineHas, 'an engine has to begin': limits.engineHasToBegin }
+  /** One line for the whole server: a message to a session, and a session whose engines request much and that lets others go on, wait in it. One goes on at a
+   *  time, and whatever else the server has to do comes between any two. Whoever's last turn was long lets the quick ones go first: it counts as if it had come
+   *  a hundred times as much later. So it waits where there is more to do than time, and never without end. Those of one session keep their order. */
+  const inLine: { readonly one: Known; readonly came: number; readonly goesOn: () => void }[] = []
+  const place = ({ one, came }: (typeof inLine)[number]): number => came + one.took * 100
+  let isMoving = false, last: { readonly one: Known; readonly began: number } | undefined
+  const moves = (): (() => void) => given.after(0, () => {
+    if (last !== undefined) last.one.took = now() - last.began, last = undefined
+    const next = inLine.reduce<(typeof inLine)[number] | undefined>((first, other) => (first === undefined || place(other) < place(first) ? other : first), undefined)
+    isMoving = next !== undefined
+    if (next === undefined) return
+    inLine.splice(inLine.indexOf(next), 1)
+    last = { one: next.one, began: now() }
+    next.goesOn()
+    moves()
+  })
+  const waitsInLine = (one: Known, goesOn: () => void): void => { inLine.push({ one, came: now(), goesOn }); if (!isMoving) isMoving = true, moves() }
+  /** Real time as one session is given it. `pauses`: called when it lets others go on. */
+  const realTimeFor = (one: Known, pauses: () => void): RealTime => ({
+    now, 'an engine has': limits.engineHas, 'an engine has to begin': limits.engineHasToBegin,
+    after: (seconds, does) => {
+      if (seconds > 0) return given.after(seconds, does)
+      let isCalled = true
+      pauses(), waitsInLine(one, () => { if (isCalled) does() })
+      return () => { isCalled = false }
+    },
+  })
   /** What sessions kept by themselves goes, the oldest first, where all of it is more than this server holds. */
   const letGo = async (): Promise<void> => {
     for (const name of definitions.above(limits.keptBytes)) {
@@ -201,15 +229,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return stuck.length > 0
   }
   const begin = (one: Known, who: Proven, scenario: string, isNew = false): ReturnType<typeof startSession> => {
-    const began = lastBegan.then(async () => { const full = await tooMany(one, scenario), not = full !== undefined && isNew && await giveWay() ? await tooMany(one, scenario) : full; return not === undefined ? beginNow(one, who, scenario).finally(() => takes.hasBegun(one.name)) : { answer: not } })
-    lastBegan = began.catch(() => undefined)
+    // Once it lets others go on all its engines have started and its memory is in use: what they request then holds up the start of no other.
+    let isThere = (): void => undefined
+    const there = new Promise<void>(tell => { isThere = tell }), began = lastBegan.then(async () => { const full = await tooMany(one, scenario), not = full !== undefined && isNew && await giveWay() ? await tooMany(one, scenario) : full; return not === undefined ? beginNow(one, who, scenario, isThere).finally(() => takes.hasBegun(one.name)) : { answer: not } })
+    lastBegan = Promise.race([began.catch(() => undefined), there])
     return began
   }
-  const beginNow = async (one: Known, who: Proven, scenario: string): ReturnType<typeof startSession> => {
+  const beginNow = async (one: Known, who: Proven, scenario: string, isThere: () => void): ReturnType<typeof startSession> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTime,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one, isThere),
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
@@ -260,6 +290,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
       const session = await heldOf(one, who)
+      await new Promise<void>(goesOn => waitsInLine(one, goesOn))
       if (isBack(sent)) await keepWhereItIs(one, session, who, sent.from)
       const answer = await session.send(toPackage(who), sent, told, until)
       // From then on the later times stay for `keptApart` real seconds: at any speed a person has those to go forward again (76).

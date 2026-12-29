@@ -1,6 +1,7 @@
 // The prepared scenarios, each with the code of every engine.
 
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { Definition } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { ENGINES } from './test/engines.ts'
@@ -43,6 +44,26 @@ test('whoever takes a role that has a panel of its own sees it: the role sees it
   }
   for (const one of people.values()) walk(one.contains, one.name)
   expect(blind).toEqual([])
+})
+
+test('no prepared scenario requests that its session starts again: not in a definition, not in a file of an engine, and not in the code of one', async () => {
+  const again: string[] = []
+  let requests = 0
+  /** Whatever says an action and what is sent with it, wherever it stands. */
+  const walk = (x: unknown, file: string): void => {
+    if (typeof x !== 'object' || x === null) return
+    const { action, component, with: sent } = x as { readonly action?: unknown; readonly component?: unknown; readonly with?: { readonly of?: unknown } }
+    if (typeof action === 'string') requests += 1
+    if (action === 'set' && sent?.of !== undefined) again.push(`${file}: ${String(component)}`)
+    for (const inner of Object.values(x)) walk(inner, file)
+  }
+  const source = join(import.meta.dir, '..')
+  for (const place of ['engines', 'scenarios']) for await (const file of new Bun.Glob(`${place}/**/*.json`).scan({ cwd: source })) walk(await Bun.file(join(source, file)).json(), file)
+  expect(requests).toBeGreaterThan(50)
+  // An engine's code writes what it requests: a set of a component names what it is to be, or only what is other in it.
+  for await (const file of new Bun.Glob('engines/**/*.ts').scan({ cwd: source })) if (!/test/.test(file))
+    for (const [said] of (await Bun.file(join(source, file)).text()).matchAll(/action: 'set'.*/g)) if (/with: \{ of\b/.test(said)) again.push(`${file}: ${said}`)
+  expect(again).toEqual([])
 })
 
 // Every other one starts where it is run to its end, here or in the two files named below.
