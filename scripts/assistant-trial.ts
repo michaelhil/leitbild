@@ -21,7 +21,7 @@ import { LIMIT, countsMoney } from './assistant-trial/counter.ts'
 import { realModel, scriptedModel } from './assistant-trial/models.ts'
 import { QUESTIONS } from './assistant-trial/questions.ts'
 import { pageOf } from './assistant-trial/result.ts'
-import { files, linesIn, run, toAsk, writePage } from './assistant-trial/run.ts'
+import { atOnceIn, files, linesIn, run, toAsk, writePage } from './assistant-trial/run.ts'
 
 const main = async (): Promise<void> => {
   const { values: said } = parseArgs({
@@ -60,7 +60,7 @@ const main = async (): Promise<void> => {
     tell(`${asks.length} questions to ${isReal ? `${DEFAULT_MODEL_ID}, effort ${DEFAULT_REASONING_EFFORT}` : 'a script'}; at most ${limit} dollars, ${(counter.money().spent).toFixed(4)} of them spent before`)
     const ended = await run({ out, asks, counter, model, until: stopped.signal, stops, tell })
     process.off('SIGINT', interrupts)
-    await writePage(out, pageOf({ lines: await linesIn(at.lines), money: counter.money(), ended, model: DEFAULT_MODEL_ID, questions: QUESTIONS }))
+    await writePage(out, pageOf({ lines: await linesIn(at.lines), money: counter.money(), ended, model: DEFAULT_MODEL_ID, questions: QUESTIONS, atOnce: await atOnceIn(at.atOnce) }))
     tell(`${ended === undefined ? 'All asked' : `Ended early: ${ended}`}. ${counter.money().spent.toFixed(4)} dollars${isReal ? '' : ' of the script, which cost nothing'}. Read ${at.page}`)
     if (ended !== undefined) process.exitCode = 1
   } finally { model.stop() }

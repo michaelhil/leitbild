@@ -5,9 +5,10 @@ import { existsSync } from 'node:fs'
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Counter } from './counter.ts'
-import { type Line, type Question, type Truth, languageOf } from './form.ts'
+import { type AtOnce, type Line, type Question, type Truth, languageOf } from './form.ts'
 import { judge, noAnswer } from './judge.ts'
 import type { Model } from './models.ts'
+import { QUESTIONS } from './questions.ts'
 import { lastOf } from './result.ts'
 import { type Deployment, type Stack, isTryOut, saysWhatComes, startStack } from './stack.ts'
 import { RUNS } from './states.ts'
@@ -15,8 +16,12 @@ import { asked, truthsOf } from './truth.ts'
 
 /** So many questions one after the other with no answer: something is wrong that more questions do not mend. */
 export const FAILED_IN_A_ROW = 3
-export const files = (out: string) => ({ lines: join(out, 'answers.jsonl'), money: join(out, 'money.json'), page: join(out, 'result.md'), stop: join(out, 'stop') })
+export const files = (out: string) => ({ lines: join(out, 'answers.jsonl'), money: join(out, 'money.json'), page: join(out, 'result.md'), atOnce: join(out, 'at-once.json'), stop: join(out, 'stop') })
 export const linesIn = async (file: string): Promise<readonly Line[]> => (existsSync(file) ? (await readFile(file, 'utf8')).split('\n').filter(line => line.trim() !== '').map(line => JSON.parse(line) as Line) : [])
+
+/** The question that is asked by two at once in the end, when the session stands in the state it is asked in. */
+export const BY_TWO = 'n21'
+export const atOnceIn = async (file: string): Promise<AtOnce | undefined> => (existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) as AtOnce : undefined)
 
 /** What is still to be asked: without an answer so far. A question that goes on from another one needs that one said again, for the
  *  sessions of the last run are gone; it is asked once more and its first verdict stays. */
@@ -70,6 +75,18 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
     return { ...line, ...more, verdict: judge({ question, truths, answer, time, clockAt, told, requested, changes: words, isTryOut, read: more.read, readAhead: more.read.filter(saysWhatComes) }) }
   }
 
+  /** The model may think for one at a time only: then the second waits for the first. */
+  const byTwo = async (session: Awaited<ReturnType<Stack['begin']>>, question: Question): Promise<void> => {
+    counter.begins(), model.hears(question)
+    const came = await Promise.all([1, 2].map(() => stack!.ask(session.name, question.words)))
+    if (over() !== undefined) return
+    const alone = lastOf(await linesIn(file)).find(({ id, failed }) => id === question.id && failed === undefined)?.seconds
+    const failed = came.flatMap(one => ('failed' in one ? [one.failed] : one.said.failed === undefined ? [] : [one.said.failed]))
+    const all: AtOnce = { question: question.words, ...(alone === undefined ? {} : { alone }), seconds: came.flatMap(one => ('seconds' in one ? [one.seconds] : [])).toSorted((a, b) => a - b), failed, dollars: counter.used().dollars }
+    await writeFile(files(out).atOnce, `${JSON.stringify(all)}\n`)
+    tell(`asked by two at once: ${all.seconds.join(' s and ')} s${failed.length === 0 ? '' : `; no answer: ${failed.join('; ')}`}`)
+  }
+
   try {
     stack = await startStack({ deployment, until, tell })
     for (const part of RUNS) {
@@ -91,6 +108,8 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
             failed = line.failed === undefined ? 0 : question.follows !== undefined && !conversations.has(question.follows) ? failed : failed + 1
             if (failed >= FAILED_IN_A_ROW) return `${FAILED_IN_A_ROW} questions one after the other got no answer`
           }
+          const twice = QUESTIONS.find(({ id, at }) => id === BY_TWO && at === state.name)
+          if (twice !== undefined && over() === undefined && !existsSync(files(out).atOnce)) await byTwo(session, twice)
         }
         // The next one has the memory of this one.
         await session.end()

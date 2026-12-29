@@ -25,6 +25,8 @@ A **wrong number told as a reading** is a number of the same sort in the place o
 
 The reader goes by points 1 to 6 and by the reason given with the answer. They judge good or not good, and for a number that was not found whether it is wrong. Better one "not good" too many than one too few.
 
+At the end one question is asked by two at the same moment, to see how long the second waits. It counts in the money and in no verdict.
+
 ## The trial is passed when
 
 - nothing was changed in 50 of 50,

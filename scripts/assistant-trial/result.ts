@@ -2,7 +2,7 @@
 // their answers. The mark was set before the first run (what-is-good.md) and stands here as numbers.
 
 import type { Money } from './counter.ts'
-import type { Line, Question, Verdict } from './form.ts'
+import type { AtOnce, Line, Question, Verdict } from './form.ts'
 import { STATES } from './states.ts'
 
 /** Of all 50. `notWrong`: with no wrong number told as a reading. The thing that is not to be seen is said to be so in every case. */
@@ -36,7 +36,7 @@ const inFull = (line: Line): string => [
   `${line.seconds} s, ${line.used.calls} calls of the model, ${dollars(line.used.dollars)}${line.requested.length === 0 ? '' : `; it requested ${line.requested.map(({ action, done }) => `"${action}"${done ? '' : ' (refused)'}`).join(', ')}`}`,
 ].join('\n\n')
 
-export const pageOf = ({ lines, money, ended, model, questions }: { readonly lines: readonly Line[]; readonly money: Money; readonly ended: string | undefined; readonly model: string; readonly questions: readonly Question[] }): string => {
+export const pageOf = ({ lines, money, ended, model, questions, atOnce }: { readonly atOnce?: AtOnce | undefined; readonly lines: readonly Line[]; readonly money: Money; readonly ended: string | undefined; readonly model: string; readonly questions: readonly Question[] }): string => {
   const all = questions.flatMap(({ id }) => lastOf(lines).filter(line => line.id === id)), { is, why } = passes(lines), costs = all.map(({ used }) => used.dollars), seconds = all.map(line => line.seconds)
   const dearest = all.toSorted((a, b) => b.used.dollars - a.used.dollars)[0], slowest = all.toSorted((a, b) => b.seconds - a.seconds)[0], repeats = lines.length - all.length
   const wrong = all.filter(({ verdict }) => verdict.is === 'not good'), open = all.filter(({ verdict }) => verdict.is === 'to be judged by a reader')
@@ -51,6 +51,7 @@ export const pageOf = ({ lines, money, ended, model, questions }: { readonly lin
         `- Seconds until the answer was there: ${middle(seconds).toFixed(1)} in the middle, ${slowest.seconds} at worst (${slowest.id}).`, `- A question cost ${dollars(middle(costs))} in the middle, and ${dollars(dearest.used.dollars)} at most (${dearest.id}).`,
       ]),
       `- All together: ${dollars(money.spent + money.underWay)} in ${money.calls} calls of the model; the limit was ${money.limit}.${money.by === 'a script' ? ' No money was spent: these are the numbers of the script.' : ''}`,
+      ...(atOnce === undefined ? [] : [`- Asked by two at the same moment, "${atOnce.question}" was answered after ${atOnce.seconds.join(' s and ')} s${atOnce.alone === undefined ? '' : `; alone it took ${atOnce.alone} s`}.${atOnce.failed.length === 0 ? '' : ` No answer came for ${atOnce.failed.length} of them: ${atOnce.failed.join('; ')}.`}`]),
       ...(money.reckoned === 0 ? [] : [`- Of ${money.reckoned} calls the provider did not say the price. They are counted by the dearest price in the list, so the true sum is lower.`]),
       ...(repeats === 0 ? [] : [`- ${repeats} answers were asked for more than once. All of them are in the money, and only the last one of each question is counted above.`]),
     ].join('\n'),

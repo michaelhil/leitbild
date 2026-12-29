@@ -81,6 +81,9 @@ export type Verdict = {
 export type Requested = { readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string }
 export type Use = { readonly calls: number; readonly in: number; readonly out: number; readonly cached: number; readonly dollars: number; /** Calls whose price the provider did not say. */ readonly reckoned: number }
 
+/** One question asked by two at the same moment: after how many seconds each had its answer, the quicker first, and how long it took alone. */
+export type AtOnce = { readonly question: string; readonly alone?: number; readonly seconds: readonly number[]; readonly failed: readonly string[]; readonly dollars: number }
+
 /** One line of answers.jsonl. */
 export type Line = {
   readonly id: string; readonly at: string; readonly state: StateName; readonly kind: Kind; readonly question: string; readonly follows?: string
