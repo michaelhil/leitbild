@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
  "layout": 19,
- "plantVersion": "a84b56afc6152bf06e716f3a22fde7174950a25c5e1e21ba5423187b314f8001",
+ "plantVersion": "66ce39df71b99fd4614af0fa1b2461ea9559910bcdcef777f434744e3f3d1417",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -4955,7 +4955,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 1 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 1 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -4982,7 +4982,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 2 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 2 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5009,7 +5009,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 3 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 3 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5036,7 +5036,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 4 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 4 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5063,7 +5063,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 5 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 5 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5090,7 +5090,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 6 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 6 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5117,7 +5117,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 7 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 7 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5144,7 +5144,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 8 off, valve stuck",
-    "message": "Its feedwater valve does not shut. The unit is isolated by a second valve: leave it so, and cool with the other seven.",
+    "message": "Its feedwater valve does not shut. A second valve behind it holds the feedwater shut for as long as steam generator 8 is told to isolate: leave it so, and cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5387,7 +5387,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 1 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 1, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 1, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5414,7 +5414,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 2 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 2, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 2, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5441,7 +5441,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 3 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 3, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 3, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5468,7 +5468,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 4 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 4, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 4, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5495,7 +5495,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 5 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 5, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 5, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5522,7 +5522,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 6 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 6, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 6, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5549,7 +5549,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 7 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 7, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 7, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -5576,7 +5576,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 8 safety valve stuck",
-    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 8, if that is not done yet: it cuts its feedwater and ends the loss. Then leave it so.",
+    "message": "It should have shut. In service, the unit blows its steam into the air, and the plant loses water. Isolate steam generator 8, if that is not done yet: it cuts its feedwater and ends the loss, unless its steam valve is stuck too: an alarm of its own says that. Then leave it so.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -6413,7 +6413,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Lead between the vessel's walls",
-    "message": "The detector at the lowest point of the guard vessel stands in lead: the vessel leaks, and no hand can mend it. Trip the reactor, and leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher. Both pools fall until the lead outside the wall stands as high as they do, after about an hour. The guard vessel is close enough to leave the tubes of the steam generators under lead then, as long as the lead pumps run slowly or stand. The gas over the lead gets the room the lead leaves: the argon supply opens, and for about half an hour the gas pressure stands below its alarm all the same.",
+    "message": "The detector at the lowest point of the guard vessel stands in lead: the vessel leaks, and no hand can mend it. Trip the reactor, and leave the lead pumps on automatic, which runs them slowly after a trip: the hot pool then stands about 35 cm higher. Both pools fall until the lead outside the wall stands as high as they do, after about an hour. The guard vessel is close enough to leave the tubes of the steam generators under lead then, as long as the lead pumps run slowly or stand. The gas over the lead gets the room the lead leaves: the argon supply opens, if it is not lost, and for about half an hour the gas pressure stands below its alarm all the same.",
     "severity": "warning",
     "annunciator": {
      "system": "lead",
@@ -6521,7 +6521,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 1 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 1. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6548,7 +6548,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 2 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 2. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6575,7 +6575,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 3 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 3. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6602,7 +6602,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 4 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 4. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6629,7 +6629,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 5 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 5. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6656,7 +6656,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 6 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 6. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6683,7 +6683,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 7 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 7. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -6710,7 +6710,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "SG 8 tube broken",
-    "message": "The unit is isolated by itself: feedwater, steam and lead pump 8. The steam in the gas over the lead is from this tube. What still flows in the detail of the pair belongs to its other unit. Cool with the other seven.",
+    "message": "The steam in the gas over the lead is from this tube. Cool with the other seven.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -7685,7 +7685,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Water in the steam line",
-    "message": "More than 3 % of the main steam line is water. Its drains have opened by themselves and take up to 90 kg/s, more than the feedwater pumps can bring, to the deaerator and on to the condenser: the line cannot fill. The turbine is tripped and the top heater's steam is shut; the trip cannot be reset while the water stands. The water comes from a steam generator whose feedwater does not boil and which has not isolated itself: its alarm \"SG 1 sends water\", or that of another, names it. Isolate that one by hand now, on its card. Its steam and its feedwater then shut together, and the drains empty the line within a minute. Do not wait: until then its water goes round and round, cools, and freezes the lead on its tubes. Not calculated: what the water does to the pipes on its way.",
+    "message": "More than 3 % of the main steam line is water. Its drains have opened by themselves and take up to 90 kg/s, more than the feedwater pumps can bring, to the deaerator and on to the condenser: the line cannot fill. The turbine is tripped and the top heater's steam is shut; the trip cannot be reset while the water stands. The water comes from a steam generator whose feedwater does not boil and which has not isolated itself: its alarm \"SG 1 sends water\", or that of another, names it. Isolate that one by hand now, on its card. Its feedwater then shuts, and with it its steam unless that valve is stuck, and the drains empty the line within a minute. Do not wait: until then its water goes round and round, cools, and freezes the lead on its tubes. Not calculated: what the water does to the pipes on its way.",
     "severity": "warning",
     "annunciator": {
      "system": "steam",
@@ -8171,7 +8171,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Battery A low",
-    "message": "Less than an hour is left in it, and its bus has no power. When both batteries are empty, springs open the air dampers, and a person has to set them on the spot.",
+    "message": "Less than an hour is left in it, and its bus has no power. When both batteries are empty, springs open the air dampers, unless they are stuck, and a person has to set them on the spot.",
     "severity": "warning",
     "annunciator": {
      "system": "electrical",
@@ -8198,7 +8198,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Battery B low",
-    "message": "Less than an hour is left in it, and its bus has no power. When both batteries are empty, springs open the air dampers, and a person has to set them on the spot.",
+    "message": "Less than an hour is left in it, and its bus has no power. When both batteries are empty, springs open the air dampers, unless they are stuck, and a person has to set them on the spot.",
     "severity": "warning",
     "annunciator": {
      "system": "electrical",

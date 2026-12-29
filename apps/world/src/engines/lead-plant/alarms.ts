@@ -2,7 +2,8 @@
 // them. Which come, what follows from which and when a trip can be reset is the plant's own code, which this file only calls.
 import type { Data, Named } from '@leitbild/scenario'
 import { followsFrom } from './laws/plant/automation.ts'
-import { createProtection, type CompiledPlant, type ProtectionSnapshot, type Rule } from './laws/plant-kit.ts'
+import { saysNow } from './laws/plant/said.ts'
+import { createProtection, type CompiledPlant, type ProtectionSnapshot, type Rule, type VariablePath } from './laws/plant-kit.ts'
 import { followersOf } from './laws/projection.ts'
 import { lfrRuntimeId } from './laws/sim/constants.ts'
 import type { LfrUnit } from './laws/sim/unit.ts'
@@ -24,6 +25,7 @@ export const alarmsOf = (unit: LfrUnit, id: string, secondOf: (elapsedMs: number
   /** From which role each was acknowledged last: the plant's own code does not hold that. */
   const from = new Map(acknowledgedFrom)
   const { instance } = unit, { plant, runtime } = instance
+  const read = (path: string): number => Number(runtime.readVariable(path as VariablePath))
   const acting = () => ({ sceneId: id as never, sourceRuntimeId: lfrRuntimeId, elapsedMs: runtime.elapsedMs() })
   /** Each rule tells one thing, so each has one alarm or trip. */
   const eachOf = (of: ProtectionSnapshot): ReadonlyMap<string, Lifecycle> => new Map([...of.trips, ...of.alarms].map(one => [String(one.ruleId), one]))
@@ -64,7 +66,7 @@ export const alarmsOf = (unit: LfrUnit, id: string, secondOf: (elapsedMs: number
       return new Map([...all].map(([rule, one]) => {
         const came = one.occurrenceCount > 0, acknowledged = !came || one.acknowledged, cause = one.active ? causeOf(rule) : undefined
         return [rule, {
-          standing: one.active, acknowledged, 'acknowledged from': came && acknowledged ? roles.get(rule) ?? null : null, why: came ? one.message : '',
+          standing: one.active, acknowledged, 'acknowledged from': came && acknowledged ? roles.get(rule) ?? null : null, why: came ? saysNow(rule, one.message, read) : '',
           since: one.lastActiveElapsedMs === undefined ? null : secondOf(one.lastActiveElapsedMs),
           'gone at': one.active || one.lastClearedElapsedMs === undefined ? null : secondOf(one.lastClearedElapsedMs),
           times: one.occurrenceCount, 'follows from': cause ?? null, ...(one.kind === 'trip' ? { 'came first': one.active && one.firstOut } : {}),

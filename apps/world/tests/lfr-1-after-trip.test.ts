@@ -260,6 +260,18 @@ test('the link opens the dampers, an alarm says so until a person asks for a pos
   dampers(unit, 40); expect(watched(unit, 5)).toEqual([]); expect(unit.read('DMP.positionDemand')).toBe(40); expect(unit.alarms()).not.toContain(link)
 }, 60_000)
 
+test('dampers that are stuck no link opens: the alarm that heat opened them does not come, their own alarm speaks, and once they are free they open and it says so', () => {
+  // Without power no feedwater cools the lead, and it stays above the limit.
+  const unit = thirdDay({ byK: 90 }), link = 'Heat opened dampers'; power(unit, true)
+  unit.order('DMP.fallenShut', true)
+  let second = 0
+  unit.run(240, () => { second++; expect(unit.alarms()).not.toContain(link); if (second % 5 === 0) for (const one of wronglySaid(unit.instance, undefined, unit.list())) expect(one).toBe('') })
+  expect(unit.read('DMP.position')).toBeLessThan(1); expect(unit.alarms()).toContain('Air dampers stuck')
+  // Asked shut they are where they are asked to be; a minute later the link has let go, and they do not follow it.
+  dampers(unit, 0); unit.run(150); expect(unit.is('DMP.openedByHeat')).toBe(true); expect(unit.read('DMP.position')).toBeLessThan(1); expect(unit.alarms()).not.toContain(link); expect(unit.alarms()).toContain('Air dampers stuck')
+  unit.order('DMP.fallenShut', false); unit.run(5); expect(unit.alarms()).toContain(link); unit.run(120); expect(unit.read('DMP.position')).toBeGreaterThan(99); expect(unit.alarms()).toContain(link)
+}, 60_000)
+
 const damperControl = lfrControls.find((control): control is NumberControl => control.path === 'DMP.positionDemand')!
 /** What stands on the dampers' card over their number. */
 const setOnCard = (unit: Unit): string => `Set to ${unit.read('DMP.positionDemand')} % ${whoSet(damperControl, Object.fromEntries(damperControl.setBy!.map(({ path }) => [path, unit.is(path)])))}`
@@ -368,5 +380,5 @@ test('the log sheet keeps a peak that comes and goes between two of its hours', 
 test('the short tag beside an alarm says hot where it is hot and cold where it is cold', () => {
   const { plant } = operate().instance, tags = new Map(plantAnnunciation(plant).alerts.map(({ id, tag }) => [id, tag]))
   const tagOf = (rule: string): string | undefined => tags.get(processPlantIcLifecycleIdFor('alarm', rule as never, 'alarm' as never))
-  expect([tagOf('alarm-hot-soon'), tagOf('alarm-cold-soon'), tagOf('alarm-heating-up'), tagOf('alarm-dampers-link')]).toEqual(['NEAR HOT · ALM', 'NEAR COLD · ALM', 'HI · ALM', 'OPENED BY HEAT · ALM'])
+  expect([tagOf('alarm-hot-soon'), tagOf('alarm-cold-soon'), tagOf('alarm-heating-up'), tagOf('alarm-dampers-link')]).toEqual(['NEAR HOT · ALM', 'NEAR COLD · ALM', 'HI · ALM', 'OPENED BY HEAT & NOT STUCK · ALM'])
 })
