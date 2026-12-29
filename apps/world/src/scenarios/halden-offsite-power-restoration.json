@@ -21,14 +21,16 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-4/displays", "exercise/halden-4/procedures", "exercise/halden-four-unit", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/displays", "exercise/halden-4/procedures"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed", "proposals"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-4/displays", "exercise/halden-4/procedures", "exercise/halden-four-unit", "guide/card", "moments/card", "moments/speed", "proposals/cards"], "changes": ["exercise/halden-1/displays", "exercise/halden-1/procedures", "exercise/halden-2/displays", "exercise/halden-2/procedures", "exercise/halden-3/displays", "exercise/halden-3/procedures", "exercise/halden-4/displays", "exercise/halden-4/procedures"] }
     },
     "instructor": {
       "of": "people/desk",
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
       "role": { "for": ["person"] }
     },
-    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-four-unit/studies"] } },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card", "proposals"], "requests": ["exercise/halden-four-unit/studies", "proposals/box"] } },
+    "proposals": { "of": "people/proposals", "parameters": { "role": "hand" } },
+    "hand": { "of": "people/hand", "role": { "sees": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-four-unit"], "requests": ["exercise/halden-1/plant", "exercise/halden-1/protection", "exercise/halden-1/alarms", "exercise/halden-2/plant", "exercise/halden-2/protection", "exercise/halden-2/alarms", "exercise/halden-3/plant", "exercise/halden-3/protection", "exercise/halden-3/alarms", "exercise/halden-4/plant", "exercise/halden-4/protection", "exercise/halden-4/alarms", "exercise/halden-four-unit"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {
@@ -89,7 +91,7 @@
             "label": "Busbar fault isolates the Halden switchyard",
             "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1",
             "action": "open",
-            "say": "A fault in the switchyard has opened the six lines to Hasle and Tegneby. Do not take that for granted: look at the lines, at each unit's power and at the frequency. The lines are in /exercise/halden-four-unit, under lines; hasle 1 is the one to close first. The assistant can help to explain what you see: press “Ask” above the session, where this site has it.",
+            "say": "A fault in the switchyard has opened the six lines to Hasle and Tegneby. Do not take that for granted: look at the lines, at each unit's power and at the frequency. The lines are in /exercise/halden-four-unit, under lines; hasle 1 is the one to close first. The assistant can help to explain what you see, and can put a step to you as a card, which waits for your yes: press “Ask” above the session, where this site has it.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         },
@@ -176,7 +178,7 @@
           "parameters": {
             "number": 3,
             "label": "Ask the assistant",
-            "say": "Press “Ask” above the session, where this site has it, and ask the question below, changed as you like. The assistant is an AI: it looks and answers, and can change nothing. Check what it says against the numbers you see. If there is no “Ask”, read the four units and the grid yourself.",
+            "say": "Press “Ask” above the session, where this site has it, and ask the question below, changed as you like. The assistant is an AI: it looks and answers, and changes nothing by itself. It can put a step to you as a card, which waits for your yes. Check what it says against the numbers you see. If there is no “Ask”, read the four units and the grid yourself.",
             "offers": "How do the four units and the grid stand now? Say for each unit what its generator gives and whether it has power from the grid. Say for the grid its frequency, how far the lines to Hasle and Tegneby are loaded, and which alarms stand."
           }
         },
@@ -213,7 +215,7 @@
           "parameters": {
             "number": 7,
             "label": "Bring one line back",
-            "say": "Under the lines of /exercise/halden-four-unit choose a line to Hasle and press close on its card. A line that is closed is no proof: see on the power of Unit 1 that it has power from the grid. This step goes on by itself when it has. Then close the other five, one after the other, and read each time whether the line was closed, or why not.",
+            "say": "Under the lines of /exercise/halden-four-unit choose a line to Hasle and press close on its card. Or ask the assistant to propose it, read the step on its card, and say yes or no. A line that is closed is no proof: see on the power of Unit 1 that it has power from the grid. This step goes on by itself when it has. Then close the other five, one after the other, and read each time whether the line was closed, or why not.",
             "until": "../exercise/halden-1/power.from-the-grid",
             "is true": true
           }

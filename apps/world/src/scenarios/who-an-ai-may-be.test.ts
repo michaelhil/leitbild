@@ -1,6 +1,6 @@
 // What an AI may be in the prepared scenarios, worked out from the definitions laid over each other, with no session: in which of them it may
-// act on a plant or a grid, where the shared desk is open to it, and that the assistant's place only looks and asks. The names stand here, so
-// that a scenario that is added or opened to an AI is noticed.
+// act on a plant or a grid, where the shared desk is open to it, that the assistant's place only looks, asks and proposes, and that no AI may say
+// yes to a step. The names stand here, so that a scenario that is added or opened to an AI is noticed.
 
 import { expect, test } from 'bun:test'
 import { type Definition, type RoleForm, type Use, definitionOver, fullName, isIn, scenarioOf } from '@leitbild/scenario'
@@ -71,19 +71,47 @@ test('the shared desk is for persons, and is open to an AI only in the scenarios
   expect(drive.contains!.desk).toMatchObject({ of: 'people/desk', role: { for: ['person', 'ai'] } })
 })
 
-test('the assistant looks as the desk does and never at what is to come, asks nothing but the studies of a grid, and changes nothing', () => {
+test('the assistant looks as the desk does and never at what is to come, asks nothing but the studies of a grid and the box of the proposals, and changes nothing', () => {
   const places = [...every].flatMap(([scenario, all]) => all.filter(({ ofs }) => ofs.includes('people/assistant')).map(role => ({ scenario, all, role })))
   expect(places.map(({ scenario, role }) => [scenario, role.name])).toEqual([
     ['halden-cold-leg-recirculation', '/assistant'], ['halden-normal-operation', '/assistant'], ['halden-offsite-power-restoration', '/assistant'], ['nordland-corridor-security', '/assistant']])
   for (const { scenario, all, role } of places) {
     const { for: whom, 'when left': left, 'at most': most } = role.says.role!, sees = placesOf(role, 'sees'), at = (place: string) => all.find(({ name }) => name === place)
     expect({ scenario, whom, left, most }).toEqual({ scenario, whom: ['ai'], left: { it: 'let go', after: 30 }, most: undefined })
-    expect({ scenario, changes: placesOf(role, 'changes'), asks: placesOf(role, 'requests').filter(place => !at(place)?.ofs.includes('grid/studies')) }).toEqual({ scenario, changes: [], asks: [] })
+    expect({ scenario, changes: placesOf(role, 'changes'), asks: placesOf(role, 'requests').filter(place => !['grid/studies', 'people/proposals/box'].some(of => at(place)?.ofs.includes(of))) }).toEqual({ scenario, changes: [], asks: [] })
     // Every place is there, is one the desk sees, and holds no moment, no step to come and no desk. Of the moments it is their card at most: that tells what came.
     const desk = placesOf(at('/desk')!, 'sees'), hidden = all.filter(({ ofs }) => ['people/desk', 'tools/moments', 'tools/moment', 'tools/guide', 'tools/guide/step'].some(of => ofs.includes(of)))
     expect(sees.length).toBeGreaterThan(0)
     expect({ scenario, wrong: sees.filter(place => at(place) === undefined || !desk.some(one => isIn(place, one)) || hidden.some(({ name }) => isIn(name, place) || (name === '/moments' && isIn(place, name) && !at(place)?.ofs.includes('tools/moments/card')))) }).toEqual({ scenario, wrong: [] })
   }
+})
+
+/** Whether every place is in one of `places`. */
+const within = (some: readonly string[], places: readonly string[]): boolean => some.every(one => places.some(place => isIn(one, place)))
+test('a step that an AI proposes waits for a person: no AI may say yes, or change what holds it; and a yes brings about nothing that whoever says it may not request', () => {
+  const found: string[] = []
+  for (const [scenario, all] of every) for (const proposals of all.filter(({ ofs }) => ofs.includes('people/proposals'))) {
+    found.push(scenario)
+    const box = `${proposals.name}/box`, cards = `${proposals.name}/cards`
+    // It stands in the scenario itself, which names its role.
+    const hand = all.find(({ name }) => name === fullName('/', whole(scenario).contains![proposals.name.slice(1)]!.parameters!.role as string))!
+    expect({ scenario, of: hand.ofs[0], for: hand.says.role!.for, changes: placesOf(hand, 'changes') }).toEqual({ scenario, of: 'people/hand', for: ['engine'], changes: [] })
+    // It has something to do, each place is there, and what it sees is what it needs for that.
+    const does = placesOf(hand, 'requests'), sees = placesOf(hand, 'sees')
+    expect({ scenario, none: does.length === 0, gone: does.filter(place => !all.some(({ name }) => name === place)), more: sees.filter(place => !does.includes(place)) }).toEqual({ scenario, none: false, gone: [], more: [] })
+    // Not the cards, the hand or the place of a role: no step is a yes, and none gives anybody a role.
+    expect({ scenario, wrong: does.filter(place => all.some(({ name, says }) => (says.role !== undefined || isIn(name, proposals.name)) && isIn(name, place))) }).toEqual({ scenario, wrong: [] })
+    const roles = all.filter(({ says }) => says.role !== undefined), may = (list: 'requests' | 'changes', what: string) => (one: Here): boolean => placesOf(one, list).some(place => isIn(what, place))
+    const sayYes = roles.filter(may('requests', cards))
+    expect(sayYes.length).toBeGreaterThan(0)
+    expect({ scenario, ai: rolesForAI(roles).filter(one => may('requests', cards)(one) || [cards, hand.name].some(what => may('changes', what)(one))).map(({ name }) => name) }).toEqual({ scenario, ai: [] })
+    expect({ scenario, less: sayYes.filter(one => !within(does, placesOf(one, 'requests')) || !within(sees, placesOf(one, 'sees'))).map(({ name }) => name) }).toEqual({ scenario, less: [] })
+    // Whoever proposes names the component, and may name only what it sees.
+    const propose = roles.filter(may('requests', box))
+    expect({ scenario, blind: propose.filter(one => !within([...does, cards], placesOf(one, 'sees'))).map(({ name }) => name) }).toEqual({ scenario, blind: [] })
+    expect(rolesForAI(propose).map(({ name }) => name)).toEqual(['/assistant'])
+  }
+  expect(found).toEqual(['halden-offsite-power-restoration', 'nordland-corridor-security'])
 })
 
 test('a grid itself has no action: what is asked of it and changes nothing is asked of its studies', () => {

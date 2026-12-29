@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "people/assistant",
-  "means": "The place of the assistant, an AI that a person in the session asks. It looks and answers, for any number of persons at a time, each with an assistant of their own, and can change nothing. The scenario says what it sees, never what is still to come, and may let it request what only tells, as the studies of a grid.",
+  "means": "The place of the assistant, an AI that a person in the session asks. It looks and answers, for any number of persons at a time, each with an assistant of their own, and changes nothing by itself. The scenario says what it sees, never what is still to come, and may let it request what only tells, as the studies of a grid, and put a step into the box of the proposals, as a card that waits for a person's yes.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Assistant" }
   },

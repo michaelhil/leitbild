@@ -21,14 +21,16 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
-      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed"], "changes": ["exercise"] }
+      "role": { "sees": ["exercise", "guide/card", "moments/card", "moments/speed", "proposals"], "requests": ["exercise", "guide/card", "moments/card", "moments/speed", "proposals/cards"], "changes": ["exercise"] }
     },
     "instructor": {
       "of": "people/desk",
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
       "role": { "for": ["person"] }
     },
-    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/norway/studies"] } },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card", "proposals"], "requests": ["exercise/norway/studies", "proposals/box"] } },
+    "proposals": { "of": "people/proposals", "parameters": { "role": "hand" } },
+    "hand": { "of": "people/hand", "role": { "sees": ["exercise/norway"], "requests": ["exercise/norway"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {
@@ -101,7 +103,7 @@
           "parameters": {
             "number": 3,
             "label": "Look for a remedy",
-            "say": "In the copy, under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. Or press “Ask” above the copy, where this site has it, and send the words below: the assistant, an AI, tries remedies in the same way and can change nothing. Read what it proposes; you take the remedy yourself in the next step.",
+            "say": "In the copy, under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. Or press “Ask” above the copy, where this site has it, and send the words below: the assistant, an AI, tries remedies in the same way and changes nothing by itself. Read what it proposes; the remedy is taken in the next step, and by nobody but you.",
             "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say which remedies you tried, what each would do and what you propose."
           }
         },
@@ -110,7 +112,7 @@
           "parameters": {
             "number": 4,
             "label": "Take the remedy in the copy",
-            "say": "In the copy, request what you chose of the line or the generator itself, as open on the card of a line. Then read the line and what flows, and screen the outages once more. Leave this session as it is."
+            "say": "In the copy, request what you chose of the line or the generator itself, as open on the card of a line. Or ask the assistant there to put it to you as a card, read the step on it, and say yes or no. Then read the line and what flows, and screen the outages once more. Leave this session as it is."
           }
         },
         "event-time": {
