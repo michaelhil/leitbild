@@ -6,7 +6,7 @@ import type { Conversations } from './conversations.ts'
 import { CONVERSATIONS } from './form.ts'
 
 const FORMS = {
-  POST: { must: ['words'], may: ['name', 'session'], says: '{"words"} and, if you like, "name" of a conversation you have and "session" in which the assistant may act' },
+  POST: { must: ['words'], may: ['name', 'session'], says: '{"words"} and, if you like, "name" of a conversation you have and "session" beside which you ask' },
   DELETE: { must: ['name'], may: [], says: '{"name"}' },
 } as const
 

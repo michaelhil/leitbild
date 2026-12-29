@@ -88,7 +88,7 @@ export const startOne = (given: OneGiven): One => {
   })
   /** What the AI sends goes through here: it is held to so many messages in one turn, and what it requested is known as its own. */
   const mind = given.makeMind({
-    name, persona: whereItIs({ agent, role, session, for: given.for }),
+    name, for: given.for, session, persona: whereItIs({ agent, role, session, for: given.for }),
     send: async (message, signal): Promise<Answer> => {
       if ((sent += 1) > limits.sends) return no('limit', `You have sent ${limits.sends} messages in this turn, which is the most.`, 'End your turn now, and say what is still to be done.')
       const answer = await way.send(message, signal), one = message as { readonly do: string } & Partial<Omit<RequestMessage, 'do'>>
