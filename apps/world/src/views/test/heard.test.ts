@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test'
 import type { Definition } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import train from '../../engines/rail/definitions/rail/train.json' with { type: 'json' }
+import loader from '../../engines/quarry/definitions/quarry/wheel-loader.json' with { type: 'json' }
 import { otherViews } from '../visuals.ts'
 import { audible, soundedSince, switchSays } from '../scenario/heard.ts'
 
@@ -32,5 +33,10 @@ test('it is heard each time it sounds, and not for what was before or was undone
 test('the switch says what it is for, and is there only where something can be heard', () => {
   const near = audible([{ from: '/near' }], seen(0), definitions)
   expect([switchSays(false, []), switchSays(true, []), switchSays(false, near), switchSays(true, near)]).toEqual([undefined, 'Alarm sound', 'Sound of the horn', 'Alarm sound and horn'])
+})
+test('a machine that sounds all the time is not sounded here, nor has a switch, also where its horn counts up', () => {
+  const its = new Map([['quarry/wheel-loader#1', loader as unknown as Definition]]), all = (horn: number) => new Map([['/loader', { name: '/loader', of: 'quarry/wheel-loader#1', variables: { horn, at: { lon: 11.24, lat: 59.16 } }, contains: ['/loader/driver'] }]]) as unknown as ReadonlyMap<string, Held>
+  for (const horn of [0, 1]) expect(audible([{ from: '/loader/driver' }], all(horn), its)).toEqual([])
+  expect(otherViews(loader as unknown as Definition)).toEqual(['3d'])
 })
 test('a sound is no view that is opened', () => { expect(otherViews(train as unknown as Definition)).toEqual(['3d']) })

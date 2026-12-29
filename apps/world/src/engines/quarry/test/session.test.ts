@@ -414,6 +414,23 @@ test('the hands of both machines have the names of their action, the brake among
   }
 })
 
+test('what both machines sound like follows variables they have, and a loader at work tells them with two digits', async () => {
+  const machines = await Promise.all(['quarry/wheel-loader', 'quarry/tipper-truck'].map(async name => ({ own: await definitions.read(name) as Definition, base: await definitions.read(name.replace('quarry', 'machine')) as Definition })))
+  for (const { own, base } of machines) {
+    const { hertz, shows } = own.visuals!.sound! as unknown as { readonly hertz?: unknown; readonly shows: Record<string, string> }
+    expect(hertz).toBeUndefined()
+    expect(Object.keys(shows)).toEqual(['beat', 'effort', 'rolls', 'slips', 'gravel', 'knock', 'horn', 'back'])
+    for (const variable of Object.values(shows)) expect({ ...base.variables, ...own.variables }[variable]?.sort).toBe('number')
+  }
+  const { seen, take, does, pass } = await begin()
+  await take('loader'); await does('loader', 'dig'); await pass(3)
+  const now = await seen('/loader')
+  expect(now.beat as number).toBeGreaterThan(5)
+  for (const variable of ['beat', 'effort', 'slip', 'stirs']) expect(now[variable] as number).toBe(+(now[variable] as number).toFixed(2))
+  await does('loader', 'move the levers', { go: -1, horn: 1 }, true); await pass(6)
+  expect(await seen('/loader')).toMatchObject({ horn: 1 }); expect((await seen('/loader')).gear as number).toBeLessThan(0)
+})
+
 test('the lamps of both machines are of six names, and a seventh is refused by the definition', async () => {
   for (const name of ['quarry/wheel-loader', 'quarry/tipper-truck']) {
     const lamps = (await definitions.read(name) as Definition).variables!.lamps!

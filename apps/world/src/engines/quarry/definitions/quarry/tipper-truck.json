@@ -15,7 +15,8 @@
   "visuals": {
     "map": { "symbol": "truck", "colour": "#c58a00", "shows": { "label": "label" } },
     "text": { "shows": { "load": "load", "speed": "speed" } },
-    "3d": { "body": "machine/tipper-truck", "size": [8.71, 2.55, 3.13], "middle": 1.25, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go", "brake": "brake", "more": { "body": ["Lower", "Raise"] } }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "followed": "followed", "tips": "tips", "leaned": "leaned", "lifted": "lifted", "wheel-left": "wheel-left", "wheel-right": "wheel-right", "full": "full", "falls": "falls", "lamps": "lamps", "goes to": "goes to" } }
+    "3d": { "body": "machine/tipper-truck", "size": [8.71, 2.55, 3.13], "middle": 1.25, "colour": "#c58a00", "steps": 0.1, "action": "move the levers", "hands": { "wheel": "turn", "go": "go", "brake": "brake", "more": { "body": ["Lower", "Raise"] } }, "shows": { "label": "label", "speed": "ahead", "pitch": "pitch", "roll": "roll", "followed": "followed", "tips": "tips", "leaned": "leaned", "lifted": "lifted", "wheel-left": "wheel-left", "wheel-right": "wheel-right", "full": "full", "falls": "falls", "lamps": "lamps", "goes to": "goes to" } },
+    "sound": { "far": 150, "shows": { "beat": "beat", "effort": "effort", "rolls": "speed", "slips": "slip", "gravel": "stirs", "knock": "touches", "horn": "horn", "back": "gear" } }
   },
   "contains": {
     "stone-work": { "of": "quarry/stone-work" },

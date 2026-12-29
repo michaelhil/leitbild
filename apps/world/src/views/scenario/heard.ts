@@ -6,6 +6,9 @@
 //   hertz   the notes, heard together; `lasts`, in seconds.
 //   far     how many metres off it is still heard. Left out: only by whoever is in it.
 //
+// One that says no `hertz` goes on all the time, as a machine at work: under `shows` it names voices (`beat`, `effort`, `rolls`, `slips`, `gravel`, `knock`, `horn`, `back`) and the
+// variable each follows. It is for a view that makes such sounds, as the design site's page; this one leaves it alone.
+//
 // In it is whoever has a role in the component. Near it is whoever has a role that the scenario puts on the earth: the role itself, by its `at`, or what it is in. A role
 // that is nowhere, as a desk that directs, hears nothing. The switch is that of the alarms (AlarmSound.svelte). Pure.
 import { isIn, scenarioOf } from '@leitbild/scenario'
@@ -28,7 +31,7 @@ const placeOfRole = (role: string, all: ReadonlyMap<string, Held>): LonLat | und
 /** Everything with a sound of its own that one of these roles is in or near. */
 export const audible = (roles: readonly Pick<Watch, 'from'>[], all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Audible[] => [...all.values()].flatMap(held => {
   const visual = visualOf(definitionOf(held, definitions), 'sound')
-  if (visual === undefined) return []
+  if (visual === undefined || !Array.isArray(visual.hertz)) return []
   const { times } = followed(visual, held), sound = visual as unknown as Sound, at = onEarth(held)
   const isNear = (role: string): boolean => { const its = at === undefined || sound.far === undefined ? undefined : placeOfRole(role, all); return its !== undefined && metres(its, at!) <= sound.far! }
   return typeof times === 'number' && roles.some(({ from }) => isIn(from, held.name) || isNear(from)) ? [{ name: held.name, times, sound }] : []

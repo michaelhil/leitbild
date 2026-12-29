@@ -22,6 +22,8 @@ const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
 const STANDS = 0.5, /** Faster than this it goes one way or the other, m/s. */ ROLLS = 0.05, RAD = Math.PI / 180
 /** A reading that the machine's definition calls otherwise, because one of its properties has the name. */
 const SAID_AS: Readonly<Record<string, string>> = { push: 'push now', height: 'height now' }
+/** Readings that are told for the ear alone, with two digits: with more each would be another at every step. */
+const HEARD: readonly string[] = ['beat', 'effort', 'slip', 'stirs']
 /** A switch that the machine's definition calls otherwise, because one of its variables has the name. */
 const SET_AS: Readonly<Record<string, string>> = { engine: 'engine as set' }
 /** Metres ahead of a loader within which `dig` looks for the heap, and how deep the stone has to lie there. */
@@ -164,7 +166,7 @@ export const engine: EngineCode = async started => {
     return {
       [sat.name]: {
         at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
-        ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
+        ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, HEARD.includes(id) ? +value.toFixed(2) : told(value)]] : []))),
         ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind), 'goes to': goes,
       },
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },

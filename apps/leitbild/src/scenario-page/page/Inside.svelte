@@ -14,7 +14,7 @@
     <button type="button" onclick={closes}>Close the picture</button>
   </div>
   <!-- A frame of its own for each address: "back" in the browser then leaves the page, and not the picture. -->
-  {#key address}<iframe title="The picture from inside" src={address} allow="fullscreen" onload={event => (event.currentTarget as HTMLIFrameElement).focus()}></iframe>{/key}
+  {#key address}<iframe title="The picture from inside" src={address} allow="fullscreen; autoplay" onload={event => (event.currentTarget as HTMLIFrameElement).focus()}></iframe>{/key}
 </section>
 
 <style>
