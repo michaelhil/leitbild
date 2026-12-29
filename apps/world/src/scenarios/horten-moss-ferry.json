@@ -36,7 +36,7 @@
       }
     },
     "ashore-horten": { "of": "sea/ashore", "parameters": { "opens": { "lon": 10.488334, "lat": 59.411901, "up": 1.7, "turn": 219.3 } } },
-    "ashore-moss": { "of": "sea/ashore", "parameters": { "opens": { "lon": 10.65363, "lat": 59.430416, "up": 1.7, "turn": 173.6 } } },
+    "ashore-moss": { "of": "sea/ashore", "parameters": { "opens": { "lon": 10.654248, "lat": 59.430506, "up": 1.7, "turn": 162 } } },
     "sea": { "of": "sea/water" },
     "log": { "of": "tools/log", "parameters": { "of": ["ferry.speed", "ferry.heading", "ferry.does", "ferry.berth"], "every": 5 } },
     "engine-desk": { "of": "tools/desk" },
