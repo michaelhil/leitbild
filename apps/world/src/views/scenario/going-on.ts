@@ -14,10 +14,20 @@ const secondsIn = (clock: string): number | undefined => {
   const [, hours, minutes, seconds = '0'] = /(\d\d):(\d\d)(?::(\d\d))?$/.exec(clock) ?? []
   return hours === undefined ? undefined : Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)
 }
-/** The time of the session at which its clock says this hour on the day it is now; before now, where that hour is over. */
+const DAY = 86_400
+/** The time of the session at which its clock says this hour next: on the day it is now, or on the next where that hour is over or is now. */
 export const timeAt = (clock: string, now: number, date?: string): number | undefined => {
   const then = secondsIn(clock), today = secondsIn(timeInWords(now, date))
-  return then === undefined || today === undefined ? undefined : Math.floor(now) - today + then
+  if (then === undefined || today === undefined) return undefined
+  const at = Math.floor(now) - today + then
+  return at > now ? at : at + DAY
+}
+/** Whether that is on another day than it is now. */
+export const isNextDay = (at: number, now: number, date?: string): boolean => at >= Math.floor(now) - (secondsIn(timeInWords(now, date)) ?? 0) + DAY
+/** How long it is until then, so that nobody lets a day pass who meant a minute. */
+export const howLong = (seconds: number): string => {
+  const minutes = Math.max(1, Math.round(seconds / 60)), hours = Math.floor(minutes / 60)
+  return hours === 0 ? `${minutes} min` : `${hours} h${minutes % 60 === 0 ? '' : ` ${minutes % 60} min`}`
 }
 /** Tells whether the time it goes on to is another than when this was last called: the speed is another then too, and who does not see the
  *  whole session is told that only by a look. */

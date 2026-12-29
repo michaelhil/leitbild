@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type ActionSpec, type Data, type Named, timeInWords } from '@leitbild/scenario'
-  import { goesOnBy, goesOnTo, timeAt } from './going-on.ts'
+  import { goesOnBy, goesOnTo, howLong, isNextDay, timeAt } from './going-on.ts'
 
   /** Lets the session go on to a time and stand there; and says so while it does. The speed "stands" ends it. */
   const { spec, goal, speed, limit, time, date, sends }: {
@@ -14,7 +14,7 @@
   } = $props()
   const STEPS = [['+ 10 min', 600], ['+ 1 h', 3600]] as const
   let clock = $state(''), waits = $state(false)
-  const at = $derived(timeAt(clock, time, date)), isAhead = $derived(at !== undefined && at > time)
+  const at = $derived(timeAt(clock, time, date)), isTomorrow = $derived(at !== undefined && isNextDay(at, time, date))
   const send = async (sent: Named<Data>): Promise<void> => { waits = true; try { await sends(sent); clock = '' } finally { waits = false } }
 </script>
 
@@ -24,10 +24,10 @@
     <div>
       {#if spec.with?.by !== undefined}{#each STEPS as [says, seconds] (seconds)}<button type="button" disabled={waits} onclick={() => send(goesOnBy(spec, seconds, limit))}>{says}</button>{/each}{/if}
       {#if spec.with?.time !== undefined}
-        <form onsubmit={event => { event.preventDefault(); if (at !== undefined && isAhead) void send(goesOnTo(spec, at, limit)) }}>
-          <label>Time today <input type="time" step="1" required bind:value={clock} /></label> <button disabled={waits || !isAhead}>Go on</button>
+        <form onsubmit={event => { event.preventDefault(); if (at !== undefined) void send(goesOnTo(spec, at, limit)) }}>
+          <label>Time <input type="time" step="1" required bind:value={clock} /></label> <button disabled={waits || at === undefined}>Go on{isTomorrow ? ' to tomorrow' : ''}</button>
         </form>
-        {#if at !== undefined && !isAhead}<p class="quiet">It is {timeInWords(time, date)} now: write a later time.</p>{/if}
+        {#if at !== undefined && isTomorrow}<p class="quiet">It is {timeInWords(time, date)} now. That hour comes tomorrow, in {howLong(at - time)}.</p>{/if}
       {/if}
     </div>
   </details>
