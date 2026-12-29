@@ -27,7 +27,7 @@
   import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
   import { insideFrom, insideOf } from './inside.ts'
-  import { COLUMN, type Choice, choicesIn, frontOf, isLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
+  import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
   import LargePanels from './LargePanels.svelte'
   import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
@@ -62,23 +62,26 @@
   const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
-  const order = $derived(orderOf(own.filter(({ visual }) => !isLarge(visual)), new Set(watches.map(({ from }) => from)), came, all, definitions))
+  const remembers = choicesIn(() => localStorage)
+  let choices = $state.raw(remembers.all())
+  const standsLarge = ({ held, visual }: Panel): boolean => isLarge(visual, choices[rememberedAs(held.of)])
+  const order = $derived(orderOf(own.filter(panel => !standsLarge(panel)), new Set(watches.map(({ from }) => from)), came, all, definitions))
   /** The panels that are drawn: one that is folded with others is not. */
   const open = $derived(own.filter(panel => !order.folded.some(({ each }) => each.some(one => one.panel === panel)))), stands = $derived(open.some(({ held, visual }) => held.name === card?.name || (visual.opens === 'once' && visual.code === panel?.visual.code)))
   /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
   const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
   const hasRole = (role: string): boolean => watches.some(each => each.from === role)
   /** The large panels, those of this agent's roles first: they stand in one place, one in front. `fronts`: what was asked for there, the last first. */
-  const large = $derived((void told, [...own.filter(({ held }) => hasRole(held.name)), ...own.filter(({ held }) => !hasRole(held.name)), ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => isLarge(visual))))
+  const large = $derived((void told, [...own.filter(({ held }) => hasRole(held.name)), ...own.filter(({ held }) => !hasRole(held.name)), ...(panel === undefined || stands ? [] : [panel])].filter(standsLarge)))
   let fronts = $state.raw<readonly string[]>([]), width = $state(innerWidth), isFolded = $state<string>(), page = $state<HTMLElement>()
   const isNarrow = $derived(width <= NARROW), front = $derived(frontOf(large.map(({ held }) => held.name), fronts, width)), inFront = $derived(large.find(({ held }) => held.name === front))
-  const remembers = choicesIn(() => localStorage)
-  let choices = $state.raw(remembers.all())
   const choice = $derived(choices[rememberedAs(inFront?.held.of)]), place = $derived(placeOf(inFront?.visual ?? {}, width, choice, inFront !== undefined && !own.includes(inFront)))
   /** Only while the one is in front that was there when it was folded: whatever comes in front is seen. */
   const folded = $derived(isFolded !== undefined && isFolded === front), share = $derived(shareOf(place, width, choice)), hasBar = $derived(large.length > 0 || isNarrow), rooms = $derived(roomsOf(hasBar ? place : undefined, share, folded, width))
   const toFront = (name: string): void => { fronts = [name, ...fronts.filter(one => one !== name)].slice(0, 20) }
-  const chooses = (next: Choice): void => { const of = rememberedAs(inFront?.held.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
+  const choosesFor = (held: Panel['held'] | undefined, next: Choice): void => { const of = rememberedAs(held?.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
+  const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
+  const enlarges = ({ held, visual }: Panel): (() => void) | undefined => (visual.wide === 'side' ? () => { choosesFor(held, { place: madeLarge(width) }); toFront(held.name); isFolded = undefined } : undefined)
   const forAIs = $derived((void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
@@ -317,8 +320,8 @@
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
-    {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && isLarge(panel.visual))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} {linesAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} {linesAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -336,8 +339,8 @@
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
       </section>
     {/if}
-    {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} />{/each}
+    {#each order.rest as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
+    {#each order.folded as lot (lot.code)}<Folded {lot} reach={reachIn} enlarge={enlarges} />{/each}
     {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2>{#if all.size > MANY}<Find {reach} {chosen} picks={reach.choose} />{/if}<Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 

@@ -4,8 +4,10 @@
   import type { PanelGiven } from '../../../views/panel.ts'
   import Long from '../../../views/scenario/Long.svelte'
   import { titled } from '../../../views/scenario/long.ts'
-  import { inside as within, namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
+  import { namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
   import { inWords } from '../../../views/visuals.ts'
+  import Steps from '../Steps.svelte'
+  import { areNumbered, inOrder, stepsSeen } from '../steps.ts'
   import { unreadOf } from './unread.ts'
 
   /** A procedure: the step it is in with its lines to mark, the ways on with what each checks now, and the steps that are over. */
@@ -13,7 +15,7 @@
   const MET: Readonly<Record<string, string>> = { yes: 'met', 'not yet': 'met, not for long enough', no: 'not met', unknown: 'not known', 'not checked': 'yours to judge' }
   const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
   const said = (one: Held, name: string): string => String(one.parameters?.[name] ?? '')
-  const inside = (one: Held): readonly Held[] => [...within(one, all)].sort((a, b) => Number(a.parameters?.number ?? 0) - Number(b.parameters?.number ?? 0) || (a.name < b.name ? -1 : 1))
+  const inside = (one: Held): readonly Held[] => inOrder(one, all)
   const readOf = (check: Held): string => inWords((check.variables?.reads as { readonly is?: Data } | null | undefined)?.is, said(check, 'unit') || undefined)
 
   const steps = $derived(inside(held)), now = $derived(all.get(namesFrom(held, follows.step)[0] ?? '')), lines = $derived((now?.parameters?.does ?? []) as readonly string[])
@@ -36,6 +38,10 @@
     if (!all.has(there)) { const answer = await request(shelf.name, 'take in', { name, of: next.of }); if (!answer.done) return }
     if (all.get(there)?.variables?.progress !== 'under way') await request(there, 'begin', next.at === undefined ? {} : { at: next.at })
   }
+  /** px: how much room it has here. Where there is enough, all its steps stand beside the one it is in; else they are opened under it. */
+  const ROOM = 560
+  let room = $state(0)
+  const seenSteps = $derived(stepsSeen(held, follows.step, all)), isWide = $derived(room >= ROOM)
   let why = $state(''), first = $state('')
   const confirm = async (step: string, way?: string): Promise<void> => {
     const answer = await request(step, 'confirm', { ...(way === undefined ? {} : { way }), ...(why.trim() === '' ? {} : { why }) })
@@ -55,6 +61,7 @@
 {/snippet}
 
 <header><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
+<div class="both" class:wide={isWide} bind:clientWidth={room}><div class="part">
 {#if now === undefined}
   <p>{follows.progress === 'at its end' ? `It is at its end.${follows['goes on in'] ? ` Go on in: ${String(follows['goes on in'])}.` : ''}` : follows.progress === 'stopped' ? `It was stopped. ${String(follows.why ?? '')}` : follows.applies}</p>
   {#if follows.progress === 'at its end' && next !== undefined && shelf !== undefined && may(shelf.name, 'take in')}<div><button type="button" onclick={goOn}>Go on in {next.label}</button></div>{/if}
@@ -66,7 +73,7 @@
   {#if lines.length > 0}
     <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
-  {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul class:numbered={otherwise.every(line => /^\d+\. /.test(line))}>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
+  {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul class:numbered={areNumbered(otherwise)}>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
   {#key now.name}{@render reasons('Why', because)}{/key}
   {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
@@ -88,9 +95,13 @@
 {#if steps.some(step => typeof step.variables?.['over at'] === 'number')}
   <ul class="quiet">{#each steps as step (step.name)}{#if typeof step.variables?.['over at'] === 'number'}<li>{timeInWords(step.variables['over at'], date, time)} {said(step, 'label')}{step.variables.why ? `: ${String(step.variables.why)}` : ''}</li>{/if}{/each}</ul>
 {/if}
+</div>
+{#if isWide}<section class="part all" aria-label="All steps"><h3>All steps</h3><Steps steps={seenSteps} {time} {date} /></section>
+{:else if steps.length > 0}<details><summary>All steps <span class="quiet">{steps.length}</span></summary><Steps steps={seenSteps} {time} {date} /></details>{/if}</div>
 {#if follows.source}<p class="quiet">{follows.source}</p>{/if}
 
 <style>
+  .both, .part { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; min-width: 0; } .wide { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; } .all { padding: 0; border-top: 0; }
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } select { max-width: 100%; }
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
   /* Its lines begin with a number of their own. */

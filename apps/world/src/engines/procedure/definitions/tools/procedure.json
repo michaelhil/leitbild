@@ -27,6 +27,6 @@
   },
   "visuals": {
     "text": { "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in" } },
-    "panel": { "code": "procedure", "opens": "by itself", "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in", "why": "why", "applies": "applies", "always": "always", "because": "because", "about": "about", "source": "source" } }
+    "panel": { "code": "procedure", "opens": "by itself", "wide": "side", "shows": { "label": "label", "progress": "progress", "step": "step", "goes on in": "goes on in", "why": "why", "applies": "applies", "always": "always", "because": "because", "about": "about", "source": "source" } }
   }
 }

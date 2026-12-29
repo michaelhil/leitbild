@@ -8,7 +8,11 @@
   import { type Panel, calledIn, definitionOf, restsOn } from './shown.ts'
 
   /** The panel of one component, by the code its visual names, and what was refused there last. Without the code: what it means (110). */
-  const { panel, reach, named = false }: { readonly panel: Panel; readonly reach: Reach; readonly named?: boolean } = $props()
+  const { panel, reach, named = false, enlarge }: {
+    readonly panel: Panel; readonly reach: Reach; readonly named?: boolean
+    /** Gives it more room than the column, where its visual lets a person choose that. */
+    readonly enlarge?: (() => void) | undefined
+  } = $props()
   const held = $derived(panel.held), definition = $derived(panel.definition), visual = $derived(panel.visual)
   const loads = $derived(panelOf(visual)?.())
   const stands = $derived(standsOf(restsOn(panel, reach.all, reach.definitions), reach.all))
@@ -20,6 +24,7 @@
 
 <section aria-label="Panel of {held.name}">
   {#if named}<h2 title={held.name}>{calledIn(held, definition)}</h2>{/if}
+  {#if enlarge !== undefined}<div><button type="button" onclick={enlarge}>Make it large</button></div>{/if}
   {#each stands as { engine, time, why } (engine)}<p class="wrong" role="status">{called(engine)} stands since {timeInWords(time, reach.date, reach.time)}: {asSentence(why)} What is shown of it is of then.</p>{/each}
   {#if loads === undefined}<p>{definition.means}</p><p class="quiet">This page has no panel “{visual.code}”.</p>
   {:else}

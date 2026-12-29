@@ -10,6 +10,7 @@
 //   wide    it needs more than the column at the side: "beside", used together with the map, half the width is enough; "across", it needs
 //           the whole width, under the map; "alone", it stands in place of the map, which stays one press away. It says how the page opens:
 //           the page arranges it by its room, and a person otherwise (scenario/large.ts). A value that is not known counts as "across".
+//           "side": the column is enough and it begins there, and a person may make it large, as a procedure that is read.
 //
 // Where an engine stands that moves the component, or one the visual names under `shows` as `shown` or `about`, the page says over the
 // panel since when and why: no panel says it itself.

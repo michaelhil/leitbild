@@ -8,8 +8,9 @@ import grid from '../../engines/grid/definitions/grid/norway.json' with { type: 
 import monitor from '../../engines/monitor/definitions/monitor/monitor.json' with { type: 'json' }
 import schedule from '../../engines/planning/definitions/planning/schedule.json' with { type: 'json' }
 import dispatcher from '../../engines/rail/definitions/rail/dispatcher.json' with { type: 'json' }
+import procedure from '../../engines/procedure/definitions/tools/procedure.json' with { type: 'json' }
 import display from '../../scenarios/definitions/tools/display.json' with { type: 'json' }
-import { COLUMN, type Choice, choicesIn, frontOf, isLarge, placeOf, placesOn, rememberedAs, roomsOf, shareAt, shareBy, shareOf } from '../scenario/large.ts'
+import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, placeOf, placesOn, rememberedAs, roomsOf, shareAt, shareBy, shareOf } from '../scenario/large.ts'
 import { firstsIn } from '../scenario/shown.ts'
 
 const WIDE = 1600, SMALL = 1100, PHONE = 390
@@ -23,6 +24,17 @@ test('who opens a session for the first time has a desk beside the map, a schedu
   expect([isLarge({ wide: true }), placeOf({ wide: true }, WIDE), isLarge({}), isLarge({ wide: false })]).toEqual([true, 'across', false, false])
   // One that is open only because its component was pressed on the map does not take the map away.
   expect(placeOf(display.visuals.panel, WIDE, {}, true)).toBe('across')
+})
+
+test('a procedure stands in the column until somebody makes it large, and goes back there by the same choice', () => {
+  const { panel } = procedure.visuals, chosen = [undefined, 'side', 'across', 'beside', 'alone'].map(place => (place === undefined ? {} : { place }) as Choice)
+  expect(chosen.map(choice => isLarge(panel, choice))).toEqual([false, false, true, true, true])
+  // Beside the map where there is room for both; a phone has no beside, and still shows it large.
+  expect([WIDE, SMALL, PHONE].map(width => placeOf(panel, width, { place: madeLarge(width) }))).toEqual(['beside', 'across', 'across'])
+  expect([isLarge(panel, { place: 'beside' }), placeOf(panel, PHONE, { place: 'beside' })]).toEqual([true, 'across'])
+  expect([placesOn(WIDE, panel), placesOn(PHONE, panel)]).toEqual([['side', 'across', 'beside', 'alone'], ['side', 'across', 'alone']])
+  // No other panel is offered the column, and one that was sent there by a broken memory stands where it did.
+  expect([isLarge(desk.visuals.panel, { place: 'side' }), placeOf(desk.visuals.panel, WIDE, { place: 'side' })]).toEqual([true, 'beside'])
 })
 
 test('what a person chose holds, but for a place that a narrow page has not got', () => {

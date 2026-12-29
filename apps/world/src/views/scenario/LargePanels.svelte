@@ -43,7 +43,7 @@
     {#if folded}<button type="button" onclick={() => folds(false)}>Show the panel</button>
     {:else}
       <button type="button" onclick={() => folds(true)}>{place === 'alone' ? 'Show the map' : 'Only the map'}</button>
-      <label><span class="unseen">Where it stands</span><select value={place} onchange={event => chooses({ place: event.currentTarget.value as Place })}>{#each placesOn(width) as one (one)}<option value={one}>{PLACES[one]}</option>{/each}</select></label>
+      <label><span class="unseen">Where it stands</span><select value={place} onchange={event => chooses({ place: event.currentTarget.value as Place })}>{#each placesOn(width, large?.visual) as one (one)}<option value={one}>{PLACES[one]}</option>{/each}</select></label>
       {#if large !== undefined && !isNarrow}<a href={address(large)} target="_blank" rel="noopener">On a page of its own</a>{/if}
     {/if}
   </div>

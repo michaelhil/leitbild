@@ -2,9 +2,9 @@
 // whoever looks may choose otherwise: this browser remembers that for the panel. Nothing of it is the session's. Pure, but for `choicesIn`.
 import type { Visual } from '@leitbild/scenario'
 
-export type Place = 'across' | 'beside' | 'alone'
+export type Place = 'side' | 'across' | 'beside' | 'alone'
 /** What a person reads where they choose it. */
-export const PLACES: Readonly<Record<Place, string>> = { across: 'Under the map', beside: 'Beside the map', alone: 'In place of the map' }
+export const PLACES: Readonly<Record<Place, string>> = { side: 'At the side', across: 'Under the map', beside: 'Beside the map', alone: 'In place of the map' }
 /** What was chosen for one panel: where it stands, and how much of the room it has there. */
 export type Choice = { readonly place?: Place; readonly across?: number; readonly beside?: number }
 
@@ -13,13 +13,17 @@ export const NARROW = 760, ROOMY = 1200
 /** The column at the side, which on a narrow page stands under the map in one place with the large panels. */
 export const COLUMN = ''
 
-/** Whether a panel needs more than the column. */
-export const isLarge = ({ wide }: Visual): boolean => wide !== undefined && wide !== null && wide !== false
-/** The places there are on a page this wide. */
-export const placesOn = (width: number): readonly Place[] => (width <= NARROW ? ['across', 'alone'] : ['across', 'beside', 'alone'])
+/** Whether a panel stands in more than the column: one that needs it, and one that has enough there (`side`) once somebody made it large. */
+export const isLarge = ({ wide }: Visual, { place }: Choice = {}): boolean =>
+  (wide === 'side' ? place !== undefined && place !== 'side' : wide !== undefined && wide !== null && wide !== false)
+/** The places there are on a page this wide: the column too, for a panel that has enough there. */
+export const placesOn = (width: number, { wide }: Visual = {}): readonly Place[] => [...(wide === 'side' ? ['side'] as const : []), ...(width <= NARROW ? ['across', 'alone'] as const : ['across', 'beside', 'alone'] as const)]
+/** Where one that stood in the column goes when it is made large: beside the map, if there is room for both. */
+export const madeLarge = (width: number): Place => (width >= ROOMY ? 'beside' : 'across')
 /** Where it stands. `byCard`: only because its component was chosen, and then it never takes the map from under the hand that pressed there. */
-export const placeOf = ({ wide }: Visual, width: number, choice: Choice = {}, byCard = false): Place => {
-  if (choice.place !== undefined && placesOn(width).includes(choice.place)) return choice.place
+export const placeOf = (visual: Visual, width: number, choice: Choice = {}, byCard = false): Place => {
+  const { wide } = visual
+  if (choice.place !== undefined && placesOn(width, visual).includes(choice.place)) return choice.place
   return wide === 'beside' && width >= ROOMY ? 'beside' : wide === 'alone' && !byCard ? 'alone' : 'across'
 }
 const LEAST = 0.2, MOST = 0.8
