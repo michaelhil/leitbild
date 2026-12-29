@@ -5,8 +5,10 @@
   import ListField from './ListField.svelte'
 
   /** One action as a definition says it: a button, and a field for each data sent with it. One that says what is lost by it asks once before it is requested. `now`: what a field begins with. */
-  const { action, spec, now = {}, changes = false, request }: {
-    readonly action: string; readonly spec: ActionSpec | undefined; readonly now?: Named<Data>; readonly request: (action: string, sent?: Named<Data>) => Promise<unknown>
+  const { action, called, spec, now = {}, changes = false, request }: {
+    readonly action: string
+    /** What its button says; not said, its name. */
+    readonly called?: string; readonly spec: ActionSpec | undefined; readonly now?: Named<Data>; readonly request: (action: string, sent?: Named<Data>) => Promise<unknown>
     /** Only what is otherwise than now is sent. */
     readonly changes?: boolean
   } = $props()
@@ -32,8 +34,8 @@
       {:else}<input type="text" value={text} oninput={event => { typed[name] = event.currentTarget.value }} />{/if}
     </label>{/if}
   {/each}
-  {#if spec?.loses === undefined || asked}<button title={spec?.means} disabled={asked}>{action}</button>
-  {:else}<span title={spec.means}><Confirm label={action} loses={spec.loses} does={go} /></span>{/if}
+  {#if spec?.loses === undefined || asked}<button title={spec?.means} disabled={asked}>{called ?? action}</button>
+  {:else}<span title={spec.means}><Confirm label={called ?? action} loses={spec.loses} does={go} /></span>{/if}
   {#if wrong !== undefined}<span class="wrong" role="alert">{wrong}</span>{/if}
 </form>
 

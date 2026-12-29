@@ -26,6 +26,18 @@ export const followed = (visual: Visual, held: Held): { readonly [name: string]:
     const data = dataOf(held, of)
     return data === undefined || data === null ? [] : [[name, data]]
   }))
+/** What an action is called on the card now, or undefined where it does not fit what the component does now: it would be refused, or change nothing.
+ *  The visual `text` says it, the first that holds counts, and an action it does not name always fits and is called by its name:
+ *
+ *    "fits": {"sail": [{"when": {"does": ["lies"]}, "as": "Leave now"}, {"when": {"waits": ["here"]}, "as": "Sail on"}]}
+ *
+ *  Only what is offered depends on it: the engine decides what is done, and an AI requests an action by its name. */
+export const calledNow = (visual: Visual | undefined, held: Held, action: string): string | undefined => {
+  const fits = visual?.fits as { readonly [action: string]: readonly { readonly when?: { readonly [name: string]: readonly Data[] }; readonly as?: string }[] } | undefined
+  if (fits === undefined || !Object.hasOwn(fits, action)) return action
+  const now = fits[action]!.find(({ when = {} }) => Object.entries(when).every(([name, among]) => among.includes(dataOf(held, name) ?? null)))
+  return now === undefined ? undefined : now.as ?? action
+}
 export const specOf = (definition: Definition | undefined, name: string): Spec | undefined => definition?.variables?.[name] ?? definition?.parameters?.[name]
 
 /** The unit as a reader sees it. Data say a temperature in kelvin, and a reader sees degrees Celsius; a difference of two temperatures, dK in the

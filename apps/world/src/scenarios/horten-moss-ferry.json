@@ -12,7 +12,7 @@
         "Follow the ferry from Horten to Moss and back.",
         "Watch it dock in Moss with its own thrusters.",
         "Tell it to wait, take it over on open water, and give it back.",
-        "Find out what its motion leaves out: request “leaves out” on the card of the ferry."
+        "Find out what its motion leaves out: press “What its motion leaves out” on the card of the ferry."
       ]
     }
   },
@@ -65,7 +65,7 @@
           "parameters": {
             "number": 3,
             "label": "Give it orders",
-            "say": "On its card, wait stops it where it is, and sail lets it go again. Take the role /ferry/bridge to order its course and speed yourself; leave it, and the ferry sails on to Moss by itself. While you have it, nothing but you keeps it off the shore. In the 3D view that role stands on the bridge and looks ahead."
+            "say": "On its card, “Wait” stops it where it is, and “Sail on” lets it go again. Take the role /ferry/bridge to order its course and speed yourself; leave it, and the ferry sails on to Moss by itself. While you have it, nothing but you keeps it off the shore, and the helm warns when you are far off the route. In the 3D view that role stands on the bridge and looks ahead."
           }
         },
         "berth": {
