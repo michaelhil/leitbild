@@ -9,10 +9,11 @@ import { type Held, allIn, laidOver } from '@leitbild/view'
 import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { type Drawn, WINDOW } from '../../../views/display/readings.ts'
-import { offersOf, standing } from '../../../views/scenario/shown.ts'
+import { calledIn, offersOf, standing } from '../../../views/scenario/shown.ts'
 import { openOn } from '../../procedure/open.ts'
 import { engine as procedure } from '../../procedure/engine.ts'
 import { inOneLine, judgedIn, offerOf } from '../panels/safety-functions.ts'
+import { tripButtonOf } from '../panels/plant-trip.ts'
 import { alone, start, store } from './definitions.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
@@ -81,6 +82,26 @@ test('a unit at power is good in one line; after a loss of its feedwater its pan
   const opened = await pageOf(run)
   expect(opened.all.get('/unit/procedures/fr-h-1')?.of).toStartWith('procedures/plant/fr-h-1')
   expect(wordsIn(await drawn(opened.all, opened.known))).toContain('It asks for FR-H.1 Response to Loss of Secondary Heat Sink, which is open.')
+}, 60_000)
+
+test('the card of each unit has the trip of its own reactor, which says whose it is; who may not press it has no button', async () => {
+  const two: Definition = { ...alone, name: 'tools/two units', contains: { desk: { of: 'people/desk' }, one: { of: 'plant/unit', parameters: { label: 'Unit 1' } }, two: { of: 'plant/unit', parameters: { label: 'Unit 2' } } } }
+  const own = await store(two)
+  try {
+    const run = await start(own.definitions, two.name), { all, known } = await pageOf(run)
+    const { default: Panel } = await import('../panels/plant-trip.svelte') as { default: Parameters<typeof render>[0] }
+    const card = (unit: string, may: (name: string, action: string) => boolean): string => {
+      const held = all.get(unit)!, definition = known.get(held.of!)!
+      return wordsIn(render(Panel, { props: { held, definition, visual: definition.visuals!.panel, follows: {}, all, definitions: known, lines: [], time: 0, broken: undefined, may, request: async () => ({ done: true }), choose: () => {} } as never }).body)
+    }
+    for (const [unit, label] of [['/one', 'Unit 1'], ['/two', 'Unit 2']] as const) {
+      expect(calledIn(all.get(unit)!, known.get(all.get(unit)!.of!))).toBe(label)
+      expect(tripButtonOf(all.get(unit)!, all)?.name).toBe(`${unit}/plant/manual-reactor-trip`)
+      // It is asked of this unit's button and of no other, and takes a second press: the three dots.
+      expect(card(unit, (name, action) => name === `${unit}/plant/manual-reactor-trip` && action === 'press')).toBe(`Trip the reactor of ${label} …`)
+      expect(card(unit, () => false)).toBe('')
+    }
+  } finally { await own.clear() }
 }, 60_000)
 
 test('a log of the unit keeps the curves of the overview, once, for as long as a display looks back', async () => {

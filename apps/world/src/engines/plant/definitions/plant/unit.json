@@ -15,7 +15,7 @@
     "ordered": { "means": "What was ordered since time last passed; the plant takes it in when time next passes. Only its engine reads it.", "sort": "data", "for": ["engine"] },
     "carried": { "means": "All that the plant holds, written when the unit is kept or rests, and gone when time passes again. Only its engine reads it.", "sort": "data", "for": ["engine"] }
   },
-  "visuals": { "map": { "symbol": "atom", "colour": "#6b4fa0", "shows": { "label": "label" } } },
+  "visuals": { "map": { "symbol": "atom", "colour": "#6b4fa0", "shows": { "label": "label" } }, "panel": { "code": "plant-trip" } },
   "contains": {
     "plant": { "of": "plant/pwr" },
     "bay": { "of": "grid/bay" },
