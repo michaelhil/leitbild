@@ -101,7 +101,7 @@ export const enters = async ({ way, session, agent, place: { role, letGoAfter },
         : isRequest && isSessionAction(action) ? no('role', `The assistant does not request "${action}": it changes nothing in a session, and takes and leaves no role.`, 'Tell the person which step they can take, and where.') : undefined
       const answer = not ?? await way.send({ ...sent, session, from: role }, stops)
       if (isRequest) requested({ session, component, action, done: answer.done, ...(answer.done ? {} : { why: answer.why }) })
-      return answer.time === undefined ? answer : { ...answer, clock: clockAt(answer.time) } as Answer
+      return answer.time === undefined ? answer : { ...answer, ...{ clock: clockAt(answer.time) } }
     }
     return { tools: [...toolsWith(send), findCalled(send)], leaves, told: whereItIs({ session, agent, role, sees: sees.seen as readonly { readonly name: string; readonly of: string }[], now, time: all.time ?? 0, clockAt }) }
   } catch (x) {

@@ -79,10 +79,10 @@ test('the assistant looks as the desk does and never at what is to come, asks no
     const { for: whom, 'when left': left, 'at most': most } = role.says.role!, sees = placesOf(role, 'sees'), at = (place: string) => all.find(({ name }) => name === place)
     expect({ scenario, whom, left, most }).toEqual({ scenario, whom: ['ai'], left: { it: 'let go', after: 30 }, most: undefined })
     expect({ scenario, changes: placesOf(role, 'changes'), asks: placesOf(role, 'requests').filter(place => !at(place)?.ofs.includes('grid/studies')) }).toEqual({ scenario, changes: [], asks: [] })
-    // Every place is there, is one the desk sees, and holds no moment, no step to come and no desk.
+    // Every place is there, is one the desk sees, and holds no moment, no step to come and no desk. Of the moments it is their card at most: that tells what came.
     const desk = placesOf(at('/desk')!, 'sees'), hidden = all.filter(({ ofs }) => ['people/desk', 'tools/moments', 'tools/moment', 'tools/guide', 'tools/guide/step'].some(of => ofs.includes(of)))
     expect(sees.length).toBeGreaterThan(0)
-    expect({ scenario, wrong: sees.filter(place => at(place) === undefined || !desk.some(one => isIn(place, one)) || hidden.some(({ name }) => isIn(name, place) || (name === '/moments' && isIn(place, name)))) }).toEqual({ scenario, wrong: [] })
+    expect({ scenario, wrong: sees.filter(place => at(place) === undefined || !desk.some(one => isIn(place, one)) || hidden.some(({ name }) => isIn(name, place) || (name === '/moments' && isIn(place, name) && !at(place)?.ofs.includes('tools/moments/card')))) }).toEqual({ scenario, wrong: [] })
   }
 })
 

@@ -59,13 +59,15 @@ const reads: Tool = { name: 'product_read', description: 'Reads.', parameters: {
 
 /** `told`: what the program tells in its log; left out, it is to tell nothing. */
 const begin = async (steps: readonly (Step | 'never')[], limits: Partial<Limits> = {}, { scenario = 'try/hall', told }: { readonly scenario?: string; readonly told?: string[] } = {}) => {
-  const started = await startSession({ name: 'hall-1', scenario, by: 'person one', definitions: definitionsInMemory(hall), code }), home = crypto.randomUUID()
+  const definitions = definitionsInMemory(hall), started = await startSession({ name: 'hall-1', scenario, by: 'person one', definitions, code }), home = crypto.randomUUID()
   if (started.session === undefined) throw new Error(JSON.stringify(started))
   const { session } = started, model = scripted(steps), clock = { now: Date.parse('2026-12-28T08:00:00Z') }, letIn: string[] = [], turns: Turn[] = []
   const wayOf = (who: Proven): Way => ({
     open: () => { throw new Error('no look is held open') },
     send: async message => {
-      const sent = message as { readonly do: string; readonly session?: string }, listed = session.listed(asAgent(who))
+      const sent = message as { readonly do: string; readonly session?: string; readonly name?: string }, listed = session.listed(asAgent(who))
+      // Definitions are the server's, and no session tells them.
+      if (sent.do === 'look at definitions') { const found = await definitions.read((await definitions.find(sent.name!))!); return { done: true, seen: found } as unknown as Answer }
       return sent.do === 'look' && sent.session === undefined ? { done: true, seen: listed === undefined ? [] : [listed] } as unknown as Answer : session.send(asAgent(who), message)
     },
   })
