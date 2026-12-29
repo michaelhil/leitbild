@@ -16,9 +16,13 @@
   const stands = $derived(standsWords(unitOf(held, all), date, now)), happened = $derived(happenedIn(lines, held.name))
   /** The event that is on its way, and what became of the last. */
   let running = $state<string>(), became = $state.raw<Became>()
+  /** What nothing brings back was pressed once: it says what is lost, and takes a second press. */
+  let sure = $state<string>()
   const able = (event: LfrEvent): boolean => stands === undefined && running === undefined && broken === undefined && may(held.name, event.id)
   const happen = async (event: LfrEvent): Promise<void> => {
     if (running !== undefined) return
+    if (event.loses !== undefined && sure !== event.id) { sure = event.id; return }
+    sure = undefined
     running = event.id
     try { became = becameOf(event.label, await request(held.name, event.id)) } finally { running = undefined }
   }
@@ -41,7 +45,8 @@
       {#each rows as { event, back } (event.id)}
         <article>
           <div class="copy"><strong>{event.label}</strong><span>{event.what}</span></div>
-          <button type="button" aria-label="Let it happen: {event.label}" disabled={!able(event)} onclick={() => { void happen(event) }}>Let it happen</button>
+          <button type="button" aria-label="{sure === event.id ? 'Press again' : 'Let it happen'}: {event.label}" disabled={!able(event)} onclick={() => { void happen(event) }} onblur={() => { if (sure === event.id) sure = undefined }}>{sure === event.id ? 'Press again' : 'Let it happen'}</button>
+          {#if sure === event.id}<p class="loses" role="status">{event.loses}</p>{/if}
           {#if back !== undefined}<button type="button" class="back" title={back.what} disabled={!able(back)} onclick={() => { void happen(back) }}>{back.label}</button>{/if}
         </article>
       {/each}
@@ -61,5 +66,7 @@
   summary { min-height: 32px; line-height: 32px; font-weight: 600; }
   article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--edge); }
   .copy { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; } .copy span { color: var(--quiet); }
+  /* Under the button that was pressed, so that it stays where it is. */
+  .loses { grid-column: 1 / -1; font-weight: 600; }
   .back { grid-column: 1 / -1; justify-self: start; min-height: 32px; font-size: 12px; white-space: normal; text-align: left; }
 </style>

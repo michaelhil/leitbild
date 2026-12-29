@@ -24,7 +24,7 @@ interface Control {
   readonly at: ReadonlyArray<string>
 }
 /** Pressed once; the plant lets it go by itself. */
-export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean; /** It sends people out into the plant: the reading of the minutes they still need. */ readonly left?: string }
+export interface PressControl extends Control { readonly form: 'press'; /** It trips something, so a slip of the hand must not set it off. */ readonly trips: boolean; /** What the plant loses by it, where that is not simply taken back: said before it is pressed a second time. */ readonly loses?: string; /** It sends people out into the plant: the reading of the minutes they still need. */ readonly left?: string }
 /** Stays as it is put, with the word for each of its two positions. */
 export interface SwitchControl extends Control { readonly form: 'switch'; readonly on: string; readonly off: string; /** Where the second word reads first, as A before B. */ readonly offFirst?: true }
 /** A number asked for, between the limits its signal declares (tests/lfr-1-plugin.test.ts holds them equal). */
@@ -49,8 +49,8 @@ export const lfrBuildingOf = (id: string): { readonly component: string; readonl
   lfrInBuildings.flatMap(({ component, building, parts }) => parts[id] === undefined ? [] : [{ component, building, name: parts[id] }])[0]
 /** Everything a person works on the unit, in the order it is shown. */
 export const lfrControls: ReadonlyArray<LfrControl> = [
-  { path: 'PROT.manualTrip', label: 'Reactor trip', at: ['CORE'], form: 'press', trips: true },
-  { path: 'TG.trip', label: 'Turbine trip', at: ['TG'], form: 'press', trips: true },
+  { path: 'PROT.manualTrip', label: 'Reactor trip', at: ['CORE'], form: 'press', trips: true, loses: 'What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip and a whole start.' },
+  { path: 'TG.trip', label: 'Turbine trip', at: ['TG'], form: 'press', trips: true, loses: 'What the turbine gives is gone at once, and a reactor that is on runs back to half power. The trip is to be reset, and the turbine to run up again, before it gives anything.' },
   { path: 'TG.loadDemand', label: 'Load asked for', at: ['TG'], form: 'number', min: 5, max: 57.8, step: 0.1, unit: 'MW', full: 57.8, note: 'Full load is 57.8 MW at the generator. The least is 5 MW.', whyNotLess: 'The least load is 5 MW, or no water would cool the reactor: to stop the unit, go to 5 MW, then trip the reactor by hand', setBy: [{ path: 'TG.loadSetByTrip', who: 'by the last reactor trip' }, { path: 'TG.loadSetByPerson', who: aPerson }] },
   { path: 'CORE.rodsAutomatic', label: 'Regulating rods', at: ['CORE'], ...byHand },
   { path: 'CORE.rodsFollowB', label: 'Regulating rods follow', at: ['CORE'], form: 'switch', on: 'Thermometer B', off: 'Thermometer A', offFirst: true },
@@ -84,7 +84,7 @@ export const lfrControls: ReadonlyArray<LfrControl> = [
   { path: 'GCB.automatic', label: 'Generator breaker', at: ['GCB'], ...byHand },
   { path: 'GCB.close', label: 'Close the generator breaker', at: ['GCB'], form: 'press', trips: false },
   // It takes the turbine off the grid, and the plant runs back to half load.
-  { path: 'GCB.open', label: 'Open the generator breaker', at: ['GCB'], form: 'press', trips: true },
+  { path: 'GCB.open', label: 'Open the generator breaker', at: ['GCB'], form: 'press', trips: true, loses: 'What the unit gives the grid is gone at once, and a reactor that is on runs back to half power. The breaker is to be closed again, with the turbine at full speed, before the unit gives anything.' },
   // People sent out into the plant (plant/repairs.ts): each takes its time, and the part says how many minutes are left. A faceplate's button has one line for these words.
   { path: 'VESSEL.mendArgonSupply', label: 'Have the argon supply mended', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToArgonSupply' },
   { path: 'VESSEL.changeBottles', label: 'Have the argon bottles changed', at: ['VESSEL'], form: 'press', trips: false, left: 'VESSEL.minutesToBottles' },
@@ -114,7 +114,7 @@ export const lfrEventGroups = {
   oxygen: 'Air and oxygen in the lead',
 } as const
 /** With a group it is something that goes wrong; `back` names the event that takes it back, which stands beside it and has no group of its own. */
-export interface LfrEvent { readonly id: string; readonly label: string; readonly what: string; readonly group?: keyof typeof lfrEventGroups; readonly back?: string }
+export interface LfrEvent { readonly id: string; readonly label: string; readonly what: string; readonly group?: keyof typeof lfrEventGroups; readonly back?: string; /** What the plant loses for the rest of the session, where neither an event nor the crew brings it back. */ readonly loses?: string }
 /** What an instructor lets happen to the unit, to see what it does: no operator's control, so it stands in the instructor's window alone. The trip and the pumps can be put right with the controls. */
 export const lfrEvents = [
   { id: 'turbine-trip', label: 'Turbine trip', what: 'Its valves shut at once. The reactor runs back to half power by itself and stays on. Nothing takes this back: reset the trip, and the turbine runs up and takes its load again.', group: 'steam' },
@@ -135,10 +135,10 @@ export const lfrEvents = [
   { id: 'safety-valve-sticks', label: 'Safety valve 1 sticks open', what: 'Steam generator 1 blows its steam into the air, and the plant loses water.', group: 'steam', back: 'safety-valve-shuts' },
   { id: 'safety-valve-shuts', label: 'Safety valve 1 shuts again', what: 'It opens and shuts by its pressure again.' },
   { id: 'lead-pump-stops', label: 'One lead pump stops', what: 'The first lead pump that runs loses its motor. The crew can start it again.', group: 'lead' },
-  { id: 'lead-pump-seizes', label: 'A lead pump seizes', what: 'The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew.', group: 'lead' },
+  { id: 'lead-pump-seizes', label: 'A lead pump seizes', what: 'The rotor of the first lead pump that runs stands fast within a second, and its protection takes the motor off. Nobody can start it again: it stays so until the scene begins anew.', group: 'lead', loses: 'That lead pump is lost for the rest of the session.' },
   { id: 'all-lead-pumps-stop', label: 'All lead pumps stop', what: 'Lead then flows only by its own warmth. The crew can start them again.', group: 'lead' },
-  { id: 'slag-loosens', label: 'Slag drifts to the core', what: 'Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew.', group: 'lead' },
-  { id: 'vessel-leaks', label: 'The vessel leaks', what: 'Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew.', group: 'lead' },
+  { id: 'slag-loosens', label: 'Slag drifts to the core', what: 'Old lead oxide comes loose from the walls and closes the inlets of the core bit by bit. The mean outlet temperature hides it. It stays there until the scene begins anew.', group: 'lead', loses: 'The way for the lead that it closes in the core stays closed for the rest of the session.' },
+  { id: 'vessel-leaks', label: 'The vessel leaks', what: 'Lead runs through a crack low in the vessel into the space between it and the guard vessel. Both pools fall by about 1 % of their gauges a minute at first, and stop after about an hour, when the lead outside stands as high as they do. A crack does not mend: it stays until the scene begins anew.', group: 'lead', loses: 'The lead that runs out does not come back, and the crack stays for the rest of the session.' },
   { id: 'outlet-a-low', label: 'Outlet thermometer A reads low', what: 'Of the two at the core outlet it shows 1 °C less with every minute, 30 °C at most. Rods that follow it make the lead too hot, by half of that.', group: 'lead', back: 'outlet-thermometer-changed' },
   { id: 'outlet-b-high', label: 'Outlet thermometer B reads high', what: 'Of the two at the core outlet it shows 1 °C more with every minute, 30 °C at most. Rods that follow A do not mind.', group: 'lead', back: 'outlet-thermometer-changed' },
   { id: 'outlet-thermometer-changed', label: 'Outlet thermometer changed', what: 'Both at the core outlet show what is there again.' },
@@ -161,8 +161,8 @@ export const lfrEvents = [
   { id: 'heaters-back', label: 'Lead heaters back', what: 'All six rods get current again.' },
   { id: 'dampers-fall-shut', label: 'Air dampers fall shut', what: 'They stick there, and the air takes little heat from the vessel.', group: 'heat', back: 'dampers-free' },
   { id: 'dampers-free', label: 'Air dampers move again', what: 'They go where they are asked to be.' },
-  { id: 'tube-leaks', label: 'A small tube leak begins', what: 'Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew.', group: 'gas' },
-  { id: 'tube-breaks', label: 'A tube breaks', what: 'A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew.', group: 'gas' },
+  { id: 'tube-leaks', label: 'A small tube leak begins', what: 'Steam from a tube gets into the lead, in any of the eight steam generators. The hole grows: about 50 minutes to a burst disc. No hand can mend it before the scene begins anew.', group: 'gas', loses: 'The steam generator whose tube it is is lost for the rest of the session.' },
+  { id: 'tube-breaks', label: 'A tube breaks', what: 'A tube of steam generator 1 breaks right through. The first bursting disc opens within seconds, and the unit stays shut down until the scene begins anew.', group: 'gas', loses: 'Steam generator 1 is lost, and the unit stays shut down, for the rest of the session.' },
   { id: 'steam-valve-sticks', label: 'A steam valve sticks open', what: 'The steam valve of the steam generator whose tube leaks or is broken stays open, whatever it is told; with no such tube, that of steam generator 1. Isolated, that unit loses its feedwater but stays on the steam header: a leaking tube blows on for as long as the header has pressure. Only a valve that stands wide open sticks, and only one at a time. For "A tube breaks" press this one first: a few seconds after the break the valve has shut.', group: 'gas', back: 'steam-valve-free' },
   { id: 'steam-valve-free', label: 'The steam valve moves again', what: 'It goes where it is told: shut, if its steam generator is isolated.' },
   { id: 'moisture-meter-off', label: 'Moisture meter drifts', what: 'It shows 40 ppm more with every minute, though no steam gets into the gas.', group: 'gas', back: 'moisture-meter-changed' },

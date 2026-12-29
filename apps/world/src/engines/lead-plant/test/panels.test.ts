@@ -8,16 +8,18 @@ import { render } from 'svelte/server'
 import { type Answer, type AnswerFault, type Data, type Definition, definitionOver, type Line, type Named, type Seen, timeInWords } from '@leitbild/scenario'
 import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../laws/between.ts'
 import { compileLfr } from '../laws/definition.ts'
-import { lfrControls, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../laws/model.ts'
+import { lfrControls, type LfrEvent, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../laws/model.ts'
 import { leadStates } from '../laws/plant/after-trip.ts'
 import { safetyFunctionStatusWords } from '../../../plugins/process-plant/safety-functions.ts'
 import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../../views/panel.ts'
 import { standing } from '../../../views/scenario/shown.ts'
+import { calledNow, visualOf } from '../../../views/visuals.ts'
+import { openOn } from '../../procedure/open.ts'
 import { betweenIn, betweenWords, DASH, hoursIn, limitsWords as betweenLimits, whole } from '../panels/lead-between.ts'
-import { askedOf, GROUPS, hoursKept, limitsWords, numbered, offered, orderedIn, protectionIn, setWords, switched, unitNow, wordOf, workWords } from '../panels/lead-controls.ts'
+import { askedOf, fittingIn, GROUPS, hoursKept, limitsWords, numbered, offered, offeredAt, orderedIn, protectionIn, sendsInOrder, setWords, switched, unitNow, wordOf, workWords } from '../panels/lead-controls.ts'
 import { EVENT_GROUPS, happenedIn } from '../panels/lead-events.ts'
-import { becameOf, NO_READING, partsIn, standsWords, unitOf } from '../panels/lead-read.ts'
+import { type Became, becameOf, NO_READING, partsIn, standsWords, unitOf } from '../panels/lead-read.ts'
 import { NOTHING_FIRST, safetyIn, STATUSES } from '../panels/lead-safety.ts'
 import { actionOf, ordersOf } from '../words.ts'
 import { alone, start, store, thirdDay } from './definitions.ts'
@@ -73,7 +75,7 @@ const control = <Form extends 'switch' | 'number'>(path: string, _form: Form) =>
 test('the names of the panels are theirs alone among all engines and the page', () => {
   const names = [...new Bun.Glob('*/panels/*.svelte').scanSync(join(import.meta.dir, '../..')), ...new Bun.Glob('*.svelte').scanSync(join(import.meta.dir, '../../../views/scenario/panels'))].map(file => file.replace(/^.*[\\/]|\.svelte$/g, ''))
   expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
-  expect(names.filter(name => name.startsWith('lead-')).sort()).toEqual(['lead-between', 'lead-controls', 'lead-events', 'lead-safety'])
+  expect(names.filter(name => name.startsWith('lead-')).sort()).toEqual(['lead-between', 'lead-controls', 'lead-events', 'lead-part', 'lead-safety'])
 })
 
 test('the controls panel offers every control of the plant once, in its groups, by the action of its part, in its own words', async () => {
@@ -140,6 +142,113 @@ test('the controls panel offers every control of the plant once, in its groups, 
   expect(shown.words).toContain('Hot or frozen')
   expect((await drawn('lead-controls', { ...after, definitions: new Map(after.definitions).set(plant.of!, bare) }, UNIT)).words).not.toContain('Hot or frozen')
 }, 60_000)
+
+test('the unit\'s panel opens the procedure that fits from the shelf, once; one that is under way and leads on to it is ended first', async () => {
+  const one = await running(), shelf = `${UNIT}/procedures`, now = async () => { const page = await pageOf(one); return { page, fits: fittingIn(page.all.get(UNIT)!, page.all, page.definitions) } }
+  const power = await now()
+  expect(power.fits).toEqual({ why: 'No procedure fits how the unit stands now.' })
+  expect((await drawn('lead-controls', power.page, UNIT)).words).toContain('Open the procedure that fits No procedure fits how the unit stands now.')
+  expect(await one.act(PROT, 'press manual trip')).toMatchObject({ done: true })
+  await one.pass(1)
+  const { page, fits } = await now(), label = 'LFR01-TRIP After a reactor trip'
+  expect(fits).toEqual({ label, shelf, of: 'lead-plant/procedures/lfr01-trip' })
+  const shown = await drawn('lead-controls', page, UNIT)
+  expect(shown.words).toContain(`Open ${label} It fits how the unit stands now.`)
+  expect(shown.body).toMatch(new RegExp(`<button type="button"(?![^>]*disabled)[^>]*>Open ${label}`))
+  // From where the shelf is not seen there is nothing to open, and that is said.
+  expect(fittingIn(page.all.get(UNIT)!, new Map([...page.all].filter(([name]) => !name.startsWith(shelf))), page.definitions)).toEqual({ label, why: 'It is not offered from here.' })
+
+  // The one for lost pumps leads on to it: while somebody works that one, it is gone on with there.
+  const pumps = await openOn(shelf, 'lead-plant/procedures/lfr01-pumps', page.all, one.act as PanelGiven['request'])
+  expect(pumps).toBe(`${shelf}/lfr01-pumps`)
+  expect((await now()).fits).toEqual(fits)
+  expect(await one.act(pumps!, 'begin')).toMatchObject({ done: true })
+  expect((await now()).fits).toEqual({ label, why: 'LFR01-PUMPS is under way and leads on to it: go on there.' })
+  expect(await one.act(pumps!, 'stop', { why: 'to try it' })).toMatchObject({ done: true })
+  // Opened it is not begun, and it is not opened a second time.
+  const there = await openOn(shelf, 'lead-plant/procedures/lfr01-trip', (await now()).page.all, one.act as PanelGiven['request']), open = await now()
+  expect(there).toBe(`${shelf}/lfr01-trip`)
+  expect(open.page.all.get(there!)!.variables).toMatchObject({ progress: 'not begun' })
+  expect(open.fits).toEqual({ label, why: 'It is open.' })
+  expect(await openOn(shelf, 'lead-plant/procedures/lfr01-trip', open.page.all, () => { throw new Error('it is requested a second time') })).toBe(there)
+  expect(await openOn(shelf, 'lead-plant/procedures/none', open.page.all, async () => ({ done: false, why: 'It is not known.' }) as never)).toBeUndefined()
+}, 60_000)
+
+test('the card of a part offers the controls of that part and those the plant\'s list puts there, each once, and no form beside them', async () => {
+  const one = await running(), page = await pageOf(one), parts = partsIn(page.all.get(UNIT), page.all)
+  for (const [id, { name, of }] of parts) {
+    const definition = page.definitions.get(of!)!, offers = offeredAt(id), panel = visualOf(definition, 'panel')?.code, own = Object.keys(definition.actions ?? {})
+    if (id === 'PROT') { expect(panel).toBe('lead-safety'); continue }
+    if (offers.length > 0) expect({ id, panel }).toEqual({ id, panel: 'lead-part' })
+    expect(new Set(offers.map(({ control }) => control.path)).size, id).toBe(offers.length)
+    // What the card leaves out as a form its panel offers, and it leaves out all of it.
+    expect(own.filter(action => calledNow(visualOf(definition, 'text'), page.all.get(name)!, action) !== undefined), id).toEqual([])
+    expect(own.filter(action => !offers.some(offer => offer.part === id && offer.action === action)), id).toEqual([])
+    for (const { part, action } of offers) expect(parts.get(part)?.['may be requested'], `${id}: ${part}`).toContain(action)
+  }
+  expect(offeredAt('LP3').map(({ control }) => control.path)).toEqual(['CORE.flowAutomatic', 'CORE.flowDemand', 'LP3.run', 'LP3.speedDemand'])
+  expect(offeredAt('SGA').map(({ control }) => control.path)).toEqual(['SG1.isolate', 'SG2.isolate', 'HDR.freeSteamValve'])
+  expect(offeredAt('COLD')).toEqual([])
+
+  const pump = await drawn('lead-part', page, `${PLANT}/lp3`)
+  expect(pump.words).toBe('Controls Speed of all lead pumps Automatic By hand Speed asked for, all lead pumps set by its controller Lead pump 3 Run Stop Speed of lead pump 3 set by its controller')
+  const pair = await drawn('lead-part', page, `${PLANT}/sga`)
+  expect(pair.words).toBe('Controls Steam generator 1 Isolated In service Steam generator 2 Isolated In service Have the stuck steam valve shut by hand Nobody is at it')
+  const turbine = await drawn('lead-part', page, `${PLANT}/tg`)
+  expect(turbine.body).toMatch(/<input id="lead-part \/unit\/plant\/tg TG\.loadDemand"[^>]* value="57\.8"/)
+  expect(turbine.words).toMatch(/^Controls Turbine trip Load asked for .* Reset the trip$/)
+  expect((await drawn('lead-part', page, `${PLANT}/cold`)).words).toBe('')
+  // A role that sees one pump and nothing else is offered that pump, and nothing that is ordered elsewhere.
+  const alonePump = { ...page, all: new Map([[`${PLANT}/lp3`, page.all.get(`${PLANT}/lp3`)!]]) }
+  expect((await drawn('lead-part', alonePump, `${PLANT}/lp3`)).words).toStartWith('Controls Lead pump 3 Run Stop')
+  // After a trip the reset stands where the plant's list puts it, with why it is refused.
+  expect(await one.act(PROT, 'press manual trip')).toMatchObject({ done: true })
+  await one.pass(0.5)
+  const falls = await pageOf(one)
+  expect((await drawn('lead-part', falls, `${PLANT}/core`)).words).toContain(`Reset the trip No reset: ${String(falls.all.get(PROTECTION)!.variables!['not reset because'])}`)
+  expect((await drawn('lead-part', falls, `${PLANT}/lp3`)).words).not.toContain('Reset the trip')
+  // While the engine stands its card offers nothing: the page says that it stands.
+  const stood = withOther(page, UNIT, { engine: { ...page.all.get(UNIT)!.engine, stands: { time: 600, why: 'Its code failed.' } } })
+  expect((await drawn('lead-part', stood, `${PLANT}/lp3`)).words).toBe('')
+}, 60_000)
+
+test('what is not simply taken back says what the plant loses: the three trips, and what an instructor lets happen that nothing brings back', async () => {
+  const page = await pageOf(await running()), trips = GROUPS.trips.map(({ control }) => control), list: readonly LfrEvent[] = lfrEvents
+  expect(lfrControls.filter(one => one.form === 'press' && one.loses !== undefined)).toEqual(trips)
+  for (const { control, part, action } of GROUPS.trips) {
+    const spec = page.definitions.get(page.all.get(partsIn(page.all.get(UNIT), page.all).get(part)!.name)!.of!)!.actions![action]!
+    expect(spec.loses, control.path).toBe(control.form === 'press' ? control.loses! : '')
+  }
+  // The plant's own words for these events say that they stay until the end.
+  const stay = list.filter(({ what, group }) => group !== undefined && /until the scene begins anew|before the scene begins anew/.test(what)), actions = page.definitions.get(page.all.get(EVENTS)!.of!)!.actions!
+  expect(stay.map(({ id }) => id)).toEqual(['lead-pump-seizes', 'slag-loosens', 'vessel-leaks', 'tube-leaks', 'tube-breaks'])
+  expect(list.filter(({ loses }) => loses !== undefined)).toEqual(stay)
+  expect(Object.entries(actions).flatMap(([id, { loses }]) => (loses === undefined ? [] : [[id, loses]]))).toEqual(stay.map(({ id, loses }) => [id, loses]))
+  // What is lost is said, and never whether somebody is sure.
+  for (const said of [...trips.map(one => (one.form === 'press' ? one.loses! : '')), ...stay.map(({ loses }) => loses!)]) { expect(said).toMatch(/\.$/); expect(said).not.toMatch(/sure|\?/) }
+}, 60_000)
+
+test('presses go out one after the other, and the lines say what was not done first', async () => {
+  const asked: string[] = [], lets: (() => void)[] = [], told: (readonly Became[])[] = []
+  const { press, says } = sendsInOrder(async (component, action) => {
+    asked.push(`${component} ${action}`)
+    await new Promise<void>(done => lets.push(done))
+    return (action === 'b' ? { done: false, why: 'Not now.' } : { done: true }) as Answer
+  }, now => { told.push(now) })
+  says('All of it is lost.')
+  expect(told.at(-1)).toEqual([{ text: 'All of it is lost.', refused: false }])
+  const first = press('/one', 'a', 'A', undefined, 'ordered.'), second = press('/one', 'b', 'B')
+  await Bun.sleep(1)
+  expect(asked).toEqual(['/one a'])
+  // While one waits no sentence takes the place of what becomes of it.
+  says('Another sentence.')
+  lets[0]!(); await first; await Bun.sleep(1)
+  expect(asked).toEqual(['/one a', '/one b'])
+  lets[1]!(); await second
+  expect(told.at(-1)).toEqual([{ text: 'B: not done. Why stands under this panel.', refused: true }, { text: 'A: ordered.', refused: false }])
+  expect(await press(undefined, 'a', 'A')).toBeUndefined()
+  expect(asked).toHaveLength(2)
+})
 
 test('the instructor\'s window lists all 58 events in their six groups, requests the action of each, and says what the unit answered', async () => {
   expect(EVENT_GROUPS.map(({ title }) => title)).toEqual(Object.values(lfrEventGroups))
