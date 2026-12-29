@@ -35,6 +35,8 @@
         }
       }
     },
+    "ashore-horten": { "of": "sea/ashore", "parameters": { "opens": { "lon": 10.488334, "lat": 59.411901, "up": 1.7, "turn": 219.3 } } },
+    "ashore-moss": { "of": "sea/ashore", "parameters": { "opens": { "lon": 10.65363, "lat": 59.430416, "up": 1.7, "turn": 173.6 } } },
     "sea": { "of": "sea/water" },
     "log": { "of": "tools/log", "parameters": { "of": ["ferry.speed", "ferry.heading", "ferry.does", "ferry.berth"], "every": 5 } },
     "engine-desk": { "of": "tools/desk" },
@@ -63,7 +65,7 @@
           "parameters": {
             "number": 3,
             "label": "Give it orders",
-            "say": "On its card, wait stops it where it is, and sail lets it go again. Take the role /ferry/bridge to order its course and speed yourself; leave it, and the ferry sails on to Moss by itself. While you have it, nothing but you keeps it off the shore."
+            "say": "On its card, wait stops it where it is, and sail lets it go again. Take the role /ferry/bridge to order its course and speed yourself; leave it, and the ferry sails on to Moss by itself. While you have it, nothing but you keeps it off the shore. In the 3D view that role stands on the bridge and looks ahead."
           }
         },
         "berth": {
@@ -71,7 +73,7 @@
           "parameters": {
             "number": 4,
             "label": "Into the berth",
-            "say": "About 570 metres before Moss it no longer “sails”, it “docks”. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one."
+            "say": "About 570 metres before Moss it no longer “sails”, it “docks”. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one. To watch it from ashore, take the role /ashore-moss or /ashore-horten and open the 3D view."
           }
         },
         "explore": {

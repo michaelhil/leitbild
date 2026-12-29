@@ -354,6 +354,13 @@ test("what a release tells the page of its files is handed on whole, without the
   expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
 });
 
+test("the eye on board is where the visual says a seat, at the other end and turned round while it goes stern first; without a seat the page chooses", () => {
+  const FERRY: Visuals = { "3d": { size: [142.9, 20.7, 23.5], seat: { ahead: 1.6, right: .75, up: 21.6 }, shows: { heading: "heading", draught: "draught", astern: "astern" } } };
+  const held = (astern: boolean) => ({ name: "/ferry", of: "sea/car-ferry", contains: [], parameters: { draught: 4.5 }, variables: { at: { lon: 10.4897, lat: 59.4112 }, heading: 149.3, astern } });
+  expect(shownOf(held(false), FERRY)!.seat).toEqual({ ahead: 1.6, right: .75, up: 21.6, turned: false }); expect(shownOf(held(true), FERRY)!.seat!.turned).toBe(true);
+  expect(shownOf(held(true), { "3d": { size: [142.9, 20.7, 23.5] } })!.seat).toBeUndefined();
+});
+
 test("a vessel whose visual shows its draught lies in the water and on no ground: its body at the water, a box its draught under it", () => {
   const FERRY: Visuals = { "3d": { body: "double-ended-car-ferry", size: [142.9, 20.7, 23.5], shows: { length: "length", speed: "speed", draught: "draught" } } };
   const held = { name: "/ferry", of: "sea/car-ferry", contains: [], parameters: { draught: 4.5, length: 142.9 }, variables: { at: { lon: 10.4897, lat: 59.4112 }, speed: 0 } };

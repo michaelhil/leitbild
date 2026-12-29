@@ -16,7 +16,9 @@ with its own houses. The engine on the server alone decides where everything is.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
   in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component. A role whose own visual follows
   `opens` (a supervisor, a desk) begins above the point that says, so many metres up, looking down with north at the top; N goes along with each
-  component in turn and then back up.
+  component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
+  ashore who watches a ferry come in. Where the visual of a component says a `seat`, the eye on board is there, and a role inside it begins there; one
+  that goes stern first (`astern`) is seen from the seat at its other end.
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
   page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). Where the train's visual binds a hand that stays where it is put to an action
   (`"hands": {"handle": …}`) and the role may request it (its cab), the handle is in the person's hands: W and S a step for each press; held, they
@@ -175,6 +177,6 @@ whole edition as soon as the server of the sessions is given that folder.
   degrees (a machine, a part of the ground) is where it says.
 - **Of a machine's levers the page holds those its visual names**: `wheel` and `go`, the brake, and under `more` the levers of its own, two at the
   most, on O and L, U and I (a quarry's loader raises and tips its bucket, the truck its body). Its switches are not in the picture.
-- **The eye is this page's own** (behind the vehicle, or the driver's seat), not what the cab's visual says.
+- **The eye is this page's own** (behind the vehicle, or the seat its visual or the library's body says), not what the cab's visual says.
 - **This page holds its own files** for the messages (`line.ts` follows World's), because the design site may not import the package they will lie
   in yet. A change to the messages has to be made in both places until then.

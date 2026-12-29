@@ -10,6 +10,9 @@
 //     middle  how many metres ahead of its place the middle of `size` lies. Left out: 0
 //     pitch, roll under `shows`: by how many degrees its nose points down and its left side is up. Where either is named the page follows them, and
 //             its place's `up` is the metres it is above the ground there. Left out: the page lays it on its own ground
+//     seat    {"ahead": 1.6, "right": 0.75, "up": 21.6}: where whoever sits or stands in it has their eyes, in metres from its place: ahead, to the right,
+//             and over what it stands on or floats on. Left out: the page chooses a place for the eye (./along.ts)
+//     astern  under `shows`: where that is true it goes stern first, and whoever is in its seat sits at the other end and looks the other way
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
 //     action  its own action that hands request, from a role inside it, held open
 //     hands   {"wheel": "turn", "go": "go"}: the page's name of each hand, 1 all the way to the left to -1 and 1 ahead to -1, and the name that is
@@ -24,7 +27,8 @@
 //                   said        what a component says in a sentence, shown when it changes: of every component the role sees, under the label of
 //                               the component of the scenario it is in, and without one inside the machine the page sits in (./sayings.ts)
 //                   heights     a part of a ground: the depth of loose stone over the hard floor, m, row by row from the part's place (./ground.ts)
-//                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts)
+//                   opens       of a role: the point its view opens above, with `up`, the metres above the ground (./join.ts, ./along.ts). Where that
+//                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there
 //     file, checksum            where no body is named: a ground. The page asks its own site for the file of that checksum, a place as an engine
 //                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
@@ -58,6 +62,7 @@ export interface Shown { name: string; place: Place; speed: number; length: numb
   label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On;
   /** m ahead of its place: there the middle of its size lies. */ middle: number; /** m its place is above the ground there. */ up: number;
   /** m its keel lies under the water, where its visual shows its draught (`"shows": {"draught": …}`): it lies in the water, and on no ground. */ draught?: number;
+  /** Where its visual says a seat: m ahead of its place, to its right, and over what it stands or floats on; `turned`: whoever sits there looks over the stern. */ seat?: { readonly ahead: number; readonly right: number; readonly up: number; readonly turned: boolean };
   /** How it is tilted, where its engine tells that: the page then lays it on no ground of its own. */ tilt?: Tilt; /** The lamps its engine says are lit, where its visual follows them. */ lamps?: readonly string[]; /** The numbers its visual follows, each by the picture's name: its joints go by these. */ says: Says }
 /** m above the sea: the water's surface, where the page knows no other. */ export const WATER = 0;
 /** One that lies in the water: m above the sea at which it is drawn. The library's body of a vessel has its floor at the waterline it was built for, so
@@ -88,7 +93,8 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const at = dataOf(held, "at") as { readonly up?: Data } | undefined, up = at?.up, pitch = of("pitch"), roll = of("roll"), tilt: Tilt | undefined = typeof shows.pitch === "string" || typeof shows.roll === "string" ? { pitch: number(pitch) ? -pitch * RAD : 0, roll: number(roll) ? roll * RAD : 0 } : undefined;
   const says: Record<string, number> = {}; for (const name of Object.keys(shows)) { const x = of(name); if (number(x)) says[name] = x; }
   const deep = of("draught"), lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
+  const sits = v.seat as { readonly ahead?: Data; readonly right?: Data; readonly up?: Data } | undefined, seat = number(sits?.up) ? { ahead: number(sits?.ahead) ? sits.ahead : 0, right: number(sits?.right) ? sits.right : 0, up: sits.up, turned: of("astern") === true } : undefined;
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(seat ? { seat } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
 /** The variable a "3d" visual follows for what can be seen from a component that runs on a line (`"shows": {"sight": …}`): a train. */
 export const sightOf = (visuals: Visuals | undefined): string | undefined => followedOf(visuals, "sight");

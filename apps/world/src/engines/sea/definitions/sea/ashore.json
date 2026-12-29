@@ -1,0 +1,10 @@
+{
+  "form": "definition/1",
+  "name": "sea/ashore",
+  "means": "Somebody who stands ashore, at a berth or elsewhere, and watches. They tell nobody anything and change nothing.",
+  "role": {"for": ["person", "ai"], "sees": ["."]},
+  "parameters": {
+    "opens": {"sort": "data", "means": "where they stand and which way they look: lon, lat, up, the height of their eyes over the ground in metres, and turn, degrees from true north to the left; needed"}
+  },
+  "visuals": {"3d": {"shows": {"opens": "opens"}}}
+}

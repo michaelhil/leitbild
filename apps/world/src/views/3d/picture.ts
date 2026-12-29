@@ -7,8 +7,8 @@ import type { Drawn } from './shown.ts'
 import type { Eye } from './visual.ts'
 
 export type Picture = {
-  /** Stands over a place, as a map does; from there a person moves it by hand. */
-  opensAt(opens: LonLat & { readonly up?: number }): void
+  /** Stands over a place, as a map does, or at it where a way to look is said (`turn`); from there a person moves it by hand. */
+  opensAt(opens: LonLat & { readonly up?: number; readonly turn?: number }): void
   end(): void
 }
 type Given = {
@@ -67,8 +67,9 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
       gl.bindVertexArray(null)
     },
   }
-  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600 }) => {
+  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600, turn }) => {
     opened = true
+    if (turn !== undefined) { map.jumpTo(map.calculateCameraOptionsFromTo(pointOf({ lon, lat }), up, pointOf(onFrom({ lon, lat, turn }, up * 10)), 0)); return }
     // From the south, and as far to the south as up: the picture looks down at half a right angle.
     map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom({ lon, lat, turn: 180 }, up)), up, pointOf({ lon, lat }), 0))
   }
@@ -80,7 +81,7 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
     last = at
     const { all, along } = drawn(performance.now() / 1000), with_ = along && all.find(({ name }) => name === along.name)
     if (with_ !== undefined && along !== undefined) {
-      const { place } = with_, { back, up, ahead } = along.eye
+      const { back, up, ahead, turned = false } = along.eye, place = turned ? { ...with_.place, turn: with_.place.turn + 180 } : with_.place
       // With one that flies the eye flies too, and looks at a point as high as that is over the ground: the map would hold it down on it.
       const over = place.up ?? 0
       map.setCenterClampedToGround(over === 0)
@@ -93,7 +94,7 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
     from = { lon: lng, lat }
     // Metres that a dot of the picture is wide in its middle: the map is 512 dots round the earth at zoom 0.
     const dot = 2 * Math.PI * RADIUS * Math.cos(lat * Math.PI / 180) / (512 * 2 ** map.getZoom())
-    corners = new Float32Array(cornersOf(all, from, isPlain && dot < 5 ? linesOnGround(from, dot) : []))
+    corners = new Float32Array(cornersOf(along?.eye.seated === true ? all.filter(each => each !== with_) : all, from, isPlain && dot < 5 ? linesOnGround(from, dot) : []))
     map.triggerRepaint()
   }
   map.on('error', ({ error }) => wrong(`The map is not whole: ${error.message}`))

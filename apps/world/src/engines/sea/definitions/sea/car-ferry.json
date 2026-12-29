@@ -4,6 +4,7 @@
   "of": "sea/vessel",
   "means": "A car ferry of 143 m that is the same at both ends and never turns round, with a thruster under each end. It is like real ferries and is none of them.",
   "parameters": {
+    "label": {"is": "Car ferry", "means": "what it is called where it is shown"},
     "length": {"is": 142.9, "unit": "m", "limits": [1, 500], "means": "its length over all", "known": {"class": "document", "evidence": "the shared component double-ended-car-ferry, which names its sources"}},
     "width": {"is": 20.7, "unit": "m", "limits": [0.5, 100], "means": "the breadth of its hull", "known": {"class": "document", "evidence": "as its length"}},
     "displacement": {"is": 4960000, "unit": "kg", "limits": [100, 1000000000], "means": "the weight of the water it pushes away at its draught", "known": {"class": "computed", "evidence": "own sum over the drawn hull", "range": 600000}},
@@ -15,5 +16,5 @@
     "thruster-pull": {"is": 250, "unit": "kN", "limits": [0.1, 5000], "means": "the pull of each of its two thrusters at rest, any way", "known": {"class": "computed", "evidence": "own sum from the power and the size of the propeller", "range": 50}},
     "thruster-place": {"is": 60.6, "unit": "m", "limits": [0.1, 250], "means": "from its middle to the thruster ahead and to the one astern", "known": {"class": "assumed", "evidence": "scaled from a small drawing", "range": 1}}
   },
-  "visuals": {"3d": {"body": "double-ended-car-ferry", "size": [142.9, 20.7, 23.5], "colour": "#1f6f8b", "shows": {"length": "length", "draught": "draught", "heading": "heading", "speed": "speed", "astern": "astern"}}}
+  "visuals": {"3d": {"body": "double-ended-car-ferry", "size": [142.9, 20.7, 23.5], "colour": "#1f6f8b", "seat": {"ahead": 1.6, "right": 0.75, "up": 21.6}, "shows": {"label": "label", "length": "length", "draught": "draught", "heading": "heading", "speed": "speed", "astern": "astern"}}}
 }

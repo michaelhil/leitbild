@@ -5125,3 +5125,6 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **A machine's own levers have hands on the Norway page of a session** (29 December 2026, on a branch): `worlds/norway/session/{visual,way}.ts`.
   Under `more`, beside `wheel` and `go`, a "3d" visual names the levers its action takes besides, with what each does at either end; the page gives
   each a pair of keys and a stick on its bar. A quarry's loader raises and tips its bucket by hand and the truck its body. Neither run nor seen yet.
+- **The eye on a vessel's bridge, and somebody ashore** (29 December 2026, on a branch): `worlds/norway/session/{visual,along,join}.ts`. A "3d" visual may
+  say a `seat`, where whoever is in it has their eyes; a role inside such a component begins there, and at the other end while the vessel goes stern
+  first. A role whose view opens at a point with a `turn` stands at that point and looks about. Both words are World's as well. Neither run nor seen yet.
