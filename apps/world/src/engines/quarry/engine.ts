@@ -134,6 +134,14 @@ export const engine: EngineCode = async started => {
 
   /** Who has a driver now. It is read at each computing, and is not kept: who drove is not either. */
   const driven: Record<Kind, boolean> = { loader: false, truck: false }
+  /** Where the stone is to go: told of both machines, and in the same words until the first task ends or is another. A driver sees it as a mark. */
+  let goes: Data = null
+  const goesBy = (task: { readonly where?: unknown; readonly parameters: Named<Data>; readonly variables: Named<Data> } | undefined): Data => {
+    if (task === undefined || task.variables.does === 'done' || task.variables.does === 'late') return null
+    const { lon, lat } = task.where as { readonly lon: number; readonly lat: number }
+    return { lon, lat, to: task.parameters.label ?? null, within: task.parameters.within ?? null, there: 'Tip here' }
+  }
+  if (parts.tasks[0] !== undefined) goes = goesBy(started.component(parts.tasks[0]))
   const readings = (kind: Kind): Readonly<Record<string, number>> => quarry[kind].run.read() as Readonly<Record<string, number>>
   const leversOf = (kind: Kind): Record<string, number> => Object.fromEntries(quarry[kind].controls.map(({ signal }, i) => [signal, quarry[kind].state.levers[i] ?? 0]))
   /** The tonnes in the truck's body. */
@@ -157,7 +165,7 @@ export const engine: EngineCode = async started => {
       [sat.name]: {
         at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
         ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
-        ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind),
+        ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind), 'goes to': goes,
       },
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
     }
@@ -292,6 +300,8 @@ export const engine: EngineCode = async started => {
           if (next !== undefined) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }) })
         }
       }
+      const first = fits.tasks[0] === undefined ? undefined : tasks.get(fits.tasks[0])
+      goes = goesBy(first && { where: first.at, parameters: first.parameters, variables: first.variables })
       // The ground last: its tiles as they lie after the last step, all of them where no time passes, since the session then keeps or rests.
       const tiles = ground?.told.tell(read, stepsAt(until), until === read.computedTo)
       return {

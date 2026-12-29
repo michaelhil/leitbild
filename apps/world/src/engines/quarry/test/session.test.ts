@@ -119,6 +119,9 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   // nothing has moved: the ground lies as the place's file lays it, and no tile says otherwise
   expect(await tiles()).toEqual({})
   expect(await seen('/task')).toMatchObject({ does: 'waits', spent: 0 })
+  // both machines say where the stone goes, before the first driver too
+  const goal = { ...TIPPING, to: 'Tipping place', within: 12, there: 'Tip here' }
+  for (const machine of ['/loader', '/truck']) expect((await seen(machine))['goes to']).toEqual(goal)
   for (const machine of ['loader', 'truck']) expect(await take(machine)).toMatchObject({ done: true })
   // Two buckets fill it where the second is tipped beside the first: stone tipped on stone that lies in the body runs off over its side.
   let rounds = 0, loaded = 0
@@ -155,6 +158,7 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   await back('loader', 5); await drive('loader', ASIDE, 3)
   for (const [i, to] of WAY.entries()) await drive('truck', to, i === 2 ? 4 : 3, 0.6)
   expect(between((await seen('/truck')).at as Place, TIPPING)).toBeLessThan(12)
+  expect((await seen('/truck'))['goes to']).toEqual(goal)
   // the truck says the same of its body, which holds 13.8 cubic metres up to its sides (22.08 t): how full, and what runs out over its tail
   const carried = await seen('/truck')
   expect(carried.full as number).toBeCloseTo((carried.load as number) / 22.08, 3); expect(carried.full as number).toBeGreaterThan(0.5); expect(carried.falls).toBe(0)
@@ -169,6 +173,7 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   await pass(5)
   const task = await seen('/task')
   expect(task).toMatchObject({ does: 'done' })
+  for (const machine of ['/loader', '/truck']) expect((await seen(machine))['goes to'] ?? null).toBeNull()
   // what it came to, in a sentence for a view to show
   expect(task['came to']).toMatch(/^The task is done: 1\d\.\d t were brought in \d min \d+ s\.$/)
   // all that came into the body, second by second: a little of it ran off over the side again
@@ -337,8 +342,9 @@ test('what cannot be done is refused in words', async () => {
   expect(await does('loader', 'move the levers', { lift: 0, go: 0 })).toMatchObject({ done: true })
   expect(await session.request('person desk', { from: '/desk', component: '/work', action: 'leaves out' })).toMatchObject({ done: true, tells: { 'left out': expect.any(Array), assumed: expect.any(Array) } })
   expect(await session.request('person desk', { from: '/desk', component: '/task', action: 'set', with: { parameters: { carrier: '/heap' } } })).toMatchObject({ done: false, because: 'engine' })
-  // A machine stands where the laws have it: nobody puts it elsewhere by a word.
+  // A machine stands where the laws have it: nobody puts it elsewhere by a word, nor sends it.
   await pass(1)
+  expect(await session.request('person desk', { from: '/desk', component: '/loader', action: 'set', with: { variables: { 'goes to': TIPPING } } })).toMatchObject({ done: false, because: 'engine' })
   expect(await session.request('person desk', { from: '/desk', component: '/loader', action: 'set', with: { variables: { at: { ...TRUCK, turn: 0 } } } })).toMatchObject({ done: false, because: 'engine' })
   // With its back to the heap a loader finds nothing to dig.
   const away = await begin('quarry-away', await otherwise('quarry-away', ({ loader, ...others }) => ({ ...others, loader: { ...loader!, at: { ...(loader!.at as Place), turn: (loader!.at as Place).turn + 180 } } })))

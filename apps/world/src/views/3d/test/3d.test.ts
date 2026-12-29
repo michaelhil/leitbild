@@ -202,6 +202,10 @@ test('where something goes is a mark at the place, or in its direction when that
   // From the air it stands on the line down to the place.
   expect(markOf({ ...from, up: 150 }, north(600)).place.up).toBeCloseTo(135, 0); expect(markOf({ ...from, up: 150 }, north(30)).place.up).toBeUndefined()
   expect([goalInWords(from, north(640)), goalInWords(from, north(4_300)), goalInWords(from, { lon: 11.39, lat: 59.13 })]).toEqual(['Kitchen, 640 m', 'Kitchen, 4.3 km', '0 m'])
+  // Near enough it says what is to be done there; one that says only half of that is told as any other.
+  const tip = (metres: number, more: object = { within: 12, there: 'Tip here' }) => goalOf(visual, unit({ ...north(metres), ...more }))!
+  expect(tip(40)).toEqual({ ...north(40), within: 12, there: 'Tip here' })
+  expect([goalInWords(from, tip(40)), goalInWords(from, tip(11)), goalInWords(from, tip(11, { within: 12 })), goalInWords(from, tip(11, { there: 'Tip here' }))]).toEqual(['Kitchen, 40 m', 'Tip here', 'Kitchen, 10 m', 'Kitchen, 10 m'])
 })
 
 test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {

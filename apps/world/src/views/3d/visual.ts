@@ -31,7 +31,8 @@
 //     near    under `shows`: others that it sees near it, under "list", each with its `name`, `at` and `lamps`: they are drawn as cars, where the
 //             view is not told of them by themselves
 //     goes to under `shows`: where it goes, a place with "lon", "lat" and what that is called, "to": a tall mark stands there, or in that direction, for
-//             whoever goes along with it
+//             whoever goes along with it, and the card says how far it is. "within", in metres, and "there", both or neither: so near, the card says
+//             the words of "there" in place of that, as "Tip here"
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does. Where that place says a `turn` as well, the
