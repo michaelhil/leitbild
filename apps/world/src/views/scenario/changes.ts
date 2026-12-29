@@ -9,9 +9,16 @@ export type Typed = { readonly sent: Named<Data> } | { readonly wrong: string }
 /** Data as it stands in a field. */
 export const written = (data: Data | undefined): string =>
   (data === undefined || data === null ? '' : typeof data === 'boolean' ? (data ? 'yes' : 'no') : typeof data === 'object' ? JSON.stringify(data) : String(data))
-/** What was typed, as data of the sort that is sent. Lists and data with names are typed as JSON; whether it fits, the session says. */
+/** The only data a field may have, as words; undefined: whatever is typed. */
+export const amongOf = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? says['one of'].map(String) : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
+export const isList = (says: Spec): boolean => Array.isArray(sortOf(says))
+/** The items of a list in a form, each as it stands in its field; and the list as the form holds it. */
+export const itemsIn = (text: string): readonly string[] => { try { const list: unknown = JSON.parse(text); return Array.isArray(list) ? list.map(item => written(item as Data)) : [] } catch { return [] } }
+export const listAs = (items: readonly string[]): string => JSON.stringify(items)
+/** What was typed, as data of the sort that is sent. Of a list, what is not empty; data with names are typed as JSON. Whether it fits, the session says. */
 const read = (text: string, says: Spec): Data => {
   const sort = sortOf(says)
+  if (Array.isArray(sort)) return itemsIn(text).filter(item => item !== '').map(item => read(item, { ...says, sort: sort[0] as 'text' }))
   return sort === 'number' ? Number(text) : sort === 'true or false' ? text === 'yes' : sort === 'text' || sort === 'name' ? text : JSON.parse(text) as Data
 }
 /** What the fields of a form say. `now`: what they began with. `changes`: only what is otherwise is sent, and a field that was emptied
@@ -21,7 +28,11 @@ export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, str
   for (const [name, says] of Object.entries(fields)) {
     const before = written(now[name]), text = typed[name] ?? before
     if (changes ? text === before : text === '') continue
-    try { sent[name] = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${name} is not JSON.` } }
+    let data: Data
+    try { data = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${name} is not JSON.` } }
+    // A list with the same items again is no change, and one that was begun and left empty is none.
+    if (Array.isArray(data) && ((changes && written(data) === before) || (before === '' && data.length === 0))) continue
+    sent[name] = data
   }
   return changes && Object.keys(sent).length === 0 ? { wrong: 'Nothing in it is otherwise than now.' } : { sent }
 }

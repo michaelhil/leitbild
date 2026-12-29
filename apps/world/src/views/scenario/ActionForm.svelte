@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { type ActionSpec, type Data, type Named, type Spec, sortOf } from '@leitbild/scenario'
-  import { sentFrom, written } from './changes.ts'
+  import { type ActionSpec, type Data, type Named, sortOf } from '@leitbild/scenario'
+  import { amongOf, isList, sentFrom, written } from './changes.ts'
   import Confirm from './Confirm.svelte'
+  import ListField from './ListField.svelte'
 
   /** One action as a definition says it: a button, and a field for each data sent with it. One that says what is lost by it asks once before it is requested. `now`: what a field begins with. */
   const { action, spec, now = {}, changes = false, request }: {
@@ -11,7 +12,6 @@
   } = $props()
   const fields = $derived(Object.entries(spec?.with ?? {}))
   let typed = $state<Record<string, string>>({}), asked = $state(false), wrong = $state<string>()
-  const chosen = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? says['one of'].map(String) : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
   const go = async (): Promise<void> => {
     const says = sentFrom(spec?.with ?? {}, typed, now, changes)
     wrong = 'wrong' in says ? says.wrong : undefined
@@ -24,12 +24,13 @@
 <!-- One field alone is sent by Enter: not where it is to ask first. -->
 <form onsubmit={event => { event.preventDefault(); if (spec?.loses === undefined) void go() }}>
   {#each fields as [name, says] (name)}
-    {@const among = chosen(says)}{@const text = typed[name] ?? written(now[name])}
-    <label title={says.means}>{name}{says.unit === undefined ? '' : `, ${says.unit}`}
+    {@const among = amongOf(says)}{@const text = typed[name] ?? written(now[name])}
+    {#if isList(says)}<ListField {name} {says} {text} types={to => { typed[name] = to }} />
+    {:else}<label title={says.means}>{name}{says.unit === undefined ? '' : `, ${says.unit}`}
       {#if among !== undefined}<select value={text} onchange={event => { typed[name] = event.currentTarget.value }}><option value=""></option>{#each among as one (one)}<option>{one}</option>{/each}</select>
       {:else if sortOf(says) === 'number'}<input type="number" step="any" min={says.limits?.[0]} max={says.limits?.[1]} value={text} oninput={event => { typed[name] = event.currentTarget.value }} />
       {:else}<input type="text" value={text} oninput={event => { typed[name] = event.currentTarget.value }} />{/if}
-    </label>
+    </label>{/if}
   {/each}
   {#if spec?.loses === undefined || asked}<button title={spec?.means} disabled={asked}>{action}</button>
   {:else}<span title={spec.means}><Confirm label={action} loses={spec.loses} does={go} /></span>{/if}
