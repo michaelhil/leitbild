@@ -3,7 +3,7 @@
   import { type Client, type Screen, asSentence } from '@leitbild/view'
   import { untrack } from 'svelte'
   import { type Alone, type At, openAlone, saysHow } from '../alone.ts'
-  import { calledIn } from '../scenario/shown.ts'
+  import { calledIn, partsOf } from '../scenario/shown.ts'
   import Drawing from './Drawing.svelte'
   import { type LooksAt, opensEarlier } from './earlier.ts'
   import { ranOf } from './messages.ts'
@@ -37,7 +37,7 @@
     {#if way !== undefined}<p role="status">{saysWay(way, since, its.date, its.time)}</p>{/if}
     <div class:old={(its.old && screen === undefined) || stands !== undefined} class:both={drawn !== undefined && rows.length > 0}>
       {#if written.length > 0}<Values rows={written} {readings} ran={before.ran} time={its.time} />{/if}
-      {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} display={held?.of} still={screen !== undefined} opensWhole fills />{/if}
+      {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} display={held?.of} still={screen !== undefined} opensWhole about={held === undefined ? '' : partsOf(held, shownBy(held), its.all, its.definitions).join('\n')} fills />{/if}
       {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
     </div>
   {/if}

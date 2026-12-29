@@ -3,6 +3,7 @@
 // The letters of a drawing are 12 to 16 px high as it is made. A whole unit is about 1500 px wide, so fitted beside a map they are 4 px high:
 // where they could not be read it opens as large as it is made, and "Fit" shows the whole of it.
 import { FLOW_TEXT } from '../../features/displays/topology/text.ts'
+import { type FlowItem, FLOW_LINE_PX } from '../../ui/embed/vignette/flow-symbols.ts'
 import { rememberedAs } from '../scenario/large.ts'
 
 export type Zoom = 'fit' | number
@@ -28,18 +29,31 @@ export const smaller = (zoom: Zoom, fits: number): Zoom | undefined => {
   return next === undefined || next <= fits + SAME ? 'fit' : next
 }
 
-type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-/** px: free room before the first text in sight. */
+export type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+type Room = { readonly width: number; readonly height: number }
+/** px: free room before what is first in sight. */
 const EDGE = 8
+/** Where the words of an item stand. */
+export const wordsOf = ({ x, y, width, lines }: Pick<FlowItem, 'x' | 'y' | 'width' | 'lines'>): Box => ({ x, y, width, height: lines.length * FLOW_LINE_PX })
+const holdsWhole = (at: { readonly x: number; readonly y: number }, room: Room, one: Box): boolean => one.x >= at.x && one.y >= at.y && one.x + one.width <= at.x + room.width && one.y + one.height <= at.y + room.height
+/** Where the part stands that a display is of: the first of these names that is drawn, its symbol with its words. Of what is larger than the room, as a
+ *  long bus bar, its words alone. Undefined where none is drawn; where a line only leads to it, it is not drawn. */
+export const partIn = (items: readonly Pick<FlowItem, 'x' | 'y' | 'width' | 'lines' | 'kind' | 'targets' | 'area'>[], names: readonly string[], room: Room): Box | undefined => {
+  const [its] = names.flatMap(name => items.find(({ kind, targets }) => kind !== 'stop' && targets.some(({ element }) => element === name)) ?? [])
+  return its === undefined ? undefined : its.area.width + 2 * EDGE <= room.width && its.area.height + 2 * EDGE <= room.height ? its.area : wordsOf(its)
+}
 /** Where a drawing larger than its room is seen first: at its top left, or, as that corner may be empty, at the place nearest to it where at least
- *  half as many texts stand whole in the room as where the most do. */
-export const firstPart = (texts: readonly Box[], room: { readonly width: number; readonly height: number }): { readonly x: number; readonly y: number } => {
+ *  half as many texts stand whole in the room as where the most do. Where the part that the display is of would not stand whole in sight there, the
+ *  part is in the middle; at an edge of the drawing the browser goes no further. */
+export const firstPart = (texts: readonly Box[], room: Room, part?: Box): { readonly x: number; readonly y: number } => {
   const from = (starts: readonly number[]): readonly number[] => [...new Set([0, ...starts.map(start => Math.max(0, start - EDGE))])]
-  const whole = (x: number, y: number): number => texts.filter(text => text.x >= x && text.y >= y && text.x + text.width <= x + room.width && text.y + text.height <= y + room.height).length
+  const whole = (x: number, y: number): number => texts.filter(text => holdsWhole({ x, y }, room, text)).length
   const places = from(texts.map(({ x }) => x)).flatMap(x => from(texts.map(({ y }) => y)).map(y => ({ x, y, holds: whole(x, y) })))
   const most = places.reduce((so, { holds }) => Math.max(so, holds), 0)
   const { x, y } = places.filter(({ holds }) => 2 * holds >= most).reduce((first, one) => (one.x + one.y < first.x + first.y ? one : first))
-  return { x, y }
+  if (part === undefined || holdsWhole({ x, y }, room, part)) return { x, y }
+  const middle = (start: number, size: number, of: number): number => Math.max(0, size + 2 * EDGE > of ? start - EDGE : start + size / 2 - of / 2)
+  return { x: middle(part.x, part.width, room.width), y: middle(part.y, part.height, room.height) }
 }
 
 const KEY = 'leitbild.drawings'

@@ -211,11 +211,17 @@ export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>,
 export type Offer = { readonly of: string; readonly label: string; readonly about?: readonly string[] }
 export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
   ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
+const isOfferOf = (held: Held) => ({ of }: Offer): boolean => of === held.of?.replace(/#\d+$/, '')
 /** Whether a display is of a whole plant: the shelf it was taken into says of its others which part each is of, and of this one none. A shelf
  *  kept from before says it of no display. */
 export const isOfTheWhole = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): boolean => {
-  const offers = offersOf(takenInAt(held, all), definitions), its = offers.find(({ of }) => of === held.of?.replace(/#\d+$/, ''))
+  const offers = offersOf(takenInAt(held, all), definitions), its = offers.find(isOfferOf(held))
   return its !== undefined && its.about === undefined && offers.some(({ about }) => about !== undefined)
+}
+/** The parts a display is of, the chief one first, as the shelf it was taken into names them: their names in what it shows. A shelf kept from before names none. */
+export const partsOf = (held: Held, shows: string, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly string[] => {
+  const shelf = takenInAt(held, all), named = offersOf(shelf, definitions).find(isOfferOf(held))?.about ?? []
+  return named.flatMap(name => { const full = fullName(shelf?.name ?? '', name); return full?.startsWith(`${shows}/`) ? [full.slice(shows.length + 1)] : [] })
 }
 /** What each shelf in a component offers first, the name it is taken in with, and its component where it is open already. */
 export type First = { readonly shelf: string; readonly offer: Offer; readonly name: string; readonly open: string | undefined }

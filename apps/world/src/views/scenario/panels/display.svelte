@@ -6,7 +6,7 @@
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
   import { type Drawn, changesOf, nothingBefore, readingsOf, saysWay, shownBy, standsIn, valuesOf, wayNow } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
-  import { isOfTheWhole, partOfIn } from '../shown.ts'
+  import { isOfTheWhole, partOfIn, partsOf } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
    *  the look of this page tells, each time it tells. How something ran is held here: from before the display was opened as far as a log keeps it, and from then on as it is told. */
@@ -33,7 +33,9 @@
   }
   /** On a page of its own all of it is seen, and in place of the map a whole plant, at a glance; "+" is one press away. */
   const whole = $derived(hasRoomOf === 'page' || (hasRoomOf === 'map' && isOfTheWhole(held, all, definitions)))
-  $effect(() => { if (ready) send({ whole }) })
+  /** The drawing of a part opens at that part. */
+  const about = $derived(partsOf(held, shown, all, definitions).join('\n'))
+  $effect(() => { if (ready) send({ whole, about }) })
   $effect(() => { if (ready && drawn !== undefined) send({ draw: $state.snapshot(drawn) as Drawn, ...(held.of === undefined ? {} : { display: held.of }) }) })
   $effect(() => {
     if (!ready || drawn === undefined) return

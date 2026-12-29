@@ -1,7 +1,7 @@
 // How large a drawing is drawn: the whole of it, or a size at which its letters are read.
 import { expect, test } from 'bun:test'
 import { FLOW_TEXT } from '../../../features/displays/topology/text.ts'
-import { type Zoom, firstPart, fitting, larger, opensAt, scaleOf, smaller, zoomsIn } from '../zoom.ts'
+import { type Zoom, firstPart, fitting, larger, opensAt, partIn, scaleOf, smaller, zoomsIn } from '../zoom.ts'
 
 /** The overview of a unit as it was measured on the page: beside the map at 1366 and 1600 px, in place of the map at 1600, and on a phone. */
 const UNIT = { width: 1488, height: 936 }, ROOMS = [455, 572, 832, 358], SMALLEST = Math.min(...Object.values(FLOW_TEXT).map(({ size }) => size)), READ = 11
@@ -29,6 +29,24 @@ test('larger than its room, it is seen first at its top left, or where its texts
   // One text alone in the corner is not where it begins.
   expect(firstPart([text(5, 5), ...[0, 1, 2, 3, 4].map(at => text(600, 400 + 20 * at))], room)).toEqual({ x: 592, y: 392 })
   expect(firstPart([], room)).toEqual({ x: 0, y: 0 })
+})
+
+test('what a display is of is in the middle where it would not stand whole in sight, and else nothing changes', () => {
+  const text = (x: number, y: number) => ({ x, y, width: 50, height: 16 }), room = { width: 200, height: 200 }, texts = [text(10, 10), text(10, 60), text(600, 300)]
+  expect(firstPart(texts, room, text(10, 60))).toEqual({ x: 0, y: 0 })
+  expect(firstPart(texts, room, text(600, 300))).toEqual({ x: 525, y: 208 })
+  // Cut by the edge it does not stand whole; nothing is before the start of a drawing; what is larger than the room is seen from its own start.
+  expect(firstPart(texts, room, { x: 150, y: 10, width: 100, height: 16 })).toEqual({ x: 100, y: 0 })
+  expect(firstPart(texts, room, { x: 600, y: 300, width: 500, height: 16 })).toEqual({ x: 592, y: 208 })
+})
+
+test('the part is the first name that is drawn, with its symbol, and not where a line only leads to it', () => {
+  const item = (element: string, kind: 'item' | 'group' | 'stop', x: number, width = 60) => ({ kind, x, y: 40, width: 50, lines: [{ text: 'one', kind: 'name', style: 'name' }] as const, targets: [{ element, label: element }], area: { x, y: 0, width, height: 56 } })
+  const items = [item('tank', 'stop', 0), item('tank', 'item', 300), item('pump', 'group', 500), item('bus', 'item', 0, 900)], room = { width: 200, height: 200 }
+  expect(partIn(items, ['nowhere', 'tank', 'pump'], room)).toEqual({ x: 300, y: 0, width: 60, height: 56 })
+  // Of a long bus bar its words.
+  expect(partIn(items, ['bus'], room)).toEqual({ x: 0, y: 40, width: 50, height: 16 })
+  expect(partIn(items, [''], room)).toBeUndefined()
 })
 
 test('it goes larger step by step to an end, and smaller to the whole of it and no further', () => {

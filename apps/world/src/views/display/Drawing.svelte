@@ -37,10 +37,10 @@
   import { drawingOf } from './drawing-of.ts'
   import type { Ran } from './messages.ts'
   import type { Drawn } from './readings.ts'
-  import { type Zoom, firstPart, fitting, larger, opensAt, scaleOf, smaller, zoomsIn } from './zoom.ts'
+  import { type Zoom, firstPart, fitting, larger, opensAt, partIn, scaleOf, smaller, wordsOf, zoomsIn } from './zoom.ts'
 
   /** The drawing of a display, by today's drawing code from what it is given. */
-  const { drawn, readings, ran, display, fills = false, still = false, opensWhole = false, tall, press: pressed }: {
+  const { drawn, readings, ran, display, fills = false, still = false, opensWhole = false, about = '', tall, press: pressed }: {
     readonly drawn: Drawn; readonly readings: readonly Observation[]; readonly ran: Ran
     /** The definition of the display: how large it is drawn is remembered for it. */
     readonly display?: string | undefined
@@ -48,6 +48,8 @@
     readonly still?: boolean
     /** It opens so that all of it is seen: a whole plant in place of the map, and whatever has a page of its own. */
     readonly opensWhole?: boolean
+    /** The parts it is a drawing of, as `ToDrawing` says them: where it is larger than its room, the first that is drawn is seen first. */
+    readonly about?: string
     /** As large as the room it is in, also larger than it is made. */
     readonly fills?: boolean
     /** Is told how high it is drawn, in pixels, and whether it may have less: it scrolls. */
@@ -67,24 +69,27 @@
     if (next === undefined || room === undefined) return
     const before = scale, at = { x: (room.scrollLeft + room.clientWidth / 2) / before, y: (room.scrollTop + room.clientHeight / 2) / before }
     chosen = next
+    moved = true
     zooms.keep(display, next)
     await tick()
     room.scrollTo(at.x * scale - room.clientWidth / 2, at.y * scale - room.clientHeight / 2)
   }
-  /** Until a person chose a size or moved it, a drawing larger than its room is seen from where its texts begin, also when its room gets its height late. */
+  /** Until a person moved it or pressed a size, a drawing larger than its room is seen at the part it is of, or from where its texts begin, also when
+   *  its room gets its height late. So is one whose size was chosen before: its place is not remembered. */
   let moved = false
   const movedIn = (node: HTMLElement) => {
     const KINDS = ['wheel', 'pointerdown', 'keydown'] as const, is = (): void => { moved = true }
     for (const kind of KINDS) node.addEventListener(kind, is, { passive: true })
     return { destroy: (): void => { for (const kind of KINDS) node.removeEventListener(kind, is) } }
   }
-  const opensLarge = $derived(chosen === undefined && zoom !== 'fit'), across = $derived(drawing.width)
+  const across = $derived(drawing.width)
   $effect(() => {
-    if (!opensLarge || moved || room === undefined || width === 0 || height === 0) return
+    if (zoom === 'fit' || moved || room === undefined || width === 0 || height === 0) return
     // Again when the drawing itself is another one, and not at each reading.
     void across; void whole
-    const { x, y } = untrack(() => firstPart(drawing.texts.map(text => ({ x: text.x, y: text.y, width: text.width, height: text.lines.length * FLOW_LINE_PX })), { width, height }))
-    room.scrollTo(x, y)
+    const by = scale, sees = { width: width / by, height: height / by }, names = about.split('\n')
+    const { x, y } = untrack(() => firstPart(drawing.texts.map(wordsOf), sees, partIn(drawing.texts, names, sees)))
+    room.scrollTo(x * by, y * by)
   })
   const palette = $derived(document.documentElement.dataset.obcTheme === 'dusk' ? 'dusk' as const : 'day' as const)
   const SYMBOL_PX = 2 * VIGNETTE_ROW_PX, FRAME: Readonly<Record<AlertTone, string>> = { caution: 'caution', warning: 'warning', alarm: 'alarm', critical: 'level-critical' }
