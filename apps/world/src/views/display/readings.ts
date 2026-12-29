@@ -2,7 +2,7 @@
 // page of the session loads none.
 // A display names what it shows in a parameter, and is connected with nothing: a role that sees the display and not the plant is told
 // nothing of the plant. A display for such a role would need a link for each variable it draws; the overview has well over thirty.
-import { type Data, type Line, fullName, scenarioOf, timeInWords } from '@leitbild/scenario'
+import { type Data, type Definition, type Line, fullName, scenarioOf, timeInWords } from '@leitbild/scenario'
 import type { VignetteSection } from '../../features/displays/compose/model.ts'
 import type { Observation } from '../../core/observation/model.ts'
 import type { Held } from '@leitbild/view'
@@ -39,6 +39,41 @@ export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decade
 
 /** The rows that the property `values` of a display holds. */
 export const rowsOf = (values: Data | undefined): readonly Row[] => (values as { readonly list?: readonly Row[] } | undefined)?.list ?? []
+/** One of the lists of values of a display that follows how its plant stands: `when` names a reading of the plant, true or false, and the
+ *  first list whose reading is true is shown; the last names none. `because`: why it is this one, in the words of a person. */
+export type Way = { readonly when?: string; readonly label: string; readonly because: string; readonly values: readonly Row[] }
+/** What a display writes: one list, or a list for each way its plant can stand. */
+export type Values = { readonly rows: readonly Row[]; readonly ways: readonly Way[] }
+export const valuesOf = (definition: Pick<Definition, 'properties'> | undefined): Values => {
+  const ways = (definition?.properties?.ways?.is as { readonly list?: readonly Way[] } | undefined)?.list ?? []
+  // All of them are read all the time, so what is written after a change has its line from before it.
+  return { ways, rows: [...rowsOf(definition?.properties?.values?.is), ...ways.flatMap(({ values }) => values)] }
+}
+/** The list that is shown now. Undefined: it has only one, or what decides it is not told. */
+export const wayNow = ({ ways }: Values, shown: string, all: ReadonlyMap<string, Held>): Way | undefined => {
+  for (const way of ways) {
+    if (way.when === undefined) return way
+    const dot = way.when.lastIndexOf('.'), is = all.get(`${shown}/${way.when.slice(0, dot)}`)?.variables?.[way.when.slice(dot + 1)]
+    if (typeof is !== 'boolean') return undefined
+    if (is) return way
+  }
+  return undefined
+}
+/** Since when a display shows the list it shows, as far as it was open: undefined where it showed no other before. Called with each time it is told. */
+export const changesOf = (): (way: Way | undefined, time: number) => number | undefined => {
+  let was: string | undefined, last = -Infinity, since: number | undefined
+  return (way, time) => {
+    if (way === undefined) return undefined
+    const isOther = was !== undefined && was !== way.label
+    // Of time that went back it is not known when it changed.
+    if (time < last) { if (isOther || (since !== undefined && since > time)) since = undefined } else if (isOther) since = time
+    was = way.label; last = time
+    return since
+  }
+}
+/** What a display says over its values: which list it is, and where that changed while it was open, when and why. */
+export const saysWay = (way: Way, since: number | undefined, date: string | undefined, now: number): string =>
+  `${way.label}.${since === undefined ? '' : ` The values changed at ${timeInWords(since, date, now)}: ${way.because}.`}`
 /** The variable that a reading is of. */
 const sourceOf = ({ variable, ref }: { readonly ref: string } & ReadAs): string => variable ?? ref
 

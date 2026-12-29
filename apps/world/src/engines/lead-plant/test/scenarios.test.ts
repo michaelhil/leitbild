@@ -216,8 +216,8 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   expect(await desk.act('/unit/procedures', 'take in', { name: said.procedure, of: `lead-plant/procedures/${said.procedure}` })).toMatchObject({ done: true })
   expect(await desk.act('/unit/displays', 'take in', { name: 'core', of: 'lead-plant/displays/core' })).toMatchObject({ done: true })
   expect(Object.keys((await desk.look('/unit/procedures')).seen.contains ?? {})).toEqual([said.procedure])
-  // The overview that fits how it begins is open from the start.
-  expect(Object.keys((await desk.look('/unit/displays')).seen.contains ?? {}).sort()).toEqual(['core', expect.stringMatching(/^overview/)])
+  // The overview is open from the start: it follows how the unit stands.
+  expect(Object.keys((await desk.look('/unit/displays')).seen.contains ?? {}).sort()).toEqual(['core', 'overview'])
   expect(await instructor.look('/')).toMatchObject({ done: true })
   expect((await instructor.look('/')).faults).toBeUndefined()
   expect(await desk.act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: false, because: 'role' })

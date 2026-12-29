@@ -28,7 +28,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
       "role": { "for": ["person"] }
     },
-    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "third-day" }, "contains": { "displays": { "contains": { "overview-shut-down": { "of": "lead-plant/displays/overview-shut-down" } } } } },
+    "unit": { "of": "lead-plant/unit", "at": { "lon": 11.05, "lat": 59.02 }, "parameters": { "label": "LFR-01", "start": "third-day" }, "contains": { "displays": { "contains": { "overview": { "of": "lead-plant/displays/overview" } } } } },
     "events": { "of": "lead-plant/events" },
     "engine-desk": { "of": "tools/desk" },
     "moments": {
@@ -59,7 +59,7 @@
           "parameters": {
             "number": 1,
             "label": "Open the unit's display",
-            "say": "Your task: for 48 hours without any power, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. The reactor has been off for three days. Decay heat still warms the lead, and outside air cools the vessel. Lead freezes at 327 °C. Press LFR-01 beside \"Look at\" to open the card of the unit. The display \"Overview shut down\" stands open in place of the map; more are in \"LFR-01 Displays\", under \"Displays and procedures\". Time stands at the start: when you are ready, set Speed at the top to × 1.",
+            "say": "Your task: for 48 hours without any power, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. The reactor has been off for three days. Decay heat still warms the lead, and outside air cools the vessel. Lead freezes at 327 °C. Press LFR-01 beside \"Look at\" to open the card of the unit. The display \"Overview\" stands open in place of the map; more are in \"LFR-01 Displays\", under \"Displays and procedures\". Time stands at the start: when you are ready, set Speed at the top to × 1.",
             "show": ["../unit"]
           }
         },

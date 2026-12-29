@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { type Data, type Definition, type Named, type Use, checkDefinition } from '@leitbild/scenario'
 import { type Held, allIn, laidOver } from '@leitbild/view'
-import { type Drawn, namedBy, rowsOf } from '../../../views/display/readings.ts'
+import { type Drawn, namedBy, valuesOf } from '../../../views/display/readings.ts'
 import { alone, start, store } from '../../plant/test/definitions.ts'
 import { engine as procedure } from '../engine.ts'
 
@@ -27,7 +27,7 @@ test('every display reads only variables of the plant, and there is something to
   const wrong: string[] = []
   expect(offered(shelves[0]!).length).toBeGreaterThan(150)
   for (const { of } of offered(shelves[0]!)) {
-    const one = (await definitions.read(of)) as Definition, drawn = one.properties?.drawing?.is as unknown as Drawn | undefined, rows = rowsOf(one.properties?.values?.is), faults = checkDefinition(one).faults
+    const one = (await definitions.read(of)) as Definition, drawn = one.properties?.drawing?.is as unknown as Drawn | undefined, { rows } = valuesOf(one), faults = checkDefinition(one).faults
     if (faults !== undefined || (drawn === undefined && rows.length === 0)) wrong.push(`${of}: ${JSON.stringify(faults ?? 'empty')}`)
     wrong.push(...namedBy(drawn, rows).filter(ref => !has(ref)).map(ref => `${of}: ${ref}`))
   }

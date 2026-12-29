@@ -2,7 +2,7 @@
   "form": "definition/1",
   "name": "lead-plant/displays/overview",
   "of": "tools/display",
-  "means": "The whole unit as one drawing, with what it is judged by first at power.",
+  "means": "The whole unit as one drawing, with what it is judged by first as it stands now: at power, shut down, and in a start before and after the lead is hot. It changes by itself, and says when and why.",
   "properties": {
     "drawing": {
       "means": "The drawing, written by the tool engines/lead-plant/tools/write-displays.ts.",
@@ -1584,10 +1584,165 @@
       ]
       }
     },
-    "values": {
-      "means": "The values it writes, written by the same tool.",
+    "ways": {
+      "means": "The values it writes for each way the unit stands, written by the same tool.",
       "is": {
       "list": [
+      {
+      "when": "core.starting",
+      "label": "Values for a start",
+      "because": "the shutdown rods are drawn out and the unit is starting up",
+      "values": [
+      {
+      "label": "Start-up rate, tenfold a minute · Reactor",
+      "quantity": "log-rate",
+      "unit": "DPM",
+      "ref": "core.startup-rate",
+      "traced": true,
+      "limits": [{ "at": 1.3, "says": "trip high" }]
+      },
+      {
+      "label": "Neutron power, wide range · Reactor",
+      "quantity": "thermal-fraction",
+      "unit": "%",
+      "ref": "core.wide-range",
+      "decades": true,
+      "traced": true
+      },
+      { "label": "Low-range neutron count rate · Reactor", "quantity": "count-rate", "unit": "cps", "ref": "core.source-range", "traced": true },
+      { "label": "Regulating rods withdrawn · Reactor", "quantity": "fraction", "unit": "%", "ref": "core.rod-position" },
+      {
+      "label": "Core outlet lead temperature, the higher of A and B · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.outlet-temperature",
+      "traced": true,
+      "limits": [{ "at": 590, "says": "trip high" }]
+      },
+      {
+      "label": "Core outlet lead, change in an hour at the rate of the last minutes · Reactor",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "core.outlet-change-per-hour",
+      "traced": true,
+      "limits": [{ "at": 60, "says": "alarm high" }]
+      },
+      {
+      "label": "Coldest lead anywhere · Cold pool",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "cold.coldest-lead",
+      "traced": true,
+      "limits": [{ "at": 350, "says": "alarm low" }]
+      },
+      { "label": "Feedwater flow · Feed pumps", "quantity": "flow", "unit": "kg/s", "ref": "fp.flow", "traced": true },
+      {
+      "label": "Hottest cladding temperature · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.cladding-temperature",
+      "traced": true,
+      "limits": [{ "at": 600, "says": "alarm high" }]
+      }
+      ]
+      },
+      {
+      "when": "core.shut-down",
+      "label": "Values for a unit that is shut down",
+      "because": "the reactor is shut down",
+      "values": [
+      {
+      "label": "Coldest lead anywhere · Cold pool",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "cold.coldest-lead",
+      "traced": true,
+      "limits": [{ "at": 350, "says": "alarm low" }]
+      },
+      {
+      "label": "Change of all lead together in an hour, at the rate of the last minutes: minus …",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "cold.change-per-hour",
+      "traced": true,
+      "limits": [{ "at": -45, "says": "alarm low" }]
+      },
+      {
+      "label": "Hottest assembly above the mean outlet · Reactor",
+      "quantity": "temperature-difference",
+      "unit": "degC",
+      "ref": "core.outlet-spread",
+      "traced": true,
+      "limits": [{ "at": 20, "says": "alarm high" }, { "at": 50, "says": "trip high" }]
+      },
+      { "label": "Decay heat · Reactor", "quantity": "thermal-power", "unit": "kW", "ref": "core.decay-heat", "traced": true },
+      { "label": "Feedwater flow · Feed pumps", "quantity": "flow", "unit": "kg/s", "ref": "fp.flow", "traced": true },
+      { "label": "Heat to the air · Vessel air cooling", "quantity": "thermal-power", "unit": "kW", "ref": "rvac.heat", "traced": true },
+      {
+      "label": "Power to the lead heaters · Heating and gas",
+      "quantity": "electric-power",
+      "unit": "kW",
+      "ref": "vessel.heater-power",
+      "traced": true,
+      "limits": [{ "at": 0, "says": "alarm high" }]
+      },
+      {
+      "label": "Core outlet lead temperature, the higher of A and B · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.outlet-temperature",
+      "traced": true,
+      "limits": [{ "at": 590, "says": "trip high" }]
+      }
+      ]
+      },
+      {
+      "when": "tg.load-set-by-trip",
+      "label": "Values for a start with the lead hot",
+      "because": "the reactor runs, and since the last reactor trip nobody has asked for a load",
+      "values": [
+      {
+      "label": "Generator output · Turbine",
+      "quantity": "electric-power",
+      "unit": "MW",
+      "ref": "tg.electric-power",
+      "traced": true,
+      "limits": [{ "at": 0.1, "says": "control low" }]
+      },
+      { "label": "Turbine speed · Turbine", "quantity": "rotational-speed", "unit": "rpm", "ref": "tg.speed" },
+      {
+      "label": "Hottest cladding temperature · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.cladding-temperature",
+      "traced": true,
+      "limits": [{ "at": 600, "says": "alarm high" }]
+      },
+      { "label": "Regulating rods withdrawn · Reactor", "quantity": "fraction", "unit": "%", "ref": "core.rod-position" },
+      {
+      "label": "Core outlet lead temperature, the higher of A and B · Reactor",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "core.outlet-temperature",
+      "traced": true,
+      "limits": [{ "at": 590, "says": "trip high" }]
+      },
+      { "label": "Reactor heat · Reactor", "quantity": "thermal-power", "unit": "MWt", "ref": "core.thermal-power", "traced": true },
+      {
+      "label": "Coldest lead anywhere · Cold pool",
+      "quantity": "temperature",
+      "unit": "degC",
+      "ref": "cold.coldest-lead",
+      "traced": true,
+      "limits": [{ "at": 350, "says": "alarm low" }]
+      },
+      { "label": "Feedwater flow · Feed pumps", "quantity": "flow", "unit": "kg/s", "ref": "fp.flow", "traced": true }
+      ]
+      },
+      {
+      "label": "Values at power",
+      "because": "a load is asked for",
+      "values": [
       { "label": "Reactor heat · Reactor", "quantity": "thermal-power", "unit": "MWt", "ref": "core.thermal-power", "traced": true },
       {
       "label": "Generator output · Turbine",
@@ -1633,10 +1788,12 @@
       }
       ]
       }
+      ]
+      }
     }
   },
   "parameters": {
-    "label": { "means": "What it is called where it is shown.", "is": "Overview at power" },
+    "label": { "means": "What it is called where it is shown.", "is": "Overview" },
     "shown": { "means": "The plant it shows.", "sort": "name", "is": "../plant" }
   }
 }

@@ -4,17 +4,19 @@
   import type { PanelGiven } from '../../panel.ts'
   import { opensEarlier } from '../../display/earlier.ts'
   import { type FromDrawing, type ToDrawing, ranOf, saidBy } from '../../display/messages.ts'
-  import { type Drawn, nothingBefore, readingsOf, rowsOf, shownBy, standsIn } from '../../display/readings.ts'
+  import { type Drawn, changesOf, nothingBefore, readingsOf, saysWay, shownBy, standsIn, valuesOf, wayNow } from '../../display/readings.ts'
   import Values from '../../display/Values.svelte'
   import { partOfIn } from '../shown.ts'
 
   /** A display: the values its definition says, and a page of its own in a frame that draws what the definition says. That page is sent what
    *  the look of this page tells, each time it tells. How something ran is held here: from before the display was opened as far as a log keeps it, and from then on as it is told. */
   const { held, follows, definition, definitions, all, time, date, broken, may, request, choose, looksAt }: PanelGiven = $props()
-  const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), rows = $derived(rowsOf(definition.properties?.values?.is)), shown = $derived(shownBy(held))
+  const drawn = $derived(definition.properties?.drawing?.is as unknown as Drawn | undefined), values = $derived(valuesOf(definition)), rows = $derived(values.rows), shown = $derived(shownBy(held))
   let read = $state(0)
   const before = nothingBefore(), readings = $derived((void read, readingsOf(drawn, rows, shown, all, time, before, date)))
-  const earlier = opensEarlier(before, () => { read += 1 })
+  const earlier = opensEarlier(before, () => { read += 1 }), changes = changesOf()
+  /** Which of its lists is written now, and since when. */
+  const way = $derived(wayNow(values, shown, all)), since = $derived(changes(way, time)), written = $derived(way?.values ?? values.ways.at(-1)?.values ?? rows)
   $effect(() => { const now = time; untrack(() => earlier(now, looksAt, drawn, rows, shown, all)) })
   const unit = $derived(partOfIn(all.get(shown) ?? held, all, definitions))
   /** The page in the frame is dressed as this one is. */
@@ -39,8 +41,9 @@
 <svelte:window onmessage={hear} />
 <header><h2>{unit}{unit === '' ? '' : ': '}{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
+{#if way !== undefined}<p role="status">{saysWay(way, since, date, time)}</p>{/if}
 <div class="around"><div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
-  {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
+  {#if written.length > 0}<Values rows={written} {readings} ran={before.ran} {time} />{/if}
   {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" class:scrolls style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
 </div></div>

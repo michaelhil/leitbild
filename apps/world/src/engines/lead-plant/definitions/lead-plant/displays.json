@@ -8,10 +8,7 @@
       "means": "What it offers, written by the tool engines/lead-plant/tools/write-displays.ts.",
       "is": {
       "list": [
-      { "of": "lead-plant/displays/overview", "label": "Overview at power" },
-      { "of": "lead-plant/displays/overview-shut-down", "label": "Overview shut down" },
-      { "of": "lead-plant/displays/overview-in-a-start", "label": "Overview in a start" },
-      { "of": "lead-plant/displays/overview-lead-hot", "label": "Overview with the lead hot" },
+      { "of": "lead-plant/displays/overview", "label": "Overview" },
       { "of": "lead-plant/displays/core", "label": "Reactor core", "about": ["../plant/core", "../plant/hot", "../plant/cold", "../plant/prot"] },
       { "of": "lead-plant/displays/rods", "label": "Shutdown rods", "about": ["../plant/rods"] },
       { "of": "lead-plant/displays/sga", "label": "Steam generators 1 and 2", "about": ["../plant/sga", "../plant/sg1", "../plant/sg2"] },
