@@ -1,4 +1,4 @@
-// The Host's way to the assistant's app: what a page asks at /ais (AIs in roles) or at /conversations (the assistant outside a session), also
+// The Host's way to the assistant's app: what a page asks at /ais (AIs in roles) or at /conversations (the assistant, beside a session or outside of any), also
 // what stands behind "?", is passed on, and what comes back is given to the page. Each address is there only where it is switched on.
 // The page sends its cookie, which that program never sees: the Host makes a proof of it for this one time, as for a message.
 

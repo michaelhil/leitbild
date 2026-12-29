@@ -15,13 +15,13 @@ export const listWords = (front: Front): { readonly list: string; readonly butto
   (front === 'new' ? { list: 'Scenarios', button: 'Try a scenario' } : { list: 'Demos', button: 'Try a demo' })
 /** The words of a link on a picture of the front page, and of a button in its guide: "Try the Halden demo". */
 export const linkWords = (front: Front, label: string): string => (front === 'new' ? label.replace(/\bdemo\b/, 'scenario') : label)
-/** What the link of a picture says and where it leads, from the page at `here`. The new scenarios have no Assistant beside them yet, so a picture that shows it
- *  leads to the earlier demo. Once they have it, `withAssistant` goes, and this with it. */
+/** What the link of a picture says and where it leads, from the page at `here`. The assistant beside a new scenario answers in words alone, and only where
+ *  it is switched on: so a picture that shows it with a live display in its answer leads to the earlier demo. */
 export const pictureLead = (front: Front, link: HeroLink, here: string): { readonly says: string; readonly href: string } =>
   (front === 'new' && link.kind === 'demo' && link.withAssistant === true
     ? { says: link.label.replace(/\bthe\b/, 'the earlier'), href: modalRouteUrl(heroLinkRoute(link), new URL('/?earlier', here)) }
     : { says: linkWords(front, link.label), href: modalRouteUrl(heroLinkRoute(link), here) })
-/** The plain line under the title. The new scenarios have no AI agent that explains and proposes yet, so it does not promise one. `index.html` says the same
+/** The plain line under the title. In a few of the new scenarios an AI explains, where that is switched on, and in none it proposes yet: so it promises neither. `index.html` says the same
  *  line for whoever is sent a link to the page. */
 export const plainLine = (front: Front): string => (front === 'new' ? 'Take a role in a simulation of a nuclear plant, Norway’s power grid or an emergency dispatch, in your browser, alone or with others.' : PLAIN_LINE)
 /** What stands under the title of a picture, and in the guide as the limits of a card. An AI's proposal that waits for a person's yes is in the earlier demos
