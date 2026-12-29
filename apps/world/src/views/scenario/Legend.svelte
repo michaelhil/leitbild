@@ -3,10 +3,12 @@
 
   /** What the signs of the marks mean. It is folded at first where the map is small. */
   const { states }: { readonly states: readonly State[] } = $props()
+  const ROOMY = 700
+  const opens = (at: HTMLDetailsElement): void => { at.open = (at.parentElement?.clientWidth ?? 0) > ROOMY }
 </script>
 
 {#if states.length > 0}
-  <details open={innerWidth > 760}><summary>Signs on the map</summary>
+  <details use:opens><summary>Signs on the map</summary>
     <ul>{#each states as { sign, colour, says } (`${sign} ${colour} ${says}`)}<li><b class="sign" style:--state={colour} aria-hidden="true">{sign}</b> {says}</li>{/each}</ul>
   </details>
 {/if}

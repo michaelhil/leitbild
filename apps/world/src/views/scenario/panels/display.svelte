@@ -34,14 +34,16 @@
 <svelte:window onmessage={hear} />
 <header><h2>{unit}{unit === '' ? '' : ': '}{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 {#if broken !== undefined}<p role="status">Old: this is what was so at {timeInWords(time, date)}. Nothing newer is told.</p>{/if}
-<div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
+<div class="around"><div class="both" class:old={broken !== undefined || standsIn(shown, all) !== undefined}>
   {#if rows.length > 0}<Values {rows} {readings} ran={before.ran} {time} />{/if}
   {#if drawn !== undefined}<iframe bind:this={frame} title={String(follows.label)} src="../display/{theme === undefined ? '' : `?theme=${theme}`}" style:height={`${height}px`}></iframe>{/if}
   {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
-</div>
+</div></div>
 
 <style>
   header { display: flex; gap: 12px; align-items: center; justify-content: space-between; } h2 { font-size: 16px; }
   .old { opacity: 0.45; } p { margin: 0; }
-  .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
+  .around { container-type: inline-size; } .both { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } iframe { flex: 1 1 520px; min-width: 0; border: 0; display: block; }
+  /* Where both do not stand side by side the drawing comes first, unless it would be too small to be read. */
+  @container (min-width: 500px) and (max-width: 895px) { iframe { order: -1; } }
 </style>

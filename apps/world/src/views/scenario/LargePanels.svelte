@@ -58,9 +58,16 @@
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--edge); } .names { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .bar button:not(.edge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } [aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 600; } a { padding: 6px 4px; color: var(--accent); }
   .room { overflow: auto; padding: 14px 16px; } .room[hidden], .one[hidden] { display: none; }
-  .edge { position: absolute; z-index: 1; inset: -5px 0 auto; min-height: 0; height: 10px; padding: 0; border: 0; background: none; cursor: row-resize; touch-action: none; } .edge:hover, .edge:focus-visible { background: var(--accent); opacity: .5; }
+  .edge { position: absolute; z-index: 1; inset: -5px 0 auto; min-height: 0; height: 10px; padding: 0; border: 0; background: none; cursor: row-resize; touch-action: none; } .edge:focus-visible { background: var(--accent); opacity: .5; }
+  @media (hover: hover) { .edge:hover { background: var(--accent); opacity: .5; } }
   .beside .edge { inset: 0 auto 0 -5px; width: 10px; height: auto; cursor: col-resize; }
+  /* Under a finger it is drawn by a grip in its middle, as high as all that is pressed; what stands in the bar lies over it. */
+  .bar > :not(.edge) { position: relative; z-index: 2; }
+  @media (pointer: coarse) {
+    .edge { inset: -22px 30% auto; height: 44px; } .beside .edge { inset: 35% auto 35% -30px; width: 44px; }
+    .edge::after { content: ''; position: absolute; inset: 0; width: 40px; height: 4px; margin: auto; border-radius: 2px; background: var(--quiet); } .beside .edge::after { width: 4px; height: 40px; }
+  }
   .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* On a narrow page the bar and what is in front stand in rows of the page itself, for the column stands there too. */
-  .narrow { display: contents; } .narrow .bar { position: relative; z-index: 1; grid-area: 2 / 1; border-top: 1px solid var(--edge); background: var(--panel); } .narrow .room { position: relative; z-index: 1; grid-area: 3 / 1; background: var(--panel); } .narrow .edge { height: 14px; inset: -7px 0 auto; }
+  .narrow { display: contents; } .narrow .bar { position: relative; z-index: 1; grid-area: 2 / 1; border-top: 1px solid var(--edge); background: var(--panel); } .narrow .room { position: relative; z-index: 1; grid-area: 3 / 1; background: var(--panel); }
 </style>
