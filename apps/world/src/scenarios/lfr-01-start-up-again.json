@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "lfr-01-start-up-again",
-  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped by hand for an exercise. The lead is held at about 400 °C and nothing is broken. Bring the reactor back to power by hand: draw the rods out, find where it becomes critical, warm the lead slowly and put 30 MW on the grid. It takes about six and a half hours of plant time. With the clock running fast that is about 40 minutes of your own. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant. Time stands at the start. You set the speed yourself, at the top.",
+  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped by hand for an exercise. The lead is held at about 400 °C and nothing is broken. Bring the reactor back to power by hand: draw the rods out, find where it becomes critical, warm the lead slowly and bring the generator to 30 MW. It takes about six and a half hours of plant time. With the clock running fast that is about 40 minutes of your own. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant. Time stands at the start. You set the speed yourself, at the top.",
   "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-06-04T08:00:00.000Z" },
   "parameters": {
@@ -10,7 +10,7 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Bring the unit from a reset trip to 30 MW on the grid, without a second trip.",
+        "Bring the unit from a reset trip to 30 MW at the generator, without a second trip.",
         "Before each step of the regulating rods, say what count you expect. Then compare.",
         "Say how you know that the reactor is critical, before anything gets warm.",
         "Keep the lead that leaves the core from warming by more than 60 °C in an hour."
