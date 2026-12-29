@@ -51,7 +51,13 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   // What engines requested because of an engine's request waits its turn with the rest: whoever carries those out counts them all, also in a
   // chain of engines that request of each other.
   if (isEngine) return done.answer
-  await requestsOfEngines(on)
+  const asked = await requestsOfEngines(on)
+  // An engine that requested something as it carried out a request hears at once what came of it, also while the time stands: it alone
+  // computes once more. What it requests then it hears of when it next computes.
+  if (done.carriedBy !== undefined && asked.size > 0) {
+    await round(on, on.time, 'once more', asked)
+    await requestsOfEngines(on)
+  }
   return shorter(on, { ...done.answer, n: line.n, time: done.answer.time ?? on.time })
 }
 /** The answer to a request that is above the limit leaves out what was and what is now, and says so. */
@@ -60,16 +66,19 @@ const shorter = (on: Inside, answer: Answer): Answer => {
   const { was: _was, now: _now, ...rest } = answer
   return { ...rest, told: 'It was done. What was and what is now are more than one answer holds: look at the component. Its line has both.' }
 }
-/** What the engines requested is carried out once what they computed is written (61). */
-export const requestsOfEngines = async (on: Inside): Promise<void> => {
+/** What the engines requested is carried out once what they computed is written (61). It gives the engines that requested any. */
+export const requestsOfEngines = async (on: Inside): Promise<ReadonlySet<string>> => {
+  const asked = new Set<string>()
   // An engine that requests again because of each answer, or engines that request of each other: one of them stands.
   for (let count = 0; on.waiting.length > 0; count += 1) {
     await letsOthers(on)
     const [engine, request] = on.waiting.shift()!
+    asked.add(engine)
     if (count < 100) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
     on.waiting.length = 0
     letStand(on, engine, 'it requests without end')
   }
+  return asked
 }
 
 const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> => {

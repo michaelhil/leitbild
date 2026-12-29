@@ -11,8 +11,10 @@ import { readAgent } from './names.ts'
 import type { Undone } from './undone.ts'
 import type { Reader, Who } from './whole.ts'
 
-/** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
-export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string }
+/** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). `refused`: why, for
+ *  the agent that sent it and for no other. */
+export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string
+  readonly refused?: { readonly by: string; readonly why: string } }
 /** What an engine gave, of which lines, later refusals and requests are carried out only once the change is settled. */
 export type Later = { readonly engine: string; readonly time: number; readonly gave: Computed }
 /** `before`: what was last told, by full name. */

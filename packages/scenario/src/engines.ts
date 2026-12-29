@@ -69,7 +69,7 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
       const runs = copy.get(engine)?.runs
       if (runs !== undefined) runs.reads = true
       return on.heard.filter(one => one.n > (runs?.told ?? on.count) && one.carriedBy !== engine && mayRead(one.component))
-        .map(({ n: _n, carriedBy: _by, ...request }) => request)
+        .map(({ n: _n, carriedBy: _by, refused, ...request }) => (refused?.by === `engine ${engine}` ? { ...request, why: refused.why } : request))
     },
   }
 }
@@ -219,12 +219,12 @@ export const running = (on: Inside, name: string): Runs | undefined => { const h
   ? here?.runs : undefined }
 /** Every engine that does not stand computes up to `to`, each on the variables as they were before (34). What they gave is written in
  *  the order of their names (61). An engine that refuses or fails stands, and everything else goes on (37).
- *  `onceMore`: only an engine that reads what was requested and has not read all of it (35). */
-export const round = async (on: Inside, to: number, which: 'all' | 'once more' | 'started' = 'all'): Promise<void> => {
+ *  `once more`: only an engine that reads what was requested and has not read all of it (35). `among`: and none but these. */
+export const round = async (on: Inside, to: number, which: 'all' | 'once more' | 'started' = 'all', among?: ReadonlySet<string>): Promise<void> => {
   const { copy } = on, was = on.time, upTo = on.count
   const names = nearIn(copy).engines.filter(name => {
     const runs = running(on, name)
-    if (runs === undefined || (which === 'started' && copy.get(name)!.engine!.left)) return false
+    if (runs === undefined || among?.has(name) === false || (which === 'started' && copy.get(name)!.engine!.left)) return false
     return which !== 'once more' || (runs.reads && runs.told < on.count && readFor(on, name).requested.length > 0)
   })
   on.isComputing = true, on.looks?.()

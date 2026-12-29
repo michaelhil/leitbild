@@ -66,8 +66,9 @@ export type Read = {
   /** What was requested since it last computed, of the components it may read, in the order it was carried out, each with
    *  whether it was done, and with what an action told that only tells (101). What was only tried is left out, and so is what this
    *  engine carried out itself, but for a request that was held open: it is here once it has ended, with its last data (105).
+   *  `why`: why it was refused, in the words of the answer, and only of a request that this engine itself made: an answer is for whoever sent it.
    *  Nothing older is ever read: what an engine needs later it holds in variables, or carries until `carries` is called (30). */
-  readonly requested: readonly (Requested & { readonly done: boolean; readonly tells?: Data })[]
+  readonly requested: readonly (Requested & { readonly done: boolean; readonly why?: string; readonly tells?: Data })[]
   /** The full names of the roles this engine has taken now (31). */
   readonly roles: readonly string[]
   /** The lines it wrote, of a log or of variables of its own, as the session holds them (65). The list holds until the engine computes next. */
@@ -140,7 +141,8 @@ export type CarriedOut = Computed & {
 export type Engine = {
   /** Compute up to this time (32). Where `to` is `read.computedTo`, no time has passed: the session has changed the engine's
    *  components, or is about to keep, rest or end (35); a refusal then says that the engine cannot go on with the change, and
-   *  nothing is changed (36). While the time runs, a refusal or a failure lets the engine stand (37). */
+   *  nothing is changed (36). Or the engine requested something as it carried out a request of a person or an AI: that was answered, and
+   *  stands under `read.requested`. While the time runs, a refusal or a failure lets the engine stand (37). */
   compute(to: number, read: Read): Later<Computed | Refusal>
   /** Carry out an action of a component it moves, or of itself (95). Tried, it answers as it would and changes nothing (103).
    *  A failure is a refusal (36). Where it refuses or fails, what it carries in its code is as it was: the session gives back the

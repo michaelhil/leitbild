@@ -176,6 +176,48 @@ test('a request that needs a yes: an engine holds what an AI proposes, and reque
   expect((await look(PUMP)).written?.map(line => line.by)).toEqual([ADA, 'engine /yes'])
 })
 
+test('an engine hears at once what came of what it requested as it carried a request out, also while the time stands, and it alone hears why it was refused', async () => {
+  const computed: string[] = [], whys: unknown[] = [], told: Done[] = []
+  const hears = (read: Read) => read.requested.filter(one => one.component === PUMP)
+  const sends: EngineCode = () => ({
+    compute: (to, read) => {
+      computed.push(`${read.engine} ${to}`)
+      const came = hears(read).at(-1)
+      return came === undefined ? {} : { variables: { [read.engine]: { came: came.done ? 'done' : came.why ?? 'it was not told why' } } }
+    },
+    carryOut: ({ with: { turns } }, read) => ({ done: true, variables: { [read.engine]: { came: 'under way' } }, requests: [
+      ...(read.roles.length === 0 ? [{ component: '/hand', action: 'take' }] : []), { from: '/hand', component: PUMP, action: 'drive', with: { turns: turns! } }] }),
+  })
+  const listens: EngineCode = () => ({ compute: (to, read) => { computed.push(`${read.engine} ${to}`); whys.push(...hears(read).map(one => [one.done, one.why])); return {} } })
+  const { session, to, look, variables } = await atDesk('a/one', [
+    definition('x/sends', means, { engine: { code: 'sends', moves: [] }, variables: { came: { is: '', means } }, actions: { send: { means, with: { turns: { sort: 'number', means } } } } }),
+    definition('x/listens', means, { engine: { code: 'listens', moves: [] } }), definition('x/hand', means, { role: { for: ['engine'], sees: ['.'], requests: ['plant'] } }),
+    scenario('a/one', { plant: { of: 'site/plant' }, sends: { of: 'x/sends' }, listens: { of: 'x/listens' }, hand: { of: 'x/hand' } }, { session: { speed: 0 } })],
+  { code: { ...code, sends, listens } })
+  const came = async (): Promise<unknown> => (await variables('/sends')).came
+  done(await session.look(ONE, { from, component: '/sends', open: true }, answer => void told.push(answer as Done)))
+  // Tried, it requests nothing and hears nothing.
+  computed.length = 0
+  await to('send', '/sends', { turns: 100 }, { tried: true })
+  expect([await came(), computed, (await look(PUMP)).written]).toEqual(['', [], []])
+  await to('send', '/sends', { turns: 100 })
+  expect([await came(), computed]).toEqual(['done', ['/sends 0']])
+  expect(told.at(-1)).toMatchObject({ time: 0, seen: { variables: { came: 'done' } } })
+  // By the engine that carries it out; by the role; and because nothing is there any more.
+  await to('send', '/sends', { turns: 1300 })
+  expect(await came()).toContain('at most 1200 times')
+  await to('set', '/hand', { role: { requests: [] } })
+  await to('send', '/sends', { turns: 100 })
+  expect(await came()).toContain('may not request drive')
+  await to('take out', '/plant')
+  await to('send', '/sends', { turns: 100 })
+  expect(await came()).toContain(`no component ${PUMP}`)
+  expect(computed.filter(one => one !== '/sends 0')).toEqual([])
+  // Whoever did not make the request reads that it was refused, and not why.
+  await session.write()
+  expect(whys).toEqual([[true, undefined], [false, undefined], [false, undefined], [false, undefined]])
+})
+
 test('kept and gone back to many times, it is still one definition of the first; twelve gauges in a row show one number', async () => {
   const row = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`g${i}`,
     { of: 'room/indicator', link: { to: i === 0 ? 'plant/unit/rcp-a' : `g${i - 1}`, ...(i === 0 ? { as: { shows: 'flow' } } : {}) } }]))
