@@ -11,7 +11,7 @@ const collection = (features: readonly { readonly at?: Point; readonly geometry?
 export const cameras = (ids: readonly string[]): string => collection(ids.map((id, i) => ({
   at: [10 + i, 60], properties: { cameraId: id, description: `Camera ${id}`, roadNumber: 'E1', lastUpdateTime: hour(-0.1), stillImageUrl: `https://example.org/${id}.jpg`, 'status.stillImageAvailability': 'videoOrImagesAvailable' },
 })))
-export const stations = (wind: number): string => collection([{ at: [10.7, 59.9], properties: { REFERENCE_ID: 'one', LOCATION_DESCRIPTION: 'The pass', MEASUREMENT_TIME: hour(-0.2), AIR_TEMPERATURE: 0, WIND_SPEED: wind } }])
+export const stations = (wind: number, measured = -0.2): string => collection([{ at: [10.7, 59.9], properties: { REFERENCE_ID: 'one', LOCATION_DESCRIPTION: 'The pass', MEASUREMENT_TIME: hour(measured), AIR_TEMPERATURE: 0, WIND_SPEED: wind } }])
 export const works = collection([{ at: [10.5, 59.5], properties: { SITUATION_ID: 's', RECORD_ID: 'r', LOCATION_DESCRIPTION: 'The bridge', DESCRIPTION: 'Works on the road.', SITUATION_TYPE: 'MaintenanceWorks', SEVERITY: 'high', START_TIME: hour(5), END_TIME: hour(50), COORDINATES_FOR_DISPLAY_LONGITUDE: 10.5, COORDINATES_FOR_DISPLAY_LATITUDE: 59.5 } }])
 export const warnings = collection([{
   geometry: { type: 'Polygon', coordinates: [[[5, 58], [7, 58], [7, 60], [5, 58]]] }, when: { interval: [hour(2), hour(20)] },

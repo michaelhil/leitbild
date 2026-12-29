@@ -45,7 +45,7 @@
           "parameters": {
             "number": 1,
             "label": "Discover active sources",
-            "say": "Look at the four feeds: what each does, when it was last read and how many reports it gave. A feed that is empty or cannot be read is evidence that is missing."
+            "say": "Look at the four feeds: what each does, when it was last read and how many reports it gave. A feed that is empty or cannot be read is evidence that is missing. Under “Shown on the map” you can hide the marks of a feed, on your own page only."
           }
         },
         "times": {

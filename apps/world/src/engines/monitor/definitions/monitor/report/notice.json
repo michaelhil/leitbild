@@ -9,8 +9,10 @@
       "colour": "#9a7b5f",
       "shows": {
         "label": "label",
-        "line": "shape"
-      }
+        "line": "shape",
+        "layer": "feed"
+      },
+      "filled": true
     }
   }
 }

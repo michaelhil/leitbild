@@ -7,7 +7,7 @@
 
 import type { Computed, Data, EngineCode, Named, Read, Refusal, Use } from '@leitbild/scenario'
 import { type Gave, type Outside, overTheNet } from './outside.ts'
-import { boundsOf, type Bounds, type Feed, feedOf, type Report, reportsIn } from './reports.ts'
+import { boundsOf, type Bounds, earlierIn, type Feed, feedOf, type Report, reportsIn } from './reports.ts'
 import { searched } from './search.ts'
 
 /** How many feeds one monitor reads, and how many reports it holds, at most. */
@@ -79,12 +79,14 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
       const { feeds, areas, reports } = found, time = outside.now(), made: Made = { variables: {}, takesIn: {}, takesOut: [] }
       const holds = new Map([...reports].map(([feed, names]) => [feed, names.length]))
 
-      /** A report that is there already is told anew: what its source no longer says is not set any more. */
-      const put = (feed: string, part: string, full: string | undefined, { of, variables }: Report): void => {
+      /** A report that is there already is told anew: what its source no longer says is not set any more, but for what was measured before, from `since` on. */
+      const put = (feed: string, part: string, full: string | undefined, { of, variables }: Report, since: number): void => {
         const here = full === undefined ? undefined : read.component(full)
         if (here?.ofs[0] === of) {
           const unset = Object.fromEntries(Object.keys(here.variables).map(variable => [variable, null]))
-          made.variables[full!] = { ...unset, ...variables }
+          // A session kept before there was such a variable goes on without it.
+          const earlier = here.sorts.earlier === undefined ? undefined : earlierIn(here.variables, variables, since)
+          made.variables[full!] = { ...unset, ...variables, ...(earlier === undefined ? {} : { earlier }) }
           return
         }
         if (full !== undefined) made.takesOut.push(full)
@@ -99,7 +101,7 @@ export const monitorOver = (outside: Outside): EngineCode => started => {
           const { gave: count, reports: all } = reportsIn(name, feed, gave.text, gave.at, areas, Math.min(feed.most, REPORTS - others))
           const old = new Map(has.map(full => [full.slice(read.engine.length + 1), full]))
           for (const [part, full] of old) if (!all.has(part)) made.takesOut.push(full)
-          for (const [part, report] of all) put(name, part, old.get(part), report)
+          for (const [part, report] of all) put(name, part, old.get(part), report, gave.at - feed.source.retentionHours * 3_600_000)
           holds.set(name, all.size)
           return { ...when, does: 'has read', why: null, 'read at': iso(gave.at), gave: count }
         } catch (failure) { return { ...when, does: 'cannot read', why: failure instanceof Error ? failure.message : String(failure) } }

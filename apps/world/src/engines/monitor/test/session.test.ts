@@ -48,6 +48,24 @@ test('a feed is read again by the hour outside, not by the time of the session; 
   expect(outside.asked).toHaveLength(8)
 })
 
+test('what a station measured before stays beside what it measures now, for as long as its reports are held', async () => {
+  const outside = madeUp(), one = await start(outside)
+  await one.pass(3)
+  const { name } = (await one.reports()).get('The pass')!, reads = async (hours: number, wind: number, measured: number) => { outside.hours = hours, outside.gives.set('road-weather', stations(wind, measured)); await one.pass(3); return (await one.variables(name)).earlier }
+  expect((await one.variables(name)).earlier).toBeUndefined()
+  expect(await reads(0.5, 7, 0.25)).toEqual({ at: [hour(-0.2)], is: { 'air-temperature': [0], 'wind-speed': [4] } })
+  const two = { at: [hour(-0.2), hour(0.25)], is: { 'air-temperature': [0, 0], 'wind-speed': [4, 7] } }
+  expect(await reads(1, 9, 0.75)).toEqual(two)
+  // Read again with nothing measured since, there is no more of it.
+  expect(await reads(1.5, 9, 0.75)).toEqual(two)
+  // The feed says that its reports are held for two hours.
+  expect(await reads(2.5, 3, 2.25)).toEqual({ at: [hour(0.75)], is: { 'air-temperature': [0], 'wind-speed': [9] } })
+  expect(await one.variables(name)).toMatchObject({ 'measured at': hour(2.25), measures: { 'wind-speed': { is: 3 } } })
+  // A camera says when its picture is of, and measures nothing.
+  expect((await one.variables((await one.reports()).get('Camera a')!.name)).earlier).toBeUndefined()
+  expect(await one.faults()).toBeUndefined()
+})
+
 test('a feed that cannot be read says why and holds what it gave, for as long as it says; then the reports go', async () => {
   const outside = madeUp(), one = await start(outside)
   await one.pass(3)

@@ -71,6 +71,21 @@ const reportOf = (one: Decoded, address: string, later: readonly Decoded[]): Rep
   return { of: definitionOf(one), variables: Object.fromEntries(Object.entries(said).filter(([, x]) => x !== undefined && x !== '')) as Named<Data> }
 }
 
+/** So many earlier measurements of one report are held at most. */
+const EARLIER = 24
+/** What was measured before, in columns, for there are hundreds of stations: `was` says the last, and those before it. Only what is older than what is
+ *  told now, and not from before `since`. Undefined: nothing, or it is nothing that is measured. */
+export const earlierIn = (was: Named<Data>, now: Named<Data>, since: number): Data | undefined => {
+  const at = now['measured at'], last = was['measured at']
+  if (typeof at !== 'string' || now.measures === undefined) return undefined
+  const { at: times, is: columns } = (was.earlier ?? { at: [], is: {} }) as unknown as { readonly at: readonly string[]; readonly is: Named<readonly (number | null)[]> }
+  const all = times.map((time, i): { readonly time: string; readonly is: Named<number | null> } => ({ time, is: Object.fromEntries(Object.entries(columns).map(([name, each]) => [name, each[i] ?? null])) }))
+  if (typeof last === 'string') all.push({ time: last, is: Object.fromEntries(Object.entries((was.measures ?? {}) as unknown as Named<{ readonly is: number }>).map(([name, { is }]) => [name, is])) })
+  const held = all.filter(({ time }) => Date.parse(time) < Date.parse(at) && Date.parse(time) >= since).slice(-EARLIER)
+  if (held.length === 0) return undefined
+  return { at: held.map(({ time }) => time), is: Object.fromEntries([...new Set(held.flatMap(({ is }) => Object.keys(is)))].map(name => [name, held.map(({ is }) => is[name] ?? null)])) }
+}
+
 /** How many of the hours that follow a forecast says. */
 const HOURS_ON = 48
 /** The samples of a forecast are one report: the one nearest to now, and those after it. */

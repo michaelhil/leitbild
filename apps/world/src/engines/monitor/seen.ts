@@ -52,6 +52,14 @@ export const coursesOf = ({ is }: Found): readonly Course[] => {
   }
   return [...courses.values()].filter(({ points }) => points.length > 1)
 }
+/** What was measured again and again, quantity by quantity: what it was before, and what it is now. Only what was measured twice can be drawn. */
+export const measuredOf = ({ is }: Found): readonly Course[] => {
+  const { at = [], is: before = {} } = (is.earlier ?? {}) as unknown as { readonly at?: readonly string[]; readonly is?: Named<readonly (number | null)[]> }, now = Date.parse(textOf(is['measured at']))
+  if (Number.isNaN(now)) return []
+  return measuresIn(is.measures).map(([name, { is: number, unit }]) => ({
+    name, unit, points: [...at.flatMap((time, i) => { const was = before[name]?.[i]; return typeof was === 'number' ? [{ at: Date.parse(time), is: was }] : [] }), { at: now, is: number }],
+  })).filter(({ points }) => points.length > 1)
+}
 /** Where the points of a course lie in a picture so wide and so high: a course that does not change lies in the middle. */
 export const drawnIn = ({ points }: Course, wide: number, high: number): { readonly line: string; readonly low: number; readonly high: number; readonly zero: number | undefined } => {
   const all = points.map(one => one.is), low = Math.min(...all), top = Math.max(...all), from = points[0]!.at, span = points.at(-1)!.at - from || 1
@@ -68,6 +76,22 @@ export const linksOf = ({ is }: Found): readonly Link[] => {
   return [...(isWeb(is.link) ? [{ url: is.link, label: 'The original' }] : []),
     ...media.flatMap(({ url, format = '', available }) => (isWeb(url) ? [{ url, label: `${MEDIA[format] ?? 'More'}${available === false ? ', which its source says is not there now' : ''}` }] : []))]
 }
+/** The day and hour outside now, to the second, in the zone of whoever reads. */
+export const clockInWords = (now: number): string => new Date(now).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const apart = (ms: number): string => { const minutes = Math.round(ms / 60_000); return minutes < 90 ? `${minutes} min` : `${Math.round(minutes / 60)} h` }
+/** Whether a feed was read, and how long ago. */
+export const howRead = ({ is }: Found, now: number): string => {
+  const at = Date.parse(textOf(is['read at'])), ago = now - at < 60_000 ? 'just now' : `${apart(now - at)} ago`
+  if (is.does === 'cannot read') return Number.isNaN(at) ? 'cannot be read' : `cannot be read now, last read ${ago}`
+  return `${is.does === 'is off' ? 'is off, ' : ''}${Number.isNaN(at) ? 'not read yet' : `read ${ago}`}`
+}
+/** How long it is until then. */
+export const untilInWords = (iso: Data | undefined, now: number): string => {
+  const at = Date.parse(textOf(iso))
+  return Number.isNaN(at) || at - now < 60_000 ? 'soon' : `in ${apart(at - now)}`
+}
+/** Whether the time of the session stands: then no feed is read. Undefined: this role is not told it. */
+export const isStanding = ({ all }: Pick<Seen, 'all'>): boolean | undefined => { const speed = all.get('/')?.session?.speed; return speed === undefined ? undefined : speed === 0 }
 /** A day and hour outside, in the zone of whoever reads. */
 export const dayInWords = (iso: Data | undefined): string => {
   const at = Date.parse(textOf(iso))
