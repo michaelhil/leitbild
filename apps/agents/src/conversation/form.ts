@@ -13,8 +13,9 @@
 
 export const CONVERSATIONS = '/conversations'
 
-/** What the assistant requested in a session, and whether it was done. */
-export type Requested = { readonly session: string; readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string }
+/** What the assistant requested in a session, and whether it was done. `card`: with it the assistant put a card, one step that waits for a
+ *  person's yes, and this is its title, as the assistant wrote it. Then only the card is there: what came of the step, the session says. */
+export type Requested = { readonly session: string; readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string; readonly card?: string }
 export type Said = {
   /** Counted from 1 in each conversation. */
   readonly n: number

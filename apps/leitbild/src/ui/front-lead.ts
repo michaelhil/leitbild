@@ -15,21 +15,21 @@ export const listWords = (front: Front): { readonly list: string; readonly butto
   (front === 'new' ? { list: 'Scenarios', button: 'Try a scenario' } : { list: 'Demos', button: 'Try a demo' })
 /** The words of a link on a picture of the front page, and of a button in its guide: "Try the Halden demo". */
 export const linkWords = (front: Front, label: string): string => (front === 'new' ? label.replace(/\bdemo\b/, 'scenario') : label)
-/** What the link of a picture says and where it leads, from the page at `here`. The assistant beside a new scenario answers in words alone, and only where
- *  it is switched on: so a picture that shows it with a live display in its answer leads to the earlier demo. */
+/** What the link of a picture says and where it leads, from the page at `here`. The assistant beside a new scenario draws no display in its answer, and is there only where
+ *  it is switched on: so a picture that shows it with a live display leads to the earlier demo. */
 export const pictureLead = (front: Front, link: HeroLink, here: string): { readonly says: string; readonly href: string } =>
   (front === 'new' && link.kind === 'demo' && link.withAssistant === true
     ? { says: link.label.replace(/\bthe\b/, 'the earlier'), href: modalRouteUrl(heroLinkRoute(link), new URL('/?earlier', here)) }
     : { says: linkWords(front, link.label), href: modalRouteUrl(heroLinkRoute(link), here) })
-/** The plain line under the title. In a few of the new scenarios an AI explains, where that is switched on, and in none it proposes yet: so it promises neither. `index.html` says the same
+/** The plain line under the title. In a few of the new scenarios an AI explains, and in two it proposes, but only where that is switched on: so it promises neither. `index.html` says the same
  *  line for whoever is sent a link to the page. */
 export const plainLine = (front: Front): string => (front === 'new' ? 'Take a role in a simulation of a nuclear plant, Norway’s power grid or an emergency dispatch, in your browser, alone or with others.' : PLAIN_LINE)
-/** What stands under the title of a picture, and in the guide as the limits of a card. An AI's proposal that waits for a person's yes is in the earlier demos
- *  alone, so there it says so. Once the new scenarios have it, both go. */
+/** What stands under the title of a picture, and in the guide as the limits of a card. The picture of an AI's proposal that waits for a person's yes, and what
+ *  the card tells of it, are of an earlier demo, and both say so. Two of the new scenarios have it in a form of their own, only where the assistant is switched on: the card says that. */
 export const pictureSays = (front: Front, { id, blurb }: Pick<HeroSlide, 'id' | 'blurb'>): string =>
-  (front === 'new' && id === 'proposes' ? 'In the earlier demos, an AI agent proposes plant operations; by default nothing happens until a person approves.' : blurb)
+  (front === 'new' && id === 'proposes' ? 'Here in an earlier demo: an AI agent proposes; by default nothing happens until a person approves.' : blurb)
 export const cardLimits = (front: Front, { id, limits }: Pick<GuideCard, 'id' | 'limits'>): string | undefined =>
-  (front === 'new' && id === 'proposals' ? 'This is how the earlier demos work. The new scenarios do not have it yet.' : limits)
+  (front === 'new' && id === 'proposals' ? 'This is how the earlier demos work. In two of the new scenarios, and only where the Assistant is switched on, it can put one step on a card. Nothing happens until a person says yes to it.' : limits)
 /** The way from each of the two to the other. */
 export const otherFront = (front: Front): { readonly says: string; readonly link: string; readonly href: string } | undefined =>
   (front === 'new' ? { says: 'Looking for a demo you know?', link: 'The earlier demos', href: '/?earlier' }

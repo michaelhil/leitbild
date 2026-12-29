@@ -29,11 +29,12 @@ test('a picture that shows the Assistant leads to the earlier demo, which has it
   ])
   expect(leads(undefined)).toEqual(HERO_SLIDES.map(({ link }) => ({ says: link.label, href: modalRouteUrl(heroLinkRoute(link), here) })))
 })
-test('the new front page promises no AI that proposes: the plain line leaves it out, and the picture and the card of it say where it is', async () => {
+test('the new front page promises no AI that proposes: the plain line leaves it out, the picture says that it is of an earlier demo, and the card where else it is and when', async () => {
   expect(plainLine('new')).not.toMatch(/\bAI\b|propose/)
   const said = HERO_SLIDES.filter(slide => pictureSays('new', slide) !== slide.blurb), limited = cards.filter(card => cardLimits('new', card) !== card.limits)
   expect([said.map(({ id }) => id), limited.map(({ id }) => id)]).toEqual([['proposes'], ['proposals']])
-  for (const text of [...said.map(slide => pictureSays('new', slide)), ...limited.map(card => cardLimits('new', card))]) expect(text).toContain('the earlier demos')
+  for (const text of [...said.map(slide => pictureSays('new', slide)), ...limited.map(card => cardLimits('new', card))]) expect(text).toMatch(/\bearlier demo/)
+  expect(cardLimits('new', limited[0]!)).toMatch(/In two of the new scenarios, and only where the Assistant is switched on/)
   expect(said.every(slide => pictureSays('new', slide).split(/\s+/).length <= 18)).toBe(true)
   // The earlier page, and the page while all is switched off, say what they always said.
   for (const front of [undefined, 'earlier'] as const) {

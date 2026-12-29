@@ -10,7 +10,7 @@ import { type TellsCost, countsUse } from '../what-turns-cost.ts'
 import type { Conversation, Is, Listed, Requested, Said, Told } from './form.ts'
 import { type Kept, newName } from './kept.ts'
 import type { Limits } from './limits.ts'
-import { INSTRUCTIONS, type Place, WITHOUT_SESSION, type Within, enters, isIn, leavesWhatIsLeft, placeIn, toldWhatIsRead, withoutWhatComes } from './tools.ts'
+import { OUTSIDE, type Place, type Within, enters, isIn, leavesWhatIsLeft, placeIn, toldWhatIsRead, withoutWhatComes } from './tools.ts'
 import { type Asked, takeTurn } from './turn.ts'
 import { inFull, inWords } from './why-not.ts'
 
@@ -77,7 +77,7 @@ export const createConversations = ({ kept, asked, limits, tools, letIn, wayOf, 
       if (session !== undefined) within = await enters({ way: session.way, session: session.name, agent: `ai ${session.agent}`, place: session.place, requested: one => void requested.push(one), until })
       words = await takeTurn({
         ...asked, llm: counts.llm, name: nameIn(it.name), most: limits.asks, until, said: saidBefore(it), tools: [...toldWhatIsRead(session === undefined ? tools : withoutWhatComes(tools), path => void read.add(path)), ...within?.tools ?? []],
-        instructions: `${INSTRUCTIONS}\n\n${within?.told ?? WITHOUT_SESSION}`,
+        instructions: within?.told ?? OUTSIDE,
       })
     } catch (x) {
       failed = stops.signal.aborted ? String(stops.signal.reason) : late.aborted ? `it took longer than ${limits.takes} seconds` : inWords(x)

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { type Answer, type Definition, type EngineCode, type Proven, definitionsInMemory, no, startSession } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type EngineCode, type Proven, definitionsInMemory, no, startSession } from '@leitbild/scenario'
 import type { ChatRequest, LLMProvider } from '../core/types/llm.ts'
 import type { Tool } from '../core/types/tool.ts'
 import type { Way } from '../in-a-role/way.ts'
@@ -29,12 +29,27 @@ const hall = [
   definition('grid/all', { contains: Object.fromEntries([['l1', 'Svartisen–Rana', 81], ['l2', 'Rana–Ørtfjell', 12], ['l3', 'Røssåga–Trofors', 40]].map(([name, called, loading]) => [name!, { of: 'grid/line', variables: { called, loading } }])) }),
   definition('try/grid', { session: { speed: 0 }, contains: { grid: { of: 'grid/all' }, desk: { of: 'try/desk' }, helper: { of: 'people/assistant', role: { sees: ['grid'], requests: [] } } } }),
   definition('try/hall', { session: { speed: 0, date: '2026-07-12T04:00:00+02:00' }, contains: { lamp: { of: 'try/lamp' }, meter: { of: 'try/meter' }, desk: { of: 'try/desk' }, helper: place } }),
+  // Where steps wait for a person's yes: as World's definitions name it.
+  definition('people/proposals', { contains: { box: { of: 'people/proposals/box' }, cards: { of: 'people/proposals/cards' } }, engine: { code: 'proposals', moves: ['people/proposals/box', 'people/proposals/cards'] } }),
+  definition('people/proposals/box', { actions: { propose: { means: 'Puts a card.', with: { title: { sort: 'text', means: 'the step' }, component: { sort: 'name', means: 'of what' }, action: { sort: 'text', means: 'which action' }, with: { sort: 'data', is: {}, means: 'what is sent' }, why: { sort: 'text', means: 'why' } } } } }),
+  definition('people/proposals/cards', { variables: { cards: { sort: 'data', is: { list: [] }, means: 'the cards' } }, actions: { yes: { means: 'It is done.', with: { card: { sort: 'number', means: 'which' } } } } }),
+  // Its name says nothing of it.
+  definition('try/card hall', { session: { speed: 0 }, contains: { lamp: { of: 'try/lamp' }, tray: { of: 'people/proposals' }, desk: { of: 'try/desk' }, helper: { of: 'people/assistant', role: { sees: ['lamp', 'tray'], requests: ['tray/box'] } } } }),
+  // Its name says it, and it is another.
+  definition('try/named so', { session: { speed: 0 }, contains: { proposals: { of: 'try/lamp' }, desk: { of: 'try/desk' }, helper: { of: 'people/assistant', role: { sees: ['proposals'], requests: [] } } } }),
   // Named so, and for an AI: but it is not the place.
   definition('try/bare hall', { contains: { lamp: { of: 'try/lamp' }, desk: { of: 'try/desk' }, assistant: { of: 'try/desk' } } }),
 ]
 const code: Record<string, EngineCode> = {
   lamp: () => ({ compute: () => ({}), carryOut: ({ component }) => ({ done: true, variables: { [component]: { shines: true } } }) }),
   meter: () => ({ compute: () => ({}), carryOut: () => ({ done: true, tells: { bright: 40 } }) }),
+  // It takes every card but the one without a reason.
+  proposals: () => ({ compute: () => ({}), carryOut: ({ component, action, with: sent }, read) => {
+    if (action !== 'propose') return { done: true }
+    if (sent.why === '') return { done: false, why: 'it says no reason' }
+    const cards = component.replace(/box$/, 'cards'), { list } = read.component(cards)!.variables.cards as { readonly list: readonly Data[] }
+    return { done: true, variables: { [cards]: { cards: { list: [...list, { number: 1_767_000_000_000 + list.length, ...sent, is: 'waits' }] } } } }
+  } }),
 }
 const asAgent = (who: Proven) => (who.sort === 'ai' ? { agent: `ai ${who.name}`, for: who.for } : `person ${who.name}`)
 let folder: string
@@ -147,6 +162,43 @@ test('beside a session the program takes the place for it: it looks and may ask 
   expect((await answered(name)).said.at(-1)).toMatchObject({ words: 'Still 40 %.' })
   // Whoever is not in the session has no assistant in it.
   expect(await conversations.say({ name: 'two', proof: 'two' }, 'How bright is it?', undefined, 'hall-1')).toMatchObject({ done: false, because: 'role' })
+})
+
+test('where the session has a component for cards, found by its definition, it may put one in a turn: nothing else has happened, and it says no yes', async () => {
+  const card = (title: string, why = 'It is dark.') => ({ tool: 'request', sent: { component: '/tray/box', action: 'propose', with: { title, component: '/lamp', action: 'shine', why } } })
+  const { session, say, answered, asked } = await begin([
+    card('Light it', ''), { ...card('Try'), sent: { ...card('Try').sent, tried: true } }, card('Light the lamp'), card('Light it again'), { tool: 'request', sent: { component: '/tray/cards', action: 'yes', with: { card: 1_767_000_000_000 } } }, { tool: 'request', sent: { component: '/lamp', action: 'shine' } }, 'A card waits for your yes.',
+    card('Light the lamp now'), { tool: 'request', sent: { component: '/tray/box', action: 'propose', with: { title: 'Measure', component: '/tray', action: 'measure', with: { again: true }, why: 'It is dark.' } } }, 'Another card waits.',
+  ], {}, { scenario: 'try/card hall' })
+  await session.request('person one', { component: '/desk', action: 'take' })
+  const { name } = await say('Light the lamp.', undefined, 'hall-1'), last = (await answered(name)).said[1]!
+  const titles = async (): Promise<readonly string[]> => ((await session.look('person one', { from: '/desk', component: '/tray/cards' })) as any).seen.variables.cards.list.map(({ title }: { readonly title: string }) => title)
+  // One that was refused, or only tried, is none; and after one that was put comes no other, whatever the model asks.
+  expect(last.requested!.map(({ action, done, card: its }) => [action, done, its])).toEqual([['propose', false, undefined], ['propose', true, undefined], ['propose', true, 'Light the lamp'], ['propose', false, undefined], ['yes', false, undefined], ['shine', false, undefined]])
+  expect(JSON.parse(asked[4]!.messages.at(-1)!.content)).toMatchObject({ done: false, because: 'limit' })
+  expect(await titles()).toEqual(['Light the lamp'])
+  expect(await session.look('person one', { from: '/desk', component: '/lamp' })).toMatchObject({ seen: { variables: { shines: false } } })
+  // It was told where, and nothing that is not so here.
+  const told = asked[0]!.systemBlocks![0]!.text, tool = asked[0]!.tools!.find(one => one.function.name === 'request')!.function.description
+  for (const words of ['`/tray/box`', '`/tray/cards`', 'You can change nothing yourself.']) expect(told).toContain(words)
+  for (const words of ['make no proposals', 'You can change nothing.', 'they only tell']) expect(told).not.toContain(words)
+  expect(tool).toContain('/tray/box')
+  // The next turn may put one again, but none for a step that waits already, whatever it is called.
+  await say('And now?', name, 'hall-1')
+  expect((await answered(name)).said.at(-1)).toMatchObject({ requested: [{ done: false, why: expect.stringContaining('waits already') }, { done: true, card: 'Measure' }] })
+  expect(await titles()).toEqual(['Light the lamp', 'Measure'])
+})
+
+test('where there is none, whatever a component is called, it is told of no card', async () => {
+  for (const scenario of ['try/hall', 'try/named so']) {
+    const { session, say, answered, asked } = await begin(['No.'], {}, { scenario })
+    await session.request('person one', { component: '/desk', action: 'take' })
+    await answered((await say('Light the lamp.', undefined, 'hall-1')).name)
+    const told = asked[0]!.systemBlocks![0]!.text, tool = asked[0]!.tools!.find(one => one.function.name === 'request')!.function.description
+    for (const words of ['make no proposals to be approved', 'You can change nothing. The only actions', 'Never say that you did something in the session, or will. After a try-out']) expect(told).toContain(words)
+    for (const words of [told, tool]) expect(words).not.toMatch(/card for a yes|propose[`"]/)
+    expect(tool).toEndWith('Everything else is refused: you can change nothing.')
+  }
 })
 
 test('it finds a line by what persons call it, and what is still to come in the scenario is not told', async () => {

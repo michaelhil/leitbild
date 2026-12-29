@@ -4,7 +4,7 @@ import type { Refused } from '@leitbild/scenario'
 
 export type Said = {
   readonly n: number; readonly by: 'person' | 'assistant'; readonly words: string; readonly at: string; readonly session?: string; readonly read?: readonly string[]; readonly failed?: string
-  readonly requested?: readonly { readonly session: string; readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string }[]
+  readonly requested?: readonly { readonly session: string; readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string; readonly card?: string }[]
 }
 /** `session`: the one it began with, to which it belongs. */
 export type Listed = { readonly name: string; readonly title: string; readonly is: 'waiting' | 'answering' | 'unanswered'; readonly at: string; readonly n: number; readonly session?: string }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import type { Said } from './conversations.ts'
-  import { type Block, type Its, MOST, QUESTIONS, blocksOf, failedInWords, toAskAgain, underOf } from './asking.ts'
+  import { type Block, type Its, MOST, QUESTIONS, blocksOf, cardsOf, failedInWords, toAskAgain, underOf } from './asking.ts'
 
   /** The assistant beside a session: what was said, and a field for the next words. All that was said is drawn as text, and never as HTML. */
   const { its, open, says, ends, closes }: {
@@ -62,7 +62,7 @@
     <button type="button" onclick={closes}><span class="wide">Close</span><span class="narrow">Back to the session</span></button>
   </header>
   <div class="log" bind:this={log}>
-    <p class="quiet">It sees this session as the desk does, can try out losses on the grid where there is one, and changes nothing. It can be wrong: the numbers on the page decide.</p>
+    <p class="quiet">It sees this session as the desk does, can try out losses on the grid where there is one, and changes nothing by itself. It can be wrong: the numbers on the page decide.</p>
     {#if its.does === 'looks'}<p class="quiet">Looking for what was said here …</p>
     {:else if its.said.length === 0 && !waits}
       <ul class="questions">{#each QUESTIONS as question (question)}<li><button type="button" disabled={!can} onclick={() => sendThis(question)}>{question}</button></li>{/each}</ul>
@@ -75,6 +75,7 @@
           {#if 'items' in block}<ul class="points">{#each block.items as item, j (j)}<li>{item}</li>{/each}</ul>{:else}<p class="words">{block.text}</p>{/if}
         {/each}
         {#if one.failed !== undefined}<p class="wrong">{failedInWords(one.failed)}</p>{/if}
+        {#each cardsOf(one) as card, j (j)}<p class="card">{card} <button type="button" class="narrow" onclick={closes}>To the card</button></p>{/each}
         {#snippet lines()}<ul class="did">{#each under.lines as line, j (j)}<li>{line}</li>{/each}</ul>{/snippet}
         {#if under.sum !== undefined}<details><summary>{under.sum}</summary>{@render lines()}</details>{:else if under.lines.length > 0}{@render lines()}{/if}
       </li>
@@ -115,6 +116,7 @@
   ol { display: grid; gap: 14px; list-style: none; } ol > li { display: grid; gap: 6px; min-width: 0; } .questions { display: grid; justify-items: start; gap: 6px; } .questions button { text-align: left; }
   .person { margin-left: 28px; padding: 6px 10px; border: 1px solid var(--lb-line); border-radius: 8px; background: var(--lb-canvas); } .assistant { padding-left: 10px; border-left: 3px solid var(--lb-accent); }
   .who { font-size: 12px; font-weight: 600; color: var(--lb-ink-3); } .words, .points li { white-space: pre-wrap; } .points { display: grid; gap: 3px; padding-left: 1.2em; list-style: disc; }
+  .card { padding: 6px 10px; border: 1px solid var(--lb-accent); border-radius: 8px; font-weight: 600; }
   .did { display: grid; gap: 2px; } .did, summary { font-size: 12px; color: var(--lb-ink-3); } summary { min-height: 28px; padding: 5px 0; cursor: pointer; }
   .foot { display: grid; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--lb-line); overflow-wrap: anywhere; } [role=group] { display: flex; flex-wrap: wrap; gap: 8px; } [role=group] p { flex: 1 1 100%; }
   form { display: grid; gap: 6px; } textarea { width: 100%; max-height: 40vh; padding: 6px 10px; resize: vertical; } textarea:read-only { opacity: .7; } .anew { margin-left: auto; }

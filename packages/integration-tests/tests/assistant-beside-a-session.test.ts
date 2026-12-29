@@ -1,6 +1,7 @@
 // A person asks the assistant from within a session, over the whole way: the real Host with its cookie, the real program of the sessions, and
 // the conversations as the assistant's app mounts them. Only the model is a script. The assistant looks and answers from the place the
-// session has for it, changes nothing whatever it tries, and is out again after its turn.
+// session has for it, changes nothing whatever it tries, and is out again after its turn. Where the session has a component for it, it puts a card:
+// one step, which is requested only once a person says yes.
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -20,6 +21,11 @@ const said = [
   { name: 'try/lamp', parameters: { label: { is: 'The lamp over the door', means: 'what it is called' }, bright: { is: 40, unit: '%', means: 'how bright it is' } } },
   { name: 'try/hall', session: { speed: 0, date: '2026-07-12T04:00:00+02:00' }, contains: { ...inside, helper: { of: 'people/assistant', role: { sees: ['lamp', 'radio'], requests: [] } } } },
   { name: 'try/bare-hall', session: { speed: 0 }, contains: inside },
+  // The hand may do what the desk may of the radio, and speaks on it; the assistant may only put a card.
+  { name: 'try/hall-with-cards', session: { speed: 0 }, contains: {
+    ...inside, radio: { ...inside.radio, connected: ['desk', 'hand'] }, proposals: { of: 'people/proposals', parameters: { role: 'hand' } },
+    hand: { of: 'people/hand', role: { sees: ['radio'], requests: ['radio'] } }, helper: { of: 'people/assistant', role: { sees: ['lamp', 'radio', 'proposals'], requests: ['proposals/box'] } },
+  } },
 ]
 
 type Step = string | { readonly tool: string; readonly sent: Record<string, unknown> }
@@ -158,4 +164,43 @@ test('a session with no place for the assistant is refused, and no model is aske
   asked.length = 0
   expect(await one.conversations('POST', { words: 'How bright is the lamp?', session })).toMatchObject({ done: false, because: 'role', why: 'This session has no place for the assistant.' })
   expect([asked.length, (await one.conversations('GET') as any).conversations]).toEqual([0, []])
+}, 60_000)
+
+test('told to do something it puts a card: nothing has happened, its own yes is refused, and a person’s yes to that card carries the step out', async () => {
+  type Card = { readonly number: number; readonly title: string; readonly is: string; readonly component: string; readonly action: string; readonly with: object }
+  const one = await comes(), session = await one.starts('try/hall-with-cards'), sees = async (component: string): Promise<any> => (await one.send({ do: 'look', session, from: '/desk', component }) as any).seen
+  const cards = async (): Promise<readonly Card[]> => (await sees('/proposals/cards')).variables.cards.list, words = async (): Promise<unknown> => (await sees('/radio')).variables.words
+  const step = { component: '/radio', action: 'say', with: { words: 'Open the gate' } }, propose = (title: string): Step => ({ tool: 'request', sent: { component: '/proposals/box', action: 'propose', with: { title, ...step, why: 'You asked for it.', watch: 'What was said last.' } } })
+  const before = await words()
+  steps = [
+    () => propose('Have the gate opened'), () => propose('Once more'),
+    async () => ({ tool: 'request', sent: { component: '/proposals/cards', action: 'yes', with: { card: (await cards())[0]!.number } } }),
+    () => ({ tool: 'request', sent: step }), () => 'A card waits for your yes. Nothing has happened yet.',
+  ]
+  const begun = await one.conversations('POST', { words: 'Have the gate opened.', session })
+  if (!begun.done) throw new Error(begun.why)
+  const { name } = begun.conversation, answer = (await one.answered(name)).at(-1)!
+  expect(answer.failed).toBeUndefined()
+  expect(answer.requested!.map(({ component, action, done, card }) => [component, action, done, card])).toEqual([
+    ['/proposals/box', 'propose', true, 'Have the gate opened'], ['/proposals/box', 'propose', false, undefined], ['/proposals/cards', 'yes', false, undefined], ['/radio', 'say', false, undefined],
+  ])
+  const put = await cards(), card = put[0]!
+  expect(put).toMatchObject([{ title: 'Have the gate opened', ...step, is: 'waits' }])
+  expect(await words()).toEqual(before)
+
+  // The turn is over and the assistant is out. The card waits all the same, and the person says yes to the one they read.
+  expect(await one.send({ do: 'request', session, from: '/desk', component: '/proposals/cards', action: 'yes', with: { card: card.number } })).toMatchObject({ done: true })
+  // What the session answered to the step comes onto the card.
+  while (['waits', 'under way'].includes((await cards())[0]!.is)) await Bun.sleep(5)
+  expect(await cards()).toMatchObject([{ number: card.number, is: 'done' }])
+  expect(await words()).toBe('Open the gate')
+  // It was carried out once: a second yes finds no card that waits.
+  expect(await one.send({ do: 'request', session, from: '/desk', component: '/proposals/cards', action: 'yes', with: { card: card.number } })).toMatchObject({ done: false })
+
+  // The lines name both: the assistant, and for whom, that put the card, and the person who said yes; and what requested the step.
+  const { written } = await one.send({ do: 'look', session, from: '/desk', component: '/', since: 0 }) as unknown as { readonly written: readonly { readonly component: string; readonly action?: string; readonly by?: string; readonly answer?: { readonly done: boolean } }[] }
+  const by = (component: string, action: string): readonly (string | undefined)[] => written.filter(line => line.component === component && line.action === action && line.answer?.done === true).map(line => line.by)
+  expect(by('/proposals/box', 'propose')).toEqual([expect.stringMatching(new RegExp(`^ai assistant ${name} for visitor `))])
+  expect(by('/proposals/cards', 'yes')).toEqual([expect.stringMatching(/^person /)])
+  expect(by('/radio', 'say')).toEqual(['engine /proposals'])
 }, 60_000)

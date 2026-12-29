@@ -5,7 +5,7 @@ import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Answer, type Definition, type Refused, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { readAddress, writeAddress } from './address.ts'
-import { type Its, NOTHING, blocksOf, createAsking, joined, newestOf, offersAsking, pauseAfter, toAskAgain, underOf } from './asking.ts'
+import { type Its, NOTHING, blocksOf, cardsOf, createAsking, joined, newestOf, offersAsking, pauseAfter, toAskAgain, underOf } from './asking.ts'
 import { type Conversation, type Listed, type Said, conversationsAt } from './conversations.ts'
 import { createMessages } from './messages.ts'
 import { type RoleHere, forAnother, rolesOf, toChoose } from './scenarios.ts'
@@ -244,6 +244,24 @@ test('under an answer stands what it requested and read, folded where it is more
   expect(await html({ requested: [tried, not], read: ['world/a.md'] })).toContain('<details')
 })
 
+test('a card that an answer put stands in plain sight as text, with a way to it, and one that was refused only among what it requested', async () => {
+  const put = { session: SESSION, component: '/proposals/box', action: 'propose', done: true, card: 'Close <b>the</b> breaker' }, { card: _, ...plain } = put, not = { ...plain, done: false, why: 'Five wait already.' }
+  const words = 'It put a card to you: Close <b>the</b> breaker. Nothing of it happens without your yes.'
+  expect(cardsOf({ requested: [put, not] })).toEqual([words])
+  // A title that ends with its own full stop gets no second one.
+  expect(cardsOf({ requested: [{ ...put, card: 'Close it.' }] })).toEqual(['It put a card to you: Close it. Nothing of it happens without your yes.'])
+  expect([cardsOf({}), cardsOf({ requested: [plain] })]).toEqual([[], []])
+  // Nothing says "done" of a card that waits.
+  expect(underOf({ requested: [put, not] }).lines).toEqual(['Requested “propose” of /proposals/box: refused. Five wait already.'])
+  const html = await drawn({ ...NOTHING, said: [said(1, 'person', 'Close it.'), said(2, 'assistant', 'A card waits.', { requested: [put], read: ['a.md', 'b.md', 'c.md'] })] })
+  expect(html).not.toContain('<b>')
+  // Before what is folded, and not in it.
+  expect(html.indexOf('It put a card to you: Close &lt;b>the&lt;/b> breaker.')).toBeGreaterThan(0)
+  expect(html.indexOf('It put a card to you')).toBeLessThan(html.indexOf('<details'))
+  expect(html).toContain('To the card</button>')
+  expect(await drawn({ ...NOTHING, said: [said(1, 'person', 'Why?'), said(2, 'assistant', 'So.')] })).not.toContain('To the card')
+})
+
 test('an answer that did not come is said, with a way to ask again', async () => {
   const question = said(1, 'person', 'Why?'), failed: Its = { ...NOTHING, name: 'a', said: [question, said(2, 'assistant', '', { failed: 'it took longer than 600 seconds' })] }, unanswered: Its = { ...NOTHING, name: 'a', said: [question], unanswered: true }
   expect([failed, unanswered, { ...unanswered, does: 'waits' as const }, { ...NOTHING, said: [question, said(2, 'assistant', 'So.')] }].map(toAskAgain)).toEqual(['Why?', 'Why?', undefined, undefined])
@@ -263,9 +281,9 @@ test('with nothing said there are questions to press; while it looks the field k
   expect(await drawn(NOTHING)).not.toMatch(/<textarea[^>]* readonly/)
 })
 
-test('the panel says that it changes nothing and can be wrong', async () => {
+test('the panel says that it changes nothing by itself and can be wrong', async () => {
   const html = await drawn(NOTHING)
-  for (const words of ['changes nothing', 'It can be wrong: the numbers on the page decide.', 'Back to the session']) expect(html).toContain(words)
+  for (const words of ['changes nothing by itself', 'It can be wrong: the numbers on the page decide.', 'Back to the session']) expect(html).toContain(words)
 })
 
 test('the address of the conversations gives their session on', async () => {

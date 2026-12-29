@@ -159,9 +159,12 @@ export const blocksOf = (words: string): readonly Block[] => {
   }
   return blocks
 }
-/** What stands small under an answer: what the assistant requested in the session and what came of it, and what it read. `sum` names it where it is folded. */
-export const underOf = ({ requested = [], read = [] }: Pick<Said, 'requested' | 'read'>): { readonly lines: readonly string[]; readonly sum: string | undefined } => {
-  const lines = [...requested.map(({ component, action, done, why }) => `Requested “${action}” of ${component}: ${done ? 'done.' : `refused. ${why ?? ''}`.trim()}`), ...read.map(path => `Read ${path}`)]
+/** The cards an answer put into the session, in words: each is one step, and nothing of it happens before a person's yes. They stand in plain sight. */
+export const cardsOf = ({ requested = [] }: Pick<Said, 'requested'>): readonly string[] =>
+  requested.flatMap(({ card, done }) => (card === undefined || !done ? [] : [`It put a card to you: ${card}${/[.!?…]$/.test(card) ? '' : '.'} Nothing of it happens without your yes.`]))
+/** What stands small under an answer: what the assistant requested in the session and what came of it, but for the cards it put, and what it read. `sum` names it where it is folded. */
+export const underOf = ({ requested: all = [], read = [] }: Pick<Said, 'requested' | 'read'>): { readonly lines: readonly string[]; readonly sum: string | undefined } => {
+  const requested = all.filter(({ card }) => card === undefined), lines = [...requested.map(({ component, action, done, why }) => `Requested “${action}” of ${component}: ${done ? 'done.' : `refused. ${why ?? ''}`.trim()}`), ...read.map(path => `Read ${path}`)]
   const counted = (n: number, one: string, many: string): readonly string[] => (n === 0 ? [] : [`${n} ${n === 1 ? one : many}`])
   return { lines, sum: lines.length <= 2 ? undefined : `What it did for this: ${[...counted(requested.length, 'request', 'requests'), ...counted(read.length, 'document', 'documents')].join(', ')}` }
 }
