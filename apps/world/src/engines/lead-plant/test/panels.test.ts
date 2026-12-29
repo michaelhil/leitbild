@@ -63,7 +63,7 @@ const drawn = async (code: string, page: Page, name: string, visual: Named<Data>
   const { default: Panel } = await import(`../panels/${code}.svelte`) as { default: Parameters<typeof render>[0] }, held = page.all.get(name)!
   const given: PanelGiven = {
     all: page.all, definitions: page.definitions, lines: page.lines, time: page.time, date: undefined, broken: undefined,
-    may: (component, action) => page.all.get(component)?.['may be requested']?.includes(action) === true, request: async () => ({ done: true }), ask: async () => ({ done: true }),
+    may: (component, action) => (['may be requested', 'may be changed'] as const).some(list => page.all.get(component)?.[list]?.includes(action as never) === true), request: async () => ({ done: true }), ask: async () => ({ done: true }),
     hold: () => ({ change: () => undefined, close: () => undefined }) as never, choose: () => undefined, isOpened: () => false, opens: () => undefined,
     held, definition: page.definitions.get(held.of!)!, visual: { code, ...visual }, follows: {},
   }
@@ -223,7 +223,7 @@ test('what is not simply taken back says what the plant loses: the three trips, 
   const stay = list.filter(({ what, group }) => group !== undefined && /until the scene begins anew|before the scene begins anew/.test(what)), actions = page.definitions.get(page.all.get(EVENTS)!.of!)!.actions!
   expect(stay.map(({ id }) => id)).toEqual(['lead-pump-seizes', 'slag-loosens', 'vessel-leaks', 'tube-leaks', 'tube-breaks'])
   expect(list.filter(({ loses }) => loses !== undefined)).toEqual(stay)
-  expect(Object.entries(actions).flatMap(([id, { loses }]) => (loses === undefined ? [] : [[id, loses]]))).toEqual(stay.map(({ id, loses }) => [id, loses]))
+  expect(Object.entries(actions).flatMap(([id, { loses }]) => (loses === undefined ? [] : [[id, loses]]))).toEqual(stay.map(({ id, loses }) => [id, loses!]))
   // What is lost is said, and never whether somebody is sure.
   for (const said of [...trips.map(one => (one.form === 'press' ? one.loses! : '')), ...stay.map(({ loses }) => loses!)]) { expect(said).toMatch(/\.$/); expect(said).not.toMatch(/sure|\?/) }
 }, 60_000)
