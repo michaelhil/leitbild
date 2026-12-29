@@ -49,7 +49,7 @@
           "parameters": {
             "number": 2,
             "label": "Stop one lead pump",
-            "say": "On the card of the unit, under \"Lead pumps\", press 1: lead pump 1 stops. The reactor stays on. Lead now runs backwards through the stopped pump.",
+            "say": "On the card of the unit, under \"Lead pumps\", press 1: lead pump 1 stops. The card of the pump, which opens when you press it in the drawing, has the same switch. The reactor stays on. Lead now runs backwards through the stopped pump.",
             "until": "../unit/plant/lp1.driven",
             "is true": false
           }
@@ -69,7 +69,7 @@
           "parameters": {
             "number": 4,
             "label": "Trip the reactor",
-            "say": "On the card of the unit press \"Reactor trip\", and press it again to confirm. The state of the unit and the box \"The unit now\" change: now the coldest lead comes first.",
+            "say": "On the card of the unit press \"Reactor trip\". It says what the plant loses by it: press it again if you mean it. The state of the unit and the box \"The unit now\" change: now the coldest lead comes first.",
             "until": "../unit/plant/core.trip-order",
             "is true": true
           }
@@ -79,7 +79,7 @@
           "parameters": {
             "number": 5,
             "label": "See how the lead is kept liquid",
-            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. The card of the unit says which lead is coldest and how the unit stands now. Its row \"procedure\" names the procedure that says what to do: it stands in \"LFR-01 Procedures\", under \"Displays and procedures\". It takes about two hours; let the clock run fast if you like."
+            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. The card of the unit says which lead is coldest and how the unit stands now. Under the box \"The unit now\" a button opens the procedure that fits, LFR01-TRIP. It says what to do, and waits until you press Begin. It takes about two hours; let the clock run fast if you like."
           }
         },
         "reset": {

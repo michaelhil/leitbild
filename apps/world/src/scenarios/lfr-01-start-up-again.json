@@ -50,7 +50,7 @@
           "parameters": {
             "number": 2,
             "label": "Reset the trip",
-            "say": "On the card of the unit press \"Reset the trip\". Until then the box \"The unit now\" names the procedure after a trip. After the reset it names the procedure LFR01-START, which stands in \"LFR-01 Procedures\", under \"Displays and procedures\". That has twelve steps of its own, each with its numbers; the nine steps of this guide only say what to look for.",
+            "say": "On the card of the unit press \"Reset the trip\". Under the box \"The unit now\" a button opens the procedure that fits. Until the reset that is the one after a trip, afterwards it is LFR01-START. That has twelve steps of its own, each with its numbers; the nine steps of this guide only say what to look for.",
             "until": "../unit/plant/core.trip-stands",
             "is true": false
           }

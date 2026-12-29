@@ -96,7 +96,7 @@
           "parameters": {
             "number": 5,
             "label": "Set the dampers by hand",
-            "say": "On the card of the unit open \"All controls\" and set \"Air dampers open\" to a position. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
+            "say": "On the card of the unit open \"All controls\" and set \"Air dampers open\" to a position, or press the dampers in the drawing and set it on their card. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
             "until": "../unit/plant/dmp.position-demand",
             "at most": 99.99
           }
@@ -106,7 +106,7 @@
           "parameters": {
             "number": 6,
             "label": "Hold the lead for 48 hours",
-            "say": "One setting can be enough for all 48 hours, so the work now is to watch. Let some hours go by at a time, never more than half of the hours that Hot or frozen gives you, and 8 hours at most. After each time look at three things: the coldest and the hottest lead, which limit comes first and in how many hours, and how far the dampers stand open. Change the dampers when a limit is less than 16 hours away. The procedure LFR01-NOPOWER, in \"LFR-01 Procedures\" under \"Displays and procedures\", has it step by step. The grid comes back 48 hours after it was lost.",
+            "say": "One setting can be enough for all 48 hours, so the work now is to watch. Let some hours go by at a time, never more than half of the hours that Hot or frozen gives you, and 8 hours at most. After each time look at three things: the coldest and the hottest lead, which limit comes first and in how many hours, and how far the dampers stand open. Change the dampers when a limit is less than 16 hours away. The procedure LFR01-NOPOWER has it step by step: the button under the box \"The unit now\" opens it. The grid comes back 48 hours after it was lost.",
             "until": "../unit/plant/grid.energized",
             "is true": true
           }

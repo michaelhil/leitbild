@@ -59,7 +59,7 @@
           "parameters": {
             "number": 3,
             "label": "Open the procedure",
-            "say": "Under \"Displays and procedures\" open \"LFR-01 Procedures\" and press \"LFR01-GAS Steam in the gas?\". Press Begin and work it step by step. It says when it is too early to tell: then let two minutes go by and look again."
+            "say": "On the card of the unit, under the box \"The unit now\", press \"Open LFR01-GAS Steam in the gas?\". Press Begin and work it step by step. It says when it is too early to tell: then let two minutes go by and look again."
           }
         },
         "decide": {

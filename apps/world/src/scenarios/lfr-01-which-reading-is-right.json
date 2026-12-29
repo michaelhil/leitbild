@@ -59,7 +59,7 @@
           "parameters": {
             "number": 3,
             "label": "Open the procedure",
-            "say": "Under \"Displays and procedures\" open \"LFR-01 Procedures\" and press \"LFR01-OUTLET Core outlet: A and B differ\". Press Begin and work it step by step."
+            "say": "On the card of the unit, under the box \"The unit now\", press \"Open LFR01-OUTLET Core outlet: A and B differ\". Press Begin and work it step by step."
           }
         },
         "decide": {
