@@ -27,7 +27,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.477, "lat": 59.085, "up": 830 } },
       "role": { "for": ["person"] }
     },
-    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card"] } },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {

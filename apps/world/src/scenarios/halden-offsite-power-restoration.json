@@ -28,7 +28,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
       "role": { "for": ["person"] }
     },
-    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card"], "requests": ["exercise/halden-four-unit/studies"] } },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card", "moments/card"], "requests": ["exercise/halden-four-unit/studies"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {
