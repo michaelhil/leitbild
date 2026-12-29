@@ -1,10 +1,9 @@
 <script lang="ts">
   import type { Answer } from '@leitbild/scenario'
   import { writeAddress } from './address.ts'
-  import { tagsIn, tagsOf, withTag } from './at-a-glance.ts'
   import { type Messages, mineIn, saidBy } from './messages.ts'
   import { pictureOf } from './pictures.ts'
-  import { type Scenario, scenariosFrom } from './scenarios.ts'
+  import { type Scenario, scenariosFrom, tagsIn } from './scenarios.ts'
   import WhatItIs from './WhatItIs.svelte'
   import YourSessions from './YourSessions.svelte'
   import YourKept from './YourKept.svelte'
@@ -12,7 +11,7 @@
   /** The front: what a scenario is, the sessions of this agent, what it kept, and every scenario to start. */
   const { messages }: { readonly messages: Messages } = $props()
   let scenarios = $state.raw<readonly Scenario[]>(), mine = $state.raw<Answer>(), said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>()
-  const tags = $derived(tagsIn(scenarios ?? [])), shown = $derived(withTag(scenarios ?? [], chosen))
+  const tags = $derived(tagsIn(scenarios ?? [])), shown = $derived((scenarios ?? []).filter(one => chosen === undefined || one.tags.includes(chosen)))
   const { sessions, kept } = $derived(mine === undefined ? { sessions: [], kept: [] } : mineIn(mine))
   const find = async (): Promise<void> => { mine = await messages.list({ do: 'look' }); if (!mine.done) wrong = saidBy(mine) }
   /** What was answered to a request of this page: it stays where the row it was about is gone. */
@@ -40,11 +39,11 @@
       {#each tags as tag (tag)}<button type="button" aria-pressed={chosen === tag} onclick={() => { chosen = chosen === tag ? undefined : tag }}>{tag}</button>{/each}
     </div>{/if}
     <ul>
-      {#each shown as { name, label, means } (name)}
+      {#each shown as { name, label, means, tags: about } (name)}
         {@const picture = pictureOf(name)}
         <li>{#if picture !== undefined}<img src={picture} alt="" width="640" height="360" loading="lazy" decoding="async" />{/if}
           <h3><a href={writeAddress({ scenario: name })}>{label}</a></h3><p>{means}</p>
-          {#if tagsOf(name).length > 0}<p class="about">{tagsOf(name).join(' · ')}</p>{/if}</li>
+          {#if about.length > 0}<p class="about">{about.join(' · ')}</p>{/if}</li>
       {:else}<li>There are none.</li>{/each}
     </ul>{/if}
   </section>

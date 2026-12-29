@@ -6,6 +6,7 @@
   "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Halden: normal operation" },
+    "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Nuclear plant", "Power grid"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [

@@ -14,6 +14,13 @@ test('there are twenty-three scenarios, and every number in a definition is in a
   expect([...people.values()].flatMap(one => unitFaults(units, one).map(fault => `${one.name}: ${fault.in}: ${fault.why}`))).toEqual([])
 })
 
+test('every scenario says what it is about, in tags that others have too or that are its own subject', () => {
+  const tags = SCENARIOS.map(name => [name, people.get(name)!.parameters?.tags?.is] as const)
+  expect(tags.filter(([, is]) => !Array.isArray(is) || is.length === 0 || new Set(is).size !== is.length || is.some(tag => typeof tag !== 'string' || tag.length > 20))).toEqual([])
+  // So few that all of them stand over the list.
+  expect(new Set(tags.flatMap(([, is]) => is as readonly string[])).size).toBeLessThan(15)
+})
+
 const DESKS = ['people/desk', 'dispatch/desk', 'sea/desk']
 test.each(SCENARIOS.filter(name => !hasLeadUnit(name)))('every desk of %s that a person sits at sets the speed, and where time stands at the start its guide says how to let it pass', name => {
   const scenario = people.get(name)!, desks = Object.entries(scenario.contains!).flatMap(([desk, use]) =>
