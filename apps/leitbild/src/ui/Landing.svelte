@@ -9,10 +9,10 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import Wordmark from './Wordmark.svelte'
-  import { frontHere, listWords, otherFront, pictureLead } from './front-lead.ts'
+  import { frontHere, listWords, otherFront, pictureLead, pictureSays, plainLine } from './front-lead.ts'
   import {
     CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, HERO_SLIDES,
-    LANDING_TITLE, LICENCE_LINK, PLAIN_LINE, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
+    LANDING_TITLE, LICENCE_LINK, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
   } from './landing-content.ts'
   import { createModalUrl, isDemosModalRoute, modalRouteUrl, NO_MODAL, type ModalCloseReason, type ModalRoute } from './modal-url.ts'
   import { browserRecentScenes, recentHref } from './recent-scenes.ts'
@@ -110,7 +110,7 @@
   <div class="caption">
     <span class="lb-eyebrow">{slide.eyebrow}</span>
     <h2>{slide.title}</h2>
-    <p>{slide.blurb}</p>
+    <p>{pictureSays(front, slide)}</p>
     <a class="lb-text-link" href={lead.href} aria-haspopup={popup(target)} onclick={onRouteClick(target)}
     >{lead.says}{#if slide.link.kind === 'guide'}<span class="visually-hidden">: {slide.title}</span>{/if}<Icon name="arrow" size={15} /></a>
   </div>
@@ -144,7 +144,7 @@
           <h1 id="hero-title"><Wordmark size="hero" /></h1>
           <p class="tagline">{#each TAGLINE as part}{#if 'strong' in part}<strong>{part.text}</strong>{:else}{part.text}{/if}{/each}</p>
         </div>
-        <p class="plain">{PLAIN_LINE}</p>
+        <p class="plain">{plainLine(front)}</p>
         <div class="ctas">
           <a bind:this={tryButton} class="lb-btn lb-btn-primary lb-btn-lg" href={routeHref({ kind: 'demos', demo: null })} aria-haspopup={popup({ kind: 'demos', demo: null })}
             onclick={onRouteClick({ kind: 'demos', demo: null })}><Icon name="play" />{says.button}</a>

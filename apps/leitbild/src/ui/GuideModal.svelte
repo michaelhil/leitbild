@@ -10,7 +10,7 @@
   import Wordmark from './Wordmark.svelte'
   import { openAssistantConversation } from './assistant-handoff.ts'
   import { errorDiagnostic, plainError } from './error-text.ts'
-  import { frontHere, linkWords } from './front-lead.ts'
+  import { cardLimits, frontHere, linkWords } from './front-lead.ts'
   import {
     ANSWER_TIME_TEXT, askProgress, guideHandoffRequest, INITIAL_ASK_PROGRESS, questionError, questionText,
     type AskProgress, type GuideQuestion,
@@ -288,6 +288,7 @@
 {/snippet}
 
 {#snippet cardView(item: GuideCard)}
+  {@const limits = cardLimits(frontHere(), item)}
   <article class="card" aria-labelledby={cardHeadingId(item.id)}>
     {#if item.media?.kind === 'shot'}
       {@render shotMedia(item, item.media.shot, item.media.alt)}
@@ -303,7 +304,7 @@
         </ul>
       {/if}
       {#if item.why}<p class="line"><strong>Why it matters:</strong> {item.why}</p>{/if}
-      {#if item.limits}<p class="line"><strong>Limits:</strong> {item.limits}</p>{/if}
+      {#if limits}<p class="line"><strong>Limits:</strong> {limits}</p>{/if}
       {#if item.action || item.wiki.length > 0}
         <div class="actions">
           {#if item.action?.kind === 'demo'}

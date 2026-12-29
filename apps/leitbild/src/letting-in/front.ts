@@ -17,7 +17,8 @@ export const EARLIER = 'earlier'
 export type Front = {
   /** Where this address leads. Undefined: to the page it always led to. */
   readonly leads: (url: URL) => Response | undefined
-  /** The front page is told which of the two it is, and so where its buttons lead (ui/front-lead.ts). */
+  /** The front page is told which of the two it is, and so what it says and where its buttons lead (ui/front-lead.ts). What it says of itself to whoever is sent
+   *  a link to it stands in it twice: `data-new` is the line of the new one. */
   readonly told: (url: URL, page: Response) => Response
 }
 
@@ -38,6 +39,7 @@ export const createFront = (names: ReadonlySet<string>): Front => {
       return said.has('guide') || !(said.has('demos') || said.has('scenes')) ? undefined : to(said.get('demos')?.replace(/^world:/, ''))
     },
     told: ({ pathname, searchParams }, page) => (pathname !== '/' ? page
-      : new HTMLRewriter().on('html', { element: html => { html.setAttribute('data-front', searchParams.has(EARLIER) ? EARLIER : 'new') } }).transform(page)),
+      : new HTMLRewriter().on('html', { element: html => { html.setAttribute('data-front', searchParams.has(EARLIER) ? EARLIER : 'new') } })
+        .on('meta[data-new]', { element: line => { if (!searchParams.has(EARLIER)) line.setAttribute('content', line.getAttribute('data-new')!) } }).transform(page)),
   }
 }

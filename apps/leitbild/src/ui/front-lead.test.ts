@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test'
-import { frontOf, linkWords, listWords, otherFront, pictureLead } from './front-lead.ts'
+import { cardLimits, frontOf, linkWords, listWords, otherFront, pictureLead, pictureSays, plainLine } from './front-lead.ts'
 import { GUIDE_PAGES } from './guide-content.ts'
-import { HERO_SLIDES, heroLinkRoute } from './landing-content.ts'
+import { HERO_SLIDES, PLAIN_LINE, heroLinkRoute } from './landing-content.ts'
 import { modalRouteUrl } from './modal-url.ts'
 
 const inTheGuide = GUIDE_PAGES.flatMap(page => (page.kind === 'chapter' ? page.cards.flatMap(({ action }) => (action?.kind === 'demo' ? [action.label] : [])) : []))
+const cards = GUIDE_PAGES.flatMap(page => (page.kind === 'chapter' ? page.cards : []))
 
 test('where the Host says nothing, or something else, the front page says what it always said', () => {
   for (const front of [undefined, frontOf('else'), frontOf('')]) {
@@ -27,4 +28,19 @@ test('a picture that shows the Assistant leads to the earlier demo, which has it
     { says: 'Try the earlier Halden demo', href: '/?earlier=&demos=world%3Ahalden-offsite-power-restoration' },
   ])
   expect(leads(undefined)).toEqual(HERO_SLIDES.map(({ link }) => ({ says: link.label, href: modalRouteUrl(heroLinkRoute(link), here) })))
+})
+test('the new front page promises no AI that proposes: the plain line leaves it out, and the picture and the card of it say where it is', async () => {
+  expect(plainLine('new')).not.toMatch(/\bAI\b|propose/)
+  const said = HERO_SLIDES.filter(slide => pictureSays('new', slide) !== slide.blurb), limited = cards.filter(card => cardLimits('new', card) !== card.limits)
+  expect([said.map(({ id }) => id), limited.map(({ id }) => id)]).toEqual([['proposes'], ['proposals']])
+  for (const text of [...said.map(slide => pictureSays('new', slide)), ...limited.map(card => cardLimits('new', card))]) expect(text).toContain('the earlier demos')
+  expect(said.every(slide => pictureSays('new', slide).split(/\s+/).length <= 18)).toBe(true)
+  // The earlier page, and the page while all is switched off, say what they always said.
+  for (const front of [undefined, 'earlier'] as const) {
+    expect(plainLine(front)).toBe(PLAIN_LINE)
+    expect([HERO_SLIDES.map(slide => pictureSays(front, slide)), cards.map(card => cardLimits(front, card))]).toEqual([HERO_SLIDES.map(({ blurb }) => blurb), cards.map(({ limits }) => limits)])
+  }
+  // Whoever is sent a link to the page reads the same line.
+  const page = await Bun.file(new URL('./index.html', import.meta.url)).text()
+  expect(page.split(`content="${PLAIN_LINE}" data-new="${plainLine('new')}"`)).toHaveLength(3)
 })
