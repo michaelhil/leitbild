@@ -28,6 +28,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } },
       "role": { "for": ["person"] }
     },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card"], "requests": ["exercise/halden-four-unit/studies"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {
@@ -88,7 +89,7 @@
             "label": "Busbar fault isolates the Halden switchyard",
             "component": "../exercise/halden-four-unit/lines/curated-halden-pwr-hasle-1",
             "action": "open",
-            "say": "A fault in the switchyard has opened the six lines to Hasle and Tegneby. Do not take that for granted: look at the lines, at each unit's power and at the frequency. The lines are in /exercise/halden-four-unit, under lines; hasle 1 is the one to close first. An AI in the session can help to explain what you see.",
+            "say": "A fault in the switchyard has opened the six lines to Hasle and Tegneby. Do not take that for granted: look at the lines, at each unit's power and at the frequency. The lines are in /exercise/halden-four-unit, under lines; hasle 1 is the one to close first. The assistant can help to explain what you see: press “Ask” above the session, where this site has it.",
             "show": ["../exercise/halden-four-unit", "../exercise/halden-1", "../exercise/halden-2", "../exercise/halden-3", "../exercise/halden-4"]
           }
         },
@@ -174,9 +175,9 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 3,
-            "label": "Ask an AI",
-            "say": "If an AI is in the session, ask it for a short report on the four units and the grid, and check what it says against the numbers you see. If none is there, go on by yourself. You ask one into a role under “AIs”, where this site has any.",
-            "offers": "sitrep unit 1"
+            "label": "Ask the assistant",
+            "say": "Press “Ask” above the session, where this site has it, and ask the question below, changed as you like. The assistant is an AI: it looks and answers, and can change nothing. Check what it says against the numbers you see. If there is no “Ask”, read the four units and the grid yourself.",
+            "offers": "How do the four units and the grid stand now? Say for each unit what its generator gives and whether it has power from the grid. Say for the grid its frequency, how far the lines to Hasle and Tegneby are loaded, and which alarms stand."
           }
         },
         "grid": {

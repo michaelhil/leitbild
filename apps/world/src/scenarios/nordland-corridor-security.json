@@ -10,8 +10,8 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Try the loss of every line (in the panel of the grid, or with its action screen outages). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
-        "Try remedies there, or with the action try remedies of the grid (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
+        "Try the loss of every line (in the panel of the grid, or with the action screen outages of its studies). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
+        "Try remedies there, or with the action try remedies of the studies (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
         "Request the chosen action of the component itself and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
         "When Svartisen – Rana trips at ten minutes, verify that no branch trips and that all load is still served."
       ]
@@ -28,6 +28,7 @@
       "parameters": { "label": "Whoever leads the exercise", "opens": { "lon": 13.9, "lat": 66.45, "up": 160000 } },
       "role": { "for": ["person"] }
     },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["exercise", "guide/card"], "requests": ["exercise/norway/studies"] } },
     "exercise": {
       "of": "tools/scenario",
       "contains": {
@@ -100,8 +101,8 @@
           "parameters": {
             "number": 3,
             "label": "Look for a remedy",
-            "say": "In the copy, under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. If an AI is in the copy, you may send it the request below; read what it proposes before anything is changed. You ask one into a role under “AIs”, where this site has any.",
-            "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say what you tried, what it would do and what you propose, and change nothing yet."
+            "say": "In the copy, under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. Or press “Ask” above the copy, where this site has it, and send the words below: the assistant, an AI, tries remedies in the same way and can change nothing. Read what it proposes; you take the remedy yourself in the next step.",
+            "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say which remedies you tried, what each would do and what you propose."
           }
         },
         "apply": {

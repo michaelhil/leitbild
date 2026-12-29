@@ -12,7 +12,7 @@ const desk = (label: string, nets: readonly string[], more: object = {}) => ({ o
 const contains = {
   control: desk('Control', ['channel', 'line']),
   harbour: desk('Harbour', ['line']),
-  truck: { of: 'try/truck', parameters: { label: 'Truck 1' }, contains: { cab: { of: 'people/desk', role: { sees: ['../channel'], requests: ['../channel'], changes: [] } } } },
+  truck: { of: 'try/truck', parameters: { label: 'Truck 1' }, contains: { cab: { of: 'people/desk', role: { for: ['person', 'ai'], sees: ['../channel'], requests: ['../channel'], changes: [] } } } },
   leader: { of: 'people/desk' },
   channel: { of: 'talk/radio', parameters: { label: 'Channel 1' }, connected: ['control', 'truck', 'engine-desk'] },
   line: { of: 'talk/net', parameters: { label: 'Line to the harbour' }, connected: ['control', 'harbour', 'desk of the check'] },

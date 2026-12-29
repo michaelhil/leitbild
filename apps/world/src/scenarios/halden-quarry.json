@@ -17,7 +17,7 @@
     }
   },
   "contains": {
-    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47445, "lat": 59.0045, "up": 420 } } },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47445, "lat": 59.0045, "up": 420 } }, "role": { "for": ["person", "ai"] } },
     "supervisor": { "of": "quarry/supervisor", "parameters": { "opens": { "lon": 11.47452, "lat": 59.00451, "up": 110 } } },
     "loader": { "of": "quarry/wheel-loader", "at": { "lon": 11.4742046, "lat": 59.0045531, "turn": 236.9 } },
     "truck": { "of": "quarry/tipper-truck", "at": { "lon": 11.474222, "lat": 59.00436, "turn": 255 }, "parameters": { "label": "Truck" } },

@@ -23,7 +23,7 @@ const begin = async () => {
   await done(request(one, '/desk', 'take'))
   await done(request(one, '/', 'set', { from: '/desk', with: { session: { speed: 1 } } }))
   const takeIn = (sent: object): Promise<void> => done(request(one, '/', 'take in', { from: '/desk', with: sent }))
-  const role = (label: string, nets: readonly string[]): object => ({ of: 'people/desk', parameters: { label }, role: { sees: ['ferry', ...nets], requests: nets, changes: [] } })
+  const role = (label: string, nets: readonly string[]): object => ({ of: 'people/desk', parameters: { label }, role: { for: ['person', 'ai'], sees: ['ferry', ...nets], requests: nets, changes: [] } })
   await takeIn({ name: 'control', ...role('Harbour control', ['channel', 'line']) })
   await takeIn({ name: 'office', ...role('Office', ['line']) })
   await takeIn({ name: 'lookout', ...role('Lookout', ['channel']) })

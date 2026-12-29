@@ -1,6 +1,6 @@
 // Who holds a role, as far as the roles of this agent see it, and whether one of them may let another go from it (53). All of it is what
 // the looks tell: a role that none of them sees has no holders here, and the list of the roles says only whether it may be taken.
-import type { Answer, RoleForm } from '@leitbild/scenario'
+import { type Answer, type RoleForm, readDefinitionName } from '@leitbild/scenario'
 import type { Held, Watch } from '@leitbild/view'
 import { roleFor } from './shown.ts'
 
@@ -33,6 +33,9 @@ export const offered = ({ for: whom, may }: Role, its?: Holders): 'take' | 'full
   const isFor = may || whom.split(', ').includes('person')
   return !isFor ? undefined : (its?.seen === true ? its.full : !may) ? 'full' : 'take'
 }
+/** Whether an AI may be asked into a role here. Not the place of the assistant: that one is spoken with beside the session, and whoever were asked
+ *  into its place could be read nowhere. */
+export const isForAskedIn = ({ of, for: whom }: Role): boolean => whom.split(', ').includes('ai') && readDefinitionName(of)?.name !== 'people/assistant'
 /** Whether there may be room in a role for another than this agent, `has`: this agent has it. Only what is known to be full is left out. */
 export const roomForAnother = (role: Role, has: boolean, its?: Holders): boolean =>
   its?.seen === true ? !its.full : has ? role.most !== 1 : offered(role) !== 'full'

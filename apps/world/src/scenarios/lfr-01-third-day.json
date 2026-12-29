@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "lfr-01-third-day",
-  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped. The lead is held at about 400 °C. One minute after the start all power is lost, and it stays away for 48 hours. With the air dampers alone, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant. Time stands at the start. You set the speed yourself, at the top.",
+  "means": "One LFR-01 unit, a small reactor cooled by liquid lead, three days after it was tripped. The lead is held at about 400 °C. One minute after the start all power is lost, and it stays away for 48 hours. With the air dampers alone, keep the coldest lead above 380 °C and the hottest below 480 °C, the hot pool left out. This is a plant of our own, not a copy of any real or planned one. It is for understanding, not for operating a plant. An AI may run this plant by itself: at the desk, what it requests is done at once. Time stands at the start. You set the speed yourself, at the top.",
   "at": { "lon": 11.05, "lat": 59.02, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-06-04T08:00:00.000Z" },
   "parameters": {
@@ -21,7 +21,7 @@
     "desk": {
       "of": "people/desk",
       "parameters": { "opens": { "lon": 11.05, "lat": 59.02, "up": 13000 } },
-      "role": { "sees": ["unit", "guide/card", "moments/card", "moments/speed"], "requests": ["unit", "guide/card", "moments/card", "moments/speed"], "changes": ["unit/procedures", "unit/displays"] }
+      "role": { "for": ["person", "ai"], "sees": ["unit", "guide/card", "moments/card", "moments/speed"], "requests": ["unit", "guide/card", "moments/card", "moments/speed"], "changes": ["unit/procedures", "unit/displays"] }
     },
     "instructor": {
       "of": "people/desk",

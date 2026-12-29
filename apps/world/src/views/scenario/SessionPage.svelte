@@ -24,7 +24,7 @@
   import { GO_ON, hearsGoal } from './going-on.ts'
   import type { MapGround } from './ground.ts'
   import { preparedIn } from '../at-a-glance.ts'
-  import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
+  import { type Role, holdersOf, isForAskedIn, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
@@ -89,7 +89,7 @@
   const choosesFor = (held: Panel['held'] | undefined, next: Choice): void => { const of = rememberedAs(held?.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
   const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
   const enlarges = ({ held, visual }: Panel): (() => void) | undefined => (visual.wide === 'side' ? () => { choosesFor(held, { place: madeLarge(width) }); toFront(held.name); isFolded = undefined } : undefined)
-  const forAIs = $derived((void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
+  const forAIs = $derived((void told, roles.filter(role => isForAskedIn(role) && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
