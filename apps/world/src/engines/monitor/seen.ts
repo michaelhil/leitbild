@@ -1,6 +1,7 @@
 // What the panel of the monitor reads of what a role sees: its feeds, its reports in their order, and the numbers of a forecast. No page
 // and no session in it, and no law: which report is of when, and of which event, the engine says.
 import type { Data, Named } from '@leitbild/scenario'
+import type { Course } from '../../views/course.ts'
 import type { PanelGiven } from '../../views/panel.ts'
 
 type Seen = Pick<PanelGiven, 'held' | 'all' | 'definitions'>
@@ -33,10 +34,6 @@ type Measure = { readonly is: number; readonly unit: string }
 const measuresIn = (x: unknown): readonly (readonly [string, Measure])[] =>
   Object.entries((x ?? {}) as Named<Measure>).filter(([, one]) => typeof one?.is === 'number')
 export const measuresOf = ({ is }: Found): readonly (readonly [string, Measure])[] => measuresIn(is.measures)
-/** "next_1_hours.precipitation_amount" as words. */
-export const asWords = (name: string): string => name.replaceAll(/[._-]+/g, ' ')
-
-export type Course = { readonly name: string; readonly unit: string; readonly points: readonly { readonly at: number; readonly is: number }[] }
 /** What a forecast says of the hours, quantity by quantity: only those with more than one hour can be drawn. */
 export const coursesOf = ({ is }: Found): readonly Course[] => {
   const later = (is.later as { readonly samples?: readonly Named<unknown>[] } | null | undefined)?.samples ?? []
@@ -60,13 +57,6 @@ export const measuredOf = ({ is }: Found): readonly Course[] => {
     name, unit, points: [...at.flatMap((time, i) => { const was = before[name]?.[i]; return typeof was === 'number' ? [{ at: Date.parse(time), is: was }] : [] }), { at: now, is: number }],
   })).filter(({ points }) => points.length > 1)
 }
-/** Where the points of a course lie in a picture so wide and so high: a course that does not change lies in the middle. */
-export const drawnIn = ({ points }: Course, wide: number, high: number): { readonly line: string; readonly low: number; readonly high: number; readonly zero: number | undefined } => {
-  const all = points.map(one => one.is), low = Math.min(...all), top = Math.max(...all), from = points[0]!.at, span = points.at(-1)!.at - from || 1
-  const y = (is: number): number => +(top === low ? high / 2 : high - ((is - low) / (top - low)) * high).toFixed(1)
-  return { line: points.map(one => `${+(((one.at - from) / span) * wide).toFixed(1)},${y(one.is)}`).join(' '), low, high: top, zero: low < 0 && top > 0 ? y(0) : undefined }
-}
-
 export type Link = { readonly url: string; readonly label: string }
 const isWeb = (x: unknown): x is string => typeof x === 'string' && /^https?:\/\//i.test(x)
 const MEDIA: Named<string> = { image: 'Picture', youtube: 'Film', video: 'Film', audio: 'Sound', hls: 'Film as it runs' }

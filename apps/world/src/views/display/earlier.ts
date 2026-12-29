@@ -18,8 +18,8 @@ export const logsOf = (shown: string, all: ReadonlyMap<string, Held>): readonly 
 const GUESSES = 5
 /** An answer that would be too long is cut: it is asked on from there, so many times at most. */
 const PIECES = 6
-/** All lines above a number. Undefined: it was refused. */
-const above = async (looks: LooksAt, log: string, since: number): Promise<readonly Line[] | undefined> => {
+/** The lines above a number, the oldest first; not `isWhole`: there are more after the last of them. Undefined: it was refused. */
+export const linesAbove = async (looks: LooksAt, log: string, since: number): Promise<{ readonly lines: readonly Line[]; readonly isWhole: boolean } | undefined> => {
   const lines: Line[] = []
   let next = since
   for (let piece = 0; piece < PIECES; piece += 1) {
@@ -27,10 +27,10 @@ const above = async (looks: LooksAt, log: string, since: number): Promise<readon
     if (!answer.done) return undefined
     lines.push(...answer.written ?? [])
     const cut = Number(answer.cut?.after)
-    if (answer.cut === undefined || !(cut > next)) break
+    if (answer.cut === undefined || !(cut > next)) return { lines, isWhole: true }
     next = cut
   }
-  return lines
+  return { lines, isWhole: false }
 }
 /** The lines a log wrote in the last so many seconds, the oldest first. A look that names no number tells the last few, and how close they
  *  lie says how far back to ask. What cannot be read is left out: the lines are then fewer. */
@@ -40,7 +40,7 @@ export const linesBack = async (looks: LooksAt, log: string, seconds: number): P
   const time = last.time ?? few.at(-1)!.time, end = last.n ?? few.at(-1)!.n, from = time - seconds
   let had = few, back = from <= 0 ? end : Math.ceil(1.25 * (end - first.n + 1) * seconds / Math.max(1, time - first.time))
   for (let guess = 0; guess < GUESSES && had[0]!.time >= from; guess += 1, back *= 2) {
-    const since = Math.max(0, end - back), lines = await above(looks, log, since)
+    const since = Math.max(0, end - back), lines = (await linesAbove(looks, log, since))?.lines
     // Refused, or nothing older is there: the log is younger than that, or let it go.
     if (lines === undefined || lines.length === 0 || (guess > 0 && lines[0]!.n === had[0]!.n)) break
     had = lines

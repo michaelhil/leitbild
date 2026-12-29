@@ -10,5 +10,6 @@
   },
   "variables": {
     "whole from": { "is": 0, "means": "the number of the line from which on what it wrote is whole" }
-  }
+  },
+  "visuals": { "panel": { "code": "how-it-ran" } }
 }

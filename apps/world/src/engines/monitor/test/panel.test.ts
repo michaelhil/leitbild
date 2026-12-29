@@ -7,7 +7,7 @@ import { type Data, type Definition, definitionOver, type Named, type Seen } fro
 import type { Held } from '@leitbild/view'
 import { layersOn, seenOn } from '../../../views/scenario/layers.ts'
 import { areasOf, isAreaIn, linesIn, onMap } from '../../../views/scenario/shown.ts'
-import { byEvent, coursesOf, drawnIn, feedOf, feedsIn, howRead, isStanding, labelIn, linksOf, measuredOf, reportsIn, untilInWords } from '../seen.ts'
+import { byEvent, coursesOf, feedOf, feedsIn, howRead, isStanding, labelIn, linksOf, measuredOf, reportsIn, untilInWords } from '../seen.ts'
 import { definitions, type Running, start, written } from './definitions.ts'
 import { hour, madeUp, MORNING, stations } from './outside.ts'
 
@@ -67,8 +67,8 @@ test('the hours of a forecast are drawn quantity by quantity, and one that a lat
   const [report] = reportsIn(await givenIn(one)); expect(report!.is.says).toStartWith('A forecast for this place.')
   const courses = coursesOf(report!)
   expect(courses.map(({ name, unit, points }) => [name, unit, points.map(({ is }) => is)])).toEqual([['air_temperature', 'celsius', [-2, 0, 2]], ['wind', 'm/s', [3, 3]]])
-  expect(drawnIn(courses[0]!, 300, 100)).toEqual({ line: '0,100 100,50 300,0', low: -2, high: 2, zero: 50 })
-  expect(drawnIn(courses[1]!, 300, 100)).toMatchObject({ line: '0,50 300,50', zero: undefined })
+  expect(drawnIn(courses[0]!, 300, 100)).toEqual({ runs: ['0,100 100,50 300,0'], low: -2, high: 2, zero: 50 })
+  expect(drawnIn(courses[1]!, 300, 100)).toMatchObject({ runs: ['0,50 300,50'], zero: undefined })
 })
 test('what a station measured is drawn as dots once it measured twice, and nothing is made up between them', async () => {
   const outside = madeUp(), one = await start(outside), its = async () => { const given = await givenIn(one); return reportsIn(given).find(report => labelIn(report) === 'The pass')! }

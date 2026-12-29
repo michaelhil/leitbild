@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
-import { type Data, type EngineCode, type Line, type Named, type ReadComponent, readOf } from '@leitbild/scenario'
+import { type Data, type Definition, type EngineCode, type Line, type Named, type ReadComponent, readOf } from '@leitbild/scenario'
 import { start } from '../test-region.ts'
 import { engine as log } from './engine.ts'
+import { HOLDS, type Kept, coursesIn, lengthsOf, readFrom } from './seen.ts'
 
 type Kept = Pick<Line, 'n' | 'time' | 'component'> & { readonly variables: Named<Data> }
 /** Runs a log alone, and does with what it gives what the session does: makes the lines, numbers them and cuts them. */
@@ -102,4 +103,31 @@ test('in a session that was set back the log goes on from the last line that cou
   expect(counts.slice(0, before.length)).toEqual(before.map(line => line.time as number))
   expect(Math.max(...counts)).toBeGreaterThan(3)
   expect(Math.max(...counts)).toBeLessThan(5)
+})
+
+test('the card of a log draws each number it wrote, and says what is no number', () => {
+  const line = (n: number, time: number, component: string, variables: Named<Data>): Line => ({ n, time, component, variables }) as Line
+  const lines = [line(1, 0, '/town/pump', { flow: 1, runs: true }), line(2, 5, '/town/pump', { flow: null, still: null }), line(3, 9, '/town/pump', { flow: 3 }), line(4, 9, '/far/pump', { flow: 8 })]
+  const definition = { form: 'definition/1', name: 'try/pump', means: 'A pump.', variables: { flow: { is: 0, unit: 'kg/s', means: 'its flow' } } } as Definition
+  const found = coursesIn(lines, '/town/log', { all: new Map([['/town/pump', { name: '/town/pump', of: 'try/pump#1', contains: [] }]]), definitions: new Map([['try/pump#1', definition]]) })
+  expect(found.courses).toMatchObject([{ name: 'pump: flow', unit: 'kg/s', points: [{ at: 0, is: 1 }, { at: 5, is: null }, { at: 9, is: 3 }] }, { name: '/far/pump: flow', unit: '', points: [{ at: 9, is: 8 }] }])
+  expect(found.others).toEqual(['pump: runs', 'pump: still'])
+  // No more is offered than the log holds, and a log writes at least as often as its chart takes a number to hold.
+  expect([lengthsOf(3600), lengthsOf(1800), lengthsOf(60), lengthsOf(undefined)]).toEqual([[600, 3600], [600], [60], [600, 3600]])
+  expect(HOLDS).toBeGreaterThan(60)
+})
+test('the card reads a log back once, then only what is new, and holds no more than it draws', async () => {
+  const { session } = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency', 'grid.status'] } } })
+  await session.pass(5)
+  const asked: (number | undefined)[] = [], looks = (component: string, since?: number) => { asked.push(since); return session.look('ai ada', { from: '/assistant', component, ...(since === undefined ? {} : { since }) }) }
+  const on = async (had?: Kept): Promise<Kept> => { let kept = await readFrom(looks, '/flow log', 600, had); while (!kept!.isWhole) kept = await readFrom(looks, '/flow log', 600, kept); return kept! }
+  const first = await on()
+  expect(first.lines.length).toBeGreaterThan(0); expect(first.lines.every(({ component }) => component === '/grid')).toBe(true)
+  await session.pass(900); asked.length = 0
+  const next = await on(first)
+  expect(asked).toEqual([first.n]); expect(next.n).toBeGreaterThan(first.n)
+  expect(next.lines[0]!.time).toBeGreaterThanOrEqual(next.lines.at(-1)!.time - 600 - HOLDS)
+  expect(new Set(next.lines.map(({ n }) => n)).size).toBe(next.lines.length)
+  // Refused: what was held stays with whoever holds it.
+  expect(await readFrom(async () => ({ done: false, because: 'role', why: 'no', instead: 'no' }), '/flow log', 600, next)).toBeUndefined()
 })

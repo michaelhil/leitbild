@@ -43,6 +43,7 @@ export const specOf = (definition: Definition | undefined, name: string): Spec |
 /** The unit as a reader sees it. Data say a temperature in kelvin, and a reader sees degrees Celsius; a difference of two temperatures, dK in the
  *  scale of units, is seen in kelvin. */
 const UNITS: { readonly [unit: string]: string } = { count: '', '1': '', K: '°C', dK: 'K' }
+export const inUnit = (unit: string): string => UNITS[unit] ?? unit
 const asSeen = (x: number, unit: string | undefined): number => (unit === 'K' ? x - 273.15 : x)
 /** How many digits a visual says after the point, by the name under `shows`: `"decimals": {"frequency": 3}`, from 0 to 6 as in a row of a display.
  *  Not said: as many as `written` gives. What is no such number is refused with the definition (display/decimals.ts). */
