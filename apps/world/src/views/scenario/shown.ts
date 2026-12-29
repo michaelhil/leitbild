@@ -77,7 +77,8 @@ const placed = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definit
   if (shown === undefined) return undefined
   // One that says no place of its own lies between those it is connected with, and where it is in only if that is not two places.
   const between = isLonLat(dataOf(held, 'at')) || shown.follows.line !== undefined ? undefined : withEnds(shown, held, all)
-  return between ?? (shown.at === undefined && shown.follows.line === undefined ? undefined : shown)
+  // Marks that it tells lie where each of them says, wherever it is itself.
+  return between ?? (shown.at === undefined && shown.follows.line === undefined && shown.follows.marks === undefined ? undefined : shown)
 }
 type Point = { readonly at: LonLat; readonly name?: string }
 type Has = { readonly [name: string]: unknown }

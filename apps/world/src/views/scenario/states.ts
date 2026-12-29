@@ -21,10 +21,15 @@ export const stateOf = ({ visual, follows }: Told): State | undefined => {
   return Object.values(states).find(one => one.if?.some(name => isSet(follows[name])) === true)
     ?? (state !== undefined && Object.hasOwn(states, String(state)) ? states[String(state)] : undefined)
 }
-/** What the signs that are on the map now mean: each once, those of one visual in the order in which it says them. */
+/** The side something is of, in words, with the colour of the ring around its mark. Undefined: it says no side, or no colour of it. */
+export const sideOf = ({ follows: { side, 'side colour': colour } }: Pick<Told, 'follows'>): { readonly side: string; readonly colour: string } | undefined =>
+  (typeof side === 'string' && side !== '' && typeof colour === 'string' ? { side, colour } : undefined)
+/** What the signs that are on the map now mean: each once, those of one visual in the order in which it says them. The rings of the sides
+ *  come last: a sign with nothing in it is a ring. */
 export const legendOf = (all: readonly Told[]): readonly State[] => {
   const now = new Set(all.map(stateOf)), found = new Map<string, State>()
   for (const visual of new Set(all.map(one => one.visual))) for (const state of Object.values(statesIn(visual)))
     if (now.has(state)) found.set(`${state.sign} ${state.colour} ${state.says}`, state)
+  for (const its of all.map(sideOf)) if (its !== undefined) found.set(` ${its.colour} ${its.side}`, { says: `Side: ${its.side}`, sign: '', colour: its.colour })
   return [...found.values()]
 }
