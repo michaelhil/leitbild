@@ -56,6 +56,9 @@ class Document extends Node {
   importNode(one: Node, deep: boolean): Node { return one.cloneNode(deep) }
 }
 
+/** Nothing is laid out here, so nobody is told of a size. */
+class Observer { observe(): void {} unobserve(): void {} disconnect(): void {} takeRecords(): readonly never[] { return [] } }
+
 export type Mounted = {
   /** What stands there to be read. */
   readonly text: () => string
@@ -79,7 +82,7 @@ export const put = (target, given) => { let props = $state.raw({ ...given }); co
   })
   if (!built.success) throw new AggregateError(built.logs, `${file} is not bundled`)
   const document = new Document(), here = globalThis as unknown as Record<string, unknown>
-  const stands: Record<string, unknown> = { window: globalThis, document, Node, Element, Text, HTMLElement: Element, SVGElement: Element, HTMLMediaElement: class {}, Comment, location: { origin: 'http://here', href: 'http://here/' } }
+  const stands: Record<string, unknown> = { window: globalThis, document, Node, Element, Text, HTMLElement: Element, SVGElement: Element, HTMLMediaElement: class {}, ResizeObserver: Observer, MutationObserver: Observer, getComputedStyle: () => ({ lineHeight: 'normal' }), Comment, location: { origin: 'http://here', href: 'http://here/' } }
   const were = Object.keys(stands).map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const)
   for (const [name, is] of Object.entries(stands)) Object.defineProperty(here, name, { configurable: true, writable: true, value: is })
   const { put } = await import(built.outputs.find(({ kind }) => kind === 'entry-point')!.path) as { put: (target: Element, given: Readonly<Record<string, unknown>>) => Omit<Mounted, 'text'> }
