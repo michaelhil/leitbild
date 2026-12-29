@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test'
 import type { Data, Named, Visual } from '@leitbild/scenario'
 import type { Shown } from '../../../views/drawing.ts'
+import type { LonLat } from '../../../views/visuals.ts'
 import { gridLoadingBands } from '../../../plugins/electric-grid/loading-bands.ts'
 import bus from '../definitions/grid/bus.json'
 import generator from '../definitions/grid/generator.json'
@@ -11,6 +12,7 @@ import load from '../definitions/grid/load.json'
 import neighbour from '../definitions/grid/neighbour.json'
 import { definitionOf } from '../law.ts'
 import { featuresOf, islandsOf, signsOf } from '../on-the-map.ts'
+import { type RoutesFile, readRoutes, routesIn, wayOf } from '../routes.ts'
 
 const A = { lon: 10, lat: 60 }, B = { lon: 11, lat: 60 }, none = new Set<string>()
 const of = ({ visuals: { map } }: { readonly visuals: { readonly map: object } }, name: string, follows: Named<Data>, more: Partial<Shown> = {}): Shown => ({ name, visual: map as Visual, follows, at: A, means: '', ...more })
@@ -43,6 +45,44 @@ test('a line is written the way its power flows, and says that nothing does wher
   expect([there, back, little].map(one => one!.properties.flows)).toEqual([true, true, false])
 })
 
+const file = (lines: RoutesFile['branches'], links: RoutesFile['hvdcLinks'] = []): RoutesFile => ({ branches: lines, hvdcLinks: links, boundaryBuses: [] })
+test('a line follows its route, turned the way its power flows, and one whose route is not known is straight, which the legend says', () => {
+  const path = [[10, 60], [10.4, 60.3], [11, 60]], routes = routesIn([file([{ id: 'branch:l', path }], [{ id: 'hvdc:k', path }])])
+  const wayIn = (one: Shown, known = routes) => featuresOf([one], none, known)[0]!.geometry.coordinates
+  expect([wayIn(lineOf({ flow: 300 })), wayIn(lineOf({ flow: -300 }))]).toEqual([path, [...path].reverse()])
+  expect(wayIn(of(link, '/g/links/k', { is: 'runs', flow: 700 }, { at: undefined, ends: [A, B] }))).toEqual(path)
+  // Before the routes are read it is straight, and nothing is said of it.
+  expect(featuresOf([lineOf({})], none)[0]!.geometry.coordinates).toEqual([[10, 60], [11, 60]])
+  const saysStraight = (all: readonly Shown[], known?: typeof routes): boolean => signsOf(all, known).some(({ says }) => says.includes('not known'))
+  expect([saysStraight([lineOf({})]), saysStraight([lineOf({})], routes), saysStraight([lineOf({})], new Map())]).toEqual([false, false, true])
+  // One of another grid that has the same name begins elsewhere: its route is not taken.
+  const far = lineOf({}, [{ lon: 10, lat: 61 }, B])
+  expect(wayIn(far)).toEqual([[10, 61], [11, 60]]); expect(saysStraight([far], routes)).toBe(true)
+  // A transformer and what stands for no line have none, and the legend does not ask for one.
+  expect(routesIn([file([{ id: 'branch:transformer-1', path }, { id: 'branch:curated-a-equivalent', path }])]).size).toBe(0)
+  expect(saysStraight([lineOf({ sort: 'transformer' }), lineOf({ sort: 'equivalent' })], new Map())).toBe(false)
+})
+
+test('a route that ends before its line does goes on straight to the end', () => {
+  const routes = routesIn([file([{ id: 'branch:l', path: [[10, 60], [10.5, 60.1]] }])])
+  expect(wayOf(routes, { name: '/g/lines/l' }, A, B)).toEqual([[10, 60], [10.5, 60.1], [11, 60]])
+})
+
+test('every line of the two grids that is one has a route in the files of the law, from its first bus to its second', async () => {
+  const routes = await readRoutes(), read = async (name: string) => (await Bun.file(new URL(`../definitions/grid/${name}.json`, import.meta.url)).json()).contains as Record<string, { at?: LonLat; connected: string[]; parameters?: { route: string } }>
+  const places = { ...await read('norway/buses'), ...await read('halden/buses') }, place = (bus: string): LonLat => places[bus.split('/').at(-1)!]!.at!
+  let straight = 0
+  for (const [group, all] of [['lines', { ...await read('norway/lines'), ...await read('halden/lines') }], ['links', await read('norway/links')]] as const) for (const [name, { connected, parameters }] of Object.entries(all)) {
+    const says = parameters!.route, way = wayOf(routes, { name: `/g/${group}/${name}` }, place(connected[0]!), place(connected[1]!))
+    if (says.startsWith('none')) expect(way).toBeUndefined()
+    else expect({ name, has: way !== undefined }).toEqual({ name, has: true })
+    // Where the card says that the last of it is straight, one piece was laid on.
+    if (says.includes('straight')) straight += 1, expect(way!.length).toBe(routes.get(`${group}/${name}`)!.length + 1)
+    else if (way !== undefined) expect(way).toBe(routes.get(`${group}/${name}`)!)
+  }
+  expect(straight).toBe(2)
+})
+
 test('a bus with no power is hollow', () => {
   const [on, off] = [true, false].map(powered => looks(of(bus, '/g/buses/b', { powered, nominal: 420 }))!)
   expect(off!.colour).not.toBe(on!.colour); expect(off!.wide).toBeGreaterThan(on!.wide)
@@ -52,7 +92,7 @@ test('the buses of each island that split off have a ring of one colour, and tho
   const at = (island: string, count: number, powered = true): Shown[] => Array.from({ length: count }, (_, i) => of(bus, `/g/buses/${island}-${i}`, { powered, nominal: 420, island }))
   const all = [...at('small', 1), ...at('main', 4), ...at('part', 2), ...at('dark', 9, false)]
   expect(islandsOf(all).map(({ name }) => name)).toEqual(['part', 'small'])
-  const ringOf = (island: string): readonly string[] => [...new Set(featuresOf(all.filter(({ follows }) => follows.island === island), none, new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))).map(({ properties: { edge, wide } }) => `${edge} ${wide}`))]
+  const ringOf = (island: string): readonly string[] => [...new Set(featuresOf(all.filter(({ follows }) => follows.island === island), none, undefined, new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))).map(({ properties: { edge, wide } }) => `${edge} ${wide}`))]
   expect([ringOf('main'), ringOf('part'), ringOf('small')].map(rings => rings.length)).toEqual([1, 1, 1])
   expect(new Set([...ringOf('main'), ...ringOf('part'), ...ringOf('small')]).size).toBe(3)
   expect(islandsOf(at('main', 4))).toEqual([])

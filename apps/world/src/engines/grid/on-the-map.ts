@@ -8,6 +8,7 @@
 import type { Shown } from '../../views/drawing.ts'
 import type { State } from '../../views/scenario/states.ts'
 import type { LonLat } from '../../views/visuals.ts'
+import { type Routes, wayOf } from './routes.ts'
 
 type Has = Shown['follows']
 /** `from`: the zoom of the map from which it is drawn; 0, always. `size`: of a point its radius and of a line its width, at zoom 8. */
@@ -77,8 +78,8 @@ export const islandsOf = (all: readonly Shown[]): readonly Island[] => {
   return [...buses].sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1)).slice(1).map(([name], i) => ({ name, colour: APART[i % APART.length]! }))
 }
 
-/** Everything the picture draws now. */
-export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, islands = new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))): readonly Feature[] => all.flatMap((shown): Feature[] => {
+/** Everything the picture draws now. `routes`: the ways of its lines, as soon as they are read; a line without one goes straight from end to end. */
+export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, routes?: Routes, islands = new Map(islandsOf(all).map(({ name, colour }) => [name, colour]))): readonly Feature[] => all.flatMap((shown): Feature[] => {
   const { name, ends, at } = shown, isPointed = pointed.has(name), [first, last] = ends ?? []
   // What is pointed at is drawn from however far.
   const drawn = (look: Look | undefined, geometry: Feature['geometry']): Feature[] => (look === undefined ? [] : [{ type: 'Feature', geometry, properties: { ...look, ...(isPointed ? { from: 0 as const } : {}), name, pointed: isPointed, flows: geometry.type === 'LineString' && Math.abs(numberIn(shown.follows, 'flow')) >= FLOWS } }])
@@ -89,14 +90,19 @@ export const featuresOf = (all: readonly Shown[], pointed: ReadonlySet<string>, 
   // A transformer lies in one place: it is seen there only while it is pointed at.
   if (isSame(first, last)) return look === undefined || !isPointed ? [] : drawn({ ...look, of: 'point', size: 4 }, pointAt(first))
   // It is written the way its power flows: from the first end to the last, or below 0 back.
-  const way = numberIn(shown.follows, 'flow') < 0 ? [last, first] : [first, last]
-  return [...drawn(look, { type: 'LineString', coordinates: way.map(({ lon, lat }) => [lon, lat]) }), ...(isLink ? drawn(abroad(colourIn(shown)), pointAt(last)) : [])]
+  const way = wayOf(routes, shown, first, last) ?? [[first.lon, first.lat], [last.lon, last.lat]]
+  return [...drawn(look, { type: 'LineString', coordinates: numberIn(shown.follows, 'flow') < 0 ? [...way].reverse() : way }), ...(isLink ? drawn(abroad(colourIn(shown)), pointAt(last)) : [])]
 })
 
 /** So many islands are named in the legend. */
 const NAMED = 6
-/** What the colours and signs of the grid mean, of those that are on the map now. */
-export const signsOf = (all: readonly Shown[]): readonly State[] => {
+/** A line or a link that is drawn from one place to another, and for which no route is there. */
+const isStraight = (shown: Shown, routes: Routes): boolean => {
+  const [first, last] = shown.ends ?? []
+  return first !== undefined && last !== undefined && !isSame(first, last) && shown.follows.sort !== 'transformer' && wayOf(routes, shown, first, last) === undefined
+}
+/** What the colours and signs of the grid mean, of those that are on the map now. `routes`: those that were read; until then nothing is said of them. */
+export const signsOf = (all: readonly Shown[], routes?: Routes): readonly State[] => {
   const of = (as: string): readonly Shown[] => all.filter(({ visual }) => visual.as === as), lines = of('line').filter(({ follows: { sort } }) => sort !== 'equivalent'), units = of('unit'), links = of('link'), loads = of('load')
   const stands = new Set(lines.map(standsOf)), { some, high, over } = (lines[0]?.visual.bands ?? {}) as Partial<Bands>, islands = islandsOf(all), labels = new Map(of('bus').map(({ name, follows: { label } }) => [name.slice(name.lastIndexOf('/') + 1), label]))
   const line = (is: Stands, says: string, sign = '━'): readonly State[] => (stands.has(is) ? [{ says, sign, colour: COLOURS[is] }] : []), any = (is: boolean, says: string, sign: string, colour: string): readonly State[] => (is ? [{ says, sign, colour }] : [])
@@ -105,6 +111,7 @@ export const signsOf = (all: readonly Shown[]): readonly State[] => {
     ...line('little', `Line loaded below ${some} %`), ...line('some', `Line loaded ${some} to ${high} %`), ...line('high', `Line loaded ${high} to ${over} %`), ...line('over', `Line loaded ${over} % or more`),
     ...line('tripped', 'Line tripped by its protection', '┅'), ...line('open', 'Line open', '┅'), ...line('no power', 'Line with no power'),
     ...any(lines.length > 0, 'The wider a line, the higher its voltage; arrows, from near by: the way the power flows', '›', GREY),
+    ...any(routes !== undefined && [...lines, ...links].some(one => isStraight(one, routes)), 'Line that is drawn straight from end to end: its route is not known, or could not be read', '╱', GREY),
     ...any(links.some(({ follows: { is } }) => is === 'runs'), 'Link to another country', '╍', first(links)), ...any(links.some(({ follows: { is } }) => is === 'blocked'), 'Link that is blocked', '╍', GREY), ...any(links.some(({ follows: { is } }) => is === 'tripped'), 'Link that tripped', '╍', RED),
     ...any(links.length > 0, 'Where the grid of another country begins', '○', first(links)),
     ...any(units.length > 0, 'Generating unit: as large as it is built for, as full as what it gives', '●', first(units)), ...any(units.some(({ follows: { is } }) => is === 'tripped'), 'Generating unit that tripped', '●', RED), ...any(units.some(({ follows: { is } }) => is === 'offline'), 'Generating unit that is offline', '●', GREY),

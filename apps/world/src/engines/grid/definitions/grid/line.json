@@ -2,6 +2,9 @@
   "form": "definition/1",
   "name": "grid/line",
   "means": "A line, a cable or a transformer between two buses, with the breakers at its ends. It is connected with both. Its protection opens it where it carries too much.",
+  "parameters": {
+    "route": { "means": "How the way it is drawn on the map is known.", "sort": "text", "is": "not known: drawn straight from end to end" }
+  },
   "variables": {
     "called": { "means": "What it is called.", "sort": "text" },
     "sort": { "means": "What it is; equivalent: no line that stands there, but what stands for a grid of lower voltage that is not in the model.", "sort": "text", "one of": ["line", "cable", "transformer", "equivalent"] },
@@ -23,6 +26,6 @@
   },
   "visuals": {
     "map": { "code": "grid-network", "as": "line", "bands": { "some": 70, "high": 90, "over": 100 }, "shows": { "is": "is", "loading": "loading", "flow": "flow", "nominal": "nominal", "powered": "powered", "sort": "sort" } },
-    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why", "off": "is" }, "off": { "when": ["open", "tripped"] } }
+    "text": { "shows": { "label": "called", "is": "is", "flow": "flow", "loading": "loading", "rating": "rating", "why": "why", "route": "route", "off": "is" }, "off": { "when": ["open", "tripped"] } }
   }
 }

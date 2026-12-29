@@ -4,11 +4,35 @@
   "means": "The lines, cables and transformers of the grid, each between two buses, with the breakers that open and close it.",
   "of": "grid/norway/lines",
   "contains": {
-    "curated-halden-pwr-hasle-1": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"] },
-    "curated-halden-pwr-hasle-2": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"] },
-    "curated-halden-pwr-hasle-3": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"] },
-    "curated-halden-pwr-tegneby-1": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"] },
-    "curated-halden-pwr-tegneby-2": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"] },
-    "curated-halden-pwr-tegneby-3": { "of": "grid/line", "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"] }
+    "curated-halden-pwr-hasle-1": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"]
+    },
+    "curated-halden-pwr-hasle-2": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"]
+    },
+    "curated-halden-pwr-hasle-3": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-60495669-420"]
+    },
+    "curated-halden-pwr-tegneby-1": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"]
+    },
+    "curated-halden-pwr-tegneby-2": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"]
+    },
+    "curated-halden-pwr-tegneby-3": {
+      "of": "grid/line",
+      "parameters": { "route": "not a mapped line: laid along the corridors that are there" },
+      "connected": ["../buses/curated-halden-pwr-switchyard-420", "../buses/osm-way-29578389-420"]
+    }
   }
 }

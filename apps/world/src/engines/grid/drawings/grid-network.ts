@@ -2,6 +2,7 @@
 // ../on-the-map.ts; here it is laid on the map, in few layers for thousands of components.
 import type { DrawingOfAll, SignsOfAll } from '../../../views/drawing.ts'
 import { featuresOf, signsOf } from '../on-the-map.ts'
+import { CREDIT, type Routes, readRoutes } from '../routes.ts'
 
 const get = (name: string) => ['get', name], is = (name: string, value: string | number | boolean) => ['==', get(name), value]
 /** Grows as one comes nearer. `more`: beside its own size, where it is pointed at. */
@@ -39,17 +40,19 @@ const layersIn = (id: string) => [
   { id: `${id}-around`, type: 'circle', source: id, filter: ['all', ['match', get('of'), ['point', 'abroad'], true, false], get('pointed')], paint: { 'circle-opacity': 0, 'circle-stroke-color': POINTED, 'circle-stroke-opacity': 0.8, 'circle-stroke-width': 4, 'circle-radius': grows(RADIUS, 7) } },
 ]
 
-export const signs: SignsOfAll = signsOf
+/** The ways of the lines, once they are read: one lot for every map of the page. */
+let routes: Routes | undefined
+export const signs: SignsOfAll = all => signsOf(all, routes)
 
 export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {
   const id = `grid-${++pictures}`, layers = layersIn(id)
   let told: Parameters<ReturnType<DrawingOfAll>['show']> | undefined, ended = false
   const draws = (): void => {
     if (ended) return
-    const data = { type: 'FeatureCollection' as const, features: featuresOf(...told!) }, source = map.getSource(id) as { setData(data: unknown): void } | undefined
+    const data = { type: 'FeatureCollection' as const, features: featuresOf(...told!, routes) }, source = map.getSource(id) as { setData(data: unknown): void } | undefined
     if (source !== undefined) return source.setData(data)
     map.addImage(`${id}-arrow`, arrow(), { pixelRatio: 2 })
-    map.addSource(id, { type: 'geojson', data } as never)
+    map.addSource(id, { type: 'geojson', data, attribution: CREDIT } as never)
     for (const layer of layers) map.addLayer(layer as never)
   }
   const clicked = ({ point }: { readonly point: { readonly x: number; readonly y: number } }): void => {
@@ -60,6 +63,8 @@ export const drawAll: DrawingOfAll = ({ map, styled }, chosen) => {
     if (typeof first?.properties.name === 'string') chosen(first.properties.name)
   }
   map.on('click', clicked)
+  // Until they are there the lines are straight. So they stay where the routes cannot be read, and the legend says so; the next picture asks again.
+  if (routes === undefined || routes.size === 0) void readRoutes().catch((): Routes => new Map()).then(all => { routes = all; if (told !== undefined && !ended && map.getSource(id) !== undefined) draws() })
   return {
     show: (all, pointed) => { const first = told === undefined; told = [all, pointed]; if (first) styled(draws); else if (map.getSource(id) !== undefined) draws() },
     takeAway: () => {

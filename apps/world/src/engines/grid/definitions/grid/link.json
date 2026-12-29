@@ -2,6 +2,9 @@
   "form": "definition/1",
   "name": "grid/link",
   "means": "A direct current link to another country. It is connected with the bus at each end.",
+  "parameters": {
+    "route": { "means": "How the way it is drawn on the map is known.", "sort": "text", "is": "not known: drawn straight from end to end" }
+  },
   "variables": {
     "called": { "means": "What it is called.", "sort": "text" },
     "rating": { "means": "The most it carries.", "sort": "number", "unit": "MW" },
@@ -24,7 +27,7 @@
   },
   "visuals": {
     "map": { "code": "grid-network", "as": "link", "colour": "#6a3fb5", "shows": { "is": "is", "flow": "flow" } },
-    "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why" } },
+    "text": { "shows": { "label": "called", "is": "is", "ordered": "ordered", "flow": "flow", "why": "why", "route": "route" } },
     "panel": { "action": "order", "shows": { "is": "is", "flow": "flow", "power": "ordered" } }
   }
 }

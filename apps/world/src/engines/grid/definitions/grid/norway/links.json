@@ -3,12 +3,16 @@
   "name": "grid/norway/links",
   "means": "The direct current links to other countries.",
   "contains": {
-    "nordlink": { "of": "grid/link", "connected": ["../buses/osm-relation-8890887-420", "../buses/boundary-de"] },
-    "norned": { "of": "grid/link", "connected": ["../buses/osm-relation-11981383-300", "../buses/boundary-nl"] },
-    "north-sea-link": { "of": "grid/link", "connected": ["../buses/osm-relation-12832053-420", "../buses/boundary-gb"] },
-    "skagerrak-1": { "of": "grid/link", "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
-    "skagerrak-2": { "of": "grid/link", "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
-    "skagerrak-3": { "of": "grid/link", "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
-    "skagerrak-4": { "of": "grid/link", "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] }
+    "nordlink": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-8890887-420", "../buses/boundary-de"] },
+    "norned": {
+      "of": "grid/link",
+      "parameters": { "route": "as mapped to within 50 m, and straight where the map of it ends" },
+      "connected": ["../buses/osm-relation-11981383-300", "../buses/boundary-nl"]
+    },
+    "north-sea-link": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-12832053-420", "../buses/boundary-gb"] },
+    "skagerrak-1": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
+    "skagerrak-2": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
+    "skagerrak-3": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] },
+    "skagerrak-4": { "of": "grid/link", "parameters": { "route": "as mapped, to within 50 m" }, "connected": ["../buses/osm-relation-7928148-420", "../buses/boundary-dk1"] }
   }
 }
