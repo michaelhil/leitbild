@@ -7,6 +7,7 @@ import { type Data, type Definition, definitionOver, type Named, type Seen } fro
 import type { Held } from '@leitbild/view'
 import { layersOn, seenOn } from '../../../views/scenario/layers.ts'
 import { areasOf, isAreaIn, linesIn, onMap } from '../../../views/scenario/shown.ts'
+import { drawnIn } from '../../../views/course.ts'
 import { byEvent, coursesOf, feedOf, feedsIn, howRead, isStanding, labelIn, linksOf, measuredOf, reportsIn, untilInWords } from '../seen.ts'
 import { definitions, type Running, start, written } from './definitions.ts'
 import { hour, madeUp, MORNING, stations } from './outside.ts'

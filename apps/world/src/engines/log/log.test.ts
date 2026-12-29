@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { type Data, type Definition, type EngineCode, type Line, type Named, type ReadComponent, readOf } from '@leitbild/scenario'
 import { start } from '../test-region.ts'
 import { engine as log } from './engine.ts'
-import { HOLDS, type Kept, coursesIn, lengthsOf, readFrom } from './seen.ts'
+import { HOLDS, type Kept as Read, coursesIn, lengthsOf, readFrom } from './seen.ts'
 
 type Kept = Pick<Line, 'n' | 'time' | 'component'> & { readonly variables: Named<Data> }
 /** Runs a log alone, and does with what it gives what the session does: makes the lines, numbers them and cuts them. */
@@ -120,7 +120,7 @@ test('the card reads a log back once, then only what is new, and holds no more t
   const { session } = await start({ grid: { of: 'try/part' }, 'flow log': { of: 'tools/log', parameters: { of: ['grid.frequency', 'grid.status'] } } })
   await session.pass(5)
   const asked: (number | undefined)[] = [], looks = (component: string, since?: number) => { asked.push(since); return session.look('ai ada', { from: '/assistant', component, ...(since === undefined ? {} : { since }) }) }
-  const on = async (had?: Kept): Promise<Kept> => { let kept = await readFrom(looks, '/flow log', 600, had); while (!kept!.isWhole) kept = await readFrom(looks, '/flow log', 600, kept); return kept! }
+  const on = async (had?: Read): Promise<Read> => { let kept = await readFrom(looks, '/flow log', 600, had); while (!kept!.isWhole) kept = await readFrom(looks, '/flow log', 600, kept); return kept! }
   const first = await on()
   expect(first.lines.length).toBeGreaterThan(0); expect(first.lines.every(({ component }) => component === '/grid')).toBe(true)
   await session.pass(900); asked.length = 0

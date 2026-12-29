@@ -162,7 +162,7 @@ test('the horn is sounded from the cab only, each time is counted, and the devic
   expect(line.own[TRAIN]!.horn).toBe(2)
   expect(await line.request(TRAIN, 'sound horn', {}, SEAT)).toMatchObject({ done: false, why: expect.stringContaining('from its cab only') })
   expect(line.own[TRAIN]!.horn).toBe(2)
-  const late = alone({ 'train-8101': { direction: 'down', from: 'skjeberg-1', comes: 600 } })
+  const late = alone({ 'train-8101': { label: '8101', direction: 'down', from: 'skjeberg-1', comes: 600 } })
   await late.compute(0)
   expect(await late.request('/train-8101', 'sound horn', {}, '/train-8101/cab')).toMatchObject({ done: false, why: '8101 is not on the line yet.' })
 })

@@ -70,6 +70,6 @@ test('who looks on at the two trains sees all of it, requests and changes nothin
   for (const component of ['/train-8101', '/line', '/line/trains/train-8104', '/trains-log']) expect(await look(component)).toMatchObject({ done: true, seen: { 'may be requested': [], 'may be changed': [] } })
   const requests = [{ component: '/train-8101', action: 'press awake' }, { component: `${signals}/skjeberg-s1`, action: 'set route', with: { to: `${signals}/ingedal-a` } }, { component: '/', action: 'set', with: { session: { speed: 2 } } }]
   for (const request of requests) expect(await session.request('person two', { from, ...request })).toMatchObject({ done: false, because: 'role' })
-  const own = await look(from) as { seen: Parameters<typeof onEarth>[0] & object }
+  const own = await look(from) as unknown as { seen: Parameters<typeof onEarth>[0] & object }
   expect(onEarth({ ...own.seen, name: from, contains: [] })).toMatchObject({ lon: 11.2377, lat: 59.1615 })
 }, 30_000)
