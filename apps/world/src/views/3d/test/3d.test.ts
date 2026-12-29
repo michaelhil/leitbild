@@ -11,7 +11,7 @@ import { type Place, createMoment, createWay } from '../between.ts'
 import { goalInWords, goalOf, markOf } from '../goal.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, southBy, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -171,6 +171,14 @@ test('the eye of who sits in it is where its visual says a seat, and looks the o
   expect(seatOf({ size: [140, 20, 14] }, ship(false))).toBeUndefined()
 })
 
+test('from above it looks from the south, down at half a right angle or as steeply as the place says', () => {
+  expect(southBy(70)).toBeCloseTo(70)
+  expect(southBy(400, 60)).toBeCloseTo(230.9, 1)
+  // Straight down is never quite that: the picture would have no way up.
+  expect(southBy(400, 90)).toBeGreaterThan(0)
+  expect(southBy(400, 90)).toBeLessThan(8)
+  expect(southBy(100, 0)).toBe(southBy(100, 20))
+})
 test('from a role the view opens at the eye it says, else in the seat of what it is in, else over the place it says, else behind the body it is in', () => {
   const at = { lon: 10.5, lat: 59.4 }, held = (name: string, more: object = {}) => ({ name, of: 'x', contains: [], ...more }) as never, crew = held('/truck/crew', { variables: { over: at } }), truck = held('/truck')
   const body = { size: [8.3, 2.55, 3.15] }, seat = { ...body, seat: { ahead: 2.95, right: -0.61, up: 2.4 } }, says = { shows: { opens: 'over' } }

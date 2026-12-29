@@ -36,7 +36,9 @@
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does. Where that place says a `turn` as well, the
-//                                                        eye is at the place itself, so far `up`, and looks that way: somebody who stands there
+//                                                        eye is at the place itself, so far `up`, and looks that way: somebody who stands there.
+//                                                        With no `turn` it looks from the south, `down` so many degrees on the place: 90 is straight down,
+//                                                        and 45 where it is not said
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { type LonLat, followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
@@ -102,6 +104,9 @@ export const seatOf = (visual: Visual | undefined, held: Held): Eye | undefined 
   const { ahead, up } = (visual?.seat ?? {}) as { readonly ahead?: Data; readonly up?: Data }
   return visual === undefined || typeof up !== 'number' ? undefined : { back: typeof ahead === 'number' ? -ahead : 0, up, ahead: up * 10, seated: true, ...(followed(visual, held).astern === true ? { turned: true as const } : {}) }
 }
+/** How far south of a place the eye is, m, that is so high `up` over it and looks `down` on it so many degrees. Never quite straight down: no way is up in the
+ *  picture then; and never so flat that it is no look from above. */
+export const southBy = (up: number, down = 45): number => up / Math.tan(Math.max(20, Math.min(89, down)) * Math.PI / 180)
 /** How the view opens from a role: along with the component it is in, or over a place. What the role says of its eye goes first, then the seat of
  *  what it is in, then a place; and one that is in something with a body is there where that is, whether or not its visual says a seat. */
 export const opensFor = (role: Held | undefined, ofRole: Visual | undefined, within: Held | undefined, ofWithin: Visual | undefined): { readonly eye: Eye } | { readonly at: LonLat } | undefined => {

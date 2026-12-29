@@ -4,11 +4,11 @@ import { LngLat } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { type LonLat, RADIUS, cornersOf, linesOnGround, onFrom } from './boxes.ts'
 import type { Drawn } from './shown.ts'
-import type { Eye } from './visual.ts'
+import { type Eye, southBy } from './visual.ts'
 
 export type Picture = {
   /** Stands over a place, as a map does, or at it where a way to look is said (`turn`); from there a person moves it by hand. */
-  opensAt(opens: LonLat & { readonly up?: number; readonly turn?: number }): void
+  opensAt(opens: LonLat & { readonly up?: number; readonly turn?: number; readonly down?: number }): void
   end(): void
 }
 type Given = {
@@ -67,11 +67,10 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
       gl.bindVertexArray(null)
     },
   }
-  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600, turn }) => {
+  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600, turn, down }) => {
     opened = true
     if (turn !== undefined) { map.jumpTo(map.calculateCameraOptionsFromTo(pointOf({ lon, lat }), up, pointOf(onFrom({ lon, lat, turn }, up * 10)), 0)); return }
-    // From the south, and as far to the south as up: the picture looks down at half a right angle.
-    map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom({ lon, lat, turn: 180 }, up)), up, pointOf({ lon, lat }), 0))
+    map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom({ lon, lat, turn: 180 }, southBy(up, down))), up, pointOf({ lon, lat }), 0))
   }
   const draw = (): void => {
     frame = requestAnimationFrame(draw)
