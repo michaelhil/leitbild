@@ -151,6 +151,9 @@ export const procedureNow = (read: Read, shutDownForH: number, leadIsFit: boolea
   read('BUSA.energized') !== 1 && read('BUSB.energized') !== 1 ? shutDownForH >= dampersHoldFromH ? afterTripProcedures.noPower : afterTripProcedures.trip
     : read('CORE.starting') === 1 || read('CORE.tripOrder') !== 1 && leadIsFit ? afterTripProcedures.start : afterTripProcedures.trip
 
+/** Of a unit at power: two lead pumps off trip the reactor, as the protection has it. So it is also when both buses are dead. */
+export const tripIsDue = (read: Read): boolean => units.filter(unit => read(`LP${unit}.driven`) !== 1).length >= 2
+
 export interface Ask { readonly title: string; readonly text: string; readonly urgent: boolean; /** Quicker than any fact of the list. */ readonly atOnce: boolean }
 /** Where the fact about the steam generators stands, in both lists. */
 const steamGeneratorsAt = 3

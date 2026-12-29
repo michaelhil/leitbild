@@ -92,4 +92,4 @@ export interface FromSteam {
 export interface HeatBook { readonly storedKj: number; readonly inKw: number; readonly outKw: number }
 
 /** The layout of the saved state (state.ts); it changes with it, and a save of another layout is refused. */
-export const stateLayout = 19
+export const stateLayout = 20

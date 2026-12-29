@@ -228,11 +228,11 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   ], { keyValues: ['pressure'], energy: [{ role: 'transfer', from: 'steam', to: 'sea' }], aspects: [aspect('level', { variable: 'level', reading: 'value' })] }),
   // The two condensate pumps: the first runs, the second stands in reserve and starts by itself.
   kind('lfrPumps', 'Pumps', through(), [
-    speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('oneStands', 'Pump 1 stands though its bus has power'),
-    fault('oneFails', 'Condensate pump 1 fails'), ...sent('mendPump', 'Have condensate pump 1 mended', 'minutesToPump', 'condensate pump 1 can run again'),
+    speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('oneStands', 'Pump 1 stands though its bus has power'), state('twoStands', 'Pump 2 stands though it is wanted and its bus has power'),
+    fault('oneFails', 'Condensate pump 1 fails'), fault('twoFails', 'Condensate pump 2 fails'), ...sent('mendPump', 'Have the condensate pump that stands mended', 'minutesToPump', 'the condensate pump can run again'),
   ], { aspects: [runs] }),
   kind('lfrSeaPumps', 'Sea pumps', through(), [speed('speed', 'Mean speed'), flow('flow', 'Flow'), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'), state('aStands', 'Sea pump A stands'), state('bStands', 'Sea pump B stands'),
-    fault('aFails', 'Sea pump A fails'), ...sent('mendPump', 'Have the sea pump that stands mended', 'minutesToPump', 'the sea pump runs again'),
+    fault('aFails', 'Sea pump A fails'), fault('bFails', 'Sea pump B fails'), ...sent('mendPump', 'Have the sea pump that stands mended', 'minutesToPump', 'the sea pump runs again'),
   ], { aspects: [runs] }),
   kind('lfrFeedPumps', 'Feedwater pumps', through(), [
     speed('speed', 'Mean speed'), flow('flow', 'Feedwater flow', kept), reading('running', 'Pumps running', 'count', 'count', 'hydraulic'),
@@ -273,7 +273,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   // Shares of the goal, which may be far over 1: grams in more than a thousand tonnes say nothing to anybody.
   kind('lfrLeadOxygen', 'Oxygen in the lead', { leadInlet: into('lead'), leadOutlet: outOf('lead') }, [
     ofGoal('oxygen', 'Oxygen in the lead, 1 is the goal', kept), ofGoal('shareOfLimit', 'Of the oxygen at which slag falls out'), ...[1, 2, 3, 4].map(one => ofGoal(`sensor${one}`, `Oxygen sensor ${one}`)), state('sensorsApart', 'Oxygen sensors disagree'),
-    state('dosersOn', 'Oxygen dosers on'), reading('oxideLeft', 'Lead oxide left in the dosers', 'mass', 'kg', 'hydraulic'), reading('slag', 'Loose slag in the lead', 'mass', 'kg', 'hydraulic'),
+    state('dosersOn', 'Oxygen dosers on'), reading('hoursSinceHydrogen', 'Hours since hydrogen last went through the lead; 0: it does now; 99: longer ago or never', 'count', 'count', 'hydraulic'), reading('oxideLeft', 'Lead oxide left in the dosers', 'mass', 'kg', 'hydraulic'), reading('slag', 'Loose slag in the lead', 'mass', 'kg', 'hydraulic'),
     order('dosersAutomatic', 'Oxygen dosers automatic'), demand('doserDemand', 'Oxygen dosing asked for', 'ratio', 'percent', { min: 0, max: 100 }, 'load'), order('hydrogen', 'Hydrogen through the lead'),
     fault('airLeak', 'Air gets into the lead'), fault('sensorDrifts', 'Oxygen sensor 1 is off'),
     ...sent('mendSeal', 'Have the seal found that lets air in, and mended', 'minutesToSeal', 'the seal is tight'), ...sent('changeSensor', 'Have the oxygen sensor changed that the other three disagree with', 'minutesToSensor', 'the oxygen sensor is changed'),

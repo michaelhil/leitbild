@@ -126,12 +126,15 @@ test('hydrogen from a leaking tube still rises and stands while the leak lasts, 
 
 test('an hour of hydrogen through the lead on the whole plant: no alarm, 1.2 % of hydrogen in the gas, and less than half of it an hour later', () => {
   const unit = operate()
-  unit.order('OX.hydrogen', true); unit.run(3_600)
+  unit.run(5); expect(unit.read('OX.hoursSinceHydrogen')).toBe(99)
+  unit.order('OX.hydrogen', true); unit.run(3_600); expect(unit.read('OX.hoursSinceHydrogen')).toBe(0)
   // With the lance on, 528 mol at 1.094 bar are passed by 0.249 mol/s: a factor e in 35 minutes. After an hour 1 - exp(-60 / 35.3) = 0.82 of 14,950 ppm: 12,200.
   within(unit.read('VESSEL.hydrogen'), 12_200, 1_200); expect(unit.alarms()).toEqual([])
   unit.order('OX.hydrogen', false); unit.run(3_600)
   // An hour of the bed alone, a factor e in 69 minutes: exp(-60 / 69) = 0.42 of it is left, 5,100 ppm.
   within(unit.read('VESSEL.hydrogen'), 5_100, 500); expect(unit.alarms()).toEqual([])
+  // The card counts the hours, so that nobody has to have been there: for ten of them hydrogen tells nothing of a tube.
+  within(unit.read('OX.hoursSinceHydrogen'), 1, 0.01)
 }, 120_000)
 
 // --- A relief tank that boils

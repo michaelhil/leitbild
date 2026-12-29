@@ -1,6 +1,6 @@
 import type { IsoTimestamp, SceneId } from '../../../../core/model/index.ts'
 import { savedStateRefusal, type PluginRuntimeEvent } from '../../../../simulation/protocol.ts'
-import { factsNow, factsOfStart, isShutDown, isStarting, leadState, partWasTooHot, procedureNow, startGoesOn, type Fact } from '../list.ts'
+import { factsNow, factsOfStart, isShutDown, isStarting, leadState, partWasTooHot, procedureNow, startGoesOn, tripIsDue, type Fact } from '../list.ts'
 import { afterTripProcedures, gasProcedure, gasProcedureAlarms, inletProcedure, inletProcedureAlarms, leadStates, outletProcedure, outletProcedureAlarms } from '../plant/after-trip.ts'
 import { createPerformance, createProtection, createRamps, createValueTable, type CompiledPlant, type PlantInstance, type PlantRuntime, type VariablePath } from '../plant-kit.ts'
 import { stepMs } from '../plant/graph.ts'
@@ -159,6 +159,8 @@ export const createLfrUnit = (config: { readonly plant: CompiledPlant; readonly 
     },
     procedure: () => {
       if (isShutDown(instance) || isStarting(instance)) return procedureNow(read, shutDownForH(), leadState(instance) === leadStates.between)
+      // At power with two or more lead pumps off the reactor is about to trip, and must be tripped by hand if it does not: the first step after a trip.
+      if (tripIsDue(read)) return afterTripProcedures.trip
       const stands = new Set(protection.snapshot().alarms.filter(alarm => alarm.active).map(alarm => String(alarm.ruleId)))
       // A start ends when the lead is hot, but its procedure goes on until a person asks for a load.
       return gasProcedureAlarms.some(id => stands.has(id)) ? gasProcedure : outletProcedureAlarms.some(id => stands.has(id)) ? outletProcedure : inletProcedureAlarms.some(id => stands.has(id)) ? inletProcedure : startGoesOn(instance) ? afterTripProcedures.start : undefined

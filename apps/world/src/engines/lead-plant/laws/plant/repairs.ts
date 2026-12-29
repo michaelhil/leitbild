@@ -80,14 +80,15 @@ export const repairs: ReadonlyArray<Repair> = [
   },
   {
     // One that stands alone, with power on its bus, has lost its motor. With both standing the intake is the likelier cause: then the people find two sound motors.
-    id: 'seaPump', order: 'SP.mendPump', left: 'SP.minutesToPump', minutes: 'pumpMendedMin', faults: ['SP.aFails'], back: 'sea-pump-runs',
+    id: 'seaPump', order: 'SP.mendPump', left: 'SP.minutesToPump', minutes: 'pumpMendedMin', faults: ['SP.aFails', 'SP.bFails'], back: 'sea-pump-runs',
     shows: read => ([['a', 'A'], ['b', 'B']] as const).some(([pump, bus]) => read(`SP.${pump}Stands`) === true && read(`BUS${bus}.energized`) === true),
     notNeeded: () => 'No sea pump stands while its bus has power: nothing says that a pump has failed',
   },
   {
-    id: 'condensatePump', order: 'CP.mendPump', left: 'CP.minutesToPump', minutes: 'pumpMendedMin', faults: ['CP.oneFails'], back: 'condensate-pump-runs',
-    shows: read => read('CP.oneStands') === true,
-    notNeeded: () => 'Condensate pump 1 does not stand while its bus has power: nothing says that it has failed',
+    id: 'condensatePump', order: 'CP.mendPump', left: 'CP.minutesToPump', minutes: 'pumpMendedMin', faults: ['CP.oneFails', 'CP.twoFails'], back: 'condensate-pump-runs',
+    shows: read => read('CP.oneStands') === true || read('CP.twoStands') === true,
+    // Pump 2 in reserve is not wanted: whether it has failed nobody can read, and the refusal must not tell.
+    notNeeded: () => 'No condensate pump that is wanted stands while its bus has power: nothing says that one has failed',
   },
   {
     // It fails unseen while nobody wants it. Wanted, by a low condensate level or by a person's hand, it stands, and that can be read.

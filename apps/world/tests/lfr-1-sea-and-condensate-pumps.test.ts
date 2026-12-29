@@ -14,10 +14,13 @@ type Unit = ReturnType<typeof operate>
 const repair = (id: typeof repairs[number]['id']) => repairs.find(one => one.id === id)!
 const mendS = 60 * valueOf('pumpMendedMin')
 
-test('each of the two pumps has an event with its way back, and people who can be sent to it', () => {
-  for (const [id, back, path] of [['sea-pump-stops', 'sea-pump-runs', 'SP.aFails'], ['condensate-pump-stops', 'condensate-pump-runs', 'CP.oneFails']] as const) {
-    expect(lfrEvents.find(event => event.id === id)).toMatchObject({ group: 'steam', back })
-    expect(eventOrders(() => false, id, '')).toEqual([{ path, value: true }] as never); expect(eventOrders(() => false, back, '')).toEqual([{ path, value: false }] as never)
+test('each of the four pumps has an event of its own, each pair one way back, and people who can be sent to it', () => {
+  for (const [back, both] of [['sea-pump-runs', [['sea-pump-stops', 'SP.aFails'], ['sea-pump-b-stops', 'SP.bFails']]], ['condensate-pump-runs', [['condensate-pump-stops', 'CP.oneFails'], ['condensate-pump-2-stops', 'CP.twoFails']]]] as const) {
+    for (const [id, path] of both) {
+      expect(lfrEvents.find(event => event.id === id)).toMatchObject({ group: 'steam', back })
+      expect(eventOrders(() => false, id, '')).toEqual([{ path, value: true }] as never)
+    }
+    expect(eventOrders(() => false, back, '')).toEqual(both.map(([, path]) => ({ path, value: false })) as never)
   }
   expect([repair('seaPump').order, repair('condensatePump').order, valueOf('pumpMendedMin')]).toEqual(['SP.mendPump', 'CP.mendPump', 60])
 })
@@ -66,7 +69,7 @@ test('condensate pump 1 fails: pump 2 starts by itself, the plant goes on as bef
   unit.run(5)
   const before = { mw: unit.read('TG.electricPower'), flow: unit.read('CP.flow'), level: unit.read('COND.level'), tank: unit.read('DEA.level') }
   expect([unit.read('CP.running'), unit.is('CP.oneStands')]).toEqual([1, false]); within(before.flow, valueOf('condensateFlowKgPerS'), 1.5)
-  expect(() => unit.order('CP.mendPump', true)).toThrow('Condensate pump 1 does not stand while its bus has power: nothing says that it has failed')
+  expect(() => unit.order('CP.mendPump', true)).toThrow('No condensate pump that is wanted stands while its bus has power: nothing says that one has failed')
   unit.order('CP.oneFails', true); unit.run(2)
   expect(unit.is('CP.oneStands')).toBe(true); expect(unit.alarms()).toEqual(['Condensate pump 1 stopped'])
   // Pump 1 stands after 5 s and pump 2 is at speed after 10 s. In between they pass less than the 43 kg/s that come: some 100 kg stay in the condenser, a quarter of a percent of its level.
@@ -119,3 +122,36 @@ test('with a pump failed the plant runs alike to the last bit twice, and from a 
   one.run(200); again.run(200)
   expect(again.save()).toEqual(one.save()); expect(one.save().physics.work.seaPump.leftS).toBeGreaterThan(0)
 })
+
+test('sea pump B fails as A does, and with both failed one after the other the turbine and the reactor trip; one mend brings both back', () => {
+  const unit = operate()
+  unit.order('SP.bFails', true); unit.run(1_200)
+  // The two are alike, so it stands as with A alone: half the sea water, and 7.4 to 7.7 kPa by the same reckoning.
+  expect([unit.read('SP.running'), unit.is('SP.aStands'), unit.is('SP.bStands')]).toEqual([1, false, true]); within(unit.read('COND.pressure'), 7_550, 350)
+  expect(unit.is('CORE.tripOrder')).toBe(false); expect(unit.alarms()).toEqual(['Sea pump B stopped'])
+  unit.order('SP.aFails', true); unit.run(300)
+  expect(unit.read('SP.running')).toBe(0); expect(unit.is('CORE.tripOrder')).toBe(true)
+  unit.order('SP.mendPump', true); unit.run(mendS + 30)
+  expect([unit.is('SP.aFails'), unit.is('SP.bFails'), unit.read('SP.running')]).toEqual([false, false, 2])
+}, 120_000)
+
+test('condensate pump 2 fails unseen in reserve, and nobody is told; when pump 1 fails too no condensate flows, its alarm comes, and one mend brings both back', () => {
+  const unit = operate()
+  unit.run(5); unit.order('CP.twoFails', true); unit.run(600)
+  expect([unit.read('CP.running'), unit.is('CP.twoStands')]).toEqual([1, false]); expect(unit.alarms()).toEqual([])
+  expect(() => unit.order('CP.mendPump', true)).toThrow('No condensate pump that is wanted stands while its bus has power: nothing says that one has failed')
+  unit.order('CP.oneFails', true); unit.run(20)
+  expect([unit.read('CP.running'), unit.is('CP.oneStands'), unit.is('CP.twoStands'), unit.read('CP.flow')]).toEqual([0, true, true, 0])
+  expect(unit.alarms()).toContain('Condensate pump 1 stopped'); expect(unit.alarms()).toContain('Condensate pump 2 does not run')
+  unit.order('CP.mendPump', true); unit.run(mendS + 30)
+  expect([unit.is('CP.oneFails'), unit.is('CP.twoFails'), unit.is('CP.oneStands'), unit.is('CP.twoStands')]).toEqual([false, false, false, false]); expect(unit.read('CP.running')).toBeGreaterThan(0)
+}, 120_000)
+
+test('pump 2 that fails while both run comes to a stand and is wanted no more: no alarm of it', () => {
+  const unit = operate(), seen = new Set<string>()
+  // Mended, pump 1 runs again and pump 2 runs on beside it, at full load.
+  unit.run(5); unit.order('CP.oneFails', true); unit.run(60); unit.order('CP.mendPump', true); unit.run(mendS + 30)
+  expect(unit.read('CP.running')).toBe(2)
+  unit.order('CP.twoFails', true); unit.run(300, () => { for (const title of unit.alarms()) seen.add(title) })
+  expect(unit.read('CP.running')).toBe(1); expect([...seen]).toEqual([])
+}, 120_000)
