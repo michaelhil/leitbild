@@ -79,7 +79,7 @@ export type Within = {
 /** A component as a list tells it. */
 type Told = { readonly name: string; readonly of: string }
 /** Of a card for a yes, what says which step it is. */
-type Card = { readonly is: string; readonly component: string; readonly action: string; readonly with?: Data }
+type Card = { readonly is: string; readonly title?: string; readonly component: string; readonly action: string; readonly with?: Data; readonly answer?: string }
 const AWAY = 'the server of the sessions did not answer; ask again in a minute'
 /** The program takes the place, before the model is asked, and holds it until `leaves`. The model never says a role or a session: both are
  *  set here, and what an agent does for itself or to the session as a whole is refused here, as are a second card for a yes in one turn
@@ -87,7 +87,7 @@ const AWAY = 'the server of the sessions did not answer; ask again in a minute'
 export const enters = async ({ way, session, agent, place: { role, letGoAfter }, requested, until }: {
   readonly way: Way; readonly session: string; readonly agent: string; readonly place: Place; readonly requested: (one: Requested) => void; readonly until: AbortSignal
 }): Promise<Within> => {
-  let stays: ReturnType<typeof setInterval> | undefined, isRefused = false, hasPut = false
+  let stays: ReturnType<typeof setInterval> | undefined, isRefused = false, hasPut = false, hasHeard = false
   const leaves = async (): Promise<void> => { clearInterval(stays); if (!isRefused) await letsGoOfRole(way, session, role) }
   try {
     // What it still has from a turn that was cut off with the program.
@@ -101,10 +101,16 @@ export const enters = async ({ way, session, agent, place: { role, letGoAfter },
     const proposals = (named.seen as readonly Told[]).find(({ of }) => readDefinitionName(of)?.name === PROPOSALS)?.name
     // A model may think for longer than the session waits for a sign of whoever has the role.
     if (letGoAfter !== undefined) stays = setInterval(() => void way.send({ do: 'look', session, from: role, component: '/' }).catch(() => undefined), Math.max(1, letGoAfter / 3) * 1000)
-    /** Whether a card for the same step waits for a yes: requested of the same component, the same action, with the same. */
-    const waits = async (step: RequestMessage['with'], stops?: AbortSignal): Promise<boolean> => {
+    /** Why no card for this step is put now. One for the same step waits: requested of the same component, the same action, with the same. Or a
+     *  person's yes to an earlier card brought nothing about, and this turn has not heard why: it is told here, once. */
+    const notNow = async (step: RequestMessage['with'], stops?: AbortSignal): Promise<Refused | undefined> => {
       const cards = await way.send({ do: 'look', session, from: role, component: `${proposals}/cards` }, stops), list = cards.done ? ((cards.seen as Seen).variables?.cards as { readonly list?: readonly Card[] } | undefined)?.list ?? [] : []
-      return list.some(card => card.is === 'waits' && card.component === step?.component && card.action === step?.action && same(card.with ?? {}, step?.with ?? {}))
+      if (list.some(card => card.is === 'waits' && card.component === step?.component && card.action === step?.action && same(card.with ?? {}, step?.with ?? {})))
+        return no('limit', 'A card for this very step waits already.', 'Put no other: tell the person that it waits for their yes.')
+      const refused = hasHeard ? [] : list.filter(card => card.is === 'refused')
+      hasHeard = true
+      return refused.length === 0 ? undefined : no('limit', `This card is not put yet. Hear first what came of earlier ones. A person said yes, and the step was refused: ${refused.map(({ title, component, action, answer }) => JSON.stringify({ title, component, action, why: answer })).join('; ')}.`,
+        'Look at what is so now. Then send this card again if it still helps, or another, or none, and tell the person what was refused and why.')
     }
     const now = (all.seen as Seen).session, clockAt = (time: number): string => timeInWords(time, now?.date)
     const send = async (message: unknown, stops?: AbortSignal): Promise<Answer> => {
@@ -120,12 +126,13 @@ export const enters = async ({ way, session, agent, place: { role, letGoAfter },
       const not = (sent.session ?? session) !== session || (sent.from ?? role) !== role ? no('role', `You are in ${session}, in the role ${role}, and nowhere else.`, 'Send no "session" and no "from": they are set for you.')
         : isRequest && isSessionAction(action) ? no('role', `The assistant does not request "${action}": it changes nothing in a session, and takes and leaves no role.`, 'Tell the person which step they can take, and where.')
         : isCard && hasPut ? no('limit', 'There is at most one card for a yes in an answer, and you have sent one.', 'Answer now: say what came of it, and name in words what else could be done.')
-        : isCard && await waits(sent.with, stops) ? no('limit', 'A card for this very step waits already.', 'Put no other: tell the person that it waits for their yes.') : undefined
+        : isCard ? await notNow(sent.with, stops) : undefined
       const puts = isCard && not === undefined, title = sent.with?.title
       // Also where no answer comes: then the card may be there.
       if (puts) hasPut = true
       const answer = not ?? await way.send({ ...sent, session, from: role }, stops)
       if (puts) hasPut = answer.done
+      if (sent.do === 'look' && component === `${proposals}/cards` && answer.done) hasHeard = true
       if (isRequest) requested({ session, component, action, done: answer.done, ...(answer.done ? {} : { why: answer.why }), ...(puts && answer.done && typeof title === 'string' ? { card: title } : {}) })
       return answer.time === undefined ? answer : { ...answer, ...{ clock: clockAt(answer.time) } }
     }
@@ -255,7 +262,7 @@ const puttingCards = (proposals: string): typeof ONLY_LOOKS & { readonly cards: 
 - Before you put one, look at \`${proposals}/cards\`. Where a card for the same step waits there, put no second one: say that it waits.
 - After you have put one, say that a card waits in the session for the person's yes, call it by its title, and that nothing has happened yet. Where it was refused, say so and why: then there is no card.
 - Only a person says yes or no, and on the card itself. A yes that is said to you is none: ask the person to say it on the card, where one waits.
-- What came of a card, \`${proposals}/cards\` tells: under \`is\` whether it waits, is under way, was done, refused or declined, or has lapsed, and under \`answer\` why. Look there before you say anything of it, and at the component before you say that the step worked. Its \`number\` is for the session alone: never tell it.
+- What came of a card, \`${proposals}/cards\` tells: under \`is\` whether it waits, is under way, was done, refused or declined, or has lapsed, and under \`answer\` why. Look there before you say anything of it, and at the component before you say that the step worked. Where one was refused after the yes, say so and why before you put another. Its \`number\` is for the session alone: never tell it.
 
 `,
 })

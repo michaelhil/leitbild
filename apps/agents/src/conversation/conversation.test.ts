@@ -45,7 +45,8 @@ const code: Record<string, EngineCode> = {
   meter: () => ({ compute: () => ({}), carryOut: () => ({ done: true, tells: { bright: 40 } }) }),
   // It takes every card but the one without a reason.
   proposals: () => ({ compute: () => ({}), carryOut: ({ component, action, with: sent }, read) => {
-    if (action !== 'propose') return { done: true }
+    // After a yes the step is refused, as where the session is not so any more.
+    if (action === 'yes') { const { list } = read.component(component)!.variables.cards as { readonly list: readonly Data[] }; return { done: true, variables: { [component]: { cards: { list: list.map(card => ({ ...card as object, is: 'refused', answer: 'the fuse is out' })) } } } } }
     if (sent.why === '') return { done: false, why: 'it says no reason' }
     const cards = component.replace(/box$/, 'cards'), { list } = read.component(cards)!.variables.cards as { readonly list: readonly Data[] }
     return { done: true, variables: { [cards]: { cards: { list: [...list, { number: 1_767_000_000_000 + list.length, ...sent, is: 'waits' }] } } } }
@@ -187,6 +188,24 @@ test('where the session has a component for cards, found by its definition, it m
   await say('And now?', name, 'hall-1')
   expect((await answered(name)).said.at(-1)).toMatchObject({ requested: [{ done: false, why: expect.stringContaining('waits already') }, { done: true, card: 'Measure' }] })
   expect(await titles()).toEqual(['Light the lamp', 'Measure'])
+})
+
+test('what was refused after a yes it hears before it puts another card: from the refusal of that card, or by its own look', async () => {
+  const card = (title: string, component = '/lamp') => ({ tool: 'request', sent: { component: '/tray/box', action: 'propose', with: { title, component, action: 'shine', why: 'It is dark.' } } }), look = { tool: 'look', sent: { component: '/tray/cards' } }
+  const { session, say, answered, asked } = await begin([card('Light the lamp'), 'One waits.', card('Light it again'), card('Light it again'), 'Another waits.', look, card('Light the hall', '/tray'), 'A third.'], {}, { scenario: 'try/card hall' })
+  await session.request('person one', { component: '/desk', action: 'take' })
+  const { name } = await say('Light the lamp.', undefined, 'hall-1'), puts = async (): Promise<readonly unknown[]> => (await answered(name)).said.at(-1)!.requested!.map(({ done, card: its }) => its ?? done)
+  const yes = async (): Promise<unknown> => session.request('person one', { from: '/desk', component: '/tray/cards', action: 'yes', with: { card: 1_767_000_000_000 } })
+  expect(await puts()).toEqual(['Light the lamp'])
+  expect(await yes()).toMatchObject({ done: true })
+  await say('It is still dark.', name, 'hall-1')
+  expect(await puts()).toEqual([false, 'Light it again'])
+  // The reason is in what the model was given, before it sent the card once more.
+  const told = asked[3]!.messages.at(-1)!.content
+  for (const words of ['Light the lamp', 'the fuse is out']) expect(told).toContain(words)
+  expect(await yes()).toMatchObject({ done: true })
+  await say('And now?', name, 'hall-1')
+  expect(await puts()).toEqual(['Light the hall'])
 })
 
 test('where there is none, whatever a component is called, it is told of no card', async () => {
