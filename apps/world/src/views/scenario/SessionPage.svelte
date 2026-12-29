@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Inside, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import Find from '../Find.svelte'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, otherViews } from '../visuals.ts'
+  import { lineInWords, otherViews, visualOf } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AskAI from './AskAI.svelte'
@@ -26,6 +26,8 @@
   import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
   import { insideFrom, insideOf } from './inside.ts'
+  import { COLUMN, type Choice, choicesIn, frontOf, isLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
+  import LargePanels from './LargePanels.svelte'
   import Legend from './Legend.svelte'
   import OwnSession from './OwnSession.svelte'
   import PanelOf from './PanelOf.svelte'
@@ -33,7 +35,7 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { type Panel, type ToChange, calledIn, definitionOf, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type Panel, type ToChange, calledIn, definitionOf, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -51,7 +53,7 @@
   /** What came while the page was open, the newest first; and how a role was lost, as the session said it. */
   let came = $state.raw<readonly string[]>([]), gone = $state<string>()
   let near = $state.raw<readonly Watch[]>([]), away = $state(false), isOver = false
-  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), place = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
+  let said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string | undefined>(untrack(() => component)), told = $state(0), mapAt = $state<HTMLElement>(), drawn = $state.raw<ScenarioMap>(), change = $state.raw<ToChange>(), about = $state.raw<SessionForm>(), scenario = $state<string>(), me = $state<string>()
 
   const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about), shown = $derived(onMap(all, definitions, time))
@@ -59,13 +61,23 @@
   const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
-  const order = $derived(orderOf(own.filter(({ visual }) => visual.wide !== true), new Set(watches.map(({ from }) => from)), came, all, definitions))
+  const order = $derived(orderOf(own.filter(({ visual }) => !isLarge(visual)), new Set(watches.map(({ from }) => from)), came, all, definitions))
   /** The panels that are drawn: one that is folded with others is not. */
   const open = $derived(own.filter(panel => !order.folded.some(({ each }) => each.some(one => one.panel === panel)))), stands = $derived(open.some(({ held, visual }) => held.name === card?.name || (visual.opens === 'once' && visual.code === panel?.visual.code)))
   /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
   const wanted = $derived((void told, JSON.stringify(unheard(own, watches))))
-  const across = $derived([...own, ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => visual.wide === true))
   const hasRole = (role: string): boolean => watches.some(each => each.from === role)
+  /** The large panels, those of this agent's roles first: they stand in one place, one in front. `fronts`: what was asked for there, the last first. */
+  const large = $derived((void told, [...own.filter(({ held }) => hasRole(held.name)), ...own.filter(({ held }) => !hasRole(held.name)), ...(panel === undefined || stands ? [] : [panel])].filter(({ visual }) => isLarge(visual))))
+  let fronts = $state.raw<readonly string[]>([]), width = $state(innerWidth), isFolded = $state<string>(), page = $state<HTMLElement>()
+  const isNarrow = $derived(width <= NARROW), front = $derived(frontOf(large.map(({ held }) => held.name), fronts, width)), inFront = $derived(large.find(({ held }) => held.name === front))
+  const remembers = choicesIn(() => localStorage)
+  let choices = $state.raw(remembers.all())
+  const choice = $derived(choices[rememberedAs(inFront?.held.of)]), place = $derived(placeOf(inFront?.visual ?? {}, width, choice, inFront !== undefined && !own.includes(inFront)))
+  /** Only while the one is in front that was there when it was folded: whatever comes in front is seen. */
+  const folded = $derived(isFolded !== undefined && isFolded === front), share = $derived(shareOf(place, width, choice)), hasBar = $derived(large.length > 0 || isNarrow), rooms = $derived(roomsOf(hasBar ? place : undefined, share, folded, width))
+  const toFront = (name: string): void => { fronts = [name, ...fronts.filter(one => one !== name)].slice(0, 20) }
+  const chooses = (next: Choice): void => { const of = rememberedAs(inFront?.held.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
   const forAIs = $derived((void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
@@ -84,7 +96,7 @@
   let sought = $state.raw<{ readonly name: string; readonly at: { readonly lon: number; readonly lat: number } }>()
   const toMap = (name: string): (() => void) | undefined => {
     const held = all.get(name), at = held === undefined || held.role !== undefined ? undefined : opensOver(held, all, definitions, NEAR)
-    return at === undefined || drawn === undefined ? undefined : () => { sought = { name, at }; drawn?.opensAt(at) }
+    return at === undefined || drawn === undefined ? undefined : () => { if (hasBar && place === 'alone') isFolded = front; sought = { name, at }; drawn?.opensAt(at) }
   }
   /** The components that were opened here since the session began. */
   let opened = $state.raw<ReadonlySet<string>>(new Set())
@@ -94,7 +106,11 @@
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
-      return role === undefined ? { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' } : inLabels(await session.request(role, component, action, sent), component, action, all, definitions)
+      if (role === undefined) return { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' }
+      const answer = await session.request(role, component, action, sent)
+      // What this agent opened itself comes in front, and not what another did.
+      if (answer.done && action === 'take in' && typeof sent?.name === 'string') toFront(`${component === '/' ? '' : component}/${sent.name}`)
+      return inLabels(answer, component, action, all, definitions)
     },
     hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
     choose: component => { chosen = component }, toMap, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
@@ -114,11 +130,24 @@
     if (sender !== undefined && to !== undefined && isGoalOf(sender, to, definitionOf(to, definitions))) pressed = { name }
     else chosen = name
   }
-  $effect(() => { const now = chosen; untrack(() => { pressed = undefined; if (now !== undefined) reach.opens(now) }) })
+  $effect(() => { const now = chosen; untrack(() => {
+    pressed = undefined
+    if (now === undefined) return
+    reach.opens(now)
+    const isIts = large.some(({ held }) => held.name === now)
+    toFront(isIts ? now : COLUMN)
+    if (isIts || isNarrow) isFolded = undefined
+  }) })
+  /** What a shelf in the chosen component offers first and is shown large, as the overview of a plant: opened from its card. */
+  const firsts = $derived((void told, card === undefined ? [] : firstsIn(card, all, definitions))), first = $derived(firsts.find(({ shelf, offer, open }) => isLarge(visualOf(definitions.get(offer.of), 'panel') ?? {}) && (open !== undefined || reach.may(shelf, 'take in'))))
+  $effect(() => { for (const { offer } of firsts) learn(offer.of) })
+  const openFirst = async (): Promise<void> => {
+    if (first?.open !== undefined) { toFront(first.open); isFolded = undefined } else if (first !== undefined) said = await reach.request(first.shelf, 'take in', { name: first.name, of: first.offer.of })
+  }
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
   /** Whatever chose a component, its card is seen: a list may lie far below it. */
   let cardAt = $state<HTMLElement>()
-  $effect(() => { void chosen; const top = cardAt?.getBoundingClientRect().top, around = cardAt?.closest('aside')?.getBoundingClientRect(); if (top !== undefined && around !== undefined && (top < around.top || top > around.bottom - 80)) cardAt?.scrollIntoView({ block: 'start' }) })
+  $effect(() => { void chosen; void tick().then(() => { const top = cardAt?.getBoundingClientRect().top, around = cardAt?.closest('aside')?.getBoundingClientRect(); if (top !== undefined && around !== undefined && (top < around.top || top > around.bottom - 80)) cardAt?.scrollIntoView({ block: 'start' }) }) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -212,8 +241,8 @@
 
   $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
   $effect(() => {
-    if (place === undefined) return
-    const made = createScenarioMap({ element: place, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
+    if (mapAt === undefined) return
+    const made = createScenarioMap({ element: mapAt, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
     drawn = made
     return () => { drawn = undefined; made.end() }
   })
@@ -266,8 +295,10 @@
   })
 </script>
 
-<div class="page" class:has-across={across.length > 0}>
-  <aside>
+<svelte:window bind:innerWidth={width} />
+
+<div class="page" class:covered={hasBar && place === 'alone' && !folded} style:grid-template-rows={rooms.rows} style:grid-template-columns={rooms.columns} bind:this={page}>
+  <aside hidden={isNarrow && (folded || front !== COLUMN)}>
     <header>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
       {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
@@ -285,7 +316,7 @@
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
     {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || panel?.visual.wide === true} {linesAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && isLarge(panel.visual))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} {linesAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -317,24 +348,24 @@
       </section>
     {/if}
   </aside>
-  <div class="ground"><div class="map" class:dark={ground.isDark} bind:this={place}></div>
+  <div class="ground" inert={hasBar && place === 'alone' && !folded}><div class="map" class:dark={ground.isDark} bind:this={mapAt}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={signsOn(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
-  {#if across.length > 0}<div class="across">{#each across as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named />{/each}</div>{/if}
+  {#if hasBar}<LargePanels panels={large} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
+    address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}
 </div>
 
 <style>
-  .page { display: grid; grid-template: minmax(0, 1fr) / 360px minmax(0, 1fr); height: 100dvh; } .has-across { grid-template-rows: minmax(0, 1fr) minmax(0, 45%); }
-  aside { display: grid; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
+  .page { position: relative; display: grid; height: 100dvh; }
+  aside { display: grid; grid-area: 1 / 1 / -1 / 2; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
-  .ground { position: relative; display: grid; min-height: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
+  aside[hidden] { display: none; }
+  .ground { position: relative; z-index: 0; display: grid; grid-area: 1 / 2; min-height: 0; min-width: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
-  .across { display: grid; align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-top: 1px solid var(--edge); background: var(--panel); }
   @media (max-width: 760px) {
-    .page { grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr); } .has-across { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
-    .ground { grid-row: 1; } aside { grid-row: auto; border-right: 0; border-top: 1px solid var(--edge); } .has-across .across { grid-row: 2; }
+    .ground { grid-area: 1 / 1; } .covered .ground { grid-row: 1 / -1; } aside { position: relative; z-index: 1; grid-area: 3 / 1; border-right: 0; }
   }
 </style>

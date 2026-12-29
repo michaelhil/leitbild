@@ -197,6 +197,12 @@ export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>,
 export type Offer = { readonly of: string; readonly label: string }
 export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
   ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
+/** What each shelf in a component offers first, the name it is taken in with, and its component where it is open already. */
+export type First = { readonly shelf: string; readonly offer: Offer; readonly name: string; readonly open: string | undefined }
+export const firstsIn = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly First[] => held.contains.flatMap(shelf => {
+  const its = all.get(shelf), offer = offersOf(its, definitions)[0]
+  return its === undefined || offer === undefined ? [] : [{ shelf, offer, name: offer.of.slice(offer.of.lastIndexOf('/') + 1), open: inside(its, all).find(({ of }) => of?.replace(/#\d+$/, '') === offer.of)?.name }]
+})
 /** The components in one, in the order they were taken in. */
 export const inside = (held: Held, all: ReadonlyMap<string, Held>): readonly Held[] => held.contains.flatMap(name => all.get(name) ?? [])
 /** The component that this one was taken into. */

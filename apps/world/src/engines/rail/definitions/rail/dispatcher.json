@@ -4,5 +4,5 @@
   "means": "The desk from which the trains of a line are directed, for one at a time. It sees the line and what is known of its trains there: in which section each is, and never exactly where or how fast. While nobody has it, routes are set by themselves; those that are set stay when it is taken.",
   "parameters": {"label": {"is": "Train dispatcher", "means": "what it is called where it is shown"}},
   "role": {"for": ["person", "ai"], "sees": ["."], "requests": ["."], "at most": 1, "when left": {"it": "let go", "after": 30}},
-  "visuals": {"text": {"shows": {"label": "label"}}, "panel": {"code": "dispatcher", "wide": true}}
+  "visuals": {"text": {"shows": {"label": "label"}}, "panel": {"code": "dispatcher", "wide": "across"}}
 }
