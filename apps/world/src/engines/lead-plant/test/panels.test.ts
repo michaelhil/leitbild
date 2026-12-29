@@ -20,7 +20,8 @@ import { betweenIn, betweenWords, DASH, hoursIn, limitsWords as betweenLimits, w
 import { askedOf, fittingIn, GROUPS, hoursKept, limitsWords, numbered, offered, offeredAt, orderedIn, protectionIn, sendsInOrder, setWords, switched, unitNow, wordOf, workWords } from '../panels/lead-controls.ts'
 import { EVENT_GROUPS, happenedIn } from '../panels/lead-events.ts'
 import { type Became, becameOf, NO_READING, partsIn, standsWords, unitOf } from '../panels/lead-read.ts'
-import { NOTHING_FIRST, safetyIn, STATUSES } from '../panels/lead-safety.ts'
+import { STATUSES } from '../../safety-status.ts'
+import { NOTHING_FIRST, safetyIn } from '../panels/lead-safety.ts'
 import { actionOf, ordersOf } from '../words.ts'
 import { alone, start, store, thirdDay } from './definitions.ts'
 
