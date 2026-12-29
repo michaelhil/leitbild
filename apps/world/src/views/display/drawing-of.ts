@@ -5,10 +5,11 @@ import { itemText } from '../../features/displays/topology/layout.ts'
 import { type FlowDrawing, flowDrawing } from '../../ui/embed/vignette/flow-symbols.ts'
 import { isDifference, numberByUnit, numberIn, signOf } from './kelvin.ts'
 import { sectionOf } from './messages.ts'
-import type { Drawn } from './readings.ts'
+import { type Drawn, nothingAt } from './readings.ts'
 
-/** Today's drawing code writes "?" for what is not set, and "RUN ?/2" for a group of which one is not. Here it is said as everywhere else. */
-const said = (text: string): string => (/\?\/\d+$/.test(text) ? 'not set' : text.replace(/(^|\s)\?$/, '$1not set'))
+/** Today's drawing code writes "?" for what is not set, and "RUN ?/2" for a group of which one is not. Here it is said as everywhere else.
+ *  `nothing`: what is said instead, for a reading that is a number. */
+const said = (text: string, nothing = 'not set'): string => (/\?\/\d+$/.test(text) ? 'not set' : text.replace(/(^|\s)\?$/, `$1${nothing}`))
 
 export const drawingOf = (drawn: Drawn, readings: readonly Observation[]): FlowDrawing => {
   const drawing = flowDrawing(sectionOf(drawn), readings, [], false)
@@ -18,6 +19,7 @@ export const drawingOf = (drawn: Drawn, readings: readonly Observation[]): FlowD
   const read = new Map(readings.map(({ ref, value }) => [ref, value]))
   /** The readings of an item, each as it is read now: of those that are read in turn the widest whose flag holds, else the first. */
   const reads = new Map(drawn.nodes.map(({ id, bindings }) => [id, itemText(bindings).readings.map(turn => turn.findLast((one, i) => i > 0 && one.while !== undefined && read.get(one.while) === true) ?? turn[0])]))
+  const nothing = (id: string, nth: number): string | undefined => { const one = reads.get(id)?.[nth]; return one && nothingAt(one) }
   /** Today's code writes a number by its unit. Where the display says how many digits it has, it is written with those. */
   const counted = (id: string, nth: number, text: string): string => {
     const one = reads.get(id)?.[nth], value = one && read.get(one.ref)
@@ -28,11 +30,11 @@ export const drawingOf = (drawn: Drawn, readings: readonly Observation[]): FlowD
   /** A title is the name, what the item says of itself, and last its readings. */
   const titled = <T extends { readonly id: string; readonly title: string }>(one: T): T => {
     const parts = one.title.split(' · '), before = parts.length - (differ.get(one.id)?.length ?? 0)
-    return { ...one, title: parts.map((part, i) => (i === 0 ? part : counted(one.id, i - before, signed(one.id, i - before, said(part))))).join(' · ') }
+    return { ...one, title: parts.map((part, i) => (i === 0 ? part : counted(one.id, i - before, signed(one.id, i - before, said(part, nothing(one.id, i - before)))))).join(' · ') }
   }
   const lined = ({ id, lines }: FlowDrawing['texts'][number]) => {
     let nth = -1
-    return lines.map(line => (line.kind === 'reading' ? { ...line, text: (nth += 1, counted(id, nth, signed(id, nth, said(line.text)))) } : line.kind === 'word' ? { ...line, text: said(line.text) } : line))
+    return lines.map(line => (line.kind === 'reading' ? { ...line, text: (nth += 1, counted(id, nth, signed(id, nth, said(line.text, nothing(id, nth))))) } : line.kind === 'word' ? { ...line, text: said(line.text) } : line))
   }
   return {
     ...drawing, devices: drawing.devices.map(titled), vessels: drawing.vessels.map(titled), buses: drawing.buses.map(titled),

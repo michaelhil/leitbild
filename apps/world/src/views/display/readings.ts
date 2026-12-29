@@ -37,6 +37,11 @@ type Binding = Drawn['nodes'][number]['bindings'][number]
 /** A value that a display writes in a row, from its property `values`. `traced`: with how it ran in the last ten minutes, from before the display was opened as far as a log keeps it. */
 export type Row = Pick<Binding, 'ref' | 'unit' | 'quantity' | 'states' | 'decades'> & ReadAs & { readonly label: string; readonly traced?: true; readonly limits?: readonly { readonly at: number; readonly says: string }[] }
 
+/** What stands where there is nothing to read. A number that is measured or worked out has no reading, as where its instrument is silent; a person
+ *  would read "not set" as something they forgot to set. A state, an hour, or how long something lasts is not set, as in every other view. */
+export const nothingAt = ({ quantity, states, turns }: Pick<Binding, 'quantity' | 'states'> & ReadAs): string =>
+  (quantity === 'state' || quantity === 'time' || quantity === 'duration' || states !== undefined || turns !== undefined ? 'not set' : 'no reading')
+
 /** The rows that the property `values` of a display holds. */
 export const rowsOf = (values: Data | undefined): readonly Row[] => (values as { readonly list?: readonly Row[] } | undefined)?.list ?? []
 /** One of the lists of values of a display that follows how its plant stands: `when` names a reading of the plant, true or false, and the

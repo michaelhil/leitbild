@@ -31,6 +31,9 @@ test('a row is written with the digits it says, and else by its unit; its limits
   expect(await said(1, 4.2, { limits: [{ at: 3.5, says: 'low below' }] })).toBe('Feedwater 4.2 kg/s low below 3.5')
   // Pascals are read in kilopascals, and a temperature in degrees Celsius: the digits are those of what is written.
   expect(await said(2, 7534, { unit: 'Pa', quantity: 'pressure' })).toBe('Feedwater 7.53 kPa')
+  // An instrument that is silent has no reading; a state, or since when something is so, is not set.
+  const silent = (more: Partial<Row>) => rowsDrawn([{ ...FLOW, ...more }], plant({}))
+  expect([await silent({}), await silent({ quantity: 'state', unit: '' }), await silent({ turns: {} }), await silent({ quantity: 'time', unit: 's' })]).toEqual(['Feedwater no reading', 'Feedwater not set', 'Feedwater not set', 'Feedwater not set'])
   expect(await said(0, 673.15, { unit: 'degC', quantity: 'temperature' })).toBe('Feedwater 400 °C')
   expect(readingsOf(undefined, [withDigits(FLOW, 0)], '/plant', plant({ flow: 4.2 }), 1)).toEqual(readingsOf(undefined, [FLOW], '/plant', plant({ flow: 4.2 }), 1))
 })
@@ -44,7 +47,7 @@ test('a variable in a drawing is written with the digits it says, in its box and
   }
   expect(drawn(undefined)).toEqual(['LVL 55.0 %', '4 kg/s', 'LVL 55.0 % · 4 kg/s'])
   expect(drawn(1)).toEqual(['LVL 55.0 %', '4.2 kg/s', 'LVL 55.0 % · 4.2 kg/s'])
-  expect(drawn(1, {}, { level: 55 })).toEqual(['LVL 55.0 %', 'not set', 'LVL 55.0 % · not set'])
+  expect(drawn(1, {}, { level: 55 })).toEqual(['LVL 55.0 %', 'no reading', 'LVL 55.0 % · no reading'])
   expect(drawn(2, { ref: 'pump.change', unit: 'degC', quantity: 'temperature-difference' })[1]).toEndWith('-2.54 K')
 })
 
