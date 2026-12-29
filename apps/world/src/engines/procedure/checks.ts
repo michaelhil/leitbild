@@ -23,6 +23,8 @@ const unreadIn = (read: Read, one: Here): string => {
   const all = allChecks(read, one.name).filter(check => unreadOf(check) !== undefined)
   return all.length === 0 ? '' : ` (${all.map(check => `${check.parameters.label as string}, ${unreadOf(check)}`).join('; ')})`
 }
+/** What the refusal of a confirming begins with where something is open; the page knows it by these words. */
+export const OPEN = 'something is open: '
 /** What of this is not met, in words: of several that count as one and are met, nothing. */
 export const openIn = (read: Read, name: string): readonly string[] => inside(read, name).flatMap(one =>
   (one.variables.met === 'yes' ? [] : isGroup(one) && one.parameters['one is enough'] !== true ? openIn(read, one.name) : [`${one.variables.met as string}: ${one.parameters.label as string}${unreadIn(read, one)}`]))

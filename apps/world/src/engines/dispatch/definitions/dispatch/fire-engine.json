@@ -15,6 +15,6 @@
     "blue lights": { "means": "Whether it has blue lights", "is": true, "known": { "class": "decided" } }
   },
   "visuals": {
-    "3d": { "size": [8.3, 2.55, 3.15], "colour": "#1f6f8b", "seat": { "ahead": 2.95, "right": -0.61, "up": 2.4 }, "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } }
+    "3d": { "size": [8.3, 2.55, 3.15], "colour": "#1f6f8b", "seat": { "ahead": 2.95, "right": -0.61, "up": 2.4 }, "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to", "near": "near" } }
   }
 }

@@ -7,7 +7,7 @@ import { render } from 'svelte/server'
 import { type Definition, definitionOver, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import { inLabels } from '../../../views/scenario/words.ts'
-import { noteOf, noting, takenBack } from '../notes.ts'
+import { checkedOf, noteOf, noting, takenBack } from '../notes.ts'
 import { type Contact, saidByDispatch } from '../seen.ts'
 import { people, start } from './tried.ts'
 
@@ -22,13 +22,15 @@ test('the card of a call and of a unit show what was done by what is so now, and
     const { default: Panel } = await import(`../panels/${panel}.svelte`) as { default: Parameters<typeof render>[0] }, all = new Map<string, Held>(), definitions = new Map<string, Definition>()
     for (const one of [DISPATCH, CALL, AMB]) { const { contains: _, ...own } = (await look(one)).seen as unknown as Seen; all.set(one, { ...own, name: one, contains: [] }); definitions.set(own.of!, whole(own.of!)) }
     const nothing = (): void => undefined
-    return render(Panel, { props: { held: all.get(name), all, definitions, definition: undefined, visual: {}, follows: {}, lines: [], time: 0, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }), hold: nothing, choose: nothing, isOpened: () => false, opens: nothing } as never }).body
+    return render(Panel, { props: { held: all.get(name), all, definitions, definition: undefined, visual: {}, follows: {}, lines: [], time: 0, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }), tries: async () => ({ done: true }), hold: nothing, choose: nothing, isOpened: () => false, opens: nothing } as never }).body
   }
   expect(await drawn('call', CALL)).not.toContain('On the way: ')
   expect(await act(CALL, 'send', { units: [AMB] })).toMatchObject({ done: true })
   const sent = await drawn('call', CALL)
   expect(sent).toContain('On the way: A4')
-  expect(await drawn('unit', AMB)).toContain('Last order: send')
+  const unit = await drawn('unit', AMB)
+  expect(unit).toContain('Last order: send')
+  expect(unit).toMatch(/there in \d+ (s|min)/); expect(unit).toContain('Check it first')
   const desk = await drawn('desk', DISPATCH)
   expect(desk).toContain('How it went so far'); expect(desk).toMatch(/1 call: 0 reached in time, 1 still waits/)
   expect(await act(CALL, 'close', {})).toMatchObject({ done: true })
@@ -60,6 +62,10 @@ test('a card never says what a request changed; that an order changed nothing it
   expect(said.slice(-2)).toEqual(['', ''])
   // However the page words a change, also one with nothing that a few words say, and one passed on.
   for (const told of ['Now: does “closed” (was “waits”). Changed too: would send.', 'Changed: would send.', 'It would change: would send.', 'Passed on as send. Now: does “closed”.', 'Passed on as send. Changed: would send.']) expect(noteOf({ done: true, told })).toBe('')
+  // An order that was only tried says what it comes to, or why it would be refused.
+  expect(checkedOf({ done: true, told: 'A4 would be at Tistedal fall in 6 min.' })).toBe('A4 would be at Tistedal fall in 6 min.')
+  expect(checkedOf({ done: true, told: 'It would be: does “available”.' })).toBe('It would be done.')
+  expect(checkedOf({ done: false, because: 'engine', why: 'The site takes in nothing', instead: 'Name another.' })).toBe('It would be refused: The site takes in nothing. Name another.')
   expect([takenBack(['A4', 'H1']), takenBack([])]).toEqual(['The last order to A4, H1 was taken back.', ''])
 })
 test('no panel of the dispatch writes the answer of a request as it is: each goes by the notes', async () => {

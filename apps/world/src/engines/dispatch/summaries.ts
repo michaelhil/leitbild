@@ -4,9 +4,10 @@ import type { Data, Definition, Read, Refusal } from '@leitbild/scenario'
 import { no } from './orders.ts'
 import { outcomeInWords, outcomesOf } from './outcomes.ts'
 import { idOf, type Run } from './run.ts'
-import { type Call, callsIn, carriesOf, countsOf, doesOf, isFree, labelOf, saidByDispatch, type Unit, unitsIn, waitOf } from './seen.ts'
+import { type Call, callsIn, carriesOf, countsOf, doesOf, inMinutes, isFree, labelOf, saidByDispatch, type Unit, unitsIn, waitOf } from './seen.ts'
 import { sitesIn } from './deliver.ts'
 import { isCallFor } from './setup.ts'
+import { stopsTold } from './told.ts'
 
 type Tells = { readonly tells: Data; readonly told: string }
 /** The units and the calls as a desk that sees all of them has them. */
@@ -65,3 +66,10 @@ export const optionsOf = (component: string, read: Read, run: Run): Tells | Refu
     told: !free ? `${unit.label} is not free: ${doesOf(unit, said)}.` : best.length === 0 ? `${unit.label} is free, and is suggested for no call now.` : `${unit.label} is suggested for ${best.map(({ label }) => label).join(', ')}.`,
   }
 }
+
+/** What an order that is only tried comes to, a sentence for each unit: "A4 would be at Tistedal fall in 6 min, then at Halden clinic in 21 min". */
+export const wouldGo = (run: Run, was: Run, units: readonly string[]): readonly string[] => units.flatMap(name => {
+  const unit = run.law.units.get(name)!, now = run.law.timeMs / 1_000, dropped = was.law.units.get(name)?.taskId, call = dropped === undefined || unit.orders.some(({ target }) => 'taskId' in target && target.taskId === dropped) ? undefined : run.law.tasks.get(dropped)
+  const at = stopsTold(run, unit).map(({ to, 'arrives at': arrives }) => `at ${to}${arrives === undefined ? ', at a time that cannot be told yet' : ` in ${inMinutes(arrives - now)}`}`)
+  return [...(at.length === 0 ? [] : [`${unit.label} would be ${at.join(', then ')}`]), ...(call === undefined ? [] : [`${unit.label} would leave ${call.label}`])]
+})

@@ -10,6 +10,7 @@
   import Wordmark from './Wordmark.svelte'
   import { openAssistantConversation } from './assistant-handoff.ts'
   import { errorDiagnostic, plainError } from './error-text.ts'
+  import { frontHere, linkWords } from './front-lead.ts'
   import {
     ANSWER_TIME_TEXT, askProgress, guideHandoffRequest, INITIAL_ASK_PROGRESS, questionError, questionText,
     type AskProgress, type GuideQuestion,
@@ -307,7 +308,7 @@
         <div class="actions">
           {#if item.action?.kind === 'demo'}
             {@const demo = item.action.demo}
-            <a class="lb-btn lb-btn-sm try" href={demosHref(demo)} onclick={event => tryDemo(event, demo)}>{item.action.label}<Icon name="arrow" size={15} /></a>
+            <a class="lb-btn lb-btn-sm try" href={demosHref(demo)} onclick={event => tryDemo(event, demo)}>{linkWords(frontHere(), item.action.label)}<Icon name="arrow" size={15} /></a>
             {#if item.action.helper}<span class="helper">{item.action.helper}</span>{/if}
           {:else if item.action?.kind === 'page'}
             {@const target = item.action.page}

@@ -6,7 +6,7 @@
 // stands there and looks about. A role in a component that says where one sits in it begins in that seat. The loose stone of the session's ground is
 // drawn as its engine tells it (./ground.ts), and what a component says in a sentence is shown when it changes (./sayings.ts).
 import type { Row, Stepper } from "@leitbild/street"; import type { Control } from "../../../shared/simulation.ts"; import { Chase, type Seen } from "../chase.ts"; import { LOOK } from "../ride.ts"; import { Cars } from "../traffic.ts"; import type { Hands, Look, Spot, Way } from "../visit.ts"; import type { World } from "../world.ts";
-import { Laid } from "./ground.ts"; import { spotOf, type Joined } from "./join.ts"; import type { Line } from "./line.ts"; import { Sayings } from "./sayings.ts"; import { Shapes } from "./shapes.ts"; import { isBody, type On, type Shown } from "./visual.ts"; import { placed, Words, type Word } from "./words.ts";
+import { Goal } from "../goal.ts"; import { Laid } from "./ground.ts"; import { flatOf } from "./place.ts"; import { spotOf, type Joined } from "./join.ts"; import type { Line } from "./line.ts"; import { Sayings } from "./sayings.ts"; import { Shapes } from "./shapes.ts"; import { isBody, type On, type Shown } from "./visual.ts"; import { placed, Words, type Word } from "./words.ts";
 
 /** Real seconds the picture is behind the newest time told: always between two words. */ const BEHIND = .12;
 const NEXT: Control = { signal: "next", label: "Go along with the next one", ends: ["", "Next"], from: 0, by: [[], ["KeyN"]], simple: true };
@@ -25,7 +25,7 @@ export const bodied = (all: readonly Pick<Shown, "name" | "body">[]): Set<string
 
 export class Along implements Way {
   readonly title = "Ride (session)"; readonly road = false; readonly controls: readonly Control[] = [NEXT, ...LOOK]; at: Spot;
-  private readonly chase: Chase; private readonly stands = new Chase(false); private readonly cars = new Cars(); private readonly shapes = new Shapes(); private readonly ground = new Laid(); private readonly sayings = new Sayings(); private readonly words: Words; private begun = 0; private shown = -1; private down = false;
+  private readonly chase: Chase; private readonly stands = new Chase(false); private readonly cars = new Cars(); private readonly shapes = new Shapes(); private readonly ground = new Laid(); /** The mark where the component goes that the eye goes along with. */ private readonly goal = new Goal(); private readonly sayings = new Sayings(); private readonly words: Words; private begun = 0; private shown = -1; private down = false;
   /** The component the eye goes along with, and how it stood in the last picture. */ private with?: string; private last?: { x: number; y: number; z: number; yaw: number; up: number; length: number; high: number; seat?: Shown["seat"] };
   private t = 0; private note = ""; private noteUntil = 0; private same?: boolean; private mine?: string;
   /** Told the component that was chosen, so that the page's address can name it. */ chose: (component: string) => void = () => {};
@@ -48,7 +48,7 @@ export class Along implements Way {
     }
   }
   /** Somebody walks or flies on: the look is closed and the role is left for another. */
-  leave() { this.begun++; this.words.close(); this.cars.clear(); this.shapes.clear(); this.ground.clear(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
+  leave() { this.begun++; this.words.close(); this.cars.clear(); this.shapes.clear(); this.ground.clear(); this.goal.gone(); void this.line.request(this.joined.session, undefined, this.joined.cab, "leave"); }
 
   private rows(w: Word): Row[] { return w.all.filter((s) => !isBody(s)).map((s) => [s.name, s.place, [Math.abs(s.speed)]]); }
   /** The next component that is drawn is the one the eye goes along with from now on. */
@@ -60,7 +60,7 @@ export class Along implements Way {
   private floor?: number;
   step(world: World, dt: number, h: Hands): Look {
     this.t += dt; const b = this.words.between(), c = world.country, stay = (): Look => { const p = world.camera.position, d = world.camera.getWorldDirection(p.clone()); return { eye: [p.x, p.y, p.z], aim: [p.x + d.x, p.y + d.y, p.z + d.z], fov: world.camera.fov, note: this.words.is === "open" ? this.said : this.words.why ?? "The way to the server of the sessions is lost; it is tried again." }; };
-    if (!b) return stay(); const press = (h.at.next ?? 0) > .5; if (press && !this.down) this.next(b.b.all); this.down = press;
+    this.goal.step(world, undefined, undefined); if (!b) return stay(); const press = (h.at.next ?? 0) > .5; if (press && !this.down) this.next(b.b.all); this.down = press;
     // the ground first, as it lies now: what stands on it is then laid on its top; and what was said since the last picture
     this.ground.hear(world, this.words.held, this.words.visualsOf); this.ground.show(world); if (this.ground.note) { this.tell(this.ground.note); this.ground.note = ""; }
     for (const said of this.sayings.hear(this.words.held, this.words.visualsOf)) this.tell(said, 8);
@@ -70,7 +70,7 @@ export class Along implements Way {
     const part = Math.min(1, b.part); this.cars.show(world, part, dt); this.shapes.show(world, part, dt);
     if (this.with === undefined && this.joined.above) return this.fromAbove(world, dt, h);
     const it = this.with === undefined ? undefined : placed(this.with, b); if (!it) { if (this.with !== undefined && !this.said) this.tell(`${this.with} is not in what this role sees any more. N goes along with another.`); return stay(); }
-    const [x, z] = c.into(it.place.east, it.place.north), stand = this.shapes.stand(it.name), ground = stand?.low ?? this.last?.y ?? c.height(x, z); this.at = spotOf(it.place);
+    const [x, z] = c.into(it.place.east, it.place.north), stand = this.shapes.stand(it.name), ground = stand?.low ?? this.last?.y ?? c.height(x, z); this.at = spotOf(it.place); this.goal.step(world, [it.place.east, it.place.north], flatOf(it.to));
     // the ground there has not come yet (a component far from where the eye was): the eye waits over its place, above the land as it is drawn from afar,
     // and never at the height of the sea under the ground. What stands there is laid when the ground has come (./shapes.ts)
     if (ground === undefined) { const h = world.horizon, { east, north } = it.place, far = h?.round(east, north, 3000) ? h.up(east, north) : this.floor ?? 0; return { eye: [x, far + COMING, z], aim: [x, far, z - COMING * .02], fov: WIDE, note: `Coming to ${it.label ?? it.name} …` }; }

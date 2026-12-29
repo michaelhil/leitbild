@@ -30,6 +30,8 @@
 //     astern  under `shows`: where that is true it goes stern first, and whoever sits in its seat sits at the other end and looks the other way
 //     near    under `shows`: others that it sees near it, under "list", each with its `name`, `at` and `lamps`: they are drawn as cars, where the
 //             view is not told of them by themselves
+//     goes to under `shows`: where it goes, a place with "lon", "lat" and what that is called, "to": a tall mark stands there, or in that direction, for
+//             whoever goes along with it
 //   of a role:
 //   "3d": {"eye": {"back": 11, "up": 4.2, "ahead": 14}}   the view goes along with the component the role is in: so many metres behind it and over it, looking at the ground so far ahead of it
 //   "3d": {"shows": {"opens": "opens"}}                  it stands over a place, as a map does. Where that place says a `turn` as well, the
@@ -67,7 +69,7 @@ export const nearOf = (visual: Visual | undefined, held: Held): readonly { reado
 /** How one of them is drawn: as a car. */
 export const A_CAR: Body = { long: 4.5, wide: 1.8, high: 1.5, colour: '#5b6472' }
 /** What is for the picture, or stands over the card already: how it is drawn, and how long, and how a view opens over it. */
-const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens']
+const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens', 'goes to']
 const isPlain = (x: unknown): boolean => typeof x !== 'object' || x === null
 /** The rows of the card of what the view goes along with: what its visual shows, in words. Of data under names each is said by its name. What
  *  no person can read is left out: numbers in a row, and data in data. */

@@ -8,6 +8,7 @@ import { code, files, metres, written } from '../../../engines/traffic/test/defi
 import { type Held, type Transport, type Watch, createClient } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
+import { goalInWords, goalOf, markOf } from '../goal.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
 import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, visual3d } from '../visual.ts'
@@ -187,6 +188,20 @@ test('what a unit sees near it is drawn as cars, until it is near no more; one t
   const view = createShown(0), hears = (time: number, list: readonly string[]) => view.hear(new Map([['/unit', { name: '/unit', of: 'unit', at, where: at, variables: { near: { list: list.map(name => ({ name, at })) } }, contains: [] }]]) as never, new Map([['unit', unit]]), time, time)
   hears(0, ['/roads/car-1', '/unit']); expect(view.at(0).map(({ name }) => name)).toEqual(['/unit', '/roads/car-1'])
   hears(1, []); expect(view.at(1).map(({ name }) => name)).toEqual(['/unit'])
+})
+
+test('where something goes is a mark at the place, or in its direction when that is farther than the picture reaches, and words on the card', () => {
+  const visual = { shows: { 'goes to': 'goes to' } } as never, unit = (goal: unknown) => ({ name: '/unit', contains: [], variables: { 'goes to': goal } }) as never, from = { lon: 11.39, lat: 59.13, turn: 0 }
+  const north = (metres: number) => ({ to: 'Kitchen', lon: 11.39, lat: 59.13 + metres / 111_195 })
+  expect(goalOf(visual, unit(north(640)))).toEqual(north(640))
+  for (const none of [null, undefined, { to: 'Contact 3' }]) expect(goalOf(visual, unit(none))).toBeUndefined()
+  expect(goalOf({ shows: {} } as never, unit(north(640)))).toBeUndefined()
+  const metres = (goal: { lon: number; lat: number }) => (markOf(from, goal).place.lat - from.lat) * 111_195
+  expect([metres(north(640)), metres(north(25))].map(Math.round)).toEqual([60, 25])
+  expect(markOf(from, from).place).toEqual({ ...from, turn: from.turn + 180 })
+  // From the air it stands on the line down to the place.
+  expect(markOf({ ...from, up: 150 }, north(600)).place.up).toBeCloseTo(135, 0); expect(markOf({ ...from, up: 150 }, north(30)).place.up).toBeUndefined()
+  expect([goalInWords(from, north(640)), goalInWords(from, north(4_300)), goalInWords(from, { lon: 11.39, lat: 59.13 })]).toEqual(['Kitchen, 640 m', 'Kitchen, 4.3 km', '0 m'])
 })
 
 test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {

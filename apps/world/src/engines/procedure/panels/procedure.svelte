@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { type Data, timeInWords } from '@leitbild/scenario'
-  import type { Held } from '@leitbild/view'
+  import { type Answer, type Data, timeInWords } from '@leitbild/scenario'
+  import { type Held, saidBy } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Long from '../../../views/scenario/Long.svelte'
   import { titled } from '../../../views/scenario/long.ts'
@@ -8,11 +8,11 @@
   import { inWords } from '../../../views/visuals.ts'
   import Steps from '../Steps.svelte'
   import { openOn } from '../open.ts'
-  import { areNumbered, inOrder, stepsSeen } from '../steps.ts'
+  import { areNumbered, inOrder, isForOpen, leftOpen, stepsSeen } from '../steps.ts'
   import { unreadOf } from './unread.ts'
 
   /** A procedure: the step it is in with its lines to mark, the ways on with what each checks now, and the steps that are over. */
-  const { held, follows, all, definitions, time, date, may, request, choose }: PanelGiven = $props()
+  const { held, follows, all, definitions, time, date, may, request, ask, choose }: PanelGiven = $props()
   const MET: Readonly<Record<string, string>> = { yes: 'met', 'not yet': 'met, not for long enough', no: 'not met', unknown: 'not known', 'not checked': 'yours to judge' }
   const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
   const said = (one: Held, name: string): string => String(one.parameters?.[name] ?? '')
@@ -46,10 +46,16 @@
   let room = $state(0)
   const seenSteps = $derived(stepsSeen(held, follows.step, all)), isWide = $derived(room >= ROOM)
   let why = $state(''), first = $state('')
+  /** The confirming that was refused last: why stands beside the button that was pressed, and what is still open is read anew as it is done. */
+  let refused = $state.raw<{ readonly step: string; readonly way: string | undefined; readonly answer: Answer }>()
   const confirm = async (step: string, way?: string): Promise<void> => {
-    const answer = await request(step, 'confirm', { ...(way === undefined ? {} : { way }), ...(why.trim() === '' ? {} : { why }) })
+    const answer = await ask(step, 'confirm', { ...(way === undefined ? {} : { way: last(way) }), ...(why.trim() === '' ? {} : { why }) })
+    refused = answer.done ? undefined : { step, way, answer }
     if (answer.done) why = ''
   }
+  const isRefused = $derived(refused !== undefined && refused.step === now?.name && isForOpen(refused.answer))
+  let boxes = $state<(HTMLElement | undefined)[]>([]), whyAt = $state<HTMLElement>()
+  const goTo = (there: HTMLElement | undefined): void => { there?.scrollIntoView({ block: 'center' }); there?.focus({ preventScroll: true }) }
 </script>
 
 {#snippet read(label: string, part: string | undefined)}
@@ -61,6 +67,21 @@
   {@const unread = unreadOf(check, all, definitions)}
   {#if unread !== undefined}<tr><td colspan="3" class="quiet" style:padding-left={`${(deep + 1) * 12}px`}>{unread}</td></tr>{/if}
   {#each inside(check) as one (one.name)}{@render checked(one, deep + 1)}{/each}
+{/snippet}
+
+{#snippet refusal(step: Held, way?: Held)}
+  {#if refused !== undefined && refused.step === step.name && refused.way === way?.name}
+    {@const open = leftOpen(step, way)}
+    {#if !isForOpen(refused.answer)}<p class="wrong" role="alert">{saidBy(refused.answer)}</p>
+    {:else if open.lines.length > 0 || open.unmet}
+      <div class="refusal" role="alert">
+        <p class="wrong">Not confirmed.{#if open.lines.length > 0}{' '}{open.lines.length === 1 ? 'This is not ticked:' : 'These are not ticked:'}{/if}</p>
+        {#if open.lines.length > 0}<ul>{#each open.lines as line, i (i)}<li><button type="button" class="reading" title="Go to its box" onclick={() => goTo(boxes[line.at])}>{line.says}</button></li>{/each}</ul>{/if}
+        {#if open.unmet}<p>What this way reads: {MET[String(way?.variables?.met)]}.</p>{/if}
+        <p>Do it, or <button type="button" class="reading" onclick={() => goTo(whyAt)}>say why you confirm it all the same</button>.</p>
+      </div>
+    {/if}
+  {/if}
 {/snippet}
 
 {#snippet reasons(title: string, paragraphs: readonly string[])}
@@ -78,7 +99,7 @@
   <h3>Step {steps.findIndex(step => step.name === now.name) + 1} of {steps.length}: {said(now, 'label')}</h3>
   {#each (now.parameters?.cautions ?? []) as readonly string[] as caution, at (at)}<p class="caution">{caution}</p>{/each}
   {#if lines.length > 0}
-    <ol>{#each lines as line, i (i)}<li><label><input type="checkbox" checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
+    <ol>{#each lines as line, i (i)}<li class:open={isRefused && !done.includes(i + 1)}><label><input type="checkbox" bind:this={boxes[i]} checked={done.includes(i + 1)} disabled={!may(now.name, 'mark')} onchange={event => request(now.name, 'mark', { line: i + 1, done: event.currentTarget.checked })} /> {line}</label></li>{/each}</ol>
   {/if}
   {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul class:numbered={areNumbered(otherwise)}>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
   {#key now.name}{@render reasons('Why', because)}{/key}
@@ -89,12 +110,12 @@
       {#if said(way, 'because')}<Long><p class="quiet">{said(way, 'because')}</p></Long>{/if}
       {#if way.contains.length > 0}<table><tbody>{#each inside(way) as check (check.name)}{@render checked(check, 0)}{/each}</tbody></table>{/if}
       {#each (way.parameters?.['to judge'] ?? []) as readonly string[] as line, i (i)}<p>Yours to judge: {line}</p>{/each}
-      {#if may(now.name, 'confirm')}<div><button type="button" onclick={() => confirm(now.name, last(way.name))}>Confirm and go this way</button></div>{/if}
+      {#if may(now.name, 'confirm')}<div><button type="button" onclick={() => confirm(now.name, way.name)}>Confirm and go this way</button></div>{@render refusal(now, way)}{/if}
     </section>
   {/each}
   {#if may(now.name, 'confirm')}
-    <label>Why, if something is open <input type="text" bind:value={why} /></label>
-    {#if ways.length === 0}<div><button type="button" onclick={() => confirm(now.name)}>Confirm</button></div>{/if}
+    <label>Why, if something is open <input type="text" bind:value={why} bind:this={whyAt} /></label>
+    {#if ways.length === 0}<div><button type="button" onclick={() => confirm(now.name)}>Confirm</button></div>{@render refusal(now)}{/if}
   {/if}
 {/if}
 {#if always.length > 0 && now !== undefined}<details><summary>In every step</summary><Long><ul>{#each always as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}
@@ -113,6 +134,7 @@
   h2 { font-size: 16px; } h3 { font-size: 14px; margin: 0; } p { margin: 0; overflow-wrap: anywhere; } ol, ul { margin: 0; padding-left: 20px; }
   /* Its lines begin with a number of their own. */
   .numbered { list-style: none; padding-left: 0; }
+  .refusal { display: grid; gap: 4px; padding-left: 10px; border-left: 4px solid var(--wrong); } .open { color: var(--wrong); font-weight: 600; }
   h4 { font-size: 13px; margin: 6px 0 0; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
   /* A reading is a line of a table, and what is pressed in it is its words. */
   .reading { padding: 0; border: 0; min-height: 24px; background: none; color: inherit; font: inherit; text-align: left; white-space: normal; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; } .reading:hover { text-decoration-style: solid; }

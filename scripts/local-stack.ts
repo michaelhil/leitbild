@@ -175,7 +175,7 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
     // A pair of keys for this one start. Each program is given its own, as on the server, and none is written down.
     const { signing, checking } = await makeKeys()
     const only: Partial<Record<keyof typeof ports, Record<string, string>>> = {
-      host: { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: `http://${loopback}:${ports.sessions}` }, sessions: { LETTING_IN_CHECKING_KEY: checking, ...(programs === undefined ? {} : { LEITBILD_PROGRAMS_ROOT: programs }) },
+      host: { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: `http://${loopback}:${ports.sessions}`, ...(process.env.NEW_FRONT_PAGE === undefined ? {} : { NEW_FRONT_PAGE: process.env.NEW_FRONT_PAGE }) }, sessions: { LETTING_IN_CHECKING_KEY: checking, ...(programs === undefined ? {} : { LEITBILD_PROGRAMS_ROOT: programs }) },
     }
     for (const [index, name] of (['host', 'world', 'agents', 'planning', 'sessions'] as const).entries()) {
       if (stopped) throw new Error('Local stack startup interrupted')

@@ -164,7 +164,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
       if (!first.done) return first
       // A look that stays open is of one component (forms 10): here one for each place the role sees, but none inside another.
       const sees = namesIn(first), places = sees.filter((place, i) => sees.indexOf(place) === i && !sees.some(other => other !== place && inside(place, other)))
-      type Place = { readonly name: string; use?: Use; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void; rests?: true }
+      type Place = { readonly name: string; use?: Use; time?: number; is: Watch['is']; why?: string; faults: readonly AnswerFault[]; close: () => void; rests?: true }
       const all: Place[] = places.map(place => ({ name: place, is: 'open', faults: [], close: () => undefined }))
       const held = { time: first.time ?? 0, n: first.n ?? 0, components: new Map<string, Held>() as ReadonlyMap<string, Held>, all: [] as readonly Line[], lines: [] as readonly Line[], closed: false }
       /** What the view was told last, and the lines it is still to be told. */
@@ -203,6 +203,7 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
         const broken = (why: string): void => {
           if (held.closed || place.is !== 'open') return
           place.is = 'broken', place.why = why
+          delete place.time
           tell([])
           opened()
           void wait(Math.min(LONGEST, 2 ** tries)).then(() => { if (held.closed) return; if (resting === 'closed' && place.use !== undefined) place.rests = true; else open(place, tries + 1, opened) })
@@ -215,13 +216,18 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
             // to a server at once. Any other refusal ends the look.
             if (answer.because === 'server' || (answer.because === 'limit' && place.use !== undefined)) return broken(answer.why)
             place.is = 'over', place.why = answer.why
-            delete place.use
+            delete place.use, delete place.time
             tell([])
             return opened()
           }
           // The first answer is whole, also after a break; each one after it says what differs (forms 11).
           if (answer.seen !== undefined) { const { name: _, ...said } = answer.seen as Seen; place.use = laidOver(begins ? undefined : place.use, said) }
-          held.time = answer.time ?? held.time, held.n = begins ? answer.n ?? held.n : Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
+          // Each place is told on a way of its own, and one may come later than another: the time is the latest of them, so that it goes back
+          // only where the session did, which tells every place.
+          if (answer.time !== undefined) place.time = answer.time
+          const times = all.flatMap(({ is, time }) => (is === 'open' && time !== undefined ? [time] : []))
+          if (times.length > 0) held.time = Math.max(...times)
+          held.n = begins ? answer.n ?? held.n : Math.max(held.n, answer.n ?? 0), place.faults = answer.faults ?? place.faults
           begins = false, tries = 0, delete place.why
           came = [...came, ...answer.written ?? []]
           // An answer too long for one comes in several, each but the last with `cut`: the view is told when all of it is here (forms 11).

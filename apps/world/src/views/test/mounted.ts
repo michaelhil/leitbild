@@ -44,6 +44,8 @@ class Element extends Node {
   setAttribute(name: string, is: unknown): void { this.attributes.set(name, String(is)) }
   removeAttribute(name: string): void { this.attributes.delete(name) }
   hasAttribute(name: string): boolean { return this.attributes.has(name) }
+  /** Of a list to choose from: what it offers, also in groups. */
+  get options(): readonly Node[] { const under = (one: Node): readonly Node[] => one.childNodes.flatMap(each => (each.nodeName.toLowerCase() === 'option' ? [each] : under(each))); return under(this) }
   protected override alike(): Node { const one = new Element(this.nodeName, this.namespaceURI); for (const [name, is] of this.attributes) one.setAttribute(name, is); return one }
 }
 class Document extends Node {

@@ -3,11 +3,11 @@ import { afterAll, expect, test } from 'bun:test'
 import { plugin } from 'bun'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
-import type { Definition, Use } from '@leitbild/scenario'
+import type { Answer, Definition, Use } from '@leitbild/scenario'
 import { type Held, allIn, laidOver } from '@leitbild/view'
 import { start, store } from '../../plant/test/definitions.ts'
 import { engine as procedure } from '../engine.ts'
-import { stepsSeen } from '../steps.ts'
+import { isForOpen, leftOpen, stepsSeen } from '../steps.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
 
@@ -45,6 +45,26 @@ test('the step it is in is marked, also when it comes back to one, and each way 
   await act('/procedure/judge', 'confirm', { way: 'bad' }); expect(await is()).toEqual(['over', 'over', 'now', 'ahead'])
   await act('/procedure/mend', 'confirm', { way: 'again' })
   expect((await seen()).map(({ is: now, at }) => [now, at !== undefined])).toEqual([['now', false], ['over', true], ['over', true], ['ahead', false]])
+}, 30_000)
+
+test('what is still open in a step is what the engine refuses it for, and it is told apart from another refusal', async () => {
+  const { session, act } = await start(definitions, 'tools/try four', 'try-2', '/desk', { procedure })
+  const open = async (): Promise<ReturnType<typeof leftOpen>> => {
+    const answer = await session.look('person one', { from: '/desk', component: '/procedure/look' })
+    if (!answer.done || answer.seen === undefined) throw new Error(JSON.stringify(answer))
+    return leftOpen(allIn('/procedure/look', laidOver(undefined, answer.seen as Use)).get('/procedure/look')!, undefined)
+  }
+  expect(isForOpen(await act('/procedure/look', 'confirm') as Answer)).toBe(false)
+  await act('/procedure', 'begin')
+  expect(await open()).toEqual({ lines: [{ at: 0, says: 'Look at it.' }], unmet: false })
+  const refused = await act('/procedure/look', 'confirm') as Answer
+  expect(refused).toMatchObject({ done: false }); expect(isForOpen(refused)).toBe(true)
+  await act('/procedure/look', 'mark', { line: 1, done: true })
+  expect((await open()).lines).toEqual([])
+  expect(await act('/procedure/look', 'confirm')).toMatchObject({ done: true })
+  // Of a way, by the same words as the engine: what nothing reads is for a person to judge.
+  const step = { name: '/p/a', contains: [] } as unknown as Held, way = (met: string) => ({ name: '/p/a/on', contains: [], variables: { met } }) as unknown as Held
+  expect(['yes', 'not checked', 'no', 'not yet', 'unknown'].map(met => leftOpen(step, way(met)).unmet)).toEqual([false, false, true, true, true])
 }, 30_000)
 
 test('the list is read and offers nothing to request: the step it is in is marked, for eyes and for a reader', async () => {

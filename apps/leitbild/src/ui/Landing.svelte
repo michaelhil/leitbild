@@ -9,6 +9,7 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import Wordmark from './Wordmark.svelte'
+  import { frontHere, listWords, otherFront, pictureLead } from './front-lead.ts'
   import {
     CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, HERO_SLIDES,
     LANDING_TITLE, LICENCE_LINK, PLAIN_LINE, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
@@ -18,6 +19,10 @@
 
   const recent = browserRecentScenes().recent()
   const modalUrl = createModalUrl(window)
+  // Where the new pages come first, a link to a demo is followed, and the Host leads it to the new one; else it opens the modal here.
+  const front = frontHere(), says = listWords(front), other = otherFront(front)
+  const isFollowed = (next: ModalRoute): boolean => front === 'new' && isDemosModalRoute(next)
+  const popup = (next: ModalRoute): 'dialog' | undefined => (isFollowed(next) ? undefined : 'dialog')
 
   // Hero images, by file stem and width.
   const imageUrls = import.meta.glob('./assets/landing/*.webp', { eager: true, query: '?url', import: 'default' })
@@ -55,7 +60,7 @@
   }
   const routeHref = (next: ModalRoute): string => modalRouteUrl(next, location.href)
   const onRouteClick = (next: ModalRoute) => (event: MouseEvent): void => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (isFollowed(next) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     openRoute(next)
   }
@@ -67,6 +72,7 @@
   }
   const fromMenu = (next: ModalRoute) => (): void => {
     menuOpen = false
+    if (isFollowed(next)) return
     openRoute(next)
   }
 
@@ -94,6 +100,7 @@
 {#snippet heroSlide(slide: HeroSlide, index: number)}
   {@const image = imagesOf(slide)}
   {@const target = heroLinkRoute(slide.link)}
+  {@const lead = pictureLead(front, slide.link, location.href)}
   <div class="slide-media">
     {#if loaded.has(index)}
       <img src={image.src} srcset={image.srcset} sizes={HERO_IMAGE_SIZES} alt={slide.alt} width="960" height={HERO_IMAGE_HEIGHT_960}
@@ -104,8 +111,8 @@
     <span class="lb-eyebrow">{slide.eyebrow}</span>
     <h2>{slide.title}</h2>
     <p>{slide.blurb}</p>
-    <a class="lb-text-link" href={routeHref(target)} aria-haspopup="dialog" onclick={onRouteClick(target)}
-    >{slide.link.label}{#if slide.link.kind === 'guide'}<span class="visually-hidden">: {slide.title}</span>{/if}<Icon name="arrow" size={15} /></a>
+    <a class="lb-text-link" href={lead.href} aria-haspopup={popup(target)} onclick={onRouteClick(target)}
+    >{lead.says}{#if slide.link.kind === 'guide'}<span class="visually-hidden">: {slide.title}</span>{/if}<Icon name="arrow" size={15} /></a>
   </div>
 {/snippet}
 
@@ -119,8 +126,8 @@
     <div class="wide">
       <a class="nav-link" href={routeHref({ kind: 'guide', page: 'start', card: null })} aria-haspopup="dialog"
         onclick={onRouteClick({ kind: 'guide', page: 'start', card: null })}><Icon name="compass" />Getting started</a>
-      <a class="nav-link" href={routeHref({ kind: 'demos', demo: null })} aria-haspopup="dialog"
-        onclick={onRouteClick({ kind: 'demos', demo: null })}><Icon name="demos" />Demos</a>
+      <a class="nav-link" href={routeHref({ kind: 'demos', demo: null })} aria-haspopup={popup({ kind: 'demos', demo: null })}
+        onclick={onRouteClick({ kind: 'demos', demo: null })}><Icon name="demos" />{says.list}</a>
       <a class="nav-link" href="/wiki"><Icon name="book" /><span class="wiki-label">Wiki</span></a>
     </div>
     <button class="nav-link menu" type="button" aria-haspopup="dialog" onclick={() => { menuOpen = true }}><Icon name="dots" />Menu</button>
@@ -139,11 +146,12 @@
         </div>
         <p class="plain">{PLAIN_LINE}</p>
         <div class="ctas">
-          <a bind:this={tryButton} class="lb-btn lb-btn-primary lb-btn-lg" href={routeHref({ kind: 'demos', demo: null })} aria-haspopup="dialog"
-            onclick={onRouteClick({ kind: 'demos', demo: null })}><Icon name="play" />Try a demo</a>
+          <a bind:this={tryButton} class="lb-btn lb-btn-primary lb-btn-lg" href={routeHref({ kind: 'demos', demo: null })} aria-haspopup={popup({ kind: 'demos', demo: null })}
+            onclick={onRouteClick({ kind: 'demos', demo: null })}><Icon name="play" />{says.button}</a>
           <a bind:this={guideButton} class="lb-btn lb-btn-lg" href={routeHref({ kind: 'guide', page: 'start', card: null })} aria-haspopup="dialog"
             onclick={onRouteClick({ kind: 'guide', page: 'start', card: null })}><Icon name="compass" />Getting started</a>
         </div>
+        {#if other !== undefined}<p class="other">{other.says} <a href={other.href}>{other.link}</a></p>{/if}
         {#if recent.length > 0}
           <section class="recent" aria-labelledby="recent-title">
             <h2 id="recent-title">Recent scenes in this browser</h2>
@@ -177,7 +185,7 @@
 <Modal bind:open={menuOpen} title="Menu" width="420px" class="menu-sheet">
   <ul class="menu-list">
     <li><a href={routeHref({ kind: 'guide', page: 'start', card: null })} onclick={fromMenu({ kind: 'guide', page: 'start', card: null })}><Icon name="compass" />Getting started</a></li>
-    <li><a href={routeHref({ kind: 'demos', demo: null })} onclick={fromMenu({ kind: 'demos', demo: null })}><Icon name="demos" />Demos</a></li>
+    <li><a href={routeHref({ kind: 'demos', demo: null })} onclick={fromMenu({ kind: 'demos', demo: null })}><Icon name="demos" />{says.list}</a></li>
     <li><a href="/wiki"><Icon name="book" />Wiki</a></li>
     <li><a href={routeHref({ kind: 'guide', page: 'ask', card: null })} onclick={fromMenu({ kind: 'guide', page: 'ask', card: null })}><Icon name="ai" />Ask the Leitbild Assistant</a></li>
   </ul>
@@ -192,7 +200,7 @@
 {#if GuideModal}
   <GuideModal bind:open={guideOpen} page={route.kind === 'guide' ? route.page : 'start'} card={route.kind === 'guide' ? route.card : null}
     onpagechange={(page: string) => { if (route.kind === 'guide') modalUrl.replace({ kind: 'guide', page, card: null }) }}
-    ontrydemo={(demo: string | null) => {
+    ontrydemo={front === 'new' ? undefined : (demo: string | null) => {
       const next: ModalRoute = { kind: 'demos', demo }
       modalUrl.replace(next)
       route = next
@@ -233,6 +241,7 @@
   .tagline strong { color: var(--lb-ink); font-weight: 650; }
   .plain { margin: 0; color: var(--lb-ink-2); font-size: 1rem; line-height: 1.6; text-wrap: pretty; }
   .ctas { display: flex; flex-wrap: wrap; gap: var(--lb-s3); }
+  .other { margin: 0; color: var(--lb-ink-2); font-size: var(--lb-fs-small); }
   .recent { display: grid; gap: 8px; }
   .recent h2 { margin: 0; color: var(--lb-ink-2); font-size: var(--lb-fs-small); font-weight: 650; }
   .recent ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }

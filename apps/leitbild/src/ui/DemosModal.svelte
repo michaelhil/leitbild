@@ -14,6 +14,7 @@
     catalogueView, deepLinkedDemo, demoTagIcon, listedView, NO_SCENES_TEXT, readFeaturedCatalogue, sceneHref,
   } from './featured-catalogue.ts'
   import { errorDiagnostic, plainErrorText } from './error-text.ts'
+  import { frontHere } from './front-lead.ts'
   import { CREDIT_LINK, CREDIT_TEXT } from './landing-content.ts'
   import { demoKey, type ModalCloseReason, type ModalRoute } from './modal-url.ts'
   import { supportsWebgl2 } from './webgl-support.ts'
@@ -67,6 +68,7 @@
   /** Once the list has shown, the modal's top edge stays where the demos view is centred. */
   let anchorTop = $state<number | null>(null)
   const webgl = supportsWebgl2()
+  const earlier = frontHere() === 'earlier'
   const uid = `demos-${Math.random().toString(36).slice(2, 8)}`
 
   const demos = $derived(load.kind === 'ready' ? load.demos : [])
@@ -130,7 +132,7 @@
 
   const copyLink = async (featured: ModuleFeaturedDefinition): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(new URL(sceneHref(featured.definition), location.href).href)
+      await navigator.clipboard.writeText(new URL(sceneHref(featured.definition, earlier), location.href).href)
       copyStatus = 'Link copied.'
     } catch {
       copyStatus = 'Could not copy the link. Copy it from the address bar instead.'
@@ -180,7 +182,7 @@
           </ul>
         {/if}
         <div class="start-row">
-          <a class="lb-btn lb-btn-primary lb-btn-lg start" href={sceneHref(featured.definition)}><Icon name="play" />Start demo</a>
+          <a class="lb-btn lb-btn-primary lb-btn-lg start" href={sceneHref(featured.definition, earlier)}><Icon name="play" />Start demo</a>
           {@render webglLine()}
         </div>
         <p class="phone-note">Demos are built for a desktop or iPad screen. Start anyway, or copy the link for later.
@@ -225,7 +227,7 @@
             </div>
             <p class="row-summary">{listed.summary}</p>
           </div>
-          <a class="lb-btn row-start" href={sceneHref(listed.definition)}><Icon name="play" size={14} />Start<span class="visually-hidden">{` ${listed.title}`}</span></a>
+          <a class="lb-btn row-start" href={sceneHref(listed.definition, earlier)}><Icon name="play" size={14} />Start<span class="visually-hidden">{` ${listed.title}`}</span></a>
         </li>
       {/each}
     </ul>
@@ -236,7 +238,7 @@
   {@const featured = demos[active]}
   {#if featured}
     <div class="phone-start">
-      <a class="lb-btn lb-btn-primary lb-btn-lg" href={sceneHref(featured.definition)}><Icon name="play" />Start demo</a>
+      <a class="lb-btn lb-btn-primary lb-btn-lg" href={sceneHref(featured.definition, earlier)}><Icon name="play" />Start demo</a>
       {@render webglLine()}
     </div>
   {/if}

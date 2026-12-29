@@ -8,7 +8,7 @@ import { render } from 'svelte/server'
 import type { PanelGiven } from '../../../views/panel.ts'
 import { axisOf, onLines } from '../chart.ts'
 import { hourIn } from '../hours.ts'
-import { becomesOf, chartOf, goalsIn, optionsOf, partsOf, pickedIn, toTryIn } from '../seen.ts'
+import { becomesOf, beginsBy, chartOf, goalsIn, optionsOf, partsOf, pickedIn, toTryIn } from '../seen.ts'
 import { begin, definitions as written } from './tried.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
@@ -82,7 +82,11 @@ test('the panel shows two options beside each other after one working out, and w
   // Where there is none yet, the button that brings some stands there, once; and who may only look is offered none.
   expect(await wordsOf(await seeing(session))).toMatch(/^(?!.*Work out.*Work out).*No option yet\. Work out/)
   expect(await wordsOf(await seeing(session), { may: () => false })).not.toContain('Work out')
+  // The scenario says that it is worked out when it is opened: once, by whoever may, and never again after that.
+  const bare = (await seeing(session)).schedule, begins = bare.parameters!['worked out on opening'], anybody = () => true
+  expect([begins, beginsBy(bare, begins, anybody), beginsBy(bare, begins, () => false), beginsBy(bare, false, anybody), beginsBy({ ...bare, variables: { ...bare.variables, ready: false } }, begins, anybody)]).toEqual([true, true, false, false, false])
   await act('/schedule', 'work out')
+  expect(beginsBy((await seeing(session)).schedule, begins, anybody)).toBe(false)
   const now = await seeing(session), { seen, schedule } = now, words = await wordsOf(now)
   for (const says of ['As the schedule stands', 'With nobody more', '24,000 NOK', 'The best that was found in the time allowed.', 'What if …', 'Can it be done?', 'What becomes of it?']) expect(words).toContain(says)
   // The comparison comes before the picture.

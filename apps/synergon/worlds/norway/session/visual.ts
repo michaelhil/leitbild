@@ -31,6 +31,8 @@
 //                               place says a `turn` as well the eye is at the place itself, so far up, and looks that way: somebody who stands there
 //                   near        others that it sees near it, under "list", each with its `name`, `at`, `speed`, `on`, `along` and `lamps`: drawn as
 //                               the page's plain cars, where the role is not told of them by themselves (./words.ts)
+//                   goes to     where it goes, a place with "lon" and "lat": the page's tall mark stands there with how far it is, for whoever is in it
+//                               or goes along with it (../goal.ts)
 //     file, checksum            where no body is named: a ground. The page asks its own site for the file of that checksum, a place as an engine
 //                               reads it, and lays the ground out from it (./ground.ts)
 //                   on, along   the road or track it is on, called as in the file the engine and the view both read, and the metres along it. The
@@ -62,6 +64,7 @@ import { placeOf, type Place } from "./place.ts";
 export interface Shown { name: string; place: Place; speed: number; length: number; /** m: how long, wide and high it is. */ size: readonly [number, number, number]; /** Its paint, where its visual says one. */ colour?: string;
   /** The body its visual names, as this page's library calls it: the last part of the shared component's name ("railway/electric-regional-train" is the library's "electric-regional-train"). */ body?: string;
   label?: string; /** The road it is on, as the edition of the map the engine reads calls it, and the metres along it. */ on?: On;
+  /** Where it goes, where its visual shows that and its engine says it. */ to?: Place;
   /** m ahead of its place: there the middle of its size lies. */ middle: number; /** m its place is above the ground there. */ up: number;
   /** m its keel lies under the water, where its visual shows its draught (`"shows": {"draught": …}`): it lies in the water, and on no ground. */ draught?: number;
   /** Where its visual says a seat: m ahead of its place, to its right, and over what it stands or floats on; `turned`: whoever sits there looks over the stern. */ seat?: { readonly ahead: number; readonly right: number; readonly up: number; readonly turned: boolean };
@@ -90,13 +93,13 @@ export function shownOf(held: Held, visuals: Visuals | undefined): Shown | undef
   const v = visuals?.["3d"], size = v?.size; if (!v || !Array.isArray(size) || !number(size[0]) || !(size[0] > 0)) return undefined;
   const place = spotIn(held); if (!place) return undefined;
   const shows = (typeof v.shows === "object" && v.shows !== null ? v.shows : {}) as { readonly [name: string]: Data }, of = (name: string) => typeof shows[name] === "string" ? dataOf(held, shows[name]) : undefined;
-  const length = of("length"), speed = of("speed"), label = of("label"), road = of("on"), along = of("along");
+  const length = of("length"), speed = of("speed"), label = of("label"), road = of("on"), along = of("along"), to = placeOf(of("goes to"));
   const long = number(length) && length > 0 ? length : size[0], wide = number(size[1]) && size[1] > 0 ? size[1] : WIDE, high = number(size[2]) && size[2] > 0 ? size[2] : HIGH, body = bodyOf(visuals, of("body"));
   const at = dataOf(held, "at") as { readonly up?: Data } | undefined, up = at?.up, pitch = of("pitch"), roll = of("roll"), tilt: Tilt | undefined = typeof shows.pitch === "string" || typeof shows.roll === "string" ? { pitch: number(pitch) ? -pitch * RAD : 0, roll: number(roll) ? roll * RAD : 0 } : undefined;
   const says: Record<string, number> = {}; for (const name of Object.keys(shows)) { const x = of(name); if (number(x)) says[name] = x; }
   const deep = of("draught"), lit = of("lamps"), lamps = Array.isArray(lit) ? lit.filter((l): l is string => typeof l === "string") : undefined;
   const sits = v.seat as { readonly ahead?: Data; readonly right?: Data; readonly up?: Data } | undefined, seat = number(sits?.up) ? { ahead: number(sits?.ahead) ? sits.ahead : 0, right: number(sits?.right) ? sits.right : 0, up: sits.up, turned: of("astern") === true } : undefined;
-  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(seat ? { seat } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
+  return { name: held.name, place, speed: number(speed) ? speed : 0, length: long, size: [long, wide, high], ...(typeof v.colour === "string" && /^#[0-9a-f]{6}$/i.test(v.colour) ? { colour: v.colour } : {}), ...(body === undefined ? {} : { body }), ...(typeof label === "string" ? { label } : {}), ...(typeof road === "string" && /^\d+:\d+$/.test(road) && number(along) ? { on: { road, along } } : {}), middle: number(v.middle) ? v.middle : 0, up: number(up) ? up : 0, ...(typeof shows.draught === "string" ? { draught: number(deep) && deep > 0 ? deep : 0 } : {}), ...(to ? { to } : {}), ...(seat ? { seat } : {}), ...(tilt ? { tilt } : {}), ...(lamps ? { lamps } : {}), says };
 }
 const A_CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], shows: { speed: "speed", on: "on", along: "along", lamps: "lamps" } } };
 /** Those that a component says are near it, each as a plain car: what a crew sees of the traffic round it. */

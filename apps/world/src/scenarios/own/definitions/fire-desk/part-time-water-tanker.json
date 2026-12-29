@@ -17,6 +17,6 @@
     "on-scene-time": { "means": "Time spent at a task", "unit": "s", "is": 86400 },
     "return-after-idle": { "means": "Idle time before it returns to base", "unit": "s", "is": 60 }
   },
-  "visuals": { "3d": { "size": [8.5, 2.55, 3.2], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps" } } },
+  "visuals": { "3d": { "size": [8.5, 2.55, 3.2], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to" } } },
   "contains": { "crew": { "role": { "sees": [".", "../../channel"], "requests": [".", "../../channel"] } } }
 }

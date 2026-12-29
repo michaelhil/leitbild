@@ -77,11 +77,29 @@ test('after a server that ended hard an open page misses no line, also where the
   open[4]!.told({ done: true, written: [line(8, 80, true, '/b')], n: 8, time: 80 })
   expect(watch.lines).toEqual([anew[0]!, line(4, 41, false, '/b'), ...anew.slice(1), line(8, 80, true, '/b')])
   expect([watch.is, watch.n, watch.time]).toEqual(['open', 8, 80])
-  // It went back, and is not there yet: the number and the time held are the server's.
-  open[2]!.broken('lost')
+  // It went back, and is not there yet: the number and the time held are the server's. A server that ends breaks every look.
+  open[2]!.broken('lost'); open[4]!.broken('lost')
   await settle()
   open[5]!.told({ done: true, seen: part('/a'), written: anew.slice(0, 2), n: 5, time: 45 })
   expect([watch.n, watch.time, watch.lines.filter(({ component }) => component === '/a')]).toEqual([5, 45, anew.slice(0, 2)])
+})
+
+test('the time of a role with several places is the latest told: one that is told later takes nothing back, and all of them told an earlier time do', async () => {
+  const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/b' }], n: 1, time: 0 })), heard: number[] = []
+  const part = (name: string) => ({ name, of: 'x/y#1' }), at = (place: number, time: number): void => open[place]!.told({ done: true, n: 1, time })
+  let watch: Watch | undefined
+  const watching = client.session('s').watch('/desk', () => { if (watch !== undefined) heard.push(watch.time) })
+  await settle()
+  open[0]!.told({ done: true, seen: part('/a'), n: 1, time: 8 }); open[1]!.told({ done: true, seen: part('/b'), n: 1, time: 8 })
+  watch = await watching as Watch
+  at(0, 8.1); at(1, 8); at(1, 8.1); at(1, 8.2); at(0, 8.2)
+  expect(heard).toEqual([8.1, 8.1, 8.1, 8.2, 8.2])
+  // Set back, each place is told so.
+  at(0, 3); at(1, 3); at(0, 3.1)
+  expect(heard.slice(5)).toEqual([8.2, 3, 3.1])
+  // One that is broken holds no time: the other goes on, and is set back alone.
+  open[1]!.broken('lost'); at(0, 2)
+  expect(watch.time).toBe(2)
 })
 
 test('a first answer in several is told once, whole, and nothing is sent for the rest', async () => {

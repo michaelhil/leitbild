@@ -35,6 +35,9 @@ export type Reach = {
   /** Whether an action, its own or one every component offers, may be requested of a component now. */
   may(component: string, action: string): boolean
   request(component: string, action: string, sent?: Named<Data>): Promise<Answer>
+  /** What a request would come to: it is answered as it would be, and nothing is changed (103). It is written down as tried. Not there in a view
+   *  that offers no such check. */
+  readonly tries?: (component: string, action: string, sent?: Named<Data>) => Promise<Answer>
   /** A request that stays open while a hand is on something (105): what is sent changes as often as wished, and `close` ends it with the last. */
   hold(component: string, action: string, sent: Named<Data>, told?: (answer: Answer) => void): HeldRequest
   /** One look at a component, with what it wrote, as a log does: the lines above the number `since`, or with none the last ones. Not there

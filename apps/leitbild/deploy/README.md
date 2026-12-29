@@ -41,3 +41,7 @@ To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the check
 `{ echo; grep ^LETTING_IN_CHECKING_KEY= /etc/leitbild/sessions.env; } >> /etc/leitbild/agents.env`), and restart `leitbild-host`
 and `leitbild-agents`. A release then looks at it as well. Talking with the assistant outside a session is off in the same way,
 by `ASK_THE_ASSISTANT=yes` in the same two files; no release looks at that yet.
+
+The front page leads to the earlier demos until the owner says otherwise. `NEW_FRONT_PAGE=yes` in `host.env`, and a restart of
+`leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
+`/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.

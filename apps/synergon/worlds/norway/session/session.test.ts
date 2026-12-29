@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { handedOn } from "./told.ts";
 import { national } from "../../../packages/ground/frame.ts";
-import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
+import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Data, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { flatOf, northAt, placeOf } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear } from "./visual.ts"; import { nextOf, bodied, HIGHEST } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
 
@@ -369,6 +369,12 @@ test("what a unit sees near it is drawn as plain cars, each on its road, and one
   // One the role is told of by itself is drawn once, as it is told.
   const own = shownOf(held, UNIT)!, [car] = nearOf(held, UNIT);
   expect(withNear([own], [car!, car!]).map((s) => s.name)).toEqual(["/amb-1", "/roads/car-1"]); expect(withNear([{ ...car!, speed: 1 }], [car!]).map((s) => s.speed)).toEqual([1]);
+});
+
+test("where a unit goes is a place on the grid for the page's mark, and none where it is told nowhere", () => {
+  const UNIT: Visuals = { "3d": { size: [5.9, 2.2, 2.7], shows: { "goes to": "goes to" } } }, at = { lon: 11.39, lat: 59.125 };
+  const goes = (to: Data) => shownOf({ name: "/amb-1", of: "dispatch/ambulance", contains: [], variables: { at, "goes to": to } }, UNIT)!.to;
+  expect(flatOf(goes({ to: "Kitchen", lon: 11.4, lat: 59.13 }))).toEqual(national(11.4, 59.13) as [number, number]); expect(goes(null)).toBeUndefined(); expect(goes({ to: "Contact 3" })).toBeUndefined(); expect(flatOf(undefined)).toBeUndefined();
 });
 
 test("a vessel whose visual shows its draught lies in the water and on no ground: its body at the water, a box its draught under it", () => {

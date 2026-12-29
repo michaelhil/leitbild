@@ -116,16 +116,21 @@
   let opened = $state.raw<ReadonlySet<string>>(new Set())
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
   const looksAt = (component: string, since?: number): Promise<Answer> => session.look(seesIt(component), { component, ...(since === undefined ? {} : { since }) })
+  const NO_ROLE = (component: string, action: string): Answer => ({ done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' })
   const reachFrom = (first?: string): Reach => ({
     get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
-      if (role === undefined) return { done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' }
+      if (role === undefined) return NO_ROLE(component, action)
       const answer = await session.request(role, component, action, sent)
       // What this agent opened itself comes in front, and not what another did.
       if (answer.done && action === 'take in' && typeof sent?.name === 'string') toFront(`${component === '/' ? '' : component}/${sent.name}`)
       return inLabels(answer, component, action, all, definitions)
+    },
+    tries: async (component, action, sent) => {
+      const role = roleFor(watches, component, action, first)
+      return role === undefined ? NO_ROLE(component, action) : inLabels(await session.request(role, component, action, sent, { tried: true }), component, action, all, definitions)
     },
     hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
     looksAt,

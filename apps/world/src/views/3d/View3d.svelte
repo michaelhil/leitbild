@@ -1,17 +1,18 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { type Answer, type Definition, type SessionForm, scenarioOf, timeInWords } from '@leitbild/scenario'
-  import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
+  import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, placeOf, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { addressOf, themeHere } from '../scenario/address.ts'
   import { LOOKS_AGAIN, hearsEarlier } from '../scenario/back.ts'
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
   import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
-  import { followed } from '../visuals.ts'
+  import { followed, isLonLat } from '../visuals.ts'
+  import { goalInWords, goalOf, markOf } from './goal.ts'
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
   import { type Picture, createPicture } from './picture.ts'
-  import { createShown, notDrawn, toGoAlong } from './shown.ts'
+  import { type Drawn, createShown, notDrawn, toGoAlong } from './shown.ts'
   import { type Eye, bodyOf, eyeOver, inLink, onCard, opensFor, seatOf, visual3d } from './visual.ts'
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
@@ -26,6 +27,9 @@
   const near = $derived(all.get(along?.name ?? '')), nearOf = $derived(definitionOf(near, definitions)), visual = $derived(visual3d(nearOf)), says = $derived(near === undefined || visual === undefined ? {} : followed(visual, near))
   /** The seat of what the eye goes along with, where it has one; and where the eye is now: which way the seat looks may change on the way. */
   const seat = $derived(near === undefined ? undefined : seatOf(visual, near)), goes = $derived(along?.eye.seated === true && seat !== undefined ? { name: along.name, eye: seat } : along)
+  /** Where that is going, if its visual shows it: a mark stands there. */
+  const goal = $derived(goalOf(visual, near)), nearAt = $derived(near === undefined ? undefined : placeOf(near))
+  const withMark = (all: readonly Drawn[]): readonly Drawn[] => { const from = goal && all.find(({ name }) => name === goes?.name)?.place; return goal === undefined || from === undefined ? all : [...all, markOf(from, goal)] }
   /** The role the hands request from: one inside what the eye goes along with, as a cab is. */
   const handsFrom = $derived.by(() => { void told; const from = near === undefined || typeof visual?.action !== 'string' ? undefined : roleFor(watches, near.name, visual.action); return from !== undefined && near?.contains.includes(from) === true ? from : undefined })
   const others = $derived(toGoAlong(all, definitions)), missing = $derived(notDrawn(all, definitions))
@@ -116,7 +120,7 @@
   $effect(() => { const every = setInterval(again, LOOKS_AGAIN); return () => clearInterval(every) })
   $effect(() => {
     if (place === undefined) return
-    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: shown.at(now), along: goes }), rate: () => screen?.rate, first: () => { drawn = true } })
+    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: withMark(shown.at(now)), along: goes }), rate: () => screen?.rate, first: () => { drawn = true } })
     picture = made
     return () => { picture = undefined; made.end() }
   })
@@ -195,7 +199,7 @@
     {#if near !== undefined}
       <section aria-label="With">
         <h2>{calledIn(near, nearOf)}</h2>
-        <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, words } (name)}<div><dt>{name}</dt><dd>{words}</dd></div>{/each}</dl>
+        <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, words } (name)}<div><dt>{name}</dt><dd>{words}</dd></div>{/each}{#if goal !== undefined && isLonLat(nearAt)}<div><dt>goes to</dt><dd>{goalInWords(nearAt, goal)}</dd></div>{/if}</dl>
         {#if offers.length > 0}<div class="many">{#each offers as { component, action, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{action}</button>{/each}</div>{/if}
         {#if seat !== undefined && along !== undefined}{@const { name, eye } = along}<button type="button" onclick={() => { along = eye.seated === true ? { name, eye: eyeOver(bodyOf(visual, near)) } : { name, eye: seat } }}>{eye.seated === true ? 'See it from outside' : 'See from on board'}</button>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>

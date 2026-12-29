@@ -2,7 +2,7 @@
 // step, and the procedure goes on by the way that was chosen. It reads what its checks are connected with, and orders nothing there.
 // Everything it knows stands in variables, so after keep and after rest it goes on where it was.
 import type { CarriedOut, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
-import { type Here, allChecks, checkFault, checksOf, inside, openIn } from './checks.ts'
+import { type Here, OPEN, allChecks, checkFault, checksOf, inside, openIn } from './checks.ts'
 
 type Gave = { [name: string]: Named<Data> }
 const refuse = (why: string, instead: string): Refusal => ({ done: false, why, instead })
@@ -55,7 +55,7 @@ const confirm = (read: Read, step: Here, sent: Named<Data>, from: string | undef
   const done = step.variables.done as readonly number[], met = way?.variables.met, why = (sent.why as string | undefined ?? '').trim()
   const open = [...linesOf(step).flatMap((line, i) => (done.includes(i + 1) ? [] : [`not marked: ${line}`])),
     ...(way === undefined || met === 'yes' || met === 'not checked' ? [] : openIn(read, way.name))]
-  if (open.length > 0 && why === '') return refuse(`something is open: ${open.join('; ')}`, 'Do it, or say under "why" why the step is confirmed all the same.')
+  if (open.length > 0 && why === '') return refuse(`${OPEN}${open.join('; ')}`, 'Do it, or say under "why" why the step is confirmed all the same.')
   const { to, ends, 'goes on in': other } = way?.parameters ?? {}, steps = stepsOf(read), time = read.computedTo
   const next = ends === true || (other !== undefined && other !== '') ? undefined : (to as string | undefined) ?? steps[steps.findIndex(one => one.name === step.name) + 1]?.name
   const gave: Gave = { [step.name]: { 'over at': time, way: way === undefined ? '' : last(way.name), why, open, 'confirmed from': from ?? null } }

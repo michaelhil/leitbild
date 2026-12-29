@@ -76,6 +76,31 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await act('/truck', 'undo')).toMatchObject({ done: false })
 })
 
+test('each stop of a plan says when the unit will be there, and it is there then; a plan that is only tried says the same in words', async () => {
+  const two = { ...CALLS, contains: { ...CALLS.contains, school: { of: 'supply-run/supply', at: { lon: 11.4, lat: 59.14 }, parameters: { label: 'School' } } } }, to = ['/calls/kitchen', '/calls/school']
+  let asked = 0
+  const ways = createDirectRoutingAdapter(), counting = dispatchOver({ ...ways, table: request => { asked += 1; return ways.table(request) } })
+  const { act, at, session } = await start(scenario({ truck: TRUCK, calls: two }), '/desk', { ...code, dispatch: counting })
+  const stops = async () => ((await at('/truck')).plan as { readonly list: readonly { readonly to: string; readonly 'arrives at'?: number }[] }).list
+  const tries = (component: string, action: string, sent: Record<string, unknown>) => session.request('person one', { from: '/desk', component, action, with: sent as never, tried: true })
+  expect(await tries('/truck', 'order', { to })).toMatchObject({ done: true, told: expect.stringMatching(/^Truck would be at Kitchen in \d+ (s|min), then at School in \d+ (s|min)\./) })
+  expect(await stops()).toEqual([])
+  expect(await act('/truck', 'order', { to })).toMatchObject({ done: true })
+  const [first, second] = await stops(), was = asked
+  expect(second!['arrives at']).toBeGreaterThan(first!['arrives at']!)
+  // What drops the call it is at now says that too, and one that would be refused says why.
+  expect(await tries('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/kitchen' })).toMatchObject({ done: true, told: expect.stringMatching(/^Truck would be at School in .*Truck would leave Kitchen\./) })
+  expect(await tries('/calls/school', 'send', { units: ['/truck'] })).toMatchObject({ done: false })
+  const before = asked
+  await session.pass(60)
+  // While the plan is the same no way is asked for again, and the time stays what it was.
+  expect(asked).toBe(before)
+  expect(Math.abs((await stops())[1]!['arrives at']! - second!['arrives at']!)).toBeLessThanOrEqual(1)
+  expect(was).toBeGreaterThan(0)
+  for (let time = 60; time < 1_800 && typeof (await at('/calls/school'))['reached at'] !== 'number'; time += 5) await session.pass(5)
+  expect(Math.abs((await at('/calls/school'))['reached at'] as number - second!['arrives at']!)).toBeLessThanOrEqual(3)
+})
+
 test('a site is closed for arrivals and opened again by request, and that holds until what "accepting" says of it is set', async () => {
   const clinic = (label: string, lon: number) => ({ of: 'dispatch/clinic', at: { lon, lat: 59.13 }, parameters: { label } })
   const { session, act, at } = await start(scenario({ near: clinic('Near', 11.4), far: clinic('Far', 11.5), depot: { of: 'dispatch/depot', at: { lon: 11.3, lat: 59.13 } } }, { loads: LOADS }))
@@ -108,11 +133,13 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   expect(await take(CREW)).toMatchObject({ done: true })
   expect(await act('/truck', 'steer', {}, CREW)).toMatchObject({ done: false })
   // It gets ready, and is turned to where it is to go: to the east.
-  const from = await now()
+  const from = await now(), KITCHEN = { to: 'Kitchen', lon: 11.39, lat: 59.13 }
+  // Its crew is told where that is, for the mark in their picture, though they see nothing of the call.
+  expect((await at('/truck', CREW))['goes to']).toEqual(KITCHEN)
   expect(await act('/truck', 'steer', { wheel: 0, go: 1 }, CREW)).toMatchObject({ done: true, told: expect.stringContaining('other traffic') })
   await session.pass(6)
   const ahead = await now(), metres = (ahead.at.lon - from.at.lon) * 57_260
-  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, call: '/calls/kitchen', heading: 90, lamps: ['head'] })
+  expect(await at('/truck')).toMatchObject({ 'by hand': true, stopped: true, call: '/calls/kitchen', heading: 90, lamps: ['head'], 'goes to': KITCHEN })
   // 2.25 m/s more each second: 13.5 m/s after 6 s, some 41 m on.
   expect(ahead['goes at']).toBeCloseTo(13.5, 1); expect(metres).toBeGreaterThan(38); expect(metres).toBeLessThan(45)
   // Only the wheel is sent: it still goes faster, and turns to the left, which is to the north.
@@ -135,6 +162,7 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   expect(await at('/truck')).toMatchObject({ 'by hand': false, stopped: false, call: '/calls/kitchen' })
   for (let time = 0; time < 200 && (await at('/truck')).does !== 'on-task'; time += 10) await session.pass(10)
   expect((await at('/calls/kitchen')).does).toBe('units there')
+  expect((await at('/truck'))['goes to'] ?? null).toBeNull()
 })
 
 test('a unit that its crew steers to the call and stops there has arrived; one that only passes it, or stops short of it, has not', async () => {

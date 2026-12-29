@@ -26,5 +26,5 @@
     "rules-of-engagement": { "means": "Rules of engagement", "is": "free", "known": { "class": "unsourced" } },
     "withdraw-when-damaged": { "means": "Withdraws when damaged", "is": true, "known": { "class": "unsourced" } }
   },
-  "visuals": { "3d": { "size": [7.7, 3.7, 2.8], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "near": "near" } } }
+  "visuals": { "3d": { "size": [7.7, 3.7, 2.8], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to", "near": "near" } } }
 }
