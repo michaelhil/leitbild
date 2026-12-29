@@ -10,7 +10,7 @@ import { compileProcessPlant } from '../../../plugins/process-plant/plant-compil
 import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
-import { READ_OUT, readOutsOf, variablesOfReadOuts } from '../read-outs.ts'
+import { LOGIC, READ_OUT, readOutsOf, variablesOfReadOuts } from '../read-outs.ts'
 import { alarmDefinitions } from './alarm-definitions.ts'
 import { definitionOf, kebab, localOf, ordersOf, PART, wordsOf, type Word } from '../words.ts'
 
@@ -71,7 +71,11 @@ export const definitions: readonly Definition[] = [
       label: { means: 'What it is called where it is shown.', sort: 'text' },
     },
   },
-  ...Object.entries(variablesOfReadOuts(graph)).map(([name, { means, variables }]): Definition => ({ form, name, of: READ_OUT, means, variables })),
+  ...Object.entries(variablesOfReadOuts(graph)).map(([name, { means, variables }]): Definition => ({
+    form, name, of: READ_OUT, means, variables,
+    // One panel for the safety functions of every unit that is seen, by itself on the page: it stands at the logic, which a unit has once.
+    ...(name === LOGIC ? { visuals: { panel: { code: 'safety-functions', opens: 'once' } } } : {}),
+  })),
   {
     form, name: 'plant/pwr', of: 'pwr/pwr',
     means: 'The plant of one unit with its parts, each a component of its own: pumps, valves, tanks, buses, breakers. Its engine computes all of them together. Fictional: for understanding and planning, not for operating a plant.',

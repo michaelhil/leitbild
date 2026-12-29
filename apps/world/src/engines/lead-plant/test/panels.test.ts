@@ -20,7 +20,8 @@ import { betweenIn, betweenWords, DASH, hoursIn, limitsWords as betweenLimits, w
 import { askedOf, fittingIn, GROUPS, hoursKept, limitsWords, numbered, offered, offeredAt, orderedIn, protectionIn, sendsInOrder, setWords, switched, unitNow, wordOf, workWords } from '../panels/lead-controls.ts'
 import { EVENT_GROUPS, happenedIn } from '../panels/lead-events.ts'
 import { type Became, becameOf, NO_READING, partsIn, standsWords, unitOf } from '../panels/lead-read.ts'
-import { NOTHING_FIRST, safetyIn, STATUSES } from '../panels/lead-safety.ts'
+import { STATUSES } from '../../safety-status.ts'
+import { NOTHING_FIRST, safetyIn } from '../panels/lead-safety.ts'
 import { actionOf, ordersOf } from '../words.ts'
 import { alone, start, store, thirdDay } from './definitions.ts'
 
@@ -222,7 +223,7 @@ test('what is not simply taken back says what the plant loses: the three trips, 
     expect(spec.loses, control.path).toBe(control.form === 'press' ? control.loses! : '')
   }
   // The plant's own words for these events say that they stay until the end.
-  const stay = list.filter(({ what, group }) => group !== undefined && /until the scene begins anew|before the scene begins anew/.test(what)), actions = page.definitions.get(page.all.get(EVENTS)!.of!)!.actions!
+  const stay = list.filter(({ what, group }) => group !== undefined && /until a new session begins|before a new session begins/.test(what)), actions = page.definitions.get(page.all.get(EVENTS)!.of!)!.actions!
   expect(stay.map(({ id }) => id)).toEqual(['lead-pump-seizes', 'slag-loosens', 'vessel-leaks', 'tube-leaks', 'tube-breaks'])
   expect(list.filter(({ loses }) => loses !== undefined)).toEqual(stay)
   expect(Object.entries(actions).flatMap(([id, { loses }]) => (loses === undefined ? [] : [[id, loses]]))).toEqual(stay.map(({ id, loses }) => [id, loses!]))

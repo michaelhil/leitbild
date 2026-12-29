@@ -62,6 +62,23 @@
         ],
         "every": 5
       }
+    },
+    "curves": {
+      "of": "tools/log",
+      "parameters": {
+        "of": [
+          "plant/core.core-exit-temperature",
+          "plant/pressurizer.level",
+          "plant/sg-a.level",
+          "plant/sg-b.level",
+          "plant/sg-c.level",
+          "plant/sg-d.level",
+          "plant/feedwater-tank.level",
+          "plant/condenser.condensate-level"
+        ],
+        "every": 5,
+        "back": 600
+      }
     }
   }
 }

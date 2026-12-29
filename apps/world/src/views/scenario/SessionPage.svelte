@@ -40,7 +40,7 @@
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { hearsSpeed } from './speed-told.ts'
-  import { type Panel, type ToChange, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type First, type Panel, type ToChange, aboutIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -155,10 +155,13 @@
     if (isIts || isNarrow) isFolded = undefined
   }) })
   /** What a shelf in the chosen component offers first and is shown large, as the overview of a plant: opened from its card. */
-  const firsts = $derived((void told, card === undefined ? [] : firstsIn(card, all, definitions))), first = $derived(firsts.find(({ shelf, offer, open }) => isLarge(visualOf(definitions.get(offer.of), 'panel') ?? {}) && (open !== undefined || reach.may(shelf, 'take in'))))
+  const firsts = $derived((void told, card === undefined ? [] : firstsIn(card, all, definitions))), mayOpen = ({ shelf, open }: First): boolean => open !== undefined || reach.may(shelf, 'take in')
+  const first = $derived(firsts.find(one => isLarge(visualOf(definitions.get(one.offer.of), 'panel') ?? {}) && mayOpen(one)))
+  /** And what the shelves offer that is about it: the display of a part. */
+  const its = $derived((void told, card === undefined ? [] : [...(first === undefined ? [] : [first]), ...aboutIn(card, all, definitions).filter(one => mayOpen(one) && one.offer.of !== first?.offer.of)]))
   $effect(() => { for (const { offer } of firsts) learn(offer.of) })
-  const openFirst = async (): Promise<void> => {
-    if (first?.open !== undefined) { toFront(first.open); isFolded = undefined } else if (first !== undefined) said = await reach.request(first.shelf, 'take in', { name: first.name, of: first.offer.of })
+  const openIts = async ({ shelf, offer, name, open }: First): Promise<void> => {
+    if (open !== undefined) { toFront(open); isFolded = undefined } else said = await reach.request(shelf, 'take in', { name, of: offer.of })
   }
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
   /** Whatever chose a component, its card is seen: a list may lie far below it. */
@@ -347,7 +350,7 @@
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
     <!-- What led through it leads nowhere where it cannot go on. -->
     {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}

@@ -724,10 +724,10 @@ test('a save with an unknown field, or of another version of the plant, is refus
     await scene.save()
     scene.spoil(state => { state.units[0].physics.forgotten = 1 })
     await expect(scene.connect()).rejects.toThrow('forgotten')
-    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start the scene anew. (units.0.physics: ')
+    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start a new session. (units.0.physics: ')
     // A save as the plant kept it before 27 December 2026, with the calculation's fingerprint alone: the same plain words.
     scene.spoil(state => { delete state.units[0].physics.forgotten; state.units[0].modelDigest = state.units[0].plantVersion; delete state.units[0].plantVersion })
-    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start the scene anew. (units.0.plantVersion: ')
+    await expect(scene.connect()).rejects.toThrow('another version of LFR-01, so it cannot run on. Start a new session. (units.0.plantVersion: ')
     scene.spoil(state => { state.units[0].plantVersion = state.units[0].modelDigest; delete state.units[0].modelDigest; state.units[0].physics.forgotten = 1 })
     scene.spoil(state => { delete state.units[0].physics.forgotten; state.units[0].plantVersion = '0'.repeat(64) })
     await expect(scene.connect()).rejects.toThrow('another version of LFR-01')

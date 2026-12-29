@@ -2,13 +2,14 @@
 // have, and read in a session from one look at the real plant.
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import type { Answer, Data, Definition, Use } from '@leitbild/scenario'
+import type { Answer, Definition, Use } from '@leitbild/scenario'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
 import { sectionOf } from '../../../views/display/messages.ts'
-import { type Drawn, type ReadAs, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy, WINDOW } from '../../../views/display/readings.ts'
-import { allIn, laidOver } from '@leitbild/view'
+import { type Drawn, type ReadAs, type Row, changesOf, namedBy, nothingBefore, readingsOf, saysWay, shownBy, valuesOf, wayNow, WINDOW } from '../../../views/display/readings.ts'
+import { type Held, allIn, laidOver } from '@leitbild/view'
 import { numberIn, signOf } from '../../../views/display/kelvin.ts'
 import { tellAlarms } from '../../alarms.ts'
+import { isShutDown, isStarting, startGoesOn } from '../laws/list.ts'
 import { definitions as displays, faultsOf, fileOf, FOLDER, lacks, secondWays, SHELF, written } from '../tools/write-displays.ts'
 import { definitions as parts } from '../tools/write-parts.ts'
 import { start, store } from './definitions.ts'
@@ -17,9 +18,9 @@ const form = 'definition/1' as const
 /** The two logs of a unit, each with what it writes. */
 const logs = (Object.values(parts.find(one => one.name === 'lead-plant/unit')!.contains!) as readonly Use[]).filter(({ of }) => of === 'tools/log').map(({ parameters }) => parameters as { readonly of: readonly string[]; readonly every: number; readonly back?: number })
 const shelf = displays.find(one => one.name === SHELF)!, shown = displays.filter(one => one.of === 'tools/display')
-const offered = (shelf.properties!.offers!.is as { list: { of: string; label: string }[] }).list
+const offered = (shelf.properties!.offers!.is as { list: { of: string; label: string; about?: string[] }[] }).list
 const drawnOf = (one: Definition): Drawn | undefined => one.properties?.drawing?.is as unknown as Drawn | undefined
-const rowsIn = (one: Definition): readonly Row[] => rowsOf(one.properties?.values?.is as Data | undefined)
+const rowsIn = (one: Definition): readonly Row[] => valuesOf(one).rows
 const short = (one: Definition): string => one.name!.slice(SHELF.length + 1)
 /** A definition of this engine as its file says it. */
 const onDisk = async (name: string): Promise<Definition> => await Bun.file(join(FOLDER, `${name}.json`)).json() as Definition
@@ -52,17 +53,38 @@ test('the files are what the tool writes, and nothing else lies beside them; eac
   expect(lying).toEqual(shown.map(one => `${short(one)}.json`).sort())
   expect(faultsOf(displays)).toEqual([])
   // The shelf offers each display once, under the words it is called by.
-  expect(offered).toEqual(shown.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })))
+  expect(offered.map(({ of, label }) => ({ of, label }))).toEqual(shown.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })))
+  // From the card of every part one display opens: its own, or that of the box it is drawn in.
+  const about = offered.flatMap(one => one.about ?? [])
+  expect(about.toSorted()).toEqual(Object.keys((await onDisk('lead-plant/plant')).contains!).map(part => `../plant/${part}`).sort())
+  expect(offered.find(one => one.about?.includes('../plant/sg1'))?.of).toBe(`${SHELF}/sga`)
   expect(shown.every(one => (one.parameters!.shown as { is: string }).is === '../plant')).toBe(true)
-  // One of the whole unit for each way it leads, and one for each part that today's picture has a display of.
-  expect(shown.slice(0, 4).map(short)).toEqual(['overview', 'overview-shut-down', 'overview-in-a-start', 'overview-lead-hot'])
-  expect(shown.length).toBe(54)
-  // All four are one drawing, and they differ by what they are judged by first.
-  const [atPower, ...others] = shown.slice(0, 4).map(drawnOf)
+  // One of the whole unit, and one for each part that today's picture has a display of.
+  expect(short(shown[0]!)).toBe('overview')
+  expect(shown.length).toBe(51)
   // Today's 48 items, and one for the speeds of each of the four pairs of lead pumps.
-  expect(atPower!.nodes.length).toBe(52); expect(atPower!.edges.length).toBe(65)
-  for (const other of others) expect(other).toEqual(atPower)
-  expect(shown.slice(0, 4).map(one => rowsIn(one).length)).toEqual([8, 8, 9, 8])
+  const drawn = drawnOf(shown[0]!)!
+  expect(drawn.nodes.length).toBe(52); expect(drawn.edges.length).toBe(65)
+  // It writes another list for each way the unit leads.
+  expect(valuesOf(shown[0]).ways.map(({ values }) => values.length)).toEqual([9, 8, 8, 8])
+  expect(shown.slice(1).flatMap(one => valuesOf(one).ways)).toEqual([])
+})
+
+test('the overview chooses its list as the plant chooses what the unit leads with, and says when it changed and why', () => {
+  const values = valuesOf(shown[0]), [starts, shutDown, hot, atPower] = values.ways, both = [false, true]
+  for (const starting of both) for (const down of both) for (const byTrip of both) {
+    const told: Readonly<Record<string, boolean>> = { 'CORE.starting': starting, 'CORE.shutDown': down, 'TG.loadSetByTrip': byTrip }, plant = { runtime: { readVariable: (path: string) => told[path] } } as never
+    const all = new Map<string, Held>([['/u/core', { name: '/u/core', contains: [], variables: { starting, 'shut-down': down } }], ['/u/tg', { name: '/u/tg', contains: [], variables: { 'load-set-by-trip': byTrip } }]] as const)
+    // As laws/projection.ts asks it: leadSignals.
+    expect(wayNow(values, '/u', all)!.label).toBe((isStarting(plant) ? starts : startGoesOn(plant) ? hot : isShutDown(plant) ? shutDown : atPower)!.label)
+  }
+  // Where the plant is not seen nothing is claimed.
+  expect(wayNow(values, '/u', new Map())).toBeUndefined()
+  const since = changesOf()
+  expect([since(atPower, 0), since(atPower, 5), since(shutDown, 10), since(shutDown, 700)]).toEqual([undefined, undefined, 10, 10])
+  // The session went back: to a time after the change, before it, and to where another list was shown.
+  expect([since(shutDown, 30), since(shutDown, 9), since(starts, 20), since(shutDown, 15), since(undefined, 16)]).toEqual([10, undefined, 20, undefined, undefined])
+  expect([saysWay(shutDown!, undefined, undefined, 700), saysWay(shutDown!, 10, undefined, 700)]).toEqual(['Values for a unit that is shut down.', 'Values for a unit that is shut down. The values changed at 00:00:10: the reactor is shut down.'])
 })
 
 test('every binding names a variable that its part has, and every part that is drawn is a component of the plant', async () => {
@@ -111,7 +133,7 @@ test('every binding names a variable that its part has, and every part that is d
   expect(astray).toEqual([])
   const sorts = new Map<string, number>()
   for (const { ref, what } of secondWays) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*$/, '').replace(/ ".*"$/, '')} by ${ref.slice(ref.indexOf('.') + 1)}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
-  expect(Object.fromEntries(sorts)).toEqual({ 'conducting of the box by position': 123, 'conducting of the line by electric-power': 7, 'conducting of the line by power': 14, 'the row by position': 11, 'the row by speed': 5 })
+  expect(Object.fromEntries(sorts)).toEqual({ 'conducting of the box by position': 90, 'conducting of the line by electric-power': 4, 'conducting of the line by power': 8, 'the row by position': 11, 'the row by speed': 5 })
   // What today's picture reads and no variable of the plant tells: four small lines, and what is of the unit as a whole.
   expect(lacks.map(one => one.path).sort()).toEqual(['COLD-OX.flowKgPerS', 'HOT-RT.flowKgPerS', 'OX-COLD.flowKgPerS', 'VESSEL-HOT.flowKgPerS', 'csf.fuel-cooling', 'csf.heat-removal', 'csf.lead-liquid', 'csf.shutdown', 'csf.supply', 'mode'])
 })
@@ -131,7 +153,7 @@ const seeing = async (scenario: string, taken: readonly Definition[], more: Para
     expect(shownBy(display)).toBe('/unit/plant')
     const readings = readingsOf(drawn, rowsIn(one), shownBy(display), all, time, nothingBefore()), drawing = drawn === undefined ? undefined : flowDrawing(sectionOf(drawn), readings, [], false)
     return {
-      readings, drawing, unknown: readings.filter(({ value }) => value === null).map(({ ref }) => `${short(one)}: ${ref}`), of: (ref: string) => readings.find(reading => reading.ref === ref)!,
+      way: wayNow(valuesOf(one), shownBy(display), all)?.label, readings, drawing, unknown: readings.filter(({ value }) => value === null).map(({ ref }) => `${short(one)}: ${ref}`), of: (ref: string) => readings.find(reading => reading.ref === ref)!,
       texts: Object.fromEntries((drawing?.texts ?? []).map(({ id, lines, tone }) => [id, { tone, lines: lines.map(line => line.text) }])),
     }
   }
@@ -159,7 +181,7 @@ test('at full power every display taken in from the shelf reads all its values; 
   expect(before.of('core.outlet-temperature').value).toBeCloseTo(550, 0)
   // A variable read in a second way: the word stands beside the number, and says the same. A valve is open from 95 %, shut up to 5 %.
   const inWords = shown.flatMap(one => { const now = reads(one, 5); return now.readings.filter(({ ref }) => ref.endsWith('.position in words')).map(({ ref, value }) => ({ at: `${short(one)}: ${ref}`, value, number: now.of(ref.slice(0, -' in words'.length)).value as number })) })
-  expect(inWords.length).toBeGreaterThan(100)
+  expect(inWords.length).toBeGreaterThan(80)
   expect(inWords.filter(({ value, number }) => value !== (number >= 95 ? 'on' : number <= 5 ? 'off' : 'between')).map(({ at }) => at)).toEqual([])
   expect(new Set(inWords.map(({ value }) => value)).size).toBeGreaterThan(1)
   // An alarm about a part marks the box that reads the part: the cold pool is drawn inside the reactor, and nothing of it is written there.
@@ -183,12 +205,12 @@ test('at full power every display taken in from the shelf reads all its values; 
   close()
 }, 60_000)
 
-test('three days after a trip the display of a unit that is shut down reads all its values; how fast the lead cools is no temperature', async () => {
-  const shutDown = shown.find(one => short(one) === 'overview-shut-down')!
-  const { pass, reads, close } = await seeing('tools/lead unit with displays on its third day', [shutDown])
+test('three days after a trip the overview reads all its values, those of a unit that is shut down first; how fast the lead cools is no temperature', async () => {
+  const shutDown = shown[0]!, { pass, reads, close } = await seeing('tools/lead unit with displays on its third day', [shutDown])
   await pass(5)
   const read = reads(shutDown, 5)
   expect(read.unknown).toEqual([])
+  expect(read.way).toBe('Values for a unit that is shut down')
   // The coldest lead is told in kelvin and read in degrees Celsius; what it loses in an hour is read as it is told.
   expect(read.of('cold.coldest-lead').value).toBeCloseTo(397.5, 0)
   expect(read.of('cold.change-per-hour').value).toBeCloseTo(-0.3, 1)
@@ -202,11 +224,11 @@ test('three days after a trip the display of a unit that is shut down reads all 
 const rowSaid = (one: Definition, ref: string, value: unknown): string => { const row = rowsIn(one).find(row => row.ref === ref)!; return `${numberIn(value as number, row)} ${signOf(row)}`.trim() }
 
 test('the box of a pair names a steam generator that is isolated; the speeds of the lead pumps follow; the heat can be read after a trip', async () => {
-  const taken = ['overview', 'overview-shut-down', 'fva', 'fwh', 'sva'].map(name => shown.find(one => short(one) === name)!), [overview, shutDown, valve, header, steam] = taken as [Definition, Definition, Definition, Definition, Definition]
+  const taken = ['overview', 'fva', 'fwh', 'sva'].map(name => shown.find(one => short(one) === name)!), [overview, valve, header, steam] = taken as [Definition, Definition, Definition, Definition]
   const { act, pass, reads, close } = await seeing('tools/lead unit with displays', taken)
   await pass(5)
   const says = (one: Definition, ref: string, time: number): string => rowSaid(one, ref, reads(one, time).of(ref).value)
-  const flows = (time: number) => [says(valve, 'fva.flow', time), says(header, 'fwh.flow', time), says(steam, 'sva.flow', time), says(shutDown, 'fp.flow', time)]
+  const flows = (time: number) => [says(valve, 'fva.flow', time), says(header, 'fwh.flow', time), says(steam, 'sva.flow', time), says(overview, 'fp.flow', time)]
   // Feedwater and steam are written whole, as the view's table of units has kg/s.
   expect(flows(5)).toEqual(['19 kg/s', '78 kg/s', '19 kg/s', '78 kg/s'])
   expect(says(overview, 'core.lead-flow', 5)).toMatch(/^\d+ kg\/s$/)
@@ -223,7 +245,12 @@ test('the box of a pair names a steam generator that is isolated; the speeds of 
   expect(await act('/unit/plant/lp3', 'set speed demand', { to: 50 })).toMatchObject({ done: true }); await pass(20)
   expect(reads(overview, 65).texts).toMatchObject({ LP3: { lines: ['Lead pump 3/4', 'RUN 2/2'] }, 'LP3-SPEED': { lines: ['Pump 3 225 rpm', 'Pump 4 450 rpm'] } })
   // After a trip the reactor's heat has decimals, in the box and in the rows.
-  expect(await act('/unit/plant/prot', 'press manual trip')).toMatchObject({ done: true }); await pass(600)
+  expect(reads(overview, 65).way).toBe('Values at power')
+  const ways: (string | undefined)[] = []
+  expect(await act('/unit/plant/prot', 'press manual trip')).toMatchObject({ done: true })
+  for (let second = 0; second < 600; second += second < 10 ? 1 : 10) { await pass(second < 10 ? 1 : 10); ways.push(reads(overview, 66 + second).way) }
+  // From the trip on the overview has the list of a unit that is shut down, and passes no other on the way.
+  expect([...new Set(ways)]).toEqual(['Values for a unit that is shut down'])
   const after = reads(overview, 665), heat = after.of('core.thermal-power').value as number
   expect(heat).toBeGreaterThan(1); expect(heat).toBeLessThan(10)
   expect(after.texts.CORE!.lines[1]).toBe(`${heat.toFixed(2)} MWt`)

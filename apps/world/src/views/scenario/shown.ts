@@ -202,21 +202,26 @@ export const standing = (all: ReadonlyMap<string, Held>, definitions: Definition
 /** Every component whose panel is drawn by the same code as this one's, in order. */
 export const togetherWith = (visual: Visual, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly Held[] =>
   [...all.values()].filter(held => visualOf(definitionOf(held, definitions), 'panel')?.code === visual.code)
-/** Whose data a panel shows: its own component's, that of each a panel for many gathers, and what its visual names as `shown` or `about`. */
-export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly string[] => {
-  const { shown, about } = followed(visual, held)
-  return [...(visual.opens === 'once' ? togetherWith(visual, all, definitions).map(({ name }) => name) : [held.name]), ...namesFrom(held, shown), ...namesFrom(held, about)]
-}
-/** What a shelf offers: its definition says it. */
-export type Offer = { readonly of: string; readonly label: string }
+/** What a panel is about beside its own component, wherever it lies: what its visual names as `shown` or `about`. */
+export const namedBy = (held: Held, visual: Visual): readonly string[] => { const { shown, about } = followed(visual, held); return [...namesFrom(held, shown), ...namesFrom(held, about)] }
+/** Whose data a panel shows: its own component's, that of each a panel for many gathers, and what its visual names. */
+export const restsOn = ({ held, visual }: Panel, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly string[] =>
+  [...(visual.opens === 'once' ? togetherWith(visual, all, definitions).map(({ name }) => name) : [held.name]), ...namedBy(held, visual)]
+/** What a shelf offers: its definition says it. `about`: the components it is a drawing of, their names counted from the shelf. */
+export type Offer = { readonly of: string; readonly label: string; readonly about?: readonly string[] }
 export const offersOf = (shelf: Held | undefined, definitions: Definitions): readonly Offer[] =>
   ((shelf && definitionOf(shelf, definitions)?.properties?.offers?.is) as { readonly list?: readonly Offer[] } | undefined)?.list ?? []
 /** What each shelf in a component offers first, the name it is taken in with, and its component where it is open already. */
 export type First = { readonly shelf: string; readonly offer: Offer; readonly name: string; readonly open: string | undefined }
+const offered = (shelf: Held, offer: Offer, all: ReadonlyMap<string, Held>): First =>
+  ({ shelf: shelf.name, offer, name: offer.of.slice(offer.of.lastIndexOf('/') + 1), open: inside(shelf, all).find(({ of }) => of?.replace(/#\d+$/, '') === offer.of)?.name })
 export const firstsIn = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly First[] => held.contains.flatMap(shelf => {
   const its = all.get(shelf), offer = offersOf(its, definitions)[0]
-  return its === undefined || offer === undefined ? [] : [{ shelf, offer, name: offer.of.slice(offer.of.lastIndexOf('/') + 1), open: inside(its, all).find(({ of }) => of?.replace(/#\d+$/, '') === offer.of)?.name }]
+  return its === undefined || offer === undefined ? [] : [offered(its, offer, all)]
 })
+/** What the shelves offer that is about a component, as the display of a pump: in the order of the shelf, where its own stands before those of what is in it. */
+export const aboutIn = (held: Held, all: ReadonlyMap<string, Held>, definitions: Definitions): readonly First[] =>
+  [...all.values()].flatMap(shelf => offersOf(shelf, definitions).filter(({ about = [] }) => about.some(name => fullName(shelf.name, name) === held.name)).map(offer => offered(shelf, offer, all)))
 /** The components in one, in the order they were taken in. */
 export const inside = (held: Held, all: ReadonlyMap<string, Held>): readonly Held[] => held.contains.flatMap(name => all.get(name) ?? [])
 /** The component that this one was taken into. */

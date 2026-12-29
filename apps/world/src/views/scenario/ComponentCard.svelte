@@ -12,7 +12,7 @@
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt, changes, views, ride, inside, first }: {
+  const { held, reach, may, panel, standsAlready, linesAt, changes, views, ride, inside, opens = [] }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
@@ -22,8 +22,8 @@
     readonly views: readonly { readonly name: string; readonly address: string }[]
     /** The picture from inside it, where it is a vehicle, and what has it shown. */
     readonly ride?: Offer | undefined; readonly inside?: ((from: Inside) => void) | undefined
-    /** What is opened from here with one press, as the overview of a plant. */
-    readonly first?: { readonly words: string; readonly does: () => void } | undefined
+    /** What is opened from here with one press: the overview of a plant, the display of a part. */
+    readonly opens?: readonly { readonly words: string; readonly does: () => void }[]
     /** How the scenario is changed here, where a role of this agent may. */
     readonly changes: Snippet
   } = $props()
@@ -57,7 +57,7 @@
   {#if off !== undefined}<p class="off">{off}</p>{/if}
   {#if alarmed !== undefined}<p class="alarmed" data-alarm={alarmed.priority}>{alarmedInWords(alarmed)}</p>{/if}
   {#if rows.length > 0}{@render data(rows)}{/if}
-  {#if views.length > 0 || ride !== undefined || first !== undefined}<p class="views">{#if first !== undefined}<button type="button" onclick={first.does}>{first.words}</button> {/if}{#if ride !== undefined}<button type="button" onclick={() => inside?.(ride.from)}>{ride.words}</button> {/if}{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
+  {#if views.length > 0 || ride !== undefined || opens.length > 0}<p class="views">{#each opens as { words, does }, at (at)}<button type="button" onclick={does}>{words}</button> {/each}{#if ride !== undefined}<button type="button" onclick={() => inside?.(ride.from)}>{ride.words}</button> {/if}{#each views as { name, address } (name)}<a href={address} target="_blank" rel="noopener" class="opens">{opensInWords(name)}</a> {/each}</p>{/if}
   {#if panel !== undefined && !standsAlready}<PanelOf {panel} {reach} />{/if}
   <div class="actions">{#each offered as { action, called } (action)}<ActionForm {action} {called} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}

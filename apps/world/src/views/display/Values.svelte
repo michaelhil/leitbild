@@ -18,7 +18,8 @@
 </script>
 
 <table><tbody>
-  {#each rows as row (row.ref)}
+  <!-- A display may write one value in two rows, as it is and in the plant's words: a row is known by its place, for a key that stands twice stops the page. -->
+  {#each rows as row, at (at)}
     {@const line = row.traced === true ? lineOf(row) : null}
     {@const limits = limitsOf(row)}
     <tr><th scope="row">{row.label}</th><td colspan={line === null && limits === '' ? 2 : 1} class:number={typeof now.get(row.ref)?.value === 'number'} class:asks={(now.get(row.ref)?.priority ?? 'none') !== 'none'}>{inWords(row)}</td>{#if line !== null || limits !== ''}<td title={limits}>{#if line !== null}<svg width={SIZE.width} height={SIZE.height} role="img" aria-label="{row.label}, the last ten minutes"><path d={line.path} /></svg>{:else}<span class="quiet">{limits}</span>{/if}</td>{/if}</tr>

@@ -1,10 +1,12 @@
 // What the panel of the monitor reads and requests, with what a desk sees of a session in memory.
 import { expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { plugin } from 'bun'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Data, type Definition, definitionOver, type Named, type Seen } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
+import { pageOf } from '../../../views/test/mounted.ts'
 import { layersOn, seenOn } from '../../../views/scenario/layers.ts'
 import { areasOf, isAreaIn, linesIn, onMap } from '../../../views/scenario/shown.ts'
 import { drawnIn } from '../../../views/course.ts'
@@ -124,3 +126,13 @@ test('only an address of the web is a link, and a picture that is not there is s
   const report = { name: '/monitor/one', is: { link: 'javascript:alert(1)', media: { list: [{ format: 'image', url: 'https://example.org/a.jpg', available: false }, { format: 'hls', url: 'data:text/html,x' }] } } }
   expect(linksOf(report)).toEqual([{ url: 'https://example.org/a.jpg', label: 'Picture, which its source says is not there now' }])
 })
+test('a report whose link and picture have one address is drawn whole, with both', async () => {
+  const url = 'https://example.org/camera/1', report = { name: '/monitor/a', is: { label: 'The pass', link: url, media: { list: [{ url, format: 'jpg' }] } } }
+  expect(linksOf(report).map(link => link.url)).toEqual([url, url])
+  const page = await pageOf(join(import.meta.dir, '../Report.svelte'))
+  try {
+    const at = page.mounted({ report, feed: 'Cameras', said: undefined, goes: undefined })
+    for (const { label } of linksOf(report)) expect(at.text()).toContain(label)
+    at.close()
+  } finally { await page.end() }
+}, 60_000)

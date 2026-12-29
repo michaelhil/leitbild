@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import type { Data, Definition, Named, Use } from '@leitbild/scenario'
-import { allIn, laidOver } from '@leitbild/view'
+import { type Held, allIn, laidOver } from '@leitbild/view'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { start } from '../../plant/test/definitions.ts'
 import { LINES, SPARE, isLong, titled } from '../../../views/scenario/long.ts'
@@ -43,15 +43,18 @@ test('an AI in a role is told the reason of a step by a look at the step, and th
   for (const paragraph of OF_ONE) expect(inWords).toContain(paragraph)
 })
 
+/** The panel as it is drawn now, of what the desk sees, or of that changed. */
+const drawnBy = ({ session }: Awaited<ReturnType<typeof begun>>) => async (changed: (all: ReadonlyMap<string, Held>) => ReadonlyMap<string, Held> = all => all): Promise<string> => {
+  const { default: Panel } = await import('../panels/procedure.svelte') as { default: Parameters<typeof render>[0] }
+  const closes = new AbortController(), answer = await session.look('person one', { from: '/desk', component: '/', open: true }, () => {}, closes.signal); closes.abort()
+  if (!answer.done || answer.seen === undefined) throw new Error(JSON.stringify(answer))
+  const all = changed(allIn('/', laidOver(undefined, answer.seen as Use)!)), held = all.get('/procedure')!, definition = (await definitions.read('tools/procedure'))!, { shows } = definition.visuals!.panel as unknown as { readonly shows: Named<string> }
+  const follows = Object.fromEntries(Object.entries(shows).flatMap(([name, of]) => { const is = held.parameters?.[of] ?? held.variables?.[of]; return is === undefined || is === null ? [] : [[name, is]] }))
+  return render(Panel, { props: { held, follows, all, definitions: new Map(), definition, visual: definition.visuals!.panel, lines: [], time: 0, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }) } as never }).body.replace(/<!--[\s\S]*?-->/g, '')
+}
+
 test('the panel shows both reasons closed, that of the step before its ways, and that of a way open', async () => {
-  const { session, act } = await begun(), { default: Panel } = await import('../panels/procedure.svelte') as { default: Parameters<typeof render>[0] }
-  const drawn = async (): Promise<string> => {
-    const closes = new AbortController(), answer = await session.look('person one', { from: '/desk', component: '/', open: true }, () => {}, closes.signal); closes.abort()
-    if (!answer.done || answer.seen === undefined) throw new Error(JSON.stringify(answer))
-    const all = allIn('/', laidOver(undefined, answer.seen as Use)!), held = all.get('/procedure')!, definition = (await definitions.read('tools/procedure'))!, { shows } = definition.visuals!.panel as unknown as { readonly shows: Named<string> }
-    const follows = Object.fromEntries(Object.entries(shows).flatMap(([name, of]) => { const is = held.parameters?.[of] ?? held.variables?.[of]; return is === undefined || is === null ? [] : [[name, is]] }))
-    return render(Panel, { props: { held, follows, all, definitions: new Map(), definition, visual: definition.visuals!.panel, lines: [], time: 0, date: undefined, broken: undefined, may: () => true, request: async () => ({ done: true }) } as never }).body.replace(/<!--[\s\S]*?-->/g, '')
-  }
+  const run = await begun(), { act } = run, drawn = drawnBy(run)
   const closed = (title: string, paragraphs: readonly string[]): RegExp => new RegExp(`<details><summary>${title}</summary><div[^>]*><div[^>]*>${paragraphs.map(one => `<p[^>]*>${one}</p>`).join('')}</div></div>\\s*</details>`)
   expect(await drawn()).toMatch(closed('Where its limits come from', OF_ALL)); expect(await drawn()).not.toContain('<summary>Why<')
   await act('/procedure', 'begin')
@@ -65,6 +68,19 @@ test('the panel shows both reasons closed, that of the step before its ways, and
   // A step without a reason has nothing to open.
   await act('/procedure/power', 'confirm', { way: 'on', why: 'to see' })
   expect(await drawn()).toContain('Close it'); expect(await drawn()).toMatch(/<ul(?![^>]*numbered)[^>]*><li>Wait\./); expect(await drawn()).not.toContain('<summary>Why<')
+})
+
+test('a reading is pressed to see the component it is of; where the role does not see that one, or nothing reads it, it is only its words', async () => {
+  const run = await begun(), bus = { name: '/unit/plant/bus', contains: [], variables: { live: true } } as Held
+  await run.act('/procedure', 'begin')
+  const reads = { list: [{ label: 'Bus A', variable: 'plant/bus.live' }, { label: 'Bus B', variable: 'plant/other.live' }, { label: 'The room', unit: 'K' }] }
+  const checks = ['/unit/plant/bus', '/unit/plant/other'].map((of, i) => ({ name: `/procedure/power/on/${i}`, of: 'tools/procedure/check#1', contains: [], connected: [of], parameters: { number: i + 1, label: `Check ${i + 1}` }, variables: { reads: { is: true }, met: 'yes' } }) as unknown as Held)
+  const body = await drawnBy(run)(all => {
+    const step = all.get('/procedure/power')!, way = all.get('/procedure/power/on')!, held = all.get('/procedure')!
+    return new Map([...all, [bus.name, bus], [step.name, { ...step, parameters: { ...step.parameters, reads } }], [way.name, { ...way, contains: checks.map(({ name }) => name) }], ...checks.map(check => [check.name, check] as const), [held.name, { ...held, parameters: { ...held.parameters, about: 'unit' } }]])
+  })
+  const row = (label: string): string => new RegExp(`<th[^>]*>((?:(?!</th>).)*${label}(?:(?!</th>).)*)</th><td[^>]*>([^<]*)`).exec(body)!.slice(1).map(one => one.replace(/ (class|title)="[^"]*"/g, '')).join(' | ')
+  expect(['Bus A', 'Bus B', 'The room', 'Check 1', 'Check 2'].map(row)).toEqual(['<button type="button">Bus A</button> | yes', 'Bus B | not set', 'The room | read nowhere here', '<button type="button">Check 1</button> | yes', 'Check 2 | yes'])
 })
 
 test('a title at the beginning of a reason stands apart from its text; a text is cut by its height on the page, and not for a few lines', () => {

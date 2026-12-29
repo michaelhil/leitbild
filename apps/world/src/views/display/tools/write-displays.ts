@@ -42,9 +42,11 @@ const definitionOf = (today: Today): Definition => {
 
 const all = await todaysDisplays(plant), made = all.filter(one => one.refused === undefined).map(definitionOf)
 const empty = made.filter(one => one.properties!.drawing === undefined && one.properties!.values === undefined), kept = made.filter(one => !empty.includes(one))
+/** The component a display is of: of a valve in a part, that part. The displays of what is in a part come last, so its own is offered before them. */
+const aboutOf = new Map<string, readonly string[]>(all.flatMap(today => (today.part === undefined ? [] : [[`${SHELF}/${nameOf(today)}`, [`../plant/${kebab(today.part.split('.')[0]!)}`]]] as const)))
 const shelf: Definition = {
   form: 'definition/1', name: SHELF, of: 'tools/shelf', means: 'The displays of a unit of the plant. It is put into the unit, beside its plant.',
-  properties: { offers: { means: 'What it offers, written by the tool views/display/tools/write-displays.ts.', is: { list: kept.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is })) } } },
+  properties: { offers: { means: 'What it offers, written by the tool views/display/tools/write-displays.ts.', is: { list: kept.map(one => ({ of: one.name!, label: (one.parameters!.label as { is: string }).is, ...(aboutOf.has(one.name!) ? { about: aboutOf.get(one.name!)! } : {}) })) } } },
   parameters: {
     label: { means: 'What it is called where it is shown.', is: 'Displays' },
   },

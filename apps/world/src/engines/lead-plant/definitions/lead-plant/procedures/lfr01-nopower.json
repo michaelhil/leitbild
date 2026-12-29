@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-NOPOWER No power, hold the lead with the dampers" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has been shut down for two days or more and both buses are dead. It ends when a bus has power again and leads back to After a reactor trip. Decay heat warms the lead, and outside air cools the vessel. Without power there is no feedwater and no lead heater. The air dampers are the only control left, so they come first. The procedure does not know when power comes back. In the scene \"The third day\" the grid is back 48 hours after it was lost. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has been shut down for two days or more and both buses are dead. It ends when a bus has power again and leads back to After a reactor trip. Decay heat warms the lead, and outside air cools the vessel. Without power there is no feedwater and no lead heater. The air dampers are the only control left, so they come first. The procedure does not know when power comes back. In the scenario \"The third day\" the grid is back 48 hours after it was lost. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",

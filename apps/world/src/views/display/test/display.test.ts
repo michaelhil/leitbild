@@ -10,6 +10,7 @@ import { numberIn, signOf } from '../kelvin.ts'
 import { sectionOf } from '../messages.ts'
 import { type Drawn, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy, standsIn, turned } from '../readings.ts'
 import overview from '../../../scenarios/definitions/displays/plant/overview.json'
+import shelf from '../../../scenarios/definitions/displays/plant.json'
 
 const drawn = overview.properties.drawing.is as unknown as Drawn, rows = rowsOf(overview.properties.values.is as unknown as Data)
 /** Beside the unit stands something that has one alarm, about a pump: the engine of the test raises it at once. */
@@ -19,6 +20,17 @@ const own: Definition[] = [
 ]
 const { definitions, clear } = await store(...own)
 afterAll(clear)
+
+test('the shelf says of each display which part it is of, and the own display of a part stands before those of what is in it', async () => {
+  const list: readonly { readonly of: string; readonly about?: readonly string[] }[] = shelf.properties.offers.is.list, short = (of: string): string => of.slice('displays/plant/'.length)
+  const parts = Object.entries((await definitions.read('plant/pwr'))!.contains!).filter(([, use]) => use?.of?.startsWith('plant/part/') === true).map(([name]) => name)
+  const first = new Map<string, string>()
+  for (const { of, about = [] } of list) for (const name of about) if (!first.has(name)) first.set(name, short(of))
+  expect([...first].filter(([name, own]) => name !== `../plant/${own}`)).toEqual([])
+  expect([...first.values()].sort()).toEqual(parts.sort())
+  expect(list.filter(({ about }) => about === undefined).map(({ of }) => short(of))).toEqual(['overview'])
+  expect(list.filter(({ of, about }) => about !== undefined && about[0] !== `../plant/${short(of)}`)).toHaveLength(11)
+})
 
 test('it shows live variables of the plant from one look, and what stands in alarm; what nobody sees is not set', async () => {
   const { session, act, pass } = await start(definitions, 'tools/unit with a display', 'try-1', '/desk', { watching: () => ({ compute: (to, read) => ({ variables: tellAlarms(read, to, { '/watching/slow': 'it turns at half speed' }) }) }) })

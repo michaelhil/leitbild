@@ -21,7 +21,7 @@ const tried: readonly [string, Pick<EngineTried, 'kept at' | 'further' | 'reques
   ['nuclear-maintenance-planning', { 'kept at': 5, further: 5, requests: [{ time: 2, component: '/schedule', action: 'work out' }] }],
 ]
 /** What is no fault of a unit: a log names the lines of its own session. */
-const others = [/\/[^/ ]*log\.whole from is /]
+const others = [/\/([^/ ]*log|curves)\.whole from is /]
 test.each(tried)('%s, kept and started from what was kept, goes on as it was', async (scenario, more) => {
   const faults = await checkEngine({ definitions, code: ENGINES, files, scenario, ...more })
   expect(faults.filter(fault => !others.some(other => other.test(fault)))).toEqual([])

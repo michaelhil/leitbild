@@ -15,7 +15,7 @@ import { sharedComponentOf } from '../laws/shared-components.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { ALARMS as LISTS, ALARM as BASE_ALARM } from '../../alarms.ts'
-import { rowsOf, WINDOW } from '../../../views/display/readings.ts'
+import { valuesOf, WINDOW } from '../../../views/display/readings.ts'
 import { ALARM, alarmRules, isTrip, LIST, PROTECTION, TRIP } from '../alarms.ts'
 import { STARTS } from '../engine.ts'
 import { controlsAt, definitionOf, EVENTS, isolates, kebab, localOf, nameOf, ordersOf, PART, sentence, SURE, wordsOf, type Part, type Word } from '../words.ts'
@@ -187,7 +187,7 @@ const leading = [...new Set([...lfrLeadPaths, ...lfrShutdownLeadPaths, ...lfrSta
 /** Every other reading that a display draws as a line, from the displays as they are written. The unit's second log keeps them for as long
  *  as a display looks back (views/display/readings.ts, WINDOW): so a line begins before the display was opened, and few lines are held. */
 const DISPLAYS = join(import.meta.dir, '../definitions/lead-plant/displays')
-const drawnAsLines = (): readonly string[] => [...new Set(readdirSync(DISPLAYS).sort().flatMap(file => rowsOf((JSON.parse(readFileSync(join(DISPLAYS, file), 'utf8')) as Definition).properties?.values?.is)
+const drawnAsLines = (): readonly string[] => [...new Set(readdirSync(DISPLAYS).sort().flatMap(file => valuesOf(JSON.parse(readFileSync(join(DISPLAYS, file), 'utf8')) as Definition).rows
   .flatMap(row => (row.traced === true ? [`plant/${row.variable ?? row.ref}`] : []))))].filter(one => !leading.includes(one))
 const fileOf = (file: string) => ({ file, checksum: `sha256:${createHash('sha256').update(readFileSync(join(import.meta.dir, '../..', file))).digest('hex')}` })
 const events: readonly LfrEvent[] = lfrEvents

@@ -12,7 +12,7 @@
   import { unreadOf } from './unread.ts'
 
   /** A procedure: the step it is in with its lines to mark, the ways on with what each checks now, and the steps that are over. */
-  const { held, follows, all, definitions, time, date, may, request }: PanelGiven = $props()
+  const { held, follows, all, definitions, time, date, may, request, choose }: PanelGiven = $props()
   const MET: Readonly<Record<string, string>> = { yes: 'met', 'not yet': 'met, not for long enough', no: 'not met', unknown: 'not known', 'not checked': 'yours to judge' }
   const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
   const said = (one: Held, name: string): string => String(one.parameters?.[name] ?? '')
@@ -25,6 +25,9 @@
   const because = $derived((now?.parameters?.because ?? []) as readonly string[]), limits = $derived((follows.because ?? []) as readonly string[])
   type Look = { readonly label: string; readonly variable?: string; readonly unit?: string }
   const looks = $derived(((now?.parameters?.reads as { readonly list?: readonly Look[] } | undefined)?.list ?? [])), about = $derived(namesFrom(held, follows.about)[0])
+  /** The component a reading is of, where this role sees it: its card opens from here. */
+  const partOf = ({ variable }: Look): string | undefined => { const name = variable === undefined ? undefined : `${about}/${variable.slice(0, variable.lastIndexOf('.'))}`; return name !== undefined && all.has(name) ? name : undefined }
+  const readBy = (check: Held): string | undefined => { const name = check.contains.length > 0 ? undefined : namesFrom(check, check.connected as Data | undefined)[0]; return name !== undefined && all.has(name) ? name : undefined }
   const seen = ({ variable, unit }: Look): string => {
     if (variable === undefined) return 'read nowhere here'
     const dot = variable.lastIndexOf('.')
@@ -49,8 +52,12 @@
   }
 </script>
 
+{#snippet read(label: string, part: string | undefined)}
+  {#if part === undefined}{label}{:else}<button type="button" class="reading" title="Show the card of what this is read of" onclick={() => choose(part)}>{label}</button>{/if}
+{/snippet}
+
 {#snippet checked(check: Held, deep: number)}
-  <tr><th scope="row" style:padding-left={`${deep * 12}px`}>{said(check, 'label')}</th><td>{check.contains.length > 0 ? '' : readOf(check)}</td><td>{MET[String(check.variables?.met)]}</td></tr>
+  <tr><th scope="row" style:padding-left={`${deep * 12}px`}>{@render read(said(check, 'label'), readBy(check))}</th><td>{check.contains.length > 0 ? '' : readOf(check)}</td><td>{MET[String(check.variables?.met)]}</td></tr>
   {@const unread = unreadOf(check, all, definitions)}
   {#if unread !== undefined}<tr><td colspan="3" class="quiet" style:padding-left={`${(deep + 1) * 12}px`}>{unread}</td></tr>{/if}
   {#each inside(check) as one (one.name)}{@render checked(one, deep + 1)}{/each}
@@ -75,7 +82,7 @@
   {/if}
   {#key now.name}{#if otherwise.length > 0}<details><summary>If something is not so</summary><Long><ul class:numbered={areNumbered(otherwise)}>{#each otherwise as line, i (i)}<li>{line}</li>{/each}</ul></Long></details>{/if}{/key}
   {#key now.name}{@render reasons('Why', because)}{/key}
-  {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{look.label}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
+  {#if looks.length > 0}<table><tbody>{#each looks as look, i (i)}<tr><th scope="row">{@render read(look.label, partOf(look))}</th><td>{seen(look)}</td></tr>{/each}</tbody></table>{/if}
   {#each ways as way (way.name)}
     <section aria-label={said(way, 'label')}>
       <strong>{said(way, 'label')}</strong> <span class="quiet">{MET[String(way.variables?.met)]}</span>
@@ -107,5 +114,7 @@
   /* Its lines begin with a number of their own. */
   .numbered { list-style: none; padding-left: 0; }
   h4 { font-size: 13px; margin: 6px 0 0; } .caution { font-weight: 700; } section { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid currentColor; }
+  /* A reading is a line of a table, and what is pressed in it is its words. */
+  .reading { padding: 0; border: 0; min-height: 24px; background: none; color: inherit; font: inherit; text-align: left; white-space: normal; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; } .reading:hover { text-decoration-style: solid; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; } th, td { padding: 2px 8px 2px 0; text-align: left; font-weight: 400; vertical-align: top; }
 </style>
