@@ -21,6 +21,7 @@
   "apps/world/src/engines/lead-plant/test/lead-plant.test.ts": 10,
   "apps/world/src/engines/lead-plant/test/scenarios.test.ts": 75,
   "apps/world/src/engines/moment/test/from-file.test.ts": 7,
+  "apps/world/src/engines/planning/test/panels.test.ts": 2,
   "apps/world/src/engines/planning/test/session.test.ts": 9,
   "apps/world/src/engines/plant/test/plant.test.ts": 9,
   "apps/world/src/engines/plant/test/scenarios.test.ts": 21,
