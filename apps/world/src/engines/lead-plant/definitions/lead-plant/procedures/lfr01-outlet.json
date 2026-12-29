@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-OUTLET Core outlet: A and B differ" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Core outlet: A and B differ\" comes. Use it too when \"Core outlet A: no reading\" or \"Core outlet B: no reading\" comes. It tells which of the two thermometers is right. It ends with the regulating rods on that one, and with somebody told of the other. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Core outlet: A and B differ\" comes. Use it too when \"Core outlet A: no reading\" or \"Core outlet B: no reading\" comes. It tells which of the two thermometers is right. It ends with the regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -43,8 +43,8 @@
         "cautions": [
           "The fuel assemblies have thermometers of their own. \"Core outlet lead, by the assemblies\" is their mean.",
           "The regulating rods follow A or B, never the assemblies.",
-          "The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B, right or wrong.",
-          "A thermometer without a reading shows a dash. Regulating rods that follow it stand still."
+          "The core outlet that the overviews show and its margin to the reactor trip go by the higher of A and B, right or wrong. IF one of them gives no reading, THEN they go by the other, though the name does not change.",
+          "A thermometer without a reading shows no number. Regulating rods that follow it stand still."
         ],
         "otherwise": [
           "1. IF neither is within 2°C of the assemblies, THEN leave the rods alone. Tell the person in charge.",

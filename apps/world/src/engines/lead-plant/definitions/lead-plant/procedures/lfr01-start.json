@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-START Start up again" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with 30 MW on the grid. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with the generator at 30 MW. The plant uses about 2 MW of that itself, and the grid gets the rest. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -904,9 +904,9 @@
         }
       },
       "contains": {
-        "30-mw-on-the-grid": {
+        "generator-at-30-mw": {
           "of": "tools/procedure/way",
-          "parameters": { "number": 1, "label": "30 MW on the grid", "ends": true },
+          "parameters": { "number": 1, "label": "Generator at 30 MW", "ends": true },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",

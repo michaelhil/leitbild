@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-INLET Core inlet and pool bottom differ" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Core inlet and pool bottom differ\" comes. Use it too when \"Core inlet: no reading\" or \"Pool bottom: no reading\" comes. It tells which of the two thermometers is right. It ends with feedwater and regulating rods on that one, and with somebody told of the other. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Core inlet and pool bottom differ\" comes. Use it too when \"Core inlet: no reading\" or \"Pool bottom: no reading\" comes. It tells which of the two thermometers is right. It ends with feedwater and regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -59,7 +59,7 @@
         "cautions": [
           "Both stand in the same lead. It comes from the cold pool, so the right one shows what the cold pool shows.",
           "Do not go by 420°C. The plant holds the reading in use near 420°C, right or wrong.",
-          "A thermometer without a reading shows a dash. Regulating rods that go by it stand still."
+          "A thermometer without a reading shows no number. Regulating rods that go by it stand still."
         ],
         "otherwise": [
           "1. IF neither or both are within 4°C of the cold pool, THEN wait 5 minutes. Look again.",

@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-GAS Steam in the gas?" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Moisture in the gas\" or \"Gas vent almost wide open\" comes. It tells a leaking tube from a meter that is off and from too much argon. It ends with the leaking steam generator isolated, or with none. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Moisture in the gas\" or \"Gas vent almost wide open\" comes. It tells a leaking tube from a meter that is off and from too much argon. It ends with the leaking steam generator isolated, or with none. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -43,7 +43,7 @@
           "1. Read the moisture twice, 1 minute apart. Read the hydrogen.",
           "2. IF the moisture rises AND hydrogen is above 10 ppm, THEN go to Step 6 now.",
           "3. IF the moisture does not rise OR hydrogen is below 10 ppm, THEN too much argon comes in. Isolate no steam generator.",
-          "4. Tell the person in charge that the argon valve sticks open. There is no control for it here. It is freed out in the plant, and you are told when that is done.",
+          "4. Tell the person in charge that the argon valve sticks open. There is no control for it here: \"Have the argon supply mended\" is for a supply that is lost, and does not free the valve. It is freed out in the plant, and you are told when that is done.",
           "5. IF moisture is above 100 ppm, THEN go to Step 2 as well."
         ],
         "because": [
@@ -82,6 +82,7 @@
         "does": ["Is hydrogen above 10 ppm?", "Is hydrogen lower than moisture?"],
         "cautions": [
           "Steam that touches hot lead leaves some hydrogen. A meter that is off does not.",
+          "Usual is 5 ppm of hydrogen. With a leak it is about 7 ppm when moisture is at 200 ppm, and about 15 ppm at 1,000 ppm. IF it still stands at 5 ppm when moisture is at 400 ppm, THEN the meter is probably off. Only 1,000 ppm settles it.",
           "For 10 hours after hydrogen was sent through the lead, hydrogen tells nothing. The gas cleaning needs that long to burn it off. \"H since hydrogen\" on the card \"Lead chemistry\" says how many hours ago that was; 99 means longer ago or never."
         ],
         "otherwise": [

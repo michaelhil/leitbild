@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-PUMPS Lead pumps lost" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". IF its alarm says \"seized\", THEN it cannot be started: leave it off. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". IF its alarm says \"seized\", THEN it cannot be started: leave it off. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -160,11 +160,18 @@
         "otherwise": [
           "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
           "2. IF one bus stays dead, THEN go on with the pumps of the other.",
-          "3. IF both buses stay dead, THEN stay at this step. Look at Step 2 every 15 minutes.",
+          "3. IF both buses stay dead, THEN stay at this step. Every 15 minutes read the hottest cladding and the lead leaving the core, by the limits of Step 2.",
           "4. IF both buses stay dead and the trip was two days or more ago, THEN go to LFR01-NOPOWER."
         ],
         "because": ["Each bus feeds four lead pumps and one sea pump. A diesel takes its bus after 10 seconds by itself. If it does not, a press starts it."],
-        "reads": { "list": [{ "label": "Power on bus A", "variable": "busa.energized" }, { "label": "Power on bus B", "variable": "busb.energized" }] }
+        "reads": {
+          "list": [
+            { "label": "Power on bus A", "variable": "busa.energized" },
+            { "label": "Power on bus B", "variable": "busb.energized" },
+            { "label": "Hottest cladding", "variable": "core.cladding-temperature", "unit": "K" },
+            { "label": "Lead leaving the core", "variable": "core.outlet-temperature", "unit": "K" }
+          ]
+        }
       },
       "contains": {
         "both-buses-have-power": {
@@ -211,7 +218,7 @@
         "otherwise": [
           "1. IF a start is refused, THEN read why. Either the pump has seized, or the lead behind that steam generator is below 350°C.",
           "2. Leave a seized pump off. Leave a pump with cold lead off until its lead is warmer. Then try again.",
-          "3. IF no pump can be started, THEN stay at this step. Look at Step 2 and Step 3 every 15 minutes."
+          "3. IF no pump can be started, THEN stay at this step. Every 15 minutes read the hottest cladding, the lead leaving the core and the air dampers, by the limits of Step 2 and Step 3."
         ],
         "because": [
           "A pump is not started into lead below 350 °C, because lead that is nearly frozen can block it. A few pumps alone cool their own lead further than the rest: seen with one pump of eight, that pump's lead leaves at 386 to 397 °C and its coldest tube is at 375 °C. That is allowed, and it holds. All eight share the work better.",
@@ -251,7 +258,10 @@
             { "label": "Lead behind steam generator 5", "variable": "sg5.lead-outlet-temperature", "unit": "K" },
             { "label": "Lead behind steam generator 6", "variable": "sg6.lead-outlet-temperature", "unit": "K" },
             { "label": "Lead behind steam generator 7", "variable": "sg7.lead-outlet-temperature", "unit": "K" },
-            { "label": "Lead behind steam generator 8", "variable": "sg8.lead-outlet-temperature", "unit": "K" }
+            { "label": "Lead behind steam generator 8", "variable": "sg8.lead-outlet-temperature", "unit": "K" },
+            { "label": "Hottest cladding", "variable": "core.cladding-temperature", "unit": "K" },
+            { "label": "Lead leaving the core", "variable": "core.outlet-temperature", "unit": "K" },
+            { "label": "Air dampers, how far open", "variable": "dmp.position", "unit": "%" }
           ]
         }
       },
