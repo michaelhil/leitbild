@@ -5,14 +5,17 @@ import { join } from 'node:path'
 import type { Answer, Data, Definition, Use } from '@leitbild/scenario'
 import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
 import { sectionOf } from '../../../views/display/messages.ts'
-import { type Drawn, type ReadAs, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy } from '../../../views/display/readings.ts'
+import { type Drawn, type ReadAs, type Row, namedBy, nothingBefore, readingsOf, rowsOf, shownBy, WINDOW } from '../../../views/display/readings.ts'
 import { allIn, laidOver } from '@leitbild/view'
 import { numberIn, signOf } from '../../../views/display/kelvin.ts'
 import { tellAlarms } from '../../alarms.ts'
 import { definitions as displays, faultsOf, fileOf, FOLDER, lacks, secondWays, SHELF, written } from '../tools/write-displays.ts'
+import { definitions as parts } from '../tools/write-parts.ts'
 import { start, store } from './definitions.ts'
 
 const form = 'definition/1' as const
+/** The two logs of a unit, each with what it writes. */
+const logs = (Object.values(parts.find(one => one.name === 'lead-plant/unit')!.contains!) as readonly Use[]).filter(({ of }) => of === 'tools/log').map(({ parameters }) => parameters as { readonly of: readonly string[]; readonly every: number; readonly back?: number })
 const shelf = displays.find(one => one.name === SHELF)!, shown = displays.filter(one => one.of === 'tools/display')
 const offered = (shelf.properties!.offers!.is as { list: { of: string; label: string }[] }).list
 const drawnOf = (one: Definition): Drawn | undefined => one.properties?.drawing?.is as unknown as Drawn | undefined
@@ -228,3 +231,13 @@ test('the box of a pair names a steam generator that is isolated; the speeds of 
   expect(flows(665)).toEqual(['0 kg/s', expect.stringMatching(/^\d+ kg\/s$/), '0 kg/s', expect.stringMatching(/^\d+ kg\/s$/)])
   close()
 }, 60_000)
+
+test('a log of the unit keeps every reading that a display draws as a line, once, for as long as a display looks back', () => {
+  const lines = [...new Set(shown.flatMap(one => rowsIn(one).flatMap(row => (row.traced === true ? [`plant/${row.variable ?? row.ref}`] : []))))], [leading, curves] = logs
+  expect(logs).toHaveLength(2)
+  expect(lines.length).toBeGreaterThan(100)
+  expect(lines.filter(one => logs.filter(({ of }) => of.includes(one)).length !== 1)).toEqual([])
+  // The second keeps nothing else, and only for the ten minutes: an hour of all of it would be some thirty thousand lines.
+  expect(curves!.of.filter(one => !lines.includes(one))).toEqual([])
+  expect([leading!.back, leading!.every, curves!.back, curves!.every]).toEqual([undefined, 5, WINDOW, 5])
+})

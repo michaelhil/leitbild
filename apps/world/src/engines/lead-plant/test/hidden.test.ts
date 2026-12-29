@@ -29,7 +29,7 @@ const begin = async () => {
   expect(await instructor.act('/', 'set', { session: { speed: 1 } })).toMatchObject({ done: true })
   /** Everything the crew's role may read: the unit, all its parts, all its alarms and trips, and every line written down for it. */
   const everything = async (): Promise<string> => {
-    const looks = await Promise.all(['/', '/unit', '/unit/plant', '/unit/alarms', '/unit/protection', '/unit/log'].map(component => session.look('person two', { from: '/crew', component, since: 0 } as never)))
+    const looks = await Promise.all(['/', '/unit', '/unit/plant', '/unit/alarms', '/unit/protection', '/unit/log', '/unit/curves'].map(component => session.look('person two', { from: '/crew', component, since: 0 } as never)))
     // The number of the last line goes on by itself: it says that somebody requested something, as a door heard in the next room.
     return JSON.stringify(looks, (name, x) => (name === 'n' ? undefined : x))
   }
@@ -114,11 +114,12 @@ test('of the eight steam generators the one that leaks reads as the other seven,
   expect(await crew.variables('/unit/alarms/alarm-moisture-high')).toMatchObject({ standing: true, why: expect.stringContaining('isolate') })
 }, 60_000)
 
-test('the log has what the meters show, and no digit more', async () => {
+test('the logs have what the meters show, and no digit more', async () => {
   const { session, crew, pass } = await begin()
   await pass(12)
-  const lines = ((await session.look('person two', { from: '/crew', component: '/unit/log', since: 0 } as never)) as unknown as { written: { component: string; variables?: Named<Data> }[] }).written
-  for (const [part, variable] of [['cold', 'coldest-lead'], ['core', 'thermal-power'], ['core', 'outlet-temperature']] as const) {
+  const linesOf = async (log: string) => ((await session.look('person two', { from: '/crew', component: log, since: 0 } as never)) as unknown as { written: { component: string; variables?: Named<Data> }[] }).written
+  const lines = [...await linesOf('/unit/log'), ...await linesOf('/unit/curves')]
+  for (const [part, variable] of [['cold', 'coldest-lead'], ['core', 'thermal-power'], ['core', 'outlet-temperature'], ['core', 'outlet-a'], ['core', 'outlet-b']] as const) {
     const wrote = lines.filter(line => line.component === `/unit/plant/${part}` && line.variables?.[variable] !== undefined).at(-1)?.variables?.[variable]
     expect(wrote, `${part}.${variable}`).toBe((await crew.variables(`/unit/plant/${part}`))[variable])
   }
