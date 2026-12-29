@@ -9,5 +9,6 @@ export * from "./routes.ts";
 export * from "./net.ts";
 export * from "./engine.ts";
 export * from "./turns.ts";
+export * from "./handled.ts";
 export * from "./hands.ts";
 export * from "./people.ts";

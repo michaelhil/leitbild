@@ -13,6 +13,7 @@
 // moments always give the same drive.
 import { draw, pick, seedOf } from "./chance.ts";
 import { turn, type XY } from "./geo.ts";
+import { brakingAfter, handled, lockAt } from "./handled.ts";
 import { addLanes, inside, lanesIn, onPiece, type Lanes, type Piece } from "./lanes.ts";
 import { addRoads, earlier, rankOf, type Edge, type Parcel, type Roads } from "./roads.ts";
 import type { Net } from "./net.ts";
@@ -70,9 +71,6 @@ const RUNS_UP = 4;
  *  "left" and "right" (indicators, 1.5 times a second). */
 export const SIGNALS = ["brake", "reverse", "left", "right", "blue", "head"] as const;
 const BRAKE = 1, REVERSE = 2, LEFT = 4, RIGHT = 8, BLUE = 16, HEAD = 32;
-/** m/s²: slowing more than this lights the brake lamps (less is rolling out, or the engine holding it back), for BRAKE_HOLD s at least:
- *  a driver's foot on the brake, not a lamp that flickers with every small change of speed. */
-const BRAKES = 0.8, BRAKE_HOLD = 0.5;
 /** rad: a way through a junction that turns more than this is a turn, and is indicated; less is straight on. */
 const TURNS = 0.5;
 /** A turn is indicated from INDICATE s before it at the speed the vehicle goes, but from INDICATE_M m at least, until it is made. */
@@ -265,7 +263,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     const to = Math.min(c.side, roomOf(c)); return c.side < c.lat - 0.3 && to < c.lat - 0.3 ? 1 : c.side > c.lat + 0.3 && to > c.lat + 0.3 ? -1 : 0;
   };
   /** The brake lamps after a step in which the size of its speed changed by `acc`, m/s². */
-  const brakes = (c: Car, acc: number) => { c.braking = acc < -BRAKES ? BRAKE_HOLD : Math.max(0, c.braking - TICK); };
+  const brakes = (c: Car, acc: number) => { c.braking = brakingAfter(c.braking, acc, TICK); };
   /** How far right of its lane a vehicle may be where it is, so that its sides keep inside the road; no limit while its width is not
    *  known. On a curve, between what the road it comes from allows at its end and what the road it goes to allows at its start. */
   const roomOf = (c: Car) => {
@@ -746,27 +744,20 @@ export function traffic(setup: TrafficSetup): Traffic {
     // everybody moves: keeping its distance, slowing for bends, stopping at the line of places not yet its own and where it is to stand
     for (const a of cars) {
       if (a.free) {
-        // less lock the faster it goes (no more than 4 m/s² sideways)
-        const f = a.free, l = a.levers, wb = 1.2 * a.half, most = Math.min(0.55, Math.atan(4 * wb / Math.max(1, f.v * f.v))); let aim = l.steer * most, acc: number;
-        if (f.stops) acc = -Math.sign(f.v) * Math.min(6 * L.grip, Math.abs(f.v) / TICK);
-        else if (l.steer !== 0 || l.go !== 0) acc = l.go > 0 ? Math.min(l.go * 1.5 * L.ease, a.pull ?? Infinity) : l.go < 0 ? (f.v > 0.2 ? l.go * 6 * L.grip : l.go) : -0.3 * Math.sign(f.v);
-        else {
+        const f = a.free, l = a.levers; let by: { aim: number; acc: number } | undefined;
+        if (!f.stops && l.steer === 0 && l.go === 0) {
           // nobody holds it: one that was sent, or told a speed, steers itself back onto the nearest lane going its way within 8 m, at the
           // speed it has (told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is. So does
           // one that only a person drives, as it does on its lane, its wheels straight: it goes nowhere they did not steer it
           const s = f.v > -0.1 ? W.near([a.x, a.y], 8, a.h, closed)[0] : undefined, vt = Math.max(Math.abs(f.v), driven(a) && a.set !== undefined ? 3 : 0);
           const p = s && P[s.piece]!; if (s && p && vt >= 0.5 && s.d < 0.4 && Math.abs(turn(a.h, onPiece(p, s.m).h)) < 0.06) { putBack(a, s); continue; }
           if (s && p && vt >= 0.5 && (sent(a) || a.set !== undefined)) {
-            const look = Math.max(6, 1.5 * vt), q = onPiece(p, Math.min(p.len, s.m + look));
-            aim = Math.max(-most, Math.min(most, Math.atan(2 * wb * Math.sin(turn(a.h, Math.atan2(q.y - a.y, q.x - a.x))) / look)));
-            acc = Math.max(-2, Math.min(1, (vt - f.v) / TICK));
-          } else acc = -Math.sign(f.v) * Math.min(3 * L.grip, Math.abs(f.v) / TICK);
+            const wb = 1.2 * a.half, most = lockAt(a.half, f.v), look = Math.max(6, 1.5 * vt), q = onPiece(p, Math.min(p.len, s.m + look));
+            by = { aim: Math.max(-most, Math.min(most, Math.atan(2 * wb * Math.sin(turn(a.h, Math.atan2(q.y - a.y, q.x - a.x))) / look))), acc: Math.max(-2, Math.min(1, (vt - f.v) / TICK)) };
+          }
         }
-        f.steer += Math.sign(aim - f.steer) * Math.min(Math.abs(aim - f.steer), 0.8 * TICK);
-        const was = f.v; f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1 || l.go > 0 && was >= 0 && f.v < 0) f.v = 0;
-        const may = f.v ? spares(a, f.v, f.steer) : Infinity, spared = Math.abs(f.v) > may; if (spared) f.v = Math.sign(f.v) * may;
-        brakes(a, l.go > 0 && !spared ? 0 : (Math.abs(f.v) - Math.abs(was)) / TICK);
-        a.h += f.v * Math.tan(f.steer) / (1.2 * a.half) * TICK; a.x += Math.cos(a.h) * f.v * TICK; a.y += Math.sin(a.h) * f.v * TICK;
+        const next = handled({ x: a.x, y: a.y, h: a.h, v: f.v, steer: f.steer }, { half: a.half, top: a.top, ease: L.ease, grip: L.grip, steer: l.steer, go: l.go, stops: f.stops, pull: a.pull }, TICK, by, (v, steer) => spares(a, v, steer));
+        f.v = next.v; f.steer = next.steer; a.x = next.x; a.y = next.y; a.h = next.h; brakes(a, next.slows);
         a.v = Math.abs(f.v); a.lat = right(a); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
       }
       if (a.turning > 0) { a.turning = Math.max(0, a.turning - TICK); a.v = 0; brakes(a, 0); a.still += TICK; continue; }
