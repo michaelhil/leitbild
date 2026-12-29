@@ -50,12 +50,12 @@ export const linesBack = async (looks: LooksAt, log: string, seconds: number): P
 }
 /** For one display: called with each time it is told, it reads what ran before when the display opens and when the time went back, lays it
  *  under what is held in `before`, and says so. What is still on its way when the time goes back again is not laid. */
-export const opensEarlier = (before: Before, laid: () => void): (time: number, looks: LooksAt, drawn: Drawn | undefined, rows: readonly Row[], shown: string, all: ReadonlyMap<string, Held>) => void => {
+export const opensEarlier = (before: Before, laid: () => void): (time: number, looks: LooksAt | undefined, drawn: Drawn | undefined, rows: readonly Row[], shown: string, all: ReadonlyMap<string, Held>) => void => {
   let was = Infinity, reads = 0
   return (time, looks, drawn, rows, shown, all) => {
     const isAnew = time < was
     was = time
-    if (!isAnew) return
+    if (!isAnew || looks === undefined) return
     const its = reads += 1
     void Promise.all(logsOf(shown, all).map(log => linesBack(looks, log, WINDOW))).then(lines => {
       if (its !== reads || lines.every(one => one.length === 0)) return

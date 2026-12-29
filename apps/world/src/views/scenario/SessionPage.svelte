@@ -78,6 +78,9 @@
   const choice = $derived(choices[rememberedAs(inFront?.held.of)]), place = $derived(placeOf(inFront?.visual ?? {}, width, choice, inFront !== undefined && !own.includes(inFront)))
   /** Only while the one is in front that was there when it was folded: whatever comes in front is seen. */
   const folded = $derived(isFolded !== undefined && isFolded === front), share = $derived(shareOf(place, width, choice)), hasBar = $derived(large.length > 0 || isNarrow), rooms = $derived(roomsOf(hasBar ? place : undefined, share, folded, width))
+  /** On a narrow page the column is not seen while something else is in front. `silence`: stops the alarm that sounds now, and is there while one does. */
+  const isHidden = $derived(isNarrow && (folded || front !== COLUMN))
+  let silence = $state.raw<(() => void) | undefined>()
   const toFront = (name: string): void => { fronts = [name, ...fronts.filter(one => one !== name)].slice(0, 20) }
   const choosesFor = (held: Panel['held'] | undefined, next: Choice): void => { const of = rememberedAs(held?.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
   const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
@@ -105,6 +108,7 @@
   /** The components that were opened here since the session began. */
   let opened = $state.raw<ReadonlySet<string>>(new Set())
   /** `first`: the role whose panel it is given to; what is requested there is requested from that role where it may. */
+  const looksAt = (component: string, since?: number): Promise<Answer> => session.look(seesIt(component), { component, ...(since === undefined ? {} : { since }) })
   const reachFrom = (first?: string): Reach => ({
     get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
@@ -117,7 +121,7 @@
       return inLabels(answer, component, action, all, definitions)
     },
     hold: (component, action, sent, hears = () => undefined) => evenly(session.hold(roleFor(watches, component, action, first) ?? '', component, action, sent, hears)),
-    looksAt: (component, since) => session.look(seesIt(component), { component, ...(since === undefined ? {} : { since }) }),
+    looksAt,
     choose: component => { chosen = component }, toMap, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
@@ -302,7 +306,7 @@
 <svelte:window bind:innerWidth={width} />
 
 <div class="page" class:covered={hasBar && place === 'alone' && !folded} style:grid-template-rows={rooms.rows} style:grid-template-columns={rooms.columns} bind:this={page}>
-  <aside hidden={isNarrow && (folded || front !== COLUMN)}>
+  <aside hidden={isHidden}>
     <header>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{/if}
       {#if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
@@ -314,14 +318,14 @@
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
-    <AlarmSound {all} {definitions} />
+    <AlarmSound {all} {definitions} sounds={its => { silence = its }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
     {#each [...order.leads, ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} linesAt={reach.looksAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} first={first === undefined ? undefined : { words: `${first.open === undefined ? 'Open' : 'Show'} “${first.offer.label}”`, does: openFirst }} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -358,7 +362,7 @@
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={signsOn(shown)} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
-  {#if hasBar}<LargePanels panels={large} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
+  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
     address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}
 </div>
 
