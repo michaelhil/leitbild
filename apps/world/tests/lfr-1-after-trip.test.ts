@@ -380,5 +380,5 @@ test('the log sheet keeps a peak that comes and goes between two of its hours', 
 test('the short tag beside an alarm says hot where it is hot and cold where it is cold', () => {
   const { plant } = operate().instance, tags = new Map(plantAnnunciation(plant).alerts.map(({ id, tag }) => [id, tag]))
   const tagOf = (rule: string): string | undefined => tags.get(processPlantIcLifecycleIdFor('alarm', rule as never, 'alarm' as never))
-  expect([tagOf('alarm-hot-soon'), tagOf('alarm-cold-soon'), tagOf('alarm-heating-up'), tagOf('alarm-dampers-link')]).toEqual(['NEAR HOT · ALM', 'NEAR COLD · ALM', 'HI · ALM', 'OPENED BY HEAT · ALM'])
+  expect([tagOf('alarm-hot-soon'), tagOf('alarm-cold-soon'), tagOf('alarm-heating-up'), tagOf('alarm-dampers-link')]).toEqual(['NEAR HOT · ALM', 'NEAR COLD · ALM', 'HI · ALM', 'OPENED BY HEAT & NOT STUCK · ALM'])
 })

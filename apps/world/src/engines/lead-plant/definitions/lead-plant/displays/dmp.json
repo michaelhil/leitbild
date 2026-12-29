@@ -81,8 +81,8 @@
       "means": "The values it writes, written by the same tool.",
       "is": {
       "list": [
-      { "label": "Position · Air dampers", "quantity": "fraction", "unit": "%", "ref": "dmp.position" },
       { "label": "Dampers stuck · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.stuck", "turns": {}, "traced": true },
+      { "label": "Position · Air dampers", "quantity": "fraction", "unit": "%", "ref": "dmp.position" },
       { "label": "Only to be wound by hand · Air dampers", "quantity": "state", "unit": "", "ref": "dmp.by-hand", "turns": {}, "traced": true },
       { "label": "Temperature · Air", "quantity": "temperature", "unit": "degC", "ref": "air.temperature" },
       { "label": "Air flow · Air dampers", "quantity": "flow", "unit": "kg/s", "ref": "dmp.flow" },

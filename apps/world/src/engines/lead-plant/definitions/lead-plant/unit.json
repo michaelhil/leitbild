@@ -5,7 +5,7 @@
   "engine": {
     "code": "lead-plant",
     "moves": ["lead-plant/part", "lead-plant/alarm", "lead-plant/alarms", "lead-plant/protection", "lead-plant/events"],
-    "files": [{ "file": "lead-plant/starts/third-day.json", "checksum": "sha256:b044f89ee8c37830a0ef78c78afa4950d0f31bc9501d3e8ed526d4ed5a740104" }]
+    "files": [{ "file": "lead-plant/starts/third-day.json", "checksum": "sha256:ace0d0059f45aee4bde75fb382d706d1300d369f2a5932cebc005b57ef717a98" }]
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Unit" },
