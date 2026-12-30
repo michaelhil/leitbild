@@ -187,6 +187,9 @@
   const openIts = async ({ shelf, offer, name, open }: First): Promise<void> => {
     if (open !== undefined) { toFront(open); isFolded = undefined } else said = await reach.request(shelf, 'take in', { name, of: offer.of })
   }
+  /** What was gone to on the map stands out until something else is pointed at: two rings would leave open which of them is meant. */
+  let pointedLast = ''
+  $effect(() => { const now = [...pointed].join(); if (now === pointedLast) return; pointedLast = now; if (now !== '' && sought !== undefined && !pointed.has(sought.name)) sought = undefined })
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
   /** Whatever chose a component, its card is seen: a list may lie far below it. */
   let cardAt = $state<HTMLElement>()
