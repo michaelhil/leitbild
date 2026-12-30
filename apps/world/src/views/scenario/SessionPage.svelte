@@ -71,6 +71,12 @@
   let choices = $state.raw(remembers.all())
   const standsLarge = ({ held, visual }: Panel): boolean => isLarge(visual, choices[rememberedAs(held.of)])
   const order = $derived(orderOf(own.filter(panel => !standsLarge(panel)), new Set(watches.map(({ from }) => from)), came, all, definitions))
+  $effect(() => {
+    const name = opening
+    if (name === undefined || !order.latest.some(({ held }) => held.name === name)) return
+    opening = undefined
+    void tick().then(() => bringsIn(page?.querySelector<HTMLElement>(`.its[data-panel="${CSS.escape(name)}"] > section`) ?? undefined))
+  })
   /** The panels that are drawn: one that is folded with others is not. */
   const open = $derived(own.filter(panel => !order.folded.some(({ each }) => each.some(one => one.panel === panel)))), stands = $derived(open.some(({ held, visual }) => held.name === card?.name || (visual.opens === 'once' && visual.code === panel?.visual.code)))
   /** A look more for each panel whose lines the roles' own looks do not tell. As text, so that it is begun anew only when it is another. */
@@ -128,7 +134,7 @@
       if (role === undefined) return NO_ROLE(component, action)
       const answer = await session.request(role, component, action, sent)
       // What this agent opened itself comes in front, and not what another did.
-      if (answer.done && action === 'take in' && typeof sent?.name === 'string') toFront(`${component === '/' ? '' : component}/${sent.name}`)
+      if (answer.done && action === 'take in' && typeof sent?.name === 'string') { opening = `${component === '/' ? '' : component}/${sent.name}`; toFront(opening) }
       return inLabels(answer, component, action, all, definitions)
     },
     tries: async (component, action, sent) => {
@@ -195,10 +201,13 @@
   let cardAt = $state<HTMLElement>()
   /** Of the column, what the clock and the speeds take, which stay at its top. */
   let headed = $state(0)
-  $effect(() => { void chosen; void tick().then(() => {
-    const column = cardAt?.closest('aside'), top = cardAt?.getBoundingClientRect().top, around = column?.getBoundingClientRect()
+  const bringsIn = (one: HTMLElement | undefined): void => {
+    const column = one?.closest('aside'), top = one?.getBoundingClientRect().top, around = column?.getBoundingClientRect()
     if (column && top !== undefined && around !== undefined && (top < around.top + headed || top > around.bottom - 80)) column.scrollTop += top - around.top - (top < around.top + headed ? headed + 10 : around.height * 0.45)
-  }) })
+  }
+  $effect(() => { void chosen; void tick().then(() => bringsIn(cardAt)) })
+  /** What this agent opened last, until its panel is there: a procedure comes to the top of the column, and what opened it may lie far below. */
+  let opening = $state<string>()
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -406,7 +415,7 @@
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
     <!-- What led through it leads nowhere where it cannot go on, and nothing is answered there. -->
     {#if goesOn && order.asks.length > 0}<div class="asking-panels" bind:this={asksAt} tabindex="-1">{#each order.asks as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} />{/each}</div>{/if}
-    {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
+    {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<div class="its" data-panel={one.held.name}><PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} /></div>{/each}
     {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} inside={looksOut}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
@@ -454,7 +463,7 @@
   aside { display: grid; grid-area: 1 / 1 / -1 / 2; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
   header { position: sticky; top: -14px; z-index: 1; margin: -14px -16px 0; padding: 14px 16px 8px; background: var(--panel); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
-  aside[hidden] { display: none; }
+  aside[hidden] { display: none; } .its { display: contents; }
   /* Before anything was ever asked it takes no room, as its panel does not. */
   .asking-panels { display: grid; gap: 18px; } :global(.page .asking-panels:not(:has(section > *))) { display: none; }
   /* Over the foot of the column, so that nothing moves where it comes and goes. */

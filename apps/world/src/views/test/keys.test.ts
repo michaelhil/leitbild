@@ -22,6 +22,7 @@ const WHY: Readonly<Record<string, string>> = {
   'Course.svelte: idOf(one)': 'the courses are kept in a Map by it',
   'safety-functions.svelte: line': 'two lines of our own, which begin with different words',
   'ActionForm.svelte: one': 'amongOf gives each once', 'ListField.svelte: one': 'amongOf gives each once', 'AskAI.svelte: each': 'names of roles', 'AskPanel.svelte: question': 'our own questions, each once',
+  'alarms.svelte: unit': 'the units come from a Set', 'alarms.svelte: key': 'the alarms of several units are kept in a Map by it',
   'ComponentCard.svelte: engine': 'the engines are kept in a Map', 'PanelOf.svelte: engine': 'the engines are kept in a Map', 'ComponentCard.svelte: action': 'names of actions',
   'GoBack.svelte: to': 'the times come from a Set', 'LargePanels.svelte: one': 'our own places', 'Legend.svelte: `${sign} ${colour} ${says}`': 'eachOnce gives each once',
   'Roles.svelte: who': 'an agent has a role once', 'SessionPage.svelte: sentence': 'they come from a Set', 'SessionPage.svelte: lot.code': 'the lots are kept in a Map',
