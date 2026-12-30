@@ -29,14 +29,6 @@
   "together": [
     {
       "scenarios": [
-        "halden-emergency",
-        "ports-emergency"
-      ],
-      "minutes": 20,
-      "reached": 982
-    },
-    {
-      "scenarios": [
         "nordland-corridor-security",
         "nordland-corridor-security"
       ],

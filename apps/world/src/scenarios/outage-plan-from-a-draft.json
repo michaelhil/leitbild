@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "outage-plan-from-a-draft",
-  "means": "Finish a half-written outage plan together with an AI. The items, crews, shifts, rules and eleven tasks are given for the A cooling train of a fictional nuclear power plant; the tasks on the heat exchanger and the last test are missing. An AI at its desk adds tasks and may change no rule; a person reviews them, adds the last one, compares the options and agrees. Work scope, durations, qualifications, costs and deadlines are assumptions of an exercise.",
+  "means": "Finish a half-written outage plan together with an AI. The items, crews, shifts, rules and eleven tasks are given for the A cooling train of a fictional reference pressurised-water reactor; the tasks on the heat exchanger and the last test are missing. An AI at its desk adds tasks and may change no rule; a person reviews them, adds the last one, compares the options and agrees. Work scope, durations, qualifications, costs and deadlines are assumptions of an exercise.",
   "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-11-18T06:00:00.000Z" },
   "parameters": {

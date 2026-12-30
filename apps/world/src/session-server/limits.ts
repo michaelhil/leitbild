@@ -88,7 +88,8 @@ export type ServerLimits = {
  *  `measured`, `empty`, `together`: from scenarios-take.json, which a script measures and writes. The highest at 60 times the speed is up to twice
  *  what is held right after a collection, so the memory in use when one starts does not say how high those that run will go: the sum of the highest does.
  *  Not all are at their highest at once: each of eight companies that were measured stayed 60 to 170 MB under its sum. Four with a sum of 1,104 to
- *  1,124 reached 938, 979, 986 and 1,007.
+ *  1,124 reached 938, 979, 986 and 1,007. That was on a PC. On the server Halden's emergency beside the one in the ports reached 1,107, where the PC
+ *  had 982 and the sum is 1,120: so a company measured on a PC alone is no proof, and that one no longer stands under `together`.
  *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
  *  left above `memory`. A program itself is larger, and is there to be run.
  *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'

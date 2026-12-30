@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-offsite-power-restoration",
-  "means": "A summer night: four fictional nuclear units at Halden export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby. Two minutes in, a busbar fault opens all six circuits: the units lose offsite power, every turbine trips, and the grid frequency falls until under-frequency load shedding stops it. Restore offsite power by closing a Hasle circuit onto the dead switchyard, then the other circuits under synchro-check, and bring the grid back: raise hydro output and reconnect the shed load stage by stage. There are no weather-driven faults.",
+  "means": "A summer night: four fictional nuclear units (pressurised-water reactors) at Halden export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby. Two minutes in, a busbar fault opens all six circuits: the units lose offsite power, every turbine trips, and the grid frequency falls until under-frequency load shedding stops it. Restore offsite power by closing a Hasle circuit onto the dead switchyard, then the other circuits under synchro-check, and bring the grid back: raise hydro output and reconnect the shed load stage by stage. There are no weather-driven faults.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {

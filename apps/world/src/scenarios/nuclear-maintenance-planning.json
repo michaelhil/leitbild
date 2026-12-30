@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "nuclear-maintenance-planning",
-  "means": "Coordinate a planned A-train equipment outage at a fictional nuclear power plant. Sixteen tasks cover service water, component cooling, electrical work, independent verification, inspection and return-to-service testing. Compare existing crews with a qualified contractor for the heat exchanger against working shifts and a booked inspection. Both B pumps are protected from the work. Work scope, durations, qualifications, costs and deadlines are assumptions of an exercise. Whether both B pumps run is read from the plant in the same session.",
+  "means": "Coordinate a planned A-train equipment outage at a fictional reference pressurised-water reactor. Sixteen tasks cover service water, component cooling, electrical work, independent verification, inspection and return-to-service testing. Compare existing crews with a qualified contractor for the heat exchanger against working shifts and a booked inspection. Both B pumps are protected from the work. Work scope, durations, qualifications, costs and deadlines are assumptions of an exercise. Whether both B pumps run is read from the plant in the same session.",
   "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-11-18T06:00:00.000Z" },
   "parameters": {
