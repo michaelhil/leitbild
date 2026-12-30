@@ -179,8 +179,8 @@ const toolsWith = (send: Send, proposals: string | undefined): readonly Tool[] =
 
 /** The words of a text, in small letters and without accents. */
 const wordsOf = (words: string): readonly string[] => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ø', 'o').replaceAll('æ', 'ae').split(/[^\p{L}\p{N}]+/u).filter(word => word !== '')
-/** So many components are told. */
-const FOUND = 12
+/** So many components are told of one name, and so many names are looked for at once. */
+const FOUND = 12, NAMES = 8
 /** A person says what a line or a station is called, which no look finds by a word, and a whole grid is far too much for the model to read.
  *  So the program reads it, and the model is given those alone that have most of the words. */
 const findCalled = (send: Send): Tool => {
@@ -194,7 +194,8 @@ const findCalled = (send: Send): Tool => {
     }
   }
   const within = (name: string): string => name.slice(0, name.lastIndexOf('/'))
-  const finds = async (words: readonly string[], signal: AbortSignal | undefined): Promise<unknown> => {
+  /** `asked`: the words of each name. */
+  const finds = async (asked: readonly { readonly name: string; readonly words: readonly string[] }[], signal: AbortSignal | undefined): Promise<unknown> => {
     const all = new Map<string, string>()
     // A word of nothing: the names of all that the role sees.
     const names = await looks({ word: ' ' }, signal, seen => { const some = seen as readonly { readonly name: string; readonly of: string }[]; for (const { name, of } of some) all.set(name, of); return some.at(-1)?.name })
@@ -204,9 +205,13 @@ const findCalled = (send: Send): Tool => {
       return answer.done && (answer.seen as Definition).variables?.called !== undefined ? [of] : []
     }))
     const have = new Set(kinds.flat()), places = new Set([...all].flatMap(([name, of]) => (have.has(of) ? [all.has(within(name)) ? within(name) : name] : [])))
-    const found: { readonly has: number; readonly one: object }[] = [], hears = (name: string, { of, variables }: Pick<Seen, 'of' | 'variables'>): void => {
-      const called = variables?.called, has = typeof called === 'string' ? wordsOf(called) : [], many = words.filter(word => has.some(one => one.startsWith(word))).length
-      if (many > 0) found.push({ has: many, one: { name, of, variables } })
+    /** `more`: how many words it has beside those that were asked for. A station is called "Rana", and dozens of lines and buses have that in what they are called. */
+    const found = asked.map((): { readonly has: number; readonly more: number; readonly one: object }[] => []), hears = (name: string, { of, variables }: Pick<Seen, 'of' | 'variables'>): void => {
+      const called = variables?.called, has = typeof called === 'string' ? wordsOf(called) : []
+      for (const [i, { words }] of asked.entries()) {
+        const many = words.filter(word => has.some(one => one.startsWith(word))).length
+        if (many > 0) found[i]!.push({ has: many, more: has.filter(one => !words.includes(one)).length, one: { name, of, variables } })
+      }
     }
     let last: Answer = names
     for (const place of places) {
@@ -218,20 +223,25 @@ const findCalled = (send: Send): Tool => {
       })
       if (!last.done) return last
     }
-    const most = Math.max(0, ...found.map(({ has }) => has)), best = found.filter(({ has }) => has === most), { time, clock } = last as { readonly time?: number; readonly clock?: string }
+    const { time, clock } = last as { readonly time?: number; readonly clock?: string }
     return {
-      done: true, ...(time === undefined ? {} : { time }), ...(clock === undefined ? {} : { clock }), seen: best.slice(0, FOUND).map(({ one }) => one),
-      ...(best.length === 0 ? { told: 'Nothing you see is called so. Say fewer words, or look by a word.' } : best.length > FOUND ? { told: `${best.length} are called so, and these are the first ${FOUND}. Say more words.` } : {}),
+      done: true, ...(time === undefined ? {} : { time }), ...(clock === undefined ? {} : { clock }), seen: found.map((all, i) => {
+        const most = Math.max(0, ...all.map(({ has }) => has)), best = all.filter(({ has }) => has === most).sort((a, b) => a.more - b.more)
+        return {
+          asked: asked[i]!.name, found: best.slice(0, FOUND).map(({ one }) => one),
+          ...(best.length === 0 ? { told: 'Nothing you see is called so. Say fewer words, or look by a word.' } : best.length > FOUND ? { told: `${best.length} have these words, and these are the ${FOUND} that are called most nearly so. Say more words for another.` } : {}),
+        }
+      }),
     }
   }
   return {
     name: 'find_called', contextEffect: 'read',
-    description: 'Finds components by what persons call them, as a line, a station or a unit of a grid: "Svartisen Rana". Tells those that have the most of the words in their "called", each with its values as they are now.',
-    parameters: { type: 'object', additionalProperties: false, required: ['words'], properties: { words: text('What it is called, or a part of that: the names alone, with no "line" or "to".') } },
-    execute: async ({ words: asked }, { signal }) => {
-      const words = typeof asked === 'string' ? wordsOf(asked) : []
-      if (words.length === 0) return { success: false, error: 'Say in "words" what the component is called.' }
-      try { return { success: true, data: await finds(words, signal) } } catch (failure) { return { success: false, error: `No answer came: ${failure instanceof Error ? failure.message : String(failure)}. Nothing was changed.` } }
+    description: 'Finds components by what persons call them, as a line, a station or a unit of a grid. For each name it tells those that have the most of its words in their "called", the one that is called most nearly so first, each with its values as they are now. A station, its buses and its lines have names that are alike: "of" says what each is.',
+    parameters: { type: 'object', additionalProperties: false, required: ['names'], properties: { names: { type: 'array', minItems: 1, maxItems: NAMES, items: { type: 'string' }, description: 'One for each component that is looked for: what it is called, or a part of that, with no "line", "station" or "to". The line from Svartisen to Rana is one name, "Svartisen Rana"; the stations Svartisen and Rana are two, "Svartisen" and "Rana".' } } },
+    execute: async ({ names }, { signal }) => {
+      const asked = Array.isArray(names) ? names.flatMap(name => { const words = typeof name === 'string' ? wordsOf(name) : []; return words.length === 0 ? [] : [{ name: name as string, words }] }) : []
+      if (asked.length === 0 || asked.length > NAMES) return { success: false, error: `Say in "names" what each component is called, ${NAMES} at most.` }
+      try { return { success: true, data: await finds(asked, signal) } } catch (failure) { return { success: false, error: `No answer came: ${failure instanceof Error ? failure.message : String(failure)}. Nothing was changed.` } }
     },
   }
 }
@@ -282,7 +292,7 @@ The person asks you from within a session: a scenario that is being run, with on
 - Look narrowly, at one component or by a word, and never at everything at once. These looks are small:
   - \`look\` with nothing: the names of the places you see.
   - \`look\` with \`word\`: the names of all components you see that have the word in the last part of their name, in the name of their definition, or in what the definition means. It searches no values, and not what persons call a component.
-  - \`find_called\` with \`words\`: the components of a grid that persons call so, each with its values now. For a line, a station or a unit that the person names, begin with this.
+  - \`find_called\` with \`names\`: the components of a grid that persons call so, each with its values now. For a line, a station or a unit that the person names, begin with this, and give each its own name in the list. A station that gives power is a generator of the grid: its \`output\` says how much.
   - \`look\` with \`component\`, at one that contains nothing or little: its parameters and variables, what is connected with it, what may be requested of it, and its last 20 lines: who requested what of it, and when. With \`since\`, only the lines after that \`n\`.
 - \`look\` with \`component\`, at one that contains hundreds, tells every value of each of them: all lines, buses, loads or units of a grid are hundreds of thousands of signs, and only the first 60,000 reach you. Never do that. How a whole grid stands, its \`balance\` tells; what is overloaded, and what the loss of a line would do, the try-outs of its \`studies\` tell, the worst first, with the name of each line and what it is called.
 - A look tells no units. The unit and the meaning of a value stand in the definition: \`look_at_definitions\` with the \`of\` of the component as \`name\`. Look there before you name a unit you have not read.
@@ -299,6 +309,7 @@ The person asks you from within a session: a scenario that is being run, with on
 - Asked what happened, or what followed from something, look at what can have followed before you answer, and not only at what the person names: the lines of the \`log\` where there is one, with \`since\` for those further back; the alarms that stand, and which came first; what else tripped, opened or stopped; and with a grid its \`balance\`, with its \`news\`, its frequency and what is not served. Say what came first, then what followed, with the times. Say that nothing else followed only where you looked.
 - First the answer, then why, in a few sentences. Only what was asked.
 - Every number with its unit, and with the \`clock\` at which you read it.
+- Asked what a unit of a power plant gives, tell both figures and which is which: what its generator makes, mostly \`electrical-power\` of its \`steam\`, and what of that goes to the grid, \`power\` of its \`bay\`. The unit itself uses the rest. Of several units, give both sums too. Where you can read only one of the two, say which one it is.
 - What you do not know, or could not see, you say. Where you conclude something, say that you do.
 - It is read in a narrow panel beside the session, as plain text: no headings, no tables, no bold, no code marks, no links. A list is lines that begin with "- ".
 - Name components as persons see them: \`label\`, or \`called\`. Add the full name, with "/", only where the person needs it to find the component.

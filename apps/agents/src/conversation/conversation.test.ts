@@ -26,7 +26,7 @@ const hall = [
   definition('try/desk', { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], changes: ['.'] } }),
   definition('people/assistant', { role: { for: ['ai'], sees: ['.'], requests: [], changes: [], 'when left': { it: 'let go', after: 30 } } }),
   definition('grid/line', { variables: { called: { is: '', means: 'What it is called.' }, loading: { is: 0, unit: '%', means: 'How far it is loaded.' } } }),
-  definition('grid/all', { contains: Object.fromEntries([['l1', 'Svartisen–Rana', 81], ['l2', 'Rana–Ørtfjell', 12], ['l3', 'Røssåga–Trofors', 40]].map(([name, called, loading]) => [name!, { of: 'grid/line', variables: { called, loading } }])) }),
+  definition('grid/all', { contains: Object.fromEntries([['l1', 'Svartisen–Rana', 81], ['l2', 'Rana–Ørtfjell', 12], ['l3', 'Røssåga–Trofors', 40], ...Array.from({ length: 14 }, (_, i) => [`l${i + 4}`, `Rana–Place ${i}`, 1]), ['g1', 'Rana', 7]].map(([name, called, loading]) => [name!, { of: 'grid/line', variables: { called, loading } }])) }),
   definition('try/grid', { session: { speed: 0 }, contains: { grid: { of: 'grid/all' }, desk: { of: 'try/desk' }, helper: { of: 'people/assistant', role: { sees: ['grid'], requests: [] } } } }),
   definition('try/hall', { session: { speed: 0, date: '2026-07-12T04:00:00+02:00' }, contains: { lamp: { of: 'try/lamp' }, meter: { of: 'try/meter' }, desk: { of: 'try/desk' }, helper: place } }),
   // Where steps wait for a person's yes: as World's definitions name it.
@@ -222,15 +222,18 @@ test('where there is none, whatever a component is called, it is told of no card
 
 test('it finds a line by what persons call it, and what is still to come in the scenario is not told', async () => {
   const { session, say, answered, asked } = await begin([
-    { tool: 'find_called', sent: { words: 'svartisen to rana' } }, { tool: 'find_called', sent: { words: 'Rossaga' } }, { tool: 'find_called', sent: { words: 'Tokke' } },
+    { tool: 'find_called', sent: { names: ['svartisen to rana'] } }, { tool: 'find_called', sent: { names: ['Rossaga', 'Rana'] } }, { tool: 'find_called', sent: { names: ['Tokke'] } },
     { tool: 'look_at_definitions', sent: { name: 'try/grid' } }, { tool: 'look_at_definitions', sent: { name: 'grid/line' } }, '81 %.',
   ], {}, { scenario: 'try/grid' })
   await session.request('person one', { component: '/desk', action: 'take' })
   await answered((await say('How loaded is Svartisen to Rana?', undefined, 'hall-1')).name)
   const given = (i: number): any => JSON.parse(asked[i]!.messages.at(-1)!.content)
-  expect(given(1)).toMatchObject({ done: true, time: 0, seen: [{ name: '/grid/l1', of: expect.stringMatching(/^grid\/line/), variables: { called: 'Svartisen–Rana', loading: 81 } }] })
-  expect(given(2).seen.map(({ name }: { readonly name: string }) => name)).toEqual(['/grid/l3'])
-  expect(given(3)).toMatchObject({ seen: [], told: expect.stringContaining('Nothing') })
+  expect(given(1)).toMatchObject({ done: true, time: 0, seen: [{ asked: 'svartisen to rana', found: [{ name: '/grid/l1', of: expect.stringMatching(/^grid\/line/), variables: { called: 'Svartisen–Rana', loading: 81 } }] }] })
+  // Each name for itself. What is called just so comes first, though many that have the word stand before it.
+  const [line, station] = given(2).seen as readonly { readonly found: readonly { readonly name: string }[]; readonly told?: string }[]
+  expect(line!.found.map(({ name }) => name)).toEqual(['/grid/l3'])
+  expect([station!.found[0]!.name, station!.found.length, station!.told]).toEqual(['/grid/g1', 12, expect.stringContaining('17 have these words')])
+  expect(given(3)).toMatchObject({ seen: [{ asked: 'Tokke', found: [], told: expect.stringContaining('Nothing') }] })
   expect(given(4)).toMatchObject({ done: false, because: 'role' })
   expect(given(5)).toMatchObject({ done: true, seen: { name: expect.stringMatching(/^grid\/line/) } })
 })
