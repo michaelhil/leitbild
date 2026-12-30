@@ -788,7 +788,7 @@
           "parameters": {
             "time": 1800,
             "label": "End of the exercise",
-            "say": "The thirty minutes are over and no more calls come; what is still going on may continue. These were the goals: every call answered and closed by now; the call at Bakke, at 22:30, reached within six minutes; a Red tank identified before Red pushed at 11:00; and Objective KNUT held, with few losses of your own. The desk says under “How it went so far” when each call was reached."
+            "say": "The thirty minutes are over and no more calls come; what is still going on may continue. The desk says under “How it went so far” when each call was reached.\n\nWhat was to be reached:\n– Dispatch every call: all calls, civil and military, are closed by 30:00.\n– Reach C-17 Bakke, the 22:30 top-priority call, within six minutes.\n– Identify a Red tank before Red pushes at 11:00.\n– Hold Objective KNUT: cost Red at least four steps while Blue loses fewer than two."
           }
         }
       }

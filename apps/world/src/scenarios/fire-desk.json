@@ -385,7 +385,7 @@
           "parameters": {
             "time": 3180,
             "label": "The exercise ends",
-            "say": "The exercise ends: no more calls come. What was written down holds how each fire went. You can set Speed at the top to stands."
+            "say": "The exercise ends: no more calls come. What was written down holds how each fire went. You can set Speed at the top to stands.\n\nWhat was to be reached:\n– Send every call what it needs, and no more than that.\n– Keep an engine free for the next call when you can."
           }
         }
       }

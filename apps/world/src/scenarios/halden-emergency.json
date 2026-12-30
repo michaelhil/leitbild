@@ -492,7 +492,7 @@
           "parameters": {
             "time": 1800,
             "label": "No more calls come",
-            "say": "The 30 minutes are over: no more calls come, and what is under way goes on. Open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all. What was to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12."
+            "say": "The 30 minutes are over: no more calls come, and what is under way goes on. Open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all.\n\nWhat was to be reached:\n– Get a unit on scene at every top-priority (P1) call within 8 minutes of the call.\n– Get a fire engine to the guest harbour car fire within 4 minutes of the call.\n– Get a unit on scene at every P2 call within 12 minutes of the call."
           }
         }
       }

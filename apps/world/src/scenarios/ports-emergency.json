@@ -493,7 +493,7 @@
           "parameters": {
             "time": 2700,
             "label": "End of the exercise",
-            "say": "No more calls come; what is still going on may continue. These were the goals: two fire engines at the cable works until the fire is out; train 1107 held before the smoke; three casualties brought to the clinic; at Moss the driver freed and the junction before the port gate cleared; and one ambulance steered through the gate of the cable works by you, from its crew's seat. The desk says under “How it went so far” when each call was reached. The call of the train needs no unit, so it is right that none was there."
+            "say": "No more calls come; what is still going on may continue. The desk says under “How it went so far” when each call was reached. The call of the train needs no unit, so it is right that none was there.\n\nWhat was to be reached:\n– Get two fire engines to the fire in the main hall of the cable works, and keep them there until it is out.\n– Hold train 1107 before it reaches the smoke at the cable works.\n– Bring the three casualties from the works' gate to the clinic.\n– Free the driver at the Moss quay, and clear the junction before the port gate.\n– Steer one ambulance through the gate of the cable works yourself, from its crew's seat."
           }
         }
       }

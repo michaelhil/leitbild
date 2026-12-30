@@ -128,3 +128,16 @@ test('who looks on at the two trains sees all of it, requests and changes nothin
   const own = await look(from) as unknown as { seen: Parameters<typeof onEarth>[0] & object }
   expect(onEarth({ ...own.seen, name: from, contains: [] })).toMatchObject({ lon: 11.2377, lat: 59.1615 })
 }, 30_000)
+
+test('every scenario says what to reach, and a card that says it is over says that again, word for word', () => {
+  const over: string[] = []
+  for (const name of SCENARIOS) {
+    const goals = people.get(name)!.parameters?.objectives?.is as readonly string[] | undefined
+    expect([name, (goals ?? []).length > 0]).toEqual([name, true])
+    for (const [path, use] of usesOf(people.get(name)!)) if (path.endsWith('/exercise-end')) {
+      over.push(name)
+      expect([name, String(use.parameters?.say).split('What was to be reached:\n')[1]]).toEqual([name, goals!.map(goal => `– ${goal}`).join('\n')])
+    }
+  }
+  expect(over.sort()).toEqual(['fire-desk', 'halden-border', 'halden-emergency', 'ports-emergency', 'supply-run'])
+})
