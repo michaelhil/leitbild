@@ -120,5 +120,17 @@ test('every scenario that comes with the server was measured, and its file names
   expect(Object.keys(SERVER_LIMITS.measured).sort()).toEqual(all.sort())
   for (const [name, bytes] of Object.entries(SERVER_LIMITS.measured)) expect([name, bytes > 1e6 && bytes < SERVER_LIMITS.memory]).toEqual([name, true])
   // A company may stand in the file only where the server with it stayed under the limit.
-  for (const { scenarios, reached } of scenariosTake.together) expect([scenarios, scenarios.every(name => all.includes(name)), reached * 1e6 < SERVER_LIMITS.memory]).toEqual([scenarios, true, true])
+  for (const { scenarios, reached } of scenariosTake.together as { scenarios: string[]; reached: number }[]) expect([scenarios, scenarios.every(name => all.includes(name)), reached * 1e6 < SERVER_LIMITS.memory]).toEqual([scenarios, true, true])
+})
+
+test('beside each other they count with no less than the server was read to reach with them, in MB', () => {
+  const read: readonly (readonly [readonly string[], number])[] = [[['halden-emergency', 'ports-emergency'], 1107], [['nordland-corridor-security', 'nordland-corridor-security'], 1053], [['nordland-corridor-security', 'nordic-frequency-event'], 1003]]
+  for (const [scenarios, reached] of read) expect([scenarios, scenarios.reduce((sum, name) => sum + SERVER_LIMITS.measured[name]!, SERVER_LIMITS.empty) >= reached * 1e6]).toEqual([scenarios, true])
+})
+
+test('no scenario tells anybody to start a copy that the server has no room for beside it', async () => {
+  for (const [name, bytes] of Object.entries(SERVER_LIMITS.measured)) {
+    if (SERVER_LIMITS.empty + 2 * bytes < SERVER_LIMITS.memory) continue
+    expect([name, (await Bun.file(join(REAL, 'scenarios', `${name}.json`)).text()).match(/\b(start|make|take)s? a copy\b[^.]*/i)?.[0]]).toEqual([name, undefined])
+  }
 })

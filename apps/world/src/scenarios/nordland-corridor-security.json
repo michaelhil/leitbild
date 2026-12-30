@@ -63,7 +63,7 @@
             "label": "Svartisen – Rana 420 kV trips",
             "component": "../exercise/norway/lines/osm-ac345cb49df196e1",
             "action": "open",
-            "say": "The line from Svartisen to Rana was to trip now. See that it did. Then compare the lines, the load that is served and what else tripped, here and in your copy, at the same time. Do not take what was foreseen for what happened.",
+            "say": "The line from Svartisen to Rana was to trip now. See that it did. Then read the lines, the load that is served and what else tripped, and compare them with the other time you played it. Do not take what was foreseen for what happened.",
             "show": ["../exercise/norway"]
           }
         },
@@ -72,7 +72,7 @@
           "parameters": {
             "time": 0,
             "label": "Compare a contingency at +10 minutes",
-            "say": "In ten minutes the line from Svartisen to Rana trips. Make a copy of this session, open the line Smibelg to Sjona in it or take another remedy, and compare the two when the time has come. The guide leads you through it.",
+            "say": "In ten minutes the line from Svartisen to Rana trips. Keep the session, open the line Smibelg to Sjona or take another remedy, and see what the trip does. Then go back to what you kept, and see it with no remedy. The guide leads you through it.",
             "show": ["../exercise/norway"]
           }
         }
@@ -90,12 +90,12 @@
             "say": "In the panel of the grid, under “If a line is lost”, press “Try the loss of every line”: it tells which loss hits the grid hardest. Look at the lines of Nordland and at the alarms. The line from Svartisen to Rana trips ten minutes after the start. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
-        "copy": {
+        "kept": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 2,
-            "label": "Make a copy",
-            "say": "From the role /instructor, keep this session under “This session”, then start a copy from what you kept. The copy opens as another session, with a link of its own, and both go on from the same time. Leave this one as it is, and change only the copy."
+            "label": "Keep the start",
+            "say": "From the role /instructor, give a name under “This session” and press Keep. You will play the same ten minutes twice: first with a remedy, then from what you kept, with none. A copy beside this session needs more room than the server has, so one comes after the other."
           }
         },
         "remedy": {
@@ -103,7 +103,7 @@
           "parameters": {
             "number": 3,
             "label": "Look for a remedy",
-            "say": "In the copy, under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. Or press “Ask” above the copy, where this site has it, and send the words below: the assistant, an AI, tries remedies in the same way and changes nothing by itself. Read what it proposes; the remedy is taken in the next step, and by nobody but you.",
+            "say": "Under “If a line is lost”, press “Try remedies against it” at the line from Svartisen to Rana, add a remedy and compare before and after: that tells what it would do, and changes nothing. Or press “Ask” above this session, where this site has it, and send the words below: the assistant, an AI, tries remedies in the same way and changes nothing by itself. Read what it proposes; the remedy is taken in the next step, and by nobody but you.",
             "offers": "Find a remedy for the loss of the line from Svartisen to Rana. Say which remedies you tried, what each would do and what you propose."
           }
         },
@@ -111,8 +111,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Take the remedy in the copy",
-            "say": "In the copy, request what you chose of the line or the generator itself, as open on the card of a line. Or ask the assistant there to put it to you as a card, read the step on it, and say yes or no. Then read the line and what flows, and screen the outages once more. Leave this session as it is."
+            "label": "Take the remedy",
+            "say": "Request what you chose of the line or the generator itself, as open on the card of a line. Or ask the assistant to put it to you as a card, read the step on it, and say yes or no. Then read the line and what flows, and screen the outages once more."
           }
         },
         "event-time": {
@@ -120,7 +120,7 @@
           "parameters": {
             "number": 5,
             "label": "Let ten minutes pass",
-            "say": "Let time pass here until the line trips, ten minutes after the start. Let the copy come to the same time: read the time at the top of both pages.",
+            "say": "Let time pass until the line trips, ten minutes after the start. Then look at the load that is served, the lines that tripped and the frequency.",
             "time": 600
           }
         },
@@ -129,7 +129,7 @@
           "parameters": {
             "number": 6,
             "label": "Compare the two",
-            "say": "Compare the load that is served, the lines that tripped and the frequency in both, each with its time. Write down what was different, and what you do not know. That you go on does not say that the remedy worked."
+            "say": "Write down the load that is served, the lines that tripped and the frequency, each with its time. Then go back to what you kept: from the role /instructor, press “Go on from it” beside it under “This session”. This guide goes back too, to “Keep the start”. Change nothing this time, let the ten minutes pass and compare with what you wrote. Say also what you do not know."
           }
         },
         "explore": {
@@ -137,7 +137,7 @@
           "parameters": {
             "number": 7,
             "label": "Go on by yourself",
-            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor and keep the session under “This session” first: you can go back to what you kept."
           }
         }
       }

@@ -1,5 +1,6 @@
 {
-  "means": "The highest that each scenario brought the server's memory to, in MB over a server with none in it (\"empty\"), alone at 60 times the speed: tools/write-scenarios-take.ts measures and writes it. A scenario counts with that, those that run and the one that starts. \"together\": companies that were measured beside each other, and what the whole server reached with them.",
+  "means": "The highest that each scenario brought the server's memory to, in MB over a server with none in it (\"empty\"), alone at 60 times the speed: tools/write-scenarios-take.ts measures and writes it. A scenario counts with that times \"on the server\", those that run and the one that starts: the server was read to reach up to so much more than the PC that measured. \"together\": companies that were measured beside each other, and what the whole server reached with them.",
+  "on the server": 1.06,
   "empty": 136,
   "takes": {
     "engineering-grid": 408,
@@ -26,14 +27,5 @@
     "supply-run": 85,
     "two-trains-one-track": 121
   },
-  "together": [
-    {
-      "scenarios": [
-        "nordland-corridor-security",
-        "nordland-corridor-security"
-      ],
-      "minutes": 20,
-      "reached": 885
-    }
-  ]
+  "together": []
 }
