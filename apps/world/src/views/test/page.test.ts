@@ -5,7 +5,7 @@ import { type Client, type Held, saidBy } from '@leitbild/view'
 import { alarmedIn, alarmedInWords, offOf, preparedIn } from '../at-a-glance.ts'
 import { type Alone, openAlone } from '../alone.ts'
 import { type Lies, type Room, fan, nameOn } from '../scenario/fan.ts'
-import { countInWords, differsInWords, expectedInEach, folded, lateInWords, stillFirst, together, unitsInWords } from '../scenario/followers.ts'
+import { countInWords, differsInWords, expectedInEach, folded, inOrder, lateInWords, stillFirst, together, unitsInWords } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
 import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
 import { inLabels } from '../scenario/words.ts'
@@ -148,6 +148,9 @@ test('the same alarm in several units is one line, which says where it differs; 
   expect(lines([alarm(1, 'trip', { acknowledged: true }), alarm(3, 'trip'), alarm(4, 'trip'), low(3, { standing: false }), low(4, { acknowledged: true })])).toEqual([
     { is: 'trip', in: 'Halden Units 1, 3 and 4', differs: undefined, expected: 'In all: 2 expected after this: 1 still standing, 1 gone, 1 not acknowledged' }])
   expect(stillFirst([low(1, { standing: false, since: 1 }), low(2, { since: 9 }), low(3, { since: 4 })]).map(({ unit }) => unit)).toEqual(['Halden Unit 3', 'Halden Unit 2', 'Halden Unit 1'])
+  // What still stands is above what is gone, however much that pressed; and what somebody has seen comes last.
+  const raised = (unit: number, priority: string, more: object) => { const one = alarm(unit, 'door', more); return { ...one, alarm: { ...one.alarm, parameters: { ...one.alarm.parameters, priority } } } }
+  expect(inOrder([raised(1, 'alarm', { standing: false, since: 1 }), raised(2, 'alarm', { acknowledged: true, since: 2 }), raised(3, 'warning', { since: 50 }), raised(4, 'warning', { since: 90 }), raised(5, 'alarm', { since: 3 })]).map(({ unit }) => unit.at(-1))).toEqual(['5', '4', '3', '1', '2'])
   // One that stands for longer than is expected is a line of its own again, and says so.
   const late = [1, 2, 3].map(unit => alarm(unit, 'low', { since: unit * 100, 'expected after': unit === 3 ? null : `/halden-${unit}/alarms/trip` }))
   expect(lateInWords(late.map(one => one.alarm), 900, late.map(one => one.unit))).toBe('Expected, but still standing after 11 min to 13 min in Halden Units 1 and 2.')

@@ -56,6 +56,10 @@ const stands = ({ alarm }: { readonly alarm: Held }): boolean => alarm.variables
 const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency']
 /** How much an alarm presses, the least first. */
 export const rankOf = (alarm: Held): number => PRIORITIES.indexOf(String(alarm.parameters?.priority))
+/** The order of a list of alarms: first those that nobody has seen, and of these the ones that still stand before the ones that are gone, however much those pressed;
+ *  then the most pressing first, and of these the latest. */
+export const inOrder = <T extends { readonly alarm: Held }>(all: readonly T[]): readonly T[] =>
+  all.toSorted((a, b) => Number(isUnseen(b)) - Number(isUnseen(a)) || Number(stands(b)) - Number(stands(a)) || rankOf(b.alarm) - rankOf(a.alarm) || Number(b.alarm.variables?.since) - Number(a.alarm.variables?.since))
 /** What is folded under an alarm, so that closed it hides nothing that asks: how many its engine expects by its own rule, how many still stand, how many
  *  nobody has seen, and the worst of them where it presses more than the alarm they follow from. */
 export const expectedInWords = (one: { readonly alarm: Held }, follow: readonly { readonly alarm: Held }[]): string => {

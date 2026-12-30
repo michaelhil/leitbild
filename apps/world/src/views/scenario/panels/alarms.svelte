@@ -2,19 +2,18 @@
   import { timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
-  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, lateInWords, rankOf as rank, type Same, stillFirst, together, unitsInWords } from '../followers.ts'
+  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, lateInWords, inOrder, type Same, stillFirst, together, unitsInWords } from '../followers.ts'
   import { namesFrom, partOfIn, togetherWith } from '../shown.ts'
 
-  /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, the most pressing
-   *  first, each with why and what to do, and with the unit where there is more than one. What its engine expects after another stands closed under that one. The same
+  /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, in the order of
+   *  `inOrder`, each with why and what to do, and with the unit where there is more than one. What its engine expects after another stands closed under that one. The same
    *  alarm in several units is one line, which opens: each unit is acknowledged by itself. */
   const { visual, all, definitions, time, date, may, request, choose, toMap }: PanelGiven = $props()
   type Open = { readonly alarm: Held; readonly unit: string }
   const asks = (alarm: Held): boolean => alarm.variables?.acknowledged === false
   const lists = $derived(togetherWith(visual, all, definitions)), units = $derived(new Map(lists.map(list => [list.name, partOfIn(list, all, definitions)]))), several = $derived(new Set(units.values()).size > 1)
-  const open = $derived(lists.flatMap(list => list.contains.flatMap(name => all.get(name) ?? []).map(alarm => ({ alarm, unit: units.get(list.name) ?? '' })))
-    .filter(({ alarm }) => alarm.variables?.standing === true || asks(alarm))
-    .sort(({ alarm: a }, { alarm: b }) => Number(asks(b)) - Number(asks(a)) || rank(b) - rank(a) || Number(b.variables?.since) - Number(a.variables?.since)))
+  const open = $derived(inOrder(lists.flatMap(list => list.contains.flatMap(name => all.get(name) ?? []).map(alarm => ({ alarm, unit: units.get(list.name) ?? '' })))
+    .filter(({ alarm }) => alarm.variables?.standing === true || asks(alarm))))
   const gone = $derived(open.filter(({ alarm }) => alarm.variables?.standing !== true).length)
   const unseen = $derived(open.filter(({ alarm }) => asks(alarm)).length), acknowledgeable = $derived(lists.filter(list => Number(list.variables?.['not acknowledged']) > 0 && may(list.name, 'acknowledge all')))
   const atTime = ({ alarm }: Open): string => (typeof alarm.variables?.since === 'number' ? timeInWords(alarm.variables.since, date, time) : 'not set')
