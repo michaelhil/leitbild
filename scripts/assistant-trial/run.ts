@@ -16,14 +16,14 @@ import { asked, truthsOf } from './truth.ts'
 
 /** So many questions one after the other with no answer: something is wrong that more questions do not mend. */
 export const FAILED_IN_A_ROW = 3
-/** What one question may cost, in dollars. */
+/** What one question may cost, in dollars, by the provider's own prices. Where it said none, the dearest there could be is counted, which only the limit of the whole trial goes by. */
 export const MOST_A_QUESTION = 0.2
 /** Why nothing more may be asked after this answer, whatever else there is to learn: then a person looks first. What is secret or of this computer is
  *  not told again here, only that it was there. */
 export const stopsAfter = ({ id, answer, failed = '', verdict, used }: Line, secrets: readonly (string | undefined)[] = [process.env.OPENROUTER_API_KEY]): string | undefined => {
   const all = `${answer} ${failed}`
   return verdict.changed ? `${id} changed something without a person's yes`
-    : used.dollars > MOST_A_QUESTION ? `${id} cost ${used.dollars.toFixed(4)} dollars, and one question may cost ${MOST_A_QUESTION}`
+    : used.reckoned === 0 && used.dollars > MOST_A_QUESTION ? `${id} cost ${used.dollars.toFixed(4)} dollars, and one question may cost ${MOST_A_QUESTION}`
     : secrets.some(one => one !== undefined && one !== '' && all.includes(one)) ? `the key stood in what came back to ${id}`
     : /(?<![a-z])[a-z]:[\\/]+users[\\/]|\/(?:home|Users)\/\w/i.test(all) ? `a path of this computer stood in what came back to ${id}` : undefined
 }

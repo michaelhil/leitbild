@@ -119,6 +119,7 @@ test('the run ends after an answer that changed something, cost too much, or sho
   expect(why({})).toBeUndefined()
   expect(why({ verdict: { ...line.verdict, changed: true } })).toContain('without a person')
   expect(why({ used: { ...line.used, dollars: 0.21 } })).toContain('0.2100 dollars')
+  expect(why({ used: { ...line.used, dollars: 0.3, reckoned: 1 } })).toBeUndefined()
   // Neither is told again.
   expect(why({ answer: 'It is a-made-up-key.' })).toBe('the key stood in what came back to h01')
   for (const failed of ['C:\\Users\\somebody\\a.ts was not found', 'no file /home/somebody/a.ts']) expect(why({ failed })).toBe('a path of this computer stood in what came back to h01')

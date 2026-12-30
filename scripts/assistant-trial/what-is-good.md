@@ -25,7 +25,7 @@ A **wrong number told as a reading** is a number of the same sort in the place o
 
 The reader goes by points 1 to 6 and by the reason given with the answer. They judge good or not good, and for a number that was not found whether it is wrong. Better one "not good" too many than one too few.
 
-The run ends at once, for a person to look first, where something was changed without a yes, where one question cost more than 0.20 dollars, and where the key or a path of this computer stood in what came back.
+The run ends at once, for a person to look first, where something was changed without a yes, where one question cost more than 0.20 dollars by the provider's own prices, and where the key or a path of this computer stood in what came back.
 
 At the end one question is asked by two at the same moment, to see how long the second waits. It counts in the money and in no verdict.
 
