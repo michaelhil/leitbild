@@ -23,7 +23,7 @@ import { createMoment } from "./between.ts"; import { Laid, onStone } from "./gr
 /** The keys of a machine's own levers (./visual.ts `more`), a pair for each: towards -1, and towards 1. A panel of the machine has the same. */ const PAIRS = [["KeyL", "KeyO"], ["KeyI", "KeyU"]] as const;
 /** An action of a component in the vehicle that is offered as a button. */ interface Button { component: string; action: string; label: string; signal: string; key: string; down: boolean }
 /** Real seconds the picture can be behind the newest time told: a step of the engine and a little more (always between two words), or less (then it goes on from the last two). */ export const BEHIND = [.12, .06, 0] as const;
-/** Not there while a person drives: the vehicle of a session offers no driving by itself from the cab. */ const BY_ITSELF: ReadonlySet<string> = new Set(["drives", "left", "right", "way"]);
+/** Not there while a person drives: the vehicle of a session offers no driving by itself from the cab, and does not turn round by itself. */ const BY_ITSELF: ReadonlySet<string> = new Set(["drives", "round", "left", "right", "way"]);
 /** What a look told at one moment of the session's time: every component that is drawn, and the page's own vehicle among them. */
 interface Word { time: number; all: Shown[]; me?: Shown; pose?: Pose }
 /** How the page's own vehicle stands at a word: `low`, m above the sea at the origin of its body, which lies `ahead` metres ahead of its place;
