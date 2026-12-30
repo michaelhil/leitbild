@@ -54,8 +54,8 @@ const slow = `export const engine = () => ({ compute: async (to, read) => {
 
 /** The folder in which the engines and the scenarios of this app lie. */
 export const REAL = join(import.meta.dir, '../..')
-/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
-export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string) => {
+/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie, and `asks`, what says their memory in place of the system. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
+export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3]) => {
   let real = 0, most = Infinity
   const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], collected: number[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
@@ -70,7 +70,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, measured: {}, empty: 0, together: [], ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell }), own = ownProgramsIn(all, () => performance.now() / 1000)
   // The engines of this app have in a worker what the server gives them: the traffic takes seconds to start.
   const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
-  const held = programsIn(programs, tell, all)
+  const held = programsIn(programs, tell, all, asks)
   const sessions = await holdSessions({
     definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: () => void collected.push(Math.round(real)), tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
