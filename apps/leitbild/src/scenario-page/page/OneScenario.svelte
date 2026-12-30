@@ -40,7 +40,7 @@
     <h1>{labelOf(definition)}</h1>
     {#if picture !== undefined}<img src={picture} alt="" width="640" height="360" />{/if}
     <p>{definition.means}</p>
-    {#if goals.length > 0}<h2>{GOALS}</h2><ul>{#each goals as goal (goal)}<li>{goal}</li>{/each}</ul>{/if}
+    {#if goals.length > 0}<h2>{GOALS}</h2><ul>{#each goals as goal, at (at)}<li>{goal}</li>{/each}</ul>{/if}
     <p class="quiet">{whenLeftInWords(definition.session)}</p>
     {#if roles !== undefined}
       <StartFrom {roles} {starting} {pressed} refused={wrong} {start} />
