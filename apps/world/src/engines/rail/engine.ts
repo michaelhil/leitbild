@@ -11,6 +11,8 @@ import { createRun, DISPATCHER, type Run, type RunState } from './run.ts'
 import { variablesOf } from './told.ts'
 import { cabsIn, desksOf, isTaken, lineOf, lineSaid, type Train, trainsOf } from './trains.ts'
 
+/** How far a run that goes on may lie behind the session, in seconds: a run that is started again beside a session that went on catches up. */
+const CATCHES_UP = 1_800
 /** What the engine leaves when it is kept: when its run began, what each train said then, and the run. */
 type Left = { readonly from: number; readonly trains: { readonly [name: string]: string }; readonly run: RunState }
 const saidBy = (trains: readonly Train[]): Left['trains'] => Object.fromEntries(trains.map(train => [train.name, train.said]))
@@ -37,7 +39,8 @@ const begunOn = (started: Read, { net, shape, trip }: Awaited<ReturnType<typeof 
   const said = lineSaid(started), left = started.component(started.engine)!.variables.run as unknown as Left | null | undefined
   const from = left?.from ?? started.computedTo, trains = trainsOf(started, net, from, trip)
   if (left && !alike(left.trains, saidBy(trains))) throw new Error('its run is of other trains than there are now')
-  if (left && Math.abs(from + left.run.railway.t / 1_000 - started.computedTo) > 1) throw new Error('its run is of another time than the session')
+  const behind = left ? started.computedTo - from - left.run.railway.t / 1_000 : 0
+  if (behind < -1 || behind > CATCHES_UP) throw new Error('its run is of another time than the session')
   /** A run. A name drawn by chance decides when each train is ready, once and for all. */
   const begun = (goesOn?: RunState): Run => createRun(net, norway, trains, crypto.randomUUID(), goesOn)
   const now = begun(left?.run)

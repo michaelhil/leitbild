@@ -22,11 +22,12 @@
     "alarms": {"sort": "data", "means": "under \"list\", what is wrong now: \"text\", \"severity\" (warning or critical) and \"since\" when, in the time of the session"},
     "incidents": {"sort": "number", "means": "how many times a train passed a signal at stop, was braked by force or ran into something"},
     "last incident": {"sort": "text", "means": "what the last of them was"},
-    "run": {"sort": "data", "means": "all that the engine needs to go on from here, given when the session is kept or rests; only the engine reads it", "for": ["engine"]}
+    "run": {"sort": "data", "means": "all that the engine needs to go on from here, given when the session is kept or rests; only the engine reads it", "for": ["engine"]},
+    "prepares": { "sort": "true or false", "means": "whether the line is being prepared again: meanwhile all trains stay where they are, and it carries out nothing. Not set, it is not" }
   },
   "visuals": {
     "map": {"code": "tracks", "colour": "#3b4252", "shows": {"line": "tracks", "label": "label"}},
-    "text": {"shows": {"label": "label", "incidents": "incidents", "last incident": "last incident"}}
+    "text": {"shows": {"label": "label", "incidents": "incidents", "last incident": "last incident", "off": "prepares"}, "off": {"when": [true], "says": "The line is being prepared"}}
   },
   "contains": {"dispatcher": {"of": "rail/dispatcher"}}
 }

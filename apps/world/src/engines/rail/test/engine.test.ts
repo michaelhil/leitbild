@@ -141,6 +141,16 @@ test('kept at any moment and started again, it goes on as it was', async () => {
   expect(again.own).toEqual(whole.own)
 })
 
+test('started again on what it last carried, while the session went on, it catches up and is where it would have been', async () => {
+  const whole = alone(both)
+  await whole.pass(40, 1)
+  const kept = await whole.keep()
+  await whole.pass(300, 1)
+  const again = alone(both, { variables: kept, from: whole.time, built: whole.built })
+  await again.compute(whole.time + 1); await whole.compute(whole.time + 1)
+  expect(again.own).toEqual(whole.own)
+})
+
 test('what the line and its trains say is checked when it starts, and what was kept belongs to them', async () => {
   const starts = (trains: Named<Named<Data>>, given?: Parameters<typeof alone>[1]) => alone(trains, given).compute(given?.from ?? 0)
   await expect(starts(both, { line: { line: 'nowhere' } })).rejects.toThrow('there is sarpsborg-halden')
@@ -153,7 +163,7 @@ test('what the line and its trains say is checked when it starts, and what was k
   await line.compute(30)
   const variables = await line.keep()
   await expect(starts({ ...both, 'train-8101': { ...south!, mass: 300 } }, { variables, from: 30 })).rejects.toThrow('other trains')
-  await expect(starts(both, { variables, from: 90 })).rejects.toThrow('another time')
+  for (const from of [10, 3_000]) await expect(starts(both, { variables, from })).rejects.toThrow('another time')
 })
 
 test('begun later than at 0, a train counts its times from the beginning of the session', async () => {

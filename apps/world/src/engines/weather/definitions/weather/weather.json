@@ -22,8 +22,10 @@
     "frost": {"means": "how much of the ground has frost (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]}
   },
   "variables": {
-    "ground": {"sort": "data", "means": "the ground wherever no part of it is contained here, as its engine needs it to go on: \"is\" has the temperature in degrees Celsius, wetness, standing water, snow, ice and frost, each from 0 to 1", "for": ["engine"]}
+    "ground": {"sort": "data", "means": "the ground wherever no part of it is contained here, as its engine needs it to go on: \"is\" has the temperature in degrees Celsius, wetness, standing water, snow, ice and frost, each from 0 to 1", "for": ["engine"]},
+    "prepares": { "sort": "true or false", "means": "whether the weather is being prepared again: meanwhile what is told of it stays as it is, and it carries out nothing. Not set, it is not" }
   },
+  "visuals": { "text": { "shows": { "off": "prepares" }, "off": { "when": [true], "says": "The weather is being prepared" } } },
   "actions": {
     "weather at": {
       "means": "tell the weather at places now; it changes nothing",

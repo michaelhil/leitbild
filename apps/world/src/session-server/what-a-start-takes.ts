@@ -16,7 +16,9 @@ import type { StartCounts } from './limits.ts'
  *  for all sessions is there already, and counts nothing; and so is what any start brings with it, which counts only as the least that one takes. */
 export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts: StartCounts) => async (scenario: string, isThere = false): Promise<number> => {
   const { components, engines } = await inside(scenario), codes = (which: (one: (typeof engines)[number]) => boolean): number => new Set(engines.filter(which).map(one => one.code)).size
-  const its = components * counts.component + codes(one => one.code !== undefined && isInWorker(code[one.code])) * counts.worker + codes(one => one.files?.some(file => file.list) === true && !(isThere && one.code !== undefined && isForAll(code[one.code]))) * counts.listed
+  /** In a worker that is for it alone. The one that several kinds of code have between them took 20 to 60 MB for all sessions together, measured with five of them. */
+  const hasOwn = (one: EngineCode | undefined): boolean => isInWorker(one) && one.room === undefined
+  const its = components * counts.component + codes(one => one.code !== undefined && hasOwn(code[one.code])) * counts.worker + codes(one => one.files?.some(file => file.list) === true && !(isThere && one.code !== undefined && isForAll(code[one.code]))) * counts.listed
   return isThere ? Math.max(counts.any, its) : counts.any + its
 }
 
