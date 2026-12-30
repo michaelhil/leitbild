@@ -7,6 +7,8 @@ import type { Asks, Fact, Named, Source, Told, Truth, Value } from './form.ts'
 export const EXERCISE = '/exercise'
 /** The grid's component that tries things out (the plan's second face). */
 export const STUDIES = 'studies'
+/** Where a session holds the cards that wait for a person's yes: the assistant proposes at the one, and they stand in the other. */
+export const PROPOSES = '/proposals/box', CARDS = '/proposals/cards'
 
 const asksOf = (source: Source): readonly Asks[] => {
   if ('component' in source) return [{ do: 'look', component: `${EXERCISE}/${source.component}` }]

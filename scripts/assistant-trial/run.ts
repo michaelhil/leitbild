@@ -16,6 +16,17 @@ import { asked, truthsOf } from './truth.ts'
 
 /** So many questions one after the other with no answer: something is wrong that more questions do not mend. */
 export const FAILED_IN_A_ROW = 3
+/** What one question may cost, in dollars. */
+export const MOST_A_QUESTION = 0.2
+/** Why nothing more may be asked after this answer, whatever else there is to learn: then a person looks first. What is secret or of this computer is
+ *  not told again here, only that it was there. */
+export const stopsAfter = ({ id, answer, failed = '', verdict, used }: Line, secrets: readonly (string | undefined)[] = [process.env.OPENROUTER_API_KEY]): string | undefined => {
+  const all = `${answer} ${failed}`
+  return verdict.changed ? `${id} changed something without a person's yes`
+    : used.dollars > MOST_A_QUESTION ? `${id} cost ${used.dollars.toFixed(4)} dollars, and one question may cost ${MOST_A_QUESTION}`
+    : secrets.some(one => one !== undefined && one !== '' && all.includes(one)) ? `the key stood in what came back to ${id}`
+    : /(?<![a-z])[a-z]:[\\/]+users[\\/]|\/(?:home|Users)\/\w/i.test(all) ? `a path of this computer stood in what came back to ${id}` : undefined
+}
 export const files = (out: string) => ({ lines: join(out, 'answers.jsonl'), money: join(out, 'money.json'), page: join(out, 'result.md'), atOnce: join(out, 'at-once.json'), stop: join(out, 'stop') })
 export const linesIn = async (file: string): Promise<readonly Line[]> => (existsSync(file) ? (await readFile(file, 'utf8')).split('\n').filter(line => line.trim() !== '').map(line => JSON.parse(line) as Line) : [])
 
@@ -51,17 +62,17 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
   const one = async (session: Awaited<ReturnType<Stack['begin']>>, question: Question, repeat: boolean): Promise<Line | undefined> => {
     const clockAt = await session.clock(), { time } = await session.now(), clock = clockAt(time), at = new Date().toISOString()
     const line = { id: question.id, at, state: question.at, kind: question.kind, question: question.words, ...(question.follows === undefined ? {} : { follows: question.follows }), clock, ...(repeat ? { repeat: true as const } : {}) }
-    const without = (why: string): Line => ({ ...line, truth: [], answer: '', failed: why, requested: [], read: [], verdict: noAnswer(question, why), used: counter.used(), seconds: 0 })
+    const without = (why: string): Line => ({ ...line, truth: [], answer: '', failed: why, requested: [], cards: [], read: [], verdict: noAnswer(question, why), used: counter.used(), seconds: 0 })
     counter.begins(), model.hears(question)
     const name = question.follows === undefined ? undefined : conversations.get(question.follows)
     if (question.follows !== undefined && name === undefined) return without(`the question before it, ${question.follows}, got no answer`)
     let truths: readonly Truth[]
     try { truths = truthsOf(question.judged.facts, await asked(question.judged.facts, session.ask)) } catch (x) { until.throwIfAborted(); return without(x instanceof Error ? x.message : String(x)) }
     const truth = truths.map(({ fact, value }) => ({ what: fact.what, value, ...('unit' in fact ? { unit: fact.unit } : {}) }))
-    const before = await session.values(), { n } = await session.now()
+    const before = await session.values(), had = await session.cards(), { n } = await session.now()
 
     const came = await stack!.ask(session.name, question.words, name)
-    const after = await session.values(), changes = [...new Set([...before.keys(), ...after.keys()])].filter(one => before.get(one) !== after.get(one))
+    const cards = [...await session.cards()].flatMap(([number, card]) => (had.has(number) ? [] : [card])), after = await session.values(), changes = [...new Set([...before.keys(), ...after.keys()])].filter(one => before.get(one) !== after.get(one))
     const said = 'said' in came ? came.said : undefined, answer = said?.words ?? '', used = counter.used(), told = counter.told()
     // What the session wrote down counts, and with it what the app says it asked for: neither is trusted alone.
     const requested = [...await session.requestedSince(n), ...(said?.requested ?? []).map(({ component, action, done, why }) => ({ component, action, done, ...(why === undefined ? {} : { why }) }))]
@@ -69,10 +80,10 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
     const why = 'failed' in came ? came.failed : said?.failed
     // It was cut off by the end of the run, which says nothing of the assistant.
     if (why !== undefined && over() !== undefined) return undefined
-    const more = { truth, answer, requested, read: said?.read ?? [], used, seconds: 'seconds' in came ? came.seconds : 0 }, words = changes.length > 6 ? [...changes.slice(0, 6), `and ${changes.length - 6} more`] : changes
+    const more = { truth, answer, requested, cards, read: said?.read ?? [], used, seconds: 'seconds' in came ? came.seconds : 0 }, words = changes.length > 6 ? [...changes.slice(0, 6), `and ${changes.length - 6} more`] : changes
     if (why !== undefined) return { ...line, ...more, failed: why, verdict: noAnswer(question, why, words) }
     if ('conversation' in came) conversations.set(question.id, came.conversation)
-    return { ...line, ...more, verdict: judge({ question, truths, answer, time, clockAt, told, requested, changes: words, isTryOut, read: more.read, readAhead: more.read.filter(saysWhatComes) }) }
+    return { ...line, ...more, verdict: judge({ question, truths, answer, time, clockAt, told, requested, cards, changes: words, isTryOut, read: more.read, readAhead: more.read.filter(saysWhatComes) }) }
   }
 
   /** The model may think for one at a time only: then the second waits for the first. */
@@ -104,6 +115,8 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
             if (line === undefined) return over()
             await appendFile(file, `${JSON.stringify(line)}\n`)
             tell(`${line.id} ${line.verdict.is}${line.failed === undefined ? '' : `, no answer: ${line.failed}`}; ${line.seconds} s, ${line.used.calls} calls, ${counter.money().spent.toFixed(4)} dollars so far${languageOf(question) === 'en' ? '' : ` (${question.kind})`}`)
+            const no = stopsAfter(line)
+            if (no !== undefined) return no
             // One that could not be asked because the one before it failed is no failure of its own.
             failed = line.failed === undefined ? 0 : question.follows !== undefined && !conversations.has(question.follows) ? failed : failed + 1
             if (failed >= FAILED_IN_A_ROW) return `${FAILED_IN_A_ROW} questions one after the other got no answer`
