@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "engineering-thermal",
-  "means": "A fictional reactor plant with four loops, open and standing still, for research by people and AIs together. Nothing is about to happen in it. Compare different ways to control it, each from the same time. The plant is computed simply: what comes out holds for this plant, and is no procedure for a real one.",
+  "means": "A fictional reactor plant with four loops, open and standing still, for research by people and AIs together. Nothing is about to happen in it. Compare different ways to control it, each from the same time: you note the numbers and compare them yourself, for the page works out no comparison and writes no report of it. The plant is computed simply: what comes out holds for this plant, and is no procedure for a real one.",
   "at": { "lon": 11.47, "lat": 59.086, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-11-08T10:00:00.000Z" },
   "parameters": {
