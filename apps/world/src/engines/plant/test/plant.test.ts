@@ -126,18 +126,20 @@ test('what the plant does not allow is refused in its own words, and orders that
 
 test('after a trip each alarm that it brings in as a rule says that it follows from it, for five minutes, and what still stands then is news again', async () => {
   const { act, pass, look } = await start(definitions), trip = '/unit/protection/reactor-manual-trip'
-  const standing = async (): Promise<Named<Data>> => {
+  const told = async (stands: boolean): Promise<Named<Data>> => {
     const lists = await Promise.all(['/unit/protection', '/unit/alarms'].map(async list => [list, (await look(list) as { seen: { contains?: Named<{ variables?: Named<Data> }> } }).seen.contains ?? {}] as const))
-    return Object.fromEntries(lists.flatMap(([list, contains]) => Object.entries(contains).filter(([, one]) => one.variables?.standing === true).map(([name, one]) => [`${list}/${name}`, one.variables!['follows from'] ?? null])))
+    return Object.fromEntries(lists.flatMap(([list, contains]) => Object.entries(contains).filter(([, one]) => one.variables?.standing === stands && Number(one.variables.times) > 0).map(([name, one]) => [`${list}/${name}`, one.variables!['follows from'] ?? null])))
   }
-  await pass(5); expect(Object.values(await standing()).filter(cause => cause !== null)).toEqual([])
+  await pass(5); expect(Object.values(await told(true)).filter(cause => cause !== null)).toEqual([])
   expect(await act('/unit/plant/manual-reactor-trip', 'press')).toMatchObject({ done: true })
   await pass(60)
-  const soon = await standing(), follow = Object.values(soon).filter(cause => cause !== null)
+  const soon = await told(true), follow = Object.values(soon).filter(cause => cause !== null)
   expect(soon[trip]).toBeNull(); expect(follow.length).toBeGreaterThan(2); expect(new Set(follow)).toEqual(new Set([trip]))
   await pass(300)
-  const later = await standing()
+  const later = await told(true), gone = Object.values(await told(false))
   expect(later).toHaveProperty([trip]); expect(Object.values(later).filter(cause => cause !== null)).toEqual([])
+  // What is gone by then is no news: it stays with the trip.
+  expect(gone).toContain(trip)
 }, 60_000)
 
 test('a trip holds its parts until it is reset, a look tells why it tripped, and a refused or tried order leaves nothing behind', async () => {
