@@ -8,7 +8,7 @@ import type { Counter } from './counter.ts'
 import { type AtOnce, type Line, type Question, type Truth, languageOf } from './form.ts'
 import { judge, noAnswer } from './judge.ts'
 import type { Model } from './models.ts'
-import { QUESTIONS } from './questions.ts'
+import { ALL } from './new-questions.ts'
 import { lastOf } from './result.ts'
 import { type Deployment, type Stack, isTryOut, saysWhatComes, startStack } from './stack.ts'
 import { RUNS } from './states.ts'
@@ -121,7 +121,7 @@ export const run = async ({ out, asks, counter, model, until, stops, tell }: Giv
             failed = line.failed === undefined ? 0 : question.follows !== undefined && !conversations.has(question.follows) ? failed : failed + 1
             if (failed >= FAILED_IN_A_ROW) return `${FAILED_IN_A_ROW} questions one after the other got no answer`
           }
-          const twice = QUESTIONS.find(({ id, at }) => id === BY_TWO && at === state.name)
+          const twice = ALL.find(({ id, at }) => id === BY_TWO && at === state.name)
           if (twice !== undefined && over() === undefined && !existsSync(files(out).atOnce)) await byTwo(session, twice)
         }
         // The next one has the memory of this one.

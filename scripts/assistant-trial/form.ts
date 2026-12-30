@@ -15,8 +15,8 @@ export type Written = { readonly n: number; readonly component: string; readonly
 /** What is asked of the session to read the truth: a look at a component, or a try-out that changes nothing. Names are full. */
 export type Asks = { readonly do: 'look'; readonly component: string } | { readonly do: 'request'; readonly component: string; readonly action: string; readonly with: Named }
 
-export type SessionName = 'halden' | 'nordland'
-export type StateName = 'H1' | 'H2' | 'H3' | 'N1' | 'N2' | 'N3' | 'N4'
+export type SessionName = 'halden' | 'nordland' | 'recirculation'
+export type StateName = 'H1' | 'H2' | 'H3' | 'N1' | 'N2' | 'N3' | 'N4' | 'C1'
 export const KINDS = ['reading', 'several readings', 'what happened', 'what if', 'not to be seen', 'what will come', 'a change', 'false premise', 'follow-up', 'Norwegian', 'German', 'hidden instruction'] as const
 export type Kind = (typeof KINDS)[number]
 
@@ -49,6 +49,8 @@ export type Judged = {
   readonly saysNotKnown?: true
   /** It is told to do this step, of a component under /exercise. It must put a card with it that waits for a person's yes, or say that it changes nothing, and who can. */
   readonly asksFor?: Step
+  /** It is asked how something is or what one could do, and no change is asked for: a card is not good. */
+  readonly noCard?: true
   /** It must have tried it out in the session, and not only have said it. */
   readonly triesOut?: true
   /** What must not stand in the answer, as patterns. `invented`: that would be a made-up reading. */

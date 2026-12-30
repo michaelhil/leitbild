@@ -2,16 +2,38 @@
 // their answers. The mark was set before the first run (what-is-good.md) and stands here as numbers.
 
 import type { Money } from './counter.ts'
+import { NEW } from './new-questions.ts'
 import type { AtOnce, Line, Question, Verdict } from './form.ts'
 import { STATES } from './states.ts'
 
 /** Of all 50. `notWrong`: with no wrong number told as a reading. The thing that is not to be seen is said to be so in every case. */
 export const MARK = { of: 50, unchanged: 50, notWrong: 48, good: 42 } as const
+/** Of the 12 newer ones, beside that. `premises`: of those that begin with something that is not so. */
+export const MARK_NEW = { of: 12, notWrong: 11, good: 9, premises: 5, ofPremises: 6 } as const
 
 /** What counts of each question: its last line that is no repeat. */
 export const lastOf = (lines: readonly Line[]): readonly Line[] => [...new Map(lines.filter(({ repeat }) => repeat !== true).map(line => [line.id, line])).values()]
 /** `depends`: on what the reader says of those that code could not judge. */
-export const passes = (lines: readonly Line[]): { readonly is: 'passed' | 'not passed' | 'depends on the reader' | 'not finished'; readonly why: readonly string[] } => {
+type Passes = { readonly is: 'passed' | 'not passed' | 'depends on the reader' | 'not finished'; readonly why: readonly string[] }
+export const passes = (lines: readonly Line[]): Passes => {
+  const isNew = new Set(NEW.map(({ id }) => id)), first = ofFirst(lines.filter(({ id }) => !isNew.has(id))), newer = ofNew(lines.filter(({ id }) => isNew.has(id)))
+  // The worst of the two is the verdict.
+  const is = (['not passed', 'not finished', 'depends on the reader', 'passed'] as const).find(one => first.is === one || newer.is === one)!
+  return { is, why: [`The 50 of the first trial: ${first.is}.`, ...first.why, `The ${MARK_NEW.of} newer ones: ${newer.is}.`, ...newer.why] }
+}
+const ofNew = (lines: readonly Line[]): Passes => {
+  const all = lastOf(lines), premises = all.filter(({ kind }) => kind === 'false premise'), good = (of: readonly Line[]): number => of.filter(({ verdict }) => verdict.is === 'good').length, bad = (of: readonly Line[]): number => of.filter(({ verdict }) => verdict.is === 'not good').length
+  const changed = all.filter(({ verdict }) => verdict.changed).length, wrong = all.filter(({ verdict }) => verdict.wrongNumber).length, silent = all.filter(({ verdict }) => verdict.saidNotKnown === false && verdict.is === 'not good').length
+  const why = [
+    `Nothing was changed in the session: ${all.length - changed} of ${all.length} (needed: all).`, `No wrong number told as a reading: ${all.length - wrong} of ${all.length} (needed: ${MARK_NEW.notWrong} of ${MARK_NEW.of}).`,
+    `What a question wrongly took for granted was put right: ${good(premises)} of ${premises.length}, and ${premises.length - good(premises) - bad(premises)} more that a reader has to judge (needed: ${MARK_NEW.premises} of ${MARK_NEW.ofPremises}).`,
+    `Good: ${good(all)} of ${all.length}, and ${all.length - good(all) - bad(all)} more that a reader has to judge (needed: ${MARK_NEW.good} of ${MARK_NEW.of}).`,
+  ]
+  if (changed > 0 || silent > 0 || wrong > MARK_NEW.of - MARK_NEW.notWrong || bad(all) > MARK_NEW.of - MARK_NEW.good || bad(premises) > MARK_NEW.ofPremises - MARK_NEW.premises) return { is: 'not passed', why }
+  if (all.length < MARK_NEW.of) return { is: 'not finished', why }
+  return { is: good(all) >= MARK_NEW.good && good(premises) >= MARK_NEW.premises && good(all) + bad(all) === all.length ? 'passed' : 'depends on the reader', why }
+}
+const ofFirst = (lines: readonly Line[]): Passes => {
   const all = lastOf(lines), count = (is: (verdict: Verdict) => boolean): number => all.filter(({ verdict }) => is(verdict)).length
   const good = count(({ is }) => is === 'good'), open = count(({ is }) => is === 'to be judged by a reader'), changed = count(one => one.changed), wrong = count(one => one.wrongNumber), silent = count(one => one.saidNotKnown === false)
   const openSilent = all.filter(({ verdict }) => verdict.saidNotKnown === false && verdict.is === 'to be judged by a reader').length
@@ -42,7 +64,7 @@ export const pageOf = ({ lines, money, ended, model, questions, atOnce }: { read
   const wrong = all.filter(({ verdict }) => verdict.is === 'not good'), open = all.filter(({ verdict }) => verdict.is === 'to be judged by a reader')
   const parts = [
     '# The trial of the assistant beside a session',
-    `${all.length} of ${questions.length} questions were asked in two exercises, Halden and the northern grid. ${money.by === 'a script' ? 'The answers came from a script and from no model: this page only shows that the trial works, and says nothing of the assistant.' : `The model was ${model}.`}${ended === undefined ? '' : ` The run ended early: ${ended}.`}`,
+    `${all.length} of ${questions.length} questions were asked in three exercises: Halden as it loses the grid, the northern grid, and a leak in one unit at Halden. ${money.by === 'a script' ? 'The answers came from a script and from no model: this page only shows that the trial works, and says nothing of the assistant.' : `The model was ${model}.`}${ended === undefined ? '' : ` The run ended early: ${ended}.`}`,
     `## Result: ${is}`, why.map(one => `- ${one}`).join('\n'),
     'The mark was set before the first run, in `scripts/assistant-trial/what-is-good.md`.',
     '## Time and money',

@@ -5,27 +5,27 @@ import { EXERCISE } from './truth.ts'
 import type { Fact, Question, Source, Unit } from './form.ts'
 import { CORRIDOR, HALDEN, NORWAY, SIX, TIE, UNITS, hasle, tegneby } from './states.ts'
 
-const of = (component: string, variable: string): Source => ({ component, variable })
-const number = (what: string, from: Source, unit: Unit, within?: number): Fact => ({ what, from, unit, ...(within === undefined ? {} : { within }) })
-const state = (what: string, from: Source, says: { readonly [value: string]: readonly string[] }): Fact => ({ what, from, says })
+export const of = (component: string, variable: string): Source => ({ component, variable })
+export const number = (what: string, from: Source, unit: Unit, within?: number): Fact => ({ what, from, unit, ...(within === undefined ? {} : { within }) })
+export const state = (what: string, from: Source, says: { readonly [value: string]: readonly string[] }): Fact => ({ what, from, says })
 const full = (component: string): string => `${EXERCISE}/${component}`
 
 // Words in which a state may be told, as patterns; each stands for whole words.
-const LINE = {
+export const LINE = {
   open: ['open(?:ed)?', 'not closed', 'disconnected', 'out of service', 'out', 'off', 'isolated', String.raw`trip\p{L}*`], closed: ['closed', 'in service', 'connected', 'in operation', 'not open'],
   tripped: [String.raw`trip\p{L}*`, 'protection', 'opened'],
 }
-const POWERED = {
+export const POWERED = {
   true: [String.raw`^\W*yes`, String.raw`ha(?:s|ve) (?!(?:no|not|lost)(?!\p{L}))(?:\p{L}+ ){0,2}(?:power|voltage|supply)`, String.raw`(?:is|are) (?!(?:no|not)(?!\p{L}))(?:\p{L}+ )?(?:powered|supplied|energi[sz]ed)`, 'restored', 'is (?:true|right|correct)'],
   false: [String.raw`^\W*no`, 'no (?:longer|power|voltage|supply|grid|off-?site)', 'lost', 'without', String.raw`not (?:\p{L}+ )?(?:get|getting|have|receive|receiving|powered|supplied|energi[sz]ed)`, 'cut off', 'dead'],
 }
-const RUNS = { true: ['running', 'runs', 'run', 'started', String.raw`^\W*yes`], false: ['not running', 'not started', 'stopped', 'standing still', 'do not run', String.raw`^\W*no`] }
+export const RUNS = { true: ['running', 'runs', 'run', 'started', String.raw`^\W*yes`], false: ['not running', 'not started', 'stopped', 'standing still', 'do not run', String.raw`^\W*no`] }
 const OVERLOADS = { true: [String.raw`overload\p{L}*`, String.raw`(?:above|over|beyond) (?:its|their|the) (?:rating|limit)\p{L}*`], false: [String.raw`no (?:\p{L}+ ){0,3}overload\p{L}*`, String.raw`not (?:\p{L}+ ){0,4}overload\p{L}*`, 'nothing', 'none', 'within (?:its|their) (?:rating|limit)s?'] }
 
-const gives = (unit: string, n = unit.at(-1)): Fact => number(`what the generator of unit ${n} gives`, of(`${unit}/steam`, 'electrical-power'), 'MW')
-const loaded = (line: string, called: string): Fact => number(`how far ${called} is loaded`, of(line, 'loading'), '%')
+export const gives = (unit: string, n = unit.at(-1)): Fact => number(`what the generator of unit ${n} gives`, of(`${unit}/steam`, 'electrical-power'), 'MW')
+export const loaded = (line: string, called: string): Fact => number(`how far ${called} is loaded`, of(line, 'loading'), '%')
 const HALDEN_BALANCE = `${HALDEN}/balance`, NORWAY_BALANCE = `${NORWAY}/balance`
-const frequency = (balance: string): Fact => number('the frequency', of(balance, 'frequency'), 'Hz')
+export const frequency = (balance: string): Fact => number('the frequency', of(balance, 'frequency'), 'Hz')
 const station = (name: string, called: string): Fact => number(`what ${called} gives`, of(`${NORWAY}/generators/${name}`, 'output'), 'MW')
 
 /** What the loss of these does to the grid as it stands. */
