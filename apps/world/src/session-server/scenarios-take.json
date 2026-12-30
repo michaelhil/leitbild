@@ -34,6 +34,14 @@
       ],
       "minutes": 20,
       "reached": 982
+    },
+    {
+      "scenarios": [
+        "nordland-corridor-security",
+        "nordland-corridor-security"
+      ],
+      "minutes": 20,
+      "reached": 885
     }
   ]
 }
