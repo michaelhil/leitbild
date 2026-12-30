@@ -45,6 +45,9 @@ export type ServerLimits = {
   readonly engineHasToBegin: number
   /** For so many real seconds a session begins alone. Where it needs longer, others begin beside it, and what it is to take counts as taken. */
   readonly beginsAlone: number
+  /** For how many real seconds a start waits for one that begins beside it, where only what that one counts with is in the way. Then the memory
+   *  it really took is read, and there is room or there is not. */
+  readonly waitsForRoom: number
   /** What engines work out of their large files, in one worker for all sessions: real seconds for one answer, less than an engine has;
    *  how many things made of files are held at once; and after how many real seconds, with nobody asking, all of it is let go. */
   readonly filesHave: number
@@ -79,5 +82,5 @@ export type ServerLimits = {
  *  `ownPrograms`: a plan is worked out in 8 seconds at most, on a server with two processors, one of which computes every session.
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 500_000_000 }, collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
 }

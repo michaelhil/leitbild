@@ -221,14 +221,19 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     try { return await start(...which) } finally { one.starting = Math.max(0, one.starting - 1) }
   }
   const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
-  /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start. */
-  const tooMany = async (one: Known, scenario: string): Promise<Refused | undefined> => {
+  /** What those count with that begin beside it. */
+  const countedBeside = (one: Known): number => [...known.values()].reduce((sum, other) => sum + (other === one ? 0 : other.counts), 0)
+  /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start.
+   *  `onlyCounted`: there would be room if those that begin now had begun. What they take is in the memory in use by and by, and what they count
+   *  with is counted beside it, so nobody can say before that there is none. */
+  const tooMany = async (one: Known, scenario: string): Promise<{ readonly full: Refused; readonly onlyCounted: boolean } | undefined> => {
     // One that still waits for its turn to begin has no place yet: else two that come at once would each be refused for the other.
     const besides = held().filter(other => other !== one && other.hasTurn === true), others = besides.length
-    if (others >= limits.running) return full()
+    if (others >= limits.running) return { full: full(), onlyCounted: false }
     // One that wakes takes what the scenario takes that it was started from.
-    const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
-    if (stands + (others === 0 ? 0 : will) >= limits.memory) return full()
+    const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), counted = countedBeside(one), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
+    const takesAll = stands + (others === 0 ? 0 : will)
+    if (takesAll >= limits.memory) return { full: full(), onlyCounted: counted > 0 && takesAll - counted < limits.memory }
     one.runs = name, one.willTake = will
     if (isRead && (others === 0 || besides.some(other => other.runs === name))) takes.watch(one.name, name, stands, besides.map(other => other.name))
     return undefined
@@ -258,14 +263,30 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (did) collect(true)
     return did
   }
-  const begin = (one: Known, who: Proven, scenario: string, isNew = false): ReturnType<typeof startSession> => {
+  /** Those that wait until one that is counted has begun, or could not. */
+  const waiting = new Set<() => void>()
+  const untilOneHasBegun = (seconds: number): Promise<void> => new Promise(goOn => {
+    const goes = (): void => { waiting.delete(goes), notLonger(); goOn() }, notLonger = given.after(seconds, goes)
+    waiting.add(goes)
+  })
+  /** `until`: up to when it waits for others that begin. */
+  const begin = (one: Known, who: Proven, scenario: string, isNew = false, until = now() + limits.waitsForRoom): ReturnType<typeof startSession> => {
     one.isThere = one.hasTurn = false
     // The next begins once all its engines have started and its memory is in use: what they request then holds up the start of no other. Where that takes long, what it
     // is to take is counted, and the next does not wait for it.
     let goesOn = (): void => undefined, notLong = (): void => undefined
-    const next = new Promise<void>(tell => { goesOn = tell }), isThere = (): void => { notLong(), one.counts = 0; goesOn() }, began = lastBegan.then(async () => {
-      const full = await tooMany(one, scenario), not = full !== undefined && await giveWay(one, isNew) ? await tooMany(one, scenario) : full
-      if (not !== undefined) return { answer: not }
+    const next = new Promise<void>(tell => { goesOn = tell }), isThere = (): void => { const didCount = one.counts > 0; notLong(), one.counts = 0; goesOn(); if (didCount) for (const goes of [...waiting]) goes() }, began = lastBegan.then(async (): ReturnType<typeof startSession> => {
+      const full = await tooMany(one, scenario), left = until - now()
+      // It waits beside the line, not in it: whoever comes after it and finds room begins meanwhile.
+      if (full?.onlyCounted === true && left > 0) {
+        // One may have begun while the memory was read: then it asks again at once.
+        const begun = countedBeside(one) > 0 ? untilOneHasBegun(left) : undefined
+        goesOn()
+        await begun
+        return begin(one, who, scenario, isNew, until)
+      }
+      const not = full !== undefined && await giveWay(one, isNew) ? await tooMany(one, scenario) : full
+      if (not !== undefined) return { answer: not.full }
       one.hasTurn = true
       notLong = given.after(limits.beginsAlone, () => { one.counts = one.willTake; goesOn() })
       return beginNow(one, who, scenario, isThere).finally(() => { isThere(), takes.hasBegun(one.name) })

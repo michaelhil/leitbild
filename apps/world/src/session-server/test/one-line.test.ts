@@ -112,7 +112,32 @@ test('one that needs long to begin holds up the start of no other, and what it i
   expect([(await room()).done, isThere, (await first!).done]).toEqual([true, false, true])
   await running.close()
   running = await start(place.folder, { beginsAlone: 0.2, memory: 1000, startCounts: { any: 600, component: 0, worker: 0, listed: 0 } }, undefined, true)
-  const [again] = await heavy()
+  // Where only what it counts with is in the way, the other waits until it is there: then the memory that it took is read.
+  const [again] = await heavy(), waits = room()
+  expect([(await waits).done, isThere, (await again!).done]).toEqual([true, true, true])
+  await running.close()
+  running = await start(place.folder, { beginsAlone: 0.2, waitsForRoom: 0.3, memory: 1000, startCounts: { any: 600, component: 0, worker: 0, listed: 0 } }, undefined, true)
+  // Not for ever.
+  const [slow] = await heavy()
   expect([await room(), isThere]).toMatchObject([{ done: false, because: 'limit' }, false])
-  expect([(await again!).done, (await room()).done]).toEqual([true, true])
+  expect([(await slow!).done, (await room()).done]).toEqual([true, true])
 }, 20_000)
+/** Four scenarios nobody has measured, each counted with 500 of the 1000, started at once. Each really takes `takes`, a tenth with each of its engines. */
+const atOnce = async (takes: number): Promise<Answer[]> => {
+  await running.close()
+  let used = 0
+  Object.assign(globalThis, { workedOnce: () => { used += takes / 10 } })
+  const names = ['first', 'second', 'third', 'fourth']
+  await Promise.all(names.map(name => definition(`try/${name}`, { contains: { ...HEAVY, desk: { of: 'try/desk' } } })))
+  running = await start(place.folder, { beginsAlone: 0.2, memory: 1000, startCounts: { any: 500, component: 0, worker: 0, listed: 0 } }, undefined, true, () => used)
+  return Promise.all(names.map(name => running.sessions.send(two, { do: 'start', scenario: `try/${name}` })))
+}
+test('three different scenarios started at once all come up where there is room for what they take, and one too many is refused', async () => {
+  const answers = await atOnce(200)
+  expect(answers.filter(({ done }) => done)).toHaveLength(3)
+  expect(answers.filter(({ done }) => !done)).toMatchObject([{ done: false, because: 'limit' }])
+}, 30_000)
+test('one that takes more than it was counted with leaves no room for those that waited', async () => {
+  const answers = await atOnce(700)
+  expect(answers.filter(({ done }) => done)).toHaveLength(1)
+}, 30_000)
