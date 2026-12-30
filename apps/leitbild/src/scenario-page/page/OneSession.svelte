@@ -87,6 +87,11 @@
   }
   $effect(() => { untrack(() => void begin()); return () => asking.goes() })
 
+  /** The keys go to the session from the start, as where one drives by them, unless somebody writes or presses something on this page already. */
+  const loaded = (): void => {
+    went(inner?.contentWindow?.location.search ?? '')
+    if (document.activeElement === null || document.activeElement === document.body) inner?.focus()
+  }
   /** The view may go to another session, a copy, or to none: this page goes with it. */
   const went = (at: string): void => {
     const now = readAddress(at)
@@ -108,7 +113,7 @@
       <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
     </div>
     <div class="sides" class:two={inside !== undefined && pictures !== undefined} class:asks={canAsk && asks} style:--share={share / 100}>
-      <iframe title="The session" src={frame} bind:this={inner} onload={() => went(inner?.contentWindow?.location.search ?? '')}></iframe>
+      <iframe title="The session" src={frame} bind:this={inner} onload={loaded}></iframe>
       {#if inside !== undefined && pictures !== undefined}<Inside address={insideAddress(pictures, session, inside)} {share} sized={to => { share = to }} closes={() => looksFrom(undefined)} />{/if}
       {#if canAsk}<AskPanel {its} open={asks} says={asking.says} ends={asking.ends} closes={() => asksNow(false)} />{/if}
     </div>
