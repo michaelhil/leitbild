@@ -1,6 +1,8 @@
 // What is requested of units and calls, as the intents today's law takes: from which role, by whom, and what is sent. Pure.
 import type { Data, Named, Read, Refusal, Requested } from '@leitbild/scenario'
 import { commandsEveryUnit, type EngineActor, type Intent } from '../../plugins/fieldwork/engine/intents.ts'
+import { divertablePhases, isStandingBy } from '../../plugins/fieldwork/engine/rules.ts'
+import { isHigherPriority } from '../../plugins/fieldwork/engine/model.ts'
 import { patch } from '../../plugins/fieldwork/engine/values.ts'
 import { refusalCode } from '../../plugins/fieldwork/refusal.ts'
 import { HANDS_OFF, type Levers, takenInHand, withLevers } from './in-hand.ts'
@@ -88,6 +90,17 @@ const ofACall = ({ component, action, with: sent }: Requested, run: Run): readon
   return all[action] === undefined ? no(`This engine does not carry out "${action}".`) : [{ taskId, ...all[action] } as Intent]
 }
 
+/** A unit that works at a call is sent to another at once: today's law lets it be sent only once it was called back, so that comes first. From more
+ *  urgent work it is not taken so: whoever wants that calls it back themselves. */
+const calledBack = (intents: readonly Intent[], run: Run): readonly Intent[] => intents.flatMap(intent => {
+  if (intent.kind !== 'order' || intent.when !== 'now' || intent.drops === undefined || intent.stops.some(stop => !('taskId' in stop))) return [intent]
+  const works = intent.units.filter(id => { const unit = run.law.units.get(id); return unit?.taskId === intent.drops && !divertablePhases.includes(unit!.phase) && !isStandingBy(unit!) })
+  const from = run.law.tasks.get(intent.drops), isLess = intent.stops.some(stop => { const to = 'taskId' in stop ? run.law.tasks.get(stop.taskId as string) : undefined; return from !== undefined && to !== undefined && isHigherPriority(run.law.catalog, from.priority, to.priority) })
+  if (works.length === 0 || works.length < intent.units.length || isLess) return [intent]
+  const { when: _, drops: _call, ...sent } = intent
+  return [...works.map(unitId => ({ kind: 'recall', unitId }) as Intent), sent as Intent]
+})
+
 /** A request as the intents it is, or why it is none. */
 export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refusal => {
   const { component, from } = request, orders = run.orders + 1
@@ -97,7 +110,7 @@ export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refus
   const intents = run.law.units.has(component) ? ofAUnit(request, read, run) : ofACall(request, run)
   if ('done' in intents) return intents
   // The law holds the role's full name; what is told of it is a name and its label, see told.ts.
-  return { intents, orders, by: { by: from ?? 'nobody', commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
+  return { intents: calledBack(intents, run), orders, by: { by: from ?? 'nobody', commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
 }
 
 /** The units whose "steer" was held open and has ended (105): the hand is gone, or the way to it was lost. Where something else was ordered since,

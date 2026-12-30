@@ -29,6 +29,24 @@ test('a unit is sent to a call, drives there, works there, and the call is close
   expect(closed['reached at'] as number).toBeLessThan(closed['closed at'] as number)
 })
 
+test('a unit that works at a call is sent to another at once, by the call and by the unit; the one it left waits again', async () => {
+  const school = { of: 'supply-run/supply', at: { lon: 11.4, lat: 59.14 }, parameters: { label: 'School' } }
+  for (const by of ['call', 'unit'] as const) {
+    const { session, act, at } = await start(scenario({ truck: TRUCK, calls: { ...CALLS, contains: { ...CALLS.contains, school } } }))
+    await act('/calls/kitchen', 'send', { units: ['/truck'] })
+    for (let time = 0; time < 900 && (await at('/truck')).does !== 'on-task'; time += 5) await session.pass(5)
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/kitchen' })
+    // It says which call it drops: another than the one it is at is refused, and nothing is changed.
+    expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/school' })).toMatchObject({ done: false })
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/kitchen' })
+    const how = { when: 'now', drops: '/calls/kitchen' }
+    expect(await (by === 'call' ? act('/calls/school', 'send', { units: ['/truck'], ...how }) : act('/truck', 'order', { to: ['/calls/school'], ...how }))).toMatchObject({ done: true })
+    expect(await at('/truck')).toMatchObject({ call: '/calls/school' }); expect(await at('/calls/kitchen')).toMatchObject({ does: 'waits' })
+    for (let time = 0; time < 900 && (await at('/truck')).does !== 'on-task'; time += 5) await session.pass(5)
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/school' })
+  }
+})
+
 test('what would be sent is worked out when a call or a unit changes, and not while time goes on', async () => {
   let asked = 0
   const ways = createDirectRoutingAdapter(), counting = dispatchOver({ ...ways, table: request => { asked += 1; return ways.table(request) } })
@@ -181,6 +199,11 @@ test('a unit that its crew steers to the call and stops there has arrived; one t
   }
   const far = await steered(2_000), rolled = (far.went - from.lon) * 57_260
   expect(far.stands).toMatchObject({ 'by hand': true }); expect(far.call.does).toBe('units on the way')
+  // Whoever steers sees the place as a mark: within some metres of it is there.
+  const short = await steered(rolled + 24)
+  expect(short.stands).toMatchObject({ 'by hand': false, does: 'on-task' }); expect(short.call.does).toBe('units there')
+  const shorter = await steered(rolled + 40)
+  expect(shorter.stands).toMatchObject({ 'by hand': true }); expect(shorter.call.does).toBe('units on the way')
   const there = await steered(rolled + 4)
   expect(there.moving).toMatchObject({ 'by hand': true })
   expect(there.stands).toMatchObject({ 'by hand': false, stopped: false, does: 'on-task' }); expect(there.call.does).toBe('units there')
