@@ -78,7 +78,12 @@ const AT_A_STRETCH = 0.1
  *  looks answered (92). */
 export const letsOthers = async (on: Inside): Promise<void> => {
   const port = on.given['real time']
-  if (port === undefined || port.now() - on.since <= AT_A_STRETCH) return
+  if (port !== undefined && port.now() - on.since > AT_A_STRETCH) await waitsItsTurn(on)
+}
+/** Whatever else the program has to do has its turn, however long the session has worked: after something it waited for, its turn is over. */
+export const waitsItsTurn = async (on: Inside): Promise<void> => {
+  const port = on.given['real time']
+  if (port === undefined) return
   await new Promise<void>(goesOn => { port.after(0, goesOn) })
   on.since = port.now()
 }

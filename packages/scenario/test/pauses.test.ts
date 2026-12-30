@@ -59,3 +59,21 @@ test('whoever looks while a session pauses in the middle of its work sees it as 
   // What sessions somebody has, and in which roles, is as right before what is being done or as right after it.
   expect(paused.halfDone).toEqual([])
 })
+
+test('an engine whose code is read first begins once the session has its turn again, and one whose code was read waits for nothing', async () => {
+  const did: string[] = []
+  let isRead = false
+  const late: EngineCode = Object.assign(((read) => { did.push('begins'); return last(read) }) as EngineCode, { loads: async () => { if (isRead) return false; await Bun.sleep(5); did.push('read'); return isRead = true } })
+  const starts = async (): Promise<string[]> => {
+    did.length = 0
+    const { answer } = await begin('a/one', [], { definitions: definitionsInMemory(all), code: { ...code, last: late }, 'real time': { now: () => 0, after: (seconds, does) => {
+      if (seconds === 0) setImmediate(() => { did.push('turn'); does() })
+      return () => undefined
+    }, ...TURN } })
+    expect(answer.done).toBe(true)
+    return did
+  }
+  // Real time stands here, so it worked for none of it, and no pause is due but the one before its first engine.
+  expect(await starts()).toEqual(['turn', 'read', 'turn', 'begins'])
+  expect(await starts()).toEqual(['turn', 'begins'])
+})

@@ -158,7 +158,12 @@ export type Engine = {
 /** The code a definition names under `engine` (21). The session calls it once for each engine of that code, when the engine
  *  starts: on what its definition and its scenario say, or on the variables it left when it was kept, and then it goes on as it
  *  was (40). It gives the engine, or refuses what it is started on: then the engine stands and says why (37). */
-export type EngineCode = (read: Read) => Later<Engine | Refusal>
+export type EngineCode = ((read: Read) => Later<Engine | Refusal>) & {
+  /** Reads the code where the server has not read it yet, and says whether it did. The session calls this before it starts an engine with
+   *  it: while the code is read others have their turn, and the engine begins once it is this session's again. Where the code cannot be read
+   *  the call above says why. */
+  readonly loads?: () => Later<boolean>
+}
 
 export const isRefusal = (x: object): x is Refusal => 'done' in x && x.done === false
 

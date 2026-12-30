@@ -55,12 +55,18 @@ export const engineCodeIn = async (folder: string, limits: Pick<ServerLimits, 'e
     if (isWithOthers || existsSync(join(folder, name, 'one-for-all-sessions.md'))) { found[name] = codeInOneWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas * 0.8, asking, limits.engineHasToBegin, isWithOthers ? common : undefined); continue }
     if (existsSync(join(folder, name, 'in-a-worker.md'))) { found[name] = codeInWorker(pathToFileURL(resolve(folder, path)).href, limits.engineHas, asking, limits.engineHasToBegin); continue }
     const watches = watched(name, tell)
-    found[name] = async read => {
+    let isRead = false
+    const loads = async (): Promise<boolean> => {
+      if (isRead) return false
+      await import(pathToFileURL(resolve(folder, path)).href).catch(() => undefined)
+      return isRead = true
+    }
+    found[name] = Object.assign(async (read: Read) => {
       const { engine } = await import(pathToFileURL(resolve(folder, path)).href) as { readonly engine?: EngineCode }
       if (engine === undefined) throw new Error(`${name}/engine.ts exports no "engine"`)
       const reads = asking(), started = await engine(reads(read))
       return isRefusal(started) ? started : watches(reading(started, reads))
-    }
+    }, { loads })
   }
   return found
 }

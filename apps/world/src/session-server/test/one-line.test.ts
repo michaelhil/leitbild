@@ -14,6 +14,8 @@ const endless = `export const engine = () => {
 /** Two engines that work so long without a pause, one whenever time passes and one as it begins, and count how often they did. */
 const busy = `export const engine = () => ({ compute: (to, read) => { if (to > read.computedTo) { const until = performance.now() + 40; while (performance.now() < until) { /* it works */ } globalThis.workedOnce?.() } return {} } })`
 const heavy = `export const engine = () => { const until = performance.now() + 120; while (performance.now() < until) { /* it works */ } globalThis.workedOnce?.(); return { compute: () => ({}) } }`
+/** One whose request is quick, and after which something else in the program works long, before anybody has the next turn: as when code was read, or somebody else is answered. */
+const beside = `export const engine = () => ({ compute: () => ({}), carryOut: () => { setImmediate(() => { const until = performance.now() + 150; while (performance.now() < until) { /* it works */ } }); return { done: true } } })`
 /** One that works long once in a second of its time, with many short turns between. */
 const rare = `export const engine = () => ({ compute: (to, read) => { if (Math.floor(to) > Math.floor(read.computedTo)) { const until = performance.now() + 300; while (performance.now() < until) { /* it works */ } globalThis.workedOnce?.() } return {} } })`
 const HEAVY = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`heavy ${i}`, { of: 'try/heavy' }]))
@@ -21,10 +23,11 @@ const action = { means: 'It works.' }, definition = (name: string, more: object)
 beforeEach(async () => {
   place = await temporary()
   await Promise.all([
-    place.write('engines/long/engine.ts', long), place.write('engines/endless/engine.ts', endless), place.write('engines/busy/engine.ts', busy), place.write('engines/heavy/engine.ts', heavy), place.write('engines/rare/engine.ts', rare),
+    place.write('engines/long/engine.ts', long), place.write('engines/endless/engine.ts', endless), place.write('engines/busy/engine.ts', busy), place.write('engines/heavy/engine.ts', heavy), place.write('engines/rare/engine.ts', rare), place.write('engines/beside/engine.ts', beside),
     definition('try/busy', { engine: { code: 'busy', moves: [] } }), definition('try/rare', { engine: { code: 'rare', moves: [] } }), definition('try/rare room', { contains: { rare: { of: 'try/rare' }, desk: { of: 'try/desk' } } }), definition('try/heavy', { engine: { code: 'heavy', moves: [] } }),
     definition('try/busy room', { contains: { busy: { of: 'try/busy' }, desk: { of: 'try/desk' } } }), definition('try/heavy room', { contains: { ...HEAVY, desk: { of: 'try/desk' } } }),
     definition('try/long', { engine: { code: 'long', moves: [] }, actions: { work: action } }), definition('try/endless', { engine: { code: 'endless', moves: [] }, actions: { again: action } }),
+    definition('try/beside', { engine: { code: 'beside', moves: [] }, actions: { work: action } }), definition('try/beside room', { contains: { beside: { of: 'try/beside' }, lamp: { of: 'try/lamp' }, desk: { of: 'try/desk' } } }),
     definition('try/hand', { role: { for: ['engine'], sees: ['/'], requests: ['/'] } }),
     definition('try/long room', { contains: { long: { of: 'try/long' }, desk: { of: 'try/desk' } } }),
     definition('try/endless room', { session: { speed: 0 }, contains: { endless: { of: 'try/endless' }, hand: { of: 'try/hand' }, desk: { of: 'try/desk' } } }),
@@ -95,6 +98,17 @@ test('one that works long only now and then is no quick one because of its short
 test('a session of many engines that work long as they begin lets others go on between two of them', async () => {
   const quick = await begun(two, 'try/room'), heavy = begun(one, 'try/heavy room')
   for (const worked of await workedMeanwhile(quick, 5)) expect(worked).toBeLessThanOrEqual(2)
+  await heavy
+}, 20_000)
+test('a session is charged with its own work only: what else the program does after its turn puts it behind nobody', async () => {
+  const quick = await begun(two, 'try/beside room'), heavy = begun(one, 'try/heavy room')
+  for (let i = 0; i < 2; i += 1) {
+    await running.sessions.send(two, { do: 'request', session: quick, from: '/desk', component: '/beside', action: 'work' })
+    let worked = 0
+    Object.assign(globalThis, { workedOnce: () => { worked += 1 } })
+    expect(await running.sessions.send(two, { do: 'look', session: quick, from: '/desk', component: '/lamp' })).toMatchObject({ done: true })
+    expect(worked).toBeLessThanOrEqual(2)
+  }
   await heavy
 }, 20_000)
 test('one that needs long to begin holds up the start of no other, and what it is to take counts until it is there', async () => {

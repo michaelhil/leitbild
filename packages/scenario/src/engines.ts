@@ -7,7 +7,7 @@ import { type Computed, type Later as Soon, type Read, type ReadComponent, type 
 import { type Definition, type Refused, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow, variableFaults } from './grow.ts'
-import { type Inside, letsOthers } from './inside.ts'
+import { type Inside, letsOthers, waitsItsTurn } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
 import { cutLogs, lastLine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
@@ -111,6 +111,10 @@ export const roomFor = async (on: Inside, names: readonly string[]): Promise<Ref
 export const startEngine = async (on: Inside, name: string): Promise<void> => {
   const says = on.copy.get(name)!.engine!.code, code = says === undefined ? undefined : saidOf(on.given.code, says)
   const none: Refusal = { done: false, why: says === undefined ? 'its definition names no code' : `the server has not got its code "${says}"` }
+  if (code?.loads !== undefined) {
+    const read = await call(on, async () => ({ did: await code.loads!() }), undefined, 'an engine has to begin')
+    if (!isRefusal(read) && read.did) await waitsItsTurn(on)
+  }
   const named = on.copy.get(name)!.engine!.program, program = named && holdProgram(named, on.given)
   const started = code === undefined ? none : await call(on, () => code(readFor(on, name, program)), program, program === undefined ? 'an engine has to begin' : 'an engine has'), here = on.copy.get(name)!
   if (isRefusal(started)) await program?.end()
