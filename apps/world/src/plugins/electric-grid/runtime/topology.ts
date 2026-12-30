@@ -3,6 +3,7 @@ import type { GridRuntimeInstance, GridTopologyComponent, GridTopologyIsland, Gr
 import { compiledGridNetworkFor, type CompiledGridNetwork } from './network/compiled-network.ts'
 import { createGridIslandSystem, solveGridIslandInto, type GridIslandSystem } from './network/dc-power-flow.ts'
 import { findGridIslands } from './network/islands.ts'
+import { synchronousIslandOfComponent } from './network/synchronous-islands.ts'
 import { branchClosed } from './state/arrays.ts'
 import { gridTablesFor, type GridIndexByBus, type GridTables } from './state/tables.ts'
 
@@ -68,57 +69,6 @@ const namingBusOf = (network: CompiledGridNetwork, buses: Int32Array): number =>
 
 const createCachedIsland = (network: CompiledGridNetwork, buses: Int32Array, branches: Int32Array, localOfBus: Int32Array): CachedIsland => {
   return { buses, branches, system: createGridIslandSystem({ network, islandId: `component:${network.busIds[namingBusOf(network, buses)]!}`, buses, branches, localOfBus }) }
-}
-
-/**
- * Synchronous islands over AC components holding a Norwegian bus: components holding boundary
- * buses of the same synchronous external system run at that system's frequency and form one
- * island. A component without a Norwegian bus lies in no island (−1): an HVDC terminal, which has
- * no AC branch, or a separated boundary bus of a synchronous system whose ties are all open, which
- * that system holds (boundary-separation.ts).
- */
-const synchronousIslandOfComponent = (grid: GridRuntimeInstance, network: CompiledGridNetwork, componentOfBus: Int32Array, componentCount: number): Int32Array => {
-  const tables = gridTablesFor(grid.definition)
-  const norwegian = new Uint8Array(componentCount)
-  for (let bus = 0; bus < network.busCount; bus += 1) if (tables.norwegianBus[bus] === 1) norwegian[componentOfBus[bus]!] = 1
-  const parent = Int32Array.from({ length: componentCount }, (_, index) => index)
-  const find = (node: number): number => {
-    let current = node
-    while (parent[current] !== current) {
-      parent[current] = parent[parent[current]!]!
-      current = parent[current]!
-    }
-    return current
-  }
-  for (const system of grid.definition.index.externalSystems) {
-    if (!system.synchronous) continue
-    const coupled = system.boundaryBusIds
-      .map(busId => componentOfBus[network.busIndexById.get(busId)!]!)
-      .filter(component => norwegian[component] === 1)
-    if (coupled.length === 0) continue
-    const first = find(coupled[0]!)
-    for (const component of coupled.slice(1)) {
-      const other = find(component)
-      if (other !== first) parent[other] = first
-    }
-  }
-  // Islands are numbered in the order of their first component, which is the order of their first bus.
-  const islandOfRoot = new Int32Array(componentCount).fill(-1)
-  const islandOfComponent = new Int32Array(componentCount)
-  let count = 0
-  for (let component = 0; component < componentCount; component += 1) {
-    if (norwegian[component] !== 1) {
-      islandOfComponent[component] = -1
-      continue
-    }
-    const root = find(component)
-    if (islandOfRoot[root] === -1) {
-      islandOfRoot[root] = count
-      count += 1
-    }
-    islandOfComponent[component] = islandOfRoot[root]!
-  }
-  return islandOfComponent
 }
 
 /** Items grouped by island: island k's are `items[start[k] .. start[k + 1])`, in the order they were added. */
@@ -258,7 +208,7 @@ const buildTopologyPlan = (grid: GridRuntimeInstance, network: CompiledGridNetwo
     systems.push(entry.system)
   }
   islandCaches.set(grid, { current: generation, previous: cache.current })
-  const islandOfComponent = synchronousIslandOfComponent(grid, network, found.islandOfBus, found.count)
+  const islandOfComponent = synchronousIslandOfComponent({ busCount: network.busCount, norwegianBus: tables.norwegianBus, synchronousExternalOfBus: tables.synchronousExternalOfBus }, found.islandOfBus, found.count)
   const islandCount = Math.max(-1, ...islandOfComponent) + 1
   const components: GridTopologyComponent[] = systems.map((system, component) => {
     const item = { referenceBusId: network.busIds[system.buses[0]!]!, busIndices: system.buses, islandIndex: islandOfComponent[component]! }

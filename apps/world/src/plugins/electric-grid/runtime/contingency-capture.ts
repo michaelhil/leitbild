@@ -237,6 +237,7 @@ export const captureContingencySnapshot = (
       branchSusceptancePu: sharedCopyFloat64(network.branchSusceptancePu),
       branchCircuits: sharedCopyInt32(Int32Array.from(grid.definition.model.branches, branch => branch.circuits)),
       norwegianBus: sharedCopyUint8(gridTablesFor(grid.definition).norwegianBus),
+      synchronousExternalOfBus: sharedCopyInt32(gridTablesFor(grid.definition).synchronousExternalOfBus),
     },
     islands,
     factors: factorsOf(screeningCase, islands),

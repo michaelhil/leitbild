@@ -24,6 +24,8 @@ import type { CompiledGridNetwork } from '../src/plugins/electric-grid/runtime/n
 import { createGridIslandSystem, solveGridIslandInto } from '../src/plugins/electric-grid/runtime/network/dc-power-flow.ts'
 import { findGridIslands } from '../src/plugins/electric-grid/runtime/network/islands.ts'
 import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { branchClosed, branchStatusCodes } from '../src/plugins/electric-grid/runtime/state/arrays.ts'
+import { topologyPlanForGrid } from '../src/plugins/electric-grid/runtime/topology.ts'
 import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
 import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
 import { createLocalElectricGridPluginRuntimeAdapter } from '../src/plugins/electric-grid/sim/adapter.ts'
@@ -62,6 +64,16 @@ const asyncCostInReferences = async (run: () => Promise<unknown>, rounds: number
     ratios.push((used.user + used.system) / 1_000 / referenceMs)
   }
   return ratios.sort((a, b) => a - b)[Math.floor(rounds / 2)]!
+}
+
+/** How many islands the runtime itself finds with one more branch open, on a Grid of its own. */
+const islandsWithOpened = (grid: GridRuntimeInstance, branch: number): number => {
+  const { status } = grid.arrays.branches
+  if (status[branch] !== branchClosed) throw new Error(`branch ${branch} is not closed`)
+  status[branch] = branchStatusCodes.indexOf('open')
+  const count = topologyPlanForGrid(grid).islands.length
+  status[branch] = branchClosed
+  return count
 }
 
 /**
@@ -202,6 +214,9 @@ describe('electric grid N-1 screening', () => {
     let branchCount = 0
     let islanding = 0
     let separating = 0
+    let coupled = 0
+    const opened = solvedNorway()
+    const islandsBefore = topologyPlanForGrid(opened).islands.length
     let circuitCount = 0
     let radialCircuits = 0
     let largest = 0
@@ -228,6 +243,8 @@ describe('electric grid N-1 screening', () => {
         circuitCount += 1
         return
       }
+      // The runtime's own islands say whether it is a split.
+      expect(outcome.islanding).toBe(islandsWithOpened(opened, branch) > islandsBefore)
       const closed = screeningCase.closed.slice()
       closed[branch] = 0
       let resolved: { readonly flows: Float64Array; readonly live: Uint8Array }
@@ -237,7 +254,12 @@ describe('electric grid N-1 screening', () => {
         resolved = bruteForceDcFlows(grid, closed, screeningCase.injectionsMw, null)
         check({ flows: hybridFlows(screeningCase.flowsMw, resolved, screeningCase.dcFlowsMw), live: resolved.live })
         if (outcome.islanding) islanding += 1
-        else {
+        else if (outcome.parts.length === 2) {
+          // Two parts that the Nordic remainder still couples: each holds a boundary bus of it, so neither goes dark.
+          expect(outcome.parts.map(part => part.balancing)).not.toContain('de-energised')
+          expect(outcome.parts.map(part => part.unservedLoadMw)).toEqual([0, 0])
+          coupled += 1
+        } else {
           expect(outcome.parts).toHaveLength(1)
           expect([network.branchFrom[branch]!, network.branchTo[branch]!].some(bus => snapshot.network.norwegianBus[bus] === 0)).toBe(true)
           separating += 1
@@ -275,20 +297,21 @@ describe('electric grid N-1 screening', () => {
     })
     // A remedial case's base: the live base plus the DC change of its actions, judged on the same basis.
     const meshed = contingencies.find((contingency, position) => contingency.kind === 'branch' && !engine.evaluate(position, flows, outOfService).islanding)!
-    const opened = network.branchIds[(meshed as { branchIndex: number }).branchIndex]!
-    const remedial = switchedContingencyCase(screeningCase, remedialCaseChanges(screeningCase, [{ kind: 'open-branch', assetId: opened }])).case
+    const openedId = network.branchIds[(meshed as { branchIndex: number }).branchIndex]!
+    const remedial = switchedContingencyCase(screeningCase, remedialCaseChanges(screeningCase, [{ kind: 'open-branch', assetId: openedId }])).case
     const resolved = bruteForceDcFlows(grid, remedial.closed, screeningCase.injectionsMw, null)
     const expectedRemedial = hybridFlows(screeningCase.flowsMw, resolved, screeningCase.dcFlowsMw)
     largest = Math.max(largest, largestDifference(remedial.flowsMw, expectedRemedial))
     const remedialSnapshot = captureContingencySnapshot(remedial, [], 'normal')
     largestLoading = Math.max(largestLoading, largestDifference(kernelLoading(remedialSnapshot, remedial.flowsMw, new Uint8Array(network.branchCount)), runtimeWayLoading(grid, expectedRemedial, resolved.live)))
     expect(remedial.baseFlowModels).toEqual(screeningCase.baseFlowModels)
-    console.info(`N-1 vs brute force (AC base, DC increments): ${branchCount} branch outages (${islanding} islanding, ${separating} separating a boundary bus), ${circuitCount} one-circuit outages (${radialCircuits} of a bridge), ${unitCount} unit outages, largest difference ${largest.toExponential(2)} MW, ${largestLoading.toExponential(2)} % loading`)
+    console.info(`N-1 vs brute force (AC base, DC increments): ${branchCount} branch outages (${islanding} islanding, ${coupled} into two parts of one synchronous island, ${separating} separating a boundary bus), ${circuitCount} one-circuit outages (${radialCircuits} of a bridge), ${unitCount} unit outages, largest difference ${largest.toExponential(2)} MW, ${largestLoading.toExponential(2)} % loading`)
     expect(branchCount).toBeGreaterThan(250)
     expect(circuitCount).toBeGreaterThan(50)
     // A parallel circuit of a bridge carries the whole transfer on: islanding needs every circuit lost.
     expect(radialCircuits).toBeGreaterThan(0)
     expect(islanding).toBeGreaterThan(0)
+    expect(coupled).toBeGreaterThan(0)
     // The six Nordic boundary buses with a single tie: losing it is no split.
     expect(separating).toBe(6)
     expect(largest).toBeLessThan(1e-6)

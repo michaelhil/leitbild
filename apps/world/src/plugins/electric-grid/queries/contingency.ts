@@ -68,8 +68,8 @@ const contingencySchema = z.discriminatedUnion('kind', [
 
 const resultSchema = z.object({
   contingency: contingencySchema,
-  islanding: z.boolean().describe('The outage splits its island. Separating a boundary bus of an external system (its last tie lost) is no split: the system holds it in no island, and the rest rebalances.'),
-  affectedIslands: z.array(partSchema).describe('Parts that had to rebalance: both sides of an islanding outage, or the island of a lost unit.'),
+  islanding: z.boolean().describe('The outage splits its island. Two parts that the same synchronous external system still couples stay one island, and are no split. Separating a boundary bus of an external system (its last tie lost) is no split: the system holds it in no island, and the rest rebalances.'),
+  affectedIslands: z.array(partSchema).describe('Parts that had to rebalance: both sides of an outage that cuts the Norwegian network in two, or the island of a lost unit.'),
   unservedLoadMw: finite,
   worstBranch: screenedBranchSchema.nullable(),
   overloadedBranches: z.array(screenedBranchSchema).describe('Above 100 % of the rating basis, most loaded first, at most 20.'),

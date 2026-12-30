@@ -10,6 +10,7 @@ import {
   type ContingencySnapshot,
   type ScreeningRecords,
 } from './contingency-snapshot.ts'
+import { synchronousIslandOfComponent } from './network/synchronous-islands.ts'
 import { solveSparseCholesky, type SparseCholeskyFactor } from './network/sparse-cholesky.ts'
 
 // N-1 screening kernel on a contingency snapshot. A branch outage that keeps its island connected
@@ -17,7 +18,8 @@ import { solveSparseCholesky, type SparseCholeskyFactor } from './network/sparse
 // one solve with the island's factor. Losing some of a multi-circuit branch's circuits is the same
 // rank-one change scaled to the share lost, and the branch stays in service on the rest. An outage
 // that splits an island (a bridge), one that separates a boundary bus (a bridge cutting off only
-// boundary buses, which is no split), and a generator outage, change injections: each resulting
+// boundary buses, which is no split), one that leaves two parts which an external system still holds
+// at one frequency (no split either: they stay one synchronous island), and a generator outage, change injections: each resulting
 // part rebalances by its reserve participation and the flow change is one compensating solve on the
 // intact factor. All equal a re-solve of the changed network. The kernel reads only the snapshot
 // and writes only its own vectors and the records, so it runs the same on the main thread and in a
@@ -28,7 +30,10 @@ export interface ContingencyPart extends PartBalance {
 }
 
 export interface ContingencyOutcome {
-  /** The outage split its island; separating only boundary buses, which their external system holds in no island, is no split. */
+  /**
+   * The outage split its island, by the runtime's own rule (network/synchronous-islands.ts): two parts that the same synchronous external
+   * system still couples stay one island, and separating only boundary buses, which their external system holds in no island, is no split.
+   */
   readonly islanding: boolean
   /** The parts that had to rebalance or lost supply. */
   readonly parts: ReadonlyArray<ContingencyPart>
@@ -101,6 +106,7 @@ export const createContingencyEngine = (snapshot: ContingencySnapshot): Continge
   const islands = kernelIslands(snapshot)
   const values = new Float64Array(network.busCount)
   const delta = new Float64Array(network.busCount)
+  const componentAfter = new Int32Array(network.busCount)
   const angles = new Float64Array(network.busCount)
 
   /** Adds the flows of the injection change `delta` over the island's buses, solved on the intact factor. */
@@ -208,7 +214,11 @@ export const createContingencyEngine = (snapshot: ContingencySnapshot): Continge
     takeOut(branchIndex, flowsMw, outOfService)
     if (parts[0]!.balancing === 'de-energised') zeroFlowsOfBuses(island, inChild, flowsMw, outOfService)
     if (parts[1]!.balancing === 'de-energised') zeroFlowsOfBuses(island, bus => !inChild(bus), flowsMw, outOfService)
-    return { islanding: true, parts, lostMw, deratedBranch: -1, remainingShare: 1 }
+    // The same buses in the components this outage leaves: the child is one of its own.
+    componentAfter.set(snapshot.islands.islandOfBus)
+    for (const bus of childBuses) componentAfter[bus] = snapshot.islands.count
+    const islandAfter = synchronousIslandOfComponent(network, componentAfter, snapshot.islands.count + 1)
+    return { islanding: islandAfter[snapshot.islands.count] !== islandAfter[componentAfter[otherBuses[0]!]!], parts, lostMw, deratedBranch: -1, remainingShare: 1 }
   }
 
   const generatorOutage = (position: number, flowsMw: Float64Array, outOfService: Uint8Array): ContingencyOutcome => {
