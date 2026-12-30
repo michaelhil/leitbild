@@ -49,9 +49,9 @@
           "parameters": {
             "number": 2,
             "label": "Stop one lead pump",
-            "say": "On the card of the unit, under \"Lead pumps\", press 1: lead pump 1 stops. The card of the pump, which opens when you press it in the drawing, has the same switch. The reactor stays on. Lead now runs backwards through the stopped pump.",
-            "until": "../unit/plant/lp1.driven",
-            "is true": false
+            "say": "On the card of the unit, under \"Lead pumps\", press 1: lead pump 1 stops. The card of the pump, which opens when you press it in the drawing, has the same switch. With one of eight pumps off the reactor stays on. Lead now runs backwards through the stopped pump. This step is over when less lead flows through the core, after some seconds.",
+            "until": "../unit/plant/core.lead-flow",
+            "at most": 7000
           }
         },
         "load": {
@@ -59,17 +59,17 @@
           "parameters": {
             "number": 3,
             "label": "Ask for less load",
-            "say": "After half a minute the unit says why its output is lower than the load asked for. On the card of the unit open \"All controls\" and set \"Load asked for\" to 40 MW: the seven pumps that run can carry that.",
-            "until": "../unit/plant/tg.load-demand",
-            "at most": 41
+            "say": "After half a minute the unit says why its output is lower than the load asked for. On the card of the unit open \"All controls\" and set \"Load asked for\" to 40 MW: the seven pumps that run can carry that. The output follows in some minutes. This step is over when it is under 45 MW.",
+            "until": "../unit/plant/tg.electric-power",
+            "at most": 45
           }
         },
         "trip": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 4,
-            "label": "Trip the reactor",
-            "say": "On the card of the unit press \"Reactor trip\". It says what the plant loses by it: press it again if you mean it. The state of the unit and the box \"The unit now\" change: now the coldest lead comes first.",
+            "label": "Stop the second pump, and see what trips the reactor",
+            "say": "Under \"Lead pumps\" press 2: the other pump of the pair stops too. With two pumps off the protection trips the reactor by itself, within seconds. The card of the unit says what tripped it first. The state of the unit and the box \"The unit now\" change: now the coldest lead comes first.",
             "until": "../unit/plant/core.trip-order",
             "is true": true
           }
@@ -79,7 +79,7 @@
           "parameters": {
             "number": 5,
             "label": "See how the lead is kept liquid",
-            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. The card of the unit says which lead is coldest and how the unit stands now. Under the box \"The unit now\" a button opens the procedure that fits, LFR01-TRIP. It says what to do, and waits until you press Begin. It takes about two hours; let the clock run fast if you like."
+            "say": "Lead freezes at 327 °C. The feedwater now takes only the heat that still comes, and cools the lead by about 30 °C an hour down to 400 °C. The card of the unit says which lead is coldest and how the unit stands now. Under the box \"The unit now\" a button opens the procedure that fits, LFR01-TRIP. It says what to do, and waits until you press Begin. With two pumps off its Step 3 sends you to LFR01-PUMPS, which starts them again. That one leads back to LFR01-TRIP. All of it takes about two hours; let the clock run fast if you like."
           }
         },
         "reset": {
@@ -87,7 +87,7 @@
           "parameters": {
             "number": 6,
             "label": "Reset the trip",
-            "say": "The trip can be reset once its cause is gone. The shutdown rods stay in until a person draws them out: the scenario Start up again does that. This is a plant of our own, for understanding only."
+            "say": "The trip can be reset once its cause is gone: the two lead pumps have to run again, so press 1 and 2 if they still stand. LFR01-TRIP resets it as its last step, when all lead stands at about 400 °C. The button works sooner, but then nobody has looked at the rest. The shutdown rods stay in until a person draws them out: the scenario Start up again does that. This is a plant of our own, for understanding only."
           }
         }
       }

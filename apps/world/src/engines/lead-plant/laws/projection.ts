@@ -148,14 +148,16 @@ export const steamGeneratorsNow = (plant: PlantInstance): string => {
   const named = (some: ReadonlyArray<number>): string => some.map(unit => wrongWith(unit) === '' ? `${unit}` : `${unit} (${wrongWith(unit)})`).join(', ').replace(/, (?=[^,()]+(\([^)]*\))?$)/u, ' and ')
   return `Steam generators in service: ${named(inService) || 'none'}.${dry}${going.length === 0 ? '' : ` Being isolated: ${named(going)}.`}${isolated.length === 0 ? '' : ` Isolated: ${named(isolated)}.`}${fills}`
 }
+/** Without a pump the lead lies in layers: seen on the third day, the bottom of the pool fell by 9 °C in three hours while all lead together cooled by hardly 1 after the first quarter of an hour, and by 5 with the dampers nearly shut, while the mean rose. */
+const layersWords = ' No lead pump mixes it: in the first hours after they stop the coldest place can cool by several degrees, whatever all lead together does. Go by the coldest lead.'
 /** Whether the lead gains or loses heat at this second, what takes it, and how fast that warms or cools it: whoever has just changed something sees it at once. In tens of kilowatts, because the balance jumps in the first minutes after a change. At power it is a small difference of two large numbers: where less than half a percent of the water's heat is left over, it gives no figure. */
 export const leadCourse = (read: (path: string) => number): string => {
   const tens = (kw: number): string => Math.abs(kw) < 10_000 ? `${10 * Math.round(kw / 10)} kW` : `${(kw / 1_000).toFixed(1)} MW`, gains = read('COLD.heatSum'), perHour = Math.abs(gains) * 3_600 / leadStoreKjPerK, water = read('COLD.heatToWater'), air = `the outside air takes ${tens(read('RVAC.heat'))}`
-  const even = 'The lead now gets about as much heat as it loses.'
-  if (Math.abs(gains) < water / 200) return even
-  if (perHour < 1) return `${even} That changes it by less than 1 °C an hour.`
-  return gains > 0 ? `At this moment the lead gets ${tens(gains)} more than it loses. That warms all of it by about ${Math.round(perHour)} °C an hour.`
-    : `At this moment the lead loses ${tens(-gains)} more than it gets: ${water >= 5 ? `the water takes ${tens(water)}, and ${air}` : air}. That cools all of it by about ${Math.round(perHour)} °C an hour.`
+  const even = 'All lead together now gets about as much heat as it loses.', layers = units.some(unit => read(`LP${unit}.driven`) === 1) ? '' : layersWords
+  if (Math.abs(gains) < water / 200) return `${even}${layers}`
+  if (perHour < 1) return `${even} That changes its mean by less than 1 °C an hour.${layers}`
+  return gains > 0 ? `At this moment the lead gets ${tens(gains)} more than it loses. That warms all of it by about ${Math.round(perHour)} °C an hour.${layers}`
+    : `At this moment the lead loses ${tens(-gains)} more than it gets: ${water >= 5 ? `the water takes ${tens(water)}, and ${air}` : air}. That cools all of it by about ${Math.round(perHour)} °C an hour.${layers}`
 }
 /** Once shut down, both stand on the page, and for some minutes after a change one can say that the lead warms and the other that it cools. */
 const twoCourses = 'The reading "All lead, per hour" goes by the last five minutes, so the two can differ.'

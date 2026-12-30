@@ -44,7 +44,7 @@ test('lfr-01-third-day: the springs open the dampers when the batteries are empt
   await to(18_002)
   const line = hoursOf(await desk.variables('/unit')).at(-1)!
   expect(line.damperPercent as number).toBeCloseTo(74, 0); expect(Math.abs((line.airKw as number) / (line.decayKw as number) - 1)).toBeLessThan(0.05)
-  expect((await desk.variables('/unit')).lead).toContain('The lead now gets about as much heat as it loses.')
+  expect((await desk.variables('/unit')).lead).toContain('All lead together now gets about as much heat as it loses.')
   await to(back - 1); await card('hold'); await to(back + 2); await card('back')
   expect([(await desk.variables('/unit/plant/busa')).energized, (await desk.variables('/unit/plant/busb')).energized]).toEqual([true, true])
   // The dampers stay where they were left until somebody asks for another position.

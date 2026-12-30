@@ -665,7 +665,10 @@
           "Neutrons, wide — AT LEAST 0.3%.",
           "Start-up rate — AT MOST 0.5."
         ],
-        "cautions": ["The low-range count stops at 1000000 a second. From there on the wide range alone shows the rise."],
+        "cautions": [
+          "The low-range count stops at 1000000 a second. From there on the wide range alone shows the rise.",
+          "From 0.3% power on the limit of the start-up rate is 0.2, not 0.5: Step 9 slows the rise."
+        ],
         "otherwise": ["1. IF the rate is above 0.5 with the rods still, THEN ask for 1% less.", "2. IF the wide range is below 0.3%, THEN wait and look again."],
         "because": [
           "2 %: start-up rate 0.2 powers of ten a minute.",

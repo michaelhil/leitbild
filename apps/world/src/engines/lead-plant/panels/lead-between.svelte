@@ -12,7 +12,7 @@
   const { held, visual, all, definitions, time, date, broken }: PanelGiven = $props()
   const unit = $derived(unitOf(held, all)), stands = $derived(standsWords(unit, date, time))
   const read = $derived(betweenIn(partsIn(held, all), definitions)), hours = $derived(hoursIn(unit?.variables?.sheet, time))
-  const words = $derived('now' in read ? betweenWords(read.now, hours) : undefined)
+  const words = $derived('now' in read ? betweenWords(read.now, hours, time, date) : undefined)
 </script>
 
 {#snippet cell(value: number | undefined, text = whole(value))}<td title={text === DASH ? NO_READING : undefined}>{text}</td>{/snippet}
@@ -28,6 +28,7 @@
   {:else}
     {#if broken !== undefined}<p class="wrong" role="alert">These values may be old: nothing is told now.</p>{/if}
     <p class="says">{words.says}</p>
+    {#if words.limitAt !== ''}<p>{words.limitAt}</p>{/if}
     {#if words.howGood !== ''}<p>{words.howGood}</p>{/if}
     {#if words.springs !== ''}<p>{words.springs}</p>{/if}
     <p>{words.stands}</p>

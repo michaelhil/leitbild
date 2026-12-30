@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { nearerLimit, betweenPaths, howGoodWords, lookBackWords, springsWords, type Between } from '../src/engines/lead-plant/laws/between.ts'
+import { nearerLimit, betweenPaths, howGoodWords, limitAtWords, lookBackWords, springsWords, type Between } from '../src/engines/lead-plant/laws/between.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
 import type { SceneId } from '../src/core/model/index.ts'
 import { compileLfr } from '../src/engines/lead-plant/laws/definition.ts'
@@ -141,5 +141,8 @@ test('the page looks back over the last two days, or since the shutdown, and say
   expect(lookBackWords(now, [line(0.4, 397, 481), line(6.4, 396, 484)], 380, 480)).not.toContain('first hour'); expect(lookBackWords({ ...now, 'COLD.hottestLead': 482 }, [line(6.4, 396, 484)], 380, 480)).not.toContain('first hour')
   // The first hour of all is out of sight after two days.
   expect(lookBackWords(now, [line(0.4, 397, 405), line(30.4, 378.4, 410), line(72.4, 396, 484)], 380, 480)).toBe('In the last two days the coldest lead was 378 °C, under the limit of 380 °C. The hottest outside the hot pool was 410 °C.')
+  // At which time the nearer limit comes: only where the hours are known and a limit is in sight and not reached.
+  const at = (cold: number, hot: number, shutDownForH = 6, reckoned = 1) => limitAtWords({ 'COLD.hoursToCold': cold, 'COLD.hoursToHot': hot, 'COLD.hoursReckoned': reckoned } as Between, shutDownForH, hours => `<${hours}>`)
+  expect(at(19, 40)).toStartWith('That is at about <19>. At a later look the hours are fewer'); expect(at(40, 12)).toStartWith('That is at about <12>.'); expect([at(99, 99), at(0, 40), at(19, 40, 0.2), at(19, 40, 6, 0)]).toEqual(['', '', '', ''])
   expect(howGoodWords({ 'COLD.hoursToCold': 12, 'COLD.hoursToHot': 99 } as Between)).toContain('a little later'); expect(howGoodWords({ 'COLD.hoursToCold': 99, 'COLD.hoursToHot': 99 } as Between)).toBe(''); expect(howGoodWords({ 'COLD.hoursToCold': 0, 'COLD.hoursToHot': 99 } as Between)).toBe('')
 })

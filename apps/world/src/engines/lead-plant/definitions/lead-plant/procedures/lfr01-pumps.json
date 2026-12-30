@@ -69,7 +69,7 @@
         "number": 2,
         "label": "Check that the core is cooled without pumps",
         "does": ["Hottest cladding — BELOW 600°C.", "Lead leaving the core — BELOW 590°C."],
-        "cautions": ["Lead now moves by its own warmth. In the first minute the cladding may touch 600°C. Then it cools."],
+        "cautions": ["With no pump running, lead moves by its own warmth alone. In the first minute the cladding may touch 600°C. Then it cools."],
         "otherwise": [
           "1. IF it is less than 2 minutes after the pumps stopped, THEN wait and look again.",
           "2. IF a limit is still passed, THEN go on without delay and tell the person in charge. Starting the pumps is the remedy."

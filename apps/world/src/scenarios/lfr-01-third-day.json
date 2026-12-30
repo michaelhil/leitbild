@@ -116,7 +116,7 @@
           "parameters": {
             "number": 7,
             "label": "See what comes back by itself",
-            "say": "Both buses have power again, and the lead pumps run. Press Hot or frozen once more: on automatic, feedwater and heaters hold the lead now. For a minute the empty steam generators fill and take some 3 MW, which passes. The dampers stay where you left them. Ask for 0 %, so that no heater has to warm the air outside."
+            "say": "Both buses have power again, and the lead pumps run. Press Hot or frozen once more: on automatic, feedwater and heaters hold the lead now. The empty steam generators fill and take some 3 MW: for a minute if the lead is near 400 °C, and for up to an hour if it is warmer. That stops by itself, at about 390 °C. The dampers stay where you left them. Ask for 0 %, so that no heater has to warm the air outside."
           }
         },
         "look-back": {

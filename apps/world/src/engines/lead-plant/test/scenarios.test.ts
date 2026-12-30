@@ -82,17 +82,27 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   await nothingOfEvents()
 }, 60_000)
 
-test('lfr-01: a lead pump stopped, less load asked for and a trip by hand lead the guide from its first step to its end', async () => {
+test('lfr-01: a lead pump stopped, less load asked for and the second pump stopped lead the guide from its first step to its end', async () => {
   const { desk, to, card, goOn, nothingOfEvents } = await begin('lfr-01')
   await card('display'); await goOn(); await card('pump')
   expect(await desk.act('/unit/plant/lp1', 'set run', { to: 'Stop' })).toMatchObject({ done: true })
-  await to(2); await card('load')
+  await to(4); await card('pump'); await to(30); await card('load')
   expect(await desk.act('/unit/plant/tg', 'set load demand', { to: 40 })).toMatchObject({ done: true })
-  await to(4); await card('trip')
-  expect(await desk.act('/unit/plant/prot', 'press manual trip')).toMatchObject({ done: true })
-  await to(6); await card('after')
-  expect(await desk.variables('/unit')).toMatchObject({ tripped: true, 'tripped by': 'Manual reactor trip' })
+  await to(60); await card('load'); await to(480); await card('trip')
+  expect(await desk.act('/unit/plant/lp2', 'set run', { to: 'Stop' })).toMatchObject({ done: true })
+  await to(500); await card('after')
+  expect(await desk.variables('/unit')).toMatchObject({ tripped: true, 'tripped by': 'Lead pumps slow' })
   await goOn(); await card('reset'); await goOn()
   expect(await desk.variables('/guide/card')).toMatchObject({ step: '', ended: true })
   await nothingOfEvents()
+}, 60_000)
+
+test('lfr-01: whoever stops both pumps of a pair at once, as the start page asks, or trips the reactor by hand, is led on and never waits for what is over', async () => {
+  for (const [does, why] of [[async (desk: Awaited<ReturnType<typeof begin>>['desk']) => { for (const pump of ['lp1', 'lp2']) await desk.act(`/unit/plant/${pump}`, 'set run', { to: 'Stop' }) }, 'Lead pumps slow'],
+    [async (desk: Awaited<ReturnType<typeof begin>>['desk']) => { await desk.act('/unit/plant/prot', 'press manual trip') }, 'Manual reactor trip']] as const) {
+    const { desk, to, card, goOn } = await begin('lfr-01')
+    await card('display'); await goOn(); await card('pump')
+    await does(desk); await to(90); await card('after')
+    expect(await desk.variables('/unit')).toMatchObject({ tripped: true, 'tripped by': why })
+  }
 }, 60_000)

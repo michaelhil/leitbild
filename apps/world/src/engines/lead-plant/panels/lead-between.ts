@@ -1,8 +1,8 @@
 // "Hot or frozen": how the lead of a shut-down unit stands between its two limits, in the words the plant's own page has
 // (laws/between.ts). This file only gives those words what they read: the readings of the parts as variables tell them, a
 // temperature in degrees Celsius again, and the unit's log sheet as hours ago. Pure.
-import type { Data, Definition } from '@leitbild/scenario'
-import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, type Between } from '../laws/between.ts'
+import { timeInWords, type Data, type Definition } from '@leitbild/scenario'
+import { betweenPaths, howGoodWords, limitAtWords, lookBackWords, nearerLimit, springsWords, type Between } from '../laws/between.ts'
 import { valueOf } from '../laws/plant/values.ts'
 import { listIn, numberIn, placeOf, type Parts } from './lead-read.ts'
 
@@ -48,6 +48,8 @@ export const kwWords = (kw: number): string => `${kw > 0 ? '+' : ''}${whole(kw)}
 export type BetweenWords = {
   /** Which limit comes first if nobody does anything, and when. */
   readonly says: string
+  /** At which time of the session that is. Empty where no limit is in sight. */
+  readonly limitAt: string
   /** How good the hours are, and what the reckoning takes to change by itself: empty where there is nothing to say. */
   readonly howGood: string; readonly springs: string
   readonly stands: string
@@ -56,7 +58,9 @@ export type BetweenWords = {
   /** How cold and how hot the lead was lately, by the hours that say both. Not there: no hour is kept. */
   readonly lookBack: string | undefined
 }
-export const betweenWords = (now: Between, hours: readonly Hour[]): BetweenWords => {
+/** The time so many hours from now, down to ten minutes: the hours are reckoned, and no second of them is true. */
+const timeAhead = (hours: number, time: number, date?: string): string => timeInWords(Math.floor((time + hours * 3_600) / 600) * 600, date, time).replace(/:\d\d$/u, '')
+export const betweenWords = (now: Between, hours: readonly Hour[], time: number, date?: string): BetweenWords => {
   const back = hours.filter(looked)
   // What the reactor makes besides: a little for minutes after a trip, and most of it in a start.
   const madeKw = Math.round(1_000 * now['CORE.thermalPower'] - now['CORE.decayHeat']), together = Math.round(now['COLD.heatSum'])
@@ -65,7 +69,7 @@ export const betweenWords = (now: Between, hours: readonly Hour[]): BetweenWords
     ['Water', Math.round(-now['COLD.heatToWater'])], ['Outside air', Math.round(-now['RVAC.heat'])],
   ] as const
   return {
-    says: nearerLimit(now, coldC, hotC, back.at(-1)?.hoursAgo ?? 0), howGood: howGoodWords(now), springs: springsWords(now),
+    says: nearerLimit(now, coldC, hotC, back.at(-1)?.hoursAgo ?? 0), limitAt: limitAtWords(now, back.at(-1)?.hoursAgo ?? 0, hours => timeAhead(hours, time, date)), howGood: howGoodWords(now), springs: springsWords(now),
     stands: `Coldest lead ${whole(now['COLD.coldestLead'])} °C, hottest outside the hot pool ${whole(now['COLD.hottestLead'])} °C, where it has mixed. The hot pool over the core stands at ${whole(now['HOT.temperature'])} °C. Air dampers ${whole(now['DMP.position'])} % open.`,
     rows: [...parts, ['Lead pumps, and heat from the fuel and the heater rods as they cool', together - parts.reduce((sum, [, kw]) => sum + kw, 0)], ['Together', together]],
     lookBack: back.length === 0 ? undefined : lookBackWords(now, back, coldC, hotC),

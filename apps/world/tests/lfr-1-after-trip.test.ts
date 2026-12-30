@@ -333,14 +333,17 @@ test('the dampers\' line asks to be looked at within the procedure\'s sixteen ho
 
 test('what the lead gains or loses at a second is what it warms or cools by, and whoever changes something sees it at once', () => {
   const unit = operate(), { read } = unit
-  expect(leadCourse(read)).toBe('The lead now gets about as much heat as it loses. That changes it by less than 1 °C an hour.')
+  expect(leadCourse(read)).toBe('All lead together now gets about as much heat as it loses. That changes its mean by less than 1 °C an hour.')
   // At power what is left over is a small difference of two large numbers: under half a percent of the water's 139 MW, 695 kW, no figure is given.
-  const at = (heatSum: number, heatToWater: number) => leadCourse(path => ({ 'COLD.heatSum': heatSum, 'COLD.heatToWater': heatToWater })[path] ?? 0), even = 'The lead now gets about as much heat as it loses.'
+  const at = (heatSum: number, heatToWater: number) => leadCourse(path => ({ 'COLD.heatSum': heatSum, 'COLD.heatToWater': heatToWater, 'LP3.driven': 1 })[path] ?? 0), even = 'All lead together now gets about as much heat as it loses.'
   expect(at(390, 139_000)).toBe(even); expect(at(-690, 139_000)).toBe(even)
   const power = operate(); power.run(120); expect(power.read('COLD.heatToWater')).toBeGreaterThan(130_000); expect(leadCourse(power.read)).toBe(even)
   // 700 kW for an hour are 2.52 GJ: 10 °C. Shut down half a percent is a few kilowatts, and 60 kW are 0.9 °C an hour.
   expect(at(700, 139_000)).toBe('At this moment the lead gets 700 kW more than it loses. That warms all of it by about 10 °C an hour.')
-  expect(at(60, 1_000)).toBe(`${even} That changes it by less than 1 °C an hour.`)
+  expect(at(60, 1_000)).toBe(`${even} That changes its mean by less than 1 °C an hour.`)
+  // With no lead pump running nothing mixes the lead: whichever way its mean goes, it says that the coldest place can cool faster.
+  const still = (heatSum: number) => leadCourse(path => ({ 'COLD.heatSum': heatSum, 'COLD.heatToWater': 1_000 })[path] ?? 0)
+  for (const kw of [0, 60, 700, -700]) { expect(still(kw)).toEndWith(' No lead pump mixes it: in the first hours after they stop the coldest place can cool by several degrees, whatever all lead together does. Go by the coldest lead.'); expect(at(kw, 1_000)).not.toContain('mixes') }
   // 2,060 kW for an hour are 7.4 GJ; all lead takes 0.2515 GJ for a degree: 29 °C.
   expect(Math.abs(leadStoreKjPerK - 251_500)).toBeLessThan(100); expect(Math.abs(2_060 * 3_600 / leadStoreKjPerK - 29.5)).toBeLessThan(0.1)
   const itsMeanC = () => { const { core, lead } = unit.save().physics.primary; return (coreLeadKj(core) + circuitKj(lead)) / leadStoreKjPerK }

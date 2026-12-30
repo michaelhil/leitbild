@@ -20,6 +20,16 @@ export const hoursWords = (hours: number): string => hours < 1 ? 'in less than a
 /** Held against runs to the limit (tests/lfr-1-after-trip.test.ts and tests/lfr-1.long.ts). */
 export const howGoodWords = (now: Between): string => Math.min(now['COLD.hoursToCold'], now['COLD.hoursToHot']) >= noneInSight || Math.min(now['COLD.hoursToCold'], now['COLD.hoursToHot']) === 0 ? '' : 'The hours are reckoned. In our runs the limit came a little later than said.'
 
+/**
+ * At which time the nearer limit comes, beside the hours until then: they are fewer at every look, and only this tells a person whether
+ * anything has changed. Seen over four hours without power: it moved by less than an hour. `at` says a time so many hours from now.
+ */
+export const limitAtWords = (now: Between, shutDownForH: number, at: (hours: number) => string): string => {
+  const hours = Math.min(now['COLD.hoursToCold'], now['COLD.hoursToHot'])
+  return now['COLD.hoursReckoned'] !== 1 || hours <= 0 || hours >= noneInSight || shutDownForH < mixesForH ? ''
+    : `That is at about ${at(hours)}. At a later look the hours are fewer and this time is about the same, as long as nothing is changed. Another setting of the dampers, and power or lead pumps that go or come back, change it at once.`
+}
+
 /** An hour of the log sheet, as far as it is needed here. */
 export interface LookedBack { readonly hoursAgo: number; readonly coldestC: number; readonly hottestC: number }
 /** So far back the page looks: as long as the scene without power lasts. */

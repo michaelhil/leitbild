@@ -306,7 +306,7 @@ test('between hot and frozen says the hours to a limit and the hours looked back
   expect(read.now).toEqual(expected)
   expect([read.now['COLD.coldestLead'], read.now['COLD.hottestLead'], read.now['COLD.hoursReckoned'], read.now['BUSA.energized']]).toEqual([397.5, 399.6, 1, 1])
 
-  const hours = hoursIn(page.all.get(UNIT)!.variables!.sheet, page.time), words = betweenWords(read.now, hours)
+  const hours = hoursIn(page.all.get(UNIT)!.variables!.sheet, page.time), words = betweenWords(read.now, hours, page.time)
   expect([hours.length, hours[0]!.hoursAgo!.toFixed(1), hours.at(-1)!.hoursAgo!.toFixed(1)]).toEqual([72, '1.0', '72.0'])
   const back = hours.map(({ hoursAgo, coldestC, hottestC }) => ({ hoursAgo: hoursAgo!, coldestC: coldestC!, hottestC: hottestC! }))
   expect(words).toMatchObject({
@@ -319,6 +319,12 @@ test('between hot and frozen says the hours to a limit and the hours looked back
   expect(words.rows.slice(0, -1).reduce((sum, [, kw]) => sum + kw, 0)).toBe(words.rows.at(-1)![1])
   expect(words.rows.map(([name]) => name)).toEqual(['Decay heat', 'Lead heaters', 'Water', 'Outside air', 'Lead pumps, and heat from the fuel and the heater rods as they cool', 'Together'])
 
+  // Without power a limit is in sight, and the time it comes at is said beside the hours, in the scenario's own clock, down to ten minutes.
+  const dark = { ...read.now, 'BUSA.energized': 0, 'BUSB.energized': 0, 'COLD.hoursToCold': 19, 'COLD.hoursToHot': 60 }
+  expect(betweenWords(dark, hours, 7_200, '2026-01-10T06:00:00+01:00').limitAt).toStartWith('That is at about 11 Jan 03:00. At a later look the hours are fewer and this time is about the same')
+  expect(betweenWords(dark, hours, 7_200 + 7 * 3_600 + 200, '2026-01-10T06:00:00+01:00').limitAt).toStartWith('That is at about 11 Jan 10:00.')
+  expect([words.limitAt, betweenWords({ ...dark, 'COLD.hoursToCold': 12 }, hours, 7_200 + 7 * 3_600, '2026-01-10T06:00:00+01:00').limitAt.slice(0, 32)]).toEqual(['', 'That is at about 11 Jan 03:00. A'])
+
   const shown = await drawn('lead-between', page, PLANT)
   for (const said of [betweenLimits, words.says, words.stands, words.lookBack!, 'What heats and cools the lead now', 'Hour by hour, the latest first, for five days at most']) expect(shown.words).toContain(said)
   expect(shown.body.match(/<tr>/g)?.length).toBe(words.rows.length + 2 + 72)
@@ -326,7 +332,7 @@ test('between hot and frozen says the hours to a limit and the hours looked back
   // At power the page says what it is for, and looks back on nothing.
   const atPower = await pageOf(await running(alone.name, 'at-power')), reads = betweenIn(partsIn(atPower.all.get(PLANT)!, atPower.all), atPower.definitions)
   if (!('now' in reads)) throw new Error(`not read: ${reads.missing.join(', ')}`)
-  expect(betweenWords(reads.now, hoursIn(atPower.all.get(UNIT)!.variables!.sheet, atPower.time))).toMatchObject({ says: 'The reactor makes heat. This page is for the time after a trip, while it makes none.', lookBack: undefined })
+  expect(betweenWords(reads.now, hoursIn(atPower.all.get(UNIT)!.variables!.sheet, atPower.time), atPower.time)).toMatchObject({ limitAt: '', says: 'The reactor makes heat. This page is for the time after a trip, while it makes none.', lookBack: undefined })
 }, 60_000)
 
 test('the mode and the five safety functions read as the plant judges them, at power, after a trip by hand and on the third day', async () => {
@@ -451,7 +457,7 @@ test('a reading that is not set is said as no reading or a dash, never as 0, and
   const hours = hoursIn(holed.all.get(UNIT)!.variables!.sheet, holed.time), read = betweenIn(partsIn(page.all.get(PLANT)!, page.all), page.definitions)
   if (!('now' in read)) throw new Error(`not read: ${read.missing.join(', ')}`)
   expect([hours[0]!.coldestC, hours[0]!.airKw, whole(hours[0]!.coldestC), whole(0.2)]).toEqual([undefined, undefined, DASH, '0'])
-  expect(betweenWords(read.now, hours).lookBack).toBe(lookBackWords(read.now, hours.slice(1) as never, 380, 480))
+  expect(betweenWords(read.now, hours, holed.time).lookBack).toBe(lookBackWords(read.now, hours.slice(1) as never, 380, 480))
   expect((await drawn('lead-between', holed, PLANT)).body.match(/<td[^>]*title="no reading"[^>]*>–<\/td>/g)?.length).toBe(2)
   expect((await drawn('lead-between', page, PLANT)).body).not.toContain('no reading')
   expect(hoursIn(null, 0)).toEqual([])
