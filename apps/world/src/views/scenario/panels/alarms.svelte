@@ -2,7 +2,7 @@
   import { timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
-  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, rankOf as rank, type Same, together, unitsInWords } from '../followers.ts'
+  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, rankOf as rank, type Same, stillFirst, together, unitsInWords } from '../followers.ts'
   import { namesFrom, partOfIn, togetherWith } from '../shown.ts'
 
   /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, the most pressing
@@ -27,10 +27,10 @@
   const isSame = (each: Same<Open>['each'], of: (alarm: Held) => unknown): boolean => each.every(({ one }) => of(one.alarm) === of(each[0]!.one.alarm))
 </script>
 
-<!-- `inside`: opened from the line of several units, which says already what is the same in all of them. -->
-{#snippet row(open: Open, inside?: Same<Open>['each'])}
+<!-- `inside`: opened from the line of several units, which says already what is the same in all of them. `expected`: opened from the alarm it is expected after. -->
+{#snippet row(open: Open, inside?: Same<Open>['each'], expected = false)}
   {@const { alarm, unit } = open}{@const about = namesFrom(alarm, alarm.parameters?.about)[0]}{@const goes = about === undefined ? undefined : toMap?.(about)}
-  <span>{atTime(open)}</span> {#if inside !== undefined}<strong>{unit}</strong>{:else}{#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong>{/if} <span class="quiet">{inside === undefined ? alarm.parameters?.priority : alarm.variables?.standing === true ? 'stands' : 'gone'}{inside === undefined && alarm.variables?.standing !== true ? ', gone' : ''}</span>{#if alarm.variables?.['came first'] === true}{' '}<b class="first">came first</b>{/if}
+  <span>{expected ? (alarm.variables?.standing === true ? 'Stands since ' : 'Gone, came ') : ''}{atTime(open)}</span> {#if inside !== undefined}<strong>{unit}</strong>{:else}{#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong>{/if} <span class="quiet">{inside === undefined ? alarm.parameters?.priority : alarm.variables?.standing === true ? 'stands' : 'gone'}{inside === undefined && !expected && alarm.variables?.standing !== true ? ', gone' : ''}</span>{#if alarm.variables?.['came first'] === true}{' '}<b class="first">came first</b>{/if}
   {#if inside === undefined || !isSame(inside, why)}<p>{why(alarm)}</p>{/if}
   {#if alarm.variables?.['not reset because']}<p class="quiet">Not reset yet: {alarm.variables['not reset because']}</p>{/if}
   <div>
@@ -43,7 +43,7 @@
 
 {#snippet withThose({ one, follow }: Folded<Open>, inside?: Same<Open>['each'])}
   {@render row(one, inside)}
-  {#if follow.length > 0}<details><summary>{expectedInWords(one, follow)}</summary><ul>{#each follow as each (each.alarm.name)}<li class:asks={asks(each.alarm)}>{@render row(each)}</li>{/each}</ul></details>{/if}
+  {#if follow.length > 0}<details><summary>{expectedInWords(one, follow)}</summary><ul>{#each stillFirst(follow) as each (each.alarm.name)}<li class:asks={asks(each.alarm)}>{@render row(each, undefined, true)}</li>{/each}</ul></details>{/if}
 {/snippet}
 
 {#snippet inSeveral(each: Same<Open>['each'])}

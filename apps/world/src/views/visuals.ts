@@ -51,9 +51,9 @@ export const decimalsOf = (visual: Visual | undefined, name: string): number | u
 const written = (x: number, decimals?: number): string => decimals !== undefined ? x.toFixed(decimals) : String(Number(Math.abs(x) >= 100 ? x.toFixed(0) : x.toFixed(Math.abs(x) >= 10 ? 1 : 2)))
 export type LonLat = { readonly lon: number; readonly lat: number }
 export const isLonLat = (x: unknown): x is LonLat => typeof x === 'object' && x !== null && typeof (x as LonLat).lon === 'number' && typeof (x as LonLat).lat === 'number'
-/** Data as words, with its unit. `decimals`: after the unit's own rule. What is not set is said so, and never as 0 (forms 3). */
 /** One after the other: after a whole sentence comes the next one, after a word a comma. */
 const listed = (words: readonly string[]): string => words.reduce((all, one) => `${all}${all.endsWith('.') ? '' : ','} ${one}`)
+/** Data as words, with its unit. `decimals`: after the unit's own rule. What is not set is said so, and never as 0 (forms 3). */
 export const inWords = (data: Data | undefined, unit?: string, decimals?: number): string => {
   if (data === undefined || data === null) return 'not set'
   if (typeof data === 'number') return unit === 'deg' ? `${written(data, decimals)}°` : `${written(asSeen(data, unit), decimals)} ${unit === undefined ? '' : UNITS[unit] ?? unit}`.trim()

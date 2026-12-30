@@ -59,10 +59,13 @@ export const rankOf = (alarm: Held): number => PRIORITIES.indexOf(String(alarm.p
 /** What is folded under an alarm, so that closed it hides nothing that asks: how many its engine expects by its own rule, how many still stand, how many
  *  nobody has seen, and the worst of them where it presses more than the alarm they follow from. */
 export const expectedInWords = (one: { readonly alarm: Held }, follow: readonly { readonly alarm: Held }[]): string => {
-  const still = follow.filter(stands).length, unseen = follow.filter(isUnseen).length
+  const still = follow.filter(stands).length, gone = follow.length - still, unseen = follow.filter(isUnseen).length
   const worst = follow.reduce((a, b) => (rankOf(b.alarm) > rankOf(a.alarm) ? b : a)).alarm
-  return `${follow.length} expected after this, ${still === follow.length ? 'all still standing' : still === 0 ? 'none still standing' : `${still} still standing`}${unseen > 0 ? `, ${unseen} not acknowledged` : ''}${rankOf(worst) > rankOf(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
+  return `${follow.length} expected after this: ${gone === 0 ? 'all still standing' : still === 0 ? 'all gone' : `${still} still standing, ${gone} gone`}${unseen > 0 ? `, ${unseen} not acknowledged` : ''}${rankOf(worst) > rankOf(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
 }
+/** In the fold those that still stand come first, those that stand longest at the top. */
+export const stillFirst = <T extends { readonly alarm: Held }>(follow: readonly T[]): readonly T[] =>
+  follow.toSorted((a, b) => Number(stands(b)) - Number(stands(a)) || Number(a.alarm.variables?.since ?? 0) - Number(b.alarm.variables?.since ?? 0))
 /** The same of several units: once where it is the same in each, else of all of them together. */
 export const expectedInEach = (each: readonly Folded<{ readonly alarm: Held }>[]): string | undefined => {
   const said = new Set(each.map(({ one, follow }) => (follow.length === 0 ? '' : expectedInWords(one, follow))))
