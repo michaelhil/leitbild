@@ -233,7 +233,7 @@
           "parameters": {
             "number": 9,
             "label": "Bring the grid back",
-            "say": "Load was shed, and the frequency is still low. In the panel with the frequency, “Units that give most” shows stations of hydropower: open one, such as Kvilldal, and order an output up to what its card says it has available. Go on with others until the frequency is within 0.1 Hz of 50. Then press “Load shedding” in the panel and serve one stage again at a time: see that the frequency holds before the next, and arm each stage again."
+            "say": "Load was shed, and the frequency is still low. In the panel with the frequency, “Units that give most” shows stations of hydropower: open one, such as Kvilldal, and order an output up to what its card says it has available. Go on with others until the frequency is within 0.1 Hz of 50. Then press “Load shedding” in the panel and “Serve it again” at one stage at a time: see that the frequency holds before the next, and press “Make it ready” at each stage that was served."
           }
         },
         "explore": {
