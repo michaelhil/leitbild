@@ -57,7 +57,7 @@ export const REAL = join(import.meta.dir, '../..')
 /** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie, and `asks`, what says their memory in place of the system. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
 export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3]) => {
   let real = 0, most = Infinity
-  const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], collected: number[] = [], tell = (words: string): void => void told.push(words)
+  const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], collected: number[] = [], wasEmpty: boolean[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
     await Promise.all(room.map(each => Bun.write(join(said, `${each.name}.json`), JSON.stringify(each))))
     await Bun.write(join(engines, 'count', 'engine.ts'), count)
@@ -72,7 +72,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all, asks)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: () => void collected.push(Math.round(real)), tell,
+    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
@@ -82,6 +82,8 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
     definitions, sessions, told, at, work, held, own,
     /** The real seconds at which the server collected, one after the other. */
     collected,
+    /** Of each of them, whether no session was held then. */
+    wasEmpty,
     /** From now on what is not done is given up after so many real seconds, whatever the limit says: for a test that has all it needs and waits for what never comes. */
     giveUpAfter: (seconds: number): void => { most = seconds },
     send: async (agent: Proven, message: Named<Data>): Promise<Answer> => {

@@ -133,6 +133,17 @@ test('the server collects before a session starts or wakes, and once some ended 
   expect(running.collected.length).toBe(5)
 })
 
+test('what the runtime keeps to be quick goes only when no session is held: not while one of two still runs', async () => {
+  await begin({ collectsAgain: 0 })
+  const a = (await starts('a') as Done).session!, b = (await starts('b') as Done).session!
+  await running.pass(1); await ends('a', a); await running.pass(1)
+  expect(running.wasEmpty.at(-1)).toBe(false)
+  const before = running.wasEmpty.length
+  await ends('b', b); await running.pass(1)
+  expect(running.wasEmpty.length).toBeGreaterThan(before)
+  expect(running.wasEmpty.at(-1)).toBe(true)
+})
+
 test('a scenario starts beside others only where there is room for what it took before: no second large one, a small one is let in, and after an end there is room again', async () => {
   for (const name of ['try/large', 'try/small']) await place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: 'It runs on.', of: 'try/room', session: { 'when left': { it: 'runs on' } } }))
   await begin({ memory: 1000, startCounts: { any: 100, component: 0, worker: 0, listed: 0 } })

@@ -31,8 +31,9 @@ export type SessionsGiven = {
   readonly after: RealTime['after']
   /** The bytes of memory in use, with those of the programs that do the work of engines. Read anew before each session starts or goes on. */
   readonly memory: () => number | Promise<number>
-  /** Collects what is held no more, so that `memory` does not count it. It is done when this comes back. */
-  readonly collects: () => void
+  /** Collects what is held no more, so that `memory` does not count it. It is done when this comes back. `isEmpty`: no session is held, and what the runtime
+   *  keeps to be quick may go too: it is made again when one runs. */
+  readonly collects: (isEmpty: boolean) => void
   /** Told what whoever runs the server should read. */
   readonly tell: (words: string) => void
 }
@@ -200,7 +201,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   let isToCollect = false, collectedAt = -Infinity
   const collect = (isLetGo = false): boolean => {
     if (!isLetGo && now() - collectedAt < limits.collectsAgain) return false
-    given.collects()
+    given.collects(held().length === 0)
     collectedAt = now(), isToCollect = false
     return true
   }
