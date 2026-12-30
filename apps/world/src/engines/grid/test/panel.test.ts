@@ -113,7 +113,7 @@ test('an outage and a remedy are said in words, and before stands beside after',
   const [a, b, c, d] = ['lines/a', 'generators/b', 'loads/c', 'buses/d'].map(name => remedyOf(all, '/g', `/g/${name}`))
   expect([a!.action, b!.action, c!.action, d]).toEqual(['close', 'dispatch', 'shed', undefined])
   const remedies = [a!, { ...b!, to: 900 }, { ...c!, to: 20, emergency: true as const }]
-  expect(remedies.map(remedyInWords)).toEqual(['Close A', 'Order B to give 900 MW', 'Serve C only 20 MW, in an emergency'])
+  expect(remedies.map(remedyInWords)).toEqual(['Close A (switch it on)', 'Order B to give 900 MW', 'Serve C only 20 MW, in an emergency'])
   expect(sentToTry('/g', remedies, { emergency: false, allCircuits: true }, 'lines/x')).toEqual({ 'emergency ratings': false, 'all circuits': true, most: 15, outages: ['/g/lines/x'],
     remedies: { 'remedy-1': { component: 'lines/a', action: 'close' }, 'remedy-2': { component: 'generators/b', action: 'dispatch', to: 900 }, 'remedy-3': { component: 'loads/c', action: 'shed', to: 20, emergency: true } } })
   expect(sentToTry('/g', remedies, { emergency: false, allCircuits: true })).not.toHaveProperty('outages')
