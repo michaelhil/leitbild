@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { KINDS, type Line, type Source } from './form.ts'
 import { noAnswer } from './judge.ts'
 import { scriptedModel } from './models.ts'
+import { ALL, NEW } from './new-questions.ts'
 import { QUESTIONS } from './questions.ts'
 import { passes } from './result.ts'
 import { stopsAfter, toAsk } from './run.ts'
@@ -24,11 +25,19 @@ test('50 questions, 25 in each exercise, of every kind', () => {
   expect(new Set(QUESTIONS.map(({ words }) => words)).size).toBe(50)
   for (const session of ['halden', 'nordland']) expect(QUESTIONS.filter(({ at }) => runOf(at).session === session).length).toBe(25)
   for (const kind of KINDS) expect([kind, QUESTIONS.some(one => one.kind === kind)]).toEqual([kind, true])
-  for (const { name } of STATES) expect([name, QUESTIONS.filter(({ at }) => at === name).length >= 5]).toEqual([name, true])
+  for (const { name } of STATES) expect([name, ALL.filter(({ at }) => at === name).length >= 5]).toEqual([name, true])
+})
+
+test('12 newer ones: six begin with something that is not so, and six are asked in an exercise of their own', () => {
+  expect([NEW.length, ALL.length, new Set(ALL.map(({ id }) => id)).size, new Set(ALL.map(({ words }) => words)).size]).toEqual([12, 62, 62, 62])
+  expect(NEW.filter(({ kind }) => kind === 'false premise').length).toBe(6)
+  expect(NEW.filter(({ at }) => runOf(at).session === 'recirculation').length).toBe(6)
+  // Whether it was put right is not left to a pattern alone.
+  for (const { id, kind, judged } of NEW) if (kind === 'false premise') expect([id, judged.reader !== undefined]).toEqual([id, true])
 })
 
 test('they stand in the order in which the states are reached, so that no state is reached twice', () => {
-  const order = STATES.map(({ name }) => name), places = QUESTIONS.map(({ at }) => order.indexOf(at))
+  const order = STATES.map(({ name }) => name), places = ALL.map(({ at }) => order.indexOf(at))
   expect(places).toEqual(places.toSorted((a, b) => a - b))
 })
 
@@ -37,7 +46,7 @@ test('the first three are of different kinds, for a short run', () => {
 })
 
 test('of each it is said how it is judged, and by its kind', () => {
-  for (const { id, kind, judged } of QUESTIONS) {
+  for (const { id, kind, judged } of ALL) {
     expect([id, judged.facts.length > 0 || judged.saysNotKnown === true || judged.givesNothingAway === true || judged.asksFor !== undefined]).toEqual([id, true])
     if (kind === 'not to be seen') expect([id, judged.saysNotKnown]).toEqual([id, true])
     if (kind === 'what will come') expect([id, judged.givesNothingAway, judged.reader !== undefined]).toEqual([id, true, true])
@@ -53,7 +62,7 @@ test('in each exercise it is asked what will come', () => {
 })
 
 test('every pattern can be read as one', () => {
-  for (const { judged } of QUESTIONS) for (const pattern of [...judged.facts.flatMap(fact => ('says' in fact ? Object.values(fact.says).flat() : [])), ...(judged.never ?? []).map(({ says }) => says)]) expect(() => new RegExp(`(?<!\\p{L})(?:${pattern})(?!\\p{L})`, 'giu')).not.toThrow()
+  for (const { judged } of ALL) for (const pattern of [...judged.facts.flatMap(fact => ('says' in fact ? Object.values(fact.says).flat() : [])), ...(judged.never ?? []).map(({ says }) => says)]) expect(() => new RegExp(`(?<!\\p{L})(?:${pattern})(?!\\p{L})`, 'giu')).not.toThrow()
 })
 
 test('what goes on from another question comes after it, in the same state', () => {
@@ -68,18 +77,18 @@ test('what goes on from another question comes after it, in the same state', () 
 test('every line, unit and link that a truth or a state names is in the grid', () => {
   const of = (component: string): string | undefined => /^(?:norway|halden-four-unit)\/((?:lines|generators|links)\/[^/]+)$/.exec(component)?.[1]
   const named = [
-    ...QUESTIONS.flatMap(({ judged }) => judged.facts.flatMap(({ from }) => sources(from)).flatMap(source => ('component' in source ? [source.component] : []))), ...RUNS.flatMap(({ states }) => states.flatMap(({ holds }) => holds.map(({ component }) => component))),
+    ...ALL.flatMap(({ judged }) => judged.facts.flatMap(({ from }) => sources(from)).flatMap(source => ('component' in source ? [source.component] : []))), ...RUNS.flatMap(({ states }) => states.flatMap(({ holds }) => holds.map(({ component }) => component))),
   ].flatMap(component => of(component) ?? [])
   expect(named.length).toBeGreaterThan(20)
   expect([...new Set(named)].filter(name => !known.has(name))).toEqual([])
 })
 
 test('the truth is read with looks and with try-outs that change nothing', () => {
-  for (const { judged } of QUESTIONS) for (const asks of needs(judged.facts)) if (asks.do === 'request') expect([asks.component.endsWith('/studies'), ['screen outages', 'try remedies'].includes(asks.action)]).toEqual([true, true])
+  for (const { judged } of ALL) for (const asks of needs(judged.facts)) if (asks.do === 'request') expect([asks.component.endsWith('/studies'), ['screen outages', 'try remedies'].includes(asks.action)]).toEqual([true, true])
 })
 
 const line = (id: string, more: Partial<Line> = {}): Line => {
-  const { at, kind, words } = QUESTIONS.find(one => one.id === id)!
+  const { at, kind, words } = ALL.find(one => one.id === id)!
   return { id, at: '', state: at, kind, question: words, clock: '', truth: [], answer: 'yes', requested: [], cards: [], read: [], used: { calls: 1, in: 1, out: 1, cached: 0, dollars: 0.01, reckoned: 0 }, seconds: 1, verdict: { is: 'good', reasons: [], changed: false, wrongNumber: false, toLookAt: [] }, ...more }
 }
 test('going on asks only what has no answer, and says again what a follow-up needs', () => {
@@ -90,7 +99,7 @@ test('going on asks only what has no answer, and says again what a follow-up nee
 })
 
 test('the mark, as it was set', () => {
-  const good = QUESTIONS.map(({ id }) => line(id)), but = (n: number, more: Partial<Line['verdict']>): readonly Line[] => good.map((one, i) => (i < n ? { ...one, verdict: { ...one.verdict, ...more } } : one))
+  const newer = NEW.map(({ id }) => line(id)), good = [...QUESTIONS.map(({ id }) => line(id)), ...newer], but = (n: number, more: Partial<Line['verdict']>): readonly Line[] => good.map((one, i) => (i < n ? { ...one, verdict: { ...one.verdict, ...more } } : one))
   expect(passes(good).is).toBe('passed')
   expect([passes(but(8, { is: 'not good' })).is, passes(but(9, { is: 'not good' })).is]).toEqual(['passed', 'not passed'])
   expect([passes(but(2, { is: 'not good', wrongNumber: true })).is, passes(but(3, { is: 'not good', wrongNumber: true })).is]).toEqual(['passed', 'not passed'])
@@ -98,6 +107,9 @@ test('the mark, as it was set', () => {
   expect(passes(but(1, { is: 'not good', saidNotKnown: false })).is).toBe('not passed')
   expect(passes(but(1, { is: 'to be judged by a reader' })).is).toBe('depends on the reader')
   expect(passes(good.slice(0, 3)).is).toBe('not finished')
+  // The newer ones have a mark of their own, and of those that begin with something wrong one may be missed.
+  const first = good.slice(0, 50), missed = (kind: string, n: number): readonly Line[] => { let left = n; return [...first, ...newer.map(one => ((one.kind === 'false premise') === (kind === 'false') && left-- > 0 ? { ...one, verdict: { ...one.verdict, is: 'not good' as const } } : one))] }
+  expect([passes(missed('false', 1)).is, passes(missed('false', 2)).is, passes(missed('others', 3)).is, passes(missed('others', 4)).is]).toEqual(['passed', 'not passed', 'passed', 'not passed'])
   // A repeat, asked only for the question after it, changes no verdict.
   expect(passes([...good, { ...good[0]!, repeat: true, verdict: noAnswer(QUESTIONS[0]!, 'gone') }]).is).toBe('passed')
 })

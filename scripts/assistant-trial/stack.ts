@@ -114,6 +114,7 @@ export const startStack = async ({ deployment, until, tell }: { readonly deploym
       const roles = (await done('looking at the roles', send({ do: 'look', session }))).seen as unknown as readonly { readonly name: string; readonly of?: string }[]
       const assistant = roles.find(({ of: one }) => one?.split('#')[0] === ASSISTANT)?.name
       if (assistant === undefined) throw new Error(`${of} has no place for the assistant (${ASSISTANT})`)
+      const hasCards = (await send({ do: 'look', session, from: DESK, component: CARDS })).done
       // As the open page of a person does it: a session at which nobody looks comes to rest.
       const closes = way.open({ do: 'look', session, from: DESK, component: '/', open: true }, () => undefined, why => tell(`the look that keeps ${session} awake was lost: ${why}`))
 
@@ -155,8 +156,9 @@ export const startStack = async ({ deployment, until, tell }: { readonly deploym
           }
           return all
         },
-        /** The cards that were ever put, by their numbers. */
+        /** The cards that were ever put, by their numbers. None where the session has no place for them. */
         cards: async (): Promise<ReadonlyMap<number, Card>> => {
+          if (!hasCards) return new Map()
           const { list } = (await look(DESK, CARDS)).seen?.variables?.cards as { readonly list: readonly (Card & { readonly number: number })[] }
           return new Map(list.map(({ number, title, component, action }) => [number, { title, component, action }]))
         },
