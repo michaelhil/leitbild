@@ -16,7 +16,7 @@
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
-  import { evenly } from './evenly.ts'
+  import { evenly, inTurn } from './evenly.ts'
   import CannotGoOn from './CannotGoOn.svelte'
   import Folded from './Folded.svelte'
   import { signsOn } from './found.ts'
@@ -212,6 +212,7 @@
   }
   /** The definitions of what came: what it means and how it is shown stand there and not in a look. */
   const learnAll = (): void => { for (const { of } of seenBy(watches).values()) learn(of) }
+  const draws = inTurn(() => { told += 1; learnAll(); return tick() })
   /** The address says the session and the roles this agent has in it, so that it can be opened again, or sent to another. */
   const readdress = (): void => history.replaceState(null, '', addressOf(session.name, [...watches].sort((a, b) => Number(asked.includes(b.from)) - Number(asked.includes(a.from))).map(({ from }) => from), themeHere()))
   const watch = async (from: string, opens: boolean): Promise<Answer> => {
@@ -221,8 +222,7 @@
       if (one !== undefined && now.came.length > 0) came = [...now.came, ...came.filter(name => !now.came.includes(name))].slice(0, 50)
       // A role that is no longer this agent's: it was let go, it left, or the session has ended.
       if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; readdress(); void list() }
-      told += 1
-      learnAll()
+      draws.told()
     }, undefined, true)
     if ('done' in answer) return said = answer
     one = answer
@@ -283,7 +283,7 @@
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const ride = $derived((void told, inside === undefined || card === undefined ? undefined : insideOf(card.name, watches.map(({ from }) => from), seesIt(card.name), all, definitions)))
 
-  $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
+  $effect(() => { void begin(); return () => { isOver = true; draws.end(); for (const each of watches) each.close() } })
   $effect(() => {
     if (mapAt === undefined) return
     const made = createScenarioMap({ element: mapAt, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
@@ -293,7 +293,7 @@
   $effect(() => {
     let over = false
     const open: Watch[] = []
-    for (const { name, from } of JSON.parse(wanted) as ReturnType<typeof unheard>) void session.watch(from, () => { told += 1 }, name).then(answer => {
+    for (const { name, from } of JSON.parse(wanted) as ReturnType<typeof unheard>) void session.watch(from, draws.told, name).then(answer => {
       if ('done' in answer) return
       if (over) return answer.close()
       open.push(answer), near = [...open]
