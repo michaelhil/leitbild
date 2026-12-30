@@ -230,7 +230,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
     if (stands + (others === 0 ? 0 : will) >= limits.memory) return full()
     one.runs = name, one.willTake = will
-    if (isRead && others === 0) takes.watch(one.name, name, stands)
+    if (isRead && (others === 0 || besides.some(other => other.runs === name))) takes.watch(one.name, name, stands, besides.map(other => other.name))
     return undefined
   }
   /** One begins after the other: only then does the memory say whether there is room for the next. */

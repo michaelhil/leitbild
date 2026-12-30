@@ -20,10 +20,12 @@ test('until a scenario was started its figure is read from what is in it: small 
   for (const small of ['horten-moss-ferry', 'halden-quarry', 'two-trains-one-track', 'fire-desk']) expect([small, await mb(small) < 120]).toEqual([small, true])
   expect(await mb('lfr-01')).toBeGreaterThan(200)
   expect(await mb('halden-emergency')).toBeGreaterThan(600)
-  // Beside another of the same scenario the roads are there already; what no engine holds for all sessions counts as before.
+  // Beside another of the same scenario the roads are there already, and what any start brings; what no engine holds for all sessions counts.
   const again = async (scenario: string): Promise<number> => await figure(scenario, true) / 1e6
-  expect(await mb('halden-emergency') - await again('halden-emergency')).toBe(500)
-  expect([await again('lfr-01'), await again('halden-normal-operation')]).toEqual([await mb('lfr-01'), await mb('halden-normal-operation')])
+  expect(await mb('halden-emergency') - await again('halden-emergency')).toBeGreaterThanOrEqual(500)
+  expect(await mb('halden-normal-operation') - await again('halden-normal-operation')).toBeCloseTo(100)
+  // The least one takes, as a small one does.
+  for (const small of ['fire-desk', 'two-trains-one-track']) expect([small, await again(small)]).toEqual([small, 100])
   // Beside one like it, which stands at 840, there is no room for it.
   expect(await mb('halden-normal-operation')).toBeGreaterThan(400)
   work.end()
@@ -64,11 +66,11 @@ test('the highest that was read counts, not before some seconds, and only of a s
   expect([await takes.of('large'), await takes.of('small')]).toEqual([850, 7])
 })
 
-test('beside one of the same scenario it takes less where part of it is there already, whatever the first one took', async () => {
+test('beside one of the same scenario it takes less, for part of it is there already; never less than half of what the first one took of its own', async () => {
   let now = 0
-  const takes = whatStartsTake({ careful: async (name, isThere) => (name === 'town' && isThere === true ? 200 : 700), memory: async () => 900, now: () => now })
-  for (const name of ['town', 'plant']) { takes.watch('a', name, 0); takes.hasBegun('a'); now += 11; await takes.read(['a']) }
-  expect(await Promise.all([takes.of('town'), takes.of('town', true), takes.of('plant'), takes.of('plant', true)])).toEqual([900, 200, 900, 900])
+  const takes = whatStartsTake({ careful: async (name, isThere) => ({ town: isThere ? 200 : 700, plant: 700, grid: 300 })[name]!, memory: async () => 900, now: () => now })
+  for (const name of ['town', 'plant', 'grid']) { takes.watch('a', name, 0); takes.hasBegun('a'); now += 11; await takes.read(['a']) }
+  expect(await Promise.all([takes.of('town'), takes.of('town', true), takes.of('plant'), takes.of('plant', true), takes.of('grid', true)])).toEqual([900, 200, 900, 700, 450])
 })
 
 test('while it starts it is read at every tick, for its highest may last a moment only; nothing counts before it is there', async () => {
@@ -85,4 +87,18 @@ test('while it starts it is read at every tick, for its highest may last a momen
   // From now on once in a second: this one comes too soon and is not read.
   await read(0.1, 5000); await read(11, 450)
   expect(await takes.of('town')).toBe(800)
+})
+
+test('a second one of the same scenario counts with what a second one took, once that was learned; and not where others came or went meanwhile', async () => {
+  let now = 0, used = 100
+  const takes = whatStartsTake({ careful: async () => 7, memory: async () => used, now: () => now }), read = (held: string[], seconds: number, is: number) => { now += seconds, used = is; return takes.read(held) }
+  takes.watch('a', 'grid', 100); takes.hasBegun('a')
+  await read(['a'], 2, 500); await read(['a'], 9, 500)
+  expect(await takes.of('grid', true)).toBe(200)
+  takes.watch('b', 'grid', 500, ['a']); takes.hasBegun('b')
+  await read(['b', 'a'], 2, 750); await read(['a', 'b'], 9, 700)
+  expect([await takes.of('grid', true), await takes.of('grid')]).toEqual([250, 400])
+  takes.watch('c', 'grid', 700, ['a', 'b']); takes.hasBegun('c')
+  await read(['a', 'b', 'c', 'd'], 2, 2000); await read(['a', 'b', 'c'], 9, 2000)
+  expect(await takes.of('grid', true)).toBe(250)
 })
