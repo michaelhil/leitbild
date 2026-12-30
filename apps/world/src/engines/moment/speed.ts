@@ -27,11 +27,11 @@ export const goesOn = (to: number, read: Read, role: string): { readonly variabl
 /** `set speed` and `go on to`: whoever takes part may let the time pass, and yet sees neither the whole session nor what is to come. It is
  *  requested from the engine's own role. */
 export const speedSet = ({ component, action, with: { speed, time, by } }: Requested, read: Read, role: string): CarriedOut | Refusal => {
-  if (action === 'set speed') return { done: true, told: speed === 0 ? 'The time is to stand.' : `The time is to pass ${speed} times as fast as it is.`,
+  if (action === 'set speed') return { done: true, told: speed === 0 ? 'The clock is set to stand.' : `The clock is set to × ${speed}.`,
     variables: cleared(read), requests: fromRole(read, role, [setTo(role, speed!)]) }
   if ((time === undefined) === (by === undefined)) return { done: false, why: time === undefined ? 'neither a time nor how much is to pass was sent' : 'a time was sent, and how much is to pass too', instead: 'Send "time" or "by".' }
   const now = read.computedTo, goal = time === undefined ? now + (by as number) : time as number, inWords = (at: number): string => timeInWords(at, read.date, now)
   if (goal <= now) return { done: false, why: `it is ${inWords(now)} now, and ${inWords(goal)} is not ahead`, instead: 'Send a time that is still to come.' }
-  return { done: true, told: `It goes on to ${inWords(goal)} and stands there: ${speed} times as fast as it is, or as fast as the engines compute.`,
+  return { done: true, told: `It goes on to ${inWords(goal)} and stands there: at × ${speed}, or as fast as the engines compute.`,
     variables: { ...cleared(read), [component]: { [GOAL]: goal } }, requests: fromRole(read, role, [setTo(role, speed!)]) }
 }

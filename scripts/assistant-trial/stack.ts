@@ -7,6 +7,7 @@
 //   - a session has one component of the definition `people/assistant`; the app finds it, takes it and leaves it by itself
 //   - POST /conversations {"words", "session", "name"?}: a conversation begun with a session goes on only with it
 //   - what the grid tries out is requested of its component `studies`; those requests stand under `requested` of what was said
+//   - a card for a yes is put in the session's `proposals`, beside the exercise; it changes nothing there, and stands in a list by its number
 //   - what a turn costs is told to `cost`; the trial keeps nothing of it, for it counts by itself
 
 import { type ChildProcess, spawn } from 'node:child_process'
@@ -20,9 +21,9 @@ import { createLettingIn } from '../../apps/leitbild/src/letting-in/letting-in.t
 import { makeKeys } from '../../apps/leitbild/src/letting-in/make-keys.ts'
 import { CONVERSATIONS, createPassToApp } from '../../apps/leitbild/src/letting-in/pass-to-app.ts'
 import { type Refused, proofKeys, timeInWords } from '../../packages/scenario/src/index.ts'
-import type { Asks, Part, Requested, Told, Written } from './form.ts'
+import type { Asks, Card, Part, Requested, Told, Written } from './form.ts'
 import type { Run, State } from './states.ts'
-import { EXERCISE, STUDIES } from './truth.ts'
+import { CARDS, EXERCISE, STUDIES } from './truth.ts'
 
 const HERE = '127.0.0.1', repository = resolve(import.meta.dir, '../..')
 const DESK = '/desk', LEADS = '/instructor', SPEED = '/moments/speed', ASSISTANT = 'people/assistant'
@@ -153,6 +154,11 @@ export const startStack = async ({ deployment, until, tell }: { readonly deploym
             after = cut.after
           }
           return all
+        },
+        /** The cards that were ever put, by their numbers. */
+        cards: async (): Promise<ReadonlyMap<number, Card>> => {
+          const { list } = (await look(DESK, CARDS)).seen?.variables?.cards as { readonly list: readonly (Card & { readonly number: number })[] }
+          return new Map(list.map(({ number, title, component, action }) => [number, { title, component, action }]))
         },
         /** What AIs requested since that line, as the session wrote it down. */
         requestedSince: async (n: number): Promise<readonly Requested[]> => {

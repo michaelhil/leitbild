@@ -13,7 +13,7 @@ import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { noProgram, oneLine } from './programs.ts'
 import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
-import { carefulFigure, whatStartsTake } from './what-a-start-takes.ts'
+import { carefulFigure, measuredAs, whatStartsTake } from './what-a-start-takes.ts'
 
 export type SessionsGiven = {
   readonly definitions: DefinitionsHeld
@@ -204,7 +204,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const isRoom = async (): Promise<boolean> => await inUse(one) + many * limits.programStartingBytes < limits.memory
     return await isRoom() || collect() && isRoom()
   }
-  const takes = whatStartsTake({ careful: carefulFigure(inside, given.code, limits.startCounts), memory: async () => given.memory(), now })
+  const takes = whatStartsTake({ measured: limits.measured, careful: carefulFigure(inside, given.code, limits.startCounts), memory: async () => given.memory(), now })
   /** One asks for room after the other: what the first was given the second finds taken. */
   let lastAsked: Promise<unknown> = Promise.resolve()
   const roomIn = (one: Known) => (many: number): Promise<Refused | (() => void)> => {
@@ -223,7 +223,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const held = (): Known[] => [...known.values()].filter(one => one.held !== undefined)
   /** What those count with that begin beside it. */
   const countedBeside = (one: Known): number => [...known.values()].reduce((sum, other) => sum + (other === one ? 0 : other.counts), 0)
-  /** Beside others it starts only where there is room for what it will take; alone, where there is any: else one that is large would never start.
+  /** The scenario it counts as: the one that was measured where it is that, or is of it, as what a session kept and one of a person's own are. */
+  const countsAs = async (name: string): Promise<string> => {
+    for (let at: string | undefined = name; at !== undefined; at = (await definitions.read(at))?.of) if (Object.hasOwn(limits.measured, measuredAs(at))) return at
+    return name
+  }
+  /** Whether exactly these were measured beside each other. */
+  const isMeasuredTogether = (scenarios: readonly string[]): boolean => { const its = scenarios.map(measuredAs).toSorted().join(' | '); return limits.together.some(company => company.toSorted().join(' | ') === its) }
+  /** What the server may come to have in use when those that run and the one that is to begin are at their highest. Of one that nobody measured
+   *  and that never ran alone nobody knows it: what is in use now tells of that. */
+  const atTheirHighest = (running: readonly string[], will: number): number => running.reduce((sum, name) => sum + takes.highest(name), limits.empty + will)
+  /** Beside others it starts only where there is room for what it will take, now and when they are all at their highest; alone, where there is any: else one that is large would never start.
    *  `onlyCounted`: there would be room if those that begin now had begun. What they take is in the memory in use by and by, and what they count
    *  with is counted beside it, so nobody can say before that there is none. */
   const tooMany = async (one: Known, scenario: string): Promise<{ readonly full: Refused; readonly onlyCounted: boolean } | undefined> => {
@@ -231,8 +241,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const besides = held().filter(other => other !== one && other.hasTurn === true), others = besides.length
     if (others >= limits.running) return { full: full(), onlyCounted: false }
     // One that wakes takes what the scenario takes that it was started from.
-    const of = one.rested?.of ?? scenario, name = definitions.find(of) ?? of, isRead = collect(), counted = countedBeside(one), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
-    const takesAll = stands + (others === 0 ? 0 : will)
+    const of = one.rested?.of ?? scenario, name = await countsAs(definitions.find(of) ?? of), isRead = collect(), counted = countedBeside(one), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
+    const running = besides.map(other => other.runs ?? ''), isMeasured = others > 0 && isMeasuredTogether([...running, name])
+    // No waiting for those that begin helps where all that run and it are too much.
+    if (others > 0 && !isMeasured && atTheirHighest(running, will) >= limits.memory) return { full: full(), onlyCounted: false }
+    const takesAll = stands + (others === 0 || isMeasured ? 0 : will)
     if (takesAll >= limits.memory) return { full: full(), onlyCounted: counted > 0 && takesAll - counted < limits.memory }
     one.runs = name, one.willTake = will
     if (isRead && (others === 0 || besides.some(other => other.runs === name))) takes.watch(one.name, name, stands, besides.map(other => other.name))

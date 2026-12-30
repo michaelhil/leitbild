@@ -17,8 +17,9 @@
     "times": { "is": 0, "unit": "count", "means": "how often it was raised" },
     "acknowledged from": { "sort": "name", "means": "the role it was acknowledged from; not set while it is not acknowledged" },
     "came first": { "sort": "true or false", "means": "whether it stands and came first of those its engine counts together, so that the others may follow from it; not set where its engine does not say" },
-    "follows from": { "sort": "name", "means": "the full name of the alarm it follows from, as its engine says it by its own rule: a view may put it under that one; not set when it stands by itself, or where its engine does not say" }
+    "follows from": { "sort": "name", "means": "the full name of the alarm it follows from, as its engine says it by its own rule: a view may put it under that one; not set when it stands by itself, or where its engine does not say" },
+    "expected after": { "sort": "name", "means": "the full name of the alarm after which it was expected, where it still stands for longer than its engine expects: then it stands by itself and follows from none; not set where that is not so, or where its engine does not say" }
   },
   "actions": { "acknowledge": { "means": "say that it was seen" } },
-  "visuals": { "text": { "shows": { "label": "label", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "came first": "came first", "follows from": "follows from" } } }
+  "visuals": { "text": { "shows": { "label": "label", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "came first": "came first", "follows from": "follows from", "expected after": "expected after" } } }
 }

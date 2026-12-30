@@ -5,7 +5,7 @@ import { type Client, type Held, saidBy } from '@leitbild/view'
 import { alarmedIn, alarmedInWords, offOf, preparedIn } from '../at-a-glance.ts'
 import { type Alone, openAlone } from '../alone.ts'
 import { type Lies, type Room, fan, nameOn } from '../scenario/fan.ts'
-import { folded } from '../scenario/followers.ts'
+import { countInWords, differsInWords, expectedInEach, folded, lateInWords, stillFirst, together, unitsInWords } from '../scenario/followers.ts'
 import { orderOf } from '../scenario/order.ts'
 import { type Panel, onMap, opensAround, opensOver, restsOn } from '../scenario/shown.ts'
 import { inLabels } from '../scenario/words.ts'
@@ -137,6 +137,25 @@ test('an alarm stands under the one it says it follows from, while that one stan
   // Its cause has gone, or is not in the list, or each says it follows from the other: each stands by itself.
   expect(said([alarm('flow', 'trip'), alarm('trip', undefined, false), alarm('level', 'elsewhere')])).toEqual([['flow'], ['trip'], ['level']])
   expect(said([alarm('a', 'b'), alarm('b', 'a'), alarm('c', 'c')])).toEqual([['a'], ['b'], ['c']])
+})
+
+test('the same alarm in several units is one line, which says where it differs; closed, what is expected says how much still stands and is not acknowledged', () => {
+  const alarm = (unit: number, name: string, more: object = {}) => ({ unit: `Halden Unit ${unit}`, alarm: held(`/halden-${unit}/alarms/${name}`, 't/alarm', { parameters: { label: name, priority: 'warning' }, variables: { standing: true, acknowledged: false, ...more } }) })
+  const low = (unit: number, more: object = {}) => alarm(unit, 'low', { 'follows from': `/halden-${unit}/alarms/trip`, ...more })
+  const lines = (list: readonly ReturnType<typeof alarm>[]) => together(folded(list)).map(({ each }) => ({ is: each[0]!.one.alarm.parameters!.label, in: unitsInWords(each.map(({ one }) => one.unit)), differs: differsInWords(each), expected: expectedInEach(each) }))
+  expect(lines([alarm(3, 'trip'), alarm(1, 'trip'), alarm(2, 'trip'), low(1), low(2), low(3), alarm(2, 'door')])).toEqual([
+    { is: 'trip', in: 'Halden Units 1 to 3', differs: undefined, expected: 'In each: 1 expected after this: all still standing, 1 not acknowledged' }, { is: 'door', in: 'Halden Unit 2', differs: undefined, expected: undefined }])
+  expect(lines([alarm(1, 'trip', { acknowledged: true }), alarm(3, 'trip'), alarm(4, 'trip'), low(3, { standing: false }), low(4, { acknowledged: true })])).toEqual([
+    { is: 'trip', in: 'Halden Units 1, 3 and 4', differs: undefined, expected: 'In all: 2 expected after this: 1 still standing, 1 gone, 1 not acknowledged' }])
+  expect(stillFirst([low(1, { standing: false, since: 1 }), low(2, { since: 9 }), low(3, { since: 4 })]).map(({ unit }) => unit)).toEqual(['Halden Unit 3', 'Halden Unit 2', 'Halden Unit 1'])
+  // One that stands for longer than is expected is a line of its own again, and says so.
+  const late = [1, 2, 3].map(unit => alarm(unit, 'low', { since: unit * 100, 'expected after': unit === 3 ? null : `/halden-${unit}/alarms/trip` }))
+  expect(lateInWords(late.map(one => one.alarm), 900, late.map(one => one.unit))).toBe('Expected, but still standing after 11 min to 13 min in Halden Units 1 and 2.')
+  expect([lateInWords([late[0]!.alarm], 130), lateInWords([late[2]!.alarm], 900), lateInWords([low(1, { since: 0 }).alarm], 900)]).toEqual(['Expected, but still standing after 30 s.', undefined, undefined])
+  // One that stands by itself in one unit, and is expected in another, is a line for that unit.
+  expect(lines([alarm(1, 'trip'), low(1), alarm(2, 'low')]).map(one => [one.is, one.in])).toEqual([['trip', 'Halden Unit 1'], ['low', 'Halden Unit 2']])
+  expect(lines([alarm(1, 'door', { standing: false }), alarm(2, 'door'), alarm(3, 'door')])[0]!.differs).toBe('gone in Halden Unit 1, stands in Halden Units 2 and 3')
+  expect([unitsInWords(['Ferry 2', 'Ferry 4']), unitsInWords(['Norway grid', 'Unit 1']), countInWords(1, 0, 0), countInWords(9, 2, 11)]).toEqual(['Ferries 2 and 4', 'Norway grid and Unit 1', '1 stands', '9 stand, 2 have gone; 11 not acknowledged'])
 })
 
 test('a panel says since when an engine stands: its own, that of the train its role is in, and that of what it shows', () => {

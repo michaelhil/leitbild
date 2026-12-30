@@ -1,7 +1,7 @@
 // The page hears that another set the speed, from how the time it is told passes; and it does not ask again and again where it was right.
 import { expect, test } from 'bun:test'
 import type { Line } from '@leitbild/scenario'
-import { hearsSpeed } from '../scenario/speed-told.ts'
+import { hearsSpeed, heardSpeed } from '../scenario/speed-told.ts'
 
 type Way = { readonly speed: number | undefined; readonly passes: number; readonly seconds: number }
 /** Lets a page listen while the time passes, told ten times a second or once where it stands, and gives after how many seconds it looks. */
@@ -49,4 +49,44 @@ test('a line that says the speed was set does it at once, one that was there bef
   // Nobody looked for a minute, and the time was not told: it says nothing of the speed.
   const quiet = hearsSpeed(), told = (time: number, real: number, isSilent: boolean): boolean => quiet({ time, real, speed: 10, lines: [], isSilent })
   expect([told(0, 0, false), told(0, 30, true), told(0, 60, true), told(600, 61, false), told(610, 62, false)]).toEqual([false, false, false, false, false])
+})
+
+/** Lets a page listen to how fast the time really passes, told ten times a second, and gives what it shows after each telling, once for as long as it stays. */
+const reckoning = () => {
+  const heard = heardSpeed()
+  let time = 0, real = 1_000
+  return { sets: (to: number) => { time = to }, over: ({ speed, passes, seconds }: Way, told = true, isSilent = false): readonly (number | undefined)[] => {
+    const shown: (number | undefined)[] = []
+    for (let i = 0; i < Math.round(seconds * 10); i += 1) { real += 0.1; if (told) time += passes / 10; const now = heard({ time, real, speed, isSilent }); if (shown.length === 0 || now !== shown.at(-1)) shown.push(now) }
+    return shown
+  } }
+}
+test('how fast the time really passes is shown rounded after about ten seconds, and nothing while it is as fast as was set', () => {
+  expect(reckoning().over({ speed: 60, passes: 49.4, seconds: 60 })).toEqual([undefined, 49])
+  expect(reckoning().over({ speed: 1, passes: 0.62, seconds: 60 })).toEqual([undefined, 0.6])
+  // A tenth behind is what the page allows an engine.
+  for (const [speed, passes] of [[60, 60], [60, 55], [10, 9.5], [1, 1], [0, 0], [undefined, 1]] as const) expect([speed, passes, reckoning().over({ speed, passes, seconds: 60 })]).toEqual([speed, passes, [undefined]])
+})
+test('what it shows is of the last ten seconds: it goes when the time keeps up again, and a hard moment is not taken for the whole', () => {
+  const page = reckoning(); page.over({ speed: 60, passes: 40, seconds: 30 })
+  expect(page.over({ speed: 60, passes: 60, seconds: 11 }).at(-1)).toBeUndefined()
+  // Half a second at a fifth of the speed, which a look at the server's last turn would have shown for a minute.
+  expect(page.over({ speed: 60, passes: 12, seconds: 0.5 })).toEqual([undefined]); expect(page.over({ speed: 60, passes: 60, seconds: 20 })).toEqual([undefined])
+})
+test('it begins anew where the speed or the time was set, and says nothing where nothing is told to the page or the time is to stand', () => {
+  const page = reckoning(); page.over({ speed: 60, passes: 40, seconds: 30 })
+  expect(page.over({ speed: 10, passes: 10, seconds: 30 })).toEqual([undefined])
+  // Back, and far forward: neither is a speed.
+  page.sets(5); expect(page.over({ speed: 10, passes: 10, seconds: 30 })).toEqual([undefined]); page.sets(9_000); expect(page.over({ speed: 10, passes: 10, seconds: 30 })).toEqual([undefined])
+  expect(page.over({ speed: 10, passes: 0, seconds: 40 }, false, true)).toEqual([undefined]); expect(page.over({ speed: 10, passes: 10, seconds: 30 })).toEqual([undefined])
+  expect(page.over({ speed: 0, passes: 0, seconds: 30 })).toEqual([undefined])
+})
+test('it never stands beside a clock that stands: not at the end of the simulation, where the page still believes the speed, nor at "stands", nor in a hard moment', () => {
+  // The end: the clock stops, and that the speed is nothing now is told only by the next look.
+  const page = reckoning(); expect(page.over({ speed: 60, passes: 49.4, seconds: 30 })).toEqual([undefined, 49])
+  expect(page.over({ speed: 60, passes: 0, seconds: 0.9 })).toEqual([49]); expect(page.over({ speed: 60, passes: 0, seconds: 60 }).slice(-1)).toEqual([undefined])
+  const pressed = reckoning(); pressed.over({ speed: 60, passes: 49.4, seconds: 30 }); expect(pressed.over({ speed: 0, passes: 0, seconds: 30 })).toEqual([undefined])
+  // Three seconds in which nothing passes: silent while the clock stands, and they count when it goes on.
+  const hard = reckoning(); hard.over({ speed: 60, passes: 60, seconds: 30 }); expect(hard.over({ speed: 60, passes: 0, seconds: 3 })).toEqual([undefined])
+  const after = hard.over({ speed: 60, passes: 60, seconds: 5 }).at(-1)!; expect(after).toBeGreaterThan(38); expect(after).toBeLessThan(46)
 })

@@ -1,6 +1,7 @@
 // The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them.
 
-import type { Limits } from '@leitbild/scenario'
+import type { Limits, Named } from '@leitbild/scenario'
+import scenariosTake from './scenarios-take.json'
 
 /** The limits of a session, by the names the forms give them (forms 6). The session holds them; the server says them at start.
  *  `carried`: 3 MB of bytes, written as text. */
@@ -21,6 +22,14 @@ export type ServerLimits = {
    *  others a session starts only where what it will take stays under it too (`what-a-start-takes.ts`); one alone may take more. */
   readonly memory: number
   readonly startCounts: StartCounts
+  /** The highest a scenario was measured to bring the memory to, in bytes, by its name: it counts with that, also while it runs. Of any other
+   *  `startCounts` says it. */
+  readonly measured: Named<number>
+  /** What the server has in use with no session in it. */
+  readonly empty: number
+  /** Companies of scenarios that were measured as they run beside each other, and stayed under `memory`: those start whatever their figures say
+   *  together, with nothing else beside them. */
+  readonly together: readonly (readonly string[])[]
   /** For how many real seconds after the server collected it does not collect again. */
   readonly collectsAgain: number
   /** After how many real seconds with no agent looking a session rests, whatever its scenario says; it says less, or this. By the clock: a
@@ -76,6 +85,10 @@ export type ServerLimits = {
  *  traffic, which reads the roads of its area from a list, was read for 20 minutes at 60 times the speed: an area of 2,000 m took 725, of them 502
  *  while it started, and one of 900 m 525 and 289. The figure is the higher one and a tenth more, 800 in all, with what any start and its worker
  *  count. Both at once had the whole server at 1,246, above `memory`: so the second of two is refused, and rightly.
+ *  `measured`, `empty`, `together`: from scenarios-take.json, which a script measures and writes. The highest at 60 times the speed is up to twice
+ *  what is held right after a collection, so the memory in use when one starts does not say how high those that run will go: the sum of the highest does.
+ *  Not all are at their highest at once: each of eight companies that were measured stayed 60 to 170 MB under its sum. Four with a sum of 1,104 to
+ *  1,124 reached 938, 979, 986 and 1,007.
  *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
  *  left above `memory`. A program itself is larger, and is there to be run.
  *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'
@@ -83,6 +96,7 @@ export type ServerLimits = {
  *  Three begun slowly and then all sped up do not fit: then the unit's own limit ends the program, which starts again.
  *  `ownPrograms`: a plan is worked out in 8 seconds at most, on a server with two processors, one of which computes every session.
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
+const { takes, empty, together } = scenariosTake as { readonly takes: Named<number>; readonly empty: number; readonly together: readonly { readonly scenarios: readonly string[]; readonly reached: number }[] }, inBytes = (mb: number): number => mb * 1e6
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
 }

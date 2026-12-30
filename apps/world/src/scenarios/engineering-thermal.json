@@ -10,7 +10,7 @@
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Capture dated thermal readings and test a calculation.",
+        "Note the main readings of the unit, each with its time.",
         "Compare the plant left alone with one way to control it, on a copy, so that this session stays as it is."
       ]
     }
@@ -23,20 +23,37 @@
       "of": "tools/guide",
       "parameters": { "role": "engine-desk", "leads": "desk" },
       "contains": {
-        "compare": {
+        "keep": {
           "of": "tools/guide/step",
           "parameters": {
             "number": 1,
-            "label": "Keep, copy and compare",
-            "say": "Read the numbers of the unit. Under “This session”, keep it and start a copy from what you kept. In the copy, control the plant as you want to try it, let the same time pass in both, and compare: time stands until you set Speed at the top to × 1. Note with each number its time, and what was refused."
+            "label": "Read the unit and keep it",
+            "say": "Open the overview of the unit and read what you will compare: the power of the reactor, the temperature that leaves the core, the electrical output, and the pressure and level of the pressurizer. Then keep the session under “This session”: every way you try starts from what you kept. Time stands until you set Speed at the top to × 1."
+          }
+        },
+        "alone": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 2,
+            "label": "Let ten minutes pass here",
+            "say": "Change nothing in this session. Set Speed at the top to × 1 or × 10 and let ten minutes pass; then let time stand and note the same numbers, each with its time. This is the plant left alone.",
+            "time": 600
+          }
+        },
+        "compare": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 3,
+            "label": "Try one way on a copy",
+            "say": "Start a copy from what you kept: it opens as another session, and its guide begins where you kept it. Change one thing there, such as the load of the turbine or the position of the rods, let ten minutes pass in it too, and note the same numbers and what was refused. Both sessions stand under “Your sessions”."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
-            "number": 2,
+            "number": 4,
             "label": "Look at what it rests on",
-            "say": "Before you try the next way, check from which time both began, what you assumed, and what this plant does not compute. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
+            "say": "Say first what counts for you, such as more output or a steadier temperature: the page does not say which way is better. Before you try the next way, check from which time both began, what you assumed, and what this plant does not compute. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

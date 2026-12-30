@@ -157,6 +157,26 @@ test('a scenario starts beside others only where there is room for what it took 
   expect(await running.send(person('c'), { do: 'look', session: again })).toEqual(FULL as Answer)
 })
 
+test('beside those that were measured one starts only where all of them at their highest fit, however little is in use now, or where exactly these were measured together', async () => {
+  for (const [name, of] of [['heavy', 'try/room'], ['half', 'try/room'], ['light', 'try/room'], ['own', 'try/half']]) await place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name: `try/${name}`, means: 'It runs on.', of, session: { 'when left': { it: 'runs on' } } }))
+  const limits = { memory: 1000, empty: 50, measured: { 'try/heavy': 600, 'try/half': 400, 'try/light': 30 } }
+  await begin(limits)
+  expect((await starts('a', 'try/heavy')).done).toBe(true)
+  used = 100
+  expect(await starts('b', 'try/half')).toEqual(FULL as Answer)
+  // Nor what is of it, as a copy that was kept.
+  expect(await starts('b', 'try/own')).toEqual(FULL as Answer)
+  expect((await starts('b', 'try/light')).done).toBe(true)
+  await running.close()
+  await begin({ ...limits, together: [['try/half', 'try/heavy']] })
+  expect((await starts('a', 'try/heavy')).done).toBe(true)
+  used = 700
+  expect((await starts('b', 'try/half')).done).toBe(true)
+  // Nothing beside the two, however small, and however little is in use.
+  used = 100
+  expect(await starts('c', 'try/light')).toEqual(FULL as Answer)
+})
+
 test('what a start took for a moment only counts too: a second one like it is not let in beside the first', async () => {
   // Its engine waits half a second before it is there, and lets the server go on meanwhile.
   await place.write('engines/waits/engine.ts', 'export const engine = async () => { await Bun.sleep(500); return { compute: () => ({}) } }')

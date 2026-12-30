@@ -96,7 +96,7 @@
           "parameters": {
             "number": 3,
             "label": "Change over to the sump",
-            "say": "In /exercise/halden-2/plant are the valves and pumps of trains a and b. For each train: rhr-sump-suction-valve opens the way from the sump, the component cooling water pump has to run, si-piggyback-valve feeds the injection pump. Only then close rhr-rwst-suction-valve and si-rwst-suction-valve, the ways from the storage tank. To have the readings checked, press “Ask” above the session, where this site has it, and send the words below: the assistant is an AI that looks and answers, and can change nothing. You press the valves and pumps yourself.",
+            "say": "First, from the role /instructor, keep the session under “This session”: you need it as it stands now to try another way later. The procedure ES-1.3 of the unit leads through what follows and checks the readings. In /exercise/halden-2/plant are the valves and pumps of trains a and b. For each train: rhr-sump-suction-valve opens the way from the sump, the component cooling water pump has to run, si-piggyback-valve feeds the injection pump. Only then close rhr-rwst-suction-valve and si-rwst-suction-valve, the ways from the storage tank. To have the readings checked, press “Ask” above the session, where this site has it, and send the words below: the assistant is an AI that looks and answers, and can change nothing. You press the valves and pumps yourself.",
             "offers": "I change the cooling water of Halden Unit 2 from the storage tank to the sump, one train after the other. Say for each train how its valves and pumps stand now, whether cooled water flows and reaches the injection pump, and what comes next before a way from the tank may be closed. Then say what still has to be watched."
           }
         },
@@ -114,7 +114,7 @@
           "parameters": {
             "number": 5,
             "label": "Try it otherwise on a copy",
-            "say": "From the role /instructor, keep the session and start a copy from what you kept: it opens as another session, with a link of its own. There, let cooling fail or use the wrong order, and compare both at the same time. Do not set this session back to try it."
+            "say": "From the role /instructor, start a copy from what you kept before the change-over: it opens as another session, with a link of its own. There, let cooling fail or use the wrong order, and compare both at the same time. Do not set this session back to try it."
           }
         },
         "handoff": {

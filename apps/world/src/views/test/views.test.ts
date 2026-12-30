@@ -274,6 +274,7 @@ test('a share has no unit in words, and a difference of temperatures is in kelvi
 test('a temperature is told in degrees Celsius, one or a list of them, and nothing is taken from what is no temperature', () => {
   expect([693, 693.15, 273.15, 253.15, 295.65].map(x => inWords(x, 'K'))).toEqual(['420 °C', '420 °C', '0 °C', '-20 °C', '22.5 °C'])
   expect(inWords([253.15, 318.15], 'K')).toBe('-20, 45 °C')
+  expect([inWords(['a', 'b']), inWords(['One thing is so.', 'Another too.'])]).toEqual(['a, b', 'One thing is so. Another too.'])
   expect([inWords(20, 'dK'), inWords(693, 'kPa'), inWords(3, 'W/K'), inWords(693)]).toEqual(['20 K', '693 kPa', '3 W/K', '693'])
   expect([inWords(undefined, 'K'), inWords(null, 'K'), inWords('no reading', 'K')]).toEqual(['not set', 'not set', 'no reading'])
 })

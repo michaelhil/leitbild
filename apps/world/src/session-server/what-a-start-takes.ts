@@ -1,12 +1,13 @@
 // What starting a scenario will take of the server's memory, before it is started. The server learns it: it keeps, for each scenario, the
-// largest rise a start of it caused, in memory only. No list says it, so none has to be kept true. Of a scenario it has not started since it
-// began itself, it counts a careful figure from what the definitions say: how many components there are, and which engines.
+// largest rise a start of it caused, in memory only. A scenario that comes with the server was measured before, and counts at least with that, the
+// first of it and any other. Of any other scenario that it has not started since it began itself, it counts a careful figure from what the
+// definitions say: how many components there are, and which engines.
 //
 // A rise is read of a session that is the only one held, and of one that starts where one of the same scenario runs: such a second one takes less,
 // for part of what the first took is there already. What the others take more meanwhile is counted to it, so its figure is too high rather than too low.
 // Once another comes or goes, nobody can tell any more whose a rise is.
 
-import type { EngineCode, Named } from '@leitbild/scenario'
+import { type EngineCode, type Named, readDefinitionName } from '@leitbild/scenario'
 import type { InsideOf } from './can-run.ts'
 import { isForAll, isInWorker } from './in-worker.ts'
 import type { StartCounts } from './limits.ts'
@@ -22,17 +23,25 @@ export const carefulFigure = (inside: InsideOf, code: Named<EngineCode>, counts:
   return isThere ? Math.max(counts.any, its) : counts.any + its
 }
 
-/** `careful`: the figure of a scenario not learned yet. `memory`: the bytes in use. `now`: real time, in seconds. */
-export const whatStartsTake = ({ careful, memory, now }: { readonly careful: (scenario: string, isThere?: boolean) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
+/** A session knows its scenario by the name with the number of its version; it was measured under the plain one. */
+export const measuredAs = (scenario: string): string => readDefinitionName(scenario)?.name ?? scenario
+
+/** `careful`: the figure of a scenario neither learned yet nor measured. `measured`: the bytes of those that were. `memory`: the bytes in use. `now`: real time, in seconds. */
+export const whatStartsTake = ({ careful, measured = {}, memory, now }: { readonly measured?: Named<number>; readonly careful: (scenario: string, isThere?: boolean) => Promise<number>; readonly memory: () => Promise<number>; readonly now: () => number }) => {
   type Learned = Map<string, number>
   /** Of one that was alone, and of one that started where one like it ran; `starting`: of the first, before it was there. */
   const alone: Learned = new Map(), second: Learned = new Map(), starting: Learned = new Map()
+  const wasMeasured = (scenario: string): number | undefined => { const name = measuredAs(scenario); return Object.hasOwn(measured, name) ? measured[name] : undefined }
   let isReading = false, watched: { readonly session: string; readonly scenario: string; readonly beside: readonly string[]; readonly before: number; readonly into: Learned; begunAt?: number; readAt: number; highest: number } | undefined
   return {
+    /** The highest that one of this scenario was seen at, measured before or learned here; 0 where nobody knows. */
+    highest: (scenario: string): number => Math.max(wasMeasured(scenario) ?? 0, alone.get(scenario) ?? 0),
     /** What was learned is that of one that runs alone, with all it needs. Where one like it runs, that of a second one counts; and until one was
      *  learned, the careful figure without what is there already, or what the first took until it was there, or half of what it took in all, both without that,
      *  whichever is most: on a PC a second grid took 208 MB where the first had taken 402. */
     of: async (scenario: string, isThere = false): Promise<number> => {
+      const least = wasMeasured(scenario)
+      if (least !== undefined) return Math.max(least, (isThere ? second : alone).get(scenario) ?? 0)
       const its = isThere ? second.get(scenario) : undefined
       if (its !== undefined) return its
       const first = await careful(scenario), took = alone.get(scenario)

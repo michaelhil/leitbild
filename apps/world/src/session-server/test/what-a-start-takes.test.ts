@@ -1,5 +1,6 @@
 // What a start is taken to need of the server's memory: learned from the start before it, and read from the definitions until then.
 import { expect, test } from 'bun:test'
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { EngineForm } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../scenarios/store.ts'
@@ -8,6 +9,7 @@ import { definitionsBeside, engineCodeIn } from '../engine-code.ts'
 import { SERVER_LIMITS } from '../limits.ts'
 import { onFiles } from '../on-files.ts'
 import { ownProgramsIn } from '../own-programs.ts'
+import scenariosTake from '../scenarios-take.json'
 import { carefulFigure, whatStartsTake } from '../what-a-start-takes.ts'
 import { REAL, temporary } from './room.ts'
 
@@ -102,4 +104,21 @@ test('a second one of the same scenario counts with what a second one took, once
   takes.watch('c', 'grid', 700, ['a', 'b']); takes.hasBegun('c')
   await read(['a', 'b', 'c', 'd'], 2, 2000); await read(['a', 'b', 'c'], 9, 2000)
   expect(await takes.of('grid', true)).toBe(250)
+})
+
+test('a scenario that was measured counts at least with that, also right after the server began, and one like it beside it too', async () => {
+  let now = 0, used = 0
+  const takes = whatStartsTake({ measured: { town: 580 }, careful: async (_, isThere) => (isThere ? 100 : 800), memory: async () => used, now: () => now })
+  expect(await Promise.all([takes.of('town'), takes.of('town#3'), takes.of('town', true), takes.of('other'), takes.of('toString')])).toEqual([580, 580, 580, 800, 800])
+  const learn = async (is: number): Promise<number> => { takes.watch('a', 'town', 0); takes.hasBegun('a'); now += 11, used = is; await takes.read(['a']); return takes.of('town') }
+  expect([await learn(300), await learn(900)]).toEqual([580, 900])
+  expect(['town', 'other', 'toString'].map(name => takes.highest(name))).toEqual([900, 0, 0])
+})
+
+test('every scenario that comes with the server was measured, and its file names no other: tools/write-scenarios-take.ts writes it', async () => {
+  const all = (await readdir(join(REAL, 'scenarios'))).filter(name => name.endsWith('.json')).map(name => name.slice(0, -5))
+  expect(Object.keys(SERVER_LIMITS.measured).sort()).toEqual(all.sort())
+  for (const [name, bytes] of Object.entries(SERVER_LIMITS.measured)) expect([name, bytes > 1e6 && bytes < SERVER_LIMITS.memory]).toEqual([name, true])
+  // A company may stand in the file only where the server with it stayed under the limit.
+  for (const { scenarios, reached } of scenariosTake.together) expect([scenarios, scenarios.every(name => all.includes(name)), reached * 1e6 < SERVER_LIMITS.memory]).toEqual([scenarios, true, true])
 })

@@ -13,5 +13,5 @@ export const groundAt = async (address: string, ask: (address: string) => Promis
     const style = await back.json().catch(() => undefined) as { readonly layers?: unknown } | undefined
     if (Array.isArray(style?.layers)) return { style: address }
   }
-  return { style: plainIn(isDark ? '#1c2b3a' : '#cfdfe8'), ...(isDark ? { isDark } : {}), plain: 'The ground is plain: this server has no map of land and water. What stands on it is at its right place.' }
+  return { style: plainIn(isDark ? '#1c2b3a' : '#cfdfe8'), ...(isDark ? { isDark } : {}), plain: 'This is a plain map: this server has no land and water. Only what has a place of its own is marked on it; all else is in the column.' }
 }

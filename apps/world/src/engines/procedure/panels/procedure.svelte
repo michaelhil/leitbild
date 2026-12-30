@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { type Answer, type Data, timeInWords } from '@leitbild/scenario'
   import { type Held, saidBy } from '@leitbild/view'
   import type { PanelGiven } from '../../../views/panel.ts'
+  import { intoView } from '../../../views/into-view.ts'
   import Long from '../../../views/scenario/Long.svelte'
   import { titled } from '../../../views/scenario/long.ts'
   import { namesFrom, offersOf, takenInAt } from '../../../views/scenario/shown.ts'
@@ -51,10 +53,13 @@
   const confirm = async (step: string, way?: string): Promise<void> => {
     const answer = await ask(step, 'confirm', { ...(way === undefined ? {} : { way: last(way) }), ...(why.trim() === '' ? {} : { why }) })
     refused = answer.done ? undefined : { step, way, answer }
-    if (answer.done) why = ''
+    if (answer.done) why = '', left = step
   }
   const isRefused = $derived(refused !== undefined && refused.step === now?.name && isForOpen(refused.answer))
-  let boxes = $state<(HTMLElement | undefined)[]>([]), whyAt = $state<HTMLElement>()
+  let boxes = $state<(HTMLElement | undefined)[]>([]), whyAt = $state<HTMLElement>(), headAt = $state<HTMLElement>()
+  /** The step that was confirmed here: the next one begins above the button that was pressed, and its heading comes into sight. */
+  let left = $state.raw<string>()
+  $effect(() => { const is = now?.name; if (left !== undefined && is !== left) { left = undefined; void tick().then(() => { if (headAt !== undefined) intoView(headAt) }) } })
   const goTo = (there: HTMLElement | undefined): void => { there?.scrollIntoView({ block: 'center' }); there?.focus({ preventScroll: true }) }
 </script>
 
@@ -88,7 +93,7 @@
   {#if paragraphs.length > 0}<details><summary>{title}</summary><Long>{#each paragraphs as paragraph, i (i)}{@const said = titled(paragraph)}{#if said.title !== undefined}<h4>{said.title}</h4>{/if}<p>{said.text}</p>{/each}</Long></details>{/if}
 {/snippet}
 
-<header><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
+<header bind:this={headAt}><h2>{follows.label}</h2>{#if may(held.name, 'take out')}<button type="button" onclick={() => request(held.name, 'take out')}>Close</button>{/if}</header>
 <div class="both" class:wide={isWide} bind:clientWidth={room}><div class="part">
 {#if now === undefined}
   <p>{follows.progress === 'at its end' ? `It is at its end.${follows['goes on in'] ? ` Go on in: ${String(follows['goes on in'])}.` : ''}` : follows.progress === 'stopped' ? `It was stopped. ${String(follows.why ?? '')}` : follows.applies}</p>

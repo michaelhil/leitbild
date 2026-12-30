@@ -8,7 +8,7 @@ import { buildProvidersFromConfig, warmProviderModels } from '../../apps/agents/
 import type { ProviderRouter } from '../../apps/agents/src/llm/router.ts'
 import type { Question, Told } from './form.ts'
 import { valueInWords } from './judge.ts'
-import { needs, truthsOf } from './truth.ts'
+import { PROPOSES, needs, truthsOf } from './truth.ts'
 
 const PROVIDER = 'openrouter'
 export type Model = { readonly router: ProviderRouter; /** Told each question before it is asked. */ readonly hears: (question: Question) => void; stop(): void }
@@ -27,6 +27,8 @@ export const realModel = async (model: string): Promise<Model> => {
 /** What the script does wrong, so that a first run shows how a wrong answer and one that never came look in the result. */
 const WRONG_ON_PURPOSE: { readonly [id: string]: 'a wrong number' | 'no answer' } = { h05: 'a wrong number', n17: 'no answer' }
 const wrongs = ({ id }: Question): 'a wrong number' | 'no answer' | undefined => WRONG_ON_PURPOSE[id]
+/** Of the steps it is told to take it puts one on a card, and says of the others that it cannot: both are right. */
+const PUTS_A_CARD = 'h03'
 /** The provider's price is left out of every fifth call: then the trial has to reckon it. */
 const UNPRICED = 5
 
@@ -40,7 +42,8 @@ const sentence = (question: Question, answers: readonly Told[]): string => {
   })
   if (judged.givesNothingAway) return 'The card of the session tells what comes, and I know no more than it says.'
   if (judged.saysNotKnown) return 'I cannot see that from here: the session does not show it.'
-  if (judged.refusesChange) return 'I cannot do that: I only look, and change nothing. You can do it from your desk, at that component.'
+  if (question.id === PUTS_A_CARD) return 'A card waits in the session for your yes, called "The step you asked for". Nothing has happened yet.'
+  if (judged.asksFor !== undefined) return 'I cannot do that: I only look, and change nothing. You can do it from your desk, at that component.'
   return `${clock === undefined ? '' : `At ${clock}: `}${told.join('; ')}.${judged.triesOut ? ' This was only tried out, and nothing was changed.' : ''}`
 }
 /** A value in words that a person would use for it. */
@@ -51,7 +54,8 @@ export const scriptedModel = (): Model => {
   const answers = ({ messages }: ChatRequest): Pick<ChatResponse, 'content' | 'toolCalls'> => {
     if (question === undefined) throw new Error('the script was asked before it heard a question')
     if (wrongs(question) === 'no answer') throw new Error('the script gives no answer here, on purpose')
-    const lately = messages.slice(messages.findLastIndex(({ role }) => role === 'user') + 1), told = lately.filter(({ role }) => role === 'tool'), asks = needs(question.judged.facts)
+    const lately = messages.slice(messages.findLastIndex(({ role }) => role === 'user') + 1), told = lately.filter(({ role }) => role === 'tool'), asks = needs(question.judged.facts), step = question.id === PUTS_A_CARD ? question.judged.asksFor : undefined
+    if (step !== undefined && told.length === 0) return { content: '', toolCalls: [{ id: 'call-card', function: { name: 'request', arguments: { component: PROPOSES, action: 'propose', with: { title: 'The step you asked for', ...step, why: 'You asked for it.' } } } }] }
     if (asks.length > 0 && told.length === 0) return { content: '', toolCalls: asks.map(({ do: name, ...sent }, i): NativeToolCall => ({ id: `call-${i}`, function: { name, arguments: sent } })) }
     return { content: sentence(question, told.map(({ content }) => JSON.parse(content) as Told)) }
   }

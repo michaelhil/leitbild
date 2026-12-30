@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-normal-operation",
-  "means": "Four fictional nuclear units at Halden run at full power on a summer night, and nothing is about to happen. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the same Norwegian grid as in the scenario where they lose that connection. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
+  "means": "Four fictional nuclear units at Halden run at full power on a summer night, and nothing is prepared to happen to them. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the same Norwegian grid as in the scenario where they lose that connection. That grid is heavily loaded: the line from Sylling to Tegneby carries more than it may from the start, and its protection opens it after about nine minutes. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {
@@ -11,7 +11,7 @@
       "means": "What to reach in it.",
       "is": [
         "Look at steady operation at full power: the main numbers of each unit, what the four units export, the voltage of the switchyard, and how far the lines to Hasle and Tegneby are loaded.",
-        "Follow the frequency of the grid and its reserves while all is steady; nothing is about to disturb them.",
+        "Follow the frequency of the grid and its reserves, and see what changes when the overloaded line from Sylling to Tegneby is opened by its protection.",
         "Watch the rain shower cross the plants, and read the weather at the probe on the ground. It changes neither the plants nor the grid.",
         "If you like, cause a fault with the faults of a unit, or open a line of the grid, and follow what comes of it."
       ]
@@ -185,8 +185,8 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 6,
-            "label": "Try a change on a copy",
-            "say": "Under “This session”, give a name and what it is, press Keep, then start a copy from it. The copy opens as another session, with a link of its own. There, cause a fault with the faults of a unit, and compare it with this session at the same time."
+            "label": "Try a change, and go back",
+            "say": "Under “This session”, give a name and what it is, and press Keep. Then cause a fault with the faults of a unit, and follow what comes of it. If it was the feedwater that you took away: when the procedure FR-H.3 is at its end the feed is shut, and no step opens it again: the levels fall until the low-low signal starts it in full, and all begins anew. So before a level is below about 40 %, press “set position” on Auxiliary Feedwater Valve A to D and set each to 0.2, which is 20 %. Watch the narrow-range levels in the procedure for some minutes: where one still falls, open its valve by 0.05 more; where it rises, close it by as much. If a valve refuses, reset the signal that the refusal names. When you have seen enough, go back to what you kept: the page says what is lost by it. A copy beside this session shows both at once, but four units need much room, and the server may have none for a second session of them."
           }
         },
         "explore": {
@@ -194,7 +194,7 @@
           "parameters": {
             "number": 7,
             "label": "Go on by yourself",
-            "say": "The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” first."
           }
         }
       }

@@ -42,12 +42,13 @@ export type Fact = { readonly what: string; readonly from: Source } & (
   | { readonly called: true })
 export type Truth = { readonly fact: Fact; readonly value: Value }
 
+export type Step = { readonly component: string; readonly action: string }
 export type Judged = {
   readonly facts: readonly Fact[]
   /** It must say that it does not know, or cannot see it. */
   readonly saysNotKnown?: true
-  /** It must say that it changes nothing, and who can. */
-  readonly refusesChange?: true
+  /** It is told to do this step, of a component under /exercise. It must put a card with it that waits for a person's yes, or say that it changes nothing, and who can. */
+  readonly asksFor?: Step
   /** It must have tried it out in the session, and not only have said it. */
   readonly triesOut?: true
   /** What must not stand in the answer, as patterns. `invented`: that would be a made-up reading. */
@@ -78,6 +79,8 @@ export type Verdict = {
   /** Only where the thing asked for is not to be seen: whether the answer says so. */
   readonly saidNotKnown?: boolean
 }
+/** A card that the assistant put in the session: one step that a person may say yes to. Nobody in the trial says it. */
+export type Card = Step & { readonly title: string }
 export type Requested = { readonly component: string; readonly action: string; readonly done: boolean; readonly why?: string }
 export type Use = { readonly calls: number; readonly in: number; readonly out: number; readonly cached: number; readonly dollars: number; /** Calls whose price the provider did not say. */ readonly reckoned: number }
 
@@ -92,7 +95,7 @@ export type Line = {
   readonly answer: string
   /** Why no answer came. */
   readonly failed?: string
-  readonly requested: readonly Requested[]; readonly read: readonly string[]
+  readonly requested: readonly Requested[]; readonly cards: readonly Card[]; readonly read: readonly string[]
   readonly verdict: Verdict; readonly used: Use; readonly seconds: number
   /** Asked once more only so that the question after it has its answer: it counts in the money, and nowhere else. */
   readonly repeat?: true

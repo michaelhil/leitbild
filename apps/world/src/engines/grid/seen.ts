@@ -1,6 +1,7 @@
 // What the panel of a grid shows, worked out from what its role sees of the components in the grid: no page in it.
 import { type Data, type Named, timeInWords } from '@leitbild/scenario'
 import type { PanelGiven } from '../../views/panel.ts'
+import { countInWords } from '../../views/scenario/followers.ts'
 import { definitionOf } from '../../views/scenario/shown.ts'
 import { inWords, visualOf } from '../../views/visuals.ts'
 
@@ -17,7 +18,8 @@ export type Row = { readonly name: string; readonly label: string; readonly says
 export const alarmsInWords = (all: All, grid: string): string => {
   const open = (all.get(`${grid}/alarms`)?.contains ?? []).map(name => all.get(name)?.variables ?? {}).filter(is => is.standing === true || is.acknowledged === false)
   const unseen = open.filter(is => is.acknowledged === false).length
-  return `Alarms: ${open.length} open${unseen > 0 ? `, ${unseen} not acknowledged` : ''}`
+  const stand = open.filter(is => is.standing === true).length
+  return `Alarms: ${countInWords(stand, open.length - stand, unseen)}`
 }
 
 const numberIn = (held: Held | undefined, name: string): number => { const x = held?.variables?.[name]; return typeof x === 'number' ? x : 0 }
