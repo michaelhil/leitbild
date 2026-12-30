@@ -274,6 +274,31 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1, lamps: [] })
 })
 
+test('driven by keys, a lever full over or at rest, the loader spills nothing on its way and fills the truck with two buckets', async () => {
+  const { seen, take, does, pass, lets } = await begin()
+  for (const machine of ['loader', 'truck']) await take(machine)
+  const keys = async (go: number, turn: number, seconds: number): Promise<void> => { await does('loader', 'move the levers', { go, turn }); await pass(seconds) }
+  const drive = async (to: Pick<Place, 'lon' | 'lat'>, near: number, fast: number): Promise<void> => {
+    for (let i = 0; ; i++) {
+      const now = await seen('/loader'), at = now.at as Place, left = between(at, to)
+      if (left <= near) break
+      expect(i).toBeLessThan(300)
+      const way = Math.atan2(-(to.lon - at.lon) * Math.cos(at.lat * Math.PI / 180), to.lat - at.lat) * 180 / Math.PI, off = ((way - at.turn - (now.bend as number)) % 360 + 540) % 360 - 180
+      await keys((now.speed as number) < (left < near + 4 ? Math.min(4, fast) : fast) ? 1 : 0, off > 5 ? 1 : off < -5 ? -1 : 0, 0.2)
+    }
+    await keys(0, 0, 2.5)
+  }
+  for (const round of [0, 1]) {
+    if (round > 0) { await keys(-1, 0, 4); await keys(0, 0, 2.5); await drive(ROUND, 3, 8); await drive(HEAP, 15, 8) }
+    await lets('loader', 'dig'); const dug = (await seen('/loader')).load as number
+    expect(dug).toBeGreaterThan(6)
+    await keys(-1, 0, 6); await keys(0, 0, 2.5); await drive(BESIDE[round]!, 2.2, 7); await drive(TRUCK, 9.5, 4)
+    expect((await seen('/loader')).load as number).toBeGreaterThan(dug - 0.2)
+    await lets('loader', 'empty')
+  }
+  expect((await seen('/truck')).load as number).toBeGreaterThan(12)
+}, 60_000)
+
 test('a loader driven up until its bucket touches the truck backs off before it lifts, and the truck gets the stone', async () => {
   const { seen, take, does, pass, drive, back, lets } = await begin()
   for (const machine of ['loader', 'truck']) await take(machine)

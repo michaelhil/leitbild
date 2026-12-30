@@ -21,15 +21,21 @@ export const EMPTY = 0.05, LOADED = 0.3
 /** Metres the cutting edge may be short of the truck's body for `empty` to go for the truck; how far short of it the arms can go up;
  *  how far in over it the edge tips; and the tonnes in the bucket at which it has bitten. */
 const REACHES = 12, CLEAR = 2, OVER = 0.9, BITES = 0.2
+/** Tonnes above which a bucket is heaped over its rim, and would lose the excess before the loader's own wheels at its first stop; and
+ *  how far the lever tips it to shed that where it was dug. */
+const HEAPED = 8, SHEDS = 0.25
 
 const PARTS: Readonly<Record<Kind, Readonly<Record<Doing['what'], Readonly<Record<string, (now: Now) => Does>>>>>> = {
   loader: {
     digs: {
       // the bucket flat on the ground and into the heap, harder once it bites, until the heap holds it; then the switch that carries:
-      // the laws' own driver pushes on while the bucket rolls back in the stone, and lifts it to where it is carried
+      // the laws' own driver pushes on while the bucket rolls back in the stone, and lifts it to where it is carried; a heaped bucket is
+      // tipped a little and rolled back, so that the excess stays at the heap
       begins: now => (now.q.edge! < 0.08 && Math.abs(now.q.angle!) < 2 ? { next: 'in' } : thrown('return-to-dig', now, 20, 'in')),
       in: ({ q, t }) => ((t > 3 && q.load! > BITES && q.speed! < 0.3) || t > 14 ? { next: 'carry' } : { levers: { go: q.load! > BITES ? 1 : 0.4 } }),
-      carry: now => thrown('carry', now, 20, DONE, now.q.speed! < 0.3),
+      carry: now => thrown('carry', now, 20, now.q.load! > HEAPED ? 'sheds' : DONE, now.q.speed! < 0.3),
+      sheds: ({ q, t }) => (q.load! <= HEAPED || t > 5 ? { next: 'again' } : { levers: { tilt: -SHEDS } }),
+      again: ({ q, t }) => (q.angle! > 44 || t > 6 ? { next: DONE } : { levers: { tilt: 1 } }),
     },
     empties: {
       // off a truck that stands too near for the arms to go up before it; arms up; where a truck stands before it, in over its side; tip;
