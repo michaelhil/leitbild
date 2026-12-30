@@ -53,7 +53,8 @@ type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string 
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
 type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number> }
 
-const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
+const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
+const EARLIER = 'This session was kept by an earlier version of the quarry engine and cannot go on: start the scenario anew'
 const orRefuse = <T extends object>(does: () => T): T | Refusal => {
   try { return does() }
   catch (fault) { return no((fault as Error).message, 'Send what is missing, or take that component out.') }
@@ -172,6 +173,9 @@ export const engine: EngineCode = async started => {
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
     }
   }
+  // What a kept session is of stays as it was: where the definitions of its machines have not got what this engine tells, an earlier one kept it.
+  // Where a machine stands is told of every component.
+  if (kept && KINDS.some(kind => Object.entries(toldOf1(kind)).some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && started.component(name)?.sorts[variable] === undefined)))) return no(EARLIER)
   /** The machines as the law of a task reads them. */
   const heard = (taken: Record<Kind, boolean>): Named<MachineState> => Object.fromEntries(KINDS.map(kind => {
     const sat = parts[kind], q = readings(kind), at = quarry.onEarth(quarry[kind].run.place!())

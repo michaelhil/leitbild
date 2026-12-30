@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkData, checkEngine, type Data, type Definition, type EngineCode, type Line, type Named, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, definitionsInMemory, type EngineCode, isRefusal, type Line, type Named, type Seen, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../../../plugins/shared-place/task.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
@@ -446,3 +446,31 @@ test('the lamps of both machines are of six names, and a seventh is refused by t
     expect(checkData(lamps, ['head', 'horn']).faults?.map(({ why }) => why)).toEqual([expect.stringContaining('"horn" is none of "head"')])
   }
 })
+
+test.each([['goes to', 'quarry/wheel-loader'], ['came to', 'quarry/stone-work']] as const)('a session that rested with an earlier version of this engine, without "%s" of %s, says so when it is woken, and one of this version goes on', async (LATER, of) => {
+  const by = 'person desk', now = (await definitions.read(of))!, names = [...definitions.names('')]
+  // The earlier version: its definition has not got the variable, and the engine does not tell it. What a session is of stays as it was.
+  const { [LATER]: _, ...variables } = now.variables!, earlier: Definition = { ...now, name: of, variables }
+  const without = <T>(gave: T): T => JSON.parse(JSON.stringify(gave, (name, x) => (name === LATER ? undefined : x))) as T
+  const before: EngineCode = async read => {
+    const engine = await quarry(read)
+    return isRefusal(engine) ? engine : { ...engine, compute: async (to, seen) => without(await engine.compute(to, seen)) }
+  }
+  const all = await Promise.all(names.map(async name => ({ ...(await definitions.read(name))!, name: name.split('#')[0]! })))
+  const woken = async (isEarlier: boolean) => {
+    const held = definitionsInMemory(all.map(one => (isEarlier && one.name === of ? earlier : one)))
+    const first = await startSession({ definitions: held, code: isEarlier ? { ...code, quarry: before } : code, files, name: 'one', by, scenario: 'halden-quarry' })
+    if (first.session === undefined) throw new Error(JSON.stringify(first.answer))
+    await first.session.request(by, { component: '/desk', action: 'take' })
+    await first.session.pass(5)
+    await first.session.rest()
+    if (isEarlier) await held.write({ ...now, name: of })
+    const { answer, session } = await startSession({ definitions: held, code, files, name: 'one', by, scenario: 'session/one' })
+    if (session === undefined) throw new Error(JSON.stringify(answer))
+    // What the page reads to say it at the top, with the button that starts the scenario again.
+    expect((await session.look(by, { from: '/desk', component: '/' }) as { readonly seen: Seen }).seen.session?.['goes on']).toBe(isEarlier ? false : undefined)
+    return (answer as { readonly faults?: readonly { readonly component: string; readonly why: string }[] }).faults ?? []
+  }
+  expect(await woken(false)).toEqual([])
+  expect(await woken(true)).toEqual([{ component: '/work', why: expect.stringMatching(/^this engine stands since .*: This session was kept by an earlier version of the quarry engine and cannot go on: start the scenario anew$/) }])
+}, 60_000)
