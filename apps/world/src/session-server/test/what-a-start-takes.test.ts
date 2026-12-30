@@ -19,7 +19,8 @@ test('until a scenario was started its figure is read from what is in it: small 
   expect((await inside('horten-moss-ferry')).components).toBeGreaterThan(5)
   for (const small of ['horten-moss-ferry', 'halden-quarry', 'two-trains-one-track', 'fire-desk']) expect([small, await mb(small) < 120]).toEqual([small, true])
   expect(await mb('lfr-01')).toBeGreaterThan(200)
-  expect(await mb('halden-emergency')).toBeGreaterThan(600)
+  // The most one with a town's roads was seen to take is 725, and a server with nothing on it, at 140, starts it; a second one beside it does not fit.
+  for (const town of ['halden-emergency', 'ports-emergency']) { expect(await mb(town)).toBeGreaterThan(725); expect(140 + await mb(town)).toBeLessThan(SERVER_LIMITS.memory / 1e6) }
   // Beside another of the same scenario the roads are there already, and what any start brings; what no engine holds for all sessions counts.
   const again = async (scenario: string): Promise<number> => await figure(scenario, true) / 1e6
   expect(await mb('halden-emergency') - await again('halden-emergency')).toBeGreaterThanOrEqual(500)
