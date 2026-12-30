@@ -17,7 +17,8 @@ export type Order = {
   readonly leads: readonly Panel[]
   /** Those of the roles this agent has. */
   readonly roles: readonly Panel[]
-  /** Those that came last while the page was open, the newest first: a procedure that was opened. */
+  /** Those that came last while the page was open, the newest first: a procedure that was opened. The seat of somebody else, as the crew of a unit
+   *  that has just arrived, is none: it would stand over what this agent has chosen. */
   readonly latest: readonly Panel[]
   readonly rest: readonly Panel[]
   readonly folded: readonly Lot[]
@@ -40,7 +41,7 @@ const lotOf = (code: string, panels: readonly Panel[], all: ReadonlyMap<string, 
 export const orderOf = (stand: readonly Panel[], has: ReadonlySet<string>, came: readonly string[], all: ReadonlyMap<string, Held>, definitions: Definitions): Order => {
   const asks = stand.filter(({ visual }) => isAsking(visual)), own = stand.filter(panel => !asks.includes(panel))
   const leads = own.filter(panel => leadsMe(panel, has, all)), roles = own.filter(panel => !leads.includes(panel) && [...has].some(role => isPanelOf(panel, role)))
-  const latest = came.flatMap(name => own.find(panel => panel.held.name === name && !leads.includes(panel) && !roles.includes(panel)) ?? []).slice(0, LATEST)
+  const latest = came.flatMap(name => own.find(panel => panel.held.name === name && panel.held.role === undefined && !leads.includes(panel) && !roles.includes(panel)) ?? []).slice(0, LATEST)
   const lots = new Map<string, Panel[]>(), others = own.filter(panel => ![...leads, ...roles, ...latest].includes(panel))
   for (const panel of others) { const code = String(panel.visual.code ?? panel.definition.name); lots.set(code, [...lots.get(code) ?? [], panel]) }
   return {

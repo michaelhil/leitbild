@@ -92,6 +92,9 @@ test('the guide of this agent, its roles and what was opened last stand first, a
   expect(lead.folded.map(({ title, each }) => [title, each.map(({ label }) => label)])).toEqual([['Unit', ['Engine 1', 'Engine 2', 'Engine 3', 'Engine 4']]])
   const crew = orderOf(own, new Set(['/unit-1/crew']), [], all, definitions)
   expect([names(crew.leads), names(crew.roles), crew.folded]).toEqual([['/other/card'], ['/unit-1/crew'], []])
+  // A unit that has just arrived brings the seat of its crew, which is no thing to look at first.
+  const seats = own.map((panel): Panel => (panel.held.of === 't/crew' ? { ...panel, held: { ...panel.held, role: { for: ['person'] } } as Held } : panel)), arrived = orderOf(seats, new Set(['/lead']), ['/unit-4/crew'], all, definitions)
+  expect([names(arrived.latest), arrived.folded[0]?.each.length]).toEqual([[], 4])
 })
 
 test('what changed is said with labels, and the words of an engine and of the session stay', () => {
