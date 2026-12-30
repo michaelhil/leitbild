@@ -253,13 +253,13 @@ test('presses go out one after the other, and the lines say what was not done fi
   expect(asked).toHaveLength(2)
 })
 
-test('the instructor\'s window lists all 58 events in their six groups, requests the action of each, and says what the unit answered', async () => {
+test('the instructor\'s window lists all 60 events in their six groups, requests the action of each, and says what the unit answered', async () => {
   expect(EVENT_GROUPS.map(({ title }) => title)).toEqual(Object.values(lfrEventGroups))
-  expect(EVENT_GROUPS.map(({ rows }) => rows.length)).toEqual([9, 13, 2, 2, 6, 2])
+  expect(EVENT_GROUPS.map(({ rows }) => rows.length)).toEqual([11, 13, 2, 2, 6, 2])
   const faults = EVENT_GROUPS.flatMap(({ rows }) => rows.map(({ event }) => event.id)), backs = EVENT_GROUPS.flatMap(({ rows }) => rows.flatMap(({ back }) => back?.id ?? []))
   expect(faults).toEqual(lfrEvents.filter(event => 'group' in event).map(({ id }) => id))
   expect([...new Set([...faults, ...backs])].sort()).toEqual(lfrEvents.map(({ id }) => id).sort())
-  expect([lfrEvents.length, faults.length, new Set(backs).size]).toEqual([58, 34, 24])
+  expect([lfrEvents.length, faults.length, new Set(backs).size]).toEqual([60, 36, 24])
 
   const one = await running(), page = await pageOf(one), events = page.all.get(EVENTS)!
   expect([...events['may be requested'] ?? []].sort()).toEqual(lfrEvents.map(({ id }) => id).sort())

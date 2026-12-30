@@ -15,8 +15,13 @@ export const oxygenSchema = z.object({
   passingG: amount,
   /** The error of each sensor, mV. */
   driftMv: z.array(z.number()).length(4),
+  /** Since hydrogen last went through the lead, s; no more than the reading shows. */
+  hydrogenOffS: amount,
 }).strict()
 export type LeadOxygen = z.infer<typeof oxygenSchema>
+
+/** The hours it reads when hydrogen was sent through the lead longer ago, or never. */
+const mostHydrogenOffS = 99 * 3_600
 
 /** Of all lead: the goal in grams. */
 export const goalG = valueOf('leadMassKg') * 1_000 * valueOf('oxygenGoalPercent') / 100
@@ -32,7 +37,7 @@ const caughtEachTurn = 0.002
 /** One factor of ten in the oxygen is 69 mV at 420 °C. */
 const mvPerTen = 68.8
 
-export const startOxygen = (): LeadOxygen => ({ dissolvedG: goalG, slagG: 0, coreSlagG: 0, wallsG: 1_000 * valueOf('wallSlagKg') * oxygenInOxide, bedsG: 1_000 * valueOf('doserBedsKg'), dosersOn: false, passingG: goalG, driftMv: [0, 0, 0, 0] })
+export const startOxygen = (): LeadOxygen => ({ dissolvedG: goalG, slagG: 0, coreSlagG: 0, wallsG: 1_000 * valueOf('wallSlagKg') * oxygenInOxide, bedsG: 1_000 * valueOf('doserBedsKg'), dosersOn: false, passingG: goalG, driftMv: [0, 0, 0, 0], hydrogenOffS: mostHydrogenOffS })
 
 /** The four sensors as they show it, in percent of the goal: more oxygen gives less voltage. */
 export const sensorsPercent = ({ passingG, driftMv }: LeadOxygen): number[] => driftMv.map(mv => 100 * passingG / goalG * 10 ** (-mv / mvPerTen))
@@ -68,5 +73,6 @@ export const stepOxygen = (from: LeadOxygen, task: OxygenTask, seconds: number):
   return {
     dissolvedG: next, slagG: slagG + seconds * (fallsOut - goesBack - caught), coreSlagG: coreSlagG + seconds * (caught + loosened - coreGoesBack), wallsG: wallsG - seconds * loosened, bedsG: bedsG - seconds * dose, dosersOn,
     passingG: from.passingG + (next - from.passingG) * seconds / (turnS + seconds), driftMv: [task.driftMv, ...from.driftMv.slice(1)],
+    hydrogenOffS: task.hydrogen ? 0 : Math.min(mostHydrogenOffS, from.hydrogenOffS + seconds),
   }
 }

@@ -30,7 +30,7 @@ test.skipIf(unread !== undefined)(`the written files are what the tool writes fr
   const { definitions: made, counted } = definitionsOf(await pagesIn(wiki!))
   for (const one of made) expect(await Bun.file(join(FOLDER, `${one.name}.json`)).text()).toBe(written(one))
   expect(readdirSync(join(FOLDER, SHELF)).sort()).toEqual(made.slice(0, -1).map(one => `${last(one.name)}.json`).sort())
-  expect([made.length - 1, counted.steps, counted.ways, counted.stops.length, counted.others, counted.read.size, counted.judged]).toEqual([7, 48, 140, 8, 19, 106, 0])
+  expect([made.length - 1, counted.steps, counted.ways, counted.stops.length, counted.others, counted.read.size, counted.judged]).toEqual([7, 48, 140, 8, 19, 108, 0])
 })
 
 test.skipIf(unread !== undefined)(`every basis a step names stands under it as its reason, and what no step names stands with the procedure${unread === undefined ? '' : ` (not checked: ${unread})`}`, async () => {
@@ -122,7 +122,7 @@ test('seven procedures with 48 steps and 139 ways; every reading is a variable o
   }
   expect(wrong).toEqual([])
   expect(counted).toEqual({ steps: 48, ways: 140, checked: 48, checks: 167, others: 19 })
-  expect(read.size).toBe(106)
+  expect(read.size).toBe(108)
   // What a page ends with "stop here" is an end of the procedure, and its label says that it is no good one.
   expect(stops).toEqual([
     'lfr01-trip/check-rods: Power above the limit: stop here', 'lfr01-trip/check-heat: Feedwater flows, and the lead does not cool in 15 minutes: stop here',

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import type { UnitSave } from '../src/engines/lead-plant/laws/sim/saves.ts'
 import { keptStart, thirdDayFile } from '../src/engines/lead-plant/laws/sim/starts.ts'
 import { lfrControls, whoSet, type NumberControl } from '../src/engines/lead-plant/laws/model.ts'
+import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { factsNow } from '../src/engines/lead-plant/laws/list.ts'
 import type { VariablePath } from '../src/engines/lead-plant/laws/plant-kit.ts'
 import { leadStates } from '../src/engines/lead-plant/laws/plant/after-trip.ts'
@@ -382,3 +383,14 @@ test('the short tag beside an alarm says hot where it is hot and cold where it i
   const tagOf = (rule: string): string | undefined => tags.get(processPlantIcLifecycleIdFor('alarm', rule as never, 'alarm' as never))
   expect([tagOf('alarm-hot-soon'), tagOf('alarm-cold-soon'), tagOf('alarm-heating-up'), tagOf('alarm-dampers-link')]).toEqual(['NEAR HOT · ALM', 'NEAR COLD · ALM', 'HI · ALM', 'OPENED BY HEAT & NOT STUCK · ALM'])
 })
+
+test('at power with two or more lead pumps off the procedure after a trip is at hand, whether or not the reactor has tripped by itself; with one off none is', () => {
+  const one = operate()
+  one.run(5); one.order('LP1.run', false); one.run(30)
+  expect(one.is('CORE.tripOrder')).toBe(false); expect(one.procedure()).toBeUndefined()
+  const all = operate(), named = new Set<string | undefined>()
+  all.run(5); for (const { path, value } of eventOrders(path => all.is(path), 'all-lead-pumps-stop', '')) all.order(path, value)
+  // From the second in which they are off on, and on through the trip: the name does not change under the hand of the person who opens it.
+  all.run(1); all.run(120, () => named.add(all.procedure()))
+  expect(all.is('CORE.tripOrder')).toBe(true); expect([...named]).toEqual(['LFR01-TRIP'])
+}, 60_000)

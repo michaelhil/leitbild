@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-START Start up again" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with 30 MW on the grid. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with the generator at 30 MW. The plant uses about 2 MW of that itself, and the grid gets the rest. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -831,15 +831,20 @@
           "Generator — 12 TO 18 MW.",
           "Core outlet, higher — 545 TO 555°C."
         ],
-        "otherwise": ["1. IF the turbine is on its way up, THEN wait.", "2. IF it still stands after half an hour, THEN read the alarms of water and steam."],
+        "otherwise": [
+          "1. IF the turbine is on its way up, THEN wait.",
+          "2. IF the alarm \"Turbine at speed, breaker open\" stands, THEN put \"Generator breaker\" on \"Automatic\".",
+          "3. IF it still stands after half an hour, THEN read the alarms of water and steam."
+        ],
         "because": [
-          "At the end of the start the turbine takes the steam by itself. It needs 10 minutes up to 3,000 turns a minute (our choice), goes on the grid, and takes up load by 5 % a minute (our choice): more than 12 MW 13 minutes after the lead was hot, and 15 MW after 15 (seen). The turbine comes back has the steps. 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
+          "At the end of the start the turbine takes the steam by itself. It needs 10 minutes up to 3,000 turns a minute (our choice), goes on the grid, and takes up load by 5 % a minute (our choice): more than 12 MW 13 minutes after the lead was hot, and 15 MW after 14 (seen from the kept third day). The turbine comes back has the steps. 15 MW is what a reactor trip sets the load asked for to, because that is about what the unit makes when a start ends. Asked for much less, the feedwater would take less than the reactor makes, and the cold pool would get hot: 495 °C with 5 MW asked for, and no alarm (seen)."
         ],
         "reads": {
           "list": [
             { "label": "Power of the generator", "variable": "tg.electric-power", "unit": "MW" },
             { "label": "Core outlet, the higher of A and B", "variable": "core.outlet-temperature", "unit": "K" },
-            { "label": "Speed of the turbine", "variable": "tg.speed", "unit": "rpm" }
+            { "label": "Speed of the turbine", "variable": "tg.speed", "unit": "rpm" },
+            { "label": "Turbine at speed, generator breaker open", "variable": "tg.waits-for-breaker" }
           ]
         }
       },
@@ -899,9 +904,9 @@
         }
       },
       "contains": {
-        "30-mw-on-the-grid": {
+        "generator-at-30-mw": {
           "of": "tools/procedure/way",
-          "parameters": { "number": 1, "label": "30 MW on the grid", "ends": true },
+          "parameters": { "number": 1, "label": "Generator at 30 MW", "ends": true },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",

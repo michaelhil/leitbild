@@ -145,12 +145,12 @@ const silentThermometers: Readonly<Record<SilentThermometer, readonly [silent: s
 }
 const isSilent = (event: LfrEventId): event is SilentThermometer => event in silentThermometers
 /** Events that are one order each; the lead pumps are found first. */
-const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'steam-valve-sticks' | 'steam-valve-free' | 'lead-pump-stops' | 'lead-pump-seizes' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed'>, Order>> = {
+const oneOrder: Readonly<Record<Exclude<LfrEventId, 'tube-leaks' | 'steam-valve-sticks' | 'steam-valve-free' | 'lead-pump-stops' | 'lead-pump-seizes' | 'all-lead-pumps-stop' | 'all-power-lost' | 'diesels-back' | WrongThermometer | SilentThermometer | 'outlet-thermometer-changed' | 'inlet-thermometer-changed' | 'sea-pump-runs' | 'condensate-pump-runs'>, Order>> = {
   'outlet-a-back': order('CORE.outletASilent', false), 'outlet-b-back': order('CORE.outletBSilent', false), 'core-inlet-back': order('CORE.inletSilent', false), 'pool-bottom-back': order('COLD.bottomSilent', false),
   'turbine-trip': order('TG.trip', true),
   'top-heater-steam-lost': order('TOP.steamLost', true), 'top-heater-steam-back': order('TOP.steamLost', false),
   'sea-water-lost': order('COND.seaWaterLost', true), 'sea-water-back': order('COND.seaWaterLost', false),
-  'sea-pump-stops': order('SP.aFails', true), 'sea-pump-runs': order('SP.aFails', false), 'condensate-pump-stops': order('CP.oneFails', true), 'condensate-pump-runs': order('CP.oneFails', false), 'make-up-pump-fails': order('COND.makeUpPumpFails', true), 'make-up-pump-runs': order('COND.makeUpPumpFails', false),
+  'sea-pump-stops': order('SP.aFails', true), 'sea-pump-b-stops': order('SP.bFails', true), 'condensate-pump-stops': order('CP.oneFails', true), 'condensate-pump-2-stops': order('CP.twoFails', true), 'make-up-pump-fails': order('COND.makeUpPumpFails', true), 'make-up-pump-runs': order('COND.makeUpPumpFails', false),
   'feed-valve-sticks': order('SG1.feedValveSticks', true), 'feed-valve-free': order('SG1.feedValveSticks', false),
   'self-isolation-lost': order('SG1.staysOpen', true), 'self-isolation-back': order('SG1.staysOpen', false),
   'safety-valve-sticks': order('SG1.safetyValveSticks', true), 'safety-valve-shuts': order('SG1.safetyValveSticks', false),
@@ -206,6 +206,8 @@ export const eventOrders = (read: Read, event: LfrEventId, when: string): Readon
   }
   if (event === 'outlet-thermometer-changed') return ['CORE.outletAReadsLow', 'CORE.outletBReadsHigh', 'CORE.outletASilent', 'CORE.outletBSilent'].map(path => order(path, false))
   if (event === 'inlet-thermometer-changed') return ['CORE.inletReadsLow', 'COLD.bottomReadsHigh', 'CORE.inletSilent', 'COLD.bottomSilent'].map(path => order(path, false))
+  if (event === 'sea-pump-runs') return ['SP.aFails', 'SP.bFails'].map(path => order(path, false))
+  if (event === 'condensate-pump-runs') return ['CP.oneFails', 'CP.twoFails'].map(path => order(path, false))
   if (event === 'all-power-lost') return [order('GRID.lost', true), order('DGA.fails', true), order('DGB.fails', true)]
   if (event === 'diesels-back') return [order('DGA.fails', false), order('DGB.fails', false)]
   if (event !== 'lead-pump-stops' && event !== 'lead-pump-seizes' && event !== 'all-lead-pumps-stop') return [oneOrder[event]]

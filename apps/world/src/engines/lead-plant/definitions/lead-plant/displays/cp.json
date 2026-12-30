@@ -170,10 +170,18 @@
       "turns": {},
       "traced": true
       },
+      {
+      "label": "Pump 2 stands though it is wanted and its bus has power · Condensate pumps",
+      "quantity": "state",
+      "unit": "",
+      "ref": "cp.two-stands",
+      "turns": {},
+      "traced": true
+      },
       { "label": "Mean speed · Condensate pumps", "quantity": "rotational-speed", "unit": "rpm", "ref": "cp.speed as a number", "variable": "cp.speed" },
       { "label": "Flow · Condensate pumps", "quantity": "flow", "unit": "kg/s", "ref": "cp.flow" },
       { "label": "Pumps running · Condensate pumps", "quantity": "count", "unit": "1", "ref": "cp.running" },
-      { "label": "Minutes until condensate pump 1 can run again; 0: nobody is at it", "quantity": "count", "unit": "1", "ref": "cp.minutes-to-pump" },
+      { "label": "Minutes until the condensate pump can run again; 0: nobody is at it", "quantity": "count", "unit": "1", "ref": "cp.minutes-to-pump" },
       {
       "label": "State · Condensate pumps",
       "quantity": "state",

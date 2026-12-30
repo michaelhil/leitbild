@@ -11,10 +11,12 @@
     "sea-water-lost": { "means": "Sea water lost. The intake is blocked and both sea pumps stop. The condenser cannot take steam for long." },
     "sea-water-back": { "means": "Sea water back. The intake is clear and the sea pumps run again." },
     "sea-pump-stops": { "means": "Sea pump A stops. Its motor fails. Pump B runs on, and the condenser gets warmer. Both pumps always run: there is no third to start." },
-    "sea-pump-runs": { "means": "Sea pump A runs again. Its motor is sound again, and it runs if its bus has power." },
+    "sea-pump-b-stops": { "means": "Sea pump B stops. Its motor fails. Pump A runs on, and the condenser gets warmer. With both failed the condenser cannot take steam for long." },
+    "sea-pump-runs": { "means": "Sea pumps run again. The motors of both are sound again, and each runs if its bus has power." },
     "condensate-pump-stops": { "means": "Condensate pump 1 stops. Its motor fails. Pump 2, which stands in reserve, starts by itself if bus B has power." },
+    "condensate-pump-2-stops": { "means": "Condensate pump 2 stops. Its motor fails. While it stands in reserve nothing shows it. When pump 1 stops too, no condensate flows." },
     "condensate-pump-runs": {
-      "means": "Condensate pump 1 runs again. Its motor is sound again, and it runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on."
+      "means": "Condensate pumps can run again. The motors of both are sound again. Pump 1 runs if its bus has power. Pump 2 goes back to reserve once less than 38 kg/s flow: at full load both run on."
     },
     "make-up-pump-fails": {
       "means": "Make-up pump fails. Nothing shows it until the pump is wanted: when the plant has lost water and the condensate level is below 45 %, or when a person runs it by hand."

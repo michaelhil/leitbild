@@ -12,7 +12,9 @@ export const wayBack: ReadonlyArray<WayBack> = [
   { fault: 'top-heater-steam-lost', back: 'top-heater-steam-back', line: /feedwater (?:getting cold|colder)/iu, clearsInS: 1_200 },
   { fault: 'sea-water-lost', back: 'sea-water-back', line: /sea ?water|sea pump/iu },
   { fault: 'sea-pump-stops', back: 'sea-pump-runs', line: /sea pump A stopped/iu },
+  { fault: 'sea-pump-b-stops', back: 'sea-pump-runs', line: /sea pump B stopped/iu },
   { fault: 'condensate-pump-stops', back: 'condensate-pump-runs', line: /condensate pump 1 stopped/iu },
+  { fault: 'condensate-pump-2-stops', back: 'condensate-pump-runs', line: /condensate pump 2 does not run/iu, silent: 'it stands in reserve, and nothing shows it until it is wanted' },
   // Unseen until it is wanted: here a person asks for it.
   { fault: 'make-up-pump-fails', back: 'make-up-pump-runs', line: /make-up pump does not run/iu, before: unit => { unit.order('COND.makeUpAutomatic', false); unit.run(2); unit.order('COND.makeUpRun', true) }, after: unit => unit.order('COND.makeUpAutomatic', true) },
   // It stands where it was asked to be until it is asked to move. A trip asks it to shut; after one a person asks for half the feedwater.

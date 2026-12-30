@@ -8,9 +8,10 @@
     "flow": { "means": "Condensate flow.", "sort": "number", "unit": "kg/s" },
     "running": { "means": "Pumps running.", "sort": "number", "unit": "count" },
     "one-stands": { "means": "Pump 1 stands though its bus has power.", "sort": "true or false" },
-    "minutes-to-pump": { "means": "Minutes until condensate pump 1 can run again; 0: nobody is at it.", "sort": "number", "unit": "min" }
+    "two-stands": { "means": "Pump 2 stands though it is wanted and its bus has power.", "sort": "true or false" },
+    "minutes-to-pump": { "means": "Minutes until the condensate pump can run again; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
-  "actions": { "press mend pump": { "means": "Have condensate pump 1 mended: press the button." } },
+  "actions": { "press mend pump": { "means": "Have the condensate pump that stands mended: press the button." } },
   "visuals": {
     "text": {
       "shows": {
@@ -19,6 +20,7 @@
         "condensate flow": "flow",
         "running": "running",
         "one-stands": "one-stands",
+        "two-stands": "two-stands",
         "minutes-to-pump": "minutes-to-pump",
         "off": "running"
       },

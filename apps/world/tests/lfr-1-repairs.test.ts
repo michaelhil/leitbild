@@ -61,7 +61,7 @@ test('with nothing to read that asks for it nobody is sent, and the answer is th
     moistureMeter: /^Moisture in the gas is not above 100 ppm: nothing says that the meter is off$/u, steamValve: /^No steam valve that was told to shut stands open: nothing says that one sticks$/u,
     seal: /^Nitrogen in the gas is not above 300 ppm: nothing says that a seal leaks$/u,
     oxygenSensor: /^The four oxygen sensors agree: nothing says that one is off$/u, seaIntake: /^No sea pump stands while its bus has power: nothing says that the intake is blocked$/u,
-    seaPump: /^No sea pump stands while its bus has power: nothing says that a pump has failed$/u, condensatePump: /^Condensate pump 1 does not stand while its bus has power: nothing says that it has failed$/u,
+    seaPump: /^No sea pump stands while its bus has power: nothing says that a pump has failed$/u, condensatePump: /^No condensate pump that is wanted stands while its bus has power: nothing says that one has failed$/u,
     makeUpPump: /^The make-up pump does not stand while it is wanted: nothing says that it has failed$/u, makeUpTank: /^The tank of make-up water still holds (?:99|100) %\. It is filled at 80 % or less$/u,
     outletThermometer: /^Both thermometers at the core outlet give a reading, and they are no more than 5 °C apart: nothing says that one is wrong$/u,
     inletThermometer: /^The thermometers at the core inlet and at the bottom of the pool give a reading, and they are no more than 5 °C apart: nothing says that one is wrong$/u,
