@@ -43,10 +43,11 @@ test('a seat that is not taken yet is driven where it may request of the vehicle
   expect([says('/train-2/cab', 'rail/cab'), says('/battery/cab', 'rail/cab'), says('/driver', 'quarry/driver'), says('/train-1/cab', 'rail/unknown')]).toEqual([undefined, undefined, undefined, undefined])
 })
 
-test('a role that opens over a place looks down from the air: not from as high as a map opens, nor where somebody stands, nor where nothing moves', () => {
+test('a role that opens over a place looks down from the air: not from as high as a map opens, nor where nothing moves; one that says which way to look stands there', () => {
   const its = truck.name, over = (opens: object | null, more = [held('/truck', its, at)]) => insideFrom('/supervisor', new Map([{ ...held('/supervisor', 'quarry/supervisor'), parameters: opens === null ? {} : { opens } } as unknown as Held, ...more].map(each => [each.name, each])), definitions)
   expect(over({ ...at, up: 110 })).toEqual({ words: 'From the air', from: { role: '/supervisor' } })
-  for (const opens of [null, at, { ...at, up: 10_000 }, { ...at, up: 1.7, turn: 219 }]) expect(over(opens)).toBeUndefined()
+  for (const opens of [null, at, { ...at, up: 10_000 }]) expect(over(opens)).toBeUndefined()
+  expect(over({ ...at, up: 1.7, turn: 219 })).toEqual({ words: 'From where you stand', from: { role: '/supervisor' } })
   expect(over({ ...at, up: 110 }, [])).toBeUndefined()
 })
 

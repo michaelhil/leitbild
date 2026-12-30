@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
+  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords, scenarioOf } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Inside, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import Find from '../Find.svelte'
   import type { Reach } from '../panel.ts'
@@ -221,7 +221,7 @@
       // The first telling is what the role sees, and not what came.
       if (one !== undefined && now.came.length > 0) came = [...now.came, ...came.filter(name => !now.came.includes(name))].slice(0, 50)
       // A role that is no longer this agent's: it was let go, it left, or the session has ended.
-      if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; readdress(); void list() }
+      if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; seatGone(from); readdress(); void list() }
       draws.told()
     }, undefined, true)
     if ('done' in answer) return said = answer
@@ -260,11 +260,20 @@
     begun = true
   }
   const take = async (role: string, opens = true): Promise<Answer> => { gone = undefined; const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
+  /** The picture this page had shown last, and by whose eyes. */
+  let picture: Inside | undefined
+  const looksOut = $derived(inside === undefined ? undefined : (from: Inside): void => { picture = from; inside(from) })
+  /** The role is this agent's no more: a picture from it would stand still, so it goes on from another role that sees the same vehicle. */
+  const seatGone = (role: string): void => {
+    if (picture?.role !== role) return
+    const vehicle = picture.component ?? scenarioOf(role) ?? '', next = insideOf(vehicle, watches.map(({ from }) => from), seesIt(vehicle) || undefined, all, definitions)
+    if (next !== undefined) looksOut?.(next.from)
+  }
   /** Takes a seat in a vehicle and, once this agent has it, looks out from it. */
-  const drive = async (role: string): Promise<void> => { if ((await take(role)).done) inside?.({ role }) }
+  const drive = async (role: string): Promise<void> => { if ((await take(role)).done) looksOut?.({ role }) }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
-    if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
+    if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); seatGone(role); readdress() }
     said = answer
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
@@ -381,7 +390,7 @@
     <!-- What led through it leads nowhere where it cannot go on, and nothing is answered there. -->
     {#if goesOn && order.asks.length > 0}<div class="asking-panels" bind:this={asksAt} tabindex="-1">{#each order.asks as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} />{/each}</div>{/if}
     {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} inside={looksOut}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -393,7 +402,7 @@
       <section aria-label="Roles">
         <h2>Roles</h2>
         {#snippet listed(some: readonly Role[])}<Roles roles={some} {definitions} has={hasRole} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut}
-          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} {inside} seat={role => (void told, inside === undefined ? undefined : seatIn(role, all, definitions))} {drive} />{/snippet}
+          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} inside={looksOut} seat={role => (void told, inside === undefined ? undefined : seatIn(role, all, definitions))} {drive} />{/snippet}
         {#if folds}{@render listed(roles.filter(({ name }) => hasRole(name)))}<details ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>The others <span class="quiet">{roles.length - watches.length}</span></summary>{@render listed(roles.filter(({ name }) => !hasRole(name)))}</details>
         {:else}{@render listed(roles)}{/if}
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}

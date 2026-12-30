@@ -31,10 +31,10 @@ const HIGHEST = 900
 const fromTheAir = (role: string, all: ReadonlyMap<string, Held>, definitions: ReadonlyMap<string, Definition>): Offer | undefined => {
   const held = all.get(role), visual = visual3d(definitionOf(held, definitions)), opens: unknown = held === undefined || visual === undefined ? undefined : followed(visual, held).opens
   const { up, turn } = (isLonLat(opens) ? opens : {}) as { readonly up?: unknown; readonly turn?: unknown }
-  if (typeof up !== 'number' || up > HIGHEST || typeof turn === 'number') return undefined
-  return [...all.values()].some(one => isVehicle(one, definitionOf(one, definitions))) ? { words: 'From the air', from: { role } } : undefined
+  if (typeof up !== 'number' || up > HIGHEST) return undefined
+  return [...all.values()].some(one => isVehicle(one, definitionOf(one, definitions))) ? { words: typeof turn === 'number' ? 'From where you stand' : 'From the air', from: { role } } : undefined
 }
-/** The same from one role this agent has: where that is itself a seat in a vehicle, or looks down from the air. */
+/** The same from one role this agent has: where that is itself a seat in a vehicle, looks down from the air, or stands somewhere and looks about. */
 export const insideFrom = (role: string, all: ReadonlyMap<string, Held>, definitions: ReadonlyMap<string, Definition>): Offer | undefined =>
   insideOf(scenarioOf(role) ?? '', [role], undefined, all, definitions) ?? fromTheAir(role, all, definitions)
 /** What the button says that takes a role and opens the picture from it at once: only at a seat in a vehicle. What it is in may not be seen before the
