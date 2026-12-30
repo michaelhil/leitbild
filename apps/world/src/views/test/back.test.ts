@@ -46,7 +46,8 @@ test('on a real session the page offers the way forward where it was set back, s
   hears()
   const { default: GoBack } = await import('../scenario/GoBack.svelte') as unknown as { default: Parameters<typeof render>[0] }
   const page = (): string => render(GoBack, { props: { goes, time: watch.time, date: undefined, does: async () => undefined } as never }).body.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-  const passes = async (seconds: number): Promise<void> => { await running.pass(seconds); real += seconds; const { time = 0 } = seenOf(await session.look('/desk', { component: '/' })); await comes(() => Math.abs(watch.time - time) < 0.001) }
+  // The clock on the wall runs along with the time, a second at a time at most: the page is told things while the time passes, and not only after it.
+  const passes = async (seconds: number): Promise<void> => { for (let left = Math.round(seconds * 10); left > 0; left -= 10) { const some = Math.min(left, 10) / 10; await running.pass(some); real += some } const { time = 0 } = seenOf(await session.look('/desk', { component: '/' })); await comes(() => Math.abs(watch.time - time) < 0.001) }
   const goesTo = async (time: number): Promise<void> => { expect(await session.request('/desk', '/', 'set', { of: `session/${name}/time ${time}` })).toMatchObject({ done: true }); await comes(() => Math.abs(watch.time - time) < 1) }
   try {
     for (const speed of [60, 1]) {
