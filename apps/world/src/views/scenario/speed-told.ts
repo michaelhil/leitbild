@@ -1,6 +1,8 @@
 // Hears that the speed of the session was set by somebody else. A role that does not see "/" is told the time and never the speed: only a look at
 // "/" says that. So the page watches how the time it is told passes on the clock on the wall, and looks again as soon as that cannot be the
 // speed it knows. A line that says it was set does the same at once. No page and no session in it.
+// And how fast the time really passes, by the same two clocks: the server says only how fast its last turn ran, a quarter of a second of it, and
+// nothing of what is lost between two turns.
 import type { Line } from '@leitbild/scenario'
 import { GO_ON } from './going-on.ts'
 
@@ -42,5 +44,28 @@ export const hearsSpeed = (): ((now: Heard) => boolean) => {
     }
     if (seconds >= WINDOW) from = { time, real }
     return false
+  }
+}
+
+/** So many seconds without another time being told, and the clock on the page stands: then no speed is said beside it. */
+export const STANDS = 1
+/** Called as `hearsSpeed` is: how fast the time really passed over about the last ten seconds, in the figure a person is shown. Undefined where that is
+ *  the speed that was set, but for the share an engine may be behind; until ten seconds were heard since that speed was set or the time was; and while
+ *  the clock stands, whatever stopped it. */
+export const heardSpeed = (): ((now: Omit<Heard, 'lines'>) => number | undefined) => {
+  let told: { readonly time: number; readonly real: number }[] = [], known: number | undefined
+  return ({ time, real, speed, isSilent }) => {
+    const last = told.at(-1)
+    // It was set back or forward, or was not listened to: what passed before says nothing of now.
+    const isElsewhere = last !== undefined && (time < last.time || real - last.real > WINDOW + LONGEST || time - last.time > (speed ?? 0) * (real - last.real + LATE) + 1)
+    if (speed !== known || isElsewhere) known = speed, told = []
+    if (isSilent || speed === undefined || speed === 0) { told = []; return undefined }
+    if (time !== told.at(-1)?.time) told.push({ time, real })
+    // The oldest kept is the last one that is ten seconds old or more.
+    while (told.length > 2 && real - told[1]!.real >= WINDOW) told.shift()
+    const from = told[0]!, to = told.at(-1)!, seconds = to.real - from.real
+    if (seconds < WINDOW - LATE || real - to.real >= STANDS) return undefined
+    const runs = (to.time - from.time) / seconds
+    return runs >= speed * (1 - SHARE) ? undefined : runs >= 10 ? Math.round(runs) : Math.round(runs * 10) / 10
   }
 }

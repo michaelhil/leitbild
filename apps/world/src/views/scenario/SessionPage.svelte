@@ -40,7 +40,7 @@
   import { type Onto, isGoalOf, senderOf } from './pointing.ts'
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
-  import { hearsSpeed } from './speed-told.ts'
+  import { STANDS, hearsSpeed, heardSpeed } from './speed-told.ts'
   import { type First, type Panel, type ToChange, aboutIn, brokenIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
@@ -96,7 +96,7 @@
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
-  const clock = $derived((void told, speedFrom(watches))), isSlower = $derived((top?.['runs at'] ?? Infinity) < (top?.speed ?? 0)), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
+  const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
   /** An engine would not begin from what was kept: the server tells it to every role. Then no speed is offered, and what is left is to start anew. */
   const goesOn = $derived(top?.['goes on'] !== false)
   $effect(() => { if (!goesOn) untrack(() => { toFront(COLUMN) }) })
@@ -346,6 +346,12 @@
     const speed = top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)
     if (isOtherSpeed({ time, real: Date.now() / 1000, speed, lines, isSilent: watches.length === 0 || broken !== undefined || document.hidden })) untrack(() => { looks += 1 })
   })
+  /** How fast the time really passes, by the page's own clock; undefined where that is the speed that was set. */
+  let runs = $state<number>()
+  const heard = heardSpeed()
+  $effect(() => { void told; void seconds; runs = heard({ time, real: Date.now() / 1000, speed: top?.speed, isSilent: watches.length === 0 || broken !== undefined || document.hidden }) })
+  // Where the clock stops, by whatever it is, nothing more may be told: the speed goes by itself.
+  $effect(() => { void time; const once = setTimeout(() => { runs = undefined }, STANDS * 1_000); return () => clearTimeout(once) })
   $effect(() => { const every = setInterval(() => { looks += 1 }, LOOKS_AGAIN); return () => clearInterval(every) })
   const isOtherGoal = hearsGoal()
   // The speed is set right after the time was reached: a look that comes between the two still says the one before, so one more follows.
@@ -385,10 +391,11 @@
       {:else if top !== undefined}<span class="quiet">{top.speed === 0 ? 'stands' : `× ${top.speed}`}</span>{/if}
     </header>
     {#if !goesOn}<CannotGoOn {client} {scenario} {goes} />{:else}
-    <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
+    <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={runs ?? top?.speed} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
-    {#if isSlower || (goesOn && setsSpeed)}<p class="quiet">{isSlower ? `It runs at × ${top?.['runs at']}: the engines compute no faster.` : '\u00a0'}</p>{/if}
+    <!-- Its line stands also while there is nothing to say: what lies below does not move under the hand. -->
+    {#if runs !== undefined || (goesOn && setsSpeed)}<p class="quiet">{runs === undefined ? '\u00a0' : `It runs at × ${runs}.`}</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} {undoes} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken)} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} near={audible(watches, all, definitions)} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
