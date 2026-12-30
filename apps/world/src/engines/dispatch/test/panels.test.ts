@@ -138,7 +138,7 @@ test('"now" is refused from more urgent work, on the way and once the unit is th
   await refused('/calls/routine', /more urgent/)
   for (let time = 0; time < 600 && (await look('/truck')).seen?.variables?.does !== 'on-task'; time += 10) await session.pass(10)
   expect((await look('/truck')).seen?.variables?.does).toBe('on-task')
-  await refused('/calls/routine', /recall it or move it/)
+  await refused('/calls/routine', /Truck works at Tank \(.+\), and that is more urgent than Kitchen/)
   const [after, now] = await ways('/calls/other')
   expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'order', with: after!.sent as Named<Data>, tried: true })).toMatchObject({ done: true })
   expect(await act('/truck', 'order', now!.sent)).toMatchObject({ done: true })

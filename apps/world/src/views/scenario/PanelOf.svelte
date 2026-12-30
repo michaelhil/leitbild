@@ -1,6 +1,7 @@
 <script lang="ts">
   import { type Answer, timeInWords } from '@leitbild/scenario'
   import { asSentence, saidBy } from '@leitbild/view'
+  import { intoView } from '../into-view.ts'
   import type { Reach } from '../panel.ts'
   import { standsOf } from '../stands.ts'
   import { followed } from '../visuals.ts'
@@ -32,7 +33,7 @@
     {#await loads then Panel}<Panel all={reach.all} definitions={reach.definitions} lines={reach.lines} time={reach.time} date={reach.date} broken={reach.broken} may={reach.may} choose={reach.choose} isOpened={reach.isOpened} opens={reach.opens} {...(reach.toMap === undefined ? {} : { toMap: reach.toMap })} {...(reach.looksAt === undefined ? {} : { looksAt: reach.looksAt })} {...(reach.tries === undefined ? {} : { tries: reach.tries })} ask={reach.request} {request} {hold} {hasRoomOf} {held} {definition} {visual} follows={followed(visual, held)} />
     {:catch}<p class="wrong">The panel “{visual.code}” was not loaded. Load the page again.</p>{/await}
   {/if}
-  {#if said?.done === false}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
+  {#if said?.done === false}{#key said}<p class="wrong" role="alert" use:intoView>{saidBy(said)}</p>{/key}{/if}
 </section>
 
 <style>section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; } /* A panel that has nothing to show takes no room. */ section:not(:has(*)) { display: none; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }</style>
