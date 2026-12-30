@@ -225,7 +225,7 @@
           "parameters": {
             "number": 8,
             "label": "What is back, and what is not",
-            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it. The water that was started by itself goes on filling the steam generators: when “Heat sink” on the card of a unit turns yellow, it offers the procedure for it. The signal for the loss of offsite power may be reset there once the unit has power from the grid again."
+            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it. The water that was started by itself goes on filling the steam generators: when “Heat sink” on the card of a unit turns yellow, it offers the procedure for it. The signal for the loss of offsite power may be reset there once the unit has power from the grid again. When the procedure FR-H.3 is at its end the feed is shut, and no step opens it again: the levels fall until the low-low signal starts it in full, and all begins anew. So before a level is below about 40 %, press “set position” on Auxiliary Feedwater Valve A to D and set each to 0.2, which is 20 %. Watch the narrow-range levels in the procedure for some minutes: where one still falls, open its valve by 0.05 more; where it rises, close it by as much. If a valve refuses, reset the signal that the refusal names."
           }
         },
         "grid-back": {
