@@ -1,4 +1,5 @@
-// Which alarms stand under which in a list: what each says itself by `follows from`, and nothing concluded from when it came. Pure.
+// Which alarms stand under which in a list: what each says itself by `follows from`, and nothing concluded from when it came; and which are the same
+// alarm in several units. Pure.
 import type { PanelGiven } from '../panel.ts'
 import { namesFrom } from './shown.ts'
 
@@ -25,4 +26,51 @@ export const folded = <T extends { readonly alarm: Held }>(list: readonly T[]): 
   const follow = new Map<T, T[]>(), alone: T[] = []
   for (const one of list) { const cause = under(one); if (cause === undefined) alone.push(one); else follow.set(cause, [...follow.get(cause) ?? [], one]) }
   return alone.map(one => ({ one, follow: follow.get(one) ?? [] }))
+}
+
+/** The same alarm in several units, one line for all of them: each with its unit, and with what follows from it there. */
+export type Same<T> = { readonly key: string; readonly each: readonly Folded<T>[] }
+const lastOf = (name: string): string => name.slice(name.lastIndexOf('/') + 1), listOf = (name: string): string => lastOf(name.slice(0, name.lastIndexOf('/')))
+/** It is the same alarm where its definition, its list and its own name in it, and what it is called are the same, in units that are called otherwise. */
+export const together = <T extends { readonly alarm: Held; readonly unit: string }>(list: readonly Folded<T>[]): readonly Same<T>[] => {
+  const out = new Map<string, Folded<T>[]>()
+  for (const its of list) {
+    const { alarm, unit } = its.one, same = [alarm.of, listOf(alarm.name), lastOf(alarm.name), alarm.parameters?.label].join(' | ')
+    const key = out.get(same)?.some(({ one }) => one.unit === unit) ? alarm.name : same
+    out.set(key, [...out.get(key) ?? [], its])
+  }
+  return [...out].map(([key, each]) => ({ key, each: each.toSorted((a, b) => a.one.unit.localeCompare(b.one.unit, 'en', { numeric: true })) }))
+}
+
+const andThen = (words: readonly string[]): string => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`)
+const manyOf = (word: string): string => (/[^aeiou]y$/.test(word) ? `${word.slice(0, -1)}ies` : /(s|x|ch|sh)$/.test(word) ? `${word}es` : `${word}s`)
+/** Several units as a person names them: "Halden Units 1 to 4", "Halden Units 1 and 3", and where they are not counted, each by its name. */
+export const unitsInWords = (units: readonly string[]): string => {
+  const parts = units.map(unit => /^(.*[a-z]) (\d+)$/i.exec(unit)), called = parts[0]?.[1]
+  if (units.length < 2 || called === undefined || parts.some(part => part?.[1] !== called)) return andThen(units)
+  const numbers = parts.map(part => Number(part![2])).toSorted((a, b) => a - b), isRow = numbers.length > 2 && numbers.every((one, at) => at === 0 || one === numbers[at - 1]! + 1)
+  return `${manyOf(called)} ${isRow ? `${numbers[0]} to ${numbers.at(-1)}` : andThen(numbers.map(String))}`
+}
+
+const stands = ({ alarm }: { readonly alarm: Held }): boolean => alarm.variables?.standing === true, isUnseen = ({ alarm }: { readonly alarm: Held }): boolean => alarm.variables?.acknowledged === false
+const PRIORITIES = ['notice', 'caution', 'warning', 'alarm', 'emergency']
+/** How much an alarm presses, the least first. */
+export const rankOf = (alarm: Held): number => PRIORITIES.indexOf(String(alarm.parameters?.priority))
+/** What is folded under an alarm, so that closed it hides nothing that asks: how many its engine expects by its own rule, how many still stand, how many
+ *  nobody has seen, and the worst of them where it presses more than the alarm they follow from. */
+export const expectedInWords = (one: { readonly alarm: Held }, follow: readonly { readonly alarm: Held }[]): string => {
+  const still = follow.filter(stands).length, unseen = follow.filter(isUnseen).length
+  const worst = follow.reduce((a, b) => (rankOf(b.alarm) > rankOf(a.alarm) ? b : a)).alarm
+  return `${follow.length} expected after this, ${still === follow.length ? 'all still standing' : still === 0 ? 'none still standing' : `${still} still standing`}${unseen > 0 ? `, ${unseen} not acknowledged` : ''}${rankOf(worst) > rankOf(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
+}
+/** The same of several units: once where it is the same in each, else of all of them together. */
+export const expectedInEach = (each: readonly Folded<{ readonly alarm: Held }>[]): string | undefined => {
+  const said = new Set(each.map(({ one, follow }) => (follow.length === 0 ? '' : expectedInWords(one, follow))))
+  if (said.size === 1) { const [one] = said; return one === '' ? undefined : `In each: ${one}` }
+  return `In all: ${expectedInWords(each[0]!.one, each.flatMap(({ follow }) => follow))}`
+}
+/** Where it stands, if it has gone in some of the units and not in others; nothing where it is the same in all. */
+export const differsInWords = (each: readonly Folded<{ readonly alarm: Held; readonly unit: string }>[]): string | undefined => {
+  const gone = each.filter(({ one }) => !stands(one))
+  return gone.length === 0 || gone.length === each.length ? undefined : `gone in ${unitsInWords(gone.map(({ one }) => one.unit))}, stands in ${unitsInWords(each.filter(({ one }) => stands(one)).map(({ one }) => one.unit))}`
 }

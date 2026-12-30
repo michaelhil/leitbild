@@ -71,14 +71,15 @@ export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs
       if (!rule.latch) return no('It needs no reset: it goes when what raised it is gone.', 'Request "acknowledge" of it.')
       return all.some(one => one.resettable) ? undefined : no(all.some(one => one.active) ? 'What raised it still holds.' : 'It does not stand: there is nothing to reset.', 'Look at "can be reset".')
     },
-    /** Every alarm and trip as it is with what waits. "follows from" is the plant's name of the trip that brings it in as a rule, for as long as the plant's
-     *  own rule expects it: what still stands after that is news again, and what is gone by then stays with it. The engine says its component. */
+    /** Every alarm and trip as it is with what waits. "follows from" is the plant's name of the trip that brings it in as a rule, where it came last within
+     *  the time in which the plant's own rule expects it to come: it stays with that trip while the trip stands, whether it stands itself or has gone. One
+     *  that comes again later is news. For how long one may stand the plant does not say. The engine says its component. */
     each: (waiting: readonly Answered[], protection: ProcessPlantProtectionRunner): ReadonlyMap<string, Named<Data>> => {
       const roles = new Map<string, string | undefined>([...from, ...waiting.filter(one => one.does === 'acknowledge' || one.does === 'shelve').map(one => [one.alarm, one.from] as const)])
       const snapshot = protection.snapshot(), resets = new Map(actuationResets(plant, snapshot, resetContextFor({ ...unit, protection })).map(one => [one.ruleId, one]))
       const lifecycles = [...snapshot.trips, ...snapshot.alarms]
       const causeOf = (id: string, counted: readonly Lifecycle[]): string | null => {
-        const groups = new Set(counted.map(one => expectedAfterGroup(plant, one, lifecycles, one.active ? runtime.elapsedMs() : one.firstActiveElapsedMs ?? 0)?.id)), [group] = groups
+        const groups = new Set(counted.map(one => expectedAfterGroup(plant, one, lifecycles, one.lastActiveElapsedMs ?? 0)?.id)), [group] = groups
         if (groups.size !== 1 || group === undefined) return null
         const cause = snapshot.trips.find(one => one.active && one.firstOut && one.annunciator?.firstOutGroup === group)?.ruleId
         return cause === undefined || cause === id ? null : cause
