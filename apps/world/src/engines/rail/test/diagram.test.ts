@@ -6,7 +6,7 @@ import desk from '../../../scenarios/shared/definitions/people/desk.json' with {
 import prepared from '../../../scenarios/two-trains-one-track.json' with { type: 'json' }
 import { placeOf } from '../../../views/scenario/large.ts'
 import { restsOn, standing } from '../../../views/scenario/shown.ts'
-import { lateInWords, lineSeen, sectionIn, useInWords } from '../line-seen.ts'
+import { lateInWords, lineSeen, sectionIn, useInWords, withEndsFor } from '../line-seen.ts'
 import { definitions, scenario, signal, start, written } from './definitions.ts'
 
 const open = { ...scenario, contains: { ...scenario.contains, diagram: prepared.contains.diagram } } as unknown as Definition & { contains: Named<Use> }
@@ -55,6 +55,15 @@ test('it tells the trains, the sections and the routes as they are, and the same
   const its = seen.trains.find(({ label }) => label === '8101')!
   expect(sectionIn(seen, its.section!)).not.toBe(its.section)
   expect(useInWords(seen.sections[its.section!]!)).toContain('8101')
+}, 30_000)
+
+test('where a route ends at the end of a track, that end is drawn as a signal while the route is chosen: every end a route leads to can be pressed', async () => {
+  const { look } = await start(definitions([open])), seen = lineSeen('/line', (await seenFrom(look, '/desk', 'person one', ['/line'])).all)!
+  const canBePressed = ({ layout }: typeof seen) => new Set(layout.signals.filter(({ kind }) => kind !== 'end').map(({ id }) => id))
+  expect(canBePressed(seen).has('halden-s2')).toBe(false)
+  const now = withEndsFor(seen, 'halden-a')
+  expect(now.view.signals['halden-s2']).toBe('stop'); expect(canBePressed(now).has('sarpsborg-n1')).toBe(false)
+  for (const begin of canBePressed(seen)) for (const { to } of seen.layout.routes.filter(({ from }) => from === begin)) expect([begin, to, canBePressed(withEndsFor(seen, begin)).has(to)]).toEqual([begin, to, true])
 }, 30_000)
 
 test('how late a train is, in words', () => {

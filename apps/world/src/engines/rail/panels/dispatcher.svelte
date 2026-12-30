@@ -2,7 +2,7 @@
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
   import TrackDiagram from '../../../plugins/railway/ui/TrackDiagram.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
-  import { lineSeen, sectionIn, signalIn, useInWords } from '../line-seen.ts'
+  import { lineSeen, sectionIn, signalIn, useInWords, withEndsFor } from '../line-seen.ts'
   import Messages from '../Messages.svelte'
   import Trains from '../Trains.svelte'
 
@@ -13,6 +13,7 @@
 
   let begin = $state<string | null>(null), looked = $state<string | null>(null), why = $state(''), said = $state<string>()
   const labelOf = (id: string): string => (seen === undefined ? id : signalIn(seen, id)), labelOfSection = (id: string): string => (seen === undefined ? id : sectionIn(seen, id))
+  const picture = $derived(seen === undefined || begin === null ? seen : withEndsFor(seen, begin))
   /** Requests it; what is refused stands under the panel. */
   const tell = async (component: string, action: string, done: string, sent?: Named<Data>): Promise<boolean> => {
     const answer = await request(`${line}/${component}`, action, sent)
@@ -35,7 +36,7 @@
   {#if seen === undefined}<p class="quiet">The line is not told yet.</p>
   {:else}
     {#each seen.alarms as alarm, at (at)}<p class="alarm" class:critical={alarm.severity === 'critical'} role="alert">{alarm.text}</p>{/each}
-    <div class="diagram"><TrackDiagram line={seen.layout} view={seen.view} mine {begin} section={looked} onSignal={signal} onSection={id => { looked = looked === id ? null : id; begin = null; why = '' }} /></div>
+    <div class="diagram"><TrackDiagram line={(picture ?? seen).layout} view={(picture ?? seen).view} mine {begin} section={looked} onSignal={signal} onSection={id => { looked = looked === id ? null : id; begin = null; why = '' }} /></div>
     <p aria-live="polite">
       {#if begin !== null}{said === undefined ? '' : `${said} `}Route from <strong>{labelOf(begin)}</strong>: choose the signal it ends at (dashed ring). <button type="button" onclick={() => { begin = null }}>Never mind</button>
       {:else if said !== undefined}{said}
