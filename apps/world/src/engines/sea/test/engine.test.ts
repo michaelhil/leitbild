@@ -147,3 +147,13 @@ test('left where it finds no way into its berth it stops and says why; taken aga
   one.take(true)
   expect(await one.compute(one.time)).toMatchObject({ does: 'hand', why: null })
 })
+
+test('a voyage that is on no part of its route is refused: which way it goes, which end leads and where on the route it is', async () => {
+  const one = alone(); await one.pass(300)
+  const voyage = one.variables.voyage as Named<Data> & { readonly now: Named<Data> }
+  for (const wrong of [{ way: 0 }, { ends: 0 }, { at: 99 }, { at: 0.5 }, { at: 7, way: 1 }]) {
+    const other = alone(ferry, { ...one.variables, voyage: { ...voyage, now: { ...voyage.now, ...wrong } } }, 300)
+    await expect(other.compute(301)).rejects.toThrow('its voyage is on no part of its route')
+  }
+  expect(await alone(ferry, one.variables, 300).compute(301)).toMatchObject({ does: 'sails' })
+})

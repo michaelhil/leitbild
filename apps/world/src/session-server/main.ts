@@ -47,7 +47,8 @@ process.on('exit', () => { programs.end(); own.end() })
 // Not Bun.gc(false): after a session ended it came back in 2 ms and left it all standing (about 600 MB, on a PC); this takes 17 to 35 ms and left 230.
 const sessions = await holdSessions({
   definitions, code, files: filesIn(folders), programs, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
-  now, memory: async () => process.memoryUsage().rss + await programs.memory() + await own.memory(), collects: () => Bun.gc(true), after: (seconds, does) => { const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
+  // For no time at all: whatever has come over the network and is due by now has its turn first, and no thousandth of a second is waited.
+  now, memory: async () => process.memoryUsage().rss + await programs.memory() + await own.memory(), collects: () => Bun.gc(true), after: (seconds, does) => { if (seconds === 0) { const next = setImmediate(does); return () => clearImmediate(next) } const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)

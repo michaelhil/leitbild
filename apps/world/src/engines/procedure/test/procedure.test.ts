@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { type Data, type Definition, type EngineCode, type Named, checkEngine } from '@leitbild/scenario'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { start } from '../../plant/test/definitions.ts'
-import { engine as procedure } from '../engine.ts'
+import { engine as procedure, MOST_STEPS } from '../engine.ts'
 
 /** What a tank holds goes up by one a second: something to read. */
 const tank: EngineCode = () => ({ compute: to => ({ variables: { '/tank': { level: to } } }) })
@@ -82,6 +82,10 @@ test('one that cannot be worked through as it is written is refused, and one tha
   const { act } = await start(definitions, 'tools/try', 'try-1', '/desk', code)
   expect(await act('/procedure/fill/again', 'set', { parameters: { to: '../../tank' } })).toMatchObject({ done: false, why: expect.stringContaining('no step of this procedure') })
   expect(await act('/procedure/fill/full/level', 'set', { parameters: { 'at least': null } })).toMatchObject({ done: false })
+  const steps = Object.fromEntries(Array.from({ length: MOST_STEPS + 1 }, (_, i) => [`s${i}`, { of: 'tools/procedure/step', parameters: { number: i + 1, label: 'One of many' } }]))
+  expect(await act('/', 'take in', { name: 'long', of: 'tools/procedure', contains: steps })).toMatchObject({ done: false, why: expect.stringContaining(`it has ${MOST_STEPS + 1} steps, and one procedure has ${MOST_STEPS} at most`) })
+  const { s0: _, ...fits } = steps
+  expect(await act('/', 'take in', { name: 'long', of: 'tools/procedure', contains: fits })).toMatchObject({ done: true })
   expect(await checkEngine({ definitions, code: { ...code, guide: tank }, scenario: 'tools/try', 'kept at': 32, further: 20, requests: [
     { time: 1, component: '/procedure', action: 'begin' }, { time: 3, component: '/procedure/fill', action: 'mark', with: { line: 2 } }, { time: 45, component: '/procedure/fill', action: 'confirm', with: { way: 'full', why: 'in a hurry' } }] })).toEqual([])
 })

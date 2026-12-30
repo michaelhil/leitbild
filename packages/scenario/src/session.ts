@@ -50,7 +50,7 @@ export const startSession = async (given: Given): Promise<Started> => {
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()
   /** One after the other, in the order they arrive (61). Then every open look is told what changed. What it gives is a copy. */
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
-    const now = last.then(async () => { const made = copyOf(await does()); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
+    const now = last.then(async () => { if (on !== undefined) on.since = given['real time']?.now() ?? 0; const made = copyOf(await does()); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
     last = now.catch(() => undefined)
     return now
   }
@@ -233,9 +233,10 @@ export const startSession = async (given: Given): Promise<Started> => {
     listed: agent => {
       if (written !== undefined && is === 'resting') return listedFrom(written, agent)
       if (on === undefined) return undefined
-      const who: Who = whoOf(agent), now = on, roles = nearIn(now.copy).roles.filter(role =>
-        now.copy.get(role)!.role!['taken by'].includes(who.agent))
-      return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.get('/')!.of, is: 'running', roles }
+      // An agent is told at once, also in the middle of a change: as it was before it.
+      const who: Who = whoOf(agent), now = on, roles = [...new Set([...nearIn(now.copy).roles, ...now.copy.touched()])].filter(role =>
+        now.copy.settled(role)?.role?.['taken by'].includes(who.agent))
+      return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.settled('/')!.of, is: 'running', roles }
     },
     rest: () => whileItRuns(rest, undefined), write: () => whileItRuns(write, undefined),
     isToKeepItself: every => on !== undefined && Math.floor(on.time / every) > Math.floor(on.keptAt / every) && !stands(on),

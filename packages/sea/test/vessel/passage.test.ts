@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { figures } from "../../src/vessel/figures.ts";
 import { ahead, KNOT, range, turnTo } from "../../src/vessel/frame.ts";
 import { STEP } from "../../src/vessel/law.ts";
-import { begins, GUIDED, routeFaults, routeOf, sailOn, toGo, type Route, type Voyage } from "../../src/vessel/passage.ts";
+import { begins, giveBack, GUIDED, routeFaults, routeOf, sailOn, toGo, type Route, type Voyage } from "../../src/vessel/passage.ts";
 
 const f = figures({ length: 140, width: 21, displacement: 5_000_000, "top-speed": 15 * KNOT, power: 4_500_000 });
 const A = { east: 0, north: 0 }, B = { east: 6000, north: 2500 }, cruise = 13 * KNOT, slow = 8 * KNOT;
@@ -94,4 +94,19 @@ test("a route that cannot be sailed is refused in words", () => {
 test("a route given by places on the map lies where they lie, and takes the speed in service where a place says none", () => {
   const [a, b] = routeOf({ lon: 10, lat: 59 }, [{ at: [10, 59], knots: 8, berth: { out: 90, stands: 5 } }, { at: [10.1, 59] }], 7);
   expect(a).toEqual({ east: 0, north: 0, speed: 8 * KNOT, berth: { out: 90, stands: 5 } }); expect(b!.speed).toBe(7); expect(b!.east).toBeCloseTo(5745, -2); expect("berth" in b!).toBe(false);
+});
+
+test("a route is refused that takes the vessel more than two days there and back, and one of so many points that sailing it is more work than that", () => {
+  /** Straight on for so many metres, by so many points. */
+  const straight = (long: number, points: number, knots: number): Route => Array.from({ length: points }, (_, i) => ({
+    east: i === 0 ? 0 : i === points - 1 ? long : 1000 + (long - 2000) * (i - 1) / Math.max(1, points - 3), north: 0, speed: knots * KNOT, ...(i === 0 ? { berth: { out: 90, stands: 0 } } : i === points - 1 ? { berth: { out: 270, stands: 0 } } : {}) }));
+  const hours = (knots: number, long: number) => long * 3600 * knots * KNOT;
+  expect(routeFaults(f, straight(hours(2, 22), 4, 2))).toEqual([]);
+  expect(routeFaults(f, straight(hours(2, 26), 4, 2)).join()).toContain("there and back takes it more than 2 days. Let it sail faster");
+  expect(routeFaults(f, straight(hours(.001, 1000), 4, .001)).join()).toContain("more than 2 days");
+  // one that gathers way and loses it over many kilometres looks at every leg before it
+  const heavy = figures({ length: 100, width: 20, displacement: 1e9, "top-speed": 60 * KNOT, power: 200_000 });
+  expect(routeFaults(heavy, straight(80_000, 100, 2)).join()).toContain("too many points for a vessel that has to slow down so early");
+  // there is an end also where its clock stands still, since a second is nothing beside so great a number
+  expect(typeof giveBack(f, straight(hours(.01, 60), 4, .01), { ...begins(f, route), m: { ...begins(f, route).m, t: 1e18, east: 5000 }, does: { is: "hand" } })).toBe("string");
 });

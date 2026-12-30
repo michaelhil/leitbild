@@ -62,8 +62,10 @@ const RAD = Math.PI / 180, clamp = (v: number, least: number, most: number) => M
 /** The course that closes with a line: `aside` is how far to starboard of it the vessel is, m, and `looks` how far ahead on it the vessel steers for, m. */
 export const onto = (towards: number, aside: number, looks: number) => towards - Math.atan2(aside, looks) / RAD;
 
-/** What is wrong with a route, in words; nothing where the vessel comes from berth to berth on it, there and back. */
-export const routeFaults = (f: Figures, route: Route): string[] => {
+/** Work for ways that are sailed only to see where they lead, in sixths of a step. What is sailed takes from it. */
+export interface Work { left: number }
+/** What is wrong with a route, in words; nothing where the vessel comes from berth to berth on it, there and back. `work`: what is left for this route, where several are tried together. */
+export const routeFaults = (f: Figures, route: Route, work?: Work): string[] => {
   const faults: string[] = [];
   if (route.length < 2) return ["a route has two points at least"];
   if (route[0]!.berth === undefined || route.at(-1)!.berth === undefined) faults.push("a route begins and ends at a berth");
@@ -73,20 +75,53 @@ export const routeFaults = (f: Figures, route: Route): string[] => {
     if (long < (GUIDED.in + (n.berth === undefined ? 0 : GUIDED.out)) * f.length) faults.push(`point ${i}: the next point lies ${Math.round(long)} m off, too near for it to come in and go out`);
     if (off > OFF_LINE) faults.push(`point ${i}: the next point lies ${Math.round(off)}° off the berth's line; it comes in and goes out along that line`);
   }
-  return faults.length > 0 ? faults : tried(f, route);
+  return faults.length > 0 ? faults : tried(f, route, work);
 };
 /** Sails a route there and back, without lying at the berths: whether a vessel comes round the last corner in time is not to be seen from the points alone. */
-const tried = (f: Figures, route: Route): string[] => {
+const tried = (f: Figures, route: Route, work?: Work): string[] => {
   const quick = route.map((p) => p.berth === undefined ? p : { ...p, berth: { ...p.berth, stands: 0 } });
+  const steps = inTime(f, quick, THERE_AND_BACK, work);
   let v = begins(f, quick);
   while (!(v.at === 0 && v.way === -1)) {
-    v = toBerth(f, quick, sailOn(f, quick, v));
+    v = toBerth(f, quick, sailOn(f, quick, v), steps);
+    if (steps.over() === TOO_MUCH) return ["together with the ways of the other vessels it is too much to try. Let fewer vessels sail, let some have the same route and figures, or make routes shorter or of fewer points"];
+    if (steps.over() !== undefined) return [`the way there and back ${steps.over()}. Let it sail faster, or make the route shorter or of fewer points`];
     if (v.does.is === "stopped") return [`point ${v.at + v.way}: ${v.does.why} Let it sail slower there, turn less before the berth, or begin the berth's line further out`];
   }
   return [];
 };
-/** The voyage when it next lies at a berth, or has stopped on its way there. */
-const toBerth = (f: Figures, route: Route, v: Voyage): Voyage => { while (v.does.is !== "lies" && v.does.is !== "stopped") v = sailOn(f, route, v); return v; };
+/** Days of the vessel's own time for which a way is sailed to see where it leads: there and back, and to the next berth. */
+const THERE_AND_BACK = 2, ONE_WAY = 1;
+/** How much work that may be, in steps for each step of those days. A step on open water also looks at the legs it may have to slow down for: LOOKED of them are the work of a step. */
+const WORK = 1.5, LOOKED = 6;
+const TOO_MUCH = "is too much to try together with others";
+/** The work that one route may take, there and back. */
+export const MOST_WORK = THERE_AND_BACK * 86_400 / STEP * WORK * LOOKED;
+interface Steps { /** Counts the step that comes next. False: they are over. */ readonly next: (v: Voyage) => boolean; /** Why they are over, or undefined. */ readonly over: () => string | undefined }
+/** Counted, so that it ends whatever the clock of the vessel says. */
+const inTime = (f: Figures, route: Route, days: number, together?: Work): Steps => {
+  const most = days * 86_400 / STEP, looks = new Map<number, number>();
+  let steps = most, work = WORK * most * LOOKED;
+  /** The legs `mostNow` looks at from the leg that begins at a point, one more at most. */
+  const looked = ({ at, way }: Voyage): number => {
+    const key = way * (at + 1), known = looks.get(key); if (known !== undefined) return known;
+    let k = at + way, far = 0, legs = 0;
+    for (; route[k] !== undefined && route[k]!.berth === undefined && far < f.top ** 2 / (GENTLY.slows * f.loses); k += way, legs++) far += range(route[k]!, route[k + way]!);
+    looks.set(key, legs); return legs;
+  };
+  return {
+    next: (v) => {
+      const takes = LOOKED + (v.does.is === "sails" ? looked(v) : 0); steps -= 1; work -= takes; if (together !== undefined) together.left -= takes;
+      return steps >= 0 && work >= 0 && !(together !== undefined && together.left < 0);
+    },
+    over: () => steps < 0 ? `takes it more than ${days === 1 ? "a day" : `${days} days`}` : work < 0 ? "has too many points for a vessel that has to slow down so early" : together !== undefined && together.left < 0 ? TOO_MUCH : undefined,
+  };
+};
+/** The voyage when it next lies at a berth, or has stopped on its way there: also where its steps are over before it comes to one. */
+const toBerth = (f: Figures, route: Route, v: Voyage, steps: Steps): Voyage => {
+  while (v.does.is !== "lies" && v.does.is !== "stopped") { if (!steps.next(v)) return halted(v, `The way to its berth ${steps.over()}.`); v = sailOn(f, route, v); }
+  return v;
+};
 
 /** A vessel that lies at the first berth of its route, with its bow out. */
 export const begins = (f: Figures, route: Route): Voyage => {
@@ -244,9 +279,12 @@ export const hold = (f: Figures, route: Route, v: Voyage): Voyage | string => {
     case "stopped": return "It has stopped already.";
     case "lies": case "guided-in": case "docks": return { ...v, waits: "berth" };
     case "guided-out": case "undocks": case "sails": {
-      const here: Voyage = { ...v, waits: "here" }; let w = here;
-      while (w.does.is === "guided-out" || w.does.is === "undocks" || w.does.is === "sails" && Math.abs(w.m.speed) > STANDS) w = sailOn(f, route, w);
-      return w.does.is === "sails" && toBerth(f, route, goesOn(w)).does.is === "lies" ? here : { ...v, waits: "berth" };
+      const here: Voyage = { ...v, waits: "here" }, steps = inTime(f, route, ONE_WAY); let w = here;
+      while (w.does.is === "guided-out" || w.does.is === "undocks" || w.does.is === "sails" && Math.abs(w.m.speed) > STANDS) {
+        if (!steps.next(w)) return "It would not come to stand in time. Tell it to wait when it goes slower.";
+        w = sailOn(f, route, w);
+      }
+      return w.does.is === "sails" && toBerth(f, route, goesOn(w), steps).does.is === "lies" ? here : { ...v, waits: "berth" };
     }
   }
 };
@@ -280,12 +318,13 @@ export const steer = (f: Figures, v: Voyage, to: { readonly course?: number | un
 };
 /** How far a place is from the line between two others, m. */
 const offLeg = (p: At, a: At, b: At) => { const e = b.east - a.east, n = b.north - a.north, u = clamp(((p.east - a.east) * e + (p.north - a.north) * n) / (e * e + n * n), 0, 1); return range(p, { east: a.east + u * e, north: a.north + u * n }); };
-/** It sails by itself again, to the berth it was on its way to, from the leg nearest to it. Refused where it would not come into that berth from here. */
-export const giveBack = (f: Figures, route: Route, v: Voyage): Voyage | string => {
+/** It sails by itself again, to the berth it was on its way to, from the leg nearest to it. Refused where it would not come into that berth from here. `work`: counts what was sailed to see that. */
+export const giveBack = (f: Figures, route: Route, v: Voyage, work?: Work): Voyage | string => {
   if (v.does.is !== "hand") return "It sails by itself already.";
   let at = berthOf(route, v) - v.way, near = Infinity;
   for (let k = at; route[k] !== undefined; k -= v.way) { const off = offLeg(v.m, route[k]!, route[k + v.way]!); if (off < near) { near = off; at = k; } if (route[k]!.berth !== undefined) break; }
-  const back: Voyage = { ...v, at, does: { is: "sails" } }, end = toBerth(f, route, back);
+  const steps = inTime(f, route, ONE_WAY, work), back: Voyage = { ...v, at, does: { is: "sails" } }, end = toBerth(f, route, back, steps);
+  if (steps.over() !== undefined) return `The way from here to its berth ${steps.over()}. Take it nearer, and give it back there.`;
   return end.does.is === "stopped" ? `From here it would not come into its berth. ${end.does.why} Take it further out, or nearer to the berth's line, and give it back there.` : back;
 };
 

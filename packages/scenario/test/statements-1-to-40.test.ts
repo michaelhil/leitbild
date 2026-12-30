@@ -288,7 +288,7 @@ test('32: an engine need not be done at once', async () => {
 test('33, 37: the time runs as fast as the engines can and says how fast; one that is not done within the stated seconds stands', async () => {
   let real = 0
   const slow: EngineCode = () => ({ compute: () => { real += 0.5; return {} } })
-  const port = { now: () => real, after: () => () => {}, 'an engine has': 1, 'an engine has to begin': 1 }
+  const port = { now: () => real, after: (seconds: number, does: () => void) => { if (seconds === 0) setImmediate(does); return () => {} }, 'an engine has': 1, 'an engine has to begin': 1 }
   const { to, look, session } = await atDesk('a/one', [definition('a/engine', means, { engine: { code: 'slow', moves: [] } }),
     scenario('a/one', { engine: { of: 'a/engine' } })], { code: { slow }, 'real time': port })
   await to('set', '/', { session: { speed: 10 } })

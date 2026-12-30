@@ -9,7 +9,7 @@
       "sort": "text",
       "one of": ["bin", "car", "room", "house", "nothing"]
     },
-    "burning-for": { "means": "How long it has burnt already, unseen and unfought, when it is lit.", "unit": "s", "is": 0 },
+    "burning-for": { "means": "How long it has burnt already, unseen and unfought, when it is lit.", "unit": "s", "is": 0, "limits": [0, 86400] },
     "hydrant": { "means": "What a hydrant at the place gives. Not set: there is none.", "sort": "number", "unit": "l/min" }
   },
   "variables": {

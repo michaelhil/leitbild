@@ -63,6 +63,8 @@ export type Given = {
   readonly limits?: Limits
   /** Where the lines of the logs of this session lie. Left out: in memory. */
   readonly logs?: LogLines
+  /** Called when every engine has started and computed for the first time, before what they then request is carried out: what the session takes is in use by then. */
+  readonly 'has begun'?: () => void
   /** Left out: an engine is waited for without limit, and the time is taken to run as fast as its speed says. */
   readonly 'real time'?: RealTime
 }

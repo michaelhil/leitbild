@@ -7,7 +7,7 @@ import { end, roomFor, round, startEngine } from './engines.ts'
 import type { Definition, Refused, SessionForm } from './form.ts'
 import type { Given } from './given.ts'
 import { grow } from './grow.ts'
-import type { Inside } from './inside.ts'
+import { type Inside, letsOthers } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { cutLogs, logLinesInMemory } from './lines.ts'
 import { keptTime, plainName } from './names.ts'
@@ -53,7 +53,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
     given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines,
       undone: readUndone([...own.written ?? [], ...[...grown.written.values()].flat()]),
       heard: [], carriedOut: [], later: [], goesBackTo, keptAt: time,
-    waiting: [], isComputing: false, openLooks: new Set(), openRequests: new Map(), lost: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(),
+    waiting: [], isComputing: false, openLooks: new Set(), openRequests: new Map(), lost: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(), since: -Infinity,
   }
   cutLogs(on)
   return on
@@ -66,7 +66,7 @@ export const startEngines = async (on: Inside): Promise<Refused | undefined> => 
   const names = goesOn(on.given) ? [] : [...on.copy.all()].map(here => here.name)
   const starts = nearIn(on.copy).engines.filter(name => on.copy.get(name)!.engine!.stands === undefined), room = await roomFor(on, starts)
   if (typeof room !== 'function') { on.logs.drop(); return room }
-  for (const name of starts) await startEngine(on, name)
+  for (const name of starts) { await letsOthers(on); await startEngine(on, name) }
   await round(on, on.time, 'started')
   room()
   const wrong = namesWrongIn(on.copy, names)
@@ -75,6 +75,7 @@ export const startEngines = async (on: Inside): Promise<Refused | undefined> => 
     on.logs.drop()
     return startsNot(on.given, wrong)
   }
+  on.given['has begun']?.()
   await requestsOfEngines(on)
   return undefined
 }

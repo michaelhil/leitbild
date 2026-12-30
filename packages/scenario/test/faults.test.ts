@@ -92,6 +92,7 @@ const refused: readonly (readonly [what: string, read: Checked<unknown>, where: 
     'engine', 'the name "computed to" is not known here'],
   ['"started by" in a file that people write', checkSession({ 'started by': 'person one' }), '.', 'the name "started by" is not known here'],
   ['a time below 0', checkSession({ time: -1 }), 'time', '0 or more'],
+  ['a time so far on that an engine cannot count on from it', checkSession({ time: 1e16 }), 'time', '1000000000 at most'],
   ['when left that is none of the three', checkSession({ 'when left': { it: 'sleeps', after: 30 } }), 'when left.it', '"rests", "runs on", "ends"'],
   ['keep writes that is none', checkSession({ 'keep writes': 'some' }), 'keep writes', '"all", "none"'],
   ['a date with no zone', checkSession({ date: '2027-01-12T07:00:00' }), 'date', 'with its zone'],
