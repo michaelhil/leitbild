@@ -10,8 +10,8 @@ import { type Gave, type Outside, overTheNet } from './outside.ts'
 import { boundsOf, type Bounds, type Feed, feedOf, type Report, reportsIn } from './reports.ts'
 import { searched } from './search.ts'
 
-/** How many feeds one monitor reads, and how many reports it holds, at most. */
-const FEEDS = 40, REPORTS = 10_000
+/** How many feeds one monitor reads, how many areas it looks for reports in, and how many reports it holds, at most. */
+export const FEEDS = 40, AREAS = 40, REPORTS = 10_000
 
 /** What a computing makes, put together feed by feed. */
 type Made = { readonly variables: { [name: string]: Named<Data> }; readonly takesIn: { [name: string]: Use }; readonly takesOut: string[] }
@@ -41,6 +41,7 @@ const nowIn = (read: Read): Now | Refusal => {
     else areas.push(is)
   }
   if (feeds.size > FEEDS) wrong.push(`a monitor reads at most ${FEEDS} feeds, and here are ${feeds.size}`)
+  if (areas.length > AREAS) wrong.push(`a monitor looks in at most ${AREAS} areas, and here are ${areas.length}`)
   return wrong.length > 0 ? { done: false, why: wrong.join('; '), instead: 'Look at the definition of the component: it says what each sort of source needs. Send it whole.' } : { feeds, areas, reports }
 }
 

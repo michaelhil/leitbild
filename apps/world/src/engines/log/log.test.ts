@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { type Data, type EngineCode, type Line, type Named, type ReadComponent, readOf } from '@leitbild/scenario'
 import { start } from '../test-region.ts'
-import { engine as log } from './engine.ts'
+import { engine as log, MOST_LOOKED_AT } from './engine.ts'
 
 type Kept = Pick<Line, 'n' | 'time' | 'component'> & { readonly variables: Named<Data> }
 /** Runs a log alone, and does with what it gives what the session does: makes the lines, numbers them and cuts them. */
@@ -103,3 +103,18 @@ test('in a session that was set back the log goes on from the last line that cou
   expect(Math.max(...counts)).toBeGreaterThan(3)
   expect(Math.max(...counts)).toBeLessThan(5)
 })
+
+test('a log looks at so many components and variables and no more: beyond it is refused in words, and the session goes on', async () => {
+  const many = 500, parts = Object.fromEntries(Array.from({ length: many }, (_, i) => [`p${i}`, { of: 'try/part' }]))
+  const scenario = { hall: { of: 'try/part', contains: parts }, 'flow log': { of: 'tools/log', parameters: { of: ['hall'], back: 4 } } }
+  const { act, at, look, session } = await start(scenario, { code: { log } })
+  expect((await look('/')).faults).toBeUndefined()
+  const named = (times: number) => act('/flow log', 'set', { parameters: { of: Array.from({ length: times }, () => '/hall') } })
+  // Each time a component is named it counts as one and as many as it has variables.
+  const each = (many + 1) * (1 + Object.keys(await at('/hall/p0')).length)
+  expect(await named(Math.floor(MOST_LOOKED_AT / each) + 1)).toMatchObject({ done: false, why: expect.stringContaining(`more than ${MOST_LOOKED_AT} components and variables`) })
+  expect(await named(Math.floor(MOST_LOOKED_AT / each))).toMatchObject({ done: true })
+  await session.pass(2)
+  expect((await look('/')).faults).toBeUndefined()
+  expect((await look('/flow log')).written!.length).toBeGreaterThan(0)
+}, 20_000)

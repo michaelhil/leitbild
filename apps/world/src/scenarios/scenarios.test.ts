@@ -9,6 +9,8 @@ import { ENGINES } from './test/engines.ts'
 import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start, usesOf } from './test/run-through.ts'
 import { MOST_CALLS, MOST_UNITS } from '../engines/dispatch/setup.ts'
 import { AT_ONCE } from '../engines/fire/engine.ts'
+import { AREAS } from '../engines/monitor/engine.ts'
+import { MOST_STEPS } from '../engines/procedure/engine.ts'
 import { sailingOf } from '../engines/sea/route.ts'
 import { unitFaults } from './tools/units.ts'
 import { maySetSpeed } from '../views/scenario/who.ts'
@@ -90,10 +92,11 @@ test('every vessel of the prepared scenarios sails a route that is accepted, and
   expect(Math.max(...all.map(one => one.session?.time ?? 0))).toBeLessThan(100_000_000)
 })
 
-test('no prepared scenario comes near the calls and units that one dispatch takes on, with all calls that ever come in', () => {
+test('no prepared scenario comes near the calls and units that one dispatch takes on, with all calls that ever come in, nor the steps of a procedure and the areas of a monitor', () => {
   const most = (what: string): number => Math.max(...[...people.values()].map(one => said(one, what, one.name).length))
   expect([most('dispatch/call') > 20, most('dispatch/unit') > 0]).toEqual([true, true])
   expect(most('dispatch/call')).toBeLessThan(MOST_CALLS / 10)
+  expect(most('tools/procedure/step')).toBeGreaterThan(5); expect(most('tools/procedure/step')).toBeLessThan(MOST_STEPS / 10); expect(most('monitor/area')).toBeLessThan(AREAS / 10)
   expect(Math.max(...SCENARIOS.map(name => usesOf(people.get(name)!).filter(([, use]) => basesOf(use.of).some(one => one.name === 'dispatch/unit')).length))).toBeLessThan(MOST_UNITS / 10)
 })
 
