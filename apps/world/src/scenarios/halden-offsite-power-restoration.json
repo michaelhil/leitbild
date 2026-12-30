@@ -187,7 +187,7 @@
           "parameters": {
             "number": 4,
             "label": "Find the connection to the grid",
-            "say": "The panel with the frequency stands on the page by itself. In /exercise/halden-four-unit, under lines, are the three lines to Hasle and the three to Tegneby: see that they are closed. Under alarms, each alarm stays until it is over."
+            "say": "The panel with the frequency stands on the page by itself. In /exercise/halden-four-unit, under lines, are the three lines to Hasle and the three to Tegneby: see that they are closed. What flows in them shows once time passes: let about a minute pass and read it before the fault comes. Under alarms, each alarm stays until it is over."
           }
         },
         "fault-time": {
@@ -225,13 +225,21 @@
           "parameters": {
             "number": 8,
             "label": "What is back, and what is not",
-            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it."
+            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it. The water that was started by itself goes on filling the steam generators: when “Heat sink” on the card of a unit turns yellow, it offers the procedure for it. The signal for the loss of offsite power may be reset there once the unit has power from the grid again."
+          }
+        },
+        "grid-back": {
+          "of": "tools/guide/step",
+          "parameters": {
+            "number": 9,
+            "label": "Bring the grid back",
+            "say": "Load was shed, and the frequency is still low. In the panel with the frequency, “Units that give most” shows stations of hydropower: open one, such as Kvilldal, and order an output up to what its card says it has available. Go on with others until the frequency is within 0.1 Hz of 50. Then press “Load shedding” in the panel and serve one stage again at a time: see that the frequency holds before the next, and arm each stage again."
           }
         },
         "explore": {
           "of": "tools/guide/step",
           "parameters": {
-            "number": 9,
+            "number": 10,
             "label": "Go on by yourself",
             "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
