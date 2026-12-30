@@ -17,7 +17,7 @@ export const ordinaryWords = 'In an ordinary trip that lasts up to three minutes
 /** Whole hours, never rounded up: "about 16" has to pass where a procedure asks for 16. */
 export const hoursWords = (hours: number): string => hours < 1 ? 'in less than an hour' : hours < 2 ? 'in about an hour' : `in about ${Math.floor(hours)} hours`
 
-/** Held against runs to the limit (tests/lfr-1-after-trip.test.ts and tests/lfr-1.long.ts). */
+/** Held against runs to the limit (tests/lfr-1-hours-hold.test.ts and tests/lfr-1.long.ts). */
 export const howGoodWords = (now: Between): string => Math.min(now['COLD.hoursToCold'], now['COLD.hoursToHot']) >= noneInSight || Math.min(now['COLD.hoursToCold'], now['COLD.hoursToHot']) === 0 ? '' : 'The hours are reckoned. In our runs the limit came a little later than said.'
 
 /**

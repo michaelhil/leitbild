@@ -1,7 +1,4 @@
 import { expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
-import type { UnitSave } from '../src/engines/lead-plant/laws/sim/saves.ts'
-import { keptStart, thirdDayFile } from '../src/engines/lead-plant/laws/sim/starts.ts'
 import { lfrControls, whoSet, type NumberControl } from '../src/engines/lead-plant/laws/model.ts'
 import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'
 import { factsNow } from '../src/engines/lead-plant/laws/list.ts'
@@ -9,28 +6,17 @@ import type { VariablePath } from '../src/engines/lead-plant/laws/plant-kit.ts'
 import { leadStates } from '../src/engines/lead-plant/laws/plant/after-trip.ts'
 import { leadCourse } from '../src/engines/lead-plant/laws/projection.ts'
 import { coreLeadKj } from '../src/engines/lead-plant/laws/sim/physics/core.ts'
-import { circuitKj, settled } from '../src/engines/lead-plant/laws/sim/physics/lead-circuit.ts'
+import { circuitKj } from '../src/engines/lead-plant/laws/sim/physics/lead-circuit.ts'
 import { leadStoreKjPerK } from '../src/engines/lead-plant/laws/sim/physics/primary.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
+import { dampers, namedMoments, power, thirdDay, within, type Unit } from './fixtures/lfr-1-shut-down.ts'
 import { plantAnnunciation } from '../src/plugins/process-plant/observation/annunciation.ts'
 import { processPlantIcLifecycleIdFor } from '../src/plugins/process-plant/runtime/index.ts'
-import { linesOf, warmer, wronglySaid } from './fixtures/lfr-1-said.ts'
+import { linesOf, wronglySaid } from './fixtures/lfr-1-said.ts'
 
 // What a shut-down unit says, in every situation in which it once said something untrue or asked for what could not be
 // done. The rows are those of the list of 24 December 2026; minute by minute over whole days they stand in lfr-1.long.ts.
 
-const file = readFileSync(thirdDayFile, 'utf8')
-type Unit = ReturnType<typeof operate>
-/** The third day, its lead so many K warmer or colder than it was, its batteries as full as given, and so much of its decay heat left. */
-const thirdDay = ({ byK = 0, battery = 1, decay = 1 }: { readonly byK?: number; readonly battery?: number; readonly decay?: number } = {}): Unit => {
-  const save = structuredClone(warmer(keptStart(file, 'LFR-01'), byK)) as UnitSave
-  save.physics.steam.electrical.batteries = [battery, battery]
-  const { products, uranium239, neptunium239 } = save.physics.primary.core.decay
-  Object.assign(save.physics.primary.core.decay, { products: products.map(one => one * decay), uranium239: uranium239 * decay, neptunium239: neptunium239 * decay })
-  return operate(save)
-}
-const power = (unit: Unit, gone: boolean): void => { for (const path of ['GRID.lost', 'DGA.fails', 'DGB.fails']) unit.order(path, gone) }
-const dampers = (unit: Unit, percent: number): void => { unit.order('DMP.positionDemand', percent) }
 const all = (unit: Unit): string => linesOf(unit.instance, 'standing', unit.list()).map(({ text }) => text).join(' ')
 /** Runs on, and holds every sentence against the plant twice a minute, and in every second of the first quarter of a minute. */
 const watched = (unit: Unit, minutes: number): ReadonlyArray<string> => {
@@ -140,86 +126,6 @@ test('power comes back with the cold limit hours away, and no line goes on namin
   expect(waited).toBeLessThan(120); unit.run(1)
   expect(unit.read('COLD.hoursToCold')).toBe(99); expect(unit.list()[5]!.good).toBe(true)
   const later = unit.list()[5]!.text; unit.run(120); expect(unit.list()[5]!.text).toBe(later)
-}, 60_000)
-
-/** The hours shown at some minutes, each with the time that has passed since the first of them: while nothing is changed they all have to name the same moment. */
-const namedMoments = (unit: Unit, path: string, minutes: ReadonlyArray<number>): ReadonlyArray<number> => {
-  let passed = 0
-  return minutes.map(minute => { unit.run(60 * (minute - passed)); passed = minute; return unit.read(path) + minute / 60 })
-}
-const within = (moments: ReadonlyArray<number>, hours: number, share: number): void => { for (const moment of moments) expect(Math.abs(moment / hours - 1), `${moments.map(one => one.toFixed(1)).join(', ')} h, not ${hours}`).toBeLessThan(share) }
-
-// The lead pumps stop, and the lead takes an hour to settle into its new layers. The long runs saw when the limits came (lfr-1.long.ts): 21.9 hours after the loss of power with the
-// dampers open, 15.7 with them shut. The hours were once reckoned from the layers of the moment: 30.4 were shown after one minute, 28.8 after ten.
-test('the power goes with the dampers open, and the hours to the cold limit hold from the first minute on', () => {
-  const unit = thirdDay()
-  power(unit, true)
-  within(namedMoments(unit, 'COLD.hoursToCold', [1, 3, 10, 20, 30, 60]), 21.9, 0.15)
-}, 60_000)
-test('a week after the trip the power goes with the dampers open, and the lead is too cold when the first minute said', () => {
-  const unit = thirdDay({ decay: 0.65, battery: 0.001 })
-  power(unit, true); unit.run(60)
-  const said = unit.read('COLD.hoursToCold')
-  let minutes = 0
-  while (unit.read('COLD.coldestLead') > 380 && minutes < 600) { unit.run(60); minutes++ }
-  expect(Math.abs(said / (minutes / 60) - 1), `${said} h said, ${minutes / 60} came`).toBeLessThan(0.15)
-}, 120_000)
-test('the power goes with the dampers stuck shut, and the hours to the hot limit hold from the first minute on', () => {
-  const unit = thirdDay()
-  unit.order('DMP.fallenShut', true); unit.run(90); power(unit, true)
-  within(namedMoments(unit, 'COLD.hoursToHot', [1, 3, 10, 20, 30, 60]), 15.7, 0.15)
-}, 60_000)
-test('the lead pumps start again after an hour, without feedwater and heaters, and the hours follow at once', () => {
-  const unit = thirdDay()
-  power(unit, true)
-  for (const path of ['FP.feedAutomatic', 'VESSEL.heatersAutomatic']) unit.order(path, false)
-  unit.run(2); unit.order('FP.feedDemand', 0); unit.order('VESSEL.heaterDemand', 0); unit.run(3_600)
-  const before = unit.read('COLD.hoursToCold')
-  power(unit, false); unit.run(90)
-  expect([unit.read('LP1.driven'), unit.read('VESSEL.heaterPower'), unit.read('FP.flow')]).toEqual([1, 0, 0])
-  // One hour is watched, as in the test above. Minute 100 stood here too, which made this the slowest test of the file: 44 s of its 60.
-  const moments = namedMoments(unit, 'COLD.hoursToCold', [1, 10, 30, 60])
-  // The coldest lead comes nearer to the mean by what it had fallen behind, 3 to 5 K, and the lead cools by 0.4 to 0.5 K an hour: 6 to 12 hours more.
-  expect(moments[0]! - before).toBeGreaterThan(5); expect(moments[0]! - before).toBeLessThan(13)
-  within(moments, moments.at(-1)!, 0.1)
-}, 60_000)
-
-test('one bus is back, four pumps run without feedwater and heaters, and the lead is too cold when the first minutes said', () => {
-  const unit = thirdDay({ byK: -8, decay: 0.65 })
-  for (const path of ['FP.feedAutomatic', 'VESSEL.heatersAutomatic']) unit.order(path, false)
-  unit.run(2); unit.order('FP.feedDemand', 0); unit.order('VESSEL.heaterDemand', 0); unit.order('GRID.lost', true); unit.order('DGB.fails', true); unit.run(120)
-  expect([1, 2, 3, 4, 5, 6, 7, 8].filter(pump => unit.is(`LP${pump}.driven`))).toEqual([1, 3, 5, 7])
-  const said = unit.read('COLD.hoursToCold')
-  let minutes = 0
-  while (unit.read('COLD.coldestLead') > 380 && minutes < 600) { unit.run(60); minutes++ }
-  expect(Math.abs(said / (minutes / 60) - 1), `${said} h said, ${minutes / 60} came`).toBeLessThan(0.15)
-}, 120_000)
-test('the power goes half an hour after a trip, and the lead is too hot when the first minute said', () => {
-  const unit = operate()
-  unit.order('PROT.manualTrip', true); unit.run(2_160); power(unit, true); unit.run(60)
-  const said = unit.read('COLD.hoursToHot')
-  let minutes = 0
-  while (unit.read('COLD.hottestLead') < 480 && minutes < 300) { unit.run(60); minutes++ }
-  expect(Math.abs(said / (minutes / 60) - 1), `${said} h said, ${minutes / 60} came`).toBeLessThan(0.15)
-}, 120_000)
-test('the last feedwater that runs out as the power goes is not taken for feedwater that lasts', () => {
-  // More than twice the third day's decay heat, as some hours after a trip: the feedwater then takes some 500 kW.
-  const unit = thirdDay({ decay: 2.4 })
-  unit.run(1_200); expect(unit.read('COLD.heatToWater')).toBeGreaterThan(200); power(unit, true)
-  // Once "too cold in 4.6 hours" stood here for a minute, four hours after a trip, where neither limit comes in four days.
-  for (const seconds of [5, 20, 60, 180]) { unit.run(seconds); expect(unit.read('COLD.hoursToCold')).toBeGreaterThan(50) }
-}, 60_000)
-test('whatever the lead, its pumps, its slag and its frozen tubes, the reckoning comes to an end and stops no unit', () => {
-  const { lead } = thirdDay().save().physics.primary
-  // Always the same mixes, from a simple row of numbers.
-  let row = 12_345
-  const some = (least: number, most: number): number => { row = (row * 1_103_515_245 + 12_345) % 2_147_483_648; return least + (most - least) * row / 2_147_483_648 }
-  for (let mix = 0; mix < 400; mix++) {
-    const meanC = some(340, 560), coldC = meanC - some(0, 20), pumps = [0, 1, 4, 8][mix % 4]!
-    const mixed = { ...lead, hotC: meanC + some(0, 90), coldC, bottomC: coldC - some(0, 20), upperC: coldC + some(0, 40), legC: lead.legC.map(() => meanC + some(-40, 40)), driven: lead.driven.map((_one, index) => index < pumps), asked: lead.asked.map(() => some(0.2, 1)), coreKgPerS: some(-300, 300), legKgPerS: lead.legKgPerS.map(() => some(-60, 400)) }
-    const lies = settled(mixed, { decayKw: some(200, 9_000), pumpKw: 20 * pumps, airKw: some(100, 1_500), waterKw: mix % 3 === 0 ? some(0, 9_000) : 0, ringHeaterKw: 500 * (mix % 2), bottomHeaterKw: 500 * (mix % 2) }, lead.legC.map((_one, index) => index === mix % 16 ? 10 ** some(3, 8) : 0), mix % 5 === 0 ? 10 ** some(0, 3) : 1)
-    expect([lies.hotC, lies.coldC, lies.bottomC, lies.upperC, ...lies.legC].filter(one => !Number.isFinite(one))).toEqual([]); expect(lies).not.toBe(mixed)
-  }
 }, 60_000)
 
 test('dampers wound by hand are on their way for minutes: the list says so, and the hours are those of the position they go to', () => {
