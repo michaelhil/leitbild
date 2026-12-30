@@ -128,6 +128,13 @@ test('beside each other they count with no less than the server was read to reac
   for (const [scenarios, reached] of read) expect([scenarios, scenarios.reduce((sum, name) => sum + SERVER_LIMITS.measured[name]!, SERVER_LIMITS.empty) >= reached * 1e6]).toEqual([scenarios, true])
 })
 
+test('with the figures of this server two grids run beside each other and an emergency beside another, and of the three largest only one', () => {
+  const isRoom = (...scenarios: readonly string[]): boolean => scenarios.reduce((sum, name) => sum + SERVER_LIMITS.measured[name]!, SERVER_LIMITS.empty) < SERVER_LIMITS.memory
+  const large = ['halden-emergency', 'halden-normal-operation', 'halden-offsite-power-restoration']
+  expect([isRoom('nordland-corridor-security', 'nordland-corridor-security'), isRoom('nordland-corridor-security', 'nordic-frequency-event'), isRoom('halden-emergency', 'ports-emergency')]).toEqual([true, true, true])
+  for (const one of large) for (const other of large) expect([one, other, isRoom(one, other)]).toEqual([one, other, false])
+})
+
 test('no scenario tells anybody to start a copy that the server has no room for beside it', async () => {
   for (const [name, bytes] of Object.entries(SERVER_LIMITS.measured)) {
     if (SERVER_LIMITS.empty + 2 * bytes < SERVER_LIMITS.memory) continue

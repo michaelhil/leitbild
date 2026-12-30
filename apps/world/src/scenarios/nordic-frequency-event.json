@@ -118,7 +118,7 @@
           "parameters": {
             "number": 6,
             "label": "Go on by yourself",
-            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor and keep the session under “This session” first: you can go back to what you kept. A copy beside this session needs more room than the server has."
+            "say": "The guide ends here, and the session goes on. To try something else and not lose this, take the role /instructor, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

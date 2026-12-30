@@ -78,13 +78,14 @@ export type ServerLimits = {
 }
 /** Only totals over the whole server. Nobody is counted, by address or by name: a class of thirty sits behind one address, a name costs nothing to
  *  get anew, and one page may hold 40 frames. How many sockets there may be is the Host's to say: every page comes through it.
- *  `memory`: for a server with 4 GB, of which the unit takes 1.5. The largest session is four units of a power plant and the grid. On a PC the
- *  whole program took about 800 MB with one of them at ten times the speed, and 1,300 with two: so a second starts, and a third does not.
+ *  `memory`: for a server with 4 GB, of which the unit takes 1.6 at most. The unit counts files and what the system keeps for it too: on the server it stood
+ *  50 to 110 MB above what is counted here, so some 300 are left. The largest session is four units of a power plant and the grid: a second one does not
+ *  start beside it, nor another large one.
  *  `startCounts`: read on a PC, at their highest: a ferry took 50 MB, a quarry 125, a fire 25, two trains 45, a situation monitor 230; a plant in a
  *  worker 200; the grid, in a worker with 6,245 components, 390; four units and the grid, 9,959 components, 800. A town with
  *  traffic, which reads the roads of its area from a list, was read for 20 minutes at 60 times the speed: an area of 2,000 m took 725, of them 502
  *  while it started, and one of 900 m 525 and 289. The figure is the higher one and a tenth more, 800 in all, with what any start and its worker
- *  count. Both at once had the whole server at 1,246, above `memory`: so the second of two is refused, and rightly.
+ *  count. Both at once had the whole server at 1,246 in those 20 minutes on a PC, and 1,107 in ten on the server.
  *  `measured`, `empty`, `together`: from scenarios-take.json, which a script measures and writes. The highest at 60 times the speed is up to twice
  *  what is held right after a collection, so the memory in use when one starts does not say how high those that run will go: the sum of the highest does.
  *  Not all are at their highest at once: each of eight companies that were measured stayed 60 to 170 MB under its sum. Four with a sum of 1,104 to
@@ -92,7 +93,7 @@ export type ServerLimits = {
  *  had 982 and the sum is 1,120: so a company measured on a PC alone is no proof, and none stands under `together` now.
  *  Two grids went over their sum there: the northern grid beside its own copy at least 1,053 in 4 minutes, with a sum of 1,006, and beside the Nordic
  *  frequency event at least 1,003 in 41 seconds, with 993. So every figure counts with 1.06 times what the PC measured, `on the server`.
- *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 500 that are
+ *  `programFileBytes`: 25 times the largest an engine reads today, and four units that each read one, in a worker, take 64 MB of the 400 that are
  *  left above `memory`. A program itself is larger, and is there to be run.
  *  `programStartingBytes`: the program of one unit of a power plant took at most 67 MB while it loaded a kept state, and 63.4 without one, by Windows'
  *  own figure on a PC, where an MB is 2^20 bytes: 70.3 and 66.5 million bytes. It had 4.3 when it had begun, and 28 to 31 once it had answered.
@@ -101,5 +102,5 @@ export type ServerLimits = {
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 const { takes, empty, together, 'on the server': more } = scenariosTake as { readonly takes: Named<number>; readonly empty: number; readonly 'on the server': number; readonly together: readonly { readonly scenarios: readonly string[]; readonly reached: number }[] }, inBytes = (mb: number): number => mb * 1e6
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_000_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
 }

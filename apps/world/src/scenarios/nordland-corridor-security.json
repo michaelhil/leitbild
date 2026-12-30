@@ -95,7 +95,7 @@
           "parameters": {
             "number": 2,
             "label": "Keep the start",
-            "say": "From the role /instructor, give a name under “This session” and press Keep. You will play the same ten minutes twice: first with a remedy, then from what you kept, with none. A copy beside this session needs more room than the server has, so one comes after the other."
+            "say": "From the role /instructor, give a name under “This session” and press Keep. You will play the same ten minutes twice: first with a remedy, then from what you kept, with none. For that you need no copy."
           }
         },
         "remedy": {
