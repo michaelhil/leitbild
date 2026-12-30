@@ -87,8 +87,8 @@
           "Each steam generator's low-low level signal holds all the valves at 20%, so all four must be reset. IF refused:",
           "1. RESET all four steam generator AFW START signals.",
           "2. Set the valve again.",
-          "3. IF safety injection stands, OR any level is below 20%, the resets are not offered and the valve stays at 20%. Leave it there AND go to Step 4. That level will keep rising. Do not re-enter FR-H.3 until SI is reset or the low level recovers.",
-          "Check valve motor power. Go to Step 4."
+          "3. IF safety injection stands, OR any level is below 20%, the resets are not offered and the valve stays at 20%. Leave it there AND go to Step 5. That level will keep rising. Do not re-enter FR-H.3 until SI is reset or the low level recovers.",
+          "Check valve motor power. Go to Step 5."
         ],
         "reads": {
           "list": [
@@ -157,7 +157,7 @@
           "B. Is an affected level still rising with its feed stopped?",
           "When this is so: ALL affected levels are BELOW 75%, THEN go to Step 4."
         ],
-        "otherwise": ["Restore feed to an affected steam generator. Go to Step 4.", "IF yes, THEN go to E-3, Step 1."],
+        "otherwise": ["Restore feed to an affected steam generator. Go to Step 5.", "IF yes, THEN go to E-3, Step 1."],
         "reads": {
           "list": [
             { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
@@ -174,7 +174,7 @@
       "contains": {
         "below-75": {
           "of": "tools/procedure/way",
-          "parameters": { "number": 1, "label": "Below 75%", "to": "../return" },
+          "parameters": { "number": 1, "label": "Below 75%", "to": "../open-again" },
           "contains": {
             "check-01": {
               "of": "tools/procedure/check",
@@ -253,9 +253,91 @@
         "still-rising": { "of": "tools/procedure/way", "parameters": { "number": 3, "label": "Still rising", "goes on in": "E-3 Steam Generator Tube Rupture" } }
       }
     },
+    "open-again": {
+      "of": "tools/procedure/step",
+      "parameters": {
+        "number": 4,
+        "label": "Open the feed again",
+        "does": [
+          "When this is so: ALL affected levels are BELOW 70%, THEN go on. Do not wait until a level is below 40%.",
+          "A. Set the AFW valve of each steam generator with its feed stopped to 20%.",
+          "B. AFW flow to each steam generator — ALL AT LEAST 1 kg/s."
+        ],
+        "otherwise": ["IF refused, THEN RESET the signal that the refusal names AND set the valve again.", "Check valve motor power. Go to Step 5."],
+        "reads": {
+          "list": [
+            { "label": "SG-A-LVL-NR: SG A narrow-range level", "variable": "sg-a.level", "unit": "%" },
+            { "label": "SG-B-LVL-NR: SG B narrow-range level", "variable": "sg-b.level", "unit": "%" },
+            { "label": "SG-C-LVL-NR: SG C narrow-range level", "variable": "sg-c.level", "unit": "%" },
+            { "label": "SG-D-LVL-NR: SG D narrow-range level", "variable": "sg-d.level", "unit": "%" },
+            { "label": "AFW-A-CV: AFW valve A demand", "variable": "aux-feedwater-valve-a.position", "unit": "1" },
+            { "label": "AFW-B-CV: AFW valve B demand", "variable": "aux-feedwater-valve-b.position", "unit": "1" },
+            { "label": "AFW-C-CV: AFW valve C demand", "variable": "aux-feedwater-valve-c.position", "unit": "1" },
+            { "label": "AFW-D-CV: AFW valve D demand", "variable": "aux-feedwater-valve-d.position", "unit": "1" },
+            { "label": "AFW-A-FLOW: AFW flow to SG A", "variable": "aux-feedwater-valve-a.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-B-FLOW: AFW flow to SG B", "variable": "aux-feedwater-valve-b.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-C-FLOW: AFW flow to SG C", "variable": "aux-feedwater-valve-c.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-D-FLOW: AFW flow to SG D", "variable": "aux-feedwater-valve-d.inlet-flow", "unit": "kg/s" },
+            { "label": "AFW-FCV-A-MOTOR-POWER: AFW valve A motor power", "variable": "aux-feedwater-valve-a.motor-power-available" },
+            { "label": "AFW-FCV-B-MOTOR-POWER: AFW valve B motor power", "variable": "aux-feedwater-valve-b.motor-power-available" },
+            { "label": "AFW-FCV-C-MOTOR-POWER: AFW valve C motor power", "variable": "aux-feedwater-valve-c.motor-power-available" },
+            { "label": "AFW-FCV-D-MOTOR-POWER: AFW valve D motor power", "variable": "aux-feedwater-valve-d.motor-power-available" }
+          ]
+        }
+      },
+      "contains": {
+        "feed-open-again": {
+          "of": "tools/procedure/way",
+          "parameters": { "number": 1, "label": "Feed open again", "to": "../return" },
+          "contains": {
+            "check-01": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG A narrow-range level: below 70 %", "variable": "level", "unit": "%", "below": 70 },
+              "connected": ["../../../../plant/sg-a"]
+            },
+            "check-02": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG B narrow-range level: below 70 %", "variable": "level", "unit": "%", "below": 70 },
+              "connected": ["../../../../plant/sg-b"]
+            },
+            "check-03": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG C narrow-range level: below 70 %", "variable": "level", "unit": "%", "below": 70 },
+              "connected": ["../../../../plant/sg-c"]
+            },
+            "check-04": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "SG D narrow-range level: below 70 %", "variable": "level", "unit": "%", "below": 70 },
+              "connected": ["../../../../plant/sg-d"]
+            },
+            "check-05": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "AFW flow to SG A: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-a"]
+            },
+            "check-06": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "AFW flow to SG B: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-b"]
+            },
+            "check-07": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "AFW flow to SG C: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-c"]
+            },
+            "check-08": {
+              "of": "tools/procedure/check",
+              "parameters": { "label": "AFW flow to SG D: at least 1 kg/s", "variable": "inlet-flow", "unit": "kg/s", "at least": 1 },
+              "connected": ["../../../../plant/aux-feedwater-valve-d"]
+            }
+          }
+        },
+        "feed-not-open": { "of": "tools/procedure/way", "parameters": { "number": 2, "label": "Feed not open", "to": "../return" } }
+      }
+    },
     "return": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 4, "label": "Return", "does": ["Return to the procedure and step in effect."] },
+      "parameters": { "number": 5, "label": "Return", "does": ["Return to the procedure and step in effect."] },
       "contains": { "return": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Return", "ends": true } } }
     }
   }

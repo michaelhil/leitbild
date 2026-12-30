@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "halden-offsite-power-restoration",
-  "means": "A summer night: four fictional nuclear units (pressurised-water reactors) at Halden export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby. Two minutes in, a busbar fault opens all six circuits: the units lose offsite power, every turbine trips, and the grid frequency falls until under-frequency load shedding stops it. Restore offsite power by closing a Hasle circuit onto the dead switchyard, then the other circuits under synchro-check, and bring the grid back: raise hydro output and reconnect the shed load stage by stage. There are no weather-driven faults.",
+  "means": "A summer night: four fictional nuclear units at Halden export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby. Two minutes in, a busbar fault opens all six circuits: the units lose offsite power, every turbine trips, and the grid frequency falls until under-frequency load shedding stops it. Restore offsite power by closing a Hasle circuit onto the dead switchyard, then the other circuits under synchro-check, and bring the grid back: raise hydro output and reconnect the shed load stage by stage. There are no weather-driven faults.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
   "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
   "parameters": {
@@ -225,7 +225,7 @@
           "parameters": {
             "number": 8,
             "label": "What is back, and what is not",
-            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it. The water that was started by itself goes on filling the steam generators: when “Heat sink” on the card of a unit turns yellow, it offers the procedure for it. The signal for the loss of offsite power may be reset there once the unit has power from the grid again. When the procedure FR-H.3 is at its end the feed is shut, and no step opens it again: the levels fall until the low-low signal starts it in full, and all begins anew. So before a level is below about 40 %, press “set position” on Auxiliary Feedwater Valve A to D and set each to 0.2, which is 20 %. Watch the narrow-range levels in the procedure for some minutes: where one still falls, open its valve by 0.05 more; where it rises, close it by as much. If a valve refuses, reset the signal that the refusal names."
+            "say": "A unit that has power from the grid does not yet give any: its turbine has tripped. Read what each unit takes from the grid and gives to it, which alarms stand, and what still has to be watched. Say with each number when you read it. The water that was started by itself goes on filling the steam generators: when “Heat sink” on the card of a unit turns yellow, it offers the procedure for it. The signal for the loss of offsite power may be reset there once the unit has power from the grid again. The procedure FR-H.3 shuts the feed while a level is high, and its step 4 opens it again a little, to 20 %. Watch the narrow-range levels for some minutes after that: where one falls below about 40 %, open its valve by 0.05 more with “set position”; where one rises above about 70 %, close it by as much. If a valve refuses, reset the signal that the refusal names."
           }
         },
         "grid-back": {
