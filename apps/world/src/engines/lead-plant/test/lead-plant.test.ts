@@ -244,6 +244,18 @@ test('alarms: each says what it follows from; whoever acknowledges a cause has s
   expect(await act('/events', 'tube-leaks')).toMatchObject({ done: false, why: expect.stringContaining('A tube leaks already.') })
 }, 30_000)
 
+test('an alarm that every ordinary trip brings follows from the trip: the turbine tripped after the reactor does, and the turbine tripped by itself is news', async () => {
+  const alarm = `${unit}/alarms/alarm-turbine`, after = await running()
+  await after.pass(2); expect(await after.act(`${plant}/prot`, 'press manual trip')).toMatchObject({ done: true }); await after.pass(3)
+  expect(await after.variables(alarm)).toMatchObject({ standing: true, 'follows from': `${unit}/protection/trip-manual` })
+  const alone = await running()
+  await alone.pass(2); expect(await alone.act('/events', 'turbine-trip')).toMatchObject({ done: true }); await alone.pass(3)
+  expect(await alone.variables(alarm)).toMatchObject({ standing: true, 'follows from': null })
+  // A reactor trip that comes later is not what tripped the turbine.
+  expect(await alone.act(`${plant}/prot`, 'press manual trip')).toMatchObject({ done: true }); await alone.pass(3)
+  expect(await alone.variables(alarm)).toMatchObject({ standing: true, 'follows from': null })
+}, 30_000)
+
 test('the alarm of a broken tube tells whoever sees it that the unit is isolated only where its steam valve has shut', async () => {
   const alarm = `${unit}/alarms/alarm-tube-broken-1`
   for (const sticks of [false, true]) {

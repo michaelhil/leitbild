@@ -1,0 +1,12 @@
+{
+  "means": "The alarms and further trips that came after the first trip in each of the ordinary trips under \"runs\", and for how many seconds each stood at most, or that it stays. tools/write-standing-times.ts measures and writes it.",
+  "hours": 4,
+  "runs": [
+    "the reactor is tripped by hand at full power",
+    "the reactor is tripped by hand at half load",
+    "both lead pumps of a pair are stopped by hand at full power"
+  ],
+  "stood": {
+    "alarm-turbine": "stays"
+  }
+}
