@@ -59,7 +59,7 @@ test('a line runs with the trains it began with, and whole', async () => {
   expect(await session.request('person one', { from: '/desk', component: signal('skjeberg-s1'), action: 'take out' })).toMatchObject({ done: false, why: expect.stringContaining('not whole') })
   await pass(5)
   // When it is ready is drawn from the first six minutes: it may have left by now.
-  expect(['stands', 'runs']).toContain((await variables('/train-8104')).does)
+  expect(['stands', 'runs']).toContain(String((await variables('/train-8104')).does))
 })
 
 test('the standard check of an engine: kept while a train is told to wait, while points move and long after, it goes on as it was', async () => {
