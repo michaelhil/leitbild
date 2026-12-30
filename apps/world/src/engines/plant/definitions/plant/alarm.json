@@ -17,6 +17,6 @@
     "unshelve": { "means": "Bring it back before its time." }
   },
   "visuals": {
-    "text": { "shows": { "label": "label", "part of": "part of", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "since": "since", "gone at": "gone at", "shelved until": "shelved until", "can be reset": "can be reset" } }
+    "text": { "shows": { "label": "label", "part of": "part of", "priority": "priority", "standing": "standing", "acknowledged": "acknowledged", "why": "why", "follows from": "follows from", "since": "since", "gone at": "gone at", "shelved until": "shelved until", "can be reset": "can be reset" } }
   }
 }

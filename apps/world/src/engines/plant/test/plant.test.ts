@@ -1,7 +1,7 @@
 // The frozen plant behind the engine's face, in sessions in memory with the real plant.
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { checkDefinition, checkEngine, type Definition, type EngineCode } from '@leitbild/scenario'
+import { checkDefinition, checkEngine, type Data, type Definition, type EngineCode, type Named } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
 import { commandsForProcessPlantAction, processPlantActionCatalog } from '../../../plugins/process-plant/actions.ts'
 import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
@@ -123,6 +123,22 @@ test('what the plant does not allow is refused in its own words, and orders that
   await pass(20)
   expect(await at(valve)).toMatchObject({ position: 0.4, 'slow-orders': null })
 }, 30_000)
+
+test('after a trip each alarm that it brings in as a rule says that it follows from it, for five minutes, and what still stands then is news again', async () => {
+  const { act, pass, look } = await start(definitions), trip = '/unit/protection/reactor-manual-trip'
+  const standing = async (): Promise<Named<Data>> => {
+    const lists = await Promise.all(['/unit/protection', '/unit/alarms'].map(async list => [list, (await look(list) as { seen: { contains?: Named<{ variables?: Named<Data> }> } }).seen.contains ?? {}] as const))
+    return Object.fromEntries(lists.flatMap(([list, contains]) => Object.entries(contains).filter(([, one]) => one.variables?.standing === true).map(([name, one]) => [`${list}/${name}`, one.variables!['follows from'] ?? null])))
+  }
+  await pass(5); expect(Object.values(await standing()).filter(cause => cause !== null)).toEqual([])
+  expect(await act('/unit/plant/manual-reactor-trip', 'press')).toMatchObject({ done: true })
+  await pass(60)
+  const soon = await standing(), follow = Object.values(soon).filter(cause => cause !== null)
+  expect(soon[trip]).toBeNull(); expect(follow.length).toBeGreaterThan(2); expect(new Set(follow)).toEqual(new Set([trip]))
+  await pass(300)
+  const later = await standing()
+  expect(later).toHaveProperty([trip]); expect(Object.values(later).filter(cause => cause !== null)).toEqual([])
+}, 60_000)
 
 test('a trip holds its parts until it is reset, a look tells why it tripped, and a refused or tried order leaves nothing behind', async () => {
   const { act, pass, at } = await start(definitions), trip = '/unit/protection/reactor-manual-trip', breakers = ['a', 'b'].map(one => `/unit/plant/reactor-trip-breaker-${one}`)

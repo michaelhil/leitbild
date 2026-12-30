@@ -152,7 +152,7 @@ export const engine: EngineCode = started => orRefuse(() => {
     const readNow = readOut()
     for (const [id, name] of beside) out[name] = readNow.get(id)!
     const answered = answeredIn(waits), each = alarms.each(answered, alarms.with(answered))
-    for (const [id, name] of named) out[name] = told(name, each.get(id)!)
+    for (const [id, name] of named) { const one = each.get(id)!, cause = one['follows from']; out[name] = told(name, typeof cause === 'string' ? { ...one, 'follows from': named.get(cause) ?? null } : one) }
     // The lists say of them what every list of alarms says.
     Object.assign(out, tellAlarms({ ...started, moves: [...listed.keys()], component: name => { const one = listed.get(name); return one === undefined ? undefined : { ...one, variables: { ...one.variables, ...out[name] } } } }, 0, {}))
     for (const [name, sum] of sums) out[name] = { ...summed(sum, from), ...(Object.hasOwn(CAUSES, sum) ? told(name, { [CAUSES[sum]!.variable]: causes.get(sum) ?? null }) : {}) }
