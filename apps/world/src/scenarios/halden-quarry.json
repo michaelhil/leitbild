@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Get two drivers",
-            "say": "Send the link of this session to two others. One takes the role /loader/driver, the wheel loader, the other /truck/driver, the truck, and each presses “From the driver” beside it to see what the driver sees. To drive one yourself, press “Drive it” in the list of roles. The 10 minutes begin with the first driver."
+            "say": "Send the link of this session to two others. One takes the role /loader/driver, the wheel loader, the other /truck/driver, the truck, and each presses “From the driver” beside it to see what the driver sees. To drive one yourself, press “Drive it” in the list of roles. The 10 minutes begin with the first driver. The loader digs in the heap, backs out and empties its bucket over the truck from its left side, twice. The truck then drives round the heap to the tall yellow mark, stops within 12 metres of it and empties. Alone, take the loader first and then the truck."
           }
         },
         "explore": {
