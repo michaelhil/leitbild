@@ -88,7 +88,7 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'recall', tried: true })).toMatchObject({ done: true })
   expect(await now()).toBe(was)
   expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'after' })).toMatchObject({ done: true })
-  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
+  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', call: '/calls/kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
   expect((await look('/truck')).seen?.variables).toMatchObject({ 'can be taken back': true })
   expect(await act('/truck', 'undo')).toMatchObject({ done: true })
   expect((await look('/truck')).seen?.variables).toMatchObject({ plan: { list: [{ to: 'Kitchen' }] }, 'can be taken back': false })

@@ -57,14 +57,14 @@ const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; rea
   const role = read.component(by), unit = law.units.get(by.slice(0, by.lastIndexOf('/')))
   return { by: role === undefined ? 'from outside' : unit === undefined ? String(role.parameters.label ?? lastOf(by)) : `the crew of ${unit.label}`, from: by }
 }
-type Stop = { readonly id: string; readonly does: string; readonly to: string; readonly lon?: number; readonly lat?: number; readonly 'arrives at'?: number; readonly 'under way': boolean }
+type Stop = { readonly id: string; readonly does: string; readonly to: string; readonly call?: string; readonly lon?: number; readonly lat?: number; readonly 'arrives at'?: number; readonly 'under way': boolean }
 /** Its stops in order, each with the time at which it will be there, where that can be told. */
 export const stopsTold = (run: Run, unit: UnitRecord): readonly Stop[] => {
   const { law } = run, arrivals = arrivalsOf(run, unit)
   return unit.orders.map(({ id, kind, target, state }, stop) => {
     const place = 'taskId' in target ? law.tasks.get(target.taskId) : 'siteId' in target ? law.units.get(target.siteId) : undefined
     const at = 'point' in target ? target.point : place?.type === 'task' ? place.point : 'siteId' in target && place !== undefined ? motionOf(law, place.id).point : undefined
-    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), ...(arrivals[stop] === undefined ? {} : { 'arrives at': Math.round(law.timeMs / 1_000 + arrivals[stop]) }), 'under way': state === 'active' }
+    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...('taskId' in target ? { call: nameOf(run, target.taskId) } : {}), ...(at === undefined ? {} : lonLat(at)), ...(arrivals[stop] === undefined ? {} : { 'arrives at': Math.round(law.timeMs / 1_000 + arrivals[stop]) }), 'under way': state === 'active' }
   })
 }
 /** What it goes to now, for whoever drives it: while it brings something away the site that takes that, else the stop it is under way to. */

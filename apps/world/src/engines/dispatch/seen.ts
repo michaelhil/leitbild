@@ -106,6 +106,11 @@ export const waitOf = ({ is, target }: Call, time: number): { readonly seconds: 
   return { seconds, runs, late, says: `${waited}${limit}` }
 }
 /** How far a call has come, where the clock beside it does not say that already: one that waits "waits 4:12", and says it once. */
+/** The units that come to a call behind what they do now, in words: each by its label, and when it is there where that is known. */
+export const comeAfter = (call: string, units: readonly Unit[], time: number): string => units.flatMap(({ label, is }) => {
+  const list = is.call === call ? undefined : (is.plan as { readonly list?: readonly { readonly call?: Data; readonly 'arrives at'?: Data }[] } | null | undefined)?.list, stop = list?.find(one => one.call === call), at = stop?.['arrives at']
+  return stop === undefined ? [] : [`${label}${typeof at === 'number' ? `, there in ${inMinutes(at - time)}` : ''}`]
+}).join('; ')
 export const besideTheClock = ({ is }: Call, says: string): string => { const does = String(is.does ?? ''); return says.startsWith(`${does} `) ? '' : does }
 /** New: nobody was sent to it, and it was not opened here yet. */
 export const isNew = ({ name, is }: Call, isOpened: (name: string) => boolean): boolean => is.does === 'waits' && !isOpened(name)

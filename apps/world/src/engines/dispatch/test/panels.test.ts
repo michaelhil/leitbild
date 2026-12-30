@@ -11,7 +11,7 @@ import { followsOf, marksIn, signs } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { outcomeInWords, outcomesOf } from '../outcomes.ts'
-import { besideTheClock, callsIn, carriesOf, contactInWords, contactsIn, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, comeAfter, contactInWords, contactsIn, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -119,6 +119,12 @@ test('of two that serve the nearer stands first, one that does not serve last wi
   expect(offersFrom(undefined)).toEqual({ says: '', suggested: [], of: new Map() })
   const unit = (is: Named<Data>) => ({ name: '/u', label: 'U', moves: true, brings: '', is })
   expect([goesAtOnce(unit({ does: 'returning', call: null, load: {} })), goesAtOnce(unit({ call: '/c' })), goesAtOnce(unit({ load: { acute: 1 } })), goesAtOnce(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
+})
+
+test('a call says which units come to it behind what they do now, and not the one that is on its way to it', () => {
+  const unit = (label: string, is: Named<Data>) => ({ name: `/${label}`, label, moves: true, brings: '', is }), list = [{ call: '/a' }, { call: '/b', 'arrives at': 400 }]
+  expect(comeAfter('/b', [unit('Truck 1', { call: '/a', plan: { list } }), unit('Truck 2', { call: '/b', plan: { list } }), unit('Truck 3', { call: '/a', plan: { list: [{ call: '/b' }] } }), unit('Truck 4', { call: null, plan: null })], 160)).toBe('Truck 1, there in 4 min; Truck 3')
+  expect(comeAfter('/c', [unit('Truck 1', { call: '/a', plan: { list } })], 160)).toBe('')
 })
 
 test('"now" is refused from more urgent work, on the way and once the unit is there, in the words of the engine, and nothing changes; else it is done, as "after" is', async () => {

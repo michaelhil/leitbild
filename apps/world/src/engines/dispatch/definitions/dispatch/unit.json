@@ -56,7 +56,7 @@
     "site": { "sort": "name", "means": "The site it brings its load to or is at." },
     "plan": {
       "sort": "data",
-      "means": "Where it goes, in order, under \"list\": each stop with its \"id\", what it is (\"does\"), where \"to\", its \"lon\" and \"lat\", whether it is \"under way\", and when it \"arrives at\" it, as things are, where that can be told."
+      "means": "Where it goes, in order, under \"list\": each stop with its \"id\", what it is (\"does\"), where \"to\", the \"call\" where it is one, its \"lon\" and \"lat\", whether it is \"under way\", and when it \"arrives at\" it, as things are, where that can be told."
     },
     "way": { "sort": "data", "means": "The way it goes now, as points." },
     "goes at": { "sort": "number", "unit": "m/s", "means": "How fast it goes; below 0 it backs, which only a unit that its crew steers does." },
