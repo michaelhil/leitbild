@@ -133,7 +133,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
    *  writing a session, is often a chain of short steps, and with a long turn between any two of them it would take as many times as long. And for every FORGETS
    *  seconds since, half of it is forgotten. */
   const VERY_LONG = 0.25, FORGETS = 10
-  let isMoving = false, isFree = false, last: { readonly one: Known; readonly began: number; ended?: number } | undefined
+  type Turn = { readonly one: Known; readonly began: number; ended?: number }
+  let isMoving = false, isFree = false, last: Turn | undefined
   const moves = (): (() => void) => given.after(0, () => {
     if (last !== undefined) {
       const { one, began, ended: at = now() } = last, took = at - began
@@ -144,7 +145,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     isMoving = next !== undefined && !(isFree && next.one.long.took > 0)
     if (next === undefined || !isMoving) return
     inLine.splice(inLine.indexOf(next), 1)
-    const its: typeof last = last = { one: next.one, began: now() }
+    const its: Turn = { one: next.one, began: now() }
+    last = its
     next.goesOn()
     // Its turn is what it does until it waits for something: whatever else the program does before the next turn, such as answering others, is not charged to it.
     queueMicrotask(() => process.nextTick(() => { its.ended = now() }))
