@@ -782,6 +782,14 @@
               "parameters": { "label": "Screen the Tistedal heights again" }
             }
           }
+        },
+        "exercise-end": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1800,
+            "label": "End of the exercise",
+            "say": "The thirty minutes are over and no more calls come; what is still going on may continue. These were the goals: every call answered and closed by now; the call at Bakke, at 22:30, reached within six minutes; a Red tank identified before Red pushed at 11:00; and Objective KNUT held, with few losses of your own. The desk says under “How it went so far” when each call was reached."
+          }
         }
       }
     },
