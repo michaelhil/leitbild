@@ -177,8 +177,8 @@ test('two drive, dig, fill and tip by the laws, and the 12 tonnes are there in t
   for (const machine of ['/loader', '/truck']) expect((await seen(machine))['goes to'] ?? null).toBeNull()
   // what it came to, in a sentence for a view to show
   expect(task['came to']).toMatch(/^The task is done: 1\d\.\d t were brought in \d min \d+ s\.$/)
-  // all that came into the body, second by second: a little of it ran off over the side again
-  expect(task.loaded as number).toBeGreaterThanOrEqual(loaded - 0.001); expect(task.loaded as number).toBeLessThan(loaded + 0.2)
+  // all that came into the body, second by second: a little of it ran off over the side again, and a change under a tenth of a tonne is not counted
+  expect(task.loaded as number).toBeGreaterThan(loaded - 0.1); expect(task.loaded as number).toBeLessThan(loaded + 0.2)
   expect(task.brought).toBeGreaterThanOrEqual(12)
   expect(task.elsewhere).toBeLessThan(0.5)
   expect(task.spent).toBeLessThan(600)
@@ -273,6 +273,20 @@ test('a machine is moved by its driver only, by one, by a request held open, and
   // held by its brake with no driver: no lamp is lit
   expect(await seen('/truck')).toMatchObject({ speed: 0, go: 0, brake: 1, lamps: [] })
 })
+
+test('a loader driven up until its bucket touches the truck backs off before it lifts, and the truck gets the stone', async () => {
+  const { seen, take, does, pass, drive, back, lets } = await begin()
+  for (const machine of ['loader', 'truck']) await take(machine)
+  await lets('loader', 'dig'); await back('loader', 9); await drive('loader', BESIDE[0]!, 2); await drive('loader', TRUCK, 9.5, 0.3)
+  // on and on ahead, as somebody does who drives until it goes no further: it says that it is held
+  await does('loader', 'move the levers', { go: 1, turn: 0 }); await pass(15)
+  expect((await seen('/loader')).speed as number).toBeLessThan(0.1)
+  expect((await seen('/loader/stone-work'))['came to']).toMatch(/^It does not move: something holds it/)
+  await does('loader', 'move the levers', { go: 0 }); await pass(2)
+  const held = (await seen('/loader')).load as number; expect(held).toBeGreaterThan(6)
+  expect(await lets('loader', 'empty')).toMatch(/^It emptied \d+\.\d t(?: over the truck\.|: \d+\.\d t on the truck, the rest beside it\.)$/)
+  expect((await seen('/truck')).load as number).toBeGreaterThan(held * 0.75)
+}, 60_000)
 
 test('the wheel loader tells its brake lamps while a lever brakes it, ahead and backing, and not while it only rolls out', async () => {
   const { seen, take, does, pass } = await begin()

@@ -18,9 +18,9 @@ const thrown = (id: string, { set, t }: Now, most: number, next: string, also = 
 
 /** Tonnes below which a bucket or a body counts as empty, and above which a bucket is not put flat on the ground. */
 export const EMPTY = 0.05, LOADED = 0.3
-/** Metres the cutting edge may be short of the truck's body for `empty` to go for the truck; how far in over it the edge tips; and
- *  the tonnes in the bucket at which it has bitten. */
-const REACHES = 12, OVER = 0.9, BITES = 0.2
+/** Metres the cutting edge may be short of the truck's body for `empty` to go for the truck; how far short of it the arms can go up;
+ *  how far in over it the edge tips; and the tonnes in the bucket at which it has bitten. */
+const REACHES = 12, CLEAR = 2, OVER = 0.9, BITES = 0.2
 
 const PARTS: Readonly<Record<Kind, Readonly<Record<Doing['what'], Readonly<Record<string, (now: Now) => Does>>>>>> = {
   loader: {
@@ -32,9 +32,11 @@ const PARTS: Readonly<Record<Kind, Readonly<Record<Doing['what'], Readonly<Recor
       carry: now => thrown('carry', now, 20, DONE, now.q.speed! < 0.3),
     },
     empties: {
-      // arms up; where a truck stands before it, in over its side; tip; roll back; back out; and the bucket to where it is carried
-      begins: now => thrown('raise-to-height', now, 15, now.d.truck ? 'over' : 'tip'),
-      over: ({ q, t, d }) => (q['over-lorry']! >= OVER || q.touches! > d.touched || (t > 2 && q.speed! < 0.1) || t > 25 ? { next: 'tip' } : { levers: { go: 0.5 } }),
+      // off a truck that stands too near for the arms to go up before it; arms up; where a truck stands before it, in over its side; tip;
+      // roll back; back out; and the bucket to where it is carried. Held before it is over the truck's side, it tips nothing
+      begins: ({ q, t, d }) => (!d.truck || q['over-lorry']! < -CLEAR || t > 8 ? { next: 'up' } : { levers: { go: -0.4 } }),
+      up: now => thrown('raise-to-height', now, 15, now.d.truck ? 'over' : 'tip'),
+      over: ({ q, t, d }) => (q['over-lorry']! >= OVER || q.touches! > d.touched || (t > 2 && q.speed! < 0.1) || t > 25 ? { next: q['over-lorry']! > 0 ? 'tip' : 'low' } : { levers: { go: 0.5 } }),
       tip: now => thrown('tip', now, 12, 'back', now.q.load! < EMPTY),
       back: ({ q, t, d }) => (q.angle! > 10 || t > 5 ? { next: d.truck ? 'out' : 'low' } : { levers: { tilt: 1 } }),
       out: ({ q, t }) => (q['over-lorry']! < -1.5 || t > 8 ? { next: 'low' } : { levers: { go: -0.4 } }),
@@ -70,6 +72,7 @@ export const hands = (kind: Kind, d: Doing, step: number, per: number, q: Readon
 export const cameTo = (kind: Kind, d: Doing, q: Readonly<Record<string, number>>, body: number): string => {
   const t = (tonnes: number): string => `${tonnes.toFixed(1)} t`
   if (d.what === 'digs') return `It dug ${t(q.load! - d.had)}: its bucket holds ${t(q.load!)}.`
+  if (kind === 'loader' && d.truck && d.had >= EMPTY && d.had - q.load! < EMPTY) return 'It tipped nothing: it was held before its bucket was over the truck. Back off, and come at the side of the truck again.'
   const left = q.load! >= EMPTY ? ` ${t(q.load!)} are still in it${kind === 'truck' ? ': the heap behind it holds them back. Drive forward a little and empty again' : ''}.` : ''
   const emptied = d.had - q.load!, got = Math.max(0, Math.min(emptied, body - d.body))
   const where = kind === 'truck' ? ' onto the ground behind it.' : !d.truck ? ' where it stood.' : got > emptied - EMPTY ? ' over the truck.' : `: ${t(got)} on the truck, the rest beside it.`

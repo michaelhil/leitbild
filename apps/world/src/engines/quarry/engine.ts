@@ -51,7 +51,10 @@ const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly ass
 type Sat = { readonly kind: Kind; readonly name: string; readonly label: string; readonly driver: string; readonly stoneWork: string }
 type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly ground: string | undefined; readonly tasks: readonly string[] }
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
-type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number> }
+type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number>; readonly pushes?: Record<Kind, number> }
+
+/** Seconds a machine is driven and does not move before it says so, and what it says. */
+const HOLDS = 3, HELD = 'It does not move: something holds it, as stone on the ground, the heap or the other machine. Back off a little and go round it.'
 
 const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
 const EARLIER = 'This session was kept by an earlier version of the quarry engine and cannot go on: start the scenario anew'
@@ -130,6 +133,8 @@ export const engine: EngineCode = async started => {
   /** Stone that left each machine over an edge in the last step of the session, kg a second: out of the bucket over its lip, out of the
    *  truck's body over its tail or its sides. The engine's own count: what the laws call `stirs` also has stone that is cut free in the heap. */
   const falls: Record<Kind, number> = { loader: 0, truck: 0, ...kept?.falls }
+  /** For how many steps of the session each has been driven against something that holds it; after HOLDS seconds of that it says so. */
+  const pushes: Record<Kind, number> = { loader: 0, truck: 0, ...kept?.pushes }
   /** How full each is, 0 to 1: what it holds by what its bucket, or its body up to the sides, holds of this stone. */
   const full = (kind: Kind): number => { const stone = quarry.stone(); return told(Math.min(1, kind === 'loader' ? stone.bucket / quarry.holds.bucket : stone.body / quarry.holds.body)) }
   /** The parameters of each machine as the engine last read them: a switch is thrown when its parameter is set to something else. */
@@ -222,6 +227,12 @@ export const engine: EngineCode = async started => {
         if (next.set) run.set(next.set)
       }
       quarry.step()
+    }
+    for (const kind of KINDS) {
+      const { v } = quarry[kind].state, { go = 0, brake = 0 } = leversOf(kind)
+      pushes[kind] = doing[kind] === undefined && Math.abs(go) >= 0.5 && brake === 0 && Math.abs(v) < ROLLS ? pushes[kind] + 1 : 0
+      if (pushes[kind] * TICK >= HOLDS) came[kind] = HELD
+      else if (came[kind] === HELD && Math.abs(v) >= ROLLS) delete came[kind]
     }
     const after = quarry.left()
     falls.loader = Math.round((after.bucket - before.bucket) * 1000 / TICK); falls.truck = Math.round((after.body - before.body) * 1000 / TICK)
@@ -319,6 +330,6 @@ export const engine: EngineCode = async started => {
     carryOut: (request, read) => orRefuse(() => (request.component === read.engine
       ? { done: true, told: 'What is not worked out in this quarry, and what is assumed.', tells: leftOut(file) }
       : carriedOut(request))),
-    carries: read => ({ ...ground?.told.exact(), [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came, falls } satisfies Work as unknown as Data } }),
+    carries: read => ({ ...ground?.told.exact(), [read.engine]: { work: { of: named, place: quarry.keep(), doing, held, came, falls, pushes } satisfies Work as unknown as Data } }),
   }
 }
