@@ -395,12 +395,12 @@ test('its memory counts under the mark: what the server has in use without it is
   server = mark - 2 * both
   expect((await starts()).done).toBe(true)
   server = mark - both / 2
-  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' })
+  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.' })
   await running.send(one, { do: 'request', session: session!, component: '/', from: '/desk', action: 'end' })
   expect((await starts()).done).toBe(true)
 }, 30_000)
 
-const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.' }
+const FULL = { done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.' }
 test.each(['adder', 'adder apart'])('with the code "%s" a program that has not answered yet counts with what is set for that, also before it is there, and from its first answer with what is read', async code => {
   await define(code)
   // No size of a program is taken for known: the figure is far more than any has, and the mark lies between two sessions' and three's.

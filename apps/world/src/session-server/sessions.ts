@@ -186,7 +186,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
-  const full = (): Refused => no('limit', 'Too many sessions are running on this server just now.', `A session that nobody looks at gives way after ${limits.givesWay} seconds: leave one you do not need and try again then, or open one that is running.`)
+  const full = (): Refused => no('limit', 'What runs on this server now leaves no room for this scenario.', 'Leave a session that you do not need, or try again in a while.')
   /** The memory in use, and what the programs will take that are about to start. One that starts while it is read counts twice, and never not at all. */
   const inUse = async (of: Known): Promise<number> => { const soon = [...known.values()].reduce((sum, one) => sum + one.starting * limits.programStartingBytes + (one === of ? 0 : one.counts), 0); return await given.memory() + soon }
   /** The runtime lets go of what is held no more once it is quiet, which a server in use may never be, and the memory in use counts it until then.

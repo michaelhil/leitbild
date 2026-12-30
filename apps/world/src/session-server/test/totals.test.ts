@@ -15,7 +15,7 @@ const ends = async (name: string, session: string): Promise<void> => {
   await running.send(person(name), { do: 'request', session, component: '/desk', action: 'take' })
   expect((await running.send(person(name), { do: 'request', session, from: '/desk', component: '/', action: 'end' })).done).toBe(true)
 }
-const FULL = { done: false, because: 'limit', why: 'Too many sessions are running on this server just now.', instead: 'A session that nobody looks at gives way after 10 seconds: leave one you do not need and try again then, or open one that is running.' }
+const FULL = { done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.', instead: 'Leave a session that you do not need, or try again in a while.' }
 
 test('thirty people at one address each start a session in two tabs, and none is refused', async () => {
   await begin()
