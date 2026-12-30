@@ -11,6 +11,6 @@
     "not reset because": { "means": "Why it cannot be reset yet. Not set: it can, or it does not stand.", "sort": "text" }
   },
   "visuals": {
-    "text": { "shows": { "label": "label", "does": "does", "priority": "priority", "standing": "standing", "came first": "came first", "follows from": "follows from", "acknowledged": "acknowledged", "why": "why", "since": "since", "holds": "holds", "can be reset": "can be reset", "not reset because": "not reset because" } }
+    "text": { "shows": { "label": "label", "does": "does", "priority": "priority", "standing": "standing", "came first": "came first", "follows from": "follows from", "expected after": "expected after", "acknowledged": "acknowledged", "why": "why", "since": "since", "holds": "holds", "can be reset": "can be reset", "not reset because": "not reset because" } }
   }
 }

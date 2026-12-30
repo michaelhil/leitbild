@@ -7,6 +7,10 @@ import { resetContextFor } from '../../plugins/process-plant/operations/instance
 import { actuationResets, resetRefusal } from '../../plugins/process-plant/operations/actuation-reset.ts'
 import { createProcessPlantProtectionRunner, type ProcessPlantIcRule, type ProcessPlantIcSnapshot, type ProcessPlantProtectionRunner, type ProcessPlantRuntime } from '../../plugins/process-plant/runtime/index.ts'
 import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/runtime-instance.ts'
+import standing from './standing-times.json'
+
+/** For how many seconds an alarm that is expected after a trip stands at most in an ordinary one, by its rule, or that it stays: measured (tools/write-standing-times.ts). */
+const STOOD: Named<unknown> = standing.stood
 
 export const ALARM = 'plant/alarm', TRIP = 'plant/trip'
 type Lifecycle = ProcessPlantIcSnapshot['alarms'][number]
@@ -73,25 +77,34 @@ export const alarmsOf = (unit: ProcessPlantRuntimeInstance, secondOf: (elapsedMs
     },
     /** Every alarm and trip as it is with what waits. "follows from" is the plant's name of the trip that brings it in as a rule, where it came last within
      *  the time in which the plant's own rule expects it to come: it stays with that trip while the trip stands, whether it stands itself or has gone. One
-     *  that comes again later is news. For how long one may stand the plant does not say. The engine says its component. */
+     *  that comes again later is news. So is one that stands longer than in an ordinary trip, or that no ordinary trip brings and that stands when the
+     *  time of the plant's rule is over: it follows from nothing then, and "expected after" names the trip. The engine says its component. */
     each: (waiting: readonly Answered[], protection: ProcessPlantProtectionRunner): ReadonlyMap<string, Named<Data>> => {
       const roles = new Map<string, string | undefined>([...from, ...waiting.filter(one => one.does === 'acknowledge' || one.does === 'shelve').map(one => [one.alarm, one.from] as const)])
       const snapshot = protection.snapshot(), resets = new Map(actuationResets(plant, snapshot, resetContextFor({ ...unit, protection })).map(one => [one.ruleId, one]))
       const lifecycles = [...snapshot.trips, ...snapshot.alarms]
-      const causeOf = (id: string, counted: readonly Lifecycle[]): string | null => {
-        const groups = new Set(counted.map(one => expectedAfterGroup(plant, one, lifecycles, one.lastActiveElapsedMs ?? 0)?.id)), [group] = groups
+      const causeOf = (id: string, counted: readonly Lifecycle[], at?: number): string | null => {
+        const groups = new Set(counted.map(one => expectedAfterGroup(plant, one, lifecycles, at ?? one.lastActiveElapsedMs ?? 0)?.id)), [group] = groups
         if (groups.size !== 1 || group === undefined) return null
         const cause = snapshot.trips.find(one => one.active && one.firstOut && one.annunciator?.firstOutGroup === group)?.ruleId
         return cause === undefined || cause === id ? null : cause
       }
+      const now = runtime.elapsedMs()
+      /** It stands, and for longer than is expected of it after that trip. */
+      const isLate = (id: string, standing: readonly Lifecycle[]): boolean => {
+        const most = Object.hasOwn(STOOD, id) ? STOOD[id] : undefined
+        if (standing.length === 0 || most === 'stays') return false
+        return typeof most === 'number' ? now - Math.max(...standing.map(one => one.lastActiveElapsedMs ?? now)) > most * 1_000 : causeOf(id, standing, now) === null
+      }
       return new Map([...eachOf(snapshot)].map(([id, all]) => {
         const standing = all.filter(one => one.active), counted = standing.length > 0 ? standing : all.filter(came), reset = resets.get(id), shelved = all.find(one => one.shelved)
+        const cause = causeOf(id, counted), late = cause !== null && isLate(id, standing)
         // One that never came asks for nothing: it counts as acknowledged.
         const acknowledged = counted.every(one => one.acknowledged)
         return [id, {
           standing: standing.length > 0, acknowledged, 'acknowledged from': counted.length > 0 && acknowledged ? roles.get(id) ?? null : null, why: counted[0]?.message ?? '',
           since: latest(all.map(one => one.lastActiveElapsedMs)), 'gone at': standing.length > 0 ? null : latest(all.map(one => one.lastClearedElapsedMs)), times: Math.max(...all.map(one => one.occurrenceCount)),
-          'came first': standing.some(one => one.firstOut), 'follows from': causeOf(id, counted), 'shelved until': shelved?.shelvedUntilElapsedMs === undefined ? null : secondOf(shelved.shelvedUntilElapsedMs),
+          'came first': standing.some(one => one.firstOut), 'follows from': late ? null : cause, 'expected after': late ? cause : null, 'shelved until': shelved?.shelvedUntilElapsedMs === undefined ? null : secondOf(shelved.shelvedUntilElapsedMs),
           'can be reset': isTrip(rules.get(id)!) ? reset?.offered === true : all.some(one => one.resettable), ...(isTrip(rules.get(id)!) ? { 'not reset because': reset?.reason ?? null } : {}),
         }]
       }))

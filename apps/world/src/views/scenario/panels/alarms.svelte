@@ -2,7 +2,7 @@
   import { timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
-  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, rankOf as rank, type Same, stillFirst, together, unitsInWords } from '../followers.ts'
+  import { countInWords, differsInWords, expectedInEach, expectedInWords, type Folded, folded, lateInWords, rankOf as rank, type Same, stillFirst, together, unitsInWords } from '../followers.ts'
   import { namesFrom, partOfIn, togetherWith } from '../shown.ts'
 
   /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, the most pressing
@@ -32,6 +32,7 @@
   {@const { alarm, unit } = open}{@const about = namesFrom(alarm, alarm.parameters?.about)[0]}{@const goes = about === undefined ? undefined : toMap?.(about)}
   <span>{expected ? (alarm.variables?.standing === true ? 'Stands since ' : 'Gone, came ') : ''}{atTime(open)}</span> {#if inside !== undefined}<strong>{unit}</strong>{:else}{#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong>{/if} <span class="quiet">{inside === undefined ? alarm.parameters?.priority : alarm.variables?.standing === true ? 'stands' : 'gone'}{inside === undefined && !expected && alarm.variables?.standing !== true ? ', gone' : ''}</span>{#if alarm.variables?.['came first'] === true}{' '}<b class="first">came first</b>{/if}
   {#if inside === undefined || !isSame(inside, why)}<p>{why(alarm)}</p>{/if}
+  {#if lateInWords([alarm], time) !== undefined}<p>{lateInWords([alarm], time)}</p>{/if}
   {#if alarm.variables?.['not reset because']}<p class="quiet">Not reset yet: {alarm.variables['not reset because']}</p>{/if}
   <div>
     {#if asks(alarm) && may(alarm.name, 'acknowledge')}<button type="button" onclick={() => request(alarm.name, 'acknowledge')}>Acknowledge</button>{/if}
@@ -47,9 +48,10 @@
 {/snippet}
 
 {#snippet inSeveral(each: Same<Open>['each'])}
-  {@const { alarm } = each[0]!.one}{@const unseenIn = each.filter(({ one }) => asks(one.alarm)).length}{@const differs = differsInWords(each)}{@const expected = expectedInEach(each)}{@const first = each.filter(({ one }) => one.alarm.variables?.['came first'] === true)}
+  {@const { alarm } = each[0]!.one}{@const unseenIn = each.filter(({ one }) => asks(one.alarm)).length}{@const differs = differsInWords(each)}{@const expected = expectedInEach(each)}{@const late = lateInWords(each.map(({ one }) => one.alarm), time, each.map(({ one }) => one.unit))}{@const first = each.filter(({ one }) => one.alarm.variables?.['came first'] === true)}
   <span>{timesOf(each)}</span> <span>{unitsInWords(each.map(({ one }) => one.unit))}</span> <strong>{alarm.parameters?.label}</strong> <span class="quiet">{alarm.parameters?.priority}{differs !== undefined ? `, ${differs}` : alarm.variables?.standing === true ? '' : ', gone'}</span>{#if first.length > 0}{' '}<b class="first">came first{first.length < each.length ? ` in ${unitsInWords(first.map(({ one }) => one.unit))}` : ''}</b>{/if}
   {#if isSame(each, why)}<p>{why(alarm)}</p>{/if}
+  {#if late !== undefined}<p>{late}</p>{/if}
   {#if expected !== undefined}<p class="quiet">{expected}</p>{/if}
   <details><summary>{unseenIn === 0 ? 'Each unit: all acknowledged' : `Each unit: ${unseenIn} of ${each.length} not acknowledged`}</summary><ul>{#each each as its (its.one.alarm.name)}<li class:asks={asks(its.one.alarm)}>{@render withThose(its, each)}</li>{/each}</ul></details>
 {/snippet}

@@ -63,6 +63,14 @@ export const expectedInWords = (one: { readonly alarm: Held }, follow: readonly 
   const worst = follow.reduce((a, b) => (rankOf(b.alarm) > rankOf(a.alarm) ? b : a)).alarm
   return `${follow.length} expected after this: ${gone === 0 ? 'all still standing' : still === 0 ? 'all gone' : `${still} still standing, ${gone} gone`}${unseen > 0 ? `, ${unseen} not acknowledged` : ''}${rankOf(worst) > rankOf(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
 }
+/** For how long alarms have stood that their engine expected after another, and not for so long: said of one, and of several at once. Nothing where none is so. */
+export const lateInWords = (alarms: readonly Held[], time: number, units: readonly string[] = []): string | undefined => {
+  const isLate = alarms.map(({ variables }) => variables?.standing === true && typeof variables['expected after'] === 'string'), late = alarms.filter((_, at) => isLate[at])
+  if (late.length === 0) return undefined
+  const seconds = late.map(({ variables }) => Math.max(0, time - Number(variables!.since))), inWords = (of: number): string => (of < 120 ? `${Math.floor(of)} s` : `${Math.floor(of / 60)} min`)
+  const [least, most] = [inWords(Math.min(...seconds)), inWords(Math.max(...seconds))]
+  return `Expected, but still standing after ${least === most ? most : `${least} to ${most}`}${late.length === alarms.length ? '' : ` in ${unitsInWords(units.filter((_, at) => isLate[at]))}`}.`
+}
 /** In the fold those that still stand come first, those that stand longest at the top. */
 export const stillFirst = <T extends { readonly alarm: Held }>(follow: readonly T[]): readonly T[] =>
   follow.toSorted((a, b) => Number(stands(b)) - Number(stands(a)) || Number(a.alarm.variables?.since ?? 0) - Number(b.alarm.variables?.since ?? 0))

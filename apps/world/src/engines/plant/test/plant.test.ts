@@ -11,6 +11,7 @@ import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { definitions as parts, FOLDER, written } from '../tools/write-parts.ts'
 import { calledIn } from '../../../views/scenario/shown.ts'
 import { calledNow, visualOf } from '../../../views/visuals.ts'
+import standing from '../standing-times.json'
 import { FAULTS_THAT_STAY, ordersOf } from '../words.ts'
 import { alone, code, joined, mast, people, start, store } from './definitions.ts'
 
@@ -139,6 +140,21 @@ test('after a trip each alarm that it brings in as a rule says that it follows f
   const later = await told(true), gone = Object.values(await told(false))
   // What came with the trip stays with it, whether it still stands or has gone.
   expect(later[trip]).toBeNull(); expect(Object.values(later)).toContain(trip); expect(gone).toContain(trip)
+}, 60_000)
+
+test('one that is expected after a trip and stands longer than in an ordinary one is news again, and says after which it was expected', async () => {
+  // Those with a measured time are the plant's own that it expects after a trip, and no others.
+  const rules = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'unit' })).automation.rules.filter(rule => rule.effects.some(effect => effect.type !== 'writeSignal' && effect.annunciator?.expectedAfter !== undefined)).map(rule => String(rule.id))
+  expect(Object.keys(standing.stood).filter(name => !rules.includes(name))).toEqual([])
+  const { act, pass, at } = await start(definitions), trip = '/unit/protection/reactor-manual-trip', open = '/unit/alarms/sg-a-atmospheric-relief-valve-open', most = standing.stood['sg-a-atmospheric-relief-valve-open']
+  const how = async (name: string): Promise<readonly Data[]> => { const is = await at(name); return [is.standing!, is['follows from'] ?? null, is['expected after'] ?? null] }
+  await pass(5); await act('/unit/plant/manual-reactor-trip', 'press'); await pass(90)
+  expect(await how(open)).toEqual([false, trip, null])
+  // Its valve is held open: as long as in an ordinary trip it stays with the trip, and then it stands by itself.
+  expect(await act('/unit/plant/steam-generator-relief-valve-a', 'set target', { to: 5 })).toMatchObject({ done: true })
+  await pass(20); expect(await how(open)).toEqual([true, trip, null])
+  await pass(Number(most)); expect(await how(open)).toEqual([true, null, trip])
+  expect(await how('/unit/alarms/sg-a-feedwater-low')).toEqual([true, trip, null])
 }, 60_000)
 
 test('a trip holds its parts until it is reset, a look tells why it tripped, and a refused or tried order leaves nothing behind', async () => {

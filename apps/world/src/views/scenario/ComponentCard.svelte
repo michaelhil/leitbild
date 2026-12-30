@@ -30,7 +30,7 @@
   type Row = readonly [name: string, of: string]
   const definition = $derived(definitionOf(held, reach.definitions))
   /** How an alarm lies among the others: while nothing has tripped, and where its engine does not say it, that takes no row. */
-  const ORDER = ['came first', 'follows from'], hasRow = (of: string): boolean => { const is = dataOf(held, of); return !ORDER.includes(of) || (is !== undefined && is !== null && is !== false) }
+  const ORDER = ['came first', 'follows from', 'expected after'], hasRow = (of: string): boolean => { const is = dataOf(held, of); return !ORDER.includes(of) || (is !== undefined && is !== null && is !== false) }
   const rows = $derived(rowsIn(definition).filter(([, of]) => hasRow(of)))
   /** What is seen at a glance: that it is off, and what stands in alarm about it, also where the list of alarms folds that. */
   const off = $derived(offOf(held, definition)), alarmed = $derived(alarmedIn(reach.all).get(held.name))

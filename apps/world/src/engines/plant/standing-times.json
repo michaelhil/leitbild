@@ -1,0 +1,34 @@
+{
+  "means": "For how many seconds an alarm that is expected after a reactor trip stood at most in the ordinary trips under \"runs\", or that it stays. tools/write-standing-times.ts measures and writes it.",
+  "hours": 2,
+  "runs": [
+    "the reactor is tripped by hand",
+    "the turbine is tripped by hand",
+    "one reactor coolant pump is stopped by hand"
+  ],
+  "stood": {
+    "pzr-pressure-low": 789,
+    "reactor-manual-trip": "stays",
+    "reactor-rcp-breaker-open-trip": "stays",
+    "reactor-trip-low-tavg-feedwater-isolation": "stays",
+    "reactor-trip-turbine-trip": "stays",
+    "reactor-turbine-trip": "stays",
+    "sg-a-atmospheric-relief-valve-open": 29,
+    "sg-a-feedwater-low": 416,
+    "sg-a-level-low": 288,
+    "sg-a-level-low-low-afw-actuation": "stays",
+    "sg-b-atmospheric-relief-valve-open": 30,
+    "sg-b-feedwater-low": 481,
+    "sg-b-level-low": 333,
+    "sg-b-level-low-low-afw-actuation": "stays",
+    "sg-c-atmospheric-relief-valve-open": 30,
+    "sg-c-feedwater-low": 481,
+    "sg-c-level-low": 333,
+    "sg-c-level-low-low-afw-actuation": "stays",
+    "sg-d-atmospheric-relief-valve-open": 30,
+    "sg-d-feedwater-low": 416,
+    "sg-d-level-low": 288,
+    "sg-d-level-low-low-afw-actuation": "stays",
+    "sg-level-low-low-turbine-afw-start": "stays"
+  }
+}
