@@ -493,7 +493,7 @@
           "parameters": {
             "time": 2700,
             "label": "End of the exercise",
-            "say": "No more calls come. Compare what happened with the objectives; what is still going on may continue."
+            "say": "No more calls come; what is still going on may continue. The desk says under “How it went so far” when each call was reached. The call of the train needs no unit, so it is right that none was there.\n\nWhat was to be reached:\n– Get two fire engines to the fire in the main hall of the cable works, and keep them there until it is out.\n– Hold train 1107 before it reaches the smoke at the cable works.\n– Bring the three casualties from the works' gate to the clinic.\n– Free the driver at the Moss quay, and clear the junction before the port gate.\n– Steer one ambulance through the gate of the cable works yourself, from its crew's seat."
           }
         }
       }
@@ -515,7 +515,7 @@
           "parameters": {
             "number": 2,
             "label": "Stop the train",
-            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. Take the role /exercise/line/dispatcher: the diagram of the line opens. Take back the route in front of the train, and it stops at the signal. When the reports from the fires say that the fire is out, set the route again, or leave the role: then the routes are set by themselves."
+            "say": "Train 1107 is on its way from Skjeberg to Halden and passes close to the cable works after about seven minutes. No unit can stop it: you do. Take the role /exercise/line/dispatcher and press “Train dispatcher”: the diagram of the line opens. From then on no route is set by itself, and without one the train stops at the signal in front of it. If a route is already set in front of it, take that back; if none is, there is nothing more to do. When the reports from the fires say that the fire is out, set the route again, or leave the role: then the routes are set by themselves."
           }
         },
         "explore": {

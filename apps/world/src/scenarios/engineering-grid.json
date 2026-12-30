@@ -32,7 +32,7 @@
           "parameters": {
             "number": 1,
             "label": "Power is not energy",
-            "say": "Read the panel of the grid. On the card of the grid, try remedies tells what the loss of lines would do with your remedies and without them; it changes nothing. Time stands, so that all of it is of one moment: to let the grid run, set Speed at the top to × 1. For an energy, say over how many hours: a sum of one moment says nothing about later."
+            "say": "Read the panel of the grid. Under “If a line is lost (N-1)” press “Try the loss of every line”, and at one of them “Try remedies against it”: at the end of the panel, under “What would help?”, find a line, a unit or a load, press “Add”, and then “Compare before and after”. A line carries less when a unit behind it gives less, or when a load beyond it is served less; a remedy can also make it worse. That changes nothing in the grid. Time stands, so that all of it is of one moment: to let the grid run, set Speed at the top to × 1. The grid tells power, in MW. An energy you work out yourself: MW times hours. A load that is served 100 MW less for 3 hours goes without 300 MWh. For how many hours is yours to say: a sum of one moment says nothing about later."
           }
         },
         "explore": {
@@ -40,7 +40,7 @@
           "parameters": {
             "number": 2,
             "label": "Look at the other ways",
-            "say": "Compare what screen outages and try remedies tell, and what leaves out says about the law behind them. Name also a remedy that was refused or that changed nothing. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
+            "say": "The comparison counts lines, and not who goes without: a load that is served less is a price too. Name also a remedy that was refused or that changed nothing. The guide ends here, and the session goes on. To try something else and not lose this, keep the session under “This session” and start a copy from what you kept."
           }
         }
       }

@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test'
 import { type Definition, type LookMessage, type RequestMessage, type Session, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { type Held, type Transport, type Watch, createClient, mineIn } from '@leitbild/view'
-import { type Role, holdersOf, offered, rolesFrom, roomForAnother } from '../scenario/holders.ts'
+import { type Role, holdersOf, isForAskedIn, offered, rolesFrom, roomForAnother } from '../scenario/holders.ts'
 import { roleFor, seenBy } from '../scenario/shown.ts'
 
 const of = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: 'For a test.', ...more })
@@ -67,4 +67,9 @@ test('of two roles of one agent the one that is connected with a net speaks on i
 test('who has a role and is not here is told, and keeps it', () => {
   const bridge = { name: '/boat/bridge', contains: [], role: { 'taken by': ['person two', 'engine /guide'], away: ['person two'], 'at most': 2 } } as unknown as Held
   expect(holdersOf('/boat/bridge', new Map([[bridge.name, bridge]]), [])).toEqual({ seen: true, by: ['person two', 'engine /guide'], away: ['person two'], full: true, out: [] })
+})
+
+test('an AI is asked into a role for AIs, and never into the place of the assistant', () => {
+  const role = (of: string, whom: string): Role => ({ name: '/one', of, for: whom, most: undefined, may: false })
+  expect([role('dispatch/crew#1', 'person, ai'), role('people/desk#1', 'person'), role('people/assistant', 'ai'), role('people/assistant#3', 'ai')].map(isForAskedIn)).toEqual([true, false, false, false])
 })

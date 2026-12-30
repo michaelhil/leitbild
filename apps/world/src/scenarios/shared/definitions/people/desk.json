@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "people/desk",
-  "means": "A desk of an agent that takes part. From it everything around it is seen, requested of and changed, unless the scenario says less.",
+  "means": "A desk of an agent that takes part. From it everything around it is seen, requested of and changed, unless the scenario says less. It is for persons: an AI may take it only where the scenario says so at the desk, and what it requests there is then done at once.",
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Desk" },
     "opens": {
@@ -9,6 +9,6 @@
       "sort": "data"
     }
   },
-  "role": { "for": ["person", "ai"], "sees": ["."], "requests": ["."], "changes": ["."] },
+  "role": { "for": ["person"], "sees": ["."], "requests": ["."], "changes": ["."] },
   "visuals": { "map": { "shows": { "opens": "opens" } }, "3d": { "shows": { "opens": "opens" } } }
 }

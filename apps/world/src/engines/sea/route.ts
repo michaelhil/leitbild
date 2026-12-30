@@ -1,6 +1,6 @@
 // What a vessel's parameters say, as the law of the sea package holds it: its figures, and its route on a flat sheet.
 // Where they do not make a vessel that sails, this fails with the reason in words.
-import { figures, type Figures, type LonLat, type Route, routeFaults, routeOf } from '@leitbild/sea'
+import { figures, type Figures, type LonLat, type Route, routeFaults, routeOf, type Work } from '@leitbild/sea'
 import type { Data, Named } from '@leitbild/scenario'
 import { z } from 'zod'
 
@@ -19,7 +19,8 @@ export type Sailing = {
   readonly mark: string
 }
 
-export const sailingOf = (parameters: Named<Data>): Sailing => {
+/** `work`: what is left for this route, where several are tried together. */
+export const sailingOf = (parameters: Named<Data>, work?: Work): Sailing => {
   const read = written.safeParse(parameters.route)
   if (!read.success) throw new Error(`its route is not written as a route: ${z.prettifyError(read.error)}`)
   const { points } = read.data, berths = points.map(({ berth }) => berth?.name), names = berths.filter(name => name !== undefined)
@@ -35,7 +36,7 @@ export const sailingOf = (parameters: Named<Data>): Sailing => {
   const origin = points[0]!.at
   const places = points.map(({ at, knots, berth }) => ({ at: [at.lon, at.lat] as const, knots, berth: berth && { out: berth.out, stands: berth.lies } }))
   const route = routeOf(origin, places, said('service-speed', 1 / 3.6) ?? f.top)
-  const faults = routeFaults(f, route)
+  const faults = routeFaults(f, route, work)
   if (faults.length > 0) throw new Error(`its route cannot be sailed: ${faults.join('; ')}`)
   return { f, origin, route, berths, mark: Bun.hash(JSON.stringify([origin, route])).toString(36) }
 }

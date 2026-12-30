@@ -18,7 +18,7 @@
     }
   },
   "contains": {
-    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.25, "lat": 59.2, "up": 53000 } } },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.25, "lat": 59.2, "up": 53000 } }, "role": { "for": ["person", "ai"] } },
     "line": { "of": "rail/line", "parameters": { "label": "Sarpsborg to Halden", "line": "sarpsborg-halden" } },
     "diagram": { "of": "rail/diagram", "parameters": { "line": "line" } },
     "train-8101": {

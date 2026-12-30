@@ -74,7 +74,7 @@
           "parameters": {
             "number": 4,
             "label": "Into the berth",
-            "say": "About 570 metres before Moss it no longer “sails”, it “docks”. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one. To watch it from ashore, take the role /ashore-moss or /ashore-horten and open the 3D view."
+            "say": "About 570 metres before Moss it no longer “sails”, it “docks”. Its thrusters, one under each end, line it up, slow it down and stop it just clear of the fenders. The water is calm and there is no wind, so a real docking is harder than this one. To watch it from ashore, take the role /ashore-moss or /ashore-horten under “Roles”, and press “From where you stand” there."
           }
         },
         "explore": {

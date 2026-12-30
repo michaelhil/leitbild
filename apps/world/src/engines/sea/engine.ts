@@ -3,10 +3,10 @@
 // vessel needs to go on is its variable "voyage", so a vessel that is kept, or put back, goes on from there. Where its other variables
 // say otherwise than its voyage, somebody said so, and it begins from what they say (begun.ts).
 import {
-  begins, berthOf, BY_THRUSTERS, DOCK_MISSES, fromLocal, giveBack, hold, KNOT, leave, MISSES, ONLY_GUIDED, orderedOf, sailOn, steer, STEP, takeOver, toGo, type Voyage,
+  begins, berthOf, BY_THRUSTERS, DOCK_MISSES, fromLocal, giveBack, hold, KNOT, leave, MISSES, MOST_WORK, ONLY_GUIDED, orderedOf, sailOn, steer, STEP, takeOver, toGo, type Voyage, type Work,
 } from '@leitbild/sea'
 import type { CarriedOut, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested } from '@leitbild/scenario'
-import { begunFrom } from './begun.ts'
+import { backBy, begunFrom } from './begun.ts'
 import { type Sailing, sailingOf } from './route.ts'
 
 /** A vessel as the engine finds it: its bridges are the roles in it. */
@@ -23,11 +23,12 @@ const rounded = (x: number, places: number): number => +x.toFixed(places)
 const stepsAt = (time: number): number => Math.floor(time / STEP + 1e-6)
 
 /** On open water the vessel is steered by hand while its bridge is taken, and by itself while it is not. One that finds no way
- *  into its berth when the bridge is left stops, and says why. */
-const handed = ({ f, route }: Sailing, v: Voyage, taken: boolean): Voyage => {
+ *  into its berth when the bridge is left stops, and says why. Where so many bridges are left at once that there is no work left
+ *  to see it, a vessel keeps the course and speed it has until the next computing. */
+const handed = (sailing: Sailing, v: Voyage, taken: boolean, ways: Work): Voyage => {
   if (taken) { const by = takeOver(v); return typeof by === 'string' ? v : by }
-  if (v.does.is !== 'hand') return v
-  const back = giveBack(f, route, v)
+  if (v.does.is !== 'hand' || ways.left <= 0) return v
+  const back = backBy(sailing, v, ways)
   return typeof back !== 'string' ? back : { ...v, m: { ...v.m, ordered: { course: v.m.heading, speed: 0 } }, does: { is: 'stopped', why: back } }
 }
 
@@ -53,55 +54,79 @@ const variablesOf = ({ f, origin, route, berths, mark }: Sailing, v: Voyage, tim
   }
 }
 
+/** Whether a voyage is one that can be sailed on from: between two points of its route, or at a berth of it. */
+const isOnRoute = ({ route }: Sailing, { at, way, ends, does }: Voyage): boolean =>
+  (way === 1 || way === -1) && (ends === 1 || ends === -1) && route[at] !== undefined && (does?.is === 'lies' ? route[at].berth !== undefined : route[at + way] !== undefined)
 /** The voyage a vessel is on: the one its engine left, or the one its variables say, where somebody said otherwise since or it has none. */
-const voyageOf = (sailing: Sailing, here: ReadComponent, time: number): Voyage => {
+const voyageOf = (sailing: Sailing, here: ReadComponent, time: number, ways: Work): Voyage => {
   const kept = here.variables.voyage as Kept | null | undefined, put = putAs(here), all = Object.entries(here.variables).filter(([name, x]) => name !== 'voyage' && x !== null)
   if (kept == null) {
     const said = new Set(all.filter(([name, x]) => x !== BEGINS[name]).map(([name]) => name))
     if (said.size === 0 && put === '') return begins(sailing.f, sailing.route)
-    return begunFrom(sailing, put === '' && here.variables.at == null ? { ...here, at: undefined } as unknown as ReadComponent : here, said, true, time)
+    return begunFrom(sailing, put === '' && here.variables.at == null ? { ...here, at: undefined } as unknown as ReadComponent : here, said, true, time, ways)
   }
   if (kept.now === undefined || kept.mark !== sailing.mark) throw new Error('its voyage is of another route than the one it has, and a vessel reads its route when it begins')
+  if (!isOnRoute(sailing, kept.now)) throw new Error('its voyage is on no part of its route')
   if (kept.put !== put) throw new Error('where it is put says only where it begins: to move it now, set its variable "at", with lon and lat')
   const wrote: Named<Data> = { ...variablesOf(sailing, kept.now, kept.time, put), berth: kept.berth }
   const said = new Set(Object.keys(wrote).filter(name => name !== 'voyage' && JSON.stringify(wrote[name]) !== JSON.stringify(here.variables[name] ?? null)))
-  return said.size === 0 ? kept.now : begunFrom(sailing, here, said, false, time)
+  return said.size === 0 ? kept.now : begunFrom(sailing, here, said, false, time, ways)
 }
 /** What the definition of a vessel says its variables are when it begins: what is as it says was not said by a scenario. */
 const BEGINS: Named<Data> = { does: 'lies', waits: 'no', astern: false, way: 1 }
 
+/** The work of one computing, or of one request, to see whether vessels come into a berth from where they are: half a day of a vessel's time, and the last one begun
+ *  is worked out to its end. */
+const waysOnce = (): Work => ({ left: MOST_WORK / 4 })
+
 export const engine: EngineCode = started => {
-  /** The sums done on each vessel's parameters, done again only where those change: a route is sailed there and back to try it.
-   *  They follow from the parameters alone, so a refusal or a request that is only tried leaves nothing changed in here. */
-  const sums = new Map<string, { readonly said: string; readonly sailing: Sailing }>()
-  const vesselOf = (name: string, read: Read): Vessel => {
-    const here = read.component(name)!, said = JSON.stringify(here.parameters), done = sums.get(name)
+  /** The sums done on parameters, by the parameters as one text, with the work they took: a route is sailed there and back to try it, once
+   *  for all vessels with the same parameters. They follow from the parameters alone, so a refusal or a request that is only tried leaves
+   *  nothing changed in here. */
+  const sums = new Map<string, { readonly sailing: Sailing; readonly work: number }>()
+  /** `routes`: the work left for routes nobody has tried yet, and `ways` that to see whether vessels come into a berth from where they are. */
+  const vesselOf = (name: string, read: Read, routes: Work, ways: Work): Vessel => {
+    const here = read.component(name)!, said = JSON.stringify(here.parameters)
     try {
-      const sailing = done?.said === said ? done.sailing : sailingOf(here.parameters), voyage = voyageOf(sailing, here, read.computedTo)
-      sums.set(name, { said, sailing })
+      const had = routes.left, sailing = sums.get(said)?.sailing ?? sailingOf(here.parameters, routes)
+      if (!sums.has(said)) sums.set(said, { sailing, work: had - routes.left })
+      const voyage = voyageOf(sailing, here, read.computedTo, ways)
       const roles = here.contains.filter(inner => read.component(inner)?.taken !== undefined)
       return { name, sailing, voyage, put: putAs(here), bridges: roles, taken: roles.some(role => read.component(role)!.taken) }
     } catch (fault) { throw new Error(`${name}: ${(fault as Error).message}`) }
   }
-  const unfit = orRefuse(() => started.moves.map(name => vesselOf(name, started)))
+  /** All vessels, with what is left to see whether they come in. The routes of all of them together may take the work that one may: whoever is taken in counts with
+   *  those that are there, so what goes on once also starts again. */
+  const vesselsOf = (read: Read): { readonly vessels: readonly Vessel[]; readonly ways: Work } => {
+    const texts = new Set(read.moves.map(name => JSON.stringify(read.component(name)!.parameters))), ways = waysOnce()
+    const routes = { left: MOST_WORK - [...texts].reduce((all, said) => all + (sums.get(said)?.work ?? 0), 0) }
+    if (routes.left < 0) throw new Error('the ways of all vessels together are too much to try. Let fewer vessels sail, let some have the same route and figures, or make routes shorter or of fewer points')
+    const vessels = read.moves.map(name => vesselOf(name, read, routes, ways))
+    for (const said of sums.keys()) if (!texts.has(said)) sums.delete(said)
+    return { vessels, ways }
+  }
+  const unfit = orRefuse(() => vesselsOf(started))
   if ('done' in unfit) return unfit
 
   return {
     compute: (until, read) => orRefuse(() => {
       const steps = stepsAt(until) - stepsAt(read.computedTo)
-      return { variables: Object.fromEntries(read.moves.map(name => {
-        const { sailing, voyage, put, taken } = vesselOf(name, read)
-        let v = handed(sailing, voyage, taken)
-        for (let i = 0; i < steps; i++) v = handed(sailing, sailOn(sailing.f, sailing.route, v), taken)
+      const { vessels, ways } = vesselsOf(read)
+      return { variables: Object.fromEntries(vessels.map(({ name, sailing, voyage, put, taken }) => {
+        let v = handed(sailing, voyage, taken, ways)
+        for (let i = 0; i < steps; i++) v = handed(sailing, sailOn(sailing.f, sailing.route, v), taken, ways)
         return [name, variablesOf(sailing, v, until, put)]
       })) }
     }),
-    carryOut: (request, read) => orRefuse(() => carriedOut(request, vesselOf(request.component, read), read.computedTo)),
+    carryOut: (request, read) => orRefuse(() => {
+      const ways = waysOnce()
+      return carriedOut(request, vesselOf(request.component, read, { left: MOST_WORK }, ways), read.computedTo, ways)
+    }),
   }
 }
 
-const carriedOut = ({ action, from, with: sent }: Requested, { name, sailing, voyage, put, bridges, taken }: Vessel, time: number): CarriedOut | Refusal => {
-  const { f, route, berths } = sailing, v = handed(sailing, voyage, taken)
+const carriedOut = ({ action, from, with: sent }: Requested, { name, sailing, voyage, put, bridges, taken }: Vessel, time: number, ways: Work): CarriedOut | Refusal => {
+  const { f, route, berths } = sailing, v = handed(sailing, voyage, taken, ways)
   if (action === 'leaves out') return {
     done: true, told: 'What the law that sails it leaves out, and what is assumed of it.',
     tells: { 'on open water': MISSES, 'at a berth': f.thrusters ? [BY_THRUSTERS, ...DOCK_MISSES] : [ONLY_GUIDED], assumed: f.assumed },

@@ -11,7 +11,7 @@ import { followsOf, marksIn, signs } from '../drawings/marks.ts'
 import { deliveryOf, inDistance, sitesIn } from '../deliver.ts'
 import { bestFirst, offerInWords, offersFrom } from '../offers.ts'
 import { outcomeInWords, outcomesOf } from '../outcomes.ts'
-import { besideTheClock, callsIn, carriesOf, contactInWords, contactsIn, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
+import { besideTheClock, callsIn, carriesOf, comeAfter, contactInWords, contactsIn, countsOf, doesOf, goesAtOnce, groupsIn, inClock, isBusy, isFree, isNew, type Call, saidByDispatch, unitsIn, waitOf } from '../seen.ts'
 import { people, scenario, start } from './tried.ts'
 
 /** A definition over those it is of, as the client gives it to a view. */
@@ -121,7 +121,13 @@ test('of two that serve the nearer stands first, one that does not serve last wi
   expect([goesAtOnce(unit({ does: 'returning', call: null, load: {} })), goesAtOnce(unit({ call: '/c' })), goesAtOnce(unit({ load: { acute: 1 } })), goesAtOnce(unit({ does: 'destroyed' }))]).toEqual([true, false, false, false])
 })
 
-test('"now" is refused from more urgent work and once the unit is there, in the words of the engine, and nothing changes; "after" is done', async () => {
+test('a call says which units come to it behind what they do now, and not the one that is on its way to it', () => {
+  const unit = (label: string, is: Named<Data>) => ({ name: `/${label}`, label, moves: true, brings: '', is }), list = [{ call: '/a' }, { call: '/b', 'arrives at': 400 }]
+  expect(comeAfter('/b', [unit('Truck 1', { call: '/a', plan: { list } }), unit('Truck 2', { call: '/b', plan: { list } }), unit('Truck 3', { call: '/a', plan: { list: [{ call: '/b' }] } }), unit('Truck 4', { call: null, plan: null })], 160)).toBe('Truck 1, there in 4 min; Truck 3')
+  expect(comeAfter('/c', [unit('Truck 1', { call: '/a', plan: { list } })], 160)).toBe('')
+})
+
+test('"now" is refused from more urgent work, on the way and once the unit is there, in the words of the engine, and nothing changes; else it is done, as "after" is', async () => {
   // The unit tells what it does, and not what would be refused: "now" may be offered, and the answer says why not.
   const call = (of: string, label: string, lon: number) => ({ of: `supply-run/${of}`, at: { lon, lat: 59.13 }, parameters: { label } })
   const { session, act, look } = await start(scenario({
@@ -138,8 +144,10 @@ test('"now" is refused from more urgent work and once the unit is there, in the 
   await refused('/calls/routine', /more urgent/)
   for (let time = 0; time < 600 && (await look('/truck')).seen?.variables?.does !== 'on-task'; time += 10) await session.pass(10)
   expect((await look('/truck')).seen?.variables?.does).toBe('on-task')
-  await refused('/calls/other', /recall it or move it/)
-  expect(await act('/truck', 'order', (await ways('/calls/other'))[0]!.sent)).toMatchObject({ done: true })
+  await refused('/calls/routine', /Truck works at Tank \(.+\), and that is more urgent than Kitchen/)
+  const [after, now] = await ways('/calls/other')
+  expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'order', with: after!.sent as Named<Data>, tried: true })).toMatchObject({ done: true })
+  expect(await act('/truck', 'order', now!.sent)).toMatchObject({ done: true })
 })
 
 test('a call says how long it waits until the first unit is there, and by how much that is over what its priority allows', async () => {

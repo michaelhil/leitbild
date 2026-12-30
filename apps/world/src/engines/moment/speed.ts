@@ -15,7 +15,7 @@ const setTo = (role: string, speed: Data): EngineRequest => ({ from: role, compo
 const speedIn = (sent: Named<Data>): Data | undefined => (sent.session as Named<Data> | undefined)?.speed
 
 /** What becomes of a time it goes on to: reached, the session is to stand. Where the speed was set at "/" by another since, or this one's
- *  own was refused, it goes on to none. While the time stands nothing computes, so that is found when it next passes. */
+ *  own was refused, it goes on to none. What came of its own it hears at once; while the time stands, what another set is found when it next passes. */
 export const goesOn = (to: number, read: Read, role: string): { readonly variables: Variables; readonly requests: readonly EngineRequest[] } => {
   const goals = goalsIn(read)
   if (goals.length === 0) return { variables: {}, requests: [] }

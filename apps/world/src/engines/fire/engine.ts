@@ -7,6 +7,11 @@ import { isOver } from '../../plugins/fire/law/burning.ts'
 import { type BurningFire, NOTHING } from '../../plugins/fire/model.ts'
 
 const FIRE = 'fire/fire', REPORTS = 'fire/reports', CALL = 'dispatch/call', PROBE = 'weather/probe'
+/** Seconds a fire may have burnt when it is lit, and that fires go on from what was kept of them: each is worked out one by one. */
+const A_DAY = 86_400
+/** Seconds of all fires together that are worked out at once for the time before now: what new fires have burnt when they are lit, and what fires go on from what was
+ *  kept of them. A thousand fires that have burnt for 50 minutes. */
+export const AT_ONCE = 3_000_000
 type Fires = ReadonlyMap<string, BurningFire>
 type Run = { readonly fires: Fires; readonly atS: number; readonly usedL: ReadonlyMap<string, number> }
 const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
@@ -40,22 +45,36 @@ const windAt = (name: string, read: Read): Data | undefined => {
 
 export const engine: EngineCode = started => {
   const own = started.component(started.engine)!, seed = String(own.parameters.seed), kept = own.variables.kept as { readonly atS: number; readonly fires: Named<BurningFire> } | null | undefined
+  if (kept && !(typeof kept.atS === 'number' && kept.atS >= started.computedTo - A_DAY)) return no('what was kept of its fires is of more than a day ago', 'Set "kept" to null: the fires are then lit anew.')
   const lit = new Map<string, Data>(), saidOf = (name: string, read: Read): Data => { const { call, burns, hydrant, 'burning-for': already } = read.component(name)!.parameters; return JSON.stringify([call, burns, hydrant, already]) }
   let run: Run = { fires: new Map(Object.entries(kept?.fires ?? {})), atS: kept?.atS ?? secondOf(started.computedTo), usedL: new Map() }
+  /** The fires that were lit and are not held yet, by all that lights them: a fire follows from that alone, so it is worked out once while the time stands. */
+  let fresh = new Map<string, BurningFire>()
 
   /** The fires as the components are now: new ones are lit, and those that were taken out are gone. */
   const asTheyAre = (read: Read): Fires | string => {
     const names = read.moves.filter(name => read.component(name)!.ofs.includes(FIRE)), next = new Map<string, BurningFire>(), calls = new Map<string, string>()
     if (String(read.component(read.engine)!.parameters.seed) !== seed) return 'the seed is read when the engine starts. Take it out, and take it in again'
+    const now = secondOf(read.computedTo)
+    let before = 0
+    for (const name of names) {
+      const burnt = run.fires.has(name) ? Math.max(0, now - run.atS) : (read.component(name)!.parameters['burning-for'] ?? 0) as number
+      if (!(burnt >= 0 && burnt <= A_DAY)) return `${name}: "burning-for" is from 0 to ${A_DAY} seconds, a day`
+      before += burnt
+    }
+    if (before > AT_ONCE) return `the fires that are lit at once have burnt for ${Math.round(before)} seconds together, and ${AT_ONCE} are the most. Light fewer, let them have burnt for less, or let time pass before the next are lit`
+    const litNow = new Map<string, BurningFire>()
     for (const name of names) {
       const has = run.fires.get(name), call = String(read.component(name)!.parameters.call), other = calls.get(call)
       if (other !== undefined) return `${name}: ${call} has the fire ${other} already, and a call has one`
       calls.set(call, name)
       if (has !== undefined && lit.has(name) && lit.get(name) !== saidOf(name, read)) return `${name} burns as it was lit. Take it out, and light another`
-      const fire = has ?? litOf(name, read, seed)
+      const by = has === undefined ? JSON.stringify([name, saidOf(name, read), read.component(name)!.where, now]) : '', fire = has ?? fresh.get(by) ?? litOf(name, read, seed)
       if (typeof fire === 'string') return fire
+      if (has === undefined) litNow.set(by, fire)
       next.set(name, fire)
     }
+    fresh = litNow
     return next
   }
   const variablesOf = ({ fires, usedL }: Run, read: Read): Named<Named<Data>> => {

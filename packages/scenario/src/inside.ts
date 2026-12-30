@@ -11,8 +11,10 @@ import { readAgent } from './names.ts'
 import type { Undone } from './undone.ts'
 import type { Reader, Who } from './whole.ts'
 
-/** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). */
-export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string }
+/** A request as engines read it, with the number of its line and the engine that carried it out, which has read it (35). `refused`: why, for
+ *  the agent that sent it and for no other. */
+export type Heard = Requested & { readonly n: number; readonly done: boolean; readonly tells?: Data; readonly carriedBy?: string
+  readonly refused?: { readonly by: string; readonly why: string } }
 /** What an engine gave, of which lines, later refusals and requests are carried out only once the change is settled. */
 export type Later = { readonly engine: string; readonly time: number; readonly gave: Computed }
 /** `before`: what was last told, by full name. */
@@ -66,6 +68,19 @@ export type Inside = {
   real: number; left: number
   readonly lastFrom: Map<string, number>
   readonly sent: Map<string, readonly number[]>
+  /** The real time since which it has worked without letting whatever else the program has to do have its turn. Where it starts or wakes, others go on before its first engine too. */
+  since: number
+}
+/** For so many real seconds a session works at a stretch. */
+const AT_A_STRETCH = 0.1
+/** Called between two engines, and between two requests of engines: where the session has worked for long enough, whatever else the program has to do has its turn. Nothing of
+ *  the session goes on meanwhile: what comes to it waits, as it does for an engine that is waited for, and only while engines compute, on a copy that is as it was, are
+ *  looks answered (92). */
+export const letsOthers = async (on: Inside): Promise<void> => {
+  const port = on.given['real time']
+  if (port === undefined || port.now() - on.since <= AT_A_STRETCH) return
+  await new Promise<void>(goesOn => { port.after(0, goesOn) })
+  on.since = port.now()
 }
 /** An agent comes. An engine is none: what it requests keeps no session from resting (78, 82). */
 export const comes = (on: Inside, role: string | undefined, by: string): void => {

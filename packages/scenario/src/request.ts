@@ -7,13 +7,13 @@ import { type Requested, isRefusal } from './engine.ts'
 import { byName, call, carriesAll, carryLater, end, give, gone, letStand, readFor, round, running, started } from './engines.ts'
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
-import { type CarriedOut, type Inside, comes } from './inside.ts'
+import { type CarriedOut, type Inside, comes, letsOthers } from './inside.ts'
 import { kept } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
 import { addLine, lastLine } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
-import { isIn, scenarioOf } from './names.ts'
+import { isIn, readAgent, scenarioOf } from './names.ts'
 import { forEngine, nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
 import { type Rights, fullNames, seenNames } from './rights.ts'
@@ -48,7 +48,16 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   const time = on.time, done = await carried(on, who, sent)
   const line = addLine(on, who.agent, sent, done, time)
   if (done.over !== undefined) on.undone = wentOver(done.over, on.lines, done.over.till, line.n)
-  await requestsOfEngines(on)
+  // What engines requested because of an engine's request waits its turn with the rest: whoever carries those out counts them all, also in a
+  // chain of engines that request of each other.
+  if (isEngine) return done.answer
+  const asked = await requestsOfEngines(on)
+  // An engine that requested something as it carried out a request hears at once what came of it, also while the time stands: it alone
+  // computes once more. What it requests then it hears of when it next computes.
+  if (done.carriedBy !== undefined && asked.size > 0) {
+    await round(on, on.time, 'once more', asked)
+    await requestsOfEngines(on)
+  }
   return shorter(on, { ...done.answer, n: line.n, time: done.answer.time ?? on.time })
 }
 /** The answer to a request that is above the limit leaves out what was and what is now, and says so. */
@@ -57,15 +66,19 @@ const shorter = (on: Inside, answer: Answer): Answer => {
   const { was: _was, now: _now, ...rest } = answer
   return { ...rest, told: 'It was done. What was and what is now are more than one answer holds: look at the component. Its line has both.' }
 }
-/** What the engines requested is carried out once what they computed is written (61). */
-export const requestsOfEngines = async (on: Inside): Promise<void> => {
-  // An engine that requests again because of each answer would never let the session go on: it stands.
+/** What the engines requested is carried out once what they computed is written (61). It gives the engines that requested any. */
+export const requestsOfEngines = async (on: Inside): Promise<ReadonlySet<string>> => {
+  const asked = new Set<string>()
+  // An engine that requests again because of each answer, or engines that request of each other: one of them stands.
   for (let count = 0; on.waiting.length > 0; count += 1) {
+    await letsOthers(on)
     const [engine, request] = on.waiting.shift()!
-    if (count < 1000) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
+    asked.add(engine)
+    if (count < 100) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
     on.waiting.length = 0
     letStand(on, engine, 'it requests without end')
   }
+  return asked
 }
 
 const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> => {
@@ -93,6 +106,9 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
+    // It would begin again with the engine that requested it, and that one would request it again.
+    if (name === '/' && of !== undefined && readAgent(who.agent)?.is === 'engine') return only(no('engine', 'No engine starts the session it is in again.',
+      'Leave that to whoever leads: an agent with a role that may change "/" requests it.'))
     let over: Carried['over']
     const answer = await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
       name === '/' && of !== undefined ? () => { startedAgain(on, of, till); over = { ...doing.over!, till: on.count } } : undefined)

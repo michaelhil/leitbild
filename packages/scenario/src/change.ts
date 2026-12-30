@@ -6,9 +6,9 @@ import type { Copy, InCopy, Wrong } from './copy.ts'
 import { same, saidOf, without } from './data.ts'
 import type { AnswerFault, Definition, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
-import { byName, carryLater, computeOnce, end, give, gone, roomFor, running, started, startEngine } from './engines.ts'
+import { byName, carryLater, computeAll, computeOnce, end, give, gone, roomFor, running, started, startEngine } from './engines.ts'
 import type { Growing } from './grow.ts'
-import type { Inside } from './inside.ts'
+import { type Inside, letsOthers } from './inside.ts'
 import { no } from './limits.ts'
 import { forEngine, nearIn } from './near.ts'
 import { type Rights, type Sees, seenUse, toldTo } from './rights.ts'
@@ -43,7 +43,7 @@ export const change = async (doing: Doing, tried: boolean, does: () => Promise<R
     Object.assign(on, { time, speed, says, limits, undone })
     await end(on, fresh)
     // Those that computed on what is not so any more compute once more on what was. What they give then is as it was.
-    for (const name of asked) if (running(on, name) !== undefined) await computeOnce(on, name, copy.get(name)!.engine!['computed to'])
+    for (const name of asked) if (running(on, name) !== undefined) { await letsOthers(on); await computeOnce(on, name, copy.get(name)!.engine!['computed to']) }
   }
   const refuse = async (refusal: Refused): Promise<Refused> => { await undo(); return refusal }, not = await does()
   if (not !== undefined) return refuse(not)
@@ -53,7 +53,7 @@ export const change = async (doing: Doing, tried: boolean, does: () => Promise<R
   const starts = names.filter(name => { const here = copy.get(name)!; return here.engine !== undefined && here.engine.stands === undefined
     && here.runs === undefined }).sort(byName), room = await roomFor(on, starts)
   if (typeof room !== 'function') return refuse(room)
-  for (const name of starts) await startEngine(on, name)
+  for (const name of starts) { await letsOthers(on); await startEngine(on, name) }
   // Asked at once: the engines that moved or move what changed, and an engine that itself changed (35). One that stands is left out.
   const now = nearIn(copy), touched = new Set<string>(), moved: [string, string | undefined][] = []
   for (const [name, was] of journal.before) {
@@ -68,9 +68,10 @@ export const change = async (doing: Doing, tried: boolean, does: () => Promise<R
     if (!journal.before.has(here.name)) moved.push([here.name, is])
   }
   asked = [...touched].filter(name => running(on, name) !== undefined && !(starts.includes(name) && copy.get(name)!.engine!.left)).sort(byName)
-  const all = await Promise.all(asked.map(name => computeOnce(on, name, copy.get(name)!.engine!['computed to'])))
+  const all = await computeAll(on, asked, name => copy.get(name)!.engine!['computed to'])
   room()
   for (const [i, name] of asked.entries()) {
+    await letsOthers(on)
     const gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)
     if (why !== undefined) return refuse(no('engine', `${engineName(sees, name)} cannot go on with it: ${why}`, (gave as Refusal).instead
       ?? 'Send other data, or leave it as it is.'))

@@ -49,7 +49,7 @@ export const remedyOf = (all: PanelGiven['all'], grid: string, name: string): Re
 }
 export const needsMW = ({ action }: Remedy): boolean => action === 'dispatch' || action === 'shed'
 export const remedyInWords = ({ action, label, to = 0, emergency }: Remedy): string =>
-  action === 'open' ? `Open ${label}` : action === 'close' ? `Close ${label}` : action === 'dispatch' ? `Order ${label} to give ${inMW(to)}` : `Serve ${label} only ${inMW(to)}${emergency ? ', in an emergency' : ''}`
+  action === 'open' ? `Open ${label} (switch it off)` : action === 'close' ? `Close ${label} (switch it on)` : action === 'dispatch' ? `Order ${label} to give ${inMW(to)}` : `Serve ${label} only ${inMW(to)}${emergency ? ', in an emergency' : ''}`
 /** `against`: the one outage they are tried against, by its name inside the grid; left out, the loss of every line. */
 export const sentToTry = (grid: string, remedies: readonly Remedy[], options: Options, against?: string): Named<Data> => ({
   ...sentFor(options), ...(against === undefined ? {} : { outages: [`${grid}/${against}`] }),

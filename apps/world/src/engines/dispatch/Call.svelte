@@ -4,7 +4,7 @@
   import DeliverTo from './DeliverTo.svelte'
   import { checkedOf, noting, takenBack } from './notes.ts'
   import { bestFirst, offerInWords, offersFrom } from './offers.ts'
-  import { besideTheClock, type Call, carriesOf, doesOf, goesAtOnce, inMinutes, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
+  import { besideTheClock, type Call, carriesOf, comeAfter, doesOf, goesAtOnce, inMinutes, labelOf, listIn, type Said, type Unit, waitOf } from './seen.ts'
 
   /** One call: what is known of it, what can be asked on it, and the units to send. It offers what the role may request and no more. What the
    *  engine tells it would send is chosen until a hand chooses otherwise: one press sends it. */
@@ -49,7 +49,7 @@
   let closing = $state(false)
   const frees = $derived([...names(is.there), ...names(is['on the way'])].map(name => labelOf(given, name)))
   const close = (): void => { closing = false; void tell('close', why.trim() === '' ? {} : { why: why.trim() }) }
-  const here = $derived(units.filter(unit => unit.is.call === call.name))
+  const after = $derived(comeAfter(call.name, units, given.time)), here = $derived(units.filter(unit => unit.is.call === call.name))
   const wait = $derived(waitOf(call, given.time)), labels = $derived(chosen.map(name => labelOf(given, name)).join(', '))
   const mark = (name: string): void => { byHand = chosen.includes(name) ? chosen.filter(one => one !== name) : [...chosen, name] }
 </script>
@@ -63,6 +63,7 @@
   <div class="units" aria-live="polite">
   {#if names(is.there).length > 0}<p>There: {names(is.there).map(name => labelOf(given, name)).join(', ')}</p>{/if}
   {#if names(is['on the way']).length > 0}<p>On the way: {names(is['on the way']).map(name => labelOf(given, name)).join(', ')}</p>{/if}
+  {#if after !== ''}<p>Comes after what it does now: {after}</p>{/if}
   </div>
   {#each here as unit (unit.name)}<DeliverTo {unit} {units} {given} {request} />{/each}
   {#each listIn<{ text: string; answer?: string }>(is.asked) as one, at (at)}<p><b>{one.text}</b> {one.answer ?? 'Asked. No answer yet.'}</p>{/each}

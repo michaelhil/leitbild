@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords } from '@leitbild/scenario'
+  import { type Answer, type Data, type Definition, type Named, type SessionForm, timeInWords, scenarioOf } from '@leitbild/scenario'
   import { AWAY, type Client, type InSession, type Inside, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import Find from '../Find.svelte'
   import type { Reach } from '../panel.ts'
@@ -8,14 +8,15 @@
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AlarmSound from './AlarmSound.svelte'
+  import { asksInWords, asksOf } from './asks.ts'
   import { audible } from './heard.ts'
   import AskAI from './AskAI.svelte'
   import ChangeIt from './ChangeIt.svelte'
-  import { type Goes, LOOKS_AGAIN, readsGoes } from './back.ts'
+  import { type Goes, LOOKS_AGAIN, doneIn, readsGoes, undoesInWords } from './back.ts'
   import { type ToRequest, takesBack } from './changes.ts'
   import ComponentCard from './ComponentCard.svelte'
   import Contained from './Contained.svelte'
-  import { evenly } from './evenly.ts'
+  import { evenly, inTurn } from './evenly.ts'
   import CannotGoOn from './CannotGoOn.svelte'
   import Folded from './Folded.svelte'
   import { signsOn } from './found.ts'
@@ -24,11 +25,11 @@
   import { GO_ON, hearsGoal } from './going-on.ts'
   import type { MapGround } from './ground.ts'
   import { preparedIn } from '../at-a-glance.ts'
-  import { type Role, holdersOf, roomForAnother, rolesFrom } from './holders.ts'
+  import { type Role, holdersOf, isForAskedIn, roomForAnother, rolesFrom } from './holders.ts'
   import { NEAR, type ScenarioMap, createScenarioMap } from './map.ts'
   import { opensAs } from './opens.ts'
   import { orderOf } from './order.ts'
-  import { insideFrom, insideOf } from './inside.ts'
+  import { insideFrom, insideOf, seatIn } from './inside.ts'
   import { COLUMN, type Choice, choicesIn, frontOf, isLarge, madeLarge, NARROW, placeOf, rememberedAs, roomsOf, shareOf } from './large.ts'
   import LargePanels from './LargePanels.svelte'
   import Legend from './Legend.svelte'
@@ -40,7 +41,7 @@
   import Roles from './Roles.svelte'
   import Speed from './Speed.svelte'
   import { hearsSpeed } from './speed-told.ts'
-  import { type First, type Panel, type ToChange, aboutIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
+  import { type First, type Panel, type ToChange, aboutIn, brokenIn, calledIn, definitionOf, faultsIn, firstsIn, linesOf, onMap, opensOver, panelIn, onEarth, pointedAt, requestable, roleFor, seenBy, setsTheSpeed, speedFrom, standing, unheard } from './shown.ts'
   import { letsItPass, maySetSpeed } from './who.ts'
   import { inLabels } from './words.ts'
 
@@ -62,7 +63,7 @@
 
   const all = $derived((void told, seenBy(watches))), written = $derived((void told, linesOf([...watches, ...near]))), lines = $derived(written.filter(line => line.undone === undefined))
   const time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), top = $derived(all.get('/')?.session ?? about), shown = $derived(onMap(all, definitions, time))
-  const broken = $derived((void told, watches.find(watch => watch.is === 'broken'))), faults = $derived((void told, faultsIn(watches)))
+  const broken = $derived((void told, brokenIn(watches))), faults = $derived((void told, faultsIn(watches)))
   const prepared = $derived(preparedIn(all, definitions))
   const card = $derived(all.get(chosen ?? '')), panel = $derived((void told, panelIn(card, all, definitions, watches))), may = $derived((void told, card === undefined ? [] : requestable(watches, card.name)))
   const own = $derived((void told, standing(all, definitions, watches))), pointed = $derived(pointedAt(own))
@@ -89,7 +90,9 @@
   const choosesFor = (held: Panel['held'] | undefined, next: Choice): void => { const of = rememberedAs(held?.of); choices = { ...choices, [of]: { ...choices[of], ...next } }; remembers.keep(choices) }
   const chooses = (next: Choice): void => { choosesFor(inFront?.held, next); if (next.place === 'side') toFront(COLUMN) }
   const enlarges = ({ held, visual }: Panel): (() => void) | undefined => (visual.wide === 'side' ? () => { choosesFor(held, { place: madeLarge(width) }); toFront(held.name); isFolded = undefined } : undefined)
-  const forAIs = $derived((void told, roles.filter(role => role.for.split(', ').includes('ai') && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
+  const forAIs = $derived((void told, roles.filter(role => isForAskedIn(role) && roomForAnother(role, hasRole(role.name), holdersOf(role.name, all, watches, me)))))
+  /** Who else is in a role and has come from it lately. An engine never keeps a session from resting. */
+  const alsoHere = $derived((void told, [...new Set(roles.flatMap(({ name }) => { const { by, away } = holdersOf(name, all, watches, me); return by.filter(who => who !== me && !who.startsWith('engine ') && !away.includes(who)) }))]))
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
@@ -118,7 +121,7 @@
   const looksAt = (component: string, since?: number): Promise<Answer> => session.look(seesIt(component), { component, ...(since === undefined ? {} : { since }) })
   const NO_ROLE = (component: string, action: string): Answer => ({ done: false, because: 'role', why: `None of your roles may request ${action} of ${component}.`, instead: 'Take a role that may.' })
   const reachFrom = (first?: string): Reach => ({
-    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken === undefined ? undefined : broken.why ?? 'the way to the server is lost' },
+    get all() { return all }, get definitions() { return definitions }, get lines() { return lines }, get time() { return time }, get date() { return top?.date }, get broken() { return broken },
     may: (component, action) => (void told, roleFor(watches, component, action) !== undefined),
     request: async (component, action, sent) => {
       const role = roleFor(watches, component, action, first)
@@ -137,6 +140,22 @@
     choose: component => { chosen = component }, toMap, isOpened: component => opened.has(component), opens: component => { opened = new Set([...opened, component]) },
   })
   const reach = reachFrom(), reachIn = ({ held }: Panel): Reach => (held.role === undefined ? reach : reachFrom(held.name))
+
+  /** What waits for an answer that this agent may give, and whether its panel is in sight: on a narrow page it may be behind another, on a wide one the column scrolls. */
+  const asking = $derived((void told, asksOf(own, reach.may, time)))
+  let asksAt = $state<HTMLElement>(), isAskSeen = $state(false)
+  $effect(() => {
+    if (asksAt === undefined) return
+    const sees = new IntersectionObserver(told => { isAskSeen = told.at(-1)?.isIntersecting === true })
+    sees.observe(asksAt)
+    return () => { sees.disconnect(); isAskSeen = false }
+  })
+  const showsAsks = async (): Promise<void> => {
+    if (isNarrow) { toFront(COLUMN); isFolded = undefined }
+    await tick()
+    asksAt?.scrollIntoView({ block: 'start' })
+    asksAt?.focus({ preventScroll: true })
+  }
 
   /** The component that is chosen, where it is sent by pointing on the map, and what was pressed there since. */
   const sender = $derived((void told, senderOf(card, definitionOf(card, definitions), action => reach.may(card?.name ?? '', action))))
@@ -168,6 +187,9 @@
   const openIts = async ({ shelf, offer, name, open }: First): Promise<void> => {
     if (open !== undefined) { toFront(open); isFolded = undefined } else said = await reach.request(shelf, 'take in', { name, of: offer.of })
   }
+  /** What was gone to on the map stands out until something else is pointed at: two rings would leave open which of them is meant. */
+  let pointedLast = ''
+  $effect(() => { const now = [...pointed].join(); if (now === pointedLast) return; pointedLast = now; if (now !== '' && sought !== undefined && !pointed.has(sought.name)) sought = undefined })
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
   /** Whatever chose a component, its card is seen: a list may lie far below it. */
   let cardAt = $state<HTMLElement>()
@@ -193,6 +215,7 @@
   }
   /** The definitions of what came: what it means and how it is shown stand there and not in a look. */
   const learnAll = (): void => { for (const { of } of seenBy(watches).values()) learn(of) }
+  const draws = inTurn(() => { told += 1; learnAll(); return tick() })
   /** The address says the session and the roles this agent has in it, so that it can be opened again, or sent to another. */
   const readdress = (): void => history.replaceState(null, '', addressOf(session.name, [...watches].sort((a, b) => Number(asked.includes(b.from)) - Number(asked.includes(a.from))).map(({ from }) => from), themeHere()))
   const watch = async (from: string, opens: boolean): Promise<Answer> => {
@@ -201,9 +224,8 @@
       // The first telling is what the role sees, and not what came.
       if (one !== undefined && now.came.length > 0) came = [...now.came, ...came.filter(name => !now.came.includes(name))].slice(0, 50)
       // A role that is no longer this agent's: it was let go, it left, or the session has ended.
-      if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; readdress(); void list() }
-      told += 1
-      learnAll()
+      if (one?.is === 'over') { const { why } = one; watches = watches.filter(each => each !== one); if (why !== undefined) gone = why; seatGone(from); readdress(); void list() }
+      draws.told()
     }, undefined, true)
     if ('done' in answer) return said = answer
     one = answer
@@ -241,9 +263,20 @@
     begun = true
   }
   const take = async (role: string, opens = true): Promise<Answer> => { gone = undefined; const answer = said = await session.request(undefined, role, 'take'); if (answer.done) return watch(role, opens); await list(); return answer }
+  /** The picture this page had shown last, and by whose eyes. */
+  let picture: Inside | undefined
+  const looksOut = $derived(inside === undefined ? undefined : (from: Inside): void => { picture = from; inside(from) })
+  /** The role is this agent's no more: a picture from it would stand still, so it goes on from another role that sees the same vehicle. */
+  const seatGone = (role: string): void => {
+    if (picture?.role !== role) return
+    const vehicle = picture.component ?? scenarioOf(role) ?? '', next = insideOf(vehicle, watches.map(({ from }) => from), seesIt(vehicle) || undefined, all, definitions)
+    if (next !== undefined) looksOut?.(next.from)
+  }
+  /** Takes a seat in a vehicle and, once this agent has it, looks out from it. */
+  const drive = async (role: string): Promise<void> => { if ((await take(role)).done) looksOut?.({ role }) }
   const leave = async (role: string): Promise<void> => {
     const answer = await session.request(undefined, role, 'leave')
-    if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); readdress() }
+    if (answer.done) { gone = undefined; watches.find(each => each.from === role)?.close(); watches = watches.filter(each => each.from !== role); seatGone(role); readdress() }
     said = answer
   }
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
@@ -262,7 +295,7 @@
   const viewsAt = (name: string) => otherViews(definitionOf(all.get(name), definitions)).map(view => ({ name: view, address: addressAt(view, session.name, name, seesIt(name), themeHere()) }))
   const ride = $derived((void told, inside === undefined || card === undefined ? undefined : insideOf(card.name, watches.map(({ from }) => from), seesIt(card.name), all, definitions)))
 
-  $effect(() => { void begin(); return () => { isOver = true; for (const each of watches) each.close() } })
+  $effect(() => { void begin(); return () => { isOver = true; draws.end(); for (const each of watches) each.close() } })
   $effect(() => {
     if (mapAt === undefined) return
     const made = createScenarioMap({ element: mapAt, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
@@ -272,7 +305,7 @@
   $effect(() => {
     let over = false
     const open: Watch[] = []
-    for (const { name, from } of JSON.parse(wanted) as ReturnType<typeof unheard>) void session.watch(from, () => { told += 1 }, name).then(answer => {
+    for (const { name, from } of JSON.parse(wanted) as ReturnType<typeof unheard>) void session.watch(from, draws.told, name).then(answer => {
       if ('done' in answer) return
       if (over) return answer.close()
       open.push(answer), near = [...open]
@@ -287,10 +320,11 @@
   $effect(() => { const whole = all.get('/'); document.title = whole === undefined ? 'Scenario' : calledIn(whole, definitionOf(whole, definitions)) })
   /** Counts the looks at "/": one more when it went back or forward, and once a minute. */
   let looks = $state(0), ways = $state.raw<Goes>()
-  const reads = readsGoes()
+  const reads = readsGoes(), done = $derived(doneIn(lines, name => definitions.get(name)))
+  const undoes = (to: number): string => undoesInWords(done, to, name => { const held = all.get(name); return held === undefined ? name : calledIn(held, definitionOf(held, definitions)) }, top?.date, time)
   $effect(() => {
     void told
-    const now = reads({ isTold: watches.length > 0, time, session: top, lines, real: Date.now() / 1000 })
+    const now = reads({ isTold: watches.length > 0, time, session: top, lines, requestedAt: done[0]?.time, real: Date.now() / 1000 })
     ways = now
     if (now.isNew) untrack(() => { looks += 1 })
   })
@@ -312,8 +346,11 @@
   // As fast as the engines compute is told by a look, and may be another on the way.
   const going = $derived(goal !== undefined && top?.speed !== 0)
   $effect(() => { if (!going) return; const every = setInterval(() => { looks += 1 }, 5_000); return () => clearInterval(every) })
-  // What may be done with the whole session is told in a look at "/", which is answered from every role (58).
+  // What may be done with the whole session is told in a look at "/", which is answered from every role (58). While nothing is told, what was
+  // so stays: a look that is refused then says nothing of it. Once the page is told again, it is looked at anew.
+  const isTold = $derived(broken === undefined)
   $effect(() => {
+    if (!isTold) return
     let old = false
     void looks
     void Promise.all(watches.map(async ({ from }) => ({ from, seen: seenIn(await session.look(from, { component: '/' })) }))).then(async looks => {
@@ -345,17 +382,18 @@
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
     {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
-    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
-    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} {undoes} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken)} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} near={audible(watches, all, definitions)} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
     {#each prepared as sentence (sentence)}<p role="status">{sentence}</p>{/each}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 
     {#if gone !== undefined}<p role="status">{asSentence(gone)}</p>{/if}
-    <!-- What led through it leads nowhere where it cannot go on. -->
+    <!-- What led through it leads nowhere where it cannot go on, and nothing is answered there. -->
+    {#if goesOn && order.asks.length > 0}<div class="asking-panels" bind:this={asksAt} tabindex="-1">{#each order.asks as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} />{/each}</div>{/if}
     {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} />{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} {inside}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} inside={looksOut}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -367,7 +405,7 @@
       <section aria-label="Roles">
         <h2>Roles</h2>
         {#snippet listed(some: readonly Role[])}<Roles roles={some} {definitions} has={hasRole} {take} {leave} holders={role => (void told, holdersOf(role, all, watches, me))} {sendOut}
-          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} {inside} />{/snippet}
+          ride={role => (void told, inside === undefined ? undefined : insideFrom(role, all, definitions))} inside={looksOut} seat={role => (void told, inside === undefined ? undefined : seatIn(role, all, definitions))} {drive} />{/snippet}
         {#if folds}{@render listed(roles.filter(({ name }) => hasRole(name)))}<details ontoggle={event => { if (event.currentTarget.open) void list() }}><summary>The others <span class="quiet">{roles.length - watches.length}</span></summary>{@render listed(roles.filter(({ name }) => !hasRole(name)))}</details>
         {:else}{@render listed(roles)}{/if}
         {#if watches.length === 0 && begun}<p>Take a role to see what it sees.</p>{/if}
@@ -378,7 +416,7 @@
     {#if watches.length > 0}<AskAI {ais} {me} session={session.name} looks={list} roles={forAIs} />{/if}
     {#if all.size > 0}<section aria-label="What you see"><h2>What you see</h2>{#if all.size > MANY}<Find {reach} {chosen} picks={reach.choose} />{/if}<Contained names={outermost} {reach} {chosen} outer /></section>{/if}
 
-    <OwnSession {client} {session} about={top} {change} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
+    <OwnSession {client} {session} about={top} {change} {alsoHere} {goes} renewed={() => { opened = new Set(); void begin() }} over={() => { roles = [] }} />
 
     {#if watches.length > 0}
       <section aria-label="Written down">
@@ -387,12 +425,13 @@
       </section>
     {/if}
   </aside>
+  {#if goesOn && asking > 0 && !isNarrow && !isAskSeen}<button type="button" class="asking" onclick={showsAsks}>{asksInWords(asking)}. Show it</button>{/if}
   <div class="ground" inert={hasBar && place === 'alone' && !folded}><div class="map" class:dark={ground.isDark} bind:this={mapAt}></div>
     {#if sender !== undefined && card !== undefined}{#key card.name}<Pointing {sender} called={calledIn(card, definitionOf(card, definitions))} {onto} there={aim === undefined ? 'this place' : calledIn(aim, definitionOf(aim, definitions))} {time} request={(action, sent) => reach.request(card.name, action, sent)}
       shows={aim === undefined ? undefined : () => { chosen = aim.name }} closes={() => { pressed = undefined }} />{/key}{/if}
     <Legend states={signsOn(onIt)} layers={layersOn(shown, all, definitions)} {hidden} {hides} />
     {#if ground.plain !== undefined}<p class="plain">{ground.plain}</p>{/if}</div>
-  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
+  {#if hasBar}<LargePanels panels={large} silence={isHidden ? silence : undefined} {isSoundHeld} asks={goesOn && isNarrow && asking > 0 ? { words: asksInWords(asking), shows: showsAsks } : undefined} {front} {place} {share} {folded} {width} {reach} {reachIn} around={() => page?.getBoundingClientRect()} {chooses}
     address={({ held: { name } }) => addressAt('panel', session.name, name, seesIt(name), themeHere())} picks={name => { toFront(name); isFolded = undefined }} folds={is => { isFolded = is ? front : undefined }} />{/if}
 </div>
 
@@ -402,6 +441,10 @@
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
   aside[hidden] { display: none; }
+  /* Before anything was ever asked it takes no room, as its panel does not. */
+  .asking-panels { display: grid; gap: 18px; } :global(.page .asking-panels:not(:has(section > *))) { display: none; }
+  /* Over the foot of the column, so that nothing moves where it comes and goes. */
+  .asking { grid-area: 1 / 1 / -1 / 2; align-self: end; z-index: 2; margin: 12px 16px; border: 2px solid var(--accent); font-weight: 700; white-space: normal; box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
   .ground { position: relative; z-index: 0; display: grid; grid-area: 1 / 2; min-height: 0; min-width: 0; } .map { position: relative; min-height: 0; background: var(--plain, #cfdfe8); }
   .plain { position: absolute; left: 10px; bottom: 10px; max-width: min(420px, calc(100% - 70px)); padding: 4px 8px; border-radius: 4px; background: rgb(255 255 255 / .85); color: #17202a; font-size: 12px; }
   @media (max-width: 760px) {

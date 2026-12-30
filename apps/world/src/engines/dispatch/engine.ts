@@ -28,9 +28,10 @@ const changedIn = (all: Variables, read: Read): Variables => {
 }
 
 /** Whether what was kept is of components whose definitions lack something this engine tells: they keep the definitions they were started
- *  with, so an earlier version of this engine kept it. */
-const isOfEarlier = (run: Run, read: Read): boolean => Object.entries(changedIn(variablesOf(run, read), read))
-  .some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && read.component(name)?.sorts[variable] === undefined))
+ *  with, so an earlier version of this engine kept it. What is empty now counts too: it is told later. Only what is near a unit may be lacking
+ *  while it is empty: a unit that no crew steers has not got it. */
+const isOfEarlier = (run: Run, read: Read): boolean => Object.entries(variablesOf(run, read)).some(([name, variables]) => Object.entries(variables)
+  .some(([variable, is]) => variable !== 'at' && !(variable === 'near' && is === null) && read.component(name)?.sorts[variable] === undefined))
 
 /** The dispatch over what tells the ways on the roads. The ways come from outside the engine: a program on the server, or straight lines. */
 export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => {

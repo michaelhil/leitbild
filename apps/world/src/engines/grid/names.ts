@@ -4,6 +4,8 @@ import type { GridModelDefinition } from '../../plugins/electric-grid/grid-model
 
 export const GROUPS = ['buses', 'lines', 'generators', 'loads', 'links', 'neighbours'] as const
 export type Group = (typeof GROUPS)[number]
+/** What is asked of the whole grid and changes nothing is asked of this component in it: a role may be given that and no line. */
+export const STUDIES = 'studies'
 /** One bus, line, generating unit, load, link or neighbour: its name in the grid, its id in the law, and the buses it is connected with. */
 export type Asset = { readonly name: string; readonly id: string; readonly group: Group; readonly buses: readonly string[]; readonly at?: readonly [number, number] }
 

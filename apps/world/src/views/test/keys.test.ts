@@ -21,11 +21,12 @@ const WHY: Readonly<Record<string, string>> = {
   'View3d.svelte: `${component} ${action}`': 'a component offers an action once', 'View3d.svelte: means': 'they come from a Set',
   'Course.svelte: idOf(one)': 'the courses are kept in a Map by it',
   'safety-functions.svelte: line': 'two lines of our own, which begin with different words',
-  'ActionForm.svelte: one': 'amongOf gives each once', 'ListField.svelte: one': 'amongOf gives each once', 'AskAI.svelte: each': 'names of roles',
+  'ActionForm.svelte: one': 'amongOf gives each once', 'ListField.svelte: one': 'amongOf gives each once', 'AskAI.svelte: each': 'names of roles', 'AskPanel.svelte: question': 'our own questions, each once',
   'ComponentCard.svelte: engine': 'the engines are kept in a Map', 'PanelOf.svelte: engine': 'the engines are kept in a Map', 'ComponentCard.svelte: action': 'names of actions',
   'GoBack.svelte: to': 'the times come from a Set', 'LargePanels.svelte: one': 'our own places', 'Legend.svelte: `${sign} ${colour} ${says}`': 'eachOnce gives each once',
   'Roles.svelte: who': 'an agent has a role once', 'SessionPage.svelte: sentence': 'they come from a Set', 'SessionPage.svelte: lot.code': 'the lots are kept in a Map',
   'Speed.svelte: each': 'the speeds come from a Set',
+  'Report.svelte: `${medium.format} ${medium.url}`': 'mediaOf keeps them in a Map by it',
 }
 /** The heads of the lists in the text of a page, as "{#each … as one (one.name)}". */
 const listsIn = (page: string): readonly string[] => [...page.matchAll(/\{#each /g)].map(({ index }) => {

@@ -4,6 +4,9 @@ import type { Held } from '@leitbild/view'
 import { inWords, isLonLat, specOf } from '../visuals.ts'
 import { type Definitions, calledIn, definitionOf } from './shown.ts'
 
+/** The rule of a name of one part (forms 2), said beside each field where a person gives one: `isPart` holds it. */
+export const NAME_IS = 'Small letters and digits, and between them single spaces or hyphens, as in: before the trip 2'
+
 type Spoken = { readonly words: string } | undefined
 /** The answer to an action of a component, with what changed said by labels: "Now: does “units on the way” (was “waits”), on the way
  *  Engine 1 (was not set)." The words of an engine, and those to a change of the scenario, stay as they are. */

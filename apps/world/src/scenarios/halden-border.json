@@ -782,6 +782,14 @@
               "parameters": { "label": "Screen the Tistedal heights again" }
             }
           }
+        },
+        "exercise-end": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 1800,
+            "label": "End of the exercise",
+            "say": "The thirty minutes are over and no more calls come; what is still going on may continue. The desk says under “How it went so far” when each call was reached.\n\nWhat was to be reached:\n– Dispatch every call: all calls, civil and military, are closed by 30:00.\n– Reach C-17 Bakke, the 22:30 top-priority call, within six minutes.\n– Identify a Red tank before Red pushes at 11:00.\n– Hold Objective KNUT: cost Red at least four steps while Blue loses fewer than two."
+          }
         }
       }
     },

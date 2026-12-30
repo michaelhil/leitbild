@@ -6,6 +6,7 @@
     "heights": { "sort": ["number"], "unit": "m", "means": "how deep the loose stone lies over the hard floor in each of its 256 squares, row by row from its corner, to a hundredth of a millimetre. Told at most five times a second while stone moves, once when it has come to rest, and as it lies whenever the session is kept." }
   },
   "visuals": {
+    "map": { "code": "marks" },
     "3d": { "shows": { "heights": "heights" } }
   }
 }

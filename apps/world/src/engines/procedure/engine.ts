@@ -7,6 +7,8 @@ import { type Here, OPEN, allChecks, checkFault, checksOf, inside, openIn } from
 type Gave = { [name: string]: Named<Data> }
 const refuse = (why: string, instead: string): Refusal => ({ done: false, why, instead })
 const last = (name: string): string => name.slice(name.lastIndexOf('/') + 1)
+/** So many steps one procedure has at most: each is laid beside all others. */
+export const MOST_STEPS = 1_000
 const stepsOf = (read: Read): readonly Here[] => inside(read, read.engine)
 /** The step it is in, by its full name. */
 const currentOf = (read: Read): string | undefined => (read.component(read.engine)!.variables.step as string | null | undefined) ?? undefined
@@ -69,6 +71,7 @@ export const engine: EngineCode = () => ({
   compute: (to, read) => {
     if (to === read.computedTo) {
       const steps = stepsOf(read)
+      if (steps.length > MOST_STEPS) return refuse(`it has ${steps.length} steps, and one procedure has ${MOST_STEPS} at most`, 'Take some out, or make several procedures of it.')
       for (const step of steps) { const why = faultOf(read, step, steps); if (why !== undefined) return refuse(`the step ${last(step.name)} cannot be worked through as it is written: ${why}`, 'Look at the definitions tools/procedure/step, way and check: they say what each parameter is.') }
       const now = currentOf(read)
       if (now !== undefined && !steps.some(step => step.name === now)) return refuse(`it is in the step ${last(now)}`, 'Confirm that step or stop the procedure, and take it out then.')

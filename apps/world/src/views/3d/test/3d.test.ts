@@ -11,7 +11,7 @@ import { type Place, createMoment, createWay } from '../between.ts'
 import { goalInWords, goalOf, markOf } from '../goal.ts'
 import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
-import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, visual3d } from '../visual.ts'
+import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, southBy, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
 
 const CAR = '/roads/blue car', CAB = `${CAR}/cab`, all = [...written, desk, scenario] as unknown as Definition[]
@@ -171,6 +171,14 @@ test('the eye of who sits in it is where its visual says a seat, and looks the o
   expect(seatOf({ size: [140, 20, 14] }, ship(false))).toBeUndefined()
 })
 
+test('from above it looks from the south, down at half a right angle or as steeply as the place says', () => {
+  expect(southBy(70)).toBeCloseTo(70)
+  expect(southBy(400, 60)).toBeCloseTo(230.9, 1)
+  // Straight down is never quite that: the picture would have no way up.
+  expect(southBy(400, 90)).toBeGreaterThan(0)
+  expect(southBy(400, 90)).toBeLessThan(8)
+  expect(southBy(100, 0)).toBe(southBy(100, 20))
+})
 test('from a role the view opens at the eye it says, else in the seat of what it is in, else over the place it says, else behind the body it is in', () => {
   const at = { lon: 10.5, lat: 59.4 }, held = (name: string, more: object = {}) => ({ name, of: 'x', contains: [], ...more }) as never, crew = held('/truck/crew', { variables: { over: at } }), truck = held('/truck')
   const body = { size: [8.3, 2.55, 3.15] }, seat = { ...body, seat: { ahead: 2.95, right: -0.61, up: 2.4 } }, says = { shows: { opens: 'over' } }
@@ -202,6 +210,10 @@ test('where something goes is a mark at the place, or in its direction when that
   // From the air it stands on the line down to the place.
   expect(markOf({ ...from, up: 150 }, north(600)).place.up).toBeCloseTo(135, 0); expect(markOf({ ...from, up: 150 }, north(30)).place.up).toBeUndefined()
   expect([goalInWords(from, north(640)), goalInWords(from, north(4_300)), goalInWords(from, { lon: 11.39, lat: 59.13 })]).toEqual(['Kitchen, 640 m', 'Kitchen, 4.3 km', '0 m'])
+  // Near enough it says what is to be done there; one that says only half of that is told as any other.
+  const tip = (metres: number, more: object = { within: 12, there: 'Tip here' }) => goalOf(visual, unit({ ...north(metres), ...more }))!
+  expect(tip(40)).toEqual({ ...north(40), within: 12, there: 'Tip here' })
+  expect([goalInWords(from, tip(40)), goalInWords(from, tip(11)), goalInWords(from, tip(11, { within: 12 })), goalInWords(from, tip(11, { there: 'Tip here' }))]).toEqual(['Kitchen, 40 m', 'Tip here', 'Kitchen, 10 m', 'Kitchen, 10 m'])
 })
 
 test('the body is the one a use sets where the visual follows it, else the one the visual says, else none', () => {

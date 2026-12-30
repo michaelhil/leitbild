@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "people/proposals/cards",
+  "means": "The cards: steps that were proposed, those that wait and the last ten that are over. A role that may request this may say yes, so it is for persons only.",
+  "variables": {
+    "cards": {
+      "sort": "data",
+      "is": { "list": [] },
+      "means": "Under \"list\" every card, the newest last. Of each its \"number\", which is its name and no count, its \"title\", the \"component\", the \"action\" and what is sent \"with\" it, \"why\", what to \"watch\", when it was \"put at\" and when it \"lapses at\". \"is\" says how it stands: waits, under way, done, refused, declined or lapsed. Once it is over, \"ended at\" says when, and \"answer\" why it was refused or declined."
+    }
+  },
+  "actions": {
+    "yes": {
+      "means": "have the step of a card done now, once",
+      "with": { "card": { "sort": "number", "means": "the number of the card that was read" } }
+    },
+    "no": {
+      "means": "decline a card: its step is not done",
+      "with": {
+        "card": { "sort": "number", "means": "the number of the card that was read" },
+        "why": { "sort": "text", "means": "why not; may be left out" }
+      }
+    }
+  },
+  "visuals": {
+    "panel": { "code": "proposals", "opens": "by itself", "action": "yes", "shows": { "cards": "cards", "asks": "cards" } },
+    "text": { "fits": { "yes": [], "no": [] } }
+  }
+}

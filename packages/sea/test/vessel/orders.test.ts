@@ -84,3 +84,9 @@ test("an order that makes no sense where it is, is refused in words", () => {
 test("orders are plain data: written down and read again it goes on step for step", () => {
   for (const v of [ok(hold(f, route, far)), ok(steer(f, ok(takeOver(far)), { course: 200 }))]) expect(after(JSON.parse(JSON.stringify(v)), 200)).toEqual(after(v, 200));
 });
+test("more than a day from its berth it is not taken back, and one that would not come to stand is not told to wait", () => {
+  expect(giveBack(f, route, { ...ok(takeOver(far)), m: { ...far.m, east: -700_000, heading: 90 } })).toContain("The way from here to its berth takes it more than a day. Take it nearer");
+  // it has next to no power for its weight, and only water before it
+  const weak = figures({ length: 140, width: 21, displacement: 1e10, "top-speed": 15 * KNOT, power: 100 }), long: Route = [{ ...A, speed: cruise, berth: { out: 90, stands: 0 } }, { east: 2_000_000, north: 0, speed: cruise, berth: { out: 270, stands: 0 } }];
+  expect(hold(weak, long, { ...begins(weak, long), does: { is: "sails" }, m: { ...begins(weak, long).m, east: 5000, speed: 15 * KNOT } })).toContain("would not come to stand in time");
+});

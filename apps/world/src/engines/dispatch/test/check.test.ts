@@ -20,8 +20,9 @@ test('halden-border kept in the middle of a fight goes on as it was', async () =
   expect(await checkEngine({ definitions: definitions(), code, scenario: 'halden-border', 'kept at': 905, further: 300, requests: [{ time: 100, component: '/blue/calls/call-1', action: 'send', with: { units: ['/blue/ems/amb-1'] } }] })).toEqual([])
 }, 20_000)
 
-test('a session that rested with an earlier version of this engine says so when it is woken, and one of this version goes on', async () => {
-  const LATER = 'can be taken back', by = 'person one', unit = people.get('dispatch/unit') as Definition
+// The second is empty in a session where no unit has set out.
+test.each(['can be taken back', 'goes to'])('a session that rested with an earlier version of this engine, without "%s", says so when it is woken, and one of this version goes on', async LATER => {
+  const by = 'person one', unit = people.get('dispatch/unit') as Definition
   // The earlier version: its definition of a unit has not got the variable, and the engine does not tell it.
   const { [LATER]: _, ...variables } = unit.variables!, earlier: Definition = { ...unit, variables }
   const without = <T>(gave: T): T => JSON.parse(JSON.stringify(gave, (name, x) => (name === LATER ? undefined : x))) as T

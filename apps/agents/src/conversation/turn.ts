@@ -3,6 +3,7 @@
 import type { ChatRequest, LLMProvider, ReasoningEffort } from '../core/types/llm.ts'
 import type { NativeToolCall, Tool, ToolResult } from '../core/types/tool.ts'
 import { toolsToDefinitions } from '../llm/tool-capability.ts'
+import { ofTheModel, plainly } from './why-not.ts'
 
 type Message = ChatRequest['messages'][number]
 /** Which model answers, and how it is reached. */
@@ -30,12 +31,14 @@ const inTime = <T>(does: Promise<T>, until: AbortSignal): Promise<T> => {
 type Came = Pick<Message, 'content' | 'continuation' | 'toolCalls'>
 const ask = async (llm: LLMProvider, request: ChatRequest, until: AbortSignal): Promise<Came> => {
   let content = '', toolCalls: readonly NativeToolCall[] | undefined, continuation: Message['continuation'], ends: string | undefined
-  if (llm.stream === undefined) ({ content, toolCalls, continuation, finishReason: ends } = await llm.chat(request))
-  else for await (const part of llm.stream(request, until)) {
-    content += part.delta
-    if (part.done) toolCalls = part.toolCalls, continuation = part.continuation, ends = part.finishReason
-  }
-  if (ends === 'length' || ends === 'error' || ends === 'content_filter') throw new Error(`the model ended before it was done (${ends})`)
+  try {
+    if (llm.stream === undefined) ({ content, toolCalls, continuation, finishReason: ends } = await llm.chat(request))
+    else for await (const part of llm.stream(request, until)) {
+      content += part.delta
+      if (part.done) toolCalls = part.toolCalls, continuation = part.continuation, ends = part.finishReason
+    }
+  } catch (x) { throw ofTheModel(x) }
+  if (ends === 'length' || ends === 'error' || ends === 'content_filter') throw plainly('the model stopped before its answer was whole; ask again, or ask for less at once', ends)
   return { content, ...(toolCalls === undefined || toolCalls.length === 0 ? {} : { toolCalls }), ...(continuation === undefined ? {} : { continuation }) }
 }
 
@@ -62,7 +65,7 @@ export const takeTurn = async ({ llm, model, effort, instructions, said, tools, 
       ...(effort === undefined ? {} : { reasoningEffort: effort }),
     }, until), until)
     if (came.toolCalls === undefined || asked >= most) {
-      if (came.content.trim() === '') throw new Error(came.toolCalls === undefined ? 'the model said nothing' : `the model had no answer after it was asked ${most} times`)
+      if (came.content.trim() === '') throw plainly(came.toolCalls === undefined ? 'the model said nothing; ask again' : `it looked ${most} times and had no answer yet; ask for less at once`)
       return came.content.trim()
     }
     messages.push({ role: 'assistant', ...came })

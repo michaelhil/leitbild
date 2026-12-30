@@ -57,14 +57,14 @@ const whoOf = (by: string, read: Read, { law }: Run): { readonly by: string; rea
   const role = read.component(by), unit = law.units.get(by.slice(0, by.lastIndexOf('/')))
   return { by: role === undefined ? 'from outside' : unit === undefined ? String(role.parameters.label ?? lastOf(by)) : `the crew of ${unit.label}`, from: by }
 }
-type Stop = { readonly id: string; readonly does: string; readonly to: string; readonly lon?: number; readonly lat?: number; readonly 'arrives at'?: number; readonly 'under way': boolean }
+type Stop = { readonly id: string; readonly does: string; readonly to: string; readonly call?: string; readonly lon?: number; readonly lat?: number; readonly 'arrives at'?: number; readonly 'under way': boolean }
 /** Its stops in order, each with the time at which it will be there, where that can be told. */
 export const stopsTold = (run: Run, unit: UnitRecord): readonly Stop[] => {
   const { law } = run, arrivals = arrivalsOf(run, unit)
   return unit.orders.map(({ id, kind, target, state }, stop) => {
     const place = 'taskId' in target ? law.tasks.get(target.taskId) : 'siteId' in target ? law.units.get(target.siteId) : undefined
     const at = 'point' in target ? target.point : place?.type === 'task' ? place.point : 'siteId' in target && place !== undefined ? motionOf(law, place.id).point : undefined
-    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...(at === undefined ? {} : lonLat(at)), ...(arrivals[stop] === undefined ? {} : { 'arrives at': Math.round(law.timeMs / 1_000 + arrivals[stop]) }), 'under way': state === 'active' }
+    return { id, does: kind, to: 'trackId' in target ? `Contact ${numberOf(target.trackId)}` : place?.label ?? 'a point on the map', ...('taskId' in target ? { call: nameOf(run, target.taskId) } : {}), ...(at === undefined ? {} : lonLat(at)), ...(arrivals[stop] === undefined ? {} : { 'arrives at': Math.round(law.timeMs / 1_000 + arrivals[stop]) }), 'under way': state === 'active' }
   })
 }
 /** What it goes to now, for whoever drives it: while it brings something away the site that takes that, else the stop it is under way to. */
@@ -86,6 +86,8 @@ const lampsOf = (run: Run, unit: UnitRecord): readonly string[] => {
 }
 /** Whether the law would take its last order back now. */
 const canTakeBack = (law: EngineState, { id, lastCommand }: UnitRecord): boolean => lastCommand?.stepId !== undefined && lastCommand.undo !== true && planUndo(law, { kind: 'undo', unitId: id, commandId: lastCommand.id }, BY_THE_SCENARIO).ok
+/** Seconds: a unit whose work takes half a day or more stays until its call is closed or it is ordered elsewhere, so no time is told when it is free. */
+const STAYS = 43_200
 const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Named<Data> => {
   const { law } = run, motion = motionOf(law, unit.id), type = unitTypeOf(law.catalog, unit), { leg } = unit, now = law.timeMs / 1_000, does = { does: unit.phase, since: unit.phaseSinceMs / 1_000, alerts: unit.alerts.map(alert => alert.message), ...sideTold(run, unit.side) }
   if (capabilityOf(type, 'mobility') === undefined) return { ...does, received: { ...unit.received }, 'takes in': unit.accepting ?? null, condition: unit.integrity }
@@ -96,7 +98,7 @@ const unitTold = (run: Run, read: Read, unit: UnitRecord, withWay: boolean): Nam
     ...does, at: { ...lonLat(motion.point), ...heightOf(run, read, unit, motion.point), turn: heading === 0 ? 0 : -heading }, condition: unit.integrity, load: { ...unit.load }, plan: { list: stops }, 'goes to': goesTo(run, unit, stops),
     call: unit.taskId === undefined ? null : nameOf(run, unit.taskId), site: unit.siteId ?? null, ...(withWay ? { way: leg === undefined ? null : wayOf(leg) } : {}),
     'goes at': hand !== undefined ? +hand.speed.toFixed(2) + 0 : unit.held === true ? 0 : moves ? +(leg.distanceM / (leg.durationMs / 1_000) * paceOf(unit, motion.impacts)).toFixed(2) : 0, heading, lamps: lampsOf(run, unit),
-    'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
+    'arrives at': arrives === undefined ? null : Math.round(now + arrives), 'free at': free === undefined || free >= STAYS ? null : Math.round(now + free), 'slowed by': motion.impacts[0]?.label ?? null,
     stopped: unit.held === true, 'by hand': unit.byHand === true, ...(hand === undefined ? { near: null } : {}), fires: unit.roe ?? null, 'fires at': unit.target === undefined ? null : numberOf(unit.target),
     'last order': last === undefined ? null : { by: who!.by, what: last.verb, time: last.atMs / 1_000, ...(last.cause === undefined ? {} : { why: last.cause }) }, 'ordered from': who?.from ?? null, 'can be taken back': canTakeBack(law, unit),
   }

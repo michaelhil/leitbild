@@ -17,8 +17,8 @@
     }
   },
   "contains": {
-    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47445, "lat": 59.0045, "up": 420 } } },
-    "supervisor": { "of": "quarry/supervisor", "parameters": { "opens": { "lon": 11.4744, "lat": 59.00452, "up": 70 } } },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.47445, "lat": 59.0045, "up": 420 } }, "role": { "for": ["person", "ai"] } },
+    "supervisor": { "of": "quarry/supervisor", "parameters": { "opens": { "lon": 11.47452, "lat": 59.00451, "up": 110 } } },
     "loader": { "of": "quarry/wheel-loader", "at": { "lon": 11.4742046, "lat": 59.0045531, "turn": 236.9 } },
     "truck": { "of": "quarry/tipper-truck", "at": { "lon": 11.474222, "lat": 59.00436, "turn": 255 }, "parameters": { "label": "Truck" } },
     "heap": { "of": "quarry/heap", "at": { "lon": 11.4747104, "lat": 59.0044229 } },
@@ -39,7 +39,7 @@
           "parameters": {
             "number": 1,
             "label": "Get two drivers",
-            "say": "Send the link of this session to two others. One becomes the driver of the wheel loader, the other the driver of the truck. The 10 minutes begin with the first of them."
+            "say": "Send the link of this session to two others. One takes the role /loader/driver, the wheel loader, the other /truck/driver, the truck, and each presses “From the driver” beside it to see what the driver sees. To drive one yourself, press “Drive it” in the list of roles. The 10 minutes begin with the first driver. The loader digs in the heap, backs out and empties its bucket over the truck from its left side, twice. The truck then drives round the heap to the tall yellow mark, stops within 12 metres of it and empties. Alone, take the loader first and then the truck."
           }
         },
         "explore": {
@@ -47,7 +47,7 @@
           "parameters": {
             "number": 2,
             "label": "Guide them to the tipping place",
-            "say": "The loader stands before the heap: it digs, backs out, stops some metres before the left side of the truck, facing it, and empties its bucket over it. Two buckets are enough. The tipping place, the flag on the map, is north of the heap: the truck drives round the heap to it, stops within 12 metres of it and empties. When all 12 tonnes are there, or the time is up, the panel of the task shows the result."
+            "say": "Take the role /supervisor and press “From the air” to see it all from above. The loader stands before the heap: it digs, backs out, stops some metres before the left side of the truck, facing it, and empties its bucket over it. Two buckets are enough. The tipping place, the flag on the map, is north of the heap: the truck drives round the heap to it, where a tall yellow mark stands for whoever drives, stops within 12 metres of it and empties. When all 12 tonnes are there, or the time is up, the panel of the task shows the result."
           }
         }
       }

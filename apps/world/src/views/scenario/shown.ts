@@ -14,6 +14,11 @@ export const linesOf = (watches: readonly Watch[]): readonly Line[] =>
 /** What is wrong in the session, each fault once: every role that sees the whole session is told all of them. */
 export const faultsIn = (watches: readonly Pick<Watch, 'faults'>[]): Watch['faults'] =>
   [...new Map(watches.flatMap(watch => watch.faults).map(fault => [`${fault.component} ${fault.why}`, fault])).values()]
+/** Why nothing is told just now, and undefined while all is. In words and not as the watch itself: that stays the same one when the reason is another. */
+export const brokenIn = (watches: readonly Pick<Watch, 'is' | 'why'>[]): string | undefined => {
+  const one = watches.find(({ is }) => is === 'broken')
+  return one === undefined ? undefined : one.why ?? 'the way to the server is lost'
+}
 /** What a component is called: the label its visual for the map or for a text follows, else the last part of its name, and of the
  *  scenario that was requested the name of its definition. */
 export const calledIn = (held: Held, definition: Definition | undefined): string => {

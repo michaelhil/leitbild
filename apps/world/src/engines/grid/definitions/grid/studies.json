@@ -1,0 +1,36 @@
+{
+  "form": "definition/1",
+  "name": "grid/studies",
+  "means": "What if: what the loss of a line or a unit would do to the grid as it is now, and what a remedy would do against it. Each is worked out on a copy: nothing in the grid is changed by it, so a role that may only look and ask is given this and not the lines. It has no variables.",
+  "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Studies of the grid" } },
+  "actions": {
+    "screen outages": {
+      "means": "Tell what the loss of each line or unit would do to the grid as it is now: which lines would carry more than they may. The worst come first.",
+      "with": {
+        "outages": { "means": "The lines and units to lose, one at a time. Not sent: every line that is closed.", "sort": ["name"] },
+        "largest units": { "means": "In place of outages: so many of the units that give most.", "sort": "number", "limits": [1, 100] },
+        "all circuits": { "means": "Whether a line of several circuits loses all of them at once, and not one.", "sort": "true or false" },
+        "emergency ratings": { "means": "Whether the loading is counted against what a line may carry for a short time.", "sort": "true or false" },
+        "most": { "means": "How many outages to tell; not sent, 20.", "sort": "number", "limits": [1, 500] }
+      },
+      "tells": { "means": "How many outages were tried and how many overload something, and of the worst of them what is lost, what is overloaded and what is not served.", "sort": "data" }
+    },
+    "try remedies": {
+      "means": "Tell what the same outages would do once these remedies were taken, beside what they would do now. Nothing is changed.",
+      "with": {
+        "remedies": { "means": "Each by a name of your own, in the order they are taken. Each says component, its name in the grid as lines/... or generators/..., and action: open or close of a line; dispatch of a unit, with to in MW; shed of a load, with to in MW and emergency.", "sort": "data" },
+        "outages": { "means": "The lines and units to lose, one at a time. Not sent: every line that is closed.", "sort": ["name"] },
+        "largest units": { "means": "In place of outages: so many of the units that give most.", "sort": "number", "limits": [1, 100] },
+        "all circuits": { "means": "Whether a line of several circuits loses all of them at once, and not one.", "sort": "true or false" },
+        "emergency ratings": { "means": "Whether the loading is counted against what a line may carry for a short time.", "sort": "true or false" },
+        "most": { "means": "How many outages to tell; not sent, 20.", "sort": "number", "limits": [1, 500] }
+      },
+      "tells": { "means": "before: the sums as the grid is now; after: the sums and the worst outages with the remedies taken.", "sort": "data" }
+    },
+    "leaves out": {
+      "means": "Tell what the law that works the grid out leaves out, and what is assumed; read it before anything is judged by it.",
+      "tells": { "means": "flows, frequency, screening and assumed: each a list of sentences.", "sort": "data" }
+    }
+  },
+  "visuals": { "text": { "shows": { "label": "label" } } }
+}

@@ -8,13 +8,14 @@ import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { engine as log } from '../../log/engine.ts'
 import { engine as moment } from '../../moment/engine.ts'
+import { engine as proposals } from '../../proposals/engine.ts'
 import { engine as grid } from '../engine.ts'
 
 const ENGINES = join(import.meta.dir, '../..'), SCENARIOS = join(ENGINES, '../scenarios')
-export const CODE: Named<EngineCode> = { grid, guide, log, moment }
+export const CODE: Named<EngineCode> = { grid, guide, log, moment, proposals }
 /** The definitions people wrote, with a folder of its own for what is kept. `close` takes that away. */
 export const onDisk = async () => {
-  const data = await mkdtemp(join(tmpdir(), 'grid-')), folders = [SCENARIOS, ...['grid', 'guide', 'log', 'moment'].map(name => join(ENGINES, name, 'definitions'))]
+  const data = await mkdtemp(join(tmpdir(), 'grid-')), folders = [SCENARIOS, ...['grid', 'guide', 'log', 'moment', 'proposals'].map(name => join(ENGINES, name, 'definitions'))]
   return { data, definitions: await definitionsOnDisk(data, folders), close: () => rm(data, { recursive: true, force: true }) }
 }
 /** The same definitions, with what a scenario has coming later coming after 10 seconds: what is steady until then is not run through. */

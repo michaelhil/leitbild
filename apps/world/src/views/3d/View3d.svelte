@@ -7,7 +7,7 @@
   import type { MapGround } from '../scenario/ground.ts'
   import { type Role, holdersOf, rolesFrom } from '../scenario/holders.ts'
   import Roles from '../scenario/Roles.svelte'
-  import { calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
+  import { brokenIn, calledIn, definitionOf, roleFor, seenBy } from '../scenario/shown.ts'
   import { followed, isLonLat } from '../visuals.ts'
   import { goalInWords, goalOf, markOf } from './goal.ts'
   import { KEYS, type Hands, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from './hands.ts'
@@ -23,7 +23,7 @@
   let picture: Picture | undefined, away = $state(false), isOver = false
   const shown = createShown()
 
-  const all = $derived((void told, seenBy(watches))), time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), broken = $derived((void told, watches.find(watch => watch.is === 'broken')))
+  const all = $derived((void told, seenBy(watches))), time = $derived((void told, Math.max(0, ...watches.map(watch => watch.time)))), broken = $derived((void told, brokenIn(watches)))
   const near = $derived(all.get(along?.name ?? '')), nearOf = $derived(definitionOf(near, definitions)), visual = $derived(visual3d(nearOf)), says = $derived(near === undefined || visual === undefined ? {} : followed(visual, near))
   /** The seat of what the eye goes along with, where it has one; and where the eye is now: which way the seat looks may change on the way. */
   const seat = $derived(near === undefined ? undefined : seatOf(visual, near)), goes = $derived(along?.eye.seated === true && seat !== undefined ? { name: along.name, eye: seat } : along)
@@ -193,7 +193,7 @@
   <div class="ground" class:dark={ground.isDark} bind:this={place}></div>
   {#if screen === undefined}<aside>
     {#if watches.length > 0}<strong>{timeInWords(time, about?.date)}</strong>{/if}
-    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken.why ?? 'the way to the server is lost')} What you see stands still. Your session is written down, and this page goes on by itself in a moment.</p>{/if}
+    {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken)} What you see stands still. Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     {#if away}<p class="wrong" role="alert">{AWAY}</p>{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
     {#if near !== undefined}

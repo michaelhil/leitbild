@@ -1,7 +1,7 @@
 // Longer stretches of use, as the try-outs of the model ran them: a room built from nothing and taken into a plant, power that is
 // lost, a vehicle handed over, a request that needs a yes, a scenario kept and changed many times.
 import { expect, test } from 'bun:test'
-import { type Done, type EngineCode, type Read, definitionsInMemory } from '../src/index.ts'
+import { type Done, type EngineCode, type Read, type RealTime, definitionsInMemory } from '../src/index.ts'
 import { ADA, BUS, ONE, PUMP, TWO, UNIT, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', switched = { 'is on': 'running', on: 'start', off: 'stop' }
@@ -176,6 +176,48 @@ test('a request that needs a yes: an engine holds what an AI proposes, and reque
   expect((await look(PUMP)).written?.map(line => line.by)).toEqual([ADA, 'engine /yes'])
 })
 
+test('an engine hears at once what came of what it requested as it carried a request out, also while the time stands, and it alone hears why it was refused', async () => {
+  const computed: string[] = [], whys: unknown[] = [], told: Done[] = []
+  const hears = (read: Read) => read.requested.filter(one => one.component === PUMP)
+  const sends: EngineCode = () => ({
+    compute: (to, read) => {
+      computed.push(`${read.engine} ${to}`)
+      const came = hears(read).at(-1)
+      return came === undefined ? {} : { variables: { [read.engine]: { came: came.done ? 'done' : came.why ?? 'it was not told why' } } }
+    },
+    carryOut: ({ with: { turns } }, read) => ({ done: true, variables: { [read.engine]: { came: 'under way' } }, requests: [
+      ...(read.roles.length === 0 ? [{ component: '/hand', action: 'take' }] : []), { from: '/hand', component: PUMP, action: 'drive', with: { turns: turns! } }] }),
+  })
+  const listens: EngineCode = () => ({ compute: (to, read) => { computed.push(`${read.engine} ${to}`); whys.push(...hears(read).map(one => [one.done, one.why])); return {} } })
+  const { session, to, look, variables } = await atDesk('a/one', [
+    definition('x/sends', means, { engine: { code: 'sends', moves: [] }, variables: { came: { is: '', means } }, actions: { send: { means, with: { turns: { sort: 'number', means } } } } }),
+    definition('x/listens', means, { engine: { code: 'listens', moves: [] } }), definition('x/hand', means, { role: { for: ['engine'], sees: ['.'], requests: ['plant'] } }),
+    scenario('a/one', { plant: { of: 'site/plant' }, sends: { of: 'x/sends' }, listens: { of: 'x/listens' }, hand: { of: 'x/hand' } }, { session: { speed: 0 } })],
+  { code: { ...code, sends, listens } })
+  const came = async (): Promise<unknown> => (await variables('/sends')).came
+  done(await session.look(ONE, { from, component: '/sends', open: true }, answer => void told.push(answer as Done)))
+  // Tried, it requests nothing and hears nothing.
+  computed.length = 0
+  await to('send', '/sends', { turns: 100 }, { tried: true })
+  expect([await came(), computed, (await look(PUMP)).written]).toEqual(['', [], []])
+  await to('send', '/sends', { turns: 100 })
+  expect([await came(), computed]).toEqual(['done', ['/sends 0']])
+  expect(told.at(-1)).toMatchObject({ time: 0, seen: { variables: { came: 'done' } } })
+  // By the engine that carries it out; by the role; and because nothing is there any more.
+  await to('send', '/sends', { turns: 1300 })
+  expect(await came()).toContain('at most 1200 times')
+  await to('set', '/hand', { role: { requests: [] } })
+  await to('send', '/sends', { turns: 100 })
+  expect(await came()).toContain('may not request drive')
+  await to('take out', '/plant')
+  await to('send', '/sends', { turns: 100 })
+  expect(await came()).toContain(`no component ${PUMP}`)
+  expect(computed.filter(one => one !== '/sends 0')).toEqual([])
+  // Whoever did not make the request reads that it was refused, and not why.
+  await session.write()
+  expect(whys).toEqual([[true, undefined], [false, undefined], [false, undefined], [false, undefined]])
+})
+
 test('kept and gone back to many times, it is still one definition of the first; twelve gauges in a row show one number', async () => {
   const row = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`g${i}`,
     { of: 'room/indicator', link: { to: i === 0 ? 'plant/unit/rcp-a' : `g${i - 1}`, ...(i === 0 ? { as: { shows: 'flow' } } : {}) } }]))
@@ -198,4 +240,63 @@ test('the same scenario with its components in the opposite order has the same v
     return [await variables('/amb'), await variables(PUMP), await variables(UNIT), await variables(BUS), (await look('/log')).written]
   }
   expect(await after(all)).toEqual(await after(Object.fromEntries(Object.entries(all).reverse())))
+})
+
+/** Two engines that request of each other. Each requests of the other whenever something is requested of it, and once more whenever it reads what came of that. */
+const ofEachOther = (realTime?: RealTime) => {
+  const passes: EngineCode = () => {
+    const pass = (read: Read) => [...(read.roles.length === 0 ? [{ component: `${read.engine}-hand`, action: 'take' }] : []), { from: `${read.engine}-hand`, component: read.engine === '/a' ? '/b' : '/a', action: 'pass' }]
+    return { compute: (_to, read) => (read.requested.length > 0 ? { requests: pass(read) } : {}), carryOut: (_request, read) => ({ done: true, requests: pass(read) }) }
+  }
+  return atDesk('a/one', [
+    definition('x/passes', means, { engine: { code: 'passes', moves: [] }, actions: { pass: { means } } }), definition('x/hand', means, { role: { for: ['engine'], sees: ['.'], requests: ['a', 'b'] } }),
+    scenario('a/one', { plant: { of: 'site/plant' }, a: { of: 'x/passes' }, b: { of: 'x/passes' }, 'a-hand': { of: 'x/hand' }, 'b-hand': { of: 'x/hand' } }, { session: { speed: 0 } })],
+  { code: { ...code, passes }, ...(realTime && { 'real time': realTime }) })
+}
+test('engines that request of each other: one of them stands at a hundred, and the session goes on', async () => {
+  const { session, port, to, tryTo } = await ofEachOther()
+  await to('pass', '/a')
+  await session.write()
+  const { contains } = (await port.read('session/try-1'))!, stand = ['a', 'b'].flatMap(name => contains![name]!.engine?.stands?.why ?? [])
+  expect(stand).toEqual(['it requests without end'])
+  // Whoever is there is answered, and the time passes.
+  done(await tryTo('start', PUMP))
+  await to('set', '/', { session: { speed: 1 } })
+  await session.pass(2)
+  expect((await session.look(ONE, { from, component: '/' })).time).toBe(2)
+})
+test('many requests of engines are carried out in turns with whatever else the program does', async () => {
+  // Real time goes on by a fiftieth of a second whenever it is read. What is to wait for no time at all is a pause; an engine that is waited for has long enough.
+  let real = 0, pauses = 0
+  const { to, look } = await ofEachOther({ now: () => (real += 0.02), after: (seconds, does) => { if (seconds === 0) pauses += 1, setImmediate(does); return () => undefined }, 'an engine has': 1e9, 'an engine has to begin': 1e9 })
+  pauses = 0
+  let turns = 0, other = setImmediate(function turn() { turns += 1, other = setImmediate(turn) })
+  await to('pass', '/a')
+  clearImmediate(other)
+  expect(pauses).toBeGreaterThan(10)
+  expect(turns).toBeGreaterThan(0)
+  // All of them were carried out.
+  expect((await look('/b')).written!.at(-1)!.n).toBeGreaterThan(90)
+})
+test('no engine starts the session it is in again, whether it stands at its beginning, its time runs or it only tries it; whoever leads does', async () => {
+  // It requests it whenever it computes, and tells what came of it.
+  const again: EngineCode = () => ({
+    compute: (_to, read) => ({ requests: [...(read.roles.length === 0 ? [{ component: '/hand', action: 'take' }] : []),
+      ...[false, true].map(tried => ({ from: '/hand', component: '/', action: 'set', with: { of: 'a/one' }, ...(tried && { tried }) }))] }),
+  })
+  const { session, to } = await atDesk('a/one', [
+    definition('x/again', means, { engine: { code: 'again', moves: [] } }), definition('x/hand', means, { role: { for: ['engine'], sees: ['/'], changes: ['/'] } }),
+    scenario('a/one', { plant: { of: 'site/plant' }, again: { of: 'x/again' }, hand: { of: 'x/hand' } }, { session: { speed: 0 } })], { code: { ...code, again } })
+  const lines = async () => done(await session.look(ONE, { from, component: '/' })).written!.filter(line => line.by === 'engine /again' && line.action === 'set')
+  const atStart = await lines()
+  expect(atStart.length).toBeGreaterThan(0)
+  await to('set', '/', { session: { speed: 1 } })
+  await session.pass(3)
+  const all = await lines()
+  expect(all.length).toBeGreaterThan(atStart.length)
+  for (const { answer } of all) expect(answer).toMatchObject({ done: false, because: 'engine', why: 'No engine starts the session it is in again.' })
+  // The time went on, and a person starts it again.
+  expect((await session.look(ONE, { from, component: '/' })).time).toBe(3)
+  await to('set', '/', { of: 'a/one' })
+  expect((await session.look(ONE, { from, component: '/' })).time).toBe(0)
 })

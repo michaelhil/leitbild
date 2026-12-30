@@ -21,9 +21,8 @@ import { handleAgentsModuleApi } from './workspace-module-api.ts'
 import { CAPABILITY_INVOKE_IDLE_SECONDS, isCapabilityInvokeRequest } from './capability-invoke-timeout.ts'
 import type { PluginManager } from '../plugins/manager.ts'
 import { serveAgentsUiAsset } from './ui-assets.ts'
-import { AIS } from '../in-a-role/asking.ts'
 
-const AIS_IDLE_SECONDS = 65
+const BESIDE_IDLE_SECONDS = 65
 
 interface ServerConfig {
   readonly registry: WorkspaceRuntimeRegistry
@@ -35,8 +34,9 @@ interface ServerConfig {
   readonly workspaceHostUrl?: string
   readonly diagnostics: import('./routes/types.ts').DiagnosticsCapability
   readonly pluginManager: PluginManager
-  /** The AIs in roles, at /ais (in-a-role/here.ts); absent, that address is not found. */
-  readonly ais?: (request: Request) => Promise<Response | undefined>
+  /** What stands beside the Rooms, each at an address of its own: the AIs in roles (in-a-role/switched-on.ts) and the conversations with the
+   *  assistant (conversation/switched-on.ts). An address that is not among them is not found. */
+  readonly beside?: ReadonlyArray<{ readonly at: string; readonly answers: (request: Request) => Promise<Response | undefined> }>
 }
 
 const workspaceIdFromPagePath = (pathname: string): WorkspaceId | null => {
@@ -96,10 +96,11 @@ export const createServer = (config: ServerConfig) => {
         registry,
       })
       if (moduleResponse) return secure(moduleResponse)
-      if (config.ais !== undefined) {
+      const beside = config.beside?.find(one => one.at === pathname)
+      if (beside !== undefined) {
         // Letting an AI in and taking its role may take as long as the Host waits for this answer.
-        if (pathname === AIS) bunServer.timeout(request, AIS_IDLE_SECONDS)
-        const asked = await config.ais(request)
+        bunServer.timeout(request, BESIDE_IDLE_SECONDS)
+        const asked = await beside.answers(request)
         if (asked) return secure(asked)
       }
 

@@ -2,6 +2,7 @@ import { checkData, type Spec } from '@leitbild/scenario'
 import { expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import { dispatchOver } from '../engine.ts'
+import { MOST_CALLS, MOST_UNITS } from '../setup.ts'
 import { code, LOADS, people, scenario, start } from './tried.ts'
 
 const TRUCK = { of: 'supply-run/payload-truck', at: { lon: 11.38, lat: 59.13 }, parameters: { label: 'Truck', payload: 800 } }
@@ -26,6 +27,24 @@ test('a unit is sent to a call, drives there, works there, and the call is close
   expect(closed).toMatchObject({ does: 'closed', 'came in': 0 })
   expect(closed['reached at']).toBeGreaterThan(0)
   expect(closed['reached at'] as number).toBeLessThan(closed['closed at'] as number)
+})
+
+test('a unit that works at a call is sent to another at once, by the call and by the unit; the one it left waits again', async () => {
+  const school = { of: 'supply-run/supply', at: { lon: 11.4, lat: 59.14 }, parameters: { label: 'School' } }
+  for (const by of ['call', 'unit'] as const) {
+    const { session, act, at } = await start(scenario({ truck: TRUCK, calls: { ...CALLS, contains: { ...CALLS.contains, school } } }))
+    await act('/calls/kitchen', 'send', { units: ['/truck'] })
+    for (let time = 0; time < 900 && (await at('/truck')).does !== 'on-task'; time += 5) await session.pass(5)
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/kitchen' })
+    // It says which call it drops: another than the one it is at is refused, and nothing is changed.
+    expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'now', drops: '/calls/school' })).toMatchObject({ done: false })
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/kitchen' })
+    const how = { when: 'now', drops: '/calls/kitchen' }
+    expect(await (by === 'call' ? act('/calls/school', 'send', { units: ['/truck'], ...how }) : act('/truck', 'order', { to: ['/calls/school'], ...how }))).toMatchObject({ done: true })
+    expect(await at('/truck')).toMatchObject({ call: '/calls/school' }); expect(await at('/calls/kitchen')).toMatchObject({ does: 'waits' })
+    for (let time = 0; time < 900 && (await at('/truck')).does !== 'on-task'; time += 5) await session.pass(5)
+    expect(await at('/truck')).toMatchObject({ does: 'on-task', call: '/calls/school' })
+  }
 })
 
 test('what would be sent is worked out when a call or a unit changes, and not while time goes on', async () => {
@@ -69,7 +88,7 @@ test('what is refused leaves everything as it was, and says what to do instead',
   expect(await session.request('person one', { from: '/desk', component: '/truck', action: 'recall', tried: true })).toMatchObject({ done: true })
   expect(await now()).toBe(was)
   expect(await act('/calls/school', 'send', { units: ['/truck'], when: 'after' })).toMatchObject({ done: true })
-  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
+  expect((await look('/truck')).seen?.variables?.plan).toMatchObject({ list: [{ to: 'Kitchen', call: '/calls/kitchen', 'under way': true }, { to: 'School', 'under way': false }] })
   expect((await look('/truck')).seen?.variables).toMatchObject({ 'can be taken back': true })
   expect(await act('/truck', 'undo')).toMatchObject({ done: true })
   expect((await look('/truck')).seen?.variables).toMatchObject({ plan: { list: [{ to: 'Kitchen' }] }, 'can be taken back': false })
@@ -180,6 +199,11 @@ test('a unit that its crew steers to the call and stops there has arrived; one t
   }
   const far = await steered(2_000), rolled = (far.went - from.lon) * 57_260
   expect(far.stands).toMatchObject({ 'by hand': true }); expect(far.call.does).toBe('units on the way')
+  // Whoever steers sees the place as a mark: within some metres of it is there.
+  const short = await steered(rolled + 24)
+  expect(short.stands).toMatchObject({ 'by hand': false, does: 'on-task' }); expect(short.call.does).toBe('units there')
+  const shorter = await steered(rolled + 40)
+  expect(shorter.stands).toMatchObject({ 'by hand': true }); expect(shorter.call.does).toBe('units on the way')
   const there = await steered(rolled + 4)
   expect(there.moving).toMatchObject({ 'by hand': true })
   expect(there.stands).toMatchObject({ 'by hand': false, stopped: false, does: 'on-task' }); expect(there.call.does).toBe('units there')
@@ -336,3 +360,18 @@ test('where the desk finds out for itself what a call needs, no summary says it'
   expect(answer.done).toBe(true); expect(answer.tells.calls.length).toBeGreaterThan(0)
   for (const call of answer.tells.calls) for (const word of ['needs', 'would send', 'requires', 'advice']) expect(call).not.toHaveProperty(word)
 })
+
+test('one dispatch takes on so many calls and units and no more: one more is refused in words, and the session goes on', async () => {
+  const at = { lon: 11.39, lat: 59.13 }, named = <T>(many: number, one: T) => Object.fromEntries(Array.from({ length: many }, (_, i) => [`n${i}`, one])), call = { of: 'supply-run/supply', at, parameters: { label: 'One of many' } }
+  const stands = async (...given: Parameters<typeof scenario>): Promise<string> => JSON.stringify((await (await start(scenario(...given))).look('/')).faults ?? 'none')
+  expect(await stands({ calls: { of: 'dispatch/calls', contains: named(MOST_CALLS + 1, call) } })).toContain(`there are ${MOST_CALLS + 1} calls, open and closed, and one dispatch takes on ${MOST_CALLS} at most`)
+  expect(await stands({ fleet: { of: 'dispatch/group', parameters: { label: 'Fleet', category: 'Supply' }, contains: named(MOST_UNITS + 1, TRUCK) } })).toContain(`there are ${MOST_UNITS + 1} units and sites, and one dispatch takes on ${MOST_UNITS} at most`)
+  const { session, act, look, at: is } = await start(scenario({ truck: TRUCK, calls: { of: 'dispatch/calls', contains: named(MOST_CALLS, call) } }))
+  expect((await look('/')).faults).toBeUndefined()
+  const next = () => act('/calls', 'take in', { name: 'next', ...call })
+  expect(await next()).toMatchObject({ done: false, why: expect.stringContaining(`one dispatch takes on ${MOST_CALLS} at most`) })
+  await session.pass(1)
+  expect(await is('/calls/n0')).toMatchObject({ does: 'waits' })
+  expect(await act('/calls/n1', 'take out')).toMatchObject({ done: true })
+  expect(await next()).toMatchObject({ done: true })
+}, 20_000)

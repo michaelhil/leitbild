@@ -54,6 +54,9 @@ export type Copy = {
   put(here: InCopy): void
   drop(name: string): void
   begin(): Journal
+  /** One as it was before the change that is being made just now, where one is; and the names of all that this change has touched. */
+  settled(name: string): InCopy | undefined
+  touched(): Iterable<string>
 }
 
 const leads = ['of', 'link', 'connected', 'contains', 'parameters', 'definition', 'at'] as const
@@ -75,6 +78,7 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
       if (was === undefined || leads.some(name => was[name] !== here[name]) || was.role?.sees !== here.role?.sees) shape += 1
       held.set(here.name, here)
     },
+    settled: name => (journals[0]?.before.has(name) ? journals[0].before.get(name) : held.get(name)), touched: () => journals[0]?.before.keys() ?? [],
     drop: name => { note(name, true); held.delete(name); shape += 1 },
     begin: () => {
       const journal: (typeof journals)[number] = { before: new Map() }, from = shape

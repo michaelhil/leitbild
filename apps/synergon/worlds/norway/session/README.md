@@ -15,12 +15,16 @@ with its own houses. The engine on the server alone decides where everything is.
   under its name, G and H; what that component says in a sentence is shown when it changes.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
   in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component. A role whose own visual follows
-  `opens` (a supervisor, a desk) begins above the point that says, so many metres up, looking down with north at the top; N goes along with each
-  component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
+  `opens` (a supervisor, a desk) begins above the point that says: from the south, as far south of it as it is high (`up`), looking down at it at
+  half a right angle with north at the top, as the model's own 3D view does. Where the point says `down`, it looks down so many degrees: 90 straight
+  down, for a desk that watches the streets of a town, which the houses hide from a slant. A picture narrower than it is high, a pane, is taken from so much
+  farther that as much lies in it from side to side. The eye stays there: nobody walks, no vehicle is chosen, and the slider and the wheel go nearer
+  and farther (`overlooking` in `along.ts`). N goes along with each component in turn and then back up. Where that point says a `turn` too, somebody stands there, that high over the ground, and looks about: one
   ashore who watches a ferry come in. Where the visual of a component says a `seat`, the eye on board is there, and a role inside it begins there; one
   that goes stern first (`astern`) is seen from the seat at its other end.
   Where the visual of a component shows where that goes (`goes to`), the page's tall mark stands at the place with how far it is still; so it does
-  for whoever drives it.
+  for whoever drives it. Where the place says `within` (metres) and `there` (words) too, the mark says those words to whoever is as near as that
+  ("Tip here").
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
   page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). Where the train's visual binds a hand that stays where it is put to an action
   (`"hands": {"handle": …}`) and the role may request it (its cab), the handle is in the person's hands: W and S a step for each press; held, they
@@ -39,6 +43,15 @@ this site has no file of that checksum the stone is not drawn, and the page says
 **What components say.** A component whose visual follows a variable under `said` says a sentence (what a digging came to, what a task came to).
 The page shows it for some seconds when it changes: of every component the role sees, under the label of the component of the scenario it is in;
 what speaks inside the machine the page sits in speaks without a name.
+
+**What is heard.** A component whose definition has a visual of the sort `sound` that names voices is heard (`hearing.ts`): its engine, its wheels on
+loose ground, tyres that slip, stone that moves, blows, the horn and the signal for going back. The voices are those of the machines' own pages
+(`../../../viewer/src/drive-sound.ts`), each following the variable that visual names for it (`visual.ts`, `soundOf`, with the units). Whoever drives a
+machine, or sits in it, hears it as its driver does; every other one is heard from its own side and the more faintly the farther off it is, until it is
+gone at `far` metres; from above so too. The four loudest are heard at once. While the session's time stands all is silent, and so it is in a session
+that runs so slowly that more than 0.6 s pass between two steps of its engine. The bar has a switch, "Sound", on the key M, remembered as on the machines'
+own pages. A browser lets a page sound only after a press on it; in another page's frame that press has to be in the frame, unless the frame allows
+`autoplay`.
 
 **In a release** the page of a session is `session.html` beside the visitor's page (`../release.ts` builds it from `page.ts` here): the same
 ground, houses and ways of getting about, and nothing of the places' own programs. Its address names the session:
@@ -69,6 +82,7 @@ this folder.
 | `words.ts` | what a look tells, moment by moment, and the two moments a picture lies between |
 | `ground.ts` | the loose stone of a session's ground: laid out from the place's file, the parts told laid over it, drawn, and stood on |
 | `sayings.ts` | what components say in a sentence, when it changes |
+| `hearing.ts` | what is heard of the machines: who, how loud and from which side; the switch |
 | `along.ts` | riding along: the eye goes with one component, and N chooses the next |
 | `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
 | `in-hand.ts` | a train's handle in a person's hands, and what its devices say |

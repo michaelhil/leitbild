@@ -58,10 +58,10 @@ test('it shows live variables of the plant from one look, and what stands in ala
   const after = draws(25)
   expect(after.texts.rcpA!.lines).not.toContain('RUN')
   expect(after.drawing.devices.find(({ id }) => id === 'rcpA')).toMatchObject({ on: false, unknown: false })
-  // Seen from nowhere, nothing is set, and nothing is drawn as if it were: the drawing says so in the words of every other view.
+  // Seen from nowhere, nothing is read, and nothing is drawn as if it were: a number has no reading, and a state is not set.
   const none = drawingOf(drawn, readingsOf(drawn, rows, '/unit/plant', new Map(), 5)), words = none.texts.flatMap(({ lines, title }) => [title, ...lines.map(line => line.text)])
   expect(none.devices.every(({ unknown }) => unknown)).toBe(true)
-  expect(none.texts.find(({ id }) => id === 'sgA')!.lines.map(line => line.text)).toEqual([expect.any(String), 'LVL not set', 'not set'])
+  expect(none.texts.find(({ id }) => id === 'sgA')!.lines.map(line => line.text)).toEqual([expect.any(String), 'LVL no reading', 'no reading'])
   expect([...words, ...[...none.vessels, ...none.devices, ...none.buses].map(({ title }) => title)].filter(text => text.includes('?'))).toEqual([])
   closes.abort()
 }, 30_000)

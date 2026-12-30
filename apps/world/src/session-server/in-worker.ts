@@ -110,9 +110,11 @@ const opened = () => {
     },
   }
 }
-/** `anew`: the same code, and what is started with it shares no worker with what was started with this. */
-export type InWorker = EngineCode & { readonly anew: () => InWorker }
+/** `anew`: the same code, and what is started with it shares no worker with what was started with this. `room`: it shares a worker with other code. */
+export type InWorker = EngineCode & { readonly anew: () => InWorker; readonly room?: Room }
 type Place = ReturnType<typeof opened>
+/** The worker that code which is in one worker for all sessions is in now. Several kinds of code may have one between them. */
+export type Room = { now?: Place }
 export const isInWorker = (code: EngineCode | undefined): code is InWorker => code !== undefined && 'anew' in code
 /** Code in one worker for all sessions: what it worked out of its files is there once. */
 export const isForAll = (code: EngineCode | undefined): boolean => isInWorker(code) && code.anew() === code
@@ -199,9 +201,10 @@ const SIGN = 1
  *  A worker that is held up is ended, and with it what every engine in it held. Each of them is started again, with the next thing its session calls it for, on what it
  *  last said that it carries: until it is there it says `prepares`, the time goes on without it, and it refuses requests. The one that held the worker up is
  *  started again once; the second time it stands. One that takes too long and lets the others go on is started again alone, and counts the same.
- *  `has`: with SIGN it is less than what the session gives an engine. An engine with a program is not for this. */
-export const codeInOneWorker = (path: string, has: number, asking: () => Reads = () => read => read, toBegin = has): InWorker => {
-  let shared: Place | undefined
+ *  `has`: with SIGN it is less than what the session gives an engine. An engine with a program is not for this. `room`: the same for all code that is to be in the
+ *  same worker: one of them that holds it up is ended with all the others in it. */
+export const codeInOneWorker = (path: string, has: number, asking: () => Reads = () => read => read, toBegin = has, room?: Room): InWorker => {
+  const shared: Room = room ?? {}
   const code: EngineCode = async started => {
     type One = ReturnType<typeof putIn> & { readonly place: Place }
     const { engine } = started, reads = asking()
@@ -227,7 +230,7 @@ export const codeInOneWorker = (path: string, has: number, asking: () => Reads =
     /** Started on what is read. In a worker that is stopped for another meanwhile it is started again, a few times at most. */
     const begin = async (read: Read, isFirst: boolean): Promise<Refusal | undefined> => {
       for (let tried = 1; ; tried += 1) {
-        const place = shared === undefined || shared.ended ? shared = opened() : shared, one: One = { ...putIn(place, path, read, reads), place }
+        const place = shared.now === undefined || shared.now.ended ? shared.now = opened() : shared.now, one: One = { ...putIn(place, path, read, reads), place }
         try {
           const gave = await call(one, 'start', read) as readonly string[] | Refusal
           if (isRefusal(gave)) return place.leave(one.id, 'it refused to start'), gave
@@ -239,11 +242,11 @@ export const codeInOneWorker = (path: string, has: number, asking: () => Reads =
         }
       }
     }
-    /** What it is started again on: all as its session has it now, and what it last carried laid over it. */
+    /** What it is started again on: all as its session has it now, and what it last carried laid over it, where it carries anything. */
     const goingOn = (read: Read): Read => {
       const all = new Map([engine, ...read.moves].map(name => {
         const here = read.component(name)!
-        return [name, carried[name] === undefined ? here : { ...here, variables: { ...here.variables, ...carried[name] } }]
+        return [name, !may.includes('carries') || carried[name] === undefined ? here : { ...here, variables: { ...here.variables, ...carried[name] } }]
       }))
       return { ...plainOf(read), component: name => all.get(name) ?? read.component(name), file: (...which) => read.file(...which), get written() { return read.written }, get requested() { return read.requested } }
     }
@@ -285,6 +288,6 @@ export const codeInOneWorker = (path: string, has: number, asking: () => Reads =
       },
     } satisfies Engine
   }
-  const all: InWorker = Object.assign(code, { anew: () => all })
+  const all: InWorker = Object.assign(code, { anew: () => all, ...(room && { room }) })
   return all
 }

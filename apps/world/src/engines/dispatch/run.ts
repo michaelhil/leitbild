@@ -12,6 +12,7 @@ import { patch, sameValue } from '../../plugins/fieldwork/engine/values.ts'
 import { roadWeatherImpact } from '../../plugins/fieldwork/interactions/road-weather.ts'
 import { removeRecords } from '../../plugins/fieldwork/runtime/removal.ts'
 import { capabilityOf } from '../../plugins/fieldwork/unit-capabilities.ts'
+import { ARRIVES_WITHIN } from './arrives-within.ts'
 import { drivenFor, type InHand, stands } from './in-hand.ts'
 import { callsPlace, definitionOf, lastOf, LENGTH, setupOf, type Setup, TOP_SPEED, UNIT } from './setup.ts'
 
@@ -160,15 +161,15 @@ export const drivenOn = (law: EngineState, driven: Driven, seconds: number, read
 }
 
 /** The law with each unit that its crew brought where it was sent and that stands there now: its way ends where it stands, so it arrives at once. It is
- *  there where its own way would have ended, within its length, or as near the call or the site as that. */
+ *  there near where its own way would have ended, or near the call or the site, or as near those as its way would have brought it. */
 export const broughtThere = (law: EngineState, driven: Driven, read: Read): EngineState => {
   let next = law
   for (const [name, hand] of Object.entries(driven)) {
     const unit = law.units.get(name)
     if (unit?.byHand !== true || unit.leg === undefined || !isMoving(unit) || !stands(hand)) continue
-    const { point } = motionOf(law, name), end = legEnd(unit.leg), long = Number(read.component(name)!.parameters[LENGTH])
+    const { point } = motionOf(law, name), end = legEnd(unit.leg), near = Math.max(ARRIVES_WITHIN, Number(read.component(name)!.parameters[LENGTH]))
     const place = unit.phase === 'transporting' ? motionOf(law, unit.siteId!).point : unit.phase === 'returning' || unit.taskId === undefined ? end : law.tasks.get(unit.taskId)!.point
-    if (routeDistanceMeters(point, end) > long && routeDistanceMeters(point, place) > Math.max(long, routeDistanceMeters(end, place))) continue
+    if (routeDistanceMeters(point, end) > near && routeDistanceMeters(point, place) > Math.max(near, routeDistanceMeters(end, place))) continue
     next = withUnit(next, patch(unit, { held: undefined, byHand: undefined, leg: { ...unit.leg, geometry: { type: 'LineString', coordinates: [[...point.coordinates], [...point.coordinates]] }, durationMs: 0, distanceM: 0 } }))
     const { speedMps: _, ...stood } = motionOf(law, name)
     next = { ...next, motion: new Map(next.motion).set(name, { ...stood, progressMs: 0 }) }

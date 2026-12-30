@@ -10,19 +10,22 @@ import { join } from 'node:path'
 import type { DeploymentRuntime } from '../core/deployment-runtime.ts'
 import { createLLMService } from '../llm/llm-service.ts'
 import { DEFAULT_MODEL_ID } from '../llm/models/catalog.ts'
+import type { TellsCost } from '../what-turns-cost.ts'
+import { AIS } from './asking.ts'
 import { runAIs } from './here.ts'
 import { assistantMind } from './mind.ts'
 
-/** `host`: where the Host answers; `home`: the folder in which this program keeps what it writes. */
-type Given = { readonly host: string; readonly home: string; readonly deployment: Pick<DeploymentRuntime, 'providerSetup' | 'providerPolicy'> }
+/** `host`: where the Host answers; `home`: the folder in which this program keeps what it writes; `cost`: told what each turn cost. */
+type Given = { readonly host: string; readonly home: string; readonly cost: TellsCost; readonly deployment: Pick<DeploymentRuntime, 'providerSetup' | 'providerPolicy'> }
 
-export const aisBy = async (env: Readonly<Record<string, string | undefined>>, { host, home, deployment }: Given): Promise<Awaited<ReturnType<typeof runAIs>> | undefined> => {
+export const aisBy = async (env: Readonly<Record<string, string | undefined>>, { host, home, cost, deployment }: Given): Promise<(Awaited<ReturnType<typeof runAIs>> & { readonly at: string }) | undefined> => {
   const { LETTING_IN_CHECKING_KEY: checking, SESSION_SERVER: sessions, ASK_AIS_IN: asks } = env
   if (checking === undefined || sessions === undefined || asks !== 'yes') return undefined
   // The model that a Room falls back to, and where it is not to be had, the same row of others.
   const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
-  return runAIs({
+  const ais = await runAIs({
     host: new URL('/letting-in/ai', host).href, messages: new URL('/messages', sessions).href, checking, file: join(home, 'ais-in-roles.json'),
-    makeMind: assistantMind(llm, DEFAULT_MODEL_ID), tell: words => console.log(`[ais] ${words}`),
+    makeMind: assistantMind(llm, DEFAULT_MODEL_ID, { cost }), tell: words => console.log(`[ais] ${words}`),
   })
+  return { at: AIS, ...ais }
 }

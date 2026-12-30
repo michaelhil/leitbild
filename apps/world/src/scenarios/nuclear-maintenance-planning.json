@@ -94,7 +94,7 @@
           "parameters": {
             "number": 4,
             "label": "Try an earlier hour",
-            "say": "Under \"What if …\" the task that puts the train back is chosen. Set an earlier hour on Wednesday, 19:00 or 14:00, and press \"Can it be done?\". The answer is one more option, or it says that no schedule can; \"Why not?\" at that option tells the reason. No rule of the schedule is changed."
+            "say": "Under \"What if …\" choose the task that puts the train back, \"Restore, test and accept the A cooling train\": the one you pressed last stands there. Set an earlier hour on Wednesday, 19:00 or 14:00, and press \"Can it be done?\". The answer is one more option, or it says that no schedule can; \"Why not?\" at that option tells the reason. No rule of the schedule is changed."
           }
         },
         "longer": {

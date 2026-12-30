@@ -5,6 +5,7 @@
   "engine": { "code": "fire", "moves": ["fire/fire", "fire/reports"] },
   "takes": ["fire/fire", "fire/reports"],
   "parameters": { "seed": { "means": "What fires of one kind differ by: with the same seed each burns the same each time.", "is": "fires" } },
-  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its fires, while the session rests." } },
+  "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its fires, while the session rests." }, "prepares": { "sort": "true or false", "means": "whether the fires are being prepared again: meanwhile what is told of them stays as it is, and it carries out nothing. Not set, it is not" } },
+  "visuals": { "text": { "shows": { "off": "prepares" }, "off": { "when": [true], "says": "The fires are being prepared" } } },
   "contains": { "reports": { "of": "fire/reports" } }
 }

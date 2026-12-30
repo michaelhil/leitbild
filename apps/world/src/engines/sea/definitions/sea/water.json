@@ -2,5 +2,7 @@
   "form": "definition/1",
   "name": "sea/water",
   "means": "The sea of a scenario, with the code that sails its vessels by a law of motion, ten steps to a second. It has no shore, no depth, no wind and no other traffic: nothing keeps a vessel off them.",
-  "engine": {"code": "sea", "moves": ["sea/vessel"]}
+  "engine": {"code": "sea", "moves": ["sea/vessel"]},
+  "variables": { "prepares": { "sort": "true or false", "means": "whether the sea is being prepared again: meanwhile all vessels stay where they are, and it carries out nothing. Not set, it is not" } },
+  "visuals": { "text": { "shows": { "off": "prepares" }, "off": { "when": [true], "says": "The sea is being prepared" } } }
 }

@@ -7,6 +7,9 @@ import type { PropertyValue } from '../../plugins/fieldwork/engine/model.ts'
 
 export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls', CONTACTS = 'dispatch/contacts'
 
+/** What one dispatch takes on. Each new call is laid beside all others, and each open one beside all units, so the work grows with their product. */
+export const MOST_CALLS = 500, MOST_UNITS = 300
+
 /** The words of a unit that the law judges it by. Whatever else a definition adds is a property of its own, such as its water. */
 const WORDS = ['icon', 'tags', 'public', 'mobility-mode', 'speed-factor', 'speed', 'mobilize-time', 'provides', 'on-scene-time', 'carry-capacity', 'carry-classes', 'accepts', 'slots',
   'handover-time', 'detect-range', 'identify-range', 'signature-factor', 'halted-factor', 'conceal-after', 'fired-factor', 'weapon-range', 'fire-rate', 'targets', 'step-fire-time', 'deliver-rule',
@@ -99,6 +102,8 @@ const ofAService = (provides: string, needs: TaskTemplate['requires']): UnitType
 export const setupOf = (read: Read): Setup | string => {
   const own = read.component(read.engine)!.parameters, all = read.moves.map(name => [name, read.component(name)!] as const)
   const isOf = (definition: string) => all.filter(([, here]) => here.ofs.includes(definition)), units = isOf(UNIT), calls = isOf(CALL), sides = isOf(SIDE).map(([name]) => name)
+  if (calls.length > MOST_CALLS) return `there are ${calls.length} calls, open and closed, and one dispatch takes on ${MOST_CALLS} at most. Take some out`
+  if (units.length > MOST_UNITS) return `there are ${units.length} units and sites, and one dispatch takes on ${MOST_UNITS} at most. Take some out`
   const sideOf = (name: string): { readonly side?: string } => { const side = sides.find(one => name.startsWith(`${one}/`)); return side === undefined ? {} : { side } }
   const texts = (id: string): ReadonlySet<PropertyValue> => new Set(units.flatMap(([, here]) => ownOf(here)[id] ?? []))
   const types = new Map<string, UnitType>(), typeNames = new Map<string, string>(), unitsSaid: UnitSaid[] = [], callsSaid: CallSaid[] = []

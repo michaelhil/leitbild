@@ -1,7 +1,7 @@
 // The situation monitor in a session in memory, on made-up answers from outside.
 import { expect, test } from 'bun:test'
 import { type Data, type Named, checkEngine } from '@leitbild/scenario'
-import { monitorOver } from '../engine.ts'
+import { AREAS, monitorOver } from '../engine.ts'
 import { all, definitions, scenario, start, written } from './definitions.ts'
 import { cameras, hour, madeUp, stations } from './outside.ts'
 import { sourceAdapters } from '../../../plugins/situation-monitor/adapters/catalog.ts'
@@ -142,6 +142,10 @@ test('feeds and areas are taken in, set and taken out while the session runs, an
   expect(await one.look(late.name)).toMatchObject({ of: 'monitor/report#1', variables: { 'published at': hour(0) } }); expect(await one.variables(late.name)).not.toHaveProperty('at')
   // A report is what a source said: nobody takes one in by hand.
   expect(await one.act('/monitor', 'take in', { name: 'mine', of: 'monitor/report', parameters: { feed: '/news' }, variables: { label: 'I say so' } })).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining('/monitor/mine') })
+  // So many areas and no more: each report is laid beside all of them.
+  const south = { of: 'monitor/area', parameters: { west: 4, south: 57, east: 8, north: 59 } }, areas = (many: number) => ({ name: 'areas', of: 'people/desk', contains: Object.fromEntries(Array.from({ length: many }, (_, i) => [`a${i}`, south])) })
+  expect(await one.act('/', 'take in', areas(AREAS + 1))).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining(`a monitor looks in at most ${AREAS} areas, and here are ${AREAS + 1}`) })
+  expect(await one.act('/', 'take in', areas(AREAS))).toMatchObject({ done: true }); expect(await one.act('/areas', 'take out')).toMatchObject({ done: true })
   // An area in the south: what lies elsewhere goes, and what says no place stays.
   expect(await one.act('/', 'take in', { name: 'south', of: 'monitor/area', parameters: { west: 4, south: 57, east: 8, north: 59 } })).toMatchObject({ done: true })
   await one.pass(3)

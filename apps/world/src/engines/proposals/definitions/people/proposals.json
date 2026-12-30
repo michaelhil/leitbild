@@ -1,0 +1,12 @@
+{
+  "form": "definition/1",
+  "name": "people/proposals",
+  "means": "Steps that wait for a person's yes. Whoever may request the box, an AI in its place, puts a card there: one step, and why. Nothing is done until somebody whose role may request the cards says yes to that very card: then the engine requests the step from its own role, once, and what came of it stands on the card. A card that nobody answers lapses.",
+  "engine": { "code": "proposals", "moves": ["people/proposals/box", "people/proposals/cards"] },
+  "takes": ["people/proposals/box", "people/proposals/cards"],
+  "parameters": {
+    "role": { "sort": "name", "means": "the role it takes and requests from, in the scenario it is in: what that role may not request, no card can bring about" },
+    "lapses after": { "is": 600, "unit": "s", "limits": [10, 86400], "means": "how long a card waits, in the session's time" }
+  },
+  "contains": { "box": { "of": "people/proposals/box" }, "cards": { "of": "people/proposals/cards" } }
+}

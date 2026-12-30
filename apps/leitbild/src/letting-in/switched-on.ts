@@ -6,7 +6,7 @@
 //   ASK_AIS_IN               yes: a person may ask an AI in, which costs the use of a model. Anything else, or left out: /ais is not there
 //   SITES_THAT_MAY_COME      sites whose pages may come and may frame the new addresses, separated by spaces; left out or empty: none (elsewhere.ts).
 //                            With the design site among them the page of a session offers its view of Norway in 3D
-//   ASK_THE_ASSISTANT        yes: a person may talk with the assistant outside a session, which costs the same. Else /conversations is not there
+//   ASK_THE_ASSISTANT        yes: a person may talk with the assistant, beside a session or outside of any, which costs the same. Else /conversations is not there
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
 //   /letting-in, /letting-in/ai, /messages, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own

@@ -14,6 +14,17 @@
   const tags = $derived(tagsIn(scenarios ?? [])), shown = $derived((scenarios ?? []).filter(one => chosen === undefined || one.tags.includes(chosen)))
   const { sessions, kept } = $derived(mine === undefined ? { sessions: [], kept: [] } : mineIn(mine))
   const find = async (): Promise<void> => { mine = await messages.list({ do: 'look' }); if (!mine.done) wrong = saidBy(mine) }
+  /** One that runs comes to rest by itself, and no look tells that: so while one runs its list is asked for again, as long as somebody sees it. */
+  const LIST_AGAIN = 5_000
+  let isAsked = false
+  $effect(() => {
+    const every = setInterval(() => {
+      if (isAsked || document.hidden || !sessions.some(each => each.is === 'running')) return
+      isAsked = true
+      void messages.list({ do: 'look' }).then(answer => { if (answer.done) mine = answer }).finally(() => { isAsked = false })
+    }, LIST_AGAIN)
+    return () => clearInterval(every)
+  })
   /** What was answered to a request of this page: it stays where the row it was about is gone. */
   const answered = async (answer: Answer): Promise<void> => { said = answer; await find() }
   $effect(() => {

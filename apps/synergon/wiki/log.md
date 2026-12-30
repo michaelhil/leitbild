@@ -5130,3 +5130,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   first. A role whose view opens at a point with a `turn` stands at that point and looks about. Both words are World's as well. Neither run nor seen yet.
 - **What a crew sees near its unit** (29 December 2026, on a branch): `worlds/norway/session/{visual,words}.ts`. A component may tell what is near it
   (`near` under `shows` of its "3d" visual); each is drawn as one of the page's plain cars, unless the role is told of it by itself. Neither run nor seen yet.
+- **The quarry's machines are heard, its mark says "Tip here", and its supervisor looks at a slant** (29 December 2026, on a branch):
+  `worlds/norway/session/{hearing,visual,place,along,way,words}.ts`, `worlds/norway/{chase,visit}.ts`. A visual of the sort `sound` names what each voice of the
+  machines' own pages follows; whoever is in a machine hears it, everybody near it more faintly. The place a component goes to may say words for whoever
+  is near enough. A role that looks from above looks from the south at half a right angle, as in the model's own 3D view, or as many degrees down as the point says (`down`), and not straight down: from
+  70 m, by the numbers, a narrow pane had the quarry's tipping place at its very edge and the far side of the heap outside. Agreed with the session that moves the scenarios, which writes the definitions. Its tests ran once, before `down` was added; neither seen nor heard yet.

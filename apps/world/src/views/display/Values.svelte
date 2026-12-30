@@ -2,14 +2,14 @@
   import type { Observation } from '../../core/observation/model.ts'
   import { SPARK_WINDOW_MS, sparkline } from '../../ui/sparkline.ts'
   import { numberIn, signOf } from './kelvin.ts'
-  import type { Before, Row } from './readings.ts'
+  import { type Before, type Row, nothingAt } from './readings.ts'
 
   /** The values a display writes, each in a row with its limits or how it ran. */
   const { rows, readings, ran, time }: { readonly rows: readonly Row[]; readonly readings: readonly Observation[]; readonly ran: Before['ran']; readonly time: number } = $props()
   const now = $derived(new Map(readings.map(reading => [reading.ref, reading]))), SIZE = { width: 120, height: 28 }, HOLDS = 60_000
   const inWords = (row: Row): string => {
     const reading = now.get(row.ref), value = reading?.value ?? null
-    if (value === null) return 'not set'
+    if (value === null) return nothingAt(row)
     if (typeof value === 'number') return `${numberIn(value, row, row.decades === true)} ${signOf(row)}`.trim()
     return `${row.states?.find(state => state.value === String(value))?.label ?? (value === 'on' ? 'yes' : value === 'off' ? 'no' : String(value))}${reading?.why === undefined ? '' : `: ${reading.why}`}`
   }

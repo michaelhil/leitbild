@@ -1,5 +1,6 @@
-// The five scenarios of the lead-cooled plant, each led as it is meant: a person has the instructor's role, an AI has the desk. Each starts
-// with no fault; whoever is at the desk reads the unit and the two cards, and nothing of what can happen or is to come; the guide goes on
+// The five scenarios of the lead-cooled plant, each led as it is meant: a person has the instructor's role, and an AI has the desk where
+// the scenario lets one run the plant, or else another person. Each starts with no fault; whoever is at the desk reads the unit and the two
+// cards, and nothing of what can happen or is to come; the guide goes on
 // as the plant answers; and what is to happen comes at its second. Where the plant would take hours, the guide is followed as far as
 // minutes lead, and the test says where it stops.
 //
@@ -17,7 +18,7 @@ import { AI, begin, clear, ENGINES, fileOf, FIVE, inside, SETS_SPEED, stepsOf } 
 afterAll(clear)
 
 test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit and two cards and may open a procedure and a display, is refused all that can happen and all that changes the unit, and the instructor is not', async scenario => {
-  const said = FIVE[scenario]!, { session, answer, written, said: moments, desk, instructor, nothingOfEvents } = await begin(scenario)
+  const said = FIVE[scenario]!, { session, answer, written, said: moments, operator, desk, instructor, nothingOfEvents } = await begin(scenario)
   expect(answer).toMatchObject({ done: true, seen: { of: `${scenario}#1`, session: { speed: 0 } } })
   expect([answer.faults, (await instructor.look('/')).faults]).toEqual([undefined, undefined])
 
@@ -49,7 +50,7 @@ test.each(Object.keys(FIVE))('%s starts with no fault; the desk sees the unit an
   }
 
   // What the desk sees, and what it does not: neither what can happen, nor who lets it happen, nor a step or a moment before its time.
-  expect(((await session.look(AI, { from: '/desk' })) as unknown as { seen: { name: string }[] }).seen.map(({ name }) => name)).toEqual(['/unit', '/guide/card', '/moments/card', '/moments/speed'])
+  expect(((await session.look(operator, { from: '/desk' })) as unknown as { seen: { name: string }[] }).seen.map(({ name }) => name)).toEqual(['/unit', '/guide/card', '/moments/card', '/moments/speed'])
   const hidden = ['/events', '/instructor', '/engine-desk', '/moments', '/guide', ...said.steps.map(name => `/guide/${name}`), ...(file === undefined ? said.moments.map(([name]) => `/moments/${name}`) : [])]
   for (const name of hidden) expect({ name, ...await desk.look(name) }).toMatchObject({ name, done: false, because: 'role' })
   // One that lies in a file is not there before it comes, and the desk is not told so.

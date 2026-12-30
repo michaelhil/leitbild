@@ -7,12 +7,14 @@
 
   /** The large panels in one place: a bar to change between them and to say where they stand, and the one that is in front. The others go on
    *  behind it: a display that is not in front still holds how its values ran. */
-  const { panels, silence, isSoundHeld, front, place, share, folded, width, reach, reachIn, around, address, picks, folds, chooses }: {
+  const { panels, silence, isSoundHeld, asks, front, place, share, folded, width, reach, reachIn, around, address, picks, folds, chooses }: {
     readonly panels: readonly Panel[]
     /** Stops the sound of an alarm, while there is one and the column with its own button is not seen. */
     readonly silence: (() => void) | undefined
     /** The browser does not let it sound yet: said beside `silence`. */
     readonly isSoundHeld: boolean
+    /** What waits for an answer, on a page where the column may be behind something: what is said of it, and what brings it in sight. */
+    readonly asks: { readonly words: string; readonly shows: () => void } | undefined
     /** The one in front, by the name of its component, or on a narrow page the column. */
     readonly front: string | undefined
     readonly place: Place; readonly share: number; readonly width: number
@@ -45,6 +47,7 @@
       {#if isNarrow}<button type="button" aria-pressed={!folded && front === COLUMN} onclick={() => picks(COLUMN)}>Session</button>{/if}
       {#if silence !== undefined}<button type="button" title="The sound stops. The alarms still ask, and a new one sounds again." onclick={silence}>Silence</button>{#if isSoundHeld}<span role="status">{HELD}</span>{/if}{/if}
       {#each panels as { held } (held.name)}<button type="button" title={held.name} aria-pressed={!folded && front === held.name} onclick={() => picks(held.name)}>{calledIn(held, definitionOf(held, reach.definitions))}</button>{/each}
+      {#if asks !== undefined}<span role="status"><button type="button" class="asks" onclick={asks.shows}>{asks.words}</button></span>{/if}
     </div>
     {#if folded}<button type="button" onclick={() => folds(false)}>Show the panel</button>
     {:else}
@@ -63,6 +66,7 @@
   .across, .folded { grid-area: 2 / 2; } .beside { grid-area: 1 / 3; border-top: 0; border-left: 1px solid var(--edge); } .alone { grid-area: 1 / 2; border-top: 0; }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--edge); } .names { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .bar button:not(.edge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; } [aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 600; } a { padding: 6px 4px; color: var(--accent); }
+  .asks { border: 2px solid var(--accent); font-weight: 700; }
   .room { overflow: auto; padding: 14px 16px; } .room[hidden], .one[hidden] { display: none; }
   .edge { position: absolute; z-index: 1; inset: -5px 0 auto; min-height: 0; height: 10px; padding: 0; border: 0; background: none; cursor: row-resize; touch-action: none; } .edge:focus-visible { background: var(--accent); opacity: .5; }
   @media (hover: hover) { .edge:hover { background: var(--accent); opacity: .5; } }

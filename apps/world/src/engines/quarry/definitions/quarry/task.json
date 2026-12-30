@@ -13,6 +13,7 @@
     "does": { "is": "waits", "one of": ["waits", "runs", "done", "late"], "means": "waits for the first driver; runs; is done, with all of the stone there; or is late: the time was over first" },
     "came to": { "is": "", "means": "what it has come to, in a sentence: that it runs, and at its end how much was brought and in what time. It changes only when the task begins and when it ends." },
     "spent": { "is": 0, "unit": "s", "means": "the time since the first driver" },
+    "ended at": { "sort": "number", "unit": "s", "means": "the time of the session at which it ended; not set before" },
     "brought": { "is": 0, "unit": "t", "means": "what its machine tipped near enough to here" },
     "elsewhere": { "is": 0, "unit": "t", "means": "what its machine tipped anywhere else" },
     "loaded": { "is": 0, "unit": "t", "means": "what its machine was given" },

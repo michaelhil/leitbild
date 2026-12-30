@@ -6,14 +6,16 @@ import type { ChatRequest } from '../core/types/llm.ts'
 import type { Tool } from '../core/types/tool.ts'
 import type { LettingIn } from '../in-a-role/asking.ts'
 import type { Way } from '../in-a-role/way.ts'
+import { type TellsCost, countsUse } from '../what-turns-cost.ts'
 import type { Conversation, Is, Listed, Requested, Said, Told } from './form.ts'
 import { type Kept, newName } from './kept.ts'
 import type { Limits } from './limits.ts'
-import { INSTRUCTIONS, WITHOUT_SESSION, type InSession, inSession, isIn, leavesWhatIsLeft, sessionTools, toldWhatIsRead } from './tools.ts'
+import { OUTSIDE, type Place, type Within, enters, isIn, leavesWhatIsLeft, placeIn, toldWhatIsRead, withoutWhatComes } from './tools.ts'
 import { type Asked, takeTurn } from './turn.ts'
+import { inFull, inWords } from './why-not.ts'
 
-/** A person who says something. Their proof is used within this one call: to look whether they are in the session, and to let the
- *  assistant in for them. It is not kept. */
+/** A person who says something. Their proof is used within this one call: to look whether they are in the session and whether it has a
+ *  place for the assistant, and to let the assistant in for them. It is not kept. */
 export type Person = { readonly name: string; readonly proof: string }
 export type Conversations = {
   all(person: string): Promise<readonly Listed[]>
@@ -32,6 +34,8 @@ export type Given = {
   readonly wayOf: (proof: string) => Way
   /** The time, in milliseconds since 1970. */
   readonly now: () => number
+  /** Told what each turn cost, once it is over and its answer is kept, also where it came to nothing. */
+  readonly cost: TellsCost
   readonly tell: (words: string) => void
 }
 const HOUR = 3_600_000, ENDED = 'the conversation has ended'
@@ -43,40 +47,47 @@ export const titleOf = (words: string): string => {
 }
 /** The name under which the assistant comes into a session: one for each conversation, so that no two turns are one agent. */
 const nameIn = (conversation: string): string => `assistant ${conversation}`
+/** The session a turn is beside: the assistant's own way into it, its name there, and the place it takes. */
+type Beside = { readonly name: string; readonly way: Way; readonly agent: string; readonly place: Place }
 const NONE = no('name', 'You have no conversation of this name.', 'Look which you have, or begin one with "words" alone.')
 
-export const createConversations = ({ kept, asked, limits, tools, letIn, wayOf, now, tell }: Given): Conversations => {
+export const createConversations = ({ kept, asked, limits, tools, letIn, wayOf, now, cost, tell }: Given): Conversations => {
   /** The turns under way, by the name of the conversation, and when those of the last hour began. */
   const turns = new Map<string, { readonly stops: AbortController; readonly done: Promise<void> }>(), ending = new Set<string>()
   let began: number[] = [], stopping = false
 
   const isNow = ({ name, said }: Conversation): Is => (turns.has(name) ? 'answering' : said.at(-1)?.by === 'person' ? 'unanswered' : 'waiting')
-  const listed = (it: Conversation): Listed => ({ name: it.name, title: it.title, is: isNow(it), at: it.said.at(-1)!.at, n: it.said.length })
+  const listed = (it: Conversation): Listed => ({ name: it.name, title: it.title, is: isNow(it), at: it.said.at(-1)!.at, n: it.said.length, ...(it.session === undefined ? {} : { session: it.session }) })
   const told = (it: Conversation, since = 0): Told => ({ ...listed(it), said: it.said.filter(({ n }) => n > since) })
   const add = (it: Conversation, said: Omit<Said, 'n' | 'at'>): Conversation => ({ ...it, said: [...it.said, { n: it.said.length + 1, at: new Date(now()).toISOString(), ...said }] })
 
   /** What was said, as the model is given it: the newest, and the person's last words always whole. */
-  const saidBefore = ({ said }: Conversation): ChatRequest['messages'] => {
+  const saidBefore = ({ said, session: its }: Conversation): ChatRequest['messages'] => {
     let signs = 0
     const newest = said.toReversed().filter((one, i) => { signs += one.words.length; return i === 0 || signs <= limits.before }).toReversed()
     return newest.map(({ by, words, failed, session }) => (by === 'assistant'
       ? { role: 'assistant' as const, content: failed === undefined ? words : `(No answer came: ${failed}.)` }
-      : { role: 'user' as const, content: session === undefined ? words : `${words}\n\n(For these words I let you into the session ${session}.)` }))
+      : { role: 'user' as const, content: session === undefined || its !== undefined ? words : `${words}\n\n(With these words I asked you from the session ${session}.)` }))
   }
-  const answers = async (it: Conversation, session: { readonly name: string; readonly way: Way; readonly agent: string } | undefined, stops: AbortController): Promise<void> => {
+  const answers = async (it: Conversation, session: Beside | undefined, stops: AbortController): Promise<void> => {
     const read = new Set<string>(), requested: Requested[] = [], late = AbortSignal.timeout(limits.takes * 1000), until = AbortSignal.any([stops.signal, late])
-    let words = '', failed: string | undefined, within: InSession | undefined
+    const counts = countsUse(asked.llm, asked.model), began = now()
+    let words = '', failed: string | undefined, within: Within | undefined
     try {
-      if (session !== undefined) await leavesWhatIsLeft(session.way), within = sessionTools(session.way, session.name, one => void requested.push(one))
+      if (session !== undefined) within = await enters({ way: session.way, session: session.name, agent: `ai ${session.agent}`, place: session.place, requested: one => void requested.push(one), until })
       words = await takeTurn({
-        ...asked, name: nameIn(it.name), most: limits.asks, until, said: saidBefore(it), tools: [...toldWhatIsRead(tools, path => void read.add(path)), ...within?.tools ?? []],
-        instructions: `${INSTRUCTIONS}\n\n${session === undefined ? WITHOUT_SESSION : inSession(session.name, it.person, session.agent)}`,
+        ...asked, llm: counts.llm, name: nameIn(it.name), most: limits.asks, until, said: saidBefore(it), tools: [...toldWhatIsRead(session === undefined ? tools : withoutWhatComes(tools), path => void read.add(path)), ...within?.tools ?? []],
+        instructions: within?.told ?? OUTSIDE,
       })
-    } catch (x) { failed = stops.signal.aborted ? String(stops.signal.reason) : late.aborted ? `it took longer than ${limits.takes} seconds` : failure(x) }
+    } catch (x) {
+      failed = stops.signal.aborted ? String(stops.signal.reason) : late.aborted ? `it took longer than ${limits.takes} seconds` : inWords(x)
+      if (!until.aborted) tell(`no answer in ${it.name}: ${inFull(x)}`)
+    }
     try {
       await within?.leaves()
       if (stops.signal.reason !== ENDED) await kept.put(add(it, { by: 'assistant', words, ...(read.size === 0 ? {} : { read: [...read] }), ...(requested.length === 0 ? {} : { requested }), ...(failed === undefined ? {} : { failed }) }))
     } catch (x) { tell(`an answer in ${it.name} was not kept: ${failure(x)}`) }
+    await cost({ by: 'conversation', name: it.name, ...(session === undefined ? {} : { session: session.name }), ...counts.taken(), seconds: Math.round((now() - began) / 100) / 10, ...(failed === undefined ? {} : { failed }) })
   }
   /** Whether a turn may begin now: a total of the program, and never a person's. */
   const tooMany = (): Refused | undefined => {
@@ -97,14 +108,18 @@ export const createConversations = ({ kept, asked, limits, tools, letIn, wayOf, 
     turns.set(itself, { stops, done }), began.push(at)
     let isBegun = false
     try {
-      const before: Conversation | undefined = isNew ? { name: itself, person: person.name, title: titleOf(words), said: [] } : await kept.one(person.name, itself)
+      const before: Conversation | undefined = isNew ? { name: itself, person: person.name, title: titleOf(words), ...(session === undefined ? {} : { session }), said: [] } : await kept.one(person.name, itself)
       if (before === undefined) return NONE
-      let come: Parameters<typeof answers>[1]
+      if (before.session !== undefined && before.session !== session) return no('name', `This conversation belongs to the session ${before.session}.`, `Go on with it there, with "session": "${before.session}", or begin another.`)
+      let come: Beside | undefined
       if (session !== undefined) {
-        if (!await isIn(wayOf(person.proof), session)) return no('role', `You did not start ${session} and have no role in it.`, 'Take a role in it first, then name it here.')
+        const own = wayOf(person.proof)
+        if (!await isIn(own, session)) return no('role', `You did not start ${session} and have no role in it.`, 'Take a role in it first, then name it here.')
+        const place = await placeIn(own, session)
+        if ('done' in place) return place
         const ai = await letIn(nameIn(itself), person.proof)
         if ('done' in ai) return ai
-        come = { name: session, way: ai.way, agent: ai.who.name }
+        come = { name: session, way: ai.way, agent: ai.who.name, place }
       }
       const it = add(before, { by: 'person', words, ...(session === undefined ? {} : { session }) })
       await kept.put(it)

@@ -22,6 +22,8 @@ const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
 const STANDS = 0.5, /** Faster than this it goes one way or the other, m/s. */ ROLLS = 0.05, RAD = Math.PI / 180
 /** A reading that the machine's definition calls otherwise, because one of its properties has the name. */
 const SAID_AS: Readonly<Record<string, string>> = { push: 'push now', height: 'height now' }
+/** Readings that are told for the ear alone, with two digits: with more each would be another at every step. */
+const HEARD: readonly string[] = ['beat', 'effort', 'slip', 'stirs']
 /** A switch that the machine's definition calls otherwise, because one of its variables has the name. */
 const SET_AS: Readonly<Record<string, string>> = { engine: 'engine as set' }
 /** Metres ahead of a loader within which `dig` looks for the heap, and how deep the stone has to lie there. */
@@ -51,7 +53,8 @@ type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string 
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
 type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number> }
 
-const no = (why: string, instead: string): Refusal => ({ done: false, why, instead })
+const no = (why: string, instead?: string): Refusal => ({ done: false, why, ...(instead === undefined ? {} : { instead }) })
+const EARLIER = 'This session was kept by an earlier version of the quarry engine and cannot go on: start the scenario anew'
 const orRefuse = <T extends object>(does: () => T): T | Refusal => {
   try { return does() }
   catch (fault) { return no((fault as Error).message, 'Send what is missing, or take that component out.') }
@@ -134,6 +137,14 @@ export const engine: EngineCode = async started => {
 
   /** Who has a driver now. It is read at each computing, and is not kept: who drove is not either. */
   const driven: Record<Kind, boolean> = { loader: false, truck: false }
+  /** Where the stone is to go: told of both machines, and in the same words until the first task ends or is another. A driver sees it as a mark. */
+  let goes: Data = null
+  const goesBy = (task: { readonly where?: unknown; readonly parameters: Named<Data>; readonly variables: Named<Data> } | undefined): Data => {
+    if (task === undefined || task.variables.does === 'done' || task.variables.does === 'late') return null
+    const { lon, lat } = task.where as { readonly lon: number; readonly lat: number }
+    return { lon, lat, to: task.parameters.label ?? null, within: task.parameters.within ?? null, there: 'Tip here' }
+  }
+  if (parts.tasks[0] !== undefined) goes = goesBy(started.component(parts.tasks[0]))
   const readings = (kind: Kind): Readonly<Record<string, number>> => quarry[kind].run.read() as Readonly<Record<string, number>>
   const leversOf = (kind: Kind): Record<string, number> => Object.fromEntries(quarry[kind].controls.map(({ signal }, i) => [signal, quarry[kind].state.levers[i] ?? 0]))
   /** The tonnes in the truck's body. */
@@ -156,12 +167,15 @@ export const engine: EngineCode = async started => {
     return {
       [sat.name]: {
         at: quarry.onEarth(place), pitch: told(place.pitch / RAD), roll: told(place.roll / RAD), ahead: told(quarry[kind].state.v),
-        ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, told(value)]] : []))),
-        ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind),
+        ...Object.fromEntries(Object.entries(q).flatMap(([id, value]) => (typeof value === 'number' ? [[SAID_AS[id] ?? id, HEARD.includes(id) ? +value.toFixed(2) : told(value)]] : []))),
+        ...leversOf(kind), full: full(kind), falls: falls[kind], lamps: lampsOf(kind), 'goes to': goes,
       },
       [sat.stoneWork]: { does: d?.what ?? (q.speed! < STANDS ? 'stands' : 'drives'), 'does for': d === undefined ? 0 : +((quarry.steps - d.began) / STEPS).toFixed(1), 'came to': came[kind] ?? null },
     }
   }
+  // What a kept session is of stays as it was: where the definitions of its machines have not got what this engine tells, an earlier one kept it.
+  // Where a machine stands is told of every component.
+  if (kept && KINDS.some(kind => Object.entries(toldOf1(kind)).some(([name, variables]) => Object.keys(variables).some(variable => variable !== 'at' && started.component(name)?.sorts[variable] === undefined)))) return no(EARLIER)
   /** The machines as the law of a task reads them. */
   const heard = (taken: Record<Kind, boolean>): Named<MachineState> => Object.fromEntries(KINDS.map(kind => {
     const sat = parts[kind], q = readings(kind), at = quarry.onEarth(quarry[kind].run.place!())
@@ -289,9 +303,12 @@ export const engine: EngineCode = async started => {
           if (now[was.carrier] === undefined) continue
           // The list of who drove is not kept: taskOf leaves it empty.
           const next = taskAfter(was, [task.at.lon, task.at.lat], now, 1)
-          if (next !== undefined) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }) })
+          // One that has ended is given back as it was.
+          if (next !== undefined && next !== was.state) tasks.set(name, { ...task, variables: toldOf({ ...was, state: next }, n / COUNTED) })
         }
       }
+      const first = fits.tasks[0] === undefined ? undefined : tasks.get(fits.tasks[0])
+      goes = goesBy(first && { where: first.at, parameters: first.parameters, variables: first.variables })
       // The ground last: its tiles as they lie after the last step, all of them where no time passes, since the session then keeps or rests.
       const tiles = ground?.told.tell(read, stepsAt(until), until === read.computedTo)
       return {

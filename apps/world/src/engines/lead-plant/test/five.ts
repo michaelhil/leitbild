@@ -1,6 +1,6 @@
 // What the tests of the lead-cooled plant's five scenarios share: what each of them holds, and a session of one, led as it is meant: a person
-// has the instructor's role, an AI has the desk. Each scenario has a test file of its own, so that they run side by side; `scenarios.test.ts`
-// holds what is so of all five, and the first of them.
+// has the instructor's role, and an AI has the desk where the scenario lets one run the plant; where it does not, another person has it. Each
+// scenario has a test file of its own, so that they run side by side; `scenarios.test.ts` holds what is so of all five, and the first of them.
 import { expect } from 'bun:test'
 import { join } from 'node:path'
 import { type Data, type Definition, type FileForm, type Line, type Named, type Use, namesIn } from '@leitbild/scenario'
@@ -12,6 +12,8 @@ export const { definitions, clear } = await store()
 /** With no action it requests nothing: it only says something. */
 type Moment = readonly [name: string, time: number, action?: string]
 type Said = {
+  /** An AI may run the plant by itself, from the desk. It is said here and not read from the scenario, so that a line that is missing there, or one too many, is noticed. */
+  readonly ai?: true
   readonly start: 'full-power' | 'third-day'; readonly steps: readonly string[]; readonly moments: readonly Moment[]; readonly procedure: string
   /** Where what happens is written: in a file nobody is given, or in the scenario, where its own page says beforehand what happens. */
   readonly where?: 'file' | 'scenario'
@@ -21,15 +23,15 @@ type Said = {
 /** What each holds of the scene it was moved from: where the unit begins, the steps of its guide in order, what happens when, and the
  *  procedure its guide sends the desk to. */
 export const FIVE: { readonly [scenario: string]: Said } = {
-  'lfr-01': { start: 'full-power', steps: ['display', 'pump', 'load', 'trip', 'after', 'reset'], moments: [], procedure: 'lfr01-trip' },
+  'lfr-01': { ai: true, start: 'full-power', steps: ['display', 'pump', 'load', 'trip', 'after', 'reset'], moments: [], procedure: 'lfr01-trip' },
   'lfr-01-start-up-again': { start: 'third-day', steps: ['display', 'reset', 'banks', 'approach', 'critical', 'automatic', 'warm', 'grid', 'look-back'], moments: [], procedure: 'lfr01-start' },
   'lfr-01-steam-in-the-gas': {
-    start: 'full-power', steps: ['display', 'first-alarm', 'procedure', 'decide', 'message', 'second-alarm', 'act', 'look-back'],
+    ai: true, start: 'full-power', steps: ['display', 'first-alarm', 'procedure', 'decide', 'message', 'second-alarm', 'act', 'look-back'],
     moments: [['gas-changes', 180, 'moisture-meter-off'], ['message', 2_700, 'moisture-meter-changed'], ['gas-changes-again', 3_600, 'tube-leaks'], ['what-it-was', 7_200]], procedure: 'lfr01-gas', where: 'file',
     tells: ['meter was off', 'tube leaked', 'No steam got into the gas'],
   },
   'lfr-01-third-day': {
-    start: 'third-day', steps: ['display', 'between', 'power', 'batteries', 'dampers', 'hold', 'back', 'look-back'],
+    ai: true, start: 'third-day', steps: ['display', 'between', 'power', 'batteries', 'dampers', 'hold', 'back', 'look-back'],
     // 48 hours after the power went. Of two at one second the one whose name comes first is first: the grid, then the diesels.
     // What it is about says that the power goes after a minute and stays away for 48 hours: so its moments stand in the scenario.
     moments: [['power-goes', 60, 'all-power-lost'], ['power-comes-1-grid', 172_860, 'grid-back'], ['power-comes-2-diesels', 172_860, 'diesels-back']], procedure: 'lfr01-nopower', where: 'scenario',
@@ -85,13 +87,14 @@ const givenTo = async (scenario: string): Promise<string> => {
 }
 
 let tries = 0
-/** A session of a scenario: a person leads it, an AI operates the plant. */
+/** A session of a scenario: a person leads it, and whoever the desk is for operates the plant: an AI where the scenario says so. */
 export const begin = async (scenario: string, from: typeof definitions = definitions, step = 1) => {
   const written = await from.read(scenario)
   if (written === undefined) throw new Error(`${scenario} is not written`)
-  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor', {}, step)
-  expect(await session.request(AI, { component: '/desk', action: 'take' })).toMatchObject({ done: true })
-  const desk = at('/desk', AI), instructor = at('/instructor'), moments = FIVE[scenario]!.moments, said = await momentsOf(written)
+  const { session, answer, at } = await start(from, scenario, `try-${++tries}`, '/instructor', {}, step), forAI = FIVE[scenario]!.ai === true, operator = forAI ? AI : 'person two'
+  expect(await session.request(AI, { component: '/desk', action: 'take' })).toMatchObject(forAI ? { done: true } : { done: false, because: 'role' })
+  if (!forAI) expect(await session.request(operator, { component: '/desk', action: 'take' })).toMatchObject({ done: true })
+  const desk = at('/desk', operator), instructor = at('/instructor'), moments = FIVE[scenario]!.moments, said = await momentsOf(written)
   expect(await instructor.act('/', 'set', { session: { speed: SPEED } })).toMatchObject({ done: true })
   let time = 0
   /** Time passes up to a second of the session, with the desk looking on so that the session does not rest. The last three seconds pass one
@@ -100,7 +103,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
     for (let left = (second - 3 - time) / SPEED; left > 0; left -= 16) { await session.pass(Math.min(16, left)); await desk.look('/unit') }
     for (let left = Math.min(3, second - time); left > 0; left--) await session.pass(1 / SPEED)
     time = second
-    expect((await session.look(AI, { from: '/desk', component: '/unit' })).time).toBe(second)
+    expect((await session.look(operator, { from: '/desk', component: '/unit' })).time).toBe(second)
   }
   /** The moments that have come, as the instructor reads them: each with its second, and whether what it requested was done. */
   const came = async (): Promise<unknown[]> => {
@@ -116,7 +119,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
   /** Everything the desk may read: what it sees, the unit with all that is in it however deep, what it took in from the shelves included,
    *  the two cards, and every line written down for it. */
   const everything = async (): Promise<string> => {
-    const look = (component?: string) => session.look(AI, { from: '/desk', ...(component === undefined ? {} : { component }), since: 0 })
+    const look = (component?: string) => session.look(operator, { from: '/desk', ...(component === undefined ? {} : { component }), since: 0 })
     const under = async (component: string): Promise<unknown[]> => {
       const read = await look(component), inIt = Object.keys((read as { seen?: { contains?: Named<unknown> } }).seen?.contains ?? {})
       return [read, ...(await Promise.all(inIt.map(name => under(`${component}/${name}`)))).flat()]
@@ -150,7 +153,7 @@ export const begin = async (scenario: string, from: typeof definitions = definit
     expect(tells.filter(word => String(say).includes(word)).length).toBeGreaterThan(1)
     await nothingOfEvents()
   }
-  return { session, answer, written, said, desk, instructor, to, came, card, goOn, nothingOfEvents, whatItWas }
+  return { session, answer, written, said, operator, desk, instructor, to, came, card, goOn, nothingOfEvents, whatItWas }
 }
 /** The lines of what happened to the unit, as the instructor reads them: the second and the event. */
 export const happened = async ({ session }: Awaited<ReturnType<typeof begin>>): Promise<unknown[]> =>

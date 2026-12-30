@@ -6,6 +6,15 @@ import type { Data } from "./line.ts";
 /** Metres on the national grid; `yaw` in radians from grid east, to the left. */
 export interface Place { east: number; north: number; yaw: number }
 
+/** Where one goes, with the words its mark says instead of the distance within so many metres of it, where its engine tells them. */
+export interface Goes extends Place { within?: number; there?: string }
+/** Letters on the mark at most. */ const LETTERS = 24;
+export function goesIn(to: Data | undefined): Goes | undefined {
+  const at = placeOf(to); if (!at) return undefined; const { within, there } = to as { within?: Data; there?: Data };
+  return { ...at, ...(typeof within === "number" && within > 0 && typeof there === "string" && there ? { within, there: there.slice(0, LETTERS) } : {}) };
+}
+/** What the mark says to whoever is at `from`, instead of how far it is; nothing: the distance. */
+export const saysAt = (from: Pick<Place, "east" | "north">, to: Goes | undefined): string | undefined => to?.within !== undefined && Math.hypot(to.east - from.east, to.north - from.north) <= to.within ? to.there : undefined;
 /** A place as the page's mark takes it: where alone. */
 export const flatOf = (p: Place | undefined): readonly [number, number] | undefined => p && [p.east, p.north];
 /** Which way true north lies on the grid at a place, radians from grid east. */

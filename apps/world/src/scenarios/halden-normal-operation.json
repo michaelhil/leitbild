@@ -19,6 +19,7 @@
   },
   "contains": {
     "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.53, "lat": 59.18, "up": 75000 } } },
+    "assistant": { "of": "people/assistant", "role": { "sees": ["halden-1", "halden-2", "halden-3", "halden-4", "halden-four-unit", "halden-campus", "halden-shower", "weather", "weather-probe-halden-complex", "weather-log", "guide/card"], "requests": ["halden-four-unit/studies"] } },
     "halden-1": {
       "of": "plant/unit",
       "at": { "lon": 11.47, "lat": 59.087 },
@@ -150,7 +151,7 @@
           "parameters": {
             "number": 2,
             "label": "Read a unit",
-            "say": "Under “What you see”, open /halden-1. It contains reactor, steam, power and safety: click each and read its numbers with their units. An AI in the session reads the same numbers.",
+            "say": "Under “What you see”, open /halden-1. It contains reactor, steam, power and safety: click each and read its numbers with their units. The assistant, where this site has it, reads the same numbers.",
             "show": ["../halden-1"]
           }
         },
@@ -175,9 +176,9 @@
           "of": "tools/guide/step",
           "parameters": {
             "number": 5,
-            "label": "Ask an AI",
-            "say": "If an AI is in the session, send it the question below, changed as you like, and check its answer against the numbers you see. If none is there, compare the two units yourself. You ask one into a role under “AIs”, where this site has any.",
-            "offers": "Compare Halden Unit 1 and Unit 2 using what is so now. Explain a useful difference and offer to show the relevant display or location."
+            "label": "Ask the assistant",
+            "say": "Press “Ask” above the session, where this site has it, and send the question below, changed as you like. The assistant is an AI: it looks and answers, and can change nothing. Check its answer against the numbers you see. If there is no “Ask”, compare the two units yourself.",
+            "offers": "Compare Halden Unit 1 and Unit 2 as they are now. Name the numbers that differ, with their units, and say what the largest difference means."
           }
         },
         "safe-copy": {

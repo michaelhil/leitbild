@@ -42,19 +42,24 @@ export const rolesIn = async (messages: Messages, scenario: string): Promise<rea
 
 /** A role as a session tells it (86). `take`: this agent may take it, and there is room. `full`: it may, and there is none; who has it is
  *  not told. Who opens this page is a person (83). */
-export type RoleHere = Role & { readonly take: boolean; readonly full: boolean }
+export type RoleHere = Role & { readonly of: string; readonly take: boolean; readonly full: boolean }
 /** The roles of a session, as a look at it with no role tells them. */
 export const rolesOf = async (messages: Messages, answer: Answer): Promise<readonly RoleHere[]> => {
   const told = (answer.done && Array.isArray(answer.seen) ? answer.seen : []) as readonly { readonly name: string; readonly of: string; readonly role: Omit<Role, 'name' | 'means'>; readonly 'may be changed'?: readonly string[] }[]
   const all = await Promise.all(told.map(async ({ name, of, role, 'may be changed': may }) => {
     const take = may?.includes('take') === true
-    return { ...role, name, means: (await messages.definition(of))?.means ?? '', take, full: !take && role.for.includes('person') }
+    return { ...role, name, of, means: (await messages.definition(of))?.means ?? '', take, full: !take && role.for.includes('person') }
   }))
   return all.filter(role => role.for.some(each => each !== 'engine'))
 }
+/** The place of the assistant beside a session, by its definition and never by its name: the program behind it takes it by itself, for each answer. */
+const ASSISTANT = 'people/assistant'
+export const isAssistants = ({ of }: Pick<RoleHere, 'of'>): boolean => plain(of) === ASSISTANT
+/** The roles that are told to a person who chooses one. */
+export const toChoose = (roles: readonly RoleHere[]): readonly RoleHere[] => roles.filter(role => !isAssistants(role))
 /** The roles a link may ask another person into: of those this person has (`mine`), the ones that more than one may have. */
 export const forAnother = (roles: readonly RoleHere[], mine: readonly string[]): readonly RoleHere[] =>
-  roles.filter(role => !role.full && !(mine.includes(role.name) && role['at most'] === 1))
+  toChoose(roles).filter(role => !role.full && !(mine.includes(role.name) && role['at most'] === 1))
 
 const WHOM: Readonly<Record<string, string>> = { person: 'persons', ai: 'AIs', engine: 'engines', 'whoever started': 'whoever started the session' }
 /** Who may take a role, in words. */

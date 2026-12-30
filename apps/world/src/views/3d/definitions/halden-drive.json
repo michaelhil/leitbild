@@ -6,7 +6,7 @@
   "session": { "time": 0, "speed": 1, "date": "2026-06-15T08:00:00.000Z" },
   "parameters": { "label": { "means": "What it is called where it is shown.", "is": "Halden, at the wheel" } },
   "contains": {
-    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.39, "lat": 59.125, "up": 400 } } },
+    "desk": { "of": "people/desk", "parameters": { "opens": { "lon": 11.39, "lat": 59.125, "up": 400, "down": 90 } }, "role": { "for": ["person", "ai"] } },
     "roads": {
       "of": "traffic/roads",
       "parameters": { "level": "normal", "area": { "lon": 11.39, "lat": 59.125, "radius": 600 } },

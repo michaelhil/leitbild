@@ -104,6 +104,7 @@ export const addLine = (on: Inside, by: string, sent: RequestSent, { answer, thr
   if (tried) return line
   const one = tidy<Heard>({
     n: line.n, action, done: answer.done, component, from, tells: answer.done ? answer.tells : undefined, carriedBy,
+    refused: answer.done ? undefined : { by, why: answer.why },
     with: request?.component === component ? request.with : fullNames(specs, withIs(specs, sent.with), scenarioOf(component) ?? '/'),
   })
   on.heard.push(one)

@@ -64,6 +64,8 @@ test('the picture is drawn with a button that closes it and one that sets its wi
   expect(body).toContain(`src="${PAGE}?session=${session}&amp;role=/van/cab&amp;framed"`)
   expect(body).toMatch(/<input[^>]*type="range"[^>]*value="40"/)
   expect(body).toContain('Close the picture</button>')
+  // A page of another site may sound in a frame only where this one lets it.
+  expect(body).toContain('allow="fullscreen; autoplay"')
 })
 
 test('where that page is not let in, the view is told nothing and so offers nothing, and one sentence says it to who opens a link', async () => {

@@ -7,7 +7,7 @@ import { type Computed, type Later as Soon, type Read, type ReadComponent, type 
 import { type Definition, type Refused, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow, variableFaults } from './grow.ts'
-import type { Inside } from './inside.ts'
+import { type Inside, letsOthers } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
 import { cutLogs, lastLine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
@@ -69,7 +69,7 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
       const runs = copy.get(engine)?.runs
       if (runs !== undefined) runs.reads = true
       return on.heard.filter(one => one.n > (runs?.told ?? on.count) && one.carriedBy !== engine && mayRead(one.component))
-        .map(({ n: _n, carriedBy: _by, ...request }) => request)
+        .map(({ n: _n, carriedBy: _by, refused, ...request }) => (refused?.by === `engine ${engine}` ? { ...request, why: refused.why } : request))
     },
   }
 }
@@ -96,6 +96,7 @@ export const call = async <T extends object>(on: Inside, does: () => Soon<T | Re
 }
 export const end = async (on: Inside, all: Iterable<Runs>): Promise<void> => {
   for (const { engine, program } of all) {
+    await letsOthers(on)
     await call(on, async () => { await engine.end?.(); return {} }, program)
     await program?.end()
   }
@@ -172,7 +173,7 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
     const names = fresh.map(here => here.name), wrong = [...wrongIn(copy, names), ...namesWrongIn(copy, names)][0], not = roots.find(name => nearIn(copy).movedBy.get(name) !== engine)
     if (wrong !== undefined) return `what it takes in does not fit: ${wrong.component}: ${wrong.why}`
     if (not !== undefined) return `it takes in "${lastPart(not)}", which it does not move`
-    for (const { name, engine } of fresh) if (engine !== undefined) await startEngine(on, name)
+    for (const { name, engine } of fresh) if (engine !== undefined) { await letsOthers(on); await startEngine(on, name) }
   }
   for (const [name, variables] of Object.entries(gave.writes ?? {})) {
     const here = copy.get(name), not = here && Object.keys(variables).find(variable => variable !== 'at'
@@ -208,22 +209,29 @@ export const computeOnce = (on: Inside, name: string, to: number): Promise<Compu
   const { engine, program } = on.copy.get(name)!.runs!
   return call(on, () => engine.compute(to, readFor(on, name)), program)
 }
+/** These compute, each on what is so now, and none waits for another. Between two the session lets others go on where it has to. */
+export const computeAll = async (on: Inside, names: readonly string[], to: (name: string) => number): Promise<readonly (Computed | Refusal)[]> => {
+  const all: Promise<Computed | Refusal>[] = []
+  for (const name of names) { await letsOthers(on); all.push(computeOnce(on, name, to(name))) }
+  return Promise.all(all)
+}
 export const running = (on: Inside, name: string): Runs | undefined => { const here = on.copy.get(name); return here?.engine?.stands === undefined
   ? here?.runs : undefined }
 /** Every engine that does not stand computes up to `to`, each on the variables as they were before (34). What they gave is written in
  *  the order of their names (61). An engine that refuses or fails stands, and everything else goes on (37).
- *  `onceMore`: only an engine that reads what was requested and has not read all of it (35). */
-export const round = async (on: Inside, to: number, which: 'all' | 'once more' | 'started' = 'all'): Promise<void> => {
+ *  `once more`: only an engine that reads what was requested and has not read all of it (35). `among`: and none but these. */
+export const round = async (on: Inside, to: number, which: 'all' | 'once more' | 'started' = 'all', among?: ReadonlySet<string>): Promise<void> => {
   const { copy } = on, was = on.time, upTo = on.count
   const names = nearIn(copy).engines.filter(name => {
     const runs = running(on, name)
-    if (runs === undefined || (which === 'started' && copy.get(name)!.engine!.left)) return false
+    if (runs === undefined || among?.has(name) === false || (which === 'started' && copy.get(name)!.engine!.left)) return false
     return which !== 'once more' || (runs.reads && runs.told < on.count && readFor(on, name).requested.length > 0)
   })
   on.isComputing = true, on.looks?.()
-  const all = await Promise.all(names.map(name => computeOnce(on, name, to)))
+  const all = await computeAll(on, names, () => to)
   on.isComputing = false, on.time = to
   for (const [i, name] of names.entries()) {
+    await letsOthers(on)
     if (copy.get(name)?.runs === undefined) continue
     const journal = copy.begin(), waits = on.later.length, gave = all[i]!, why = isRefusal(gave) ? gave.why : await give(on, name, gave)
     copy.get(name)!.runs!.told = upTo
@@ -264,6 +272,7 @@ export const carriesAll = async (on: Inside, names: readonly string[]): Promise<
   for (const engine of names) {
     const runs = running(on, engine)
     if (runs?.engine.carries === undefined) continue
+    await letsOthers(on)
     const gave = await call(on, () => runs.engine.carries!(readFor(on, engine)), runs.program), most = on.limits.carried ?? Infinity
     const size = most === Infinity || isRefusal(gave) ? 0 : sizeOf(gave), why = isRefusal(gave) ? gave.why
       : size > most ? `what it carries has ${size} signs, and one engine carries at most ${most}` : await give(on, engine, { variables: gave })

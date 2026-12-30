@@ -3,28 +3,29 @@
   import type { PanelGiven } from '../../views/panel.ts'
   import OutageList from './OutageList.svelte'
   import Remedies from './Remedies.svelte'
+  import { STUDIES } from './names.ts'
   import { type Options, type Outage, type Remedy, type Screened, remedyOf, sentFor, sumsInWords } from './outages.ts'
 
   /** N-1: which loss of a line the grid would not stand, and what could be done against it. It is worked out only when a person asks. */
   const { given }: { readonly given: PanelGiven } = $props()
-  const grid = $derived(given.held.name)
+  const grid = $derived(given.held.name), studies = $derived(`${grid}/${STUDIES}`)
   let emergency = $state(true), allCircuits = $state(false), busy = $state(false), told = $state.raw<{ readonly is: Screened; readonly options: Options; readonly at: number }>()
   let remedies = $state.raw<readonly Remedy[]>([]), against = $state.raw<Outage>()
   const options = $derived<Options>({ emergency, allCircuits })
   const screen = async (): Promise<void> => {
     busy = true
     const asked = options, at = given.time
-    try { const answer = await given.request(grid, 'screen outages', sentFor(asked)); if (answer.done) told = { is: answer.tells as unknown as Screened, options: asked, at } } finally { busy = false }
+    try { const answer = await given.request(studies, 'screen outages', sentFor(asked)); if (answer.done) told = { is: answer.tells as unknown as Screened, options: asked, at } } finally { busy = false }
   }
   /** One remedy of a component: a second takes the place of the first. */
   const add = (remedy: Remedy): void => { remedies = [...remedies.filter(({ component }) => component !== remedy.component), remedy] }
   const opens = (line: string): void => { const remedy = remedyOf(given.all, grid, `${grid}/${line}`); if (remedy !== undefined) add({ ...remedy, action: 'open' }) }
-  const mayTry = $derived(given.may(grid, 'try remedies'))
+  const mayTry = $derived(given.may(studies, 'try remedies'))
 </script>
 
 <div class="both">
   <section aria-label="Outages"><h3>What if a line is lost?</h3>
-    {#if given.may(grid, 'screen outages')}
+    {#if given.may(studies, 'screen outages')}
       <div class="fields">
         <label>Counted against<select value={emergency ? 'short' : 'long'} onchange={event => { emergency = event.currentTarget.value === 'short' }}><option value="short">what a line may carry for a short time</option><option value="long">what it may carry for as long as one likes</option></select></label>
         <label>Lost<select value={allCircuits ? 'all' : 'one'} onchange={event => { allCircuits = event.currentTarget.value === 'all' }}><option value="one">one circuit of a line (N-1)</option><option value="all">all circuits of a line</option></select></label>

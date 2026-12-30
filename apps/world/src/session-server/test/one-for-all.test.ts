@@ -3,8 +3,12 @@ import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { type Engine, isRefusal, readOf, type Variables } from '@leitbild/scenario'
-import { codeInOneWorker, forOneSession } from '../in-worker.ts'
-import { temporary } from './room.ts'
+import { engineCodeIn } from '../engine-code.ts'
+import { type InWorker, type Room, codeInOneWorker, forOneSession, isForAll, isInWorker } from '../in-worker.ts'
+import { SERVER_LIMITS } from '../limits.ts'
+import { onFiles } from '../on-files.ts'
+import { ownProgramsIn } from '../own-programs.ts'
+import { REAL, temporary } from './room.ts'
 
 let place: Awaited<ReturnType<typeof temporary>>
 beforeEach(async () => { place = await temporary() })
@@ -110,3 +114,39 @@ test('ended while it is being started again, it leaves nothing', async () => {
   await one.engine.end!()
   expect(await one.step()).toBe('it has ended')
 }, 20_000)
+
+test('one that carries nothing is started again on its variables as its session has them, and not on those it began with', async () => {
+  await place.write('saying.ts', `export const engine = async started => ({
+    compute: (to, read) => {
+      const { parameters: { adds, hangs }, variables: { sum = 0 } } = read.component(read.engine)
+      if (hangs) while (true) {}
+      return { variables: { [read.engine]: { sum: sum + adds, began: started.component(started.engine).variables.sum ?? 0 } } }
+    },
+  })`)
+  const one = await session(codeInOneWorker(pathToFileURL(join(place.folder, 'saying.ts')).href, 0.4, undefined, 3), '/one')
+  await one.step({ adds: 5 }); expect(await one.step({ adds: 7 })).toEqual({ sum: 12, began: 0 })
+  expect(await one.step({ hangs: true })).toEqual({ prepares: true })
+  expect(await one.back()).toMatchObject({ sum: 13, began: 12 })
+  await one.engine.end!()
+}, 20_000)
+
+test('two kinds of code can have one worker between them: one that hangs is ended with the other in it, and both are started again', async () => {
+  await place.write('adding.ts', ADDING); await place.write('more.ts', ADDING)
+  const room: Room = {}, of = (file: string) => codeInOneWorker(pathToFileURL(join(place.folder, file)).href, 0.4, undefined, 3, room)
+  const adding = of('adding.ts'), more = of('more.ts'), bad = await session(adding, '/bad'), good = await session(more, '/good')
+  expect([isForAll(adding), isForAll(more), adding.room === more.room]).toEqual([true, true, true])
+  const { worker } = room.now!
+  await good.step({ adds: 5 }); await good.engine.carries!(reads('/good', {}))
+  expect(await Promise.all([bad.step({ hangs: true }), good.step()])).toEqual([{ prepares: true }, { prepares: true }])
+  expect([await good.back(), await bad.back()]).toMatchObject([{ sum: 6 }, { sum: 1 }])
+  expect(room.now!.worker).not.toBe(worker)
+  await Promise.all([bad.engine.end!(), good.engine.end!()])
+}, 20_000)
+
+test('the sea, the fires, the weather and the railway are in one worker, and the traffic is in its own', async () => {
+  const code = await engineCodeIn(join(REAL, 'engines'), SERVER_LIMITS, () => {}, onFiles({ folders: [], has: 1, held: 1, letGo: 1, tell: () => {} }), ownProgramsIn(SERVER_LIMITS, () => 0))
+  const together = Object.entries(code).filter(([, one]) => isInWorker(one) && one.room !== undefined).map(([name]) => name).sort()
+  expect(together).toEqual(['fire', 'rail', 'sea', 'weather'])
+  expect(new Set(together.map(name => (code[name] as InWorker).room)).size).toBe(1)
+  expect([isForAll(code.traffic), (code.traffic as InWorker).room]).toEqual([true, undefined])
+})

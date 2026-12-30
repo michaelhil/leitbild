@@ -33,7 +33,7 @@ test('all else stays on the page it always led to: a session of the old page, a 
 })
 
 const folder = await mkdtemp(join(tmpdir(), 'front-')), store = createWorkspaceStore(':memory:'), hosts: { stop(all: boolean): unknown }[] = []
-await Bun.write(join(folder, 'ui/index.html'), '<!doctype html><html lang="en"><body>the front page</body></html>')
+await Bun.write(join(folder, 'ui/index.html'), '<!doctype html><html lang="en"><meta name="description" content="with an AI" data-new="alone or with others"><body>the front page</body></html>')
 const registrations = coreModuleIds.map(moduleId => moduleRegistrationSchema.parse({ moduleId, internalBaseUrl: 'http://127.0.0.1:1', manifestPath: '/manifest' }))
 const host = (lettingIn: SwitchedOn | undefined): string => {
   const server = createWorkspaceHostServer({
@@ -56,7 +56,7 @@ test('it is off until it is said: the Host then serves the front page and the ol
   expect(await switchedOnBy({ NEW_FRONT_PAGE: 'yes' })).toBeUndefined()
   const site = host(await switchedOnBy({ ...env, NEW_FRONT_PAGE: 'yes' })), old = (await asked(before, '/'))[3]
   expect(await asked(site, '/?scene=halden-emergency')).toEqual([302, '/scenarios/?scenario=halden-emergency', 'no-store', ''])
-  expect(await asked(site, '/')).toEqual([200, null, 'no-store', old.replace('<html lang="en">', '<html lang="en" data-front="new">')])
+  expect(await asked(site, '/')).toEqual([200, null, 'no-store', old.replace('<html lang="en">', '<html lang="en" data-front="new">').replace('content="with an AI"', 'content="alone or with others"')])
   expect(await asked(site, '/?earlier')).toEqual([200, null, 'no-store', old.replace('<html lang="en">', '<html lang="en" data-front="earlier">')])
   expect((await asked(site, '/wiki'))[3]).toBe(old)
 })

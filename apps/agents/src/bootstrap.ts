@@ -36,7 +36,7 @@
 import { createWorkspaceRuntimeRegistry } from './core/workspaces/runtime-registry.ts'
 import { DEFAULTS } from './core/types/constants.ts'
 import { loadMCPConfig, registerAllMCPServers } from './integrations/mcp/client.ts'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { loadExternalTools } from './tools/loader.ts'
 import { sharedChangesOpen } from './core/shared-changes.ts'
 import { loadSkills } from './skills/loader.ts'
@@ -61,7 +61,9 @@ import {
 } from './tools/built-in/index.ts'
 import { createAgentsModuleState } from './core/workspaces/module-state.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
+import { conversationsBy } from './conversation/switched-on.ts'
 import { aisBy } from './in-a-role/switched-on.ts'
+import { costsWrittenIn } from './what-turns-cost.ts'
 import { createPluginManager, type PluginManager } from './plugins/manager.ts'
 import { createWorkspacePluginScrubber } from './plugins/workspace-plugin-scrubber.ts'
 
@@ -538,8 +540,11 @@ export const bootstrap = async (): Promise<void> => {
     await ensureCssBuilt({ uiPath, checkStaleness: process.env.NODE_ENV !== 'production' })
   }
   const { createServer } = await import('./api/server.ts')
-  // The AIs in roles, beside the Rooms and their tools; without their key in the environment there are none.
-  const ais = await aisBy(process.env, { host: workspaceHostUrl, home: leitbildHome(), deployment })
+  // The AIs in roles and the conversations with the assistant, beside the Rooms and their tools; each is there only where the environment
+  // says so. What their turns cost goes into one file.
+  const { wrote: cost } = await costsWrittenIn(join(leitbildHome(), 'what-turns-cost.jsonl'), { tell: words => console.log(`[cost] ${words}`) })
+  const given = { host: workspaceHostUrl, home: leitbildHome(), cost, deployment }
+  const beside = [await aisBy(process.env, given), await conversationsBy(process.env, given)].filter(one => one !== undefined)
   createServer({
     registry,
     moduleState,
@@ -548,13 +553,15 @@ export const bootstrap = async (): Promise<void> => {
     diagnostics,
     pluginManager,
     workspaceHostUrl,
-    ...(ais === undefined ? {} : { ais: ais.answers }),
+    beside,
   })
 
   // === Graceful shutdown ===
   const shutdown = async (): Promise<void> => {
     // First of all, so that no role stays taken by an AI that nobody runs.
-    try { await ais?.stop() } catch (err) { console.error('The AIs in roles were not all let go:', err) }
+    for (const stopped of await Promise.allSettled(beside.map(one => one.stop()))) {
+      if (stopped.status === 'rejected') console.error('The AIs in sessions were not all let go:', stopped.reason)
+    }
     console.log('Shutting down, saving snapshots...')
     clearInterval(evictTimer)
     clearInterval(sessionSweepTimer)

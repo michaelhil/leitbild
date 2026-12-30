@@ -54,3 +54,12 @@ export const lateInWords = ({ due, expected }: Stop): string | undefined => {
   return minutes === 0 ? 'on time' : minutes > 0 ? `${minutes} min late` : `${-minutes} min early`
 }
 export const clockAt = (time: number, date: string | undefined, now: number): string => timeInWords(time, date, now).slice(0, -3)
+/** The line for a picture on which a route is begun at a signal: where a track ends, a route can end too, so an end that a route from there leads to is
+ *  given as a signal at stop is, which the picture draws with a ring and lets be pressed. */
+export const withEndsFor = (seen: LineSeen, begin: string): LineSeen => {
+  const leads = new Set(seen.layout.routes.filter(({ from }) => from === begin).map(({ to }) => to)), ends = seen.layout.signals.filter(({ id, kind }) => kind === 'end' && leads.has(id))
+  return {
+    ...seen, layout: { ...seen.layout, signals: seen.layout.signals.map(one => (ends.includes(one) ? { ...one, kind: 'exit' as const } : one)) },
+    view: { ...seen.view, signals: { ...seen.view.signals, ...Object.fromEntries(ends.map(({ id }) => [id, 'stop' as const])) } },
+  }
+}

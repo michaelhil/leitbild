@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "people/proposals/box",
+  "means": "Where a step is proposed. It changes nothing but the cards: a role that may request this and not the cards can propose, and cannot say yes.",
+  "actions": {
+    "propose": {
+      "means": "put a card with one step, which waits for a person's yes",
+      "with": {
+        "title": { "sort": "text", "means": "what it is, in a few words" },
+        "component": { "sort": "name", "means": "the component the step is requested of" },
+        "action": { "sort": "text", "means": "the name of the action, one of those the component offers" },
+        "with": { "sort": "data", "is": {}, "means": "what is sent with the action, as if it were requested directly: a name in it is a full name, or is read from the scenario the component is in" },
+        "why": { "sort": "text", "means": "why this step, and why now" },
+        "watch": { "sort": "text", "means": "what to look at afterwards to see whether it worked; may be left out" }
+      }
+    }
+  }
+}

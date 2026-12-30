@@ -15,7 +15,8 @@
 // Where an engine stands that moves the component, or one the visual names under `shows` as `shown` or `about`, the page says over the
 // panel since when and why: no panel says it itself.
 //
-// Under `shows` the page itself reads one name: `points`, names of components that are pointed at on the map. What a component is
+// Under `shows` the page itself reads two names: `points`, names of components that are pointed at on the map; and `asks`, what waits for an
+// answer of whoever may request `action` (scenario/asks.ts), which stands above the other panels and is told of where it is not in sight. What a component is
 // called on the page is the `label` under `shows` of its visual `map` or `text`. A panel is a Svelte component with the props below, and reaches the session through them and nothing else.
 
 import type { Answer, Data, Definition, Line, Named, Visual } from '@leitbild/scenario'
