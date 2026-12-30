@@ -10,6 +10,7 @@
     "stone lies": { "sort": "data", "means": "under \"list\", the heaps of loose stone, the heaviest first: for each, \"at\" the \"lon\" and \"lat\" of the middle of its weight, its \"tonnes\", and how \"high\" its stone lies at most over the hard floor, in m. Stone that touches is one heap; less than 0.1 t is not told." }
   },
   "visuals": {
+    "map": { "code": "marks" },
     "3d": { "file": "quarry/places/halden-quarry.json", "checksum": "sha256:434003540e4f81ff54fcf4db697c9af32b1302d76e0198dab14a65231d0ed8e2" },
     "text": { "shows": { "loose": "loose", "stone lies": "stone lies" } }
   }
