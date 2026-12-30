@@ -17,10 +17,10 @@
     .filter(({ alarm }) => alarm.variables?.standing === true || asks(alarm))
     .sort(({ alarm: a }, { alarm: b }) => Number(asks(b)) - Number(asks(a)) || rank(b) - rank(a) || Number(b.variables?.since) - Number(a.variables?.since)))
   const unseen = $derived(open.filter(({ alarm }) => asks(alarm)).length), acknowledgeable = $derived(lists.filter(list => Number(list.variables?.['not acknowledged']) > 0 && may(list.name, 'acknowledge all')))
-  /** How many follow, how many of them nobody has seen, and the worst of them where it presses more than what they follow from: closed, they hide nothing that asks. */
+  /** How many follow, which its engine expects by its own rule, how many of them nobody has seen, and the worst of them where it presses more than what they follow from: closed, they hide nothing that asks. */
   const followersInWords = (one: Open, follow: readonly Open[]): string => {
     const seen = follow.filter(({ alarm }) => asks(alarm)).length, worst = follow.reduce((a, b) => (rank(b.alarm) > rank(a.alarm) ? b : a)).alarm
-    return `${follow.length} ${follow.length === 1 ? 'follows' : 'follow'}${seen > 0 ? `, ${seen} not acknowledged` : ''}${rank(worst) > rank(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
+    return `${follow.length} expected after this${seen > 0 ? `, ${seen} not acknowledged` : ''}${rank(worst) > rank(one.alarm) ? `, the worst: ${String(worst.parameters?.priority)}` : ''}`
   }
 </script>
 
