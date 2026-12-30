@@ -1,9 +1,9 @@
 {
   "form": "definition/1",
   "name": "halden-normal-operation",
-  "means": "Four fictional nuclear units at Halden run at full power on a summer night, and nothing is prepared to happen to them. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the same Norwegian grid as in the scenario where they lose that connection. That grid is heavily loaded: the line from Sylling to Tegneby carries more than it may from the start, and its protection opens it after about nine minutes. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
+  "means": "Four fictional nuclear units at Halden run at full power on a winter night, and nothing is prepared to happen to them. They export about 4.4 GW through one 420 kV switchyard, which three circuits each tie to Hasle and Tegneby, into the Norwegian grid. Norway takes about 20 GW at this hour, and no line carries more than it may: the one that is loaded most, in the far north, stands at about 94 %. After about 15 minutes a rain shower comes over the units from the southwest; it changes neither the plants nor the grid. Walk through the plants and the grid, or cause a fault yourself with the faults of a unit.",
   "at": { "lon": 11.53, "lat": 59.18, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-07-12T04:00:00.000Z" },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T01:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Halden: normal operation" },
     "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Nuclear plant", "Power grid"] },
@@ -11,7 +11,7 @@
       "means": "What to reach in it.",
       "is": [
         "Look at steady operation at full power: the main numbers of each unit, what the four units export, the voltage of the switchyard, and how far the lines to Hasle and Tegneby are loaded.",
-        "Follow the frequency of the grid and its reserves, and see what changes when the overloaded line from Sylling to Tegneby is opened by its protection.",
+        "Follow the frequency of the grid and its reserves, and see which lines are loaded most.",
         "Watch the rain shower cross the plants, and read the weather at the probe on the ground. It changes neither the plants nor the grid.",
         "If you like, cause a fault with the faults of a unit, or open a line of the grid, and follow what comes of it."
       ]
@@ -59,7 +59,7 @@
     "halden-four-unit": {
       "of": "grid/halden",
       "at": { "lon": 11.48, "lat": 59.08 },
-      "parameters": { "label": "Norway grid · Halden connection", "start": "norway.summer-night-low", "automation": "frequency.nordic-2025" }
+      "parameters": { "label": "Norway grid · Halden connection", "start": "norway.winter-weekday-peak", "automation": "frequency.nordic-2025" }
     },
     "halden-shower": {
       "of": "weather/area",
@@ -85,13 +85,13 @@
       "of": "weather/weather",
       "parameters": {
         "grid-resolution": 7,
-        "air-temperature": 288.15,
+        "air-temperature": 278.15,
         "humidity": 0.75,
         "wind": 5,
         "wind-from": 240,
         "visibility": 25000,
         "clouds": 0.4,
-        "ground-temperature": 287.15
+        "ground-temperature": 276.15
       }
     },
     "engine-desk": { "of": "tools/desk" },
@@ -186,7 +186,7 @@
           "parameters": {
             "number": 6,
             "label": "Try a change, and go back",
-            "say": "Under “This session”, give a name and what it is, and press Keep. Then cause a fault with the faults of a unit, and follow what comes of it. If it was the feedwater that you took away: when the procedure FR-H.3 is at its end the feed is shut, and no step opens it again: the levels fall until the low-low signal starts it in full, and all begins anew. So before a level is below about 40 %, press “set position” on Auxiliary Feedwater Valve A to D and set each to 0.2, which is 20 %. Watch the narrow-range levels in the procedure for some minutes: where one still falls, open its valve by 0.05 more; where it rises, close it by as much. If a valve refuses, reset the signal that the refusal names. When you have seen enough, go back to what you kept: the page says what is lost by it. A copy beside this session shows both at once, but four units need much room, and the server may have none for a second session of them."
+            "say": "Under “This session”, give a name and what it is, and press Keep. Then cause a fault with the faults of a unit, and follow what comes of it. If it was the feedwater that you took away: the procedure FR-H.3 shuts the feed while a level is high, and its step 4 opens it again a little, to 20 %. Watch the narrow-range levels for some minutes after that: where one falls below about 40 %, open its valve by 0.05 more with “set position”; where one rises above about 70 %, close it by as much. If a valve refuses, reset the signal that the refusal names. When you have seen enough, go back to what you kept: the page says what is lost by it. A copy beside this session shows both at once, but four units need much room, and the server may have none for a second session of them."
           }
         },
         "explore": {
