@@ -29,7 +29,7 @@ export const suggested = async (run: Run, call: string, action: string, routing:
         units: offered(proposal?.units ?? []), covered: proposal?.covers.covered ?? null, needed: proposal?.covers.needed ?? null, 'still needed': proposal?.remainder ?? [],
         instead: alternatives.map(({ need, units }) => ({ need: need.label, units: offered(units) })), not: whyNot.map(({ unitId, label, reasons }) => ({ name: unitId, label, why: reasons.join('; ') })),
       },
-      told: proposal === null ? 'Nothing is to be sent: what it needs is on its way, or no unit is free that could help.' : `Send ${proposal.units.map(unit => unit.label).join(', ')}: that covers ${proposal.covers.covered} of ${proposal.covers.needed}.`,
+      told: proposal === null ? 'No unit is suggested now: it needs none, what it needs is on its way, or none was found that is free and brings it. You may send one all the same.' : `Send ${proposal.units.map(unit => unit.label).join(', ')}: that covers ${proposal.covers.covered} of ${proposal.covers.needed}.`,
     }
   } catch (fault) { return refusedBy((fault as Error).message) }
 }
