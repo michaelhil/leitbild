@@ -1,7 +1,7 @@
 {
   "form": "definition/1",
   "name": "norway-situation-monitor",
-  "means": "Explore Norway's road cameras as they are now, measured road weather, traffic and roadworks, and MET warning areas. Which cameras and stations there are is read from those who run them, and is no fixed list. Pick a report in the list, or click a mark or a warned area on the map, to read what was measured, when, and what is advised. A camera's picture, and its film as it runs where there is one, stand in its report once you press for them: your browser then gets them from those who run the camera.",
+  "means": "Explore Norway's road cameras as they are now, measured road weather, traffic and roadworks, and MET warning areas. Which cameras and stations there are is read from those who run them, and is no fixed list. Pick a report in the list, or click its mark on the map; a warned area has one as well, to read what was measured, when, and what is advised. A camera's picture, and its film as it runs where there is one, stand in its report once you press for them: your browser then gets them from those who run the camera.",
   "at": { "lon": 13, "lat": 64.5, "up": 0 },
   "session": { "time": 0, "speed": 1 },
   "parameters": {
@@ -61,7 +61,7 @@
           "parameters": {
             "number": 3,
             "label": "Ask an AI",
-            "say": "Change the suggestion as you like and send it. Check the answer against the reports it names. If no AI is in the session, look at the reports yourself and go on. That a camera is listed does not show that its picture was understood.",
+            "say": "The words below are a question for an AI. If one takes part, or you let one in as “Guide” at the top tells, give it these words or your own, and check its answer against the reports it names. If not, look at the reports yourself and go on. That a camera is listed does not show that its picture was understood.",
             "offers": "Summarise the currently available Norway situation observations. Cite original evidence and distinguish expired, scheduled, missing and current coverage."
           }
         },
@@ -86,7 +86,7 @@
           "parameters": {
             "number": 6,
             "label": "Continue exploring",
-            "say": "This guide ends here, and the session runs on. Take in a feed or an area of your own, or keep the session and start another one from it."
+            "say": "This guide ends here, and the session runs on. To come back to what you have now, keep the session under “This session” and start another one from it."
           }
         }
       }
