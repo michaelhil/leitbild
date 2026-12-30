@@ -3,6 +3,9 @@ import type { PanelGiven } from '../panel.ts'
 import { namesFrom } from './shown.ts'
 
 type Held = PanelGiven['held']
+/** How many alarms a list has: those that stand, those whose cause is gone and that nobody has acknowledged, and how many ask for it. */
+export const countInWords = (stand: number, gone: number, unseen: number): string =>
+  `${stand} ${stand === 1 ? 'stands' : 'stand'}${gone > 0 ? `, ${gone} ${gone === 1 ? 'has' : 'have'} gone` : ''}${unseen > 0 ? `; ${unseen} not acknowledged` : ''}`
 /** An alarm of the list with those that follow from it, also through others that follow. */
 export type Folded<T> = { readonly one: T; readonly follow: readonly T[] }
 /** The list with followers under the alarm they follow from, both in the order they had. One whose cause does not stand any more, or is not

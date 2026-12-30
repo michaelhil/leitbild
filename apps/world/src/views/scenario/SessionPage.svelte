@@ -96,7 +96,7 @@
   /** The roles this agent has stand by themselves where the list is long. */
   const FEW = 6, folds = $derived(watches.length > 0 && roles.length > FEW)
   /** Who may set the speed, where this agent may not. */
-  const clock = $derived((void told, speedFrom(watches))), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
+  const clock = $derived((void told, speedFrom(watches))), isSlower = $derived((top?.['runs at'] ?? Infinity) < (top?.speed ?? 0)), setsSpeed = $derived(change?.may.includes('set') === true || clock !== undefined)
   /** An engine would not begin from what was kept: the server tells it to every role. Then no speed is offered, and what is left is to start anew. */
   const goesOn = $derived(top?.['goes on'] !== false)
   $effect(() => { if (!goesOn) untrack(() => { toFront(COLUMN) }) })
@@ -191,9 +191,14 @@
   let pointedLast = ''
   $effect(() => { const now = [...pointed].join(); if (now === pointedLast) return; pointedLast = now; if (now !== '' && sought !== undefined && !pointed.has(sought.name)) sought = undefined })
   $effect(() => { drawn?.spot(onto !== undefined && 'at' in onto ? onto.at : sought?.at) })
-  /** Whatever chose a component, its card is seen: a list may lie far below it. */
+  /** Whatever chose a component, its card is seen: a list may lie far below it. What chose it stays in sight above the card where it stood there, as the buttons of a guide do. */
   let cardAt = $state<HTMLElement>()
-  $effect(() => { void chosen; void tick().then(() => { const top = cardAt?.getBoundingClientRect().top, around = cardAt?.closest('aside')?.getBoundingClientRect(); if (top !== undefined && around !== undefined && (top < around.top || top > around.bottom - 80)) cardAt?.scrollIntoView({ block: 'start' }) }) })
+  /** Of the column, what the clock and the speeds take, which stay at its top. */
+  let headed = $state(0)
+  $effect(() => { void chosen; void tick().then(() => {
+    const column = cardAt?.closest('aside'), top = cardAt?.getBoundingClientRect().top, around = column?.getBoundingClientRect()
+    if (column && top !== undefined && around !== undefined && (top < around.top + headed || top > around.bottom - 80)) column.scrollTop += top - around.top - (top < around.top + headed ? headed + 10 : around.height * 0.45)
+  }) })
 
   /** The change made last, as long as it can be taken back, and what the session said to it. */
   let back = $state.raw<ToRequest>()
@@ -282,8 +287,10 @@
   const sendOut = async (role: string, who: string): Promise<void> => { said = await reach.request(role, 'leave', { who }) }
   const setSpeed = async (speed: number): Promise<void> => {
     // Set from the component for it, it no longer goes on to a time from then on; set at "/", only once the time passes again.
-    if (change?.may.includes('set') && (goal === undefined || clock === undefined)) said = await session.request(change.from, '/', 'set', { session: { speed } })
-    else if (clock !== undefined) said = await reach.request(clock, 'set speed', { speed })
+    const answer = change?.may.includes('set') && (goal === undefined || clock === undefined) ? await session.request(change.from, '/', 'set', { session: { speed } })
+      : clock !== undefined ? await reach.request(clock, 'set speed', { speed }) : undefined
+    // The button that is lit says that it was done.
+    said = answer?.done === false ? answer : undefined
     // A role that does not see the whole is told the speed only when it looks again.
     looks += 1
   }
@@ -370,8 +377,8 @@
 <svelte:window bind:innerWidth={width} />
 
 <div class="page" class:covered={hasBar && place === 'alone' && !folded} style:grid-template-rows={rooms.rows} style:grid-template-columns={rooms.columns} bind:this={page}>
-  <aside hidden={isHidden}>
-    <header>
+  <aside hidden={isHidden} style:scroll-padding-top="{headed}px">
+    <header bind:offsetHeight={headed}>
       {#if watches.length > 0}<strong>{timeInWords(time, top?.date)}</strong>{#if top !== undefined && top.date === undefined}<span class="quiet">time of the session</span>{/if}{/if}
       {#if !goesOn}<span class="quiet">cannot go on</span>
       {:else if setsSpeed}<Speed speed={top?.speed} limit={top?.limits?.speed} sets={setSpeed} />
@@ -381,7 +388,7 @@
     <GoOn spec={goer === undefined ? undefined : definitionOf(all.get(goer), definitions)?.actions?.[GO_ON]} {goal} speed={top?.speed === undefined ? undefined : Math.min(top.speed, top['runs at'] ?? top.speed)} limit={top?.limits?.speed} {time} date={top?.date} sends={goOn} />
     {#if itStands !== undefined}<p>{itStands}</p>
     {:else if top !== undefined && others.length > 0}<p class="quiet">The speed is set from {others.map(({ name, label }) => (label === name ? name : `“${label}” (${name})`)).join(' or ')}.</p>{/if}
-    {#if (top?.['runs at'] ?? 0) < (top?.speed ?? 0) && top?.['runs at'] !== undefined}<p class="quiet">It runs at × {top['runs at']}: the engines compute no faster.</p>{/if}
+    {#if isSlower || (goesOn && setsSpeed)}<p class="quiet">{isSlower ? `It runs at × ${top?.['runs at']}: the engines compute no faster.` : '\u00a0'}</p>{/if}
     {#if watches.length > 0 && ways !== undefined}<GoBack goes={ways} {time} date={top?.date} {undoes} does={change?.may.includes('set') ? setBack : undefined} />{/if}{/if}
     {#if broken !== undefined}<p class="wrong" role="alert">Not told anything now: {asSentence(broken)} Your session is written down, and this page goes on by itself in a moment.</p>{/if}
     <AlarmSound {all} {definitions} near={audible(watches, all, definitions)} sounds={(its, isHeld) => { silence = its, isSoundHeld = isHeld }} />
@@ -438,7 +445,7 @@
 <style>
   .page { position: relative; display: grid; height: 100dvh; }
   aside { display: grid; grid-area: 1 / 1 / -1 / 2; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; overflow: auto; padding: 14px 16px; border-right: 1px solid var(--edge); background: var(--panel); }
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+  header { position: sticky; top: -14px; z-index: 1; margin: -14px -16px 0; padding: 14px 16px 8px; background: var(--panel); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; } strong { font-size: 22px; font-variant-numeric: tabular-nums; }
   section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; }
   aside[hidden] { display: none; }
   /* Before anything was ever asked it takes no room, as its panel does not. */

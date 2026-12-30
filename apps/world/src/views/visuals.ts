@@ -52,13 +52,15 @@ const written = (x: number, decimals?: number): string => decimals !== undefined
 export type LonLat = { readonly lon: number; readonly lat: number }
 export const isLonLat = (x: unknown): x is LonLat => typeof x === 'object' && x !== null && typeof (x as LonLat).lon === 'number' && typeof (x as LonLat).lat === 'number'
 /** Data as words, with its unit. `decimals`: after the unit's own rule. What is not set is said so, and never as 0 (forms 3). */
+/** One after the other: after a whole sentence comes the next one, after a word a comma. */
+const listed = (words: readonly string[]): string => words.reduce((all, one) => `${all}${all.endsWith('.') ? '' : ','} ${one}`)
 export const inWords = (data: Data | undefined, unit?: string, decimals?: number): string => {
   if (data === undefined || data === null) return 'not set'
   if (typeof data === 'number') return unit === 'deg' ? `${written(data, decimals)}°` : `${written(asSeen(data, unit), decimals)} ${unit === undefined ? '' : UNITS[unit] ?? unit}`.trim()
   if (typeof data === 'boolean') return data ? 'yes' : 'no'
   if (typeof data === 'string') return data
   if (isLonLat(data)) return `${data.lat.toFixed(4)}° north, ${data.lon.toFixed(4)}° east`
-  if (Array.isArray(data) && data.every(one => typeof one !== 'object' || one === null)) return data.length === 0 ? 'none' : `${data.map(one => inWords(typeof one === 'number' ? asSeen(one, unit) : one as Data, undefined, decimals)).join(', ')}${unit === undefined || UNITS[unit] === '' ? '' : ` ${UNITS[unit] ?? unit}`}`
+  if (Array.isArray(data) && data.every(one => typeof one !== 'object' || one === null)) return data.length === 0 ? 'none' : `${listed(data.map(one => inWords(typeof one === 'number' ? asSeen(one, unit) : one as Data, undefined, decimals)))}${unit === undefined || UNITS[unit] === '' ? '' : ` ${UNITS[unit] ?? unit}`}`
   return JSON.stringify(data)
 }
 

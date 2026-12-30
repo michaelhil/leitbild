@@ -2,7 +2,7 @@
   import { timeInWords } from '@leitbild/scenario'
   import type { Held } from '@leitbild/view'
   import type { PanelGiven } from '../../panel.ts'
-  import { folded } from '../followers.ts'
+  import { countInWords, folded } from '../followers.ts'
   import { namesFrom, partOfIn, togetherWith } from '../shown.ts'
 
   /** Every alarm that the page sees, in one list whatever number of units there are: those that stand or ask for attention, the most pressing
@@ -16,6 +16,7 @@
   const open = $derived(lists.flatMap(list => list.contains.flatMap(name => all.get(name) ?? []).map(alarm => ({ alarm, unit: units.get(list.name) ?? '' })))
     .filter(({ alarm }) => alarm.variables?.standing === true || asks(alarm))
     .sort(({ alarm: a }, { alarm: b }) => Number(asks(b)) - Number(asks(a)) || rank(b) - rank(a) || Number(b.variables?.since) - Number(a.variables?.since)))
+  const gone = $derived(open.filter(({ alarm }) => alarm.variables?.standing !== true).length)
   const unseen = $derived(open.filter(({ alarm }) => asks(alarm)).length), acknowledgeable = $derived(lists.filter(list => Number(list.variables?.['not acknowledged']) > 0 && may(list.name, 'acknowledge all')))
   /** How many follow, which its engine expects by its own rule, how many of them nobody has seen, and the worst of them where it presses more than what they follow from: closed, they hide nothing that asks. */
   const followersInWords = (one: Open, follow: readonly Open[]): string => {
@@ -27,7 +28,7 @@
 {#snippet row({ alarm, unit }: Open)}
   {@const about = namesFrom(alarm, alarm.parameters?.about)[0]}{@const goes = about === undefined ? undefined : toMap?.(about)}
   <span>{typeof alarm.variables?.since === 'number' ? timeInWords(alarm.variables.since, date, time) : 'not set'}</span> {#if several}<span>{unit}</span>{/if} <strong>{alarm.parameters?.label}</strong> <span class="quiet">{alarm.parameters?.priority}{alarm.variables?.standing === true ? '' : ', gone'}</span>{#if alarm.variables?.['came first'] === true}{' '}<b class="first">came first</b>{/if}
-  <p>{alarm.variables?.why}{alarm.parameters?.then ? ` ${String(alarm.parameters.then)}` : ''}</p>
+  <p>{alarm.variables?.why === alarm.parameters?.label ? '' : alarm.variables?.why}{alarm.parameters?.then ? ` ${String(alarm.parameters.then)}` : ''}</p>
   {#if alarm.variables?.['not reset because']}<p class="quiet">Not reset yet: {alarm.variables['not reset because']}</p>{/if}
   <div>
     {#if asks(alarm) && may(alarm.name, 'acknowledge')}<button type="button" onclick={() => request(alarm.name, 'acknowledge')}>Acknowledge</button>{/if}
@@ -40,7 +41,7 @@
 <h2>Alarms</h2>
 {#if open.length === 0}<p class="quiet">None stands.</p>
 {:else}
-  <p class="quiet">{open.length} open, {unseen} not acknowledged</p>
+  <p class="quiet">{countInWords(open.length - gone, gone, unseen)}</p>
   {#if unseen > 1 && acknowledgeable.length > 0}<div><button type="button" onclick={() => { for (const list of acknowledgeable) void request(list.name, 'acknowledge all') }}>Acknowledge all</button></div>{/if}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <ul tabindex="0" aria-label="Open alarms">

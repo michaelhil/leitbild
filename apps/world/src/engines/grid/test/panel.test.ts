@@ -138,9 +138,9 @@ test('a stage of load shedding that has acted is served again and then made read
 test('the part of the alarms counts what its list counts: also one whose cause is gone, until somebody has acknowledged it', () => {
   const alarm = (name: string, standing: boolean, acknowledged: boolean): [string, Held] => [`/g/alarms/${name}`, { name: `/g/alarms/${name}`, contains: [], variables: { standing, acknowledged } } as Held]
   const told = (...alarms: [string, Held][]): string => alarmsInWords(new Map([['/g/alarms', { name: '/g/alarms', contains: alarms.map(([name]) => name) } as Held], ...alarms]), '/g')
-  expect(told(alarm('a', true, false), alarm('b', false, false), alarm('c', true, true), alarm('d', false, true))).toBe('Alarms: 3 open, 2 not acknowledged')
-  expect(told(alarm('c', true, true))).toBe('Alarms: 1 open')
-  expect(told()).toBe('Alarms: 0 open')
+  expect(told(alarm('a', true, false), alarm('b', false, false), alarm('c', true, true), alarm('d', false, true))).toBe('Alarms: 2 stand, 1 has gone; 2 not acknowledged')
+  expect(told(alarm('c', true, true))).toBe('Alarms: 1 stands')
+  expect(told()).toBe('Alarms: 0 stand')
 })
 
 test('the alarms of the grid stand in the list of every engine, without those of the units beside it, and the map goes to what one is about', async () => {
@@ -153,6 +153,6 @@ test('the alarms of the grid stand in the list of every engine, without those of
   const list = { form: 'definition/1', name: 't/alarms#1', means: 'Alarms.', visuals: { panel: { code: 'alarms' } } }, its = { ...seen(all), definitions: new Map([['t/alarms#1', list]]) as never, may: () => true }
   expect([...alarmsAlone(its, '/g/alarms').keys()]).not.toContain('/unit/alarms')
   const words = await wordsOf('AlarmList', { given: { ...its, toMap: (name: string) => (name === '/g/lines/a' ? () => undefined : undefined) } })
-  for (const says of ['1 open, 1 not acknowledged', 'A line carries too much', '112 % of its rating.', 'Acknowledge', 'On the map']) expect(words).toContain(says)
+  for (const says of ['1 stands; 1 not acknowledged', 'A line carries too much', '112 % of its rating.', 'Acknowledge', 'On the map']) expect(words).toContain(says)
   expect(words).not.toContain('A pump stands')
 })
