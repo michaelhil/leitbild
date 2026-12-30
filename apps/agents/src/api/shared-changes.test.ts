@@ -9,7 +9,7 @@ afterEach(() => { if (before === undefined) delete process.env.LEITBILD_SHARED_C
 // Workspace in the URL? Then add it. Is it one for everybody? Then give it
 // changesForEverybody.
 const ONLY_THIS_WORKSPACE = [
-  'POST /rooms/*/engineering', 'PUT /settings', 'POST /providers/*/refresh-models',
+  'POST /rooms/*/engineering', 'POST /providers/*/refresh-models',
   'POST /agents/*/triggers', 'PUT /agents/*/triggers/*', 'DELETE /agents/*/triggers/*',
   'POST /auth', 'POST /bugs', 'POST /bookmarks', 'PUT /bookmarks/*', 'DELETE /bookmarks/*',
   'POST /rooms/*/script/start', 'POST /rooms/*/script/stop', 'POST /rooms/*/script/advance', 'POST /rooms/*/prompt-deck/*/run',

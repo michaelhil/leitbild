@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId, workspaceRoomScopeSchema } from '@leitbild/contracts'
 import { createRoomDirectory } from '../rooms/directory.ts'
-import { createWorkspaceSettings } from '../workspaces/settings.ts'
 import { createBookmarkStore } from '../workspaces/bookmark-store.ts'
 import { createTeam } from '../../agents/team.ts'
 import { workspaceModulePaths } from '../paths.ts'
@@ -15,7 +14,7 @@ let root: string | undefined
 afterEach(async () => { if (root !== undefined) await rm(root, { recursive: true, force: true }); root = undefined })
 
 const fixture = () => {
-  const state = { rooms: createRoomDirectory(), team: createTeam(), settings: createWorkspaceSettings(), bookmarks: createBookmarkStore() }
+  const state = { rooms: createRoomDirectory(), team: createTeam(), bookmarks: createBookmarkStore() }
   const room = state.rooms.createRoom({ name: 'Ordinary', createdBy: 'human' })
   room.post({ senderId: 'human', type: 'chat', content: 'Retain ordinary history' })
   return { state, room, snapshots: serializeModuleSnapshots(state) }
@@ -35,7 +34,7 @@ test('retired private scope and provenance cannot be created, applied, posted or
   expect(state.rooms.listAllRooms()).toHaveLength(1)
 })
 
-test('unsupported snapshot imports reject before any Room, Agent or settings mutation', async () => {
+test('unsupported snapshot imports reject before any Room or Agent mutation', async () => {
   const { snapshots } = fixture()
   const variants = [
     { ...snapshots, rooms: { ...snapshots.rooms, rooms: [{ ...snapshots.rooms.rooms[0]!, profile: { ...snapshots.rooms.rooms[0]!.profile, scope: retiredScope() } }] } },
@@ -45,7 +44,7 @@ test('unsupported snapshot imports reject before any Room, Agent or settings mut
     { ...snapshots, inspections: { ...snapshots.inspections, rooms: [{ roomId: 'missing', records: [] }] } },
   ]
   for (const variant of variants) {
-    const target = { rooms: createRoomDirectory(), settings: createWorkspaceSettings(), bookmarks: createBookmarkStore(), spawnAIAgent: async () => { throw new Error('must not spawn') } }
+    const target = { rooms: createRoomDirectory(), bookmarks: createBookmarkStore(), spawnAIAgent: async () => { throw new Error('must not spawn') } }
     await expect(restoreWorkspaceModuleSnapshots(target, variant as WorkspaceModuleSnapshots)).rejects.toThrow()
     expect(target.rooms.listAllRooms()).toEqual([])
   }

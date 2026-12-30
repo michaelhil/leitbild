@@ -7,12 +7,12 @@ import { createTeam } from '../../agents/team.ts'
 import { createRoomDirectory } from '../rooms/directory.ts'
 import { workspaceModulePaths } from '../paths.ts'
 import { createBookmarkStore } from '../workspaces/bookmark-store.ts'
-import { createWorkspaceSettings } from '../workspaces/settings.ts'
 import type { Agent, AIAgentConfig } from '../types/agent.ts'
 import { createConversationReadTool } from '../../tools/built-in/conversation-read.ts'
 import { extractToolInteractions } from '../tool-evidence.ts'
 import {
   appendRoomsPendingScrub,
+  committedSnapshotSchema,
   loadWorkspaceModuleSnapshots,
   restoreWorkspaceModuleSnapshots,
   saveWorkspaceModuleSnapshots,
@@ -47,10 +47,9 @@ const fakeAi = (id: string, config: AIAgentConfig): Agent => ({
 
 const runtime = () => {
   const rooms = createRoomDirectory({})
-  const settings = createWorkspaceSettings()
   const bookmarks = createBookmarkStore()
   const team = createTeam()
-  return { rooms, settings, bookmarks, team }
+  return { rooms, bookmarks, team }
 }
 
 describe('Workspace Module snapshots', () => {
@@ -185,6 +184,12 @@ describe('Workspace Module snapshots', () => {
       else process.env.LEITBILD_HOME = priorHome
     }
   })
+  test('texts for all Agents in a file saved earlier hinder nothing, and the next save leaves them out', async () => {
+    const { agents, ...rest } = serializeModuleSnapshots(runtime()), target = runtime()
+    const saved = committedSnapshotSchema.parse({ ...rest, agents: { ...agents, workspacePrompt: 'saved earlier', responseFormat: 'saved earlier' } })
+    await restoreWorkspaceModuleSnapshots({ ...target, spawnAIAgent: async () => undefined }, saved)
+    expect(JSON.stringify(serializeModuleSnapshots(target))).not.toContain('saved earlier')
+  })
   test('reads one committed generation after a partial document publication', async () => {
     temporaryRoot = await mkdtemp(join(tmpdir(), 'module-commit-'))
     const priorHome = process.env.LEITBILD_HOME
@@ -192,11 +197,11 @@ describe('Workspace Module snapshots', () => {
     const originalWrite = Bun.write
     try {
       const paths = workspaceModulePaths(newWorkspaceId())
-      const source = runtime()
-      source.settings.setPrompt('old')
+      let url = 'http://old.test'
+      const source = { ...runtime(), ollamaUrls: { list: () => [url], getCurrent: () => url } }
       source.rooms.createRoom({ name: 'Before', createdBy: 'operator' })
       await saveWorkspaceModuleSnapshots(serializeModuleSnapshots(source), paths)
-      source.settings.setPrompt('new')
+      url = 'http://new.test'
       source.rooms.createRoom({ name: 'After', createdBy: 'operator' })
       Bun.write = (async (...args: Parameters<typeof Bun.write>) => {
         if (String(args[0]).startsWith(`${paths.agents.snapshot}.`)) throw new Error('document publication interrupted')
@@ -204,7 +209,7 @@ describe('Workspace Module snapshots', () => {
       }) as typeof Bun.write
       await expect(saveWorkspaceModuleSnapshots(serializeModuleSnapshots(source), paths)).rejects.toThrow('interrupted')
       const loaded = await loadWorkspaceModuleSnapshots(paths)
-      expect(loaded.agents?.workspacePrompt).toBe('new')
+      expect(loaded.agents?.ollamaUrl).toBe('http://new.test')
       expect(loaded.rooms?.rooms).toHaveLength(2)
       Bun.write = originalWrite
       await saveWorkspaceModuleSnapshots(serializeModuleSnapshots(source), paths)

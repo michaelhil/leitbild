@@ -10,11 +10,10 @@ test('a retry and concurrent flush persist the latest state', async () => {
   const previous = process.env.LEITBILD_HOME
   process.env.LEITBILD_HOME = root
   const paths = workspaceModulePaths('d4106039-0b14-4e34-8f74-f051665bf8c6' as never)
-  let prompt = 'old prompt'
+  let content = 'old'
   const runtime = {
     rooms:{listAllRooms:()=>[],getRoom:()=>undefined},team:{listAgents:()=>[]},
-    bookmarks:{list:()=>[{id:'audit',content:'audit'}]},
-    settings:{getPrompt:()=>prompt,getResponseFormat:()=>''},
+    bookmarks:{list:()=>[{id:'audit',content}]},
   }
   const originalWrite = Bun.write
   let failFirst = true, failed!:()=>void
@@ -30,13 +29,13 @@ test('a retry and concurrent flush persist the latest state', async () => {
     // Flush at once, while the failed save waits out its 250 ms retry backoff:
     // a sleep a loaded machine stretched past the backoff would let the retry
     // finish first and leave no concurrent flush to test.
-    prompt='new prompt'
+    content='new'
     await saver.flush()
-    const afterFlush=(await loadWorkspaceModuleSnapshots(paths)).agents?.workspacePrompt
+    const afterFlush=(await loadWorkspaceModuleSnapshots(paths)).rooms?.bookmarks[0]?.content
     await Bun.sleep(300)
-    const afterRetry=(await loadWorkspaceModuleSnapshots(paths)).agents?.workspacePrompt
-    expect(afterFlush).toBe('new prompt')
-    expect(afterRetry).toBe('new prompt')
+    const afterRetry=(await loadWorkspaceModuleSnapshots(paths)).rooms?.bookmarks[0]?.content
+    expect(afterFlush).toBe('new')
+    expect(afterRetry).toBe('new')
   } finally {
     await saver.dispose();Bun.write=originalWrite
     if(previous===undefined)delete process.env.LEITBILD_HOME;else process.env.LEITBILD_HOME=previous
@@ -51,7 +50,7 @@ test('a save that fails is said so, until one succeeds', async () => {
   const paths = workspaceModulePaths('5a3c1c0e-8f0b-4a53-9a55-0d2f6c1f7b21' as never)
   const runtime = {
     rooms:{listAllRooms:()=>[],getRoom:()=>undefined},team:{listAgents:()=>[]},
-    bookmarks:{list:()=>[]},settings:{getPrompt:()=>'',getResponseFormat:()=>''},
+    bookmarks:{list:()=>[]},
   }
   const originalWrite = Bun.write
   let broken = true

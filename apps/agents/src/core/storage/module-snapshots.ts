@@ -11,7 +11,6 @@ import type { SummaryConfig } from '../types/summary.ts'
 import type { Trigger } from '../triggers/types.ts'
 import type { WorkspaceModulePaths } from '../paths.ts'
 import { asAIAgent } from '../../agents/shared.ts'
-import { DEFAULT_RESPONSE_FORMAT, DEFAULT_WORKSPACE_PROMPT } from '../workspaces/settings.ts'
 import { REASONING_EFFORTS } from '../types/llm.ts'
 
 export const ROOMS_SNAPSHOT_SCHEMA = 3
@@ -60,8 +59,6 @@ export interface AgentsSnapshot {
   readonly schemaVersion: 3
   readonly savedAt: string
   readonly agents: ReadonlyArray<AgentProfileSnapshot>
-  readonly workspacePrompt?: string
-  readonly responseFormat?: string
   readonly ollamaUrls?: ReadonlyArray<string>
   readonly ollamaUrl?: string
 }
@@ -85,10 +82,6 @@ interface SerializableRuntime {
   readonly rooms: {
     readonly listAllRooms: () => ReadonlyArray<RoomProfile>
     readonly getRoom: (idOrName: string) => Room | undefined
-  }
-  readonly settings: {
-    readonly getPrompt: () => string
-    readonly getResponseFormat: () => string
   }
   readonly bookmarks: { readonly list: () => ReadonlyArray<Bookmark> }
   readonly team: { readonly listAgents: () => ReadonlyArray<Agent> }
@@ -341,6 +334,7 @@ const agentsSnapshotSchema = z.object({
   schemaVersion: z.literal(AGENTS_SNAPSHOT_SCHEMA),
   savedAt: z.iso.datetime({ offset: true }),
   agents: z.array(z.object({ id: z.string(), config: agentConfigSchema }).strict()),
+  // A file saved earlier may hold these two texts. Nothing takes them over, and the next save leaves them out.
   workspacePrompt: z.string().optional(),
   responseFormat: z.string().optional(),
   ollamaUrls: z.array(z.string()).optional(),
@@ -401,8 +395,6 @@ export const serializeModuleSnapshots = (runtime: SerializableRuntime): {
   }
 
   const savedAt = new Date().toISOString()
-  const workspacePrompt = runtime.settings.getPrompt()
-  const responseFormat = runtime.settings.getResponseFormat()
   return {
     rooms: roomsSnapshotSchema.parse({
       schemaVersion: ROOMS_SNAPSHOT_SCHEMA,
@@ -415,8 +407,6 @@ export const serializeModuleSnapshots = (runtime: SerializableRuntime): {
       schemaVersion: AGENTS_SNAPSHOT_SCHEMA,
       savedAt,
       agents,
-      ...(workspacePrompt !== DEFAULT_WORKSPACE_PROMPT ? { workspacePrompt } : {}),
-      ...(responseFormat !== DEFAULT_RESPONSE_FORMAT ? { responseFormat } : {}),
       ...(runtime.ollamaUrls ? {
         ollamaUrls: runtime.ollamaUrls.list(),
         ollamaUrl: runtime.ollamaUrls.getCurrent(),
@@ -463,8 +453,6 @@ const roomsIsEmpty = (snapshot: RoomsSnapshot): boolean =>
 
 const agentsIsEmpty = (snapshot: AgentsSnapshot): boolean =>
   snapshot.agents.length === 0
-  && snapshot.workspacePrompt === undefined
-  && snapshot.responseFormat === undefined
   && (snapshot.ollamaUrls === undefined || snapshot.ollamaUrls.length === 0)
 
 const inspectionsIsEmpty = (snapshot: GenerationInspectionSnapshot): boolean => snapshot.rooms.length === 0
@@ -535,10 +523,6 @@ export const loadWorkspaceModuleSnapshots = (paths: WorkspaceModulePaths): Promi
 
 interface RestorableRuntime {
   readonly rooms: { readonly restoreRoom: (profile: RoomProfile) => Room }
-  readonly settings: {
-    readonly setPrompt: (prompt: string) => void
-    readonly setResponseFormat: (format: string) => void
-  }
   readonly bookmarks: { readonly restore: (entries: ReadonlyArray<Bookmark>) => void }
   readonly spawnAIAgent: (config: AIAgentConfig, options?: { overrideId?: string }) => Promise<unknown>
   readonly spawnHumanAgent?: (config: { name: string }, send: (message: unknown) => void, options?: { overrideId?: string }) => Promise<unknown>
@@ -601,8 +585,6 @@ export const restoreWorkspaceModuleSnapshots = async (
       for (const url of agents.ollamaUrls) runtime.ollamaUrls.add(url)
       if (agents.ollamaUrl) runtime.ollamaUrls.setCurrent(agents.ollamaUrl)
     }
-    if (agents.workspacePrompt !== undefined) runtime.settings.setPrompt(agents.workspacePrompt)
-    if (agents.responseFormat !== undefined) runtime.settings.setResponseFormat(agents.responseFormat)
   }
 
   if (rooms) {
