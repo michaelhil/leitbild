@@ -67,7 +67,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   }
   await mkdir(join(folder, 'data'), { recursive: true })
   // A start counts nothing here unless a test says so: the memory in use is a number the test sets.
-  const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell }), own = ownProgramsIn(all, () => performance.now() / 1000)
+  const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, measured: {}, empty: 0, together: [], ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell }), own = ownProgramsIn(all, () => performance.now() / 1000)
   // The engines of this app have in a worker what the server gives them: the traffic takes seconds to start.
   const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all)

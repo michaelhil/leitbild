@@ -506,7 +506,7 @@
           "parameters": {
             "number": 1,
             "label": "Judge the 30 minutes",
-            "say": "Calls keep coming for 30 minutes. Whenever you stop, open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all. What is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. Time stands at the start: when you are ready, set Speed at the top to × 1. From the role /instructor the session is also kept, and a copy started to try it otherwise."
+            "say": "Calls keep coming for 30 minutes. Whenever you stop, open “How it went so far” on the desk: it says for each priority how many calls were reached in time, late or not at all. What is to be reached: the most urgent calls within 8 minutes, the car fire at the guest harbour within 4, and the urgent ones within 12. Time stands at the start: when you are ready, set Speed at the top to × 1. To try it otherwise, take the role /instructor and go back to an earlier time. A copy beside this session needs more room than the server has."
           }
         }
       }

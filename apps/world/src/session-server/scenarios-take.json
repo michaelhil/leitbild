@@ -1,0 +1,39 @@
+{
+  "means": "The highest that each scenario brought the server's memory to, in MB over a server with none in it (\"empty\"), alone at 60 times the speed: tools/write-scenarios-take.ts measures and writes it. A scenario counts with that, those that run and the one that starts. \"together\": companies that were measured beside each other, and what the whole server reached with them.",
+  "empty": 136,
+  "takes": {
+    "engineering-grid": 408,
+    "engineering-thermal": 320,
+    "fire-desk": 124,
+    "halden-border": 114,
+    "halden-cold-leg-recirculation": 331,
+    "halden-emergency": 591,
+    "halden-normal-operation": 703,
+    "halden-offsite-power-restoration": 730,
+    "halden-quarry": 127,
+    "horten-moss-ferry": 57,
+    "lfr-01": 248,
+    "lfr-01-start-up-again": 261,
+    "lfr-01-steam-in-the-gas": 260,
+    "lfr-01-third-day": 262,
+    "lfr-01-which-reading-is-right": 253,
+    "nordic-frequency-event": 422,
+    "nordland-corridor-security": 435,
+    "norway-situation-monitor": 161,
+    "nuclear-maintenance-planning": 374,
+    "outage-plan-from-a-draft": 392,
+    "ports-emergency": 393,
+    "supply-run": 85,
+    "two-trains-one-track": 121
+  },
+  "together": [
+    {
+      "scenarios": [
+        "halden-emergency",
+        "ports-emergency"
+      ],
+      "minutes": 20,
+      "reached": 982
+    }
+  ]
+}
