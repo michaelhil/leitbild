@@ -5135,6 +5135,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   machines' own pages follows; whoever is in a machine hears it, everybody near it more faintly. The place a component goes to may say words for whoever
   is near enough. A role that looks from above looks from the south at half a right angle, as in the model's own 3D view, or as many degrees down as the point says (`down`), and not straight down: from
   70 m, by the numbers, a narrow pane had the quarry's tipping place at its very edge and the far side of the heap outside. Agreed with the session that moves the scenarios, which writes the definitions. Its tests ran once, before `down` was added; neither seen nor heard yet.
+- **The way back of a whole release is tested on Windows too** (29 December 2026, on a branch): `tools/deploy-tests/page-release.ts`. Releases go out
+  from the Windows PC since 23 December, where the older test of the switch back cannot run (it needs symbolic links and a shared login), and GitHub's
+  quick check leaves it out. And the page's own test had not been able to start since 28 December: the release tool had come to load the wheel
+  loader's model, which its list of folders lacked. Now it copies every file of the program, has the older test's five cases, and says NOT TESTED
+  when it ends before its first switch. The release tool is unchanged. Each new case was seen to fail with its rule turned off.
 
 ## 2026-12-31 · Each change in a scene's history says when it was made and under which release
 
