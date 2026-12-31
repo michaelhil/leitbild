@@ -103,6 +103,9 @@ test('where the memory is used up no session starts or wakes, those that run go 
   expect((await running.send(person('a'), { do: 'look', session: runs })).done).toBe(true)
   used = SERVER_LIMITS.memory - 1
   expect((await starts('b')).done).toBe(true)
+  // One that wakes takes at least what reading its file takes.
+  expect(await running.send(person('a'), { do: 'look', session: rests })).toEqual(FULL as Answer)
+  used = SERVER_LIMITS.memory - 100_000
   expect((await running.send(person('a'), { do: 'look', session: rests })).done).toBe(true)
 })
 

@@ -1,7 +1,7 @@
 // What a definition says of one property, parameter or variable, and of data sent with an action (5): the spec.
 // And the check of data against it (6), which is used wherever data enters.
 
-import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, checked, dataWithNames, held, isData, isNamed, isNumber, listOf, number,
+import { type Check, type Checked, type Data, type Fault, type Named, type Shape, byName, checked, dataWithNames, held, isData, isNamed, isNumber, keyOf, listOf, number,
   plain, same, shape, text, under, wrong } from './data.ts'
 import { isPart, nameOrVariable } from './names.ts'
 
@@ -48,6 +48,8 @@ export const withIs = (specs: Named<Spec> = {}, said: Named<Data> = {}): { [name
   ({ ...Object.fromEntries(Object.entries(specs).flatMap(([name, { is }]) => (is === undefined ? [] : [[name, is]]))), ...said })
 
 const show = (x: unknown): string => JSON.stringify(x) ?? 'nothing'
+/** Up to so many are gone through for each item; more are laid out once, to be looked up. */
+const FEW = 20
 /** Writes every fault of data that does not fit its spec: its sort, its limits, `one of`; of a list, those of each item. Data with names
  *  are one of these as a whole. Null fits no sort. */
 export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): void => {
@@ -60,9 +62,11 @@ export const fits = (spec: Spec, x: unknown, here: string, faults: Fault[]): voi
     else if (s === 'number' && limits !== undefined && ((item as number) < limits[0] || (item as number) > limits[1]))
       wrong(faults, at, `${show(item)} is outside its limits: it is at least ${limits[0]} and at most ${limits[1]}${unit}`)
   }
+  let words: string | undefined, all: ReadonlySet<unknown> | undefined
+  const isOne = (item: unknown): boolean => (only!.length <= FEW ? only!.some(o => same(o, item)) : (all ??= new Set(only!.map(keyOf))).has(keyOf(item)))
   const one = (s: Sort, item: unknown, at: string): void => {
     ofSort(s, item, at)
-    if (only !== undefined && !only.some(o => same(o, item))) wrong(faults, at, `${show(item)} is none of ${only.map(show).join(', ')}`)
+    if (only !== undefined && !isOne(item)) wrong(faults, at, `${show(item)} is none of ${words ??= only.map(show).join(', ')}`)
   }
   if (says === undefined) wrong(faults, here, 'has no sort to be held to')
   else if (typeof says === 'string') one(says, x, here)

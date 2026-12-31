@@ -65,6 +65,10 @@ export type Given = {
   readonly step?: number
   /** The limits of whoever runs the server (68). A scenario says less and never more. Left out: only what the scenario says holds. */
   readonly limits?: Limits
+  /** How many bytes the lines of the session have together at most, as they are written, those of its logs not counted. Left out: any number. */
+  readonly 'lines have'?: number
+  /** How many signs are written down of what was sent with a request that was refused. Left out: all. */
+  readonly 'a refusal keeps'?: number
   /** Where the lines of the logs of this session lie. Left out: in memory. */
   readonly logs?: LogLines
   /** Called when every engine has started and computed for the first time, before what they then request is carried out: what the session takes is in use by then. */

@@ -10,7 +10,7 @@ import type { RequestSent } from './given.ts'
 import { type CarriedOut, type Inside, comes, letsOthers, whenLeft } from './inside.ts'
 import { kept, newerStands, shownNow } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
-import { addLine, lastLine } from './lines.ts'
+import { addLine, keptOfRefused, lastLine } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, readAgent, scenarioOf } from './names.ts'
@@ -32,8 +32,8 @@ export type Request = Omit<RequestSent, 'open'>
 
 /** `over`: what a `set` of "/" went back over, and up to which line. */
 type Carried = CarriedOut & { readonly over?: Over & { readonly till: number } }
-const isSame = (line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
-  && same(line.with ?? {}, sent.with ?? {}) && line.tried === sent.tried
+const isSame = (on: Inside, line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
+  && (same(line.with ?? {}, sent.with ?? {}) || line.answer?.done === false && same(line.with, keptOfRefused(on, sent.with))) && line.tried === sent.tried
 
 /** Carries out one request, and writes it down with its answer. A request with a name is carried out once (104). */
 export const carry = async (on: Inside, who: Who, sent: Request, isEngine = false): Promise<Answer> => {
@@ -41,12 +41,14 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   if (sent.once !== undefined) {
     const line = lastLine(on.lines, line => line.once === sent.once && line.by === who.agent)
     if (line !== undefined || on.openRequests.has(keyOf(who.agent, sent.once)))
-      return line !== undefined && isSame(line, sent) ? { ...line.answer!, n: line.n, time: line.answer!.time ?? line.time }
+      return line !== undefined && isSame(on, line, sent) ? { ...line.answer!, n: line.n, time: line.answer!.time ?? line.time }
       : no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   }
-  const over = sent.action === 'end' ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on)
+  const isEnd = sent.action === 'end' && isInCharge(on, who.agent), over = isEnd ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on, sent.action)
   if (over !== undefined) return over
-  const time = on.time, done = await carried(on, who, sent)
+  const time = on.time, isFull = tooManyLines(on) !== undefined, done = await carried(on, who, sent)
+  // Past the limit only what was done is written down: else somebody with no role fills with refusals what is left for keeping and leaving.
+  if (isFull && (!done.answer.done || sent.tried === true)) return done.answer
   const line = addLine(on, who.agent, sent, done, time)
   if (done.over !== undefined) on.undone = wentOver(done.over, on.lines, done.over.till, line.n)
   // What engines requested because of an engine's request waits its turn with the rest: whoever carries those out counts them all, also in a
@@ -268,12 +270,13 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     return no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   if (open === undefined && (sent.tried || on.lines.some(line => line.once === sent.once && line.by === who.agent))) return carry(on, who, request)
   comes(on, sent.from, who.agent)
-  const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on) : undefined
+  const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on, sent.action) : undefined
   if (over !== undefined) return over
   const last = !sent.open && open !== undefined && same(open.sent.with ?? {}, sent.with ?? {})
   if (!last) {
     const done = await carried(on, who, request)
     if (open === undefined && (!done.answer.done || until?.aborted)) {
+      if (!done.answer.done && tooManyLines(on) !== undefined) return done.answer
       const { carriedBy: _by, ...how } = done, line = addLine(on, who.agent, latest, how)
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
     }

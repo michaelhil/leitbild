@@ -2,14 +2,14 @@
 
 import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
-import { type Data, type Named, asHeld, inOneText, once, same, saidOf, tidy } from './data.ts'
+import { type Data, type Named, asHeld, firstOf, inOneText, once, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
 import { type Definition, type Refused, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
 import { grow, variableFaults } from './grow.ts'
 import { type Inside, letsOthers, waitsItsTurn } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { cutLogs, lastLine, linesForEngine, next } from './lines.ts'
+import { cutLogs, holdLine, lastLine, linesForEngine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { nearIn, variablesOf } from './near.ts'
 import { type HeldProgram, holdProgram } from './program.ts'
@@ -130,7 +130,7 @@ export const letStand = (on: Inside, name: string, why: string, time = on.time, 
 const notOfSort = ({ name, definition: { variables } }: InCopy, variable: string, x: Data, does: 'gave' | 'writes', program?: HeldProgram): string | undefined => {
   const faults = variableFaults(variables, variable, x, true) ?? [], words = `what it ${does} of ${name} does not fit: `
   if (faults.length === 0) return undefined
-  const not = saidOf(variables, variable) === undefined ? `at: ${faults.map(fault => fault.why).join('; ')}` : inOneText(faults.slice(0, 1))
+  const not = saidOf(variables, variable) === undefined ? `at: ${firstOf(faults, fault => fault.why)}` : inOneText(faults.slice(0, 1))
   program?.tells(words + not)
   return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says, or is none of its "one of"`)
 }
@@ -200,7 +200,7 @@ export const carryLater = (on: Inside): void => {
       if (line === undefined) continue
       // It is refused once; a session that is set back to before that may refuse it again (76).
       on.carriedOut = on.carriedOut.filter(one => one.n !== line.n)
-      on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, ...stamp,
+      holdLine(on, { n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, ...stamp,
         answer: no('engine', why, instead ?? 'Look at the component: asking again helps only when that has changed.') })
     }
     on.waiting.push(...requests.map(request => [engine, request] as const))
