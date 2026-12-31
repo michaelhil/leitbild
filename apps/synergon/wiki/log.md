@@ -5135,3 +5135,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   machines' own pages follows; whoever is in a machine hears it, everybody near it more faintly. The place a component goes to may say words for whoever
   is near enough. A role that looks from above looks from the south at half a right angle, as in the model's own 3D view, or as many degrees down as the point says (`down`), and not straight down: from
   70 m, by the numbers, a narrow pane had the quarry's tipping place at its very edge and the far side of the heap outside. Agreed with the session that moves the scenarios, which writes the definitions. Its tests ran once, before `down` was added; neither seen nor heard yet.
+
+## 2026-12-31 · Each change in a scene's history says when it was made and under which release
+
+- **The server stamps every edit** with its time (UTC) and its own release; the page sends neither. They are a record only: undo, the order of edits
+  and the check of versions do not read them. `history.list` tells them, and the Activity list shows them in the reader's own time.
+- **An older change says "not recorded"**; nothing is worked out for it. Who made a change is not in it: that waits for the design of access.
