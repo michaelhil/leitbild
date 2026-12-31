@@ -6,7 +6,7 @@
 // the chain-walk logic uses the same mapping the agent's catch block uses.
 
 import type { AgentResponseErrorCode } from '../core/types/agent.ts'
-import { isCloudProviderError, isGatewayError, isLLMRequestError, isOllamaError, isPermanent } from '../llm/errors.ts'
+import { isCloudProviderError, isGatewayError, isLLMRequestError, isOllamaError, isPermanent } from './errors.ts'
 
 export interface ClassifiedLLMError {
   readonly code: AgentResponseErrorCode

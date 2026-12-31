@@ -9,6 +9,8 @@ export type Limits = {
   readonly turns: number; readonly 'turns in': number
   /** How long one turn may take, and how many messages it may send in one. */
   readonly thinks: number; readonly sends: number
+  /** How much of what it was told and said before its model is given again, in signs: the newest. */
+  readonly remembers: number
   /** How many lines that woke nobody are held, to be given with the next that does. */
   readonly held: number
   /** After how long with no word from anybody it closes its looks, so that a session left by all others can rest. */
@@ -21,5 +23,5 @@ export type Limits = {
   readonly ofOne: number; readonly inOneSession: number; readonly all: number
 }
 export const LIMITS: Limits = {
-  settles: 1, inARow: 3, turns: 20, 'turns in': 600, thinks: 120, sends: 40, held: 100, quiet: 600, away: 3600, looksAgain: 30, ofOne: 4, inOneSession: 6, all: 40,
+  settles: 1, inARow: 3, turns: 20, 'turns in': 600, thinks: 120, sends: 40, remembers: 200_000, held: 100, quiet: 600, away: 3600, looksAgain: 30, ofOne: 4, inOneSession: 6, all: 40,
 }

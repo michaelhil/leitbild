@@ -46,7 +46,7 @@ import type { ChatRequest, ChatResponse, GenerationBilling, LLMProvider, StreamC
 import type { ProviderRouter, RouterCallOptions } from './router.ts'
 import type { MonitorState } from './provider-monitor.ts'
 import { parsePrefixedModel } from './models/parse-prefix.ts'
-import { isAgentFallbackable as classifyIsAgentFallbackable } from '../agents/error-classify.ts'
+import { isAgentFallbackable as classifyIsAgentFallbackable } from './error-classify.ts'
 import { createLLMRequestError, isAbortError, isRouteRefusal } from './errors.ts'
 
 // === Source tagging — every call site declares its identity ===

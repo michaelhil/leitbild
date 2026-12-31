@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test'
 import { createLLMRequestError, isLLMRequestError, parseRetryAfterMs } from './errors.ts'
-import { classifyLLMError, isAgentFallbackable } from '../agents/error-classify.ts'
+import { classifyLLMError, isAgentFallbackable } from './error-classify.ts'
 
 describe('deterministic request/protocol errors', () => {
   it('retains its message and stays terminal even when prose contains a network-looking word', () => {

@@ -14,7 +14,7 @@ import { CONTEXT_CHECKPOINT_TOOL, contextCheckpointInputSchema, contextCheckpoin
   type WorkingContextArchive, type WorkingContextGroup, type PreparedWorkingContext, type WorkingMessage } from '../core/working-context.ts'
 import type { MessageCause, ToolTraceEntry } from '../core/types/messaging.ts'
 import type { ContextResult, FlushInfo } from './context-builder.ts'
-import { classifyLLMError } from './error-classify.ts'
+import { classifyLLMError } from '../llm/error-classify.ts'
 import { extractFences } from './fence-extract.ts'
 import { parseMapBody, formatMapErrors } from '../core/render-validators/map-schema.ts'
 import { parseViewFenceBody, viewRefFor, VIEW_FENCE_LANGUAGE, trustedEngineeringViewEntry } from '../core/render-validators/view-fence.ts'
