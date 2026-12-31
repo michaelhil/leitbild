@@ -259,7 +259,7 @@
         "number": 4,
         "label": "Open the feed again",
         "does": [
-          "When this is so: ALL affected levels are BELOW 70%, THEN go on. Do not wait until a level is below 40%.",
+          "When this is so: ALL affected levels are BELOW 70%, THEN go on. Do not wait for a lower level.",
           "A. Set the AFW valve of each steam generator with its feed stopped to 20%.",
           "B. AFW flow to each steam generator — ALL AT LEAST 1 kg/s."
         ],
