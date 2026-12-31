@@ -115,6 +115,8 @@ export class Yard {
     const { field: { long, wide, cell, step, heights }, at } = this.earth, [a, b] = inside(at, x, -z), u = a / cell - .5, v = b / cell - .5, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, k = j * long + i; if (i < 0 || j < 0 || i >= long - 1 || j >= wide - 1) return at.z;
     return at.z + step * ((heights[k]! * (1 - s) + heights[k + 1]! * s) * (1 - t) + (heights[k + long]! * (1 - s) + heights[k + long + 1]! * s) * t);
   }
+  /** The yard drawn plainly, for where no graphics card draws, or as it is. */
+  plainly(on: boolean) { this.ground.plainly(on); this.around?.plainly(on); }
   /** Another run in the same yard. */
   begin(run: Run) {
     this.run = run; for (const f of this.fields) f.dispose(); this.put([]); const world = run.world!();

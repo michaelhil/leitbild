@@ -18,21 +18,28 @@ const rough = (x: number, y: number) => noise(x, y) * .52 + noise(x * 2.1 + 7, y
  *  that is kept off, and how far that fades at the edge (1: about a metre). `DARK`: that share under what stands on the ground. */
 export interface Over { at: THREE.Vector4[]; size: THREE.Vector4[] }
 export const DARK = .72;
+/** How finely a tile is read where it is seen low: as gravel() and drive-course.ts make them. */
+const SLANT = 8;
 /** All loose and hard ground, looked at in its own frame: gravel projected from three sides at two sizes, so that nothing stretches on a slope
  *  and no repeat is seen; fines fill the gaps where it is driven flat; what was just dug or pressed is darker. */
 export class Ground {
   private readonly look = gravel(); readonly over: Over = { at: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)), size: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, DARK, 1)) };
   /** From where it is looked at, and what must be seen from there: the middle on the ground, and how far round it. No gravel stands in that line. */ readonly clear = { eye: { value: new THREE.Vector3() }, at: { value: new THREE.Vector4() } };
-  private readonly made: THREE.Material[] = []; private grown?: Course; /** The heights of the field that has kinds. */ private readonly lies = { value: null as THREE.Texture | null };
+  private readonly made: THREE.Material[] = []; /** Those of grass, path and sand. */ private readonly grass: THREE.MeshStandardMaterial[] = []; private grown?: Course; /** The heights of the field that has kinds. */ private readonly lies = { value: null as THREE.Texture | null };
   /** Grass, path and sand: made when the first yard asks for them. */
-  private get course() { return this.grown ??= course({ stones: this.look, over: this.over, clear: this.clear, under: UNDER, high: high(false) }); }
+  private get course() { if (!this.grown) { this.grown = course({ stones: this.look, over: this.over, clear: this.clear, under: UNDER, high: high(false) }); this.slant(this.grown.tiles); } return this.grown; }
+  /** Whether it is drawn plainly: where the processor draws and not a graphics card, reading the tiles is most of the work. */ private plain = false;
+  private slant(tiles: readonly THREE.Texture[]) { const fine = this.plain ? 1 : SLANT; for (const t of tiles) if (t.anisotropy !== fine) { t.anisotropy = fine; t.needsUpdate = true; } }
+  private dress(m: THREE.MeshStandardMaterial) { const { PLAIN: _, ...rest } = m.defines ?? {}; m.defines = this.plain ? { ...rest, PLAIN: "" } : rest; m.needsUpdate = true; return m; }
+  /** Drawn plainly, or as finely as it can be: the same ground, with its tiles read fewer times and less sharply where it is seen low (drive-course.ts, `READS`). */
+  plainly(on: boolean) { if (on === this.plain) return; this.plain = on; this.slant([this.look.colour, this.look.shape, ...this.grown?.tiles ?? []]); for (const m of this.grass) this.dress(m); }
   /** The land beyond a field, grown with grass, its trees and tufts: as far as `far` metres from the middle; `sun`: the way to it. */
   round(lawn: Lawn, far: number, sun: THREE.Vector3) { return this.course.round(lawn, this.lies, far, sun, () => this.meadow()); }
-  meadow(): THREE.MeshStandardMaterial { const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }); m.customProgramCacheKey = () => "yard-meadow"; m.onBeforeCompile = (s) => this.course.paint(s); return m; }
+  meadow(): THREE.MeshStandardMaterial { const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }); m.customProgramCacheKey = () => "yard-meadow"; m.onBeforeCompile = (s) => this.course.paint(s); this.grass.push(m); return this.dress(m); }
   /** `heights`: a field's heights and how fresh they are, a square of `cell` metres for each; `heap`: nothing is drawn where nothing lies; `kinds`: the field, if it says what lies on its squares. */
   material(field?: { heights: THREE.Texture; cell: number; heap: boolean; kinds?: Field | undefined }): THREE.MeshStandardMaterial {
     const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }), kinds = field?.kinds; this.made.push(m);
-    if (field && kinds) { this.lies.value = field.heights; m.customProgramCacheKey = () => "yard-course"; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: field.heights }, cell: { value: field.cell }, clearEye: this.clear.eye, clearAt: this.clear.at }); s.vertexShader = laidOut(s.vertexShader, false, 3); this.course.paint(s, kinds); }; return m; }
+    if (field && kinds) { this.lies.value = field.heights; m.customProgramCacheKey = () => "yard-course"; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: field.heights }, cell: { value: field.cell }, clearEye: this.clear.eye, clearAt: this.clear.at }); s.vertexShader = laidOut(s.vertexShader, false, 3); this.course.paint(s, kinds); }; this.grass.push(m); return this.dress(m); }
     m.customProgramCacheKey = () => "yard" + (field ? field.heap ? "-heap" : "-field" : "");
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { tColour: { value: this.look.colour }, tShape: { value: this.look.shape }, tHigh: { value: field?.heights ?? null }, cell: { value: field?.cell ?? 1 }, overAt: { value: this.over.at }, overSize: { value: this.over.size }, clearEye: this.clear.eye, clearAt: this.clear.at });
@@ -85,6 +92,7 @@ export interface Around {
    *  haze is thinner and the land goes on further the higher one is, as it is seen from a real height. Gives how far has to be drawn. */ rise(up: number, eye: THREE.Vector3): number;
   /** The sun's shadow is drawn round this point, and as far down as the ground. */ shine(at: THREE.Vector3, up: number): void;
   /** The sky shines by so much less, 0 to 1: the eye is under a roof. What the sun lights is the shadows' business. */ dim(by: number): void;
+  /** Drawn plainly, for where no graphics card draws, or as it is: a shadow map of half the length, spruces of the far wood with fewer branches, no tufts far off. */ plainly(on: boolean): void;
   dispose(): void;
 }
 /** Sky, sun and its light, hills with trees round a yard of `wide` metres. `scale`: how much smaller or larger than usual the machine is; a small one has fine parts, and
@@ -96,7 +104,7 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   for (const [k, v] of Object.entries({ turbidity: 5, rayleigh: .62, mieCoefficient: .004, mieDirectionalG: .76, cloudCoverage: .52, cloudDensity: .42, cloudElevation: .55, showSunDisc: 0 })) u[k]!.value = v; u.sunPosition!.value.copy(SUN);
   const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: lawn ? 0x5f6a4b : 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
   const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, thick);
-  const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.setScalar(scale === 1 ? SHARP : 2 * SHARP); box.near = 1; sun.shadow.radius = 2.2;
+  const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera, sharp = scale === 1 ? SHARP : 2 * SHARP; sun.castShadow = true; sun.shadow.mapSize.setScalar(sharp); box.near = 1; sun.shadow.radius = 2.2;
   const above = new THREE.HemisphereLight(0xd5dbe0, lawn ? 0x74795a : 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
   // hills: rings further and further out; the yard is cut out of a wood
   const rnd = chance(5), rings = [...(lawn ? [] : [.5]), .9, 1.5, 2.2, 3.1, 4.2, 5.6, 7.6, 10.4, 14].map((k) => k * wide), n = 144, at: number[] = [], tone: number[] = [], faces: number[] = [];
@@ -105,8 +113,8 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   const hills = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("color", new THREE.Float32BufferAttribute(tone, 3)).setIndex(faces); hills.computeVertexNormals();
   const land = new THREE.Mesh(hills, lawn ? ground.meadow() : new THREE.MeshLambertMaterial({ vertexColors: true })); land.position.y = -.12; land.receiveShadow = !!lawn; scene.add(land);
   // a spruce: tiers of drooping branches, each a star with its own twist, narrower and shorter towards the top
-  const tier = (k: number, n = 6) => { const low = .1 + .76 * k / n, g = new THREE.ConeGeometry(.2 * (1 - k / n) ** .85 + .022, .9 / n + .13, 11, 1, true), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const out = i % 2 ? .62 : 1.12; p.setXYZ(i, p.getX(i) * out, p.getY(i) - (i % 2 ? 0 : .03), p.getZ(i) * out); } return g.rotateY(k * 1.9).translate(0, low + .1, 0); };
-  const tree = mergeGeometries(Array.from({ length: 6 }, (_, k) => tier(k)))!, places: THREE.Matrix4[] = [], o = new THREE.Object3D(); tree.computeVertexNormals();
+  const tier = (k: number, n: number, sides: number) => { const low = .1 + .76 * k / n, g = new THREE.ConeGeometry(.2 * (1 - k / n) ** .85 + .022, .9 / n + .13, sides, 1, true), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const out = i % 2 ? .62 : 1.12; p.setXYZ(i, p.getX(i) * out, p.getY(i) - (i % 2 ? 0 : .03), p.getZ(i) * out); } return g.rotateY(k * 1.9).translate(0, low + .1, 0); };
+  const spruce = (n: number, sides: number) => { const g = mergeGeometries(Array.from({ length: n }, (_, k) => tier(k, n, sides)))!; g.computeVertexNormals(); return g; }, tree = spruce(6, 11), sparse = spruce(4, 7), places: THREE.Matrix4[] = [], o = new THREE.Object3D();
   for (let k = 0; k < 16000 && places.length < 5200; k++) { const a = rnd() * 6.283, r = wide * (2.35 + 8 * rnd() ** 2.1), x = Math.cos(a) * r, z = Math.sin(a) * r; if (rough(x * .012 + 4, z * .012) < .4) continue; const tall = 5 + 9 * rnd() ** .8; o.position.set(x, rise(x, z) - .5, z); o.rotation.y = rnd() * 6; o.scale.set(tall * (.75 + .5 * rnd()), tall, tall * (.75 + .5 * rnd())); o.updateMatrix(); places.push(o.matrix.clone()); }
   const wood = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ color: 0xffffff }), places.length), c = new THREE.Color(); places.forEach((m, i) => { wood.setMatrixAt(i, m); wood.setColorAt(i, c.setHSL(.22 + .1 * rnd(), .13 + .08 * rnd(), .07 + .06 * rnd())); }); wood.frustumCulled = false; scene.add(wood);
   // the hard ground goes on beyond the loose, and other heaps stand on it
@@ -137,7 +145,11 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
       sun.target.position.set(Math.round(at.x / grid) * grid, Math.round(at.y / storey) * storey, Math.round(at.z / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(SUN, 70 * k); sun.target.updateMatrixWorld();
     },
     dim(by) { scene.environmentIntensity = ROUND * (1 - by); above.intensity = ABOVE * (1 - by); },
-    dispose() { grown?.dispose(); round.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, beyond, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); },
+    plainly(on) {
+      const { shadow } = sun, side = on ? sharp / 2 : sharp; wood.geometry = on ? sparse : tree; grown?.plainly(on); if (shadow.mapSize.x === side) return;
+      shadow.mapSize.setScalar(side); shadow.map?.dispose(); shadow.map = null; const r = reach, f = far; reach = 0; fit(r, f);
+    },
+    dispose() { grown?.dispose(); round.dispose(); tree.dispose(); sparse.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, beyond, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); },
   };
 }
 
