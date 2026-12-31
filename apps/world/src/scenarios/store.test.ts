@@ -1,9 +1,9 @@
 import { afterAll, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { type Definition, startSession } from '@leitbild/scenario'
-import { definitionsOnDisk } from './store.ts'
+import { CannotRead, type Definition, startSession } from '@leitbild/scenario'
+import { definitionsOnDisk, ifReadable } from './store.ts'
 
 const root = await mkdtemp(join(tmpdir(), 'definitions-'))
 afterAll(() => rm(root, { recursive: true, force: true }))
@@ -19,7 +19,7 @@ const folders = async (files: Record<string, unknown>) => {
     }
   }
   await writeAll(files)
-  return { writeAll, open: () => definitionsOnDisk(data, [people]) }
+  return { writeAll, data, open: (tell?: (words: string) => void) => definitionsOnDisk(data, [people], tell) }
 }
 const pump = (means = 'A pump.'): Definition => ({ form: 'definition/1', name: 'pwr/pump', means })
 const unit: Definition = { form: 'definition/1', name: 'pwr/unit', means: 'A unit with a pump.', contains: { a: { of: 'pwr/pump' } } }
@@ -96,6 +96,24 @@ test('what is kept gets its numbers, and a number is never given twice', async (
   await store.takeAway('agent/one')
   expect(store.names('agent')).toEqual([])
   expect(await (await open()).write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#5')
+})
+
+test('one file that this release cannot read holds up no other: it is told once, and stays as it is', async () => {
+  const { open, data, writeAll } = await folders({ 'pwr/pump': pump() }), before = await open()
+  for (const name of ['a', 'bad', 'c', 'd']) await before.write(keptBy(`agent/one/${name}`, 'pwr/pump#1'))
+  const file = join(data, 'definitions', 'agent', 'one', 'bad#1.json'), broken = JSON.stringify({ ...keptBy('agent/one/bad#1', 'pwr/pump#1'), later: 1 })
+  await writeFile(file, broken)
+  await writeAll({ 'pwr/pump': pump('Another pump.') })
+  const told: string[] = [], store = await open(words => void told.push(words)), all = store.names('agent')
+  expect(all).toHaveLength(4)
+  for (let i = 0; i < 2; i += 1) expect((await Promise.all(all.map(name => ifReadable(store.read(name))))).map(one => one?.name)).toEqual(['agent/one/a#1', undefined, 'agent/one/c#1', 'agent/one/d#1'])
+  expect(await Promise.resolve(store.read('agent/one/bad')).catch((failure: unknown) => failure)).toBeInstanceOf(CannotRead)
+  // What it names may be named by it alone: that is held for as long as it is there.
+  for (const name of ['a', 'c', 'd']) await store.takeAway(`agent/one/${name}`)
+  for (let i = 0; i < 2; i += 1) await store.clear(0)
+  expect((await store.read('pwr/pump#1'))?.means).toBe('A pump.')
+  expect(told).toEqual([expect.stringContaining(`${file} cannot be read, and is left as it is: `), expect.stringContaining('is cleared away for now')])
+  expect(await readFile(file, 'utf8')).toBe(broken)
 })
 
 test('what was begun from a number is written only where nothing newer stands, also where two are written at once', async () => {

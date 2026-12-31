@@ -1,16 +1,25 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
 import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept } from '@leitbild/scenario'
-import type { DefinitionsHeld } from '../scenarios/store.ts'
+import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import type { WhyNot } from './can-run.ts'
 
-/** The definitions under a name that the agent may see, each read. */
+/** The definitions under a name that the agent may see, each read. One that cannot be read is left out. */
 export const seenBy = async (definitions: DefinitionsHeld, keeper: string, under: string): Promise<Definition[]> => {
-  const read = await Promise.all(definitions.names(under).filter(name => !name.startsWith('session/')).map(name => definitions.read(name)))
+  const read = await Promise.all(definitions.names(under).filter(name => !name.startsWith('session/')).map(name => ifReadable(definitions.read(name))))
   return read.filter(definition => definition !== undefined && isFor(definition, keeper)) as Definition[]
 }
 export const noDefinition = (name: string): Refused =>
   no('name', `There is no definition ${name} for you.`, 'Look at the definitions with no name, or for a word, and take the name from that look.')
+
+/** The one of this name and number, where it is for the agent. Whether one that cannot be read is for others is not known: only whose own it is is told so. */
+export const oneFor = async (definitions: DefinitionsHeld, keeper: string, found: string): Promise<Definition | undefined> => {
+  const one = await (isFor({ name: found }, keeper) ? definitions.read(found) : ifReadable(definitions.read(found)))
+  return one !== undefined && isFor(one, keeper) ? one : undefined
+}
+/** `what`: the definition or the session that was named. */
+export const cannotRead = (what: string): Refused =>
+  no('server', `The ${what} cannot be read by this release of the server.`, 'It stays as it is. Take another, or tell whoever runs the server.')
 
 const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
 /** What a definition itself says it is called where it is shown. */
@@ -29,7 +38,7 @@ const wordsOf = (definition: Definition): string => `${definition.name}\n${defin
 type Whole = { readonly label?: string; readonly tags?: readonly string[]; readonly session?: SessionForm }
 /** What the whole definition says under `session`, its label and its tags: its own, over that of what it is of (7). `session` tells what is meant to be started. */
 const wholeOf = async (definitions: DefinitionsHeld, keeper: string, definition: Definition, above: readonly string[] = []): Promise<Whole> => {
-  const { name, of } = definition, base = of === undefined || above.includes(of) ? undefined : await definitions.read(definitions.find(of) ?? of)
+  const { name, of } = definition, base = of === undefined || above.includes(of) ? undefined : await ifReadable(definitions.read(definitions.find(of) ?? of))
   const below: Whole = base && isFor(base, keeper) ? await wholeOf(definitions, keeper, base, [...above, name]) : {}
   const label = ownLabel(definition) ?? below.label, tags = ownTags(definition) ?? below.tags, session = below.session === undefined ? definition.session : { ...below.session, ...definition.session }
   return { ...(label === undefined ? {} : { label }), ...(tags === undefined ? {} : { tags }), ...(session === undefined ? {} : { session }) }
@@ -46,8 +55,8 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
   // By its number one is told also when it is held only because something kept names it (74): a session that was kept is drawn by it.
   const { name, word } = sent, found = name === undefined ? undefined : definitions.find(name) ?? (name.includes('#') ? name : undefined)
   if (found !== undefined && word === undefined) {
-    const one = await definitions.read(found)
-    if (one === undefined || !isFor(one, keeper)) return noDefinition(name!)
+    const one = await oneFor(definitions, keeper, found)
+    if (one === undefined) return noDefinition(name!)
     // What was kept holds what engines carried: a start and a `take in` have it, and no look tells it (39).
     const seen = one.kept ? await toldKept(definitions, one) : one
     return { done: true, seen, ...(same(seen, one) ? {} : { told: 'What is for an engine alone is left out.' }) }

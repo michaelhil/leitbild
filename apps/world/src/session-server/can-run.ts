@@ -5,7 +5,7 @@
 // Whether a program that is there runs here is found out only when it is started: then its engine stands, and says so.
 
 import { type Definition, type EngineForm, type FileForm, type Use, definitionOver, naming, useOver } from '@leitbild/scenario'
-import type { DefinitionsHeld } from '../scenarios/store.ts'
+import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 
 /** What a definition holds, itself with it: how many components, and each engine once that names another code, program or files than the rest. */
 export type Inside = { readonly components: number; readonly engines: readonly EngineForm[] }
@@ -16,7 +16,7 @@ export const insideOf = (definitions: Pick<DefinitionsHeld, 'read' | 'find'>): I
   const known = new Map<string, Inside>()
   /** With everything of the definitions it is of, and with the number of each name (7, 8). One that is of itself ends there, and does not start. */
   const whole = async (name: string, above: readonly string[] = []): Promise<Definition | undefined> => {
-    const read = above.includes(name) ? undefined : await definitions.read(name), said = read && naming(read, one => (one.includes('#') ? one : definitions.find(one) ?? one))
+    const read = above.includes(name) ? undefined : await ifReadable(definitions.read(name)), said = read && naming(read, one => (one.includes('#') ? one : definitions.find(one) ?? one))
     const base = said?.of === undefined ? undefined : await whole(said.of, [...above, name])
     return base === undefined ? said : definitionOver(base, said!)
   }

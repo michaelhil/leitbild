@@ -21,8 +21,9 @@ const inside = async (reader: Reader, said: Named<Use | null>, of: Named<Use | n
   }
   return Object.fromEntries(out)
 }
+/** The same holds for the whole of it: where what it is of is not there or cannot be read, what its variables are is not told. */
 export const toldKept = async (definitions: Definitions, kept: Definition): Promise<Definition> => {
-  const reader = readerOf(definitions, ''), found = await reader.whole(kept), whole = typeof found === 'object' ? found.definition : kept, hidden = forEngine(whole)
+  const reader = readerOf(definitions, ''), found = await reader.whole(kept), whole = typeof found === 'object' ? found.definition : kept, hidden = typeof found === 'object' ? forEngine(whole) : Object.keys(kept.variables ?? {})
   return tidy<Definition>({
     ...kept, contains: kept.contains && await inside(reader, kept.contains, whole.contains),
     variables: kept.variables && Object.fromEntries(Object.entries(kept.variables).map(([name, { is, ...spec }]) => [name, is === undefined || hidden.includes(name) ? spec : { ...spec, is }])),

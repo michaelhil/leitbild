@@ -16,8 +16,13 @@ export const namesIn = (said: Definition | Use): string[] => { const all: string
 /** Why nothing is written after a number: `newest` stands under the name, since `at`, in milliseconds since 1970, where that is known; or the name never
  *  had that number. */
 export type NotAfter = { readonly newest: string; readonly at?: number } | { readonly never: true }
+/** What `read` fails with where a definition is there and is not as this release reads it. Whoever named it is told so; it stays as it is. */
+export class CannotRead extends Error {
+  constructor(readonly definition: string) { super(`the definition ${definition} cannot be read by this release of the server`) }
+}
 export type Definitions = {
-  /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). */
+  /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). One that is there and
+   *  cannot be read fails with `CannotRead`. */
   read(name: string): Later<Definition | undefined>
   /** Writes a definition under its name: it gets the next number, and its name with that number is given (8).
    *  Only keep, and a session that rests, write (10, 69, 78). How a session rested before goes when it is written again:

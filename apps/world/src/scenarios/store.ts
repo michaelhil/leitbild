@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { type Definition, type Definitions, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -35,6 +35,10 @@ const byPeople = (name: string): boolean => !/^(session|agent)(\/|$)/.test(name)
 /** A session at rest: `session/` and its name, and nothing more. */
 const isSession = (name: string): boolean => /^session\/[^/]+$/.test(name)
 const inOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
+/** What was read, and undefined where this release cannot read it: for a list or a count, which goes on without it. */
+export const ifReadable = async <T>(read: Later<T>): Promise<T | undefined> => {
+  try { return await read } catch (failure) { if (failure instanceof CannotRead) return undefined; throw failure }
+}
 const ifThere = (failure: unknown): undefined => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure }
 
 /** Reads what people wrote, by name. Every fault is told at once, each with its file. */
@@ -56,8 +60,9 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
   return all
 }
 
-/** The store over the data folder of a server and the folders in which people's definitions lie. */
-export const definitionsOnDisk = async (data: string, folders: readonly string[]): Promise<DefinitionsHeld> => {
+/** The store over the data folder of a server and the folders in which people's definitions lie. `tell`: what whoever runs the server should read. A file
+ *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. */
+export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}): Promise<DefinitionsHeld> => {
   const people = await writtenByPeople(folders), numbersFile = join(data, 'numbers.json')
   const last = new Map(Object.entries(JSON.parse(await readFile(numbersFile, 'utf8').catch(ifThere) ?? '{}') as Named<Last>))
   /** The numbers of each name kept that are there, lowest first; and what is held, by name and number. */
@@ -75,7 +80,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
     await mkdir(join(data, where), { recursive: true })
     for await (const path of new Bun.Glob('**/*.json').scan({ cwd: join(data, where) })) {
       const full = path.replaceAll('\\', '/').slice(0, -'.json'.length), name = readDefinitionName(full)
-      if (name?.number === undefined) throw new Error(`${join(data, where, path)} is not named as a definition with its number`)
+      if (name?.number === undefined) { tell(`${join(data, where, path)} is not named as a definition with its number, and is left as it is`); continue }
       if (where === 'held') held.add(full)
       else kept.set(name.name, [...(kept.get(name.name) ?? []), name.number].sort((a, b) => a - b))
     }
@@ -103,10 +108,23 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
 
   const numberNow = (name: string): number | undefined => (byPeople(name) ? (people.has(name) ? last.get(name)!.number : undefined) : kept.get(name)?.at(-1))
   const isNow = (name: string, number: number): boolean => (byPeople(name) ? numberNow(name) === number : kept.get(name)?.includes(number) === true)
+  /** The files that were told to be unreadable; and whether the clearing waits for one of them, which is told once too. */
+  const toldOf = new Set<string>()
+  let isPaused = false
   const readFrom = async (where: Where, full: string): Promise<Definition> => {
-    const checked = checkDefinition(JSON.parse(await readFile(fileOf(where, full), 'utf8')))
-    if (checked.faults !== undefined) throw new Error(`the definition ${full} on this server is refused: ${checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`)
-    return checked.data
+    const file = fileOf(where, full)
+    let why: string
+    try {
+      const checked = checkDefinition(JSON.parse(await readFile(file, 'utf8')))
+      if (checked.faults === undefined) return checked.data
+      why = checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+    } catch (failure) {
+      // Too many files open at once is no fault of this one, and is over in a moment.
+      if (['EMFILE', 'ENFILE'].includes((failure as NodeJS.ErrnoException).code ?? '')) throw failure
+      why = failure instanceof Error ? failure.message : String(failure)
+    }
+    if (!toldOf.has(file)) toldOf.add(file), tell(`${file} cannot be read, and is left as it is: ${why.slice(0, 500).replaceAll(/\p{Cc}+/gu, ' ')}`)
+    throw new CannotRead(full)
   }
   const read = async (name: string): Promise<Definition | undefined> => {
     const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
@@ -190,12 +208,21 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
     },
     clear: seconds => inTurn(async () => {
       const named = new Set<string>()
+      let isAllRead = true
       const follow = async (where: Where, full: string): Promise<void> => {
-        const its = ofItself.get(full), names = its?.names ?? [...new Set(namesIn(await readFrom(where, full)))]
+        const its = ofItself.get(full), read = its?.names === undefined ? await ifReadable(readFrom(where, full)) : undefined, names = its?.names ?? (read && [...new Set(namesIn(read))])
+        if (names === undefined) { isAllRead = false; return }
         if (its !== undefined) its.names = names
         for (const name of names) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
       }
       if (held.size > 0) for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
+      // What one that cannot be read names is not known: until it is read again, or is gone, nothing that is held is cleared away.
+      if (!isAllRead) {
+        if (!isPaused) tell('nothing that was taken away or changed is cleared away for now: a kept file cannot be read, and what it needs is not known. Its name is in this log.')
+        isPaused = true
+        return
+      }
+      isPaused = false
       for (const full of [...held]) {
         const file = fileOf('held', full)
         if (named.has(full) || Date.now() - (await stat(file)).mtimeMs < seconds * 1000) continue

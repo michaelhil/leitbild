@@ -127,7 +127,7 @@ test('a session on disk that cannot be read holds up no other', async () => {
   await place.write(damaged, '{"form": "defin')
   const after = await afterHardEnd()
   expect(await after.send(one, { do: 'look' })).toMatchObject({ seen: [{ name: session }] })
-  expect(after.told).toEqual([expect.stringContaining('the session half cannot be read')])
+  expect(after.told).toEqual([expect.stringMatching(/half#1\.json cannot be read, and is left as it is/)])
   await after.close()
 })
 

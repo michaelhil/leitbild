@@ -5,14 +5,14 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type Seen, type Session, type Use, checkMessage, isFor, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
+  type Refused, type RequestMessage, type Seen, type Session, type Use, CannotRead, checkMessage, isOfItself, keptTime, listedFrom, no, readDefinitionName, startSession,
 } from '@leitbild/scenario'
-import type { DefinitionsHeld } from '../scenarios/store.ts'
+import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import { canRun, insideOf } from './can-run.ts'
 import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { noProgram, oneLine } from './programs.ts'
-import { lookAtDefinitions, noDefinition, seenBy } from './look-at-definitions.ts'
+import { cannotRead, lookAtDefinitions, noDefinition, oneFor, seenBy } from './look-at-definitions.ts'
 import { carefulFigure, measuredAs, whatStartsTake } from './what-a-start-takes.ts'
 
 export type SessionsGiven = {
@@ -117,14 +117,20 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     known.set(name, one)
     return one
   }
+  /** The sessions that this release cannot read. */
+  const unread = new Set<string>()
   for (const full of definitions.names('session')) {
     const name = readDefinitionName(full)!.name.split('/')
     if (name.length !== 2) continue
-    // One that cannot be read holds up no other, and no server: it stays where it is for as long as any that rests.
+    // One that cannot be read holds up no other, and no server. It stays where it is for as long as any that rests.
     try {
       const rested = restedAs((await definitions.read(full))!)
       know(name[1]!).rested = rested
-    } catch (failure) { tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`) }
+    } catch (failure) {
+      unread.add(name[1]!)
+      // Of a file that is not as this release reads it the store has told.
+      if (!(failure instanceof CannotRead)) tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`)
+    }
   }
 
   /** One line for the whole server: a message to a session, a session whose time runs on, and one that works for long and lets others go on, wait in it. One goes on at a
@@ -232,7 +238,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const countedBeside = (one: Known): number => [...known.values()].reduce((sum, other) => sum + (other === one ? 0 : other.counts), 0)
   /** The scenario it counts as: the one that was measured where it is that, or is of it, as what a session kept and one of a person's own are. */
   const countsAs = async (name: string): Promise<string> => {
-    for (let at: string | undefined = name; at !== undefined; at = (await definitions.read(at))?.of) if (Object.hasOwn(limits.measured, measuredAs(at))) return at
+    for (let at: string | undefined = name; at !== undefined; at = (await ifReadable(definitions.read(at)))?.of) if (Object.hasOwn(limits.measured, measuredAs(at))) return at
     return name
   }
   /** Whether exactly these were measured beside each other. */
@@ -337,8 +343,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   }
 
   const start = async (who: Proven, scenario: string): Promise<Answer> => {
-    const found = definitions.find(scenario), definition = found === undefined ? undefined : await definitions.read(found)
-    if (definition === undefined || !isFor(definition, keeperOf(who))) return noDefinition(scenario)
+    const found = definitions.find(scenario), definition = found === undefined ? undefined : await oneFor(definitions, keeperOf(who), found)
+    if (definition === undefined) return noDefinition(scenario)
     const not = await whyNot(found!)
     if (not !== undefined) return no('server', not, 'Start another: a look at the definitions lists the scenarios this server can run.')
     if (known.size >= limits.sessions) return no('limit', `This server holds no more sessions: ${limits.sessions} run or rest.`, 'Go on with one you have, end those you do not need, or tell whoever runs the server.')
@@ -361,6 +367,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   const toSession = async (who: Proven, sent: (LookMessage | RequestMessage) & { readonly session: string }, told?: (answer: Answer) => void, until?: AbortSignal): Promise<Answer> => {
     const one = known.get(sent.session)
+    if (one === undefined && unread.has(sent.session)) return cannotRead(`session ${sent.session}`)
     if (one === undefined) return no('name', `There is no session ${sent.session}.`, 'Look with no "session" to find your sessions.')
     one.busy += 1, one.came = now()
     try {
@@ -400,13 +407,13 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const takeAway = async (who: Proven, name: string): Promise<Answer> => {
     const mine = `agent/${keeperOf(who)}`, found = name.startsWith(`${mine}/`) ? definitions.find(name) : undefined
     if (found === undefined) return no('name', `There is no definition ${name} under your name.`, 'Look with no "session" to see what you kept.')
-    for (const other of definitions.names(mine, true)) if ((await definitions.read(other))?.of === found)
+    for (const other of definitions.names(mine, true)) if ((await ifReadable(definitions.read(other)))?.of === found)
       return no('name', `The definition ${other} under your name is of ${found}.`, `Take ${other} away first, or leave both.`)
     await definitions.takeAway(found)
     return { done: true, told: `The definition ${found} is taken away. It is not brought back.` }
   }
 
-  const send: Sessions['send'] = async (who, message, told, until) => {
+  const answerTo: Sessions['send'] = async (who, message, told, until) => {
     if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
@@ -415,6 +422,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (sent.do === 'start') return start(who, sent.scenario)
     if (!('session' in sent)) return 'action' in sent ? takeAway(who, sent.name) : own(who)
     return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until)
+  }
+
+  /** Whoever names what this release cannot read is told that, and it is no fault of the server. */
+  const send: Sessions['send'] = async (...sent) => {
+    try { return await answerTo(...sent) } catch (failure) { if (failure instanceof CannotRead) return cannotRead(`definition ${failure.definition}`); throw failure }
   }
 
   /** The session that is to be written now: the one that was not for longest, if that is long enough. */
@@ -489,7 +501,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       }
       for (const [name, at] of last) {
         if (known.get(name)?.held !== undefined || Date.now() - at <= limits.restsFor * 1000) continue
-        known.delete(name)
+        known.delete(name), unread.delete(name)
         await definitions.takeAway(`session/${name}`)
       }
       await definitions.clear(limits.restsFor)

@@ -2,7 +2,7 @@
 // And a use laid over what was said before it, which is how a scenario says only what differs (16, 17).
 
 import { type Named, inOneText, saidOf, tidy } from './data.ts'
-import { type Definitions, namesIn, naming } from './definitions.ts'
+import { CannotRead, type Definitions, namesIn, naming } from './definitions.ts'
 import { type Definition, type Use, checkDefinition, usedTwice } from './form.ts'
 import type { Agent } from './given.ts'
 import { plainName, readAgent } from './names.ts'
@@ -63,6 +63,10 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
   // By name with its number: what is written under a number is never written again (8).
   const held = new Map<string, Whole>()
   const read = async (name: string): Promise<Definition | undefined> => held.get(name)?.all[0] ?? await definitions.read(name)
+  /** The definition of this name, or why there is none to go on with. */
+  const found = async (name: string, none: string): Promise<Definition | string> => {
+    try { return await read(name) ?? none } catch (failure) { if (failure instanceof CannotRead) return failure.message; throw failure }
+  }
   const numbered = async <T extends Definition | Use>(said: T): Promise<T> => {
     const now = new Map<string, string>()
     for (const name of namesIn(said)) if (!name.includes('#') && !now.has(name)) now.set(name, await definitions.find(name) ?? name)
@@ -71,15 +75,15 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
   /** `chain`: the definitions, by name and number, that this one was met in. A number of a name may be of an earlier number of it: so is what
    *  is started, changed and kept again. Met twice under one number it has no end. A name written with no number was read as the newest. */
   const make = async (raw: Definition, chain: readonly string[]): Promise<Whole | string> => {
-    const found = held.get(raw.name), own = plainName(raw.name)
-    if (found !== undefined) return found
+    const made = held.get(raw.name), own = plainName(raw.name)
+    if (made !== undefined) return made
     if (chain.includes(raw.name)) return `the definition ${own} is of itself`
     const { faults } = checkDefinition(raw)
     if (faults !== undefined) return `the definition ${raw.name} is not as the form says: ${inOneText(faults)}`
     const said = await numbered(raw)
     if (said.of === undefined) return { definition: said, ofs: [own], all: [said] }
-    const baseSaid = await read(said.of)
-    if (baseSaid === undefined) return `there is no definition ${said.of}, and ${own} is of it`
+    const baseSaid = await found(said.of, `there is no definition ${said.of}, and ${own} is of it`)
+    if (typeof baseSaid === 'string') return baseSaid
     const base = await make(baseSaid, [...chain, raw.name])
     if (typeof base === 'string') return base
     const definition = definitionOver(base.definition, said), twice = usedTwice(definition).map(([, name]) => name)
@@ -89,8 +93,8 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
   return {
     read, numbered,
     whole: async (name, who) => {
-      const said = typeof name === 'string' ? await read(name) : name
-      if (said === undefined) return `there is no definition ${name as string}`
+      const said = typeof name === 'string' ? await found(name, `there is no definition ${name}`) : name
+      if (typeof said === 'string') return said
       const made = await make(said, [])
       if (typeof made === 'string') return made
       if (typeof name === 'string') held.set(said.name, made)

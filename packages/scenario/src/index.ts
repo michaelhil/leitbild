@@ -16,7 +16,7 @@ export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMe
   type TakeAwayMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Program, type Read, type ReadComponent,
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
-export { type Definitions, type NotAfter, definitionsInMemory, namesIn, naming } from './definitions.ts'
+export { CannotRead, type Definitions, type NotAfter, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
 export { toldKept } from './told-kept.ts'
 export { definitionOver, isFor, useOver } from './whole.ts'
