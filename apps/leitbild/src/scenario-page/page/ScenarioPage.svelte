@@ -11,7 +11,7 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, conversations, hearsAway, address, views, norway, showsInside, guide, lettingIn, ask }: {
+  const { messages, conversations, hearsAway, address, views, norway, showsInside, guide, lettingIn, tools, ask }: {
     readonly messages: Messages; readonly address: Address
     /** Where the assistant is asked, also where nobody answers there. */
     readonly conversations: ReturnType<typeof conversationsAt>
@@ -20,6 +20,8 @@
     readonly views: Views
     /** Where another site shows a session in 3D. Undefined: that site may not come here, and nothing is offered. */
     readonly norway: string | undefined
+    /** Where an AI's program finds the messages as tools; undefined: not on this server. */
+    readonly tools: string | undefined
     /** Whether this page can give a frame of that site a proof of the same person: the picture from inside a vehicle is shown only so. */
     readonly showsInside: boolean
     /** Where the guide lies, and where an agent is let in. */
@@ -48,7 +50,7 @@
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
   {:else if at === 'mine'}<AllOfYours {messages} />
   {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} />
-  {:else if at === 'guide'}<Guide {guide} {lettingIn} {ask} />
+  {:else if at === 'guide'}<Guide {guide} {lettingIn} {tools} {ask} />
   {:else}<ScenarioList {messages} />{/if}
   <!-- A session has the whole height of the window. -->
   {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a></footer>{/if}
