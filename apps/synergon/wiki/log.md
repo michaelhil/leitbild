@@ -4550,7 +4550,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **The electric regional train** (Grovberg FREM 200) is a component: a first, plain model of five cars that can be laid on a track one by one, 240 seats, 98 draws. `tools/curve.ts` lays a train's cars in a bend and looks for clashes and gaps at the gangways.
 - **The page of Norway** draws it on a told line when the body names it as its `model`. The driver's handle and the speed needle move with what the page is told, where a model has them. The train is heard: rolling, motors and gears, the brake's air, and a horn on H (`worlds/norway/line-sound.ts`), on or off with M.
-- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles. The names of two makers and two models of real trains are forbidden outside links from now on (`tools/banned.ts`).
+- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles.
 
 ## 2026-12-23 · The people about a ride in Leitbild
 
@@ -5141,3 +5141,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The server stamps every edit** with its time (UTC) and its own release; the page sends neither. They are a record only: undo, the order of edits
   and the check of versions do not read them. `history.list` tells them, and the Activity list shows them in the reader's own time.
 - **An older change says "not recorded"**; nothing is worked out for it. Who made a change is not in it: that waits for the design of access.
+
+## 2026-12-31 · The list of words is read from the machine
+
+- **`tools/banned.ts` reads the listed words** from `private/banned-words.txt` of the main checkout and tells a hit by its line there. A machine
+  without the list fails the check; GitHub says that this part was not checked ([C-15](40-method/checks.md#c-15)).

@@ -359,7 +359,7 @@ IDs are stable. Check names refer to the list printed by `bun run check` (see [.
 - **What happened.** When the session moved to the project folder, the application copied the planning documents, which name the client and its customers, into the project root.
 - **Found by.** The coordinator.
 - **Fix.** Removed from the root; they live under `private/`, which with `work/` is excluded from version control.
-- **Guard.** Check `banned words` scans every file that can be committed, including file names and image bytes (72 files at the time of writing, none found). The words are stored encoded so the check itself does not contain them.
+- **Guard.** Check `banned words` scans every file that can be committed, including file names and image bytes (72 files at the time of writing, none found). The words are read from a private list on the machine, so the check does not contain them.
 - **Status.** Fixed.
 
 <a id="f-27"></a>
@@ -405,10 +405,10 @@ IDs are stable. Check names refer to the list printed by `bun run check` (see [.
 <a id="f-31"></a>
 ### F-31 — The banned-word check failed on two images by chance
 
-- **What happened.** After two documentation images were added, `bun run check` failed: a three-letter device-maker word was "found" in two JPEG files.
+- **What happened.** After two documentation images were added, `bun run check` failed: a short word was "found" in two JPEG files.
 - **Found by.** The check itself, by the coordinator after the interruption.
 - **Cause.** The check scanned raw image bytes for every banned word; a short word occurs by chance in compressed data.
-- **Fix.** Binary files (images, the model, fonts) are scanned only for the never-allowed names (rig maker, customer); text files get the full scan.
+- **Fix.** Binary files (images, the model, fonts) are scanned only for the never-allowed words; text files get the full scan.
 - **Guard.** The comment in `tools/check.ts` explains why. Lesson: a text check run on binary data needs a reason.
 - **Status.** Fixed.
 

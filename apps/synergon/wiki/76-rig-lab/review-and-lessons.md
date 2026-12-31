@@ -58,7 +58,7 @@ agents' working files (the untracked `work/` folder of the checkout the project 
    rig spacing, at the cost of one extra agent-half-hour. Start them together, not one after the other.
 5. **Older photo sets are evidence.** Four of Rig B's photos from November were taken in this room and settled two
    questions (the "jog" in the east wall is a pipe boxing; the TVs' height).
-6. **Banned names reach further than expected:** the photo folder's own name was one. Choose a neutral name at intake
+6. **Names reach further than expected:** look at a photo folder's own name too. Choose a neutral name at intake
    and put it in the brief.
 
 **Rooms**

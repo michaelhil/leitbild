@@ -301,17 +301,18 @@ let distBuilt = false;
 // Two rows: the files of the repository at once (dist/ left out), and dist/ once the run has built it (a run without dist scans the
 // dist/ it finds, as before). The same scan, file for file.
 const bannedWords = async (inDist: boolean) => {
-  // The words are stored encoded so that this file does not contain them. More can be added, one per line, in private/banned-words.txt
-  // of the main checkout. What is scanned is what the program is made of (tools/source.ts): here the whole repository; in one shared
+  // The words are read from the machine (tools/banned.ts): without the list the row fails, and on GitHub, which cannot have it, it says so and
+  // looks at the rest. What is scanned is what the program is made of (tools/source.ts): here the whole repository; in one shared
   // with other programs, this program's folder, the packages it uses and the files that decide the install.
-  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink, privateWordsFile } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
-  const extra = extraWords(ROOT), listed = privateWordsFile(ROOT), place = placeOf(), top = place?.top ?? ROOT;
+  const { namesOf, NOT_CHECKED, outsideLink, readNames, searched, standsAlone, told } = await import("./banned.ts"), title = inDist ? "banned words in dist/" : "banned words";
+  let list: ReturnType<typeof namesOf>;
+  try { list = namesOf(ROOT); } catch (e) { return report(false, title, (e as Error).message); }
+  const words = list ?? readNames(""), unread = list ? "" : `; ${NOT_CHECKED}`, place = placeOf(), top = place?.top ?? ROOT;
   const ofIt = place?.folder ? place.files.map((f) => join(top, f)) : [ROOT];
   const skip = new Set(["private", "work", "node_modules", ".git", ".venv", ".claude"]);
   // .claude/ holds committed agents and Skills, and also a person's own settings and worktrees: only what git would commit is scanned
   const committed = spawnSync("git", ["-C", ROOT, "ls-files", "-co", "--exclude-standard", "--", ".claude"], { encoding: "utf8" }), agentFiles = (committed.status === 0 ? committed.stdout : "").split("\n").filter(Boolean);
   const hits: string[] = []; let files = 0;
-  const allowed = ALLOWED;
   /** The squares of a region file, unpacked, as text; undefined: it is not made as one. */
   const squaresOf = (b: Buffer): string[] | undefined => {
     const HEAD = 10_000, out: string[] = []; if (b.length < HEAD) return undefined; let at = HEAD;
@@ -323,20 +324,19 @@ const bannedWords = async (inDist: boolean) => {
       const p = join(dir, name), rel = relative(p.startsWith(ROOT + "/") ? ROOT : top, p), f = rel.split("/").at(-1)!;
       if (!existsSync(p)) continue;   // deleted and not committed yet
       const st = statSync(p);
-      // Binary files (images, the model, fonts) are scanned for the never-allowed words only: short
-      // device-maker words such as a three-letter one turn up by chance in compressed bytes (a false
-      // positive found on two wiki images on 2026-11-23). Text files get the full scan.
+      // Binary files (images, the model, fonts) are not scanned for the kinds of words that may be short: those turn up by
+      // chance in compressed bytes (a false positive found on two wiki images on 2026-11-23). Text files get the full scan.
       // A region of an edition of the map (.facts, .forest; made by worlds/norway/packs.ts `bind`: a head of 2500 lengths, then as many squares,
       // each squeezed by itself) is such a file as it lies, and holds text: its squares are unpacked and get the full scan. A file with one of
       // these endings that is not made so is a finding.
       const region = /\.(facts|forest)$/i.test(f), binary = region || /\.(jpe?g|png|webp|avif|gif|glb|bin|ktx2|woff2?|ico|pdf)$/i.test(f);
       const scan = (text: string, where: string, isBinary = false) => {
-        const low = text.toLowerCase().split(allowed).join("");
-        for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);
-        for (const w of outsideLink(low, isBinary)) hits.push(`${where}: a modelled machine's real ${/\d/.test(w) ? "model number" : "maker"} outside a source's link`);
+        const low = searched(text, words);
+        for (const l of words.never) if (low.includes(l.word)) hits.push(`${where}: ${told(l)}`);
+        for (const l of outsideLink(low, words, isBinary)) hits.push(`${where}: ${told(l)}, outside a source's link`);
         if (isBinary) return;
         const evidenceOk = /^assets\/[^/]+\/params\/.*\.toml$/.test(rel) || rel.endsWith(".manifest.json");
-        if (!evidenceOk) for (const w of vendors) if (new RegExp(`\\b${w}\\b`).test(low)) hits.push(`${where}: device maker name #${vendors.indexOf(w) + 1} outside a parameter evidence field`);
+        if (!evidenceOk) for (const l of words.whole) if (standsAlone(low, l)) hits.push(`${where}: ${told(l)}, outside a parameter evidence field`);
       };
       scan(names === agentFiles ? rel : f, `${rel} (file name)`);
       if (st.isDirectory()) walk(p);
@@ -358,11 +358,10 @@ const bannedWords = async (inDist: boolean) => {
       const before = files; walk(top, rest); others = files - before;
       for (const f of listed(["ls-files"]).filter((f) => /(^|\/)private\//.test(f))) hits.push(`${f}: a file under a private/ folder is tracked`);
     }
-    const words = extra.length ? `with the ${extra.length} word(s) of ${relative(top, listed)}` : `without a private word list (none at ${listed})`;
-    report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/${others ? `, ${others} of the rest of the repository` : ""}) ${words}, none found`, hits);
+    report(!hits.length, "banned words", hits.length ? `${hits.length} hit(s)${unread}` : `${files} files outside private/, work/ and dist/ scanned (${agentFiles.length} of .claude/${others ? `, ${others} of the rest of the repository` : ""})${list ? `, none of the ${words.never.length + words.whole.length + words.link.length + words.start.length} words of the private list found` : unread}`, hits);
   }
   else if (!existsSync(join(ROOT, "dist"))) report(true, "banned words in dist/", "no dist/");
-  else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned, none found`, hits); }
+  else { walk(join(ROOT, "dist")); report(!hits.length, "banned words in dist/", hits.length ? `${hits.length} hit(s)${unread}` : `${files} files of ${distBuilt ? "the new" : "the existing"} dist/ scanned${unread || ", none found"}`, hits); }
 };
 if (!nested) { row("banned words", { estimate: 12, lane: "first" }, () => bannedWords(false)); row("banned words in dist/", { needs: ["dist"], estimate: 3 }, () => bannedWords(true)); }
 

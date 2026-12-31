@@ -54,7 +54,7 @@ the start rather than after the fact.
 ## Steps
 
 1. **Intake.** The folder held four files but only two pictures: files 1 and 3, and 2 and 4, are byte for byte the same.
-   The site's name is on the repository's list of banned words, so the room is "the rig lab" everywhere.
+   The room has a neutral name, so it is "the rig lab" everywhere.
 2. **Evidence.** Working copies under `private/`; crops per component; which of Rig B's older photos were taken in this
    room (four of eleven were); an inventory sorted into include and omit by the owner's rule.
 3. **Design, in parallel with measuring.** The architect read the scene format (rooms made of parts) and answered, per

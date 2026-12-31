@@ -4,7 +4,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { extraWords, privateWordsFile } from "./banned.ts";
+import { namesOf, privateWordsFile } from "./banned.ts";
 import { mainCheckout, placeOf, sourceCommit, sourceTree, uncommitted } from "./source.ts";
 import { ROOT } from "./timeline.ts";
 
@@ -47,9 +47,9 @@ describe("a repository that holds the program beside another", () => {
   });
   test("a worktree of it finds the program's folder in the main checkout, and the private word list there", () => {
     const top = join(T, "house"), second = join(T, "second/apps/program"); git(top, "worktree", "add", "-q", "--detach", join(T, "second"));
-    expect(mainCheckout(second)).toBe(join(top, "apps/program")); expect(extraWords(second)).toEqual([]);
+    expect(mainCheckout(second)).toBe(join(top, "apps/program")); expect(() => namesOf(second, {})).toThrow("no list of words");
     write(top, { "apps/program/.gitignore": "private/\n", "apps/program/private/banned-words.txt": "# one a line\nSecret Name\n\n" });
-    expect(privateWordsFile(second)).toBe(join(top, "apps/program/private/banned-words.txt")); expect(extraWords(second + "/")).toEqual(["secret name"]);   // read once a program: another spelling of the folder reads it anew
+    expect(privateWordsFile(second)).toBe(join(top, "apps/program/private/banned-words.txt")); expect(namesOf(second, {})!.never).toEqual([{ word: "secret name", line: 2 }]);
   });
   test("the private check compares with the main checkout's private/, and says so where there is none", async () => {
     const { privateCopies } = await import("./dist.ts"), top = join(T, "house"), dist = join(T, "dist");
