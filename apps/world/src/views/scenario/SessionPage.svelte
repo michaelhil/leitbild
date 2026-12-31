@@ -4,7 +4,7 @@
   import { AWAY, type Client, type InSession, type Inside, type Watch, asSentence, mineIn, ofThisProgram, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import Find from '../Find.svelte'
   import type { Reach } from '../panel.ts'
-  import { lineInWords, otherViews, visualOf } from '../visuals.ts'
+  import { lineInWords, otherViews, recordedInWords, visualOf } from '../visuals.ts'
   import { addressAt, addressOf, themeHere } from './address.ts'
   import type { AIs } from './ais.ts'
   import AlarmSound from './AlarmSound.svelte'
@@ -419,7 +419,7 @@
     <!-- What led through it leads nowhere where it cannot go on, and nothing is answered there. -->
     {#if goesOn && order.asks.length > 0}<div class="asking-panels" bind:this={asksAt} tabindex="-1">{#each order.asks as one (one.held.name)}<PanelOf panel={one} reach={reachIn(one)} />{/each}</div>{/if}
     {#each [...(goesOn ? order.leads : []), ...order.roles, ...order.latest] as one (one.held.name)}<div class="its" data-panel={one.held.name}><PanelOf panel={one} reach={reachIn(one)} named={one.held.role !== undefined} enlarge={enlarges(one)} /></div>{/each}
-    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} views={viewsAt(card.name)} {ride} inside={looksOut}>
+    {#if card !== undefined}<div bind:this={cardAt}>{#key card.name}<ComponentCard held={card} {reach} {may} {panel} standsAlready={stands || (panel !== undefined && standsLarge(panel))} opens={its.map(one => ({ words: `${one.open === undefined ? 'Open' : 'Show'} “${one.offer.label}”`, does: () => openIts(one) }))} linesAt={looksAt} releases={top?.releases} views={viewsAt(card.name)} {ride} inside={looksOut}>
       {#snippet changes()}<ChangeIt held={card} definition={definitionOf(card, definitions)} may={action => reach.may(card.name, action)} definitions={() => client.definitions()} middle={shown.length > 0 && drawn !== undefined ? () => drawn?.middle() : undefined}
         request={(action, sent) => changeIt({ component: card.name, action, ...(sent === undefined ? {} : { sent }) })} />{/snippet}
     </ComponentCard>{/key}</div>{/if}
@@ -447,7 +447,7 @@
     {#if watches.length > 0}
       <section aria-label="Written down">
         <h2>Written down</h2>
-        <ol class="lines">{#each written.slice(0, 50) as line (line.n)}<li class:undone={line.undone !== undefined}>{#if line.undone !== undefined}<b>undone</b> {/if}<span class="quiet">{timeInWords(line.time, top?.date, time)}</span> {lineInWords(line, top?.date, time)}</li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
+        <ol class="lines">{#each written.slice(0, 50) as line (line.n)}<li class:undone={line.undone !== undefined}>{#if line.undone !== undefined}<b>undone</b> {/if}<span class="quiet">{timeInWords(line.time, top?.date, time)}</span> {lineInWords(line, top?.date, time)} <small class="quiet">{recordedInWords(line, top?.releases)}</small></li>{:else}<li class="quiet">Nothing yet.</li>{/each}</ol>
       </section>
     {/if}
   </aside>

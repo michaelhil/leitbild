@@ -18,6 +18,7 @@ import { logLinesOnDisk } from './log-lines.ts'
 import { onFiles } from './on-files.ts'
 import { ownProgramsIn } from './own-programs.ts'
 import { programsIn } from './programs.ts'
+import { stampsOf } from './release.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
 import { mapFilesIn } from '../views/map-files.ts'
@@ -48,7 +49,7 @@ process.on('exit', () => { programs.end(); own.end() })
 // With no session held the translated code and what else the runtime keeps to be quick goes too. On a PC a used server so stands at 185 to 235 MB in place of
 // 205 to 290, and the northern grid beside its copy reaches 830 in place of 886; with two processors, as the server has, 872 in place of 923.
 const sessions = await holdSessions({
-  definitions, code, files: filesIn(folders), programs, sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
+  definitions, code, files: filesIn(folders), programs, stamps: await stampsOf(resolve(source, '../../../DEPLOYMENT.json'), tell), sessionLimits: SESSION_LIMITS, limits: SERVER_LIMITS, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
   // For no time at all: whatever has come over the network and is due by now has its turn first, and no thousandth of a second is waited.
   now, memory: async () => process.memoryUsage().rss + await programs.memory() + await own.memory(), collects: isEmpty => { if (isEmpty) Bun.shrink(); Bun.gc(true) }, after: (seconds, does) => { if (seconds === 0) { const next = setImmediate(does); return () => clearImmediate(next) } const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })

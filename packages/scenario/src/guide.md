@@ -58,6 +58,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 - A component's last 20 lines, in a look at it, say who requested what of it, and from which role.
 - For what happened since your last look: send `"since"` with the `n` of your last answer.
 - Lines with an `n` below `first line` of "/" were written before this session.
+- `written at` in a line is when it was written in real time, in UTC. `releases` of "/" says under which release of the server, each from its `first line` on. Where they are missing, it is not known.
 - How a variable ran is written by a log, a component. Look for the word "log". If none writes what you need, take one in and name the variables it writes. Then look at it.
 
 ## Taking back, keeping, another day

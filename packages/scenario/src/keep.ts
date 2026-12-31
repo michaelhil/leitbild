@@ -138,7 +138,8 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
   const written = tidy<Definition>({
     ...await definitionOf(w, sent.as, sent.means), for: sent.for === undefined || sent.for.length === 0 ? undefined : sent.for,
-    session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!), ...(own ? { 'last line': on.count } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
+    session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!), ...(own ? { 'last line': on.count } : {}),
+      ...(how !== 'none' && on.releases.length > 0 ? { releases: on.releases } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
   })
   const { faults } = checkDefinition(written)
   if (faults !== undefined) return no('data', `It cannot be written: ${inOneText(faults)}.`,
@@ -170,6 +171,6 @@ export const atRest = async (on: Inside): Promise<Definition> => {
   const w = await writing(on, 'rests', '/', log => allMarked(on.undone, on.logs.read(log)))
   return tidy<Definition>({
     ...await definitionOf(w, `session/${on.name}`, `The session ${on.name}, at rest.`), written: on.lines.length > 0 ? allMarked(on.undone, on.lines) : undefined,
-    session: { ...on.says, time: on.time, speed: on.speed, 'started by': on.startedBy, 'first line': on.firstLine },
+    session: { ...on.says, time: on.time, speed: on.speed, 'started by': on.startedBy, 'first line': on.firstLine, ...(on.releases.length > 0 ? { releases: on.releases } : {}) },
   })
 }

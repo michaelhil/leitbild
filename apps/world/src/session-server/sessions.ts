@@ -34,6 +34,8 @@ export type SessionsGiven = {
   /** Collects what is held no more, so that `memory` does not count it. It is done when this comes back. `isEmpty`: no session is held, and what the runtime
    *  keeps to be quick may go too: it is made again when one runs. */
   readonly collects: (isEmpty: boolean) => void
+  /** What is written beside each line of a session. Left out: nothing. */
+  readonly stamps?: NonNullable<Given['stamps']>
   /** Told what whoever runs the server should read. */
   readonly tell: (words: string) => void
 }
@@ -316,7 +318,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one), 'has begun': hasBegun,
+      definitions: writingFor(one), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined

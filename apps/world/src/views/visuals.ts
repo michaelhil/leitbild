@@ -1,7 +1,7 @@
 // How a view shows a component is said in its visuals, by the sort of view (109): this reads them, and says data as words.
 // Every view uses it, a page as a text does.
 
-import { type Data, type Definition, type Line, type Spec, type Visual, keptTime, timeInWords } from '@leitbild/scenario'
+import { type Data, type Definition, type Line, type SessionForm, type Spec, type Visual, keptTime, realTimeInWords, timeInWords } from '@leitbild/scenario'
 import { type Held, asSentence } from '@leitbild/view'
 
 /** The visual of a definition for one sort of view. Undefined: the view shows what the component means (110). */
@@ -79,6 +79,12 @@ export const speedSet = ({ component, action, with: sent = {}, answer, tried }: 
   const session = sent.session as { readonly speed?: unknown } | null | undefined
   if (action === 'set speed' && answer?.done === true && !tried && Object.keys(sent).join() === 'speed' && typeof sent.speed === 'number') return sent.speed
   return component === '/' && action === 'set' && answer?.done === true && !tried && Object.keys(sent).join() === 'session' && Object.keys(session ?? {}).join() === 'speed' && typeof session?.speed === 'number' ? session.speed : undefined
+}
+/** When a line was written in real time, and under which release of the server. What is not known is said to be not recorded, and nothing is guessed.
+ *  `releases`: what the session says of them; one from a development machine says no release. */
+export const recordedInWords = (line: Pick<Line, 'n' | 'written at'>, releases: SessionForm['releases'] = []): string => {
+  const at = line['written at'], release = releases.findLast(one => one['first line'] <= line.n)?.release
+  return `${at === undefined ? 'real time not recorded' : realTimeInWords(at)}, ${release === undefined ? 'release not recorded' : `release ${release}`}`
 }
 /** One line as words (62, 67). What an agent sent stands as data; that the session was set back, or its speed set, is said as such (76). `now`: the time it
  *  is, so that a time of another day has its day. */

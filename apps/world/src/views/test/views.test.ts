@@ -10,7 +10,7 @@ import { addressAt, addressOf, readAddress } from '../scenario/address.ts'
 import { evenly } from '../scenario/evenly.ts'
 import { orderOf } from '../scenario/order.ts'
 import { calledIn, linesIn, onMap, opensFrom, panelIn, partOfIn, pointedAt, requestable, roleFor, speedFrom, standing, togetherWith, unheard } from '../scenario/shown.ts'
-import { decimalsOf, inWords, lineInWords, opensInWords, otherViews } from '../visuals.ts'
+import { decimalsOf, inWords, lineInWords, opensInWords, otherViews, recordedInWords } from '../visuals.ts'
 
 const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
@@ -248,6 +248,10 @@ test('words for the time and for a line', () => {
   expect([timeInWords(17 * 3600 + 300, tuesday, 16 * 3600), timeInWords(17 * 3600 + 300, tuesday, 17 * 3600)]).toEqual(['13 Jan 00:05:00', '00:05:00'])
   expect([timeInWords(0, newYear, 7200), timeInWords(7200, newYear, 0), timeInWords(0, newYear, 3599)]).toEqual(['31 Dec 2026 23:00:00', '1 Jan 2027 01:00:00', '23:00:00'])
   expect(timeInWords(3 * day + 5, undefined, 0)).toBe('3 d 00:00:05')
+  // When it was written in real time and under which release is said as far as it is known, and nothing is guessed.
+  const at = '2026-12-31T09:12:05Z', releases = [{ 'first line': 4, release: 'r-1' }, { 'first line': 9 }]
+  expect([recordedInWords({ n: 5, 'written at': at }, releases), recordedInWords({ n: 3, 'written at': at }, releases), recordedInWords({ n: 9, 'written at': at }, releases), recordedInWords({ n: 5 }, releases)]).toEqual([
+    '31 Dec 2026 09:12:05 UTC, release r-1', '31 Dec 2026 09:12:05 UTC, release not recorded', '31 Dec 2026 09:12:05 UTC, release not recorded', 'real time not recorded, release r-1'])
   expect(lineInWords({ n: 1, time: 0, component: '/a', variables: { flow: 12, on: true } })).toBe('/a: flow 12, on yes')
   // A session set back says to when, and not what was sent (76); refused or tried it is as any other line.
   const goes = { n: 9, time: 500, component: '/', by: 'person one', from: '/instructor', action: 'set', with: { of: 'session/ab/time 240' } }, date = '2027-01-12T07:00:00+01:00'

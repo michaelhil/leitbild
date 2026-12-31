@@ -5,10 +5,10 @@
 //
 // No name has a colon, so a line reads one way.
 
-import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type Spec, timeInWords } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Line, type Named, type Refused, type Seen, type SessionForm, type Spec, timeInWords } from '@leitbild/scenario'
 import { type Client, type Held, isLine, namesIn, placeOf, saidBy } from '@leitbild/view'
 import { offOf } from './at-a-glance.ts'
-import { dataOf, decimalsOf, inWords, lineInWords, specOf, visualOf } from './visuals.ts'
+import { dataOf, decimalsOf, inWords, lineInWords, recordedInWords, specOf, visualOf } from './visuals.ts'
 
 export type TextView = {
   /** What is typed, and what the view says to it. */
@@ -47,9 +47,11 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
   const listed = (answer: Answer): string => (answer.done && Array.isArray(answer.seen) ? answer.seen.map(({ name, ...rest }: Named<Data>) => `${String(name)}${Object.keys(rest).length > 0 ? `  ${JSON.stringify(rest)}` : ''}`).join('\n') || 'Nothing.' : saidBy(answer))
 
   /** The day the scenario says, by a look at "/", which every role is answered (58); it may be set anew, so it is asked each time. */
-  const dayFrom = async (role: string): Promise<{ readonly date: string | undefined } | Refused> => {
+  const dayFrom = async (role: string): Promise<Pick<SessionForm, 'releases'> & { readonly date: string | undefined } | Refused> => {
     const answer = await session!.look(role, { component: '/' })
-    return answer.done ? { date: (answer.seen as Seen).session?.date } : answer
+    if (!answer.done) return answer
+    const { date, releases = [] } = (answer.seen as Seen).session ?? {}
+    return { date, releases }
   }
 
   const enter = async (typed: string): Promise<string> => {
@@ -86,7 +88,7 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
       const day = await dayFrom(from), now = answer.time ?? 0
       if ('done' in day) return saidBy(day)
       if (rest === '') return `Time ${timeInWords(now, day.date)}. You see: ${namesIn(answer).join(', ')}`
-      const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line, day.date, now)}`)
+      const seen = answer.seen as Seen, lines = (answer.written ?? []).map(line => `  ${line.n}  ${lineInWords(line, day.date, now)} (${recordedInWords(line, day.releases)})`)
       return [`Time ${timeInWords(now, day.date)}.`, componentInText(seen, seen.of === undefined ? undefined : await client.definition(seen.of), day.date, now), ...(lines.length > 0 ? ['  written down:', ...lines] : []), ...(answer.faults ?? []).map(fault => `  ${fault.component}: ${fault.why}`)].join('\n')
     }
     if (word === 'lines') {
@@ -99,7 +101,7 @@ export const createTextView = (client: Client, begin: { readonly session?: strin
       if (told !== undefined && !goesOn) { told = undefined; return `The session went on from an earlier time. Its lines again:\n${await enter('lines')}` }
       const lines = (answer.written ?? []).slice(told === undefined ? 0 : 1)
       told = lines.at(-1) ?? told
-      return lines.map(line => `${line.n}  ${timeInWords(line.time, day.date, answer.time)}  ${line.undone === undefined ? '' : 'undone  '}${lineInWords(line, day.date, answer.time)}`).join('\n') || 'Nothing since.'
+      return lines.map(line => `${line.n}  ${timeInWords(line.time, day.date, answer.time)}  ${line.undone === undefined ? '' : 'undone  '}${lineInWords(line, day.date, answer.time)} (${recordedInWords(line, day.releases)})`).join('\n') || 'Nothing since.'
     }
     if (component === undefined || action === '') return `Not understood: ${quoted(typed)}.\n${HELP}`
     let sent: Named<Data> | undefined

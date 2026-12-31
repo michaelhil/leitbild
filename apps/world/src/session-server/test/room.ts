@@ -54,8 +54,8 @@ const slow = `export const engine = () => ({ compute: async (to, read) => {
 
 /** The folder in which the engines and the scenarios of this app lie. */
 export const REAL = join(import.meta.dir, '../..')
-/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie, and `asks`, what says their memory in place of the system. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
-export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3]) => {
+/** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie, and `asks`, what says their memory in place of the system. `release`: the name of the release it says it runs from. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
+export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3], release: string | undefined = 'try-1') => {
   let real = 0, most = Infinity
   const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], collected: number[] = [], wasEmpty: boolean[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
@@ -72,7 +72,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code))
   const held = programsIn(programs, tell, all, asks)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
+    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, stamps: { now: () => `${new Date().toISOString().slice(0, 19)}Z`, ...(release === undefined ? {} : { release }) }, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })

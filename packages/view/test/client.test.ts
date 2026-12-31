@@ -1,8 +1,8 @@
 // What the client does by itself, with the way to the server in the test's hand: it holds a look, applies what differs, opens a
 // broken look again, sends again what did not get through.
 import { expect, test } from 'bun:test'
-import type { Answer, Message } from '@leitbild/scenario'
-import { type Told, type Transport, type Watch, createClient, namesIn, saidBy } from '../src/index.ts'
+import type { Answer, Line, Message } from '@leitbild/scenario'
+import { type Told, type Transport, type Watch, createClient, isLine, namesIn, saidBy } from '../src/index.ts'
 
 let names = 0
 const clientOver = (transport: Transport) => createClient({ transport, wait: async () => undefined, newName: () => `name-${++names}` })
@@ -16,6 +16,11 @@ const byHand = (answers: (message: Message) => Answer | Error) => {
   return { sent, open, client: clientOver(transport) }
 }
 const settle = (): Promise<void> => new Promise(done => setTimeout(done, 0))
+
+test('a line is the same one whenever it was written in real time, and whether or not it counts now', () => {
+  const line: Line = { n: 3, time: 2, component: '/a', variables: { on: true }, 'written at': '2026-12-31T09:12:05Z' }, { 'written at': _at, ...old } = line
+  expect([isLine(line, old), isLine(line, { ...line, 'written at': '2026-12-31T09:12:09Z', undone: 7 }), isLine(line, { ...line, variables: { on: false } })]).toEqual([true, true, false])
+})
 
 test('a broken look is opened again from the first line that is held, and the view is told what came meanwhile', async () => {
   const { open, client } = byHand(() => ({ done: true, seen: [{ name: '/a' }, { name: '/a/b' }], n: 1, time: 0 })), told: Told[] = [], line4 = { n: 4, time: 2, component: '/a', variables: { on: false } }

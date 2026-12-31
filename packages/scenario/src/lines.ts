@@ -2,13 +2,13 @@
 
 import type { InCopy } from './copy.ts'
 import { firstPlace, saidOf, tidy } from './data.ts'
-import type { Line } from './form.ts'
-import type { RequestSent } from './given.ts'
+import type { Line, UnderRelease } from './form.ts'
+import type { Given, RequestSent } from './given.ts'
 import type { CarriedOut, Heard, Inside } from './inside.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { type Sees, fullNames, lineTold } from './rights.ts'
 import { withIs } from './spec.ts'
-import { marked, thatCount, undoneBy } from './undone.ts'
+import { listed, marked, thatCount, undoneBy } from './undone.ts'
 
 /** Where the lines of the logs of one session lie: a port, so that a server can hold them outside memory. Lines are only added at
  *  the end and cut from the front. */
@@ -65,6 +65,28 @@ export const lastLine = (lines: readonly Line[], is: (line: Line) => boolean): L
   for (let i = lines.length - 1; i >= 0; i -= 1) if (is(lines[i]!)) return lines[i]
   return undefined
 }
+/** From the line `first` on they are written under this release: what was said so far, and that where it is another. A server that does not know its own
+ *  says so too, where another was named before. */
+export const releasesFrom = (before: readonly UnderRelease[], first: number, stamps: Given['stamps']): readonly UnderRelease[] => {
+  if (stamps === undefined) return before
+  const stay = before.filter(one => one['first line'] < first)
+  return stay.at(-1)?.release === stamps.release ? stay : [...stay, tidy<UnderRelease>({ 'first line': first, release: stamps.release })]
+}
+const bare = new WeakMap<Line, Line>()
+/** A line as an engine reads it: with no word of the real time. The same line is the same one each time it is read. */
+const withNoStamp = (line: Line): Line => {
+  if (line['written at'] === undefined) return line
+  const has = bare.get(line)
+  if (has !== undefined) return has
+  const { 'written at': _at, ...rest } = line
+  bare.set(line, rest)
+  return rest
+}
+/** The lines of a log that count, as its engine reads them: each only when it is asked for. */
+export const linesForEngine = (on: Inside, engine: string): readonly Line[] => {
+  const lines = thatCount(on.undone, on.logs.read(engine))
+  return lines.length === 0 ? lines : listed(lines.length, place => withNoStamp(lines[place]!))
+}
 export const next = (on: Inside): number => (on.count += 1)
 /** The lines of logs count against what the session holds: at the limit the oldest of them go, and never the session's own (68). */
 export const cutLogs = (on: Inside): void => {
@@ -98,7 +120,7 @@ export const chosen = ({ undone, time }: Inside, lines: readonly Line[], how: 'a
  *  request that a link passed on they read of both components. */
 export const addLine = (on: Inside, by: string, sent: RequestSent, { answer, through, request, carriedBy }: CarriedOut, time = on.time): Line => {
   const { component, from, action, once, tried } = sent, specs = saidOf(on.copy.get(component)?.definition.actions, action)?.with
-  const line = tidy<Line>({ n: next(on), time, component, by, from, action, with: sent.with ?? {}, answer, once, tried, through })
+  const line = tidy<Line>({ n: next(on), time, component, by, from, action, with: sent.with ?? {}, answer, once, tried, through, 'written at': on.given.stamps?.now() })
   on.lines.push(line)
   cutLogs(on)
   if (tried) return line

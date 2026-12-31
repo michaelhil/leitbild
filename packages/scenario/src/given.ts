@@ -65,6 +65,9 @@ export type Given = {
   readonly logs?: LogLines
   /** Called when every engine has started and computed for the first time, before what they then request is carried out: what the session takes is in use by then. */
   readonly 'has begun'?: () => void
+  /** What is written beside each line, and beside nothing else: the real time in UTC, in whole seconds, and the name of the release that runs, where it has
+   *  one. No engine is told it, and nothing that is carried out is otherwise because of it. Left out: neither is known, and nothing is said of it. */
+  readonly stamps?: { readonly now: () => string; readonly release?: string }
   /** Left out: an engine is waited for without limit, and the time is taken to run as fast as its speed says. */
   readonly 'real time'?: RealTime
 }

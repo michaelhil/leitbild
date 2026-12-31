@@ -9,7 +9,7 @@ export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf }
 export {
   type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
     type Line, type Link, type Refused, type RoleForm,
-  type Seen, type SeenInside, type SessionForm, type Stands, type Use, type Visual, type WhenLeft,
+  type Seen, type SeenInside, type SessionForm, type Stands, type UnderRelease, type Use, type Visual, type WhenLeft,
   LIMITS, type Limits, type Listed, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
 } from './form.ts'
 export { FORM, type Keep, type Leave, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,

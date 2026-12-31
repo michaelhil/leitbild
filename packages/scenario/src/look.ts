@@ -26,7 +26,7 @@ export const sessionNow = (on: Inside): SessionForm => tidy<SessionForm>({
   'goes on': goesOn(on) ? undefined : false,
   time: on.time, speed: on.speed, date: on.says.date, 'when left': whenLeft(on), 'keep writes': on.says['keep writes'] ?? 'none',
   limits: Object.keys(on.limits).length > 0 ? on.limits : undefined, 'started by': on.startedBy, 'runs at': on.runsAt, 'first line': on.firstLine,
-  'goes back to': timesOf(on, false), 'goes forward to': timesOf(on, true)?.at(-1),
+  'goes back to': timesOf(on, false), 'goes forward to': timesOf(on, true)?.at(-1), releases: on.releases.length > 0 ? on.releases : undefined,
 })
 /** Those who have a role, persons and AIs, and from whom nothing came from it for so many real seconds; an open look comes all the time. */
 const awayFrom = (on: Inside, { name, role }: InCopy): readonly string[] | undefined => {

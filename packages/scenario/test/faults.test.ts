@@ -184,6 +184,7 @@ const refused: readonly (readonly [what: string, read: Checked<unknown>, where: 
   ['leave with who that is no agent', checkSent('leave', { who: 'two' }), 'who', 'not an agent'],
   // 13. visuals
   ['shows that names more than one part', checkVisuals({ text: { shows: { flow: 'unit/flow' } } }), 'text.shows.flow', 'not a name of one part'],
+  ['a real time that is not in UTC', checkWritten([{ n: 1, time: 0, component: '/amb', variables: { along: 1 }, 'written at': '2026-12-31T10:12:05+01:00' }]), '[0].written at', 'not a real time in UTC'],
   ['a sort of view that is no part', checkVisuals({ '3D': { symbol: 'circle' } }), '.', '"3D" is not a name'],
 ]
 

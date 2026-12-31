@@ -4,7 +4,7 @@
 import type { Copy } from './copy.ts'
 import type { Computed, EngineRequest, Requested } from './engine.ts'
 import type { Data, Named } from './data.ts'
-import { type Answer, type Limits, type Line, type SessionForm, type Use, type WhenLeft } from './form.ts'
+import { type Answer, type Limits, type Line, type SessionForm, type UnderRelease, type Use, type WhenLeft } from './form.ts'
 import type { Given, RequestSent, Told } from './given.ts'
 import type { LogLines } from './lines.ts'
 import { readAgent } from './names.ts'
@@ -44,6 +44,8 @@ export type Inside = {
   /** The number of the last line, and of the first this session wrote. */
   count: number; firstLine: number
   lines: Line[]
+  /** Under which release which lines were written, the earliest first. */
+  readonly releases: readonly UnderRelease[]
   /** Which of all lines, those of the logs too, do not count now. */
   undone: Undone
   heard: Heard[]

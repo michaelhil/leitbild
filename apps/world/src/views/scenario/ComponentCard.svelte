@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { type Answer, type Data, type Line, type Named, isIn, timeInWords } from '@leitbild/scenario'
+  import { type Answer, type Data, type Line, type Named, type SessionForm, isIn, timeInWords } from '@leitbild/scenario'
   import { type Held, type Inside, asSentence, saidBy } from '@leitbild/view'
   import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { calledNow, dataOf, decimalsOf, inWords, lineInWords, opensInWords, specOf, visualOf } from '../visuals.ts'
+  import { calledNow, dataOf, decimalsOf, inWords, lineInWords, opensInWords, recordedInWords, specOf, visualOf } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
@@ -12,12 +12,14 @@
   import { type Panel, calledIn, definitionOf } from './shown.ts'
 
   /** One component: what it means, its data as its visual `text` says, its panel, and what of its own may be requested of it. */
-  const { held, reach, may, panel, standsAlready, linesAt, changes, views, ride, inside, opens = [] }: {
+  const { held, reach, may, panel, standsAlready, linesAt, releases, changes, views, ride, inside, opens = [] }: {
     readonly held: Held; readonly reach: Reach; readonly may: readonly string[]
     /** Its panel, if it has one that stands now; `standsAlready`: elsewhere on the page. */
     readonly panel: Panel | undefined; readonly standsAlready: boolean
     /** Its own last lines, which of a log no other look tells (forms 9). */
     readonly linesAt: (component: string) => Promise<Answer>
+    /** What the session says under which release its lines were written. */
+    readonly releases?: SessionForm['releases'] | undefined
     /** The other views that show it, each with its address at this component. */
     readonly views: readonly { readonly name: string; readonly address: string }[]
     /** The picture from inside it, where it is a vehicle, and what has it shown. */
@@ -69,7 +71,7 @@
   <details ontoggle={async event => { if (event.currentTarget.open) lines = await linesAt(held.name) }}>
     <summary>Its last lines</summary>
     {#if lines?.done === false}<p class="wrong">{saidBy(lines)}</p>{/if}
-    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date, reach.time)}</span> {lineInWords(line, reach.date, reach.time)}</li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
+    <ol class="lines">{#each [...own].reverse().filter(line => isIn(line.component, held.name) || line.action === undefined) as line (line.n)}<li><span class="quiet">{timeInWords(line.time, reach.date, reach.time)}</span> {lineInWords(line, reach.date, reach.time)} <small class="quiet">{recordedInWords(line, releases)}</small></li>{:else}<li class="quiet">{lines === undefined ? 'Looking …' : 'None.'}</li>{/each}</ol>
   </details>
 </section>
 

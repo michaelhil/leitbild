@@ -1097,7 +1097,8 @@
     "tried",
     "refuses",
     "undone",
-    "variables"
+    "variables",
+    "written at"
    ]
   },
   {
@@ -1209,7 +1210,8 @@
     "last line",
     "goes back to",
     "goes forward to",
-    "goes on"
+    "goes on",
+    "releases"
    ]
   },
   {

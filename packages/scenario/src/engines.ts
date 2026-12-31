@@ -9,14 +9,13 @@ import type { PartOfFile } from './given.ts'
 import { grow, variableFaults } from './grow.ts'
 import { type Inside, letsOthers, waitsItsTurn } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { cutLogs, lastLine, next } from './lines.ts'
+import { cutLogs, lastLine, linesForEngine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { nearIn, variablesOf } from './near.ts'
 import { type HeldProgram, holdProgram } from './program.ts'
 import { fullNames, hasTaken, rightsOf } from './rights.ts'
 import { type SortOf, sortOf } from './spec.ts'
 import { whereOf } from './where.ts'
-import { thatCount } from './undone.ts'
 
 export const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
@@ -64,7 +63,7 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
       if (to !== undefined && gave.length !== to - (from ?? 0)) throw new Error(`its file "${file}" was not given from ${from ?? 0} to ${to}`)
       return gave
     },
-    get written() { return thatCount(on.undone, on.logs.read(engine)) },
+    get written() { return linesForEngine(on, engine) },
     get requested() {
       const runs = copy.get(engine)?.runs
       if (runs !== undefined) runs.reads = true
@@ -191,8 +190,8 @@ export const give = async (on: Inside, engine: string, gave: Computed): Promise<
 /** What waited until everything was settled: the session makes and numbers the lines of the logs (65), and writes later refusals (100). */
 export const carryLater = (on: Inside): void => {
   for (const { engine, time, gave: { writes = {}, cuts, refuses = [], requests = [] } } of on.later.splice(0)) {
-    const all = Object.entries(asHeld(writes) as Named<Named<Data>>)
-    if (all.length > 0) on.logs.add(engine, all.map(([component, variables]) => ({ n: next(on), time, component, variables })))
+    const all = Object.entries(asHeld(writes) as Named<Named<Data>>), stamp = on.given.stamps === undefined ? {} : { 'written at': on.given.stamps.now() }
+    if (all.length > 0) on.logs.add(engine, all.map(([component, variables]) => ({ n: next(on), time, component, variables, ...stamp })))
     if (cuts !== undefined) on.logs.cut(engine, cuts)
     for (const { component, action, with: sent, from, why, instead } of refuses) {
       const line = lastLine(on.lines, one => (one.through ?? one.component) === component && one.from === from && one.answer?.done === true
@@ -201,7 +200,7 @@ export const carryLater = (on: Inside): void => {
       if (line === undefined) continue
       // It is refused once; a session that is set back to before that may refuse it again (76).
       on.carriedOut = on.carriedOut.filter(one => one.n !== line.n)
-      on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n,
+      on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, ...stamp,
         answer: no('engine', why, instead ?? 'Look at the component: asking again helps only when that has changed.') })
     }
     on.waiting.push(...requests.map(request => [engine, request] as const))

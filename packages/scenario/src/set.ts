@@ -191,7 +191,7 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     const said = await on.reader.whole(itself ?? use.of!, itself ? undefined : doing.who)
     if (typeof said === 'string') return no('name', `${said}.`, 'Look at the definitions you may see.')
     own = said.definition
-    const says = own.session ?? {}, { time: _time, speed: _speed, 'last line': _lastLine, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
+    const says = own.session ?? {}, { time: _time, speed: _speed, 'last line': _lastLine, releases: _releases, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
     if (typeof limits === 'string') return no('limit', `${said.definition.name}: ${limits}.`, 'Mend the definition.')
     on.says = rest, on.limits = limits, on.time = says.time ?? 0
     // Set back, everything is as it was then but the speed: whoever goes back may have slowed down to act, and it stays so.

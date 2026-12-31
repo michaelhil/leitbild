@@ -52,7 +52,7 @@ export const wentOver = ({ was, kept }: Over, lines: readonly Line[], till: numb
 }
 
 /** A list that reads each line when it is asked for: a log may lie on disk, and an engine looks at its first and its last at each step. */
-const listed = (length: number, at: (place: number) => Line): readonly Line[] => {
+export const listed = (length: number, at: (place: number) => Line): readonly Line[] => {
   const isPlace = (name: string | symbol): name is string => typeof name === 'string' && /^\d+$/.test(name)
   return new Proxy<Line[]>([], {
     get: (list, name) => (name === 'length' ? length : !isPlace(name) ? Reflect.get(list, name) : Number(name) < length ? at(Number(name)) : undefined),

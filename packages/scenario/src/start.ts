@@ -9,7 +9,7 @@ import type { Given } from './given.ts'
 import { grow } from './grow.ts'
 import { type Inside, letsOthers } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
-import { cutLogs, logLinesInMemory } from './lines.ts'
+import { cutLogs, logLinesInMemory, releasesFrom } from './lines.ts'
 import { keptTime, plainName } from './names.ts'
 import { nearIn } from './near.ts'
 import { requestsOfEngines } from './request.ts'
@@ -44,13 +44,13 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   for (const [log, written] of grown.written) { logs.add(log, unmarked(written)); count = Math.max(count, written.at(-1)?.n ?? 0) }
   if (lines.length > (limits.lines ?? Infinity) && !rests)
     return refuse('limit', `it brings ${lines.length} lines, and the session holds at most ${limits.lines}`)
-  const { time: _time, speed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, 'last line': _lastLine, ...rest } = says
+  const { time: _time, speed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, 'last line': _lastLine, releases = [], ...rest } = says
   const goesBackTo = (rests ? await given.definitions.names(`session/${given.name}`) : []).flatMap(name => {
     const its = keptTime(name)
     return its === undefined ? [] : [{ name, time: its.time, left: its.time > time, carriedOut: [] }]
   }).sort((a, b) => a.time - b.time)
   const on: Inside = {
-    given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines,
+    given, name: given.name, reader, copy, logs, startedBy, says: rest, limits, time, speed, runsAt: speed, count, firstLine, lines, releases: releasesFrom(releases, count + 1, given.stamps),
       undone: readUndone([...own.written ?? [], ...[...grown.written.values()].flat()]),
       heard: [], carriedOut: [], later: [], goesBackTo, keptAt: time,
     waiting: [], isComputing: false, openLooks: new Set(), openRequests: new Map(), lost: new Map(), real: 0, left: 0, lastFrom: new Map(), sent: new Map(), since: -Infinity,

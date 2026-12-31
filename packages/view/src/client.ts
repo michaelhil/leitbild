@@ -96,8 +96,9 @@ const SENDS = 3
 const LONGEST = 30
 const NONE: Told = { came: [], went: [], changed: [], written: [] }
 const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
-/** Whether both are the same line, also where one of them counts and the other does not. */
-export const isLine = ({ undone: _a, ...one }: Line, { undone: _b, ...other }: Line): boolean => same(one, other)
+/** Whether both are the same line, also where one of them counts and the other does not. When each was written in real time is not looked at: a server that
+ *  ended hard writes the same line again. */
+export const isLine = ({ undone: _a, 'written at': _at, ...one }: Line, { undone: _b, 'written at': _then, ...other }: Line): boolean => same(one, other)
 const words = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure))
 /** The one component a look told, and undefined where it was refused or told a list. */
 export const seenIn = (answer: Answer): Seen | undefined =>
