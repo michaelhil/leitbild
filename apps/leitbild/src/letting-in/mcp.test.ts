@@ -6,6 +6,7 @@ import { guide } from '@leitbild/scenario/guide'
 import { makeKeys } from './make-keys.ts'
 import { MCP, createMcp } from './mcp.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
+import { whoComes } from './visitor.ts'
 
 const keys = await proofKeys((await makeKeys()).signing), came: { who: unknown; message: unknown }[] = []
 const sessions = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: async request => {
@@ -14,7 +15,7 @@ const sessions = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: async reques
   return Response.json(message.word === 'none' ? { done: false, why: 'No.', instead: 'Look.', because: 'name' } : { done: true, told: 'It is so.' })
 } })
 const host = (to: string) => {
-  const passOn = createPassOn({ to, keys }), mcp = createMcp({ checking: keys.checking, sends: passOn.answers })
+  const passOn = createPassOn({ to, keys }), mcp = createMcp({ who: request => whoComes(request, keys.checking, Date.now()), sends: passOn.answers })
   return Bun.serve<OfSocket>({ hostname: '127.0.0.1', port: 0, websocket: passOn.websocket, fetch: (request, server) => mcp(request, server) })
 }
 const site = host(`http://127.0.0.1:${sessions.port}${MESSAGES}`), alone = host('http://127.0.0.1:1/messages')

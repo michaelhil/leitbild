@@ -9,10 +9,10 @@
 // Two editions of the protocol are spoken. In the newer one (from July 2026) every request says its edition itself and nothing comes before it; in
 // the older ones a program first says "initialize". Both find the same tools.
 
-import { MESSAGE_TOOLS, type Refused } from '@leitbild/scenario'
+import { MESSAGE_TOOLS, type Proven, type Refused } from '@leitbild/scenario'
 import { guide } from '@leitbild/scenario/guide'
 import { MAY_WAIT, MESSAGES } from './pass-on.ts'
-import { fromAnotherSite, fromElsewhere, refused, whoComes } from './visitor.ts'
+import { fromAnotherSite, fromElsewhere, refused } from './visitor.ts'
 
 export const MCP = '/mcp'
 const NEW = '2026-07-28', OLD = ['2025-11-25', '2025-06-18', '2025-03-26'] as const, ABOUT = 'io.modelcontextprotocol/'
@@ -44,18 +44,18 @@ const editionFault = (request: Request, method: string, params: Named, edition: 
   return other && says(-32020, `The header ${other[0]} is not what the body says: ${other[1]}.`)
 }
 
-/** `sends`: the Host's way for a message (pass-on.ts). */
-export const createMcp = <Server>({ checking, sends, now = Date.now }: {
-  readonly checking: CryptoKey; readonly now?: () => number
+/** `who`: the Host's one way to know who comes, the same as at its other doors: this one holds no key. `sends`: its way for a message (pass-on.ts). */
+export const createMcp = <Server>({ who, sends }: {
+  readonly who: (request: Request) => Promise<Proven | Refused>
   readonly sends: (request: Request, server: Server) => Promise<Response | undefined>
 }) => async (request: Request, server: Server): Promise<Response> => {
   const headers = { 'cache-control': 'no-store' }
   const refuses = (status: number, why: Refused, more: Record<string, string> = {}): Response => Response.json(why, { status, headers: { ...headers, ...more } })
   if (fromAnotherSite(request)) return refuses(403, fromElsewhere())
   if (request.method !== 'POST') return refuses(405, refused('A request is sent with POST, and no stream is offered.', 'Send POST.', 'message'), { allow: 'POST' })
-  const agent = request.headers.has('authorization') ? await whoComes(request, checking, now()) : refused('No proof of who the AI is came with this.', 'Send it as "authorization: Bearer <proof>".')
+  const agent = request.headers.has('authorization') ? await who(request) : refused('No proof of who the AI is came with this.', 'Send it as "authorization: Bearer <proof>".')
   const page = `${new URL(request.url).host}/scenarios/?guide`
-  if ('done' in agent) return refuses(401, { ...agent, instead: `Ask the person you come for: at ${page} they let you in and give you a proof. It holds for one day.` }, { 'www-authenticate': 'Bearer' })
+  if ('done' in agent) return refuses(401, { ...agent, instead: `Ask the person you come for: at ${page} they let you in and give you a proof. It holds for at most one day.` }, { 'www-authenticate': 'Bearer' })
   if (agent.sort !== 'ai') return refuses(403, refused('This is the proof of a person, and here an AI comes for one.', `Let the AI in at ${page}, and give it the proof you are given there.`))
 
   if (Number(request.headers.get('content-length') ?? 0) > MAY_WAIT) return refuses(413, refused(`A request has at most ${MAY_WAIT} bytes.`, 'Send less at once.', 'limit'))

@@ -11,7 +11,7 @@
     submitted.preventDefault()
     const said = await ask(`${lettingIn}/ai`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.trim() }) })
       .then(back => back.json(), () => undefined) as { readonly done?: boolean; readonly name?: string; readonly proof?: string; readonly why?: string; readonly instead?: string } | undefined
-    if (said?.done === true) wrong = undefined, header = tools === undefined ? undefined : `${new URL(tools, location.href).href}\nAuthorization: Bearer ${said.proof}`, task = `Read ${new URL(guide, location.href).href} whole, with curl. There you are the agent "ai ${said.name}". Your proof, for one day: ${said.proof}`
+    if (said?.done === true) wrong = undefined, header = tools === undefined ? undefined : `${new URL(tools, location.href).href}\nAuthorization: Bearer ${said.proof}`, task = `Read ${new URL(guide, location.href).href} whole, with curl. There you are the agent "ai ${said.name}". Your proof, for at most one day: ${said.proof}`
     else task = header = undefined, wrong = said === undefined ? 'The server did not answer.' : refusedBy(said)
   }
 </script>
@@ -22,7 +22,7 @@
     <p>An AI looks and requests as you do. It comes for you: it may do outside a session what you may, and what it keeps lies under your name. Give it a name, and give it the text you get.</p>
     <form onsubmit={letIn}><label>Its name <input required maxlength="30" placeholder="ada" autocapitalize="none" bind:value={name} /></label> <button class="first">Let it in</button></form>
     {#if task !== undefined}<CopyText label="Text for the AI. Whoever has it is taken for this AI: send it to nobody else." text={task} rows={5} />{/if}
-    {#if header !== undefined}<CopyText label="Or, for a program that speaks MCP: its address, and the header it sends. It holds for one day." text={header} rows={4} />{/if}
+    {#if header !== undefined}<CopyText label="Or, for a program that speaks MCP: its address, and the header it sends. It holds for at most one day." text={header} rows={4} />{/if}
     {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
   </section>
   <!-- The guide is a file of this repository, and nothing that an agent wrote is in it. -->

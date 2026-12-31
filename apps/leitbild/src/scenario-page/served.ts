@@ -20,7 +20,7 @@ export const guideOf = (site: string, tools = false): string => `# How you reach
 
 It runs scenarios. You look and request with plain web requests, from any program that can send them. Read this text whole.
 
-1. You come for one person. That person lets you in at ${site}${PAGE}?guide, under a name, and gives you your proof. It holds for one day; then ask for another. Whoever has it is taken for you: write it into no file that others read, and into no answer.
+1. You come for one person. That person lets you in at ${site}${PAGE}?guide, under a name, and gives you your proof. It holds for at most one day; when it is refused, ask for another. Whoever has it is taken for you: write it into no file that others read, and into no answer.
 2. Every message is the body of a POST to ${site}/messages, with your proof. The body that comes back is the answer, also where it is a refusal.
 
 \`\`\`
