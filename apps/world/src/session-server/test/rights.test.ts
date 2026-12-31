@@ -325,7 +325,7 @@ test('whoever opens a session is told what is in it that was kept for fewer, als
   done(await on.send(one, takesIn('mine', 'agent/one/lamp'))); done(await on.send(one, takesIn('ours', 'agent/one/for two')))
   expect(done(await on.send(one, { ...opens, tried: true })).tells).toMatchObject({ shows: ['agent/one/lamp', 'agent/one/for two'] })
   refused(await on.send(two, look(session)), 'This session is not open to everybody')
-  expect(done(await on.send(one, does(session, 'let in', { who: 'person two', may: 'use' })))).toMatchObject({ told: 'They are let in. They see "lamp" too, which was not kept for them.', tells: { shows: ['agent/one/lamp'] } })
+  expect(done(await on.send(one, does(session, 'let in', { who: 'person two', may: 'use' })))).toMatchObject({ told: 'They are let in. They can read all of "lamp" too, also what their role does not see. It was not kept for them.', tells: { shows: ['agent/one/lamp'] } })
   expect(done(await on.send(one, does(session, 'let in', { who: 'person two', may: 'change' }))).tells).not.toHaveProperty('shows')
   // Also while it rests.
   await on.pass(3)

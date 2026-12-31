@@ -285,7 +285,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const shows = await showsAnew(one, person), wasInCharge = person !== undefined && hasNow(rights, person, today).word === 'in charge', later = its.from !== undefined && Date.parse(its.from) > today.time ? ', from the time that was set' : ''
     const told = its.may === 'in charge' ? 'They are in charge now too.' : wasInCharge && hasNow(now.rights, person, today).word !== 'in charge' ? `${person === who.name ? 'You are' : 'They are'} no longer in charge.`
       : person !== undefined ? 'They are let in.' : its.who === 'everybody' ? `Everybody with the address can come in${later}.` : `${its.who === 'link' ? 'The link is made. ' : ''}Whoever has this link can come in${later}.`
-    return done(now.rights, `${told}${shows.length === 0 ? '' : ` They see ${shows.map(inQuotes).join(', ')} too, which was not kept for ${person === undefined ? 'everybody' : 'them'}.`}`,
+    return done(now.rights, `${told}${shows.length === 0 ? '' : ` They can read all of ${shows.map(inQuotes).join(', ')} too, also what their role does not see. It was not kept for ${person === undefined ? 'everybody' : 'them'}.`}`,
       { ...(its.who === 'link' && sent.tried !== true ? { link: now.right.who.slice('link '.length) } : {}), ...(shows.length > 0 ? { shows } : {}) })
   })
 

@@ -92,6 +92,7 @@
     {:else}
       <h3>Who can come in</h3>
       {#each rights.everybody as line, at (at)}<p>{sentenceOf(line, now)}</p>{:else}<p>Only those you let in.</p>{/each}
+      <p class="quiet">Whoever comes in can read everything this session is made of, also what their role does not see: a fault that is still to come, for example.</p>
       <p class="press">
         {#if rights.everybody.length > 0}{@render onlyLetIn()}{/if}
         {#if again !== undefined}<button type="button" disabled={busy} onclick={() => changes({ action: 'let in', sent: again })}>Let everybody with the address {lineInWords(again)}</button>{/if}
