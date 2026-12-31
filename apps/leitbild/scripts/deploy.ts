@@ -6,6 +6,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path'
 import { validateKnowledgeSources } from '@leitbild/knowledge/publish'
 import { cleanRevision, knowledgeRepositoryPath, withPreparedPlatform } from '../../../scripts/prepare-platform.ts'
 import type { KnowledgeSnapshot } from '@leitbild/knowledge'
+import { unnamed } from '../../../scripts/commit-names.ts'
 
 const APP_ID = 'leitbild-platform'
 const SSH_HOST = process.env.LEITBILD_SSH_HOST ?? 'samsinn'
@@ -748,6 +749,9 @@ const main = async (): Promise<void> => {
   if (Bun.version !== REQUIRED_BUN_VERSION) throw new Error(`Bun ${REQUIRED_BUN_VERSION} required; found ${Bun.version}`)
   // Before anything is built: a release whose World bundle would lack public corresponding source is refused, a dry run too.
   const { baseCommit } = await assertPublicWorldSource(WORKSPACE_ROOT, PUBLIC_CODE_REPOSITORY)
+  // Said, and no reason to stop: the place to refuse is the short check, before a commit is on main.
+  const nameless = await unnamed(WORKSPACE_ROOT, baseCommit)
+  if (nameless !== null) console.log(nameless)
   const activeRelease = options.dryRun ? null : await observeActiveRelease(baseCommit, options.install)
   const branch = (await capture(['git', 'branch', '--show-current'])).trim() || '(detached)'
   const knowledgeRoot = knowledgeRepositoryPath(WORKSPACE_ROOT)
