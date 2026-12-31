@@ -23,6 +23,12 @@ test('an action that says what is lost by it asks before it is requested, with o
   }
 })
 
+test('a field says its unit beside its name, and a share, which has none, between what it may be', async () => {
+  const Form = await import('../scenario/ActionForm.svelte') as Drawable
+  const beside = (says: object): string | undefined => /<label[^>]*>([^<]*)</.exec(drawn(Form, { action: 'set', spec: { means: 'Set it.', with: { to: { means: 'How far.', sort: 'number', ...says } } }, request: async () => undefined }))?.[1]?.trim()
+  expect([{}, { unit: 'MW' }, { unit: 'count' }, { unit: '1' }, { unit: '1', limits: [0.05, 1] }].map(beside)).toEqual(['to', 'to, MW', 'to', 'to', 'to, between 0.05 and 1'])
+})
+
 test('the speeds are buttons, the one in force is marked, and none goes above the limit of the session', async () => {
   const Speed = await import('../scenario/Speed.svelte') as Drawable
   const buttons = (speed: number | undefined, limit?: number): string[] =>
