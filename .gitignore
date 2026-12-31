@@ -7,4 +7,5 @@ data/
 *.tmp
 *.log
 knowledge/snapshot.json
+knowledge/closed/
 **/native/**/target/

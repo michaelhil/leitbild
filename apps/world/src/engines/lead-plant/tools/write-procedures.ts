@@ -8,6 +8,7 @@
 // A page that names a reading the plant has not, or that says something no definition can hold, is refused, and nothing is written.
 import { mkdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { markdownBody } from '@leitbild/knowledge'
 import { type ParsedProcedure, type ProcedureStep, parseProcedure } from '@leitbild/procmd'
 import { checkDefinition, type Data, type Definition, type Use } from '@leitbild/scenario'
 import { COMMON, read } from '@shared/components'
@@ -42,7 +43,7 @@ const rowsSaid = (rows: readonly string[]): readonly string[] => {
 export const limitsOf = (path: string, text: string): Limits => {
   const opening: string[] = [], sections = new Map<string, Section>()
   let said = opening
-  for (const block of text.replaceAll('\r', '').split(/\n\s*\n/).map(one => one.trim()).filter(one => one !== '')) {
+  for (const block of markdownBody(text).replaceAll('\r', '').split(/\n\s*\n/).map(one => one.trim()).filter(one => one !== '')) {
     const lines = block.split('\n')
     if (block.startsWith('# ')) continue
     if (block.startsWith('## ')) {
@@ -58,10 +59,12 @@ export const limitsOf = (path: string, text: string): Limits => {
   }
   return { path, opening, sections }
 }
-export const pagesIn = (wiki: string): Promise<readonly Page[]> => Promise.all(PAGES.map(async path => {
+/** `pageAt`: the text of a page of the wiki, by its path. */
+export const pagesFrom = (pageAt: (path: string) => Promise<string>): Promise<readonly Page[]> => Promise.all(PAGES.map(async path => {
   const beside = limitsPath(path)
-  return { path, read: parseProcedure(await Bun.file(join(wiki, path)).text()), limits: limitsOf(beside, await Bun.file(join(wiki, beside)).text()) }
+  return { path, read: parseProcedure(await pageAt(path)), limits: limitsOf(beside, await pageAt(beside)) }
 }))
+export const pagesIn = (wiki: string): Promise<readonly Page[]> => pagesFrom(path => Bun.file(join(wiki, path)).text())
 
 const { graph } = compileLfr('unit'), words = wordsOf(graph), parts = new Map(graph.components.map(part => [String(part.id), part]))
 const form = 'definition/1' as const, asWritten = plainer([])

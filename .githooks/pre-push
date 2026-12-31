@@ -1,0 +1,2 @@
+#!/bin/sh
+exec bun --no-env-file "$(git rev-parse --show-toplevel)/scripts/before-push.ts" "$1"

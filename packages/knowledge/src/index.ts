@@ -1,8 +1,9 @@
-import { resolve } from 'node:path'
+import { readdir } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { headingsFor, summaryFor } from './markdown.ts'
 import { isProcedureMarkdown, parseProcedure } from '@leitbild/procmd'
-export { headingsFor, type KnowledgeHeading } from './markdown.ts'
+export { headingsFor, markdownBody, type KnowledgeHeading } from './markdown.ts'
 
 const documentSchema = z.object({ path: z.string(), content: z.string() }).strict()
 const imageSchema = z.object({ path: z.string(), mediaType: z.enum(['image/png', 'image/webp']), base64: z.string().max(7_000_000) }).strict()
@@ -183,13 +184,20 @@ export const knowledgeSnapshotPath = (applicationRoot: string): string => proces
 
 // Immutable publications share one parsed index per process. A new file identity
 // invalidates it; failed reads are not cached as successful empty knowledge.
-let cache: { readonly path: string; readonly modified: number; readonly size: number; readonly value: Knowledge } | undefined
-export const loadKnowledge = async (path: string): Promise<Knowledge> => {
-  const file = Bun.file(path)
+const cache = new Map<string, { readonly files: string; readonly value: Knowledge }>()
+/** `closed`: with the groups that are not for everybody, which lie beside the publication on the machine that made it and on no server.
+ *  Only for a program that serves nobody but the person at that machine. */
+export const loadKnowledge = async (path: string, { closed = false }: { readonly closed?: boolean } = {}): Promise<Knowledge> => {
+  const file = Bun.file(path), apart = join(dirname(path), 'closed')
   if (!await file.exists()) throw new Error('Leitbild knowledge publication is unavailable')
-  const modified = file.lastModified
-  if (cache?.path === path && cache.modified === modified && cache.size === file.size) return cache.value
-  const value = createKnowledge(await file.json())
-  cache = { path, modified, size: file.size, value }
+  const names = closed ? await readdir(apart).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ENOENT') return []; throw error }) : []
+  const all = [file, ...names.filter(name => name.endsWith('.json')).sort().map(name => Bun.file(join(apart, name)))]
+  const key = `${path} ${closed}`, files = all.map(one => `${one.name} ${one.lastModified} ${one.size}`).join('\n'), before = cache.get(key)
+  if (before?.files === files) return before.value
+  const parts = await Promise.all(all.map(async one => snapshotSchema.parse(await one.json()))), [open] = parts
+  if (parts.some(({ revision }) => revision !== open!.revision)) throw new Error(`The groups in ${apart} are of another revision of the wiki; publish it again`)
+  const images = new Map(parts.flatMap(part => part.images ?? []).map(image => [image.path, image]))
+  const value = createKnowledge({ revision: open!.revision, documents: parts.flatMap(({ documents }) => documents), images: [...images.values()] })
+  cache.set(key, { files, value })
   return value
 }

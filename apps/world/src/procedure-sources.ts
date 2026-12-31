@@ -62,7 +62,8 @@ const lfrProcedureSource: ProcedureSourceConfig = {
   assertTargetApplicable: (_document, object) => assertLfrProcedureTarget(object),
 }
 
-export const procedureSources: ReadonlyArray<ProcedureSourceConfig> = resolveLd01UnitArtifact().ok
+const withLd01 = resolveLd01UnitArtifact().ok
+export const procedureSources: ReadonlyArray<ProcedureSourceConfig> = withLd01
   ? [pwrProcedureSource, ld01ProcedureSource, lfrProcedureSource]
   : [pwrProcedureSource, lfrProcedureSource]
 
@@ -70,5 +71,6 @@ export const createConfiguredProcedureSourceService = (config: { readonly dataDi
   createProcedureSourceService({
     sources: procedureSources,
     retentionDirectory: join(config.dataDir, 'procedure-publications'),
-    loadKnowledge: () => loadKnowledge(knowledgeSnapshotPath(resolve(import.meta.dir, '../../..'))),
+    // LD-01's pages may lie in a group that is not for everybody. Its unit runs only on a machine of our own.
+    loadKnowledge: () => loadKnowledge(knowledgeSnapshotPath(resolve(import.meta.dir, '../../..')), { closed: withLd01 }),
   })

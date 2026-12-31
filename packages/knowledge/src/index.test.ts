@@ -45,6 +45,15 @@ test('publication is loaded from the application release, not the shared package
     const knowledge = await loadKnowledge(knowledgeSnapshotPath(release))
     expect(knowledge.navigation()[0]!.title).toBe('Release-owned')
     expect(knowledge.revision).toBe(revision)
+    // A closed group beside it is read only by who asks for it, and never one of another revision.
+    const path = knowledgeSnapshotPath(release), ours = () => writeFile(join(release, 'knowledge/closed/ours.json'), JSON.stringify({ revision, documents: [{ path: 'ours.md', content: '# Ours' }] }))
+    expect((await loadKnowledge(path, { closed: true })).navigation()).toHaveLength(1)
+    await mkdir(join(release, 'knowledge/closed')); await ours()
+    expect((await loadKnowledge(path, { closed: true })).read('ours.md').title).toBe('Ours')
+    expect(() => knowledge.read('ours.md')).toThrow('not found')
+    expect((await loadKnowledge(path)).navigation()).toHaveLength(1)
+    await rm(join(release, 'knowledge/closed/ours.json')); await writeFile(join(release, 'knowledge/closed/other.json'), JSON.stringify({ revision: 'f'.repeat(40), documents: [] }))
+    await expect(loadKnowledge(path, { closed: true })).rejects.toThrow('another revision')
   } finally { await rm(release, { recursive: true, force: true }) }
 })
 const fixture = () => createKnowledge({ revision, documents: [

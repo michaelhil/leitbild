@@ -1,7 +1,11 @@
-import { publishKnowledge } from '../packages/knowledge/src/publish.ts'
+import { type DividedKnowledge, divideKnowledge, publishKnowledge } from '../packages/knowledge/src/publish.ts'
 import { createKnowledge, type KnowledgeSnapshot } from '../packages/knowledge/src/index.ts'
 import { isProcedureMarkdown, parseProcedure } from '../packages/procmd/src/index.ts'
 import { worldPlugins } from '../apps/world/src/app-assembly.ts'
+import * as leadPlant from '../apps/world/src/engines/lead-plant/tools/write-procedures.ts'
+import * as plant from '../apps/world/src/engines/procedure/tools/write-procedures.ts'
+import { readdir } from 'node:fs/promises'
+import { join } from 'node:path'
 
 /** Build-time composition only: validate the links contributed by installed plugins
  * against the exact publication, without a second list of canonical wiki paths. */
@@ -62,10 +66,38 @@ export const validateProcedurePins = (snapshot: KnowledgeSnapshot, current: Read
   if (stale.size > 0) throw new Error(`Published procedures pin identities that are not current; repin them: ${[...stale].map(([pin, paths]) => `${pin} in ${[...paths].sort().join(', ')}`).join('; ')}`)
 }
 
-export const publishPlatformKnowledge = async (root: string, sourceRoot: string): Promise<KnowledgeSnapshot> => {
-  const snapshot = await publishKnowledge(root, sourceRoot)
-  validateContributedKnowledgeLinks(snapshot, worldPlugins.flatMap(plugin =>
+type Definition = Parameters<typeof plant.written>[0]
+interface WrittenProcedures { readonly folder: string; readonly shelf: string; readonly tool: string; readonly definitions: ReadonlyArray<Definition>; readonly written: (one: Definition) => string }
+/** The files of written procedures that are not what their tool makes of the pages: changed, missing, or left over. */
+export const procedureFilesApart = async ({ folder, shelf, definitions, written }: Omit<WrittenProcedures, 'tool'>): Promise<ReadonlyArray<string>> => {
+  const made = new Map(definitions.map(one => [`${one.name!}.json`, written(one)]))
+  const there = (await readdir(join(folder, shelf)).catch(() => [])).map(name => `${shelf}/${name}`)
+  const differ = await Promise.all([...made].map(async ([name, text]) => {
+    const file = Bun.file(join(folder, name))
+    return !await file.exists() ? `${name} is not there` : await file.text() === text ? undefined : `${name} says something else`
+  }))
+  return [...differ.filter(one => one !== undefined), ...there.filter(name => !made.has(name)).map(name => `${name} comes from no page`)]
+}
+/** The page is the source: a wiki is not published beside procedures that were made from another text of it. */
+export const validateWrittenProcedures = async (open: KnowledgeSnapshot): Promise<void> => {
+  const texts = new Map(open.documents.map(({ path, content }) => [path, content]))
+  const pageAt = async (path: string): Promise<string> => texts.get(path) ?? (() => { throw new Error(`A procedure in the public code is made from ${path}, and the wiki has no such page that is open to everybody`) })()
+  const ofThePlant = await plant.definitionsFrom(pageAt), named = ofThePlant.lost.filter(one => one.includes(plant.STILL_SAYS))
+  if (named.length > 0) throw new Error(`Procedures say what they must not: ${named.join('; ')}`)
+  const all: ReadonlyArray<WrittenProcedures> = [
+    { folder: plant.FOLDER, shelf: plant.SHELF, tool: 'apps/world/src/engines/procedure/tools/write-procedures.ts', definitions: ofThePlant.definitions, written: plant.written },
+    { folder: leadPlant.FOLDER, shelf: leadPlant.SHELF, tool: 'apps/world/src/engines/lead-plant/tools/write-procedures.ts', definitions: leadPlant.definitionsOf(await leadPlant.pagesFrom(pageAt)).definitions, written: leadPlant.written },
+  ]
+  const wrong = (await Promise.all(all.map(async one => ({ tool: one.tool, apart: await procedureFilesApart(one) })))).filter(({ apart }) => apart.length > 0)
+  if (wrong.length > 0) throw new Error(`The procedures in the code are not what their pages say. ${wrong.map(({ tool, apart }) => `Run ${tool} with this wiki and look at what it changes: ${apart.join(', ')}`).join('. ')}`)
+}
+
+export const publishPlatformKnowledge = async (root: string, sourceRoot: string): Promise<DividedKnowledge> => {
+  const snapshot = await publishKnowledge(root, sourceRoot), divided = divideKnowledge(snapshot)
+  // What a page of the site links to has to be there for everybody.
+  validateContributedKnowledgeLinks(divided.open, worldPlugins.flatMap(plugin =>
     (plugin.knowledge?.wikiRefs ?? []).map(ref => ({ owner: plugin.descriptor.id, url: ref.url }))))
   validateProcedurePins(snapshot, worldPlugins.flatMap(plugin => plugin.knowledge?.pinnedIdentities?.() ?? []))
-  return snapshot
+  await validateWrittenProcedures(divided.open)
+  return divided
 }
