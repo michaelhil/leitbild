@@ -4550,7 +4550,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **The electric regional train** (Grovberg FREM 200) is a component: a first, plain model of five cars that can be laid on a track one by one, 240 seats, 98 draws. `tools/curve.ts` lays a train's cars in a bend and looks for clashes and gaps at the gangways.
 - **The page of Norway** draws it on a told line when the body names it as its `model`. The driver's handle and the speed needle move with what the page is told, where a model has them. The train is heard: rolling, motors and gears, the brake's air, and a horn on H (`worlds/norway/line-sound.ts`), on or off with M.
-- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles. The names of two makers and two models of real trains are forbidden outside links from now on (`tools/banned.ts`).
+- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles.
 
 ## 2026-12-23 · The people about a ride in Leitbild
 
@@ -5135,3 +5135,24 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   machines' own pages follows; whoever is in a machine hears it, everybody near it more faintly. The place a component goes to may say words for whoever
   is near enough. A role that looks from above looks from the south at half a right angle, as in the model's own 3D view, or as many degrees down as the point says (`down`), and not straight down: from
   70 m, by the numbers, a narrow pane had the quarry's tipping place at its very edge and the far side of the heap outside. Agreed with the session that moves the scenarios, which writes the definitions. Its tests ran once, before `down` was added; neither seen nor heard yet.
+- **The way back of a whole release is tested on Windows too** (29 December 2026, on a branch): `tools/deploy-tests/page-release.ts`. Releases go out
+  from the Windows PC since 23 December, where the older test of the switch back cannot run (it needs symbolic links and a shared login), and GitHub's
+  quick check leaves it out. And the page's own test had not been able to start since 28 December: the release tool had come to load the wheel
+  loader's model, which its list of folders lacked. Now it copies every file of the program, has the older test's five cases, and says NOT TESTED
+  when it ends before its first switch. The release tool is unchanged. Each new case was seen to fail with its rule turned off.
+- **The control bar on a phone held on its side** (`packages/bar`, 28 December 2026): in a picture lower than 520 px the bar now starts as much smaller as the
+  picture is low (`LOW` in `bar.ts`, never under its least size), and where such a picture is at least 640 px wide the four numbered buttons lie side by side and the view's
+  button loses its word (`bar.css`). Measured in the loader's seat at 844 by 390 px with a finger: 217 px (56 % of the height) before, 141 px (36 %) after; buttons stay 44 px
+  and sticks 72 px. Higher pictures are as they were. Not changed and still wrong: on a phone held upright (390 px wide) the loader's three sticks and eight ways do not fit
+  and the bar's letters shrink to about 3 px; the released page does the same.
+
+## 2026-12-31 · Each change in a scene's history says when it was made and under which release
+
+- **The server stamps every edit** with its time (UTC) and its own release; the page sends neither. They are a record only: undo, the order of edits
+  and the check of versions do not read them. `history.list` tells them, and the Activity list shows them in the reader's own time.
+- **An older change says "not recorded"**; nothing is worked out for it. Who made a change is not in it: that waits for the design of access.
+
+## 2026-12-31 · The list of words is read from the machine
+
+- **`tools/banned.ts` reads the listed words** from `private/banned-words.txt` of the main checkout and tells a hit by its line there. A machine
+  without the list fails the check; GitHub says that this part was not checked ([C-15](40-method/checks.md#c-15)).

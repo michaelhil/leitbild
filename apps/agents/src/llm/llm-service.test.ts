@@ -14,7 +14,7 @@ import { createCloudProviderError, createLLMRequestError, isRouteRefusal } from 
 import { mapHttpError } from './openai-compatible-errors.ts'
 import { buildOAIBody } from './openai-compatible-wire.ts'
 import { createLLMService } from './llm-service.ts'
-import { classifyLLMError } from '../agents/error-classify.ts'
+import { classifyLLMError } from './error-classify.ts'
 
 interface FakeRouterOpts {
   readonly chat?: (req: ChatRequest) => Promise<ChatResponse>

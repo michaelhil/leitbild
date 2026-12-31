@@ -33,14 +33,14 @@ function boxes(doc: SceneDoc, items: { id: string; label: string; x: number; y: 
 
 const dirs: string[] = [], apis: ReturnType<typeof createRoomApi>[] = [];
 afterEach(() => { for (const a of apis.splice(0)) a.close(); for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }); });
-async function publicScene() {
+async function publicScene(revision?: string) {
   const dir = mkdtempSync(join(tmpdir(), "synergon-history-")); dirs.push(dir);
-  let api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api);
+  let api = createRoomApi({ dataDir: dir, catalog, publicMode: true, revision }); apis.push(api);
   const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
   const scene = await exampleSession(req => api.fetch(req));
   const file = join(dir, "scenes", scene + ".json");
   return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => openFile(file),
-    restart() { apis.pop()!.close(); api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api); } };
+    restart(next = revision) { apis.pop()!.close(); api = createRoomApi({ dataDir: dir, catalog, publicMode: true, revision: next }); apis.push(api); } };
 }
 
 describe("the undo history of a stored scene", () => {
@@ -118,5 +118,50 @@ describe("the undo history of a stored scene", () => {
     saveFile(s.file, { ...start, record: { scene: many, history: [] } });
     expect((await s.command("parts.add", { release: box.id, x: 2, y: 2 })).error.code).toBe("scene_limit");
     expect((await s.command("parts.move", { part: "box-1", x: 2 })).ok).toBe(true);
+  });
+});
+
+describe("the stamp of an edit: when, and under which release", () => {
+  type Entry = { version: number; command: string; at?: string; release?: string };
+  const list = async (s: Awaited<ReturnType<typeof publicScene>>) => (await s.command("history.list")).result.entries as Entry[];
+  test("the server writes both on every edit and every undo, and an edit keeps its own under a later release", async () => {
+    const s = await publicScene("one"), from = Date.now();
+    await s.command("parts.add", { release: box.id, part: "box-a", x: 1, y: 1 });
+    await s.command("parts.move", { part: "box-a", x: 2 });
+    const first = await list(s);
+    s.restart("two");
+    await s.command("undo");
+    const all = await list(s);
+    expect(all.map(e => [e.version, e.command, e.release])).toEqual([[3, "undo", "two"], [2, "parts.move", "one"], [1, "parts.add", "one"]]);
+    expect(all.slice(1)).toEqual(first);
+    for (const { at } of all) { expect(new Date(at!).toISOString()).toBe(at!); expect(Date.parse(at!)).toBeGreaterThanOrEqual(from); expect(Date.parse(at!)).toBeLessThanOrEqual(Date.now()); }
+  });
+  test("a scene of before the stamp opens as before: its edits stay without, also after a live value and a new edit, and are undone", async () => {
+    const s = await publicScene("one");
+    await s.command("parts.add", { release: box.id, part: "box-a", x: 1, y: 1 });
+    await s.command("parts.move", { part: "box-a", x: 2 });
+    const raw = JSON.parse(readFileSync(s.file, "utf8"));
+    for (const e of raw.record.history) { delete e.at; delete e.release; }
+    writeFileSync(s.file, JSON.stringify(raw));
+    s.restart("two");
+    const stamps = async () => (await list(s)).map(e => [e.version, e.at !== undefined, e.release]);
+    expect(await stamps()).toEqual([[2, false, undefined], [1, false, undefined]]);
+    expect((await s.command("lighting.set", { screens: { intensity: 0.5 }, live: true })).ok).toBe(true);
+    expect(await stamps()).toEqual([[2, false, undefined], [1, false, undefined]]);
+    expect((await s.command("undo", { version: 2 })).version).toBe(3);
+    expect(await stamps()).toEqual([[3, true, "two"], [2, false, undefined], [1, false, undefined]]);
+  });
+  test("undo and the check of versions do not read it: stamps in the wrong order change nothing", async () => {
+    const s = await publicScene("one");
+    await s.command("parts.add", { release: box.id, part: "box-a", x: 1, y: 1 });
+    await s.command("parts.move", { part: "box-a", x: 2 });
+    await s.command("parts.move", { part: "box-a", x: 3 });
+    const raw = JSON.parse(readFileSync(s.file, "utf8"));
+    raw.record.history.forEach((e: Entry, n: number) => { e.at = new Date(Date.UTC(2030 - n, 0, 1)).toISOString(); e.release = "r" + n; });
+    writeFileSync(s.file, JSON.stringify(raw));
+    s.restart();
+    expect((await list(s)).map(e => e.version)).toEqual([3, 2, 1]);
+    expect((await s.command("undo")).ok).toBe(true);
+    expect((await list(s))[0]).toMatchObject({ version: 4, command: "undo", undoes: 3 });
   });
 });

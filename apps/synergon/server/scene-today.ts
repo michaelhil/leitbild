@@ -44,14 +44,14 @@ export function followed(w: Written, catalog: RoomCatalog): { written: Written; 
 
 /** A stored record read with the library of today: the same record when nothing of its scene changes; else the scene as one
  *  new revision whose history begins there (owner, 2026-12-10: no edit before it can be undone, its names may have gone), with
- *  one entry that says when, and what went. `at`: when this release began. */
-export function follow(record: RoomRecord, catalog: RoomCatalog, at: string): RoomRecord {
+ *  one entry that says when, and what went. `at`: when this release began; `release`: its name, for the entry's stamp. */
+export function follow(record: RoomRecord, catalog: RoomCatalog, at: string, release?: string): RoomRecord {
   const { written: now, lost } = followed(record, catalog);
-  return now === record ? record : cleared(now, lost, at);
+  return now === record ? record : cleared(now, lost, at, release);
 }
 /** A scene that the library of today changed, as a record: one revision on from its own, whose history is the one entry that
  *  says when, and what went. */
-export function cleared({ arranged, told }: Written, lost: readonly string[], at: string): RoomRecord {
+export function cleared({ arranged, told }: Written, lost: readonly string[], at: string, release?: string): RoomRecord {
   const version = told.version + 1;
-  return recordOf({ arranged, told: { ...told, version } }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
+  return recordOf({ arranged, told: { ...told, version } }, [{ version, command: "builds.current", key: "builds", ...(release !== undefined && { at, release }), cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
 }

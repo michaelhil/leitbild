@@ -196,7 +196,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     const e = group.last = snapshot(record);
     for (const send of [...group.send]) send(e);
   }
-  const store = new SceneStore(dataDir, catalog, publicMode, demoParts(catalog) ? example : "empty", id => viewersOf(id) > 0);
+  const store = new SceneStore(dataDir, catalog, publicMode, demoParts(catalog) ? example : "empty", id => viewersOf(id) > 0, revision);
   for (const s of standingScenes(catalog)) store.stand(s.id, openScene(s.id, s.label, s.assets, s.people));
   // sessions nobody used for a week go, now and once a day (server/housekeeping.ts)
   sweepSessions(store);

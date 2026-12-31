@@ -6,7 +6,7 @@ import { createCloudProviderError, createGatewayError, isCloudProviderError, isL
 import { createProviderMonitor, type ProviderMonitor } from './provider-monitor.ts'
 import { buildOAIBody } from './openai-compatible-wire.ts'
 import { mapHttpError } from './openai-compatible-errors.ts'
-import { classifyLLMError } from '../agents/error-classify.ts'
+import { classifyLLMError } from './error-classify.ts'
 
 // Helper: build a fake-monitor map for the given provider names so the
 // router enforces cooldown / unhealthy state. Tests that don't care about

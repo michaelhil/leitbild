@@ -462,11 +462,15 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       section("Credits", clothingCredit("p", "rw-credit"), all),
     );
   }
+  /** When the server stored an edit, in the reader's own time, and the release that ran; an edit from before both were kept says so. */
+  const stamped = ({ at, release }: { at?: string; release?: string }) =>
+    at === undefined ? "Time and release not recorded"
+      : new Date(at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + " · release " + (release ?? "not recorded");
   function activity(body: HTMLElement) {
     const n = ++traceEpoch;
     body.textContent = "Reading activity…";
     void o
-      .command<{ entries: { version: number; command: string; key?: string; at?: string }[]; cleared?: { note: string; lost?: string[] } }>("history.list", {})
+      .command<{ entries: { version: number; command: string; key?: string; at?: string; release?: string }[]; cleared?: { note: string; lost?: string[] } }>("history.list", {})
       .then((r) => {
         if (n !== traceEpoch || panel !== "Activity") return;
         const entries = [...r.result.entries].sort((a, b) => b.version - a.version);
@@ -477,7 +481,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
                   "div",
                   "rw-event",
                   h("b", null, "r" + e.version),
-                  h("span", null, e.command, e.key && h("small", null, e.key)),
+                  h("span", null, e.command, e.key && h("small", null, e.key), h("small", null, stamped(e))),
                 ),
               )
             : [h("p", null, "No recorded edits in this scene.")]),

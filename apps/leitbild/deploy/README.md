@@ -42,6 +42,10 @@ To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the check
 and `leitbild-agents`. A release then looks at it as well. Talking with the assistant outside a session is off in the same way,
 by `ASK_THE_ASSISTANT=yes` in the same two files; no release looks at that yet.
 
+**Before `ASK_AIS_IN` is turned on again: a trial with a real model, with the owner's yes for what it costs.** Since 31 December
+2026 an AI in a role takes its turns with the code of the assistant's conversations and no longer with that of the Rooms. It is
+given its role without the Room's words around it, and only written models have played it since.
+
 The front page leads to the earlier demos until the owner says otherwise. `NEW_FRONT_PAGE=yes` in `host.env`, and a restart of
 `leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
 `/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.

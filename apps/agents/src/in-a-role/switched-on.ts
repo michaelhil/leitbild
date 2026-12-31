@@ -23,9 +23,10 @@ export const aisBy = async (env: Readonly<Record<string, string | undefined>>, {
   if (checking === undefined || sessions === undefined || asks !== 'yes') return undefined
   // The model that a Room falls back to, and where it is not to be had, the same row of others.
   const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
+  const tell = (words: string): void => console.log(`[ais] ${words}`)
   const ais = await runAIs({
     host: new URL('/letting-in/ai', host).href, messages: new URL('/messages', sessions).href, checking, file: join(home, 'ais-in-roles.json'),
-    makeMind: assistantMind(llm, DEFAULT_MODEL_ID, { cost }), tell: words => console.log(`[ais] ${words}`),
+    makeMind: assistantMind(llm, DEFAULT_MODEL_ID, { cost, tell }), tell,
   })
   return { at: AIS, ...ais }
 }

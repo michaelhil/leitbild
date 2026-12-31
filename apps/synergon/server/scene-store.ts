@@ -8,7 +8,7 @@ import { SCENE, type Scene } from "@shared/components/scene";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { follow, followed } from "./scene-today.ts";
-import { draftView, newRoom, parseRoom, recordOf, RoomError, sceneView, storedRecord, validateAsset, validatePeople, type RoomRecord, type RoomTemplate } from "./room-model.ts";
+import { draftView, newRoom, parseRoom, recordOf, RoomError, sceneView, storedRecord, validateAsset, validatePeople, type RoomRecord, type RoomTemplate, type Stamp } from "./room-model.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 
@@ -63,7 +63,9 @@ export class SceneStore {
     /** What the example is: the demo (a control room), the small room, or an empty room when the library lacks the parts. */
     template: RoomTemplate = "demo",
     /** Whether a page has the scene open now: such a session is never swept or given up for room. */
-    private isOpen: (id: string) => boolean = () => false) {
+    private isOpen: (id: string) => boolean = () => false,
+    /** The name of the release that runs, for the stamp of each edit. */
+    private release?: string) {
     this.root = dataDir; this.scenes = join(this.root, "scenes"); this.versionsDir = join(this.root, "versions"); this.assessments = join(this.root, "assessments");
     for (const dir of [this.root, this.scenes, this.versionsDir, this.assessments]) mkdirSync(dir, { recursive: true, mode: 0o700 });
     for (const f of readdirSync(this.scenes)) {
@@ -133,7 +135,7 @@ export class SceneStore {
     if (!object(raw.record)) return { id, ...(token && { token }) };
     const record = parseRoom(JSON.stringify(raw.record));
     if (record.arranged.id !== id) throw new RoomError("invalid_scene", "The stored scene's id differs from its file name.", "Recover a complete copy of this scene.");
-    return { id, ...(token && { token }), record: follow(record, this.catalog, this.since) };
+    return { id, ...(token && { token }), record: follow(record, this.catalog, this.since, this.release) };
   }
   /** The record of a scene something has been sent to. */
   read(id: string): RoomRecord {
@@ -141,7 +143,9 @@ export class SceneStore {
     if (!o.record) throw notSent(id);
     return o.record;
   }
-  /** Writes a changed record of an opened scene. The public limit is on the scene itself, not its undo history. */
+  /** Writes a changed record of an opened scene, and stamps its new edits with the time and the release (room-model.ts Stamp):
+   *  those after the version it was opened at, never an older one without a stamp. The public limit is on the scene itself, not
+   *  its undo history. */
   save(opened: Opened, changed: RoomRecord): RoomRecord {
     if (this.publicMode) {
       // a first send is held to the limit too: it has nothing before it to weigh against
@@ -150,7 +154,9 @@ export class SceneStore {
       if ((now > LIMITS.sceneInstances && now >= assets(was)) || (bytes > LIMITS.sceneBytes && bytes >= weight(was)))
         throw new RoomError("scene_limit", "The scene reached the public storage limit.", "Remove objects or continue on a local installation.");
     }
-    return follow(this.write(opened.id, opened.token, changed)!, this.catalog, this.since);
+    const before = opened.record?.told.version ?? 0, stamp: Stamp = { at: new Date().toISOString(), ...(this.release !== undefined && { release: this.release }) };
+    const stamped = { ...changed, history: changed.history.map(e => e.version > before ? { ...e, ...stamp } : e) };
+    return follow(this.write(opened.id, opened.token, stamped)!, this.catalog, this.since, this.release);
   }
   /** A page opened or let go of the scene: it counts as used now (the sweep counts from the last use). */
   used(id: string) { const e = this.index.get(id); if (!e) return; e.at = Date.now(); try { utimesSync(this.file(id), new Date(), new Date()); } catch { /* gone */ } }
