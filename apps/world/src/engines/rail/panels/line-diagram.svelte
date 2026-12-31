@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TrackDiagram from '../../../plugins/railway/ui/TrackDiagram.svelte'
+  import TrackDiagram from '../diagram/TrackDiagram.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { namesFrom } from '../../../views/scenario/shown.ts'
   import { lineSeen, sectionIn, signalIn, useInWords } from '../line-seen.ts'

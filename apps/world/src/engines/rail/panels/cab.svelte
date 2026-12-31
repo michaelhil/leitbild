@@ -1,8 +1,8 @@
 <script lang="ts">
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
-  import type { DriverView } from '../../../plugins/railway/run/views.ts'
-  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../../../plugins/railway/ui/hand.ts'
-  import Lamps from '../../../plugins/railway/ui/Lamps.svelte'
+  import type { DriverView } from '../laws/run/views.ts'
+  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../diagram/hand.ts'
+  import Lamps from '../diagram/Lamps.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Messages from '../Messages.svelte'
 
@@ -74,7 +74,7 @@
       <h3>Train {all.get(train)?.parameters?.label}</h3>
       <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}</p>
       <div class="bar" role="img" aria-label="Speed {whole(is.speed)}, allowed {whole(is['speed allowed'])}"><i style:width="{share(speed)}%"></i><b style:left="{share(allowed)}%"></b></div>
-      <p>Allowed here: <strong>{whole(is['speed allowed'])}</strong>{#if next}. Then <strong>{next.speed}</strong> in {kilometres(next['to go'])}{/if}</p>
+      <p>Allowed here: <strong>{whole(is['speed allowed'])}</strong>{typeof is['speed allowed'] === 'number' ? ' km/h' : ''}{#if next}. Then <strong>{next.speed}</strong> km/h in {kilometres(next['to go'])}{/if}</p>
       <p class="quiet">{is.station ? `${is.station}, ` : ''}kilometre {typeof is.kilometre === 'number' ? is.kilometre.toFixed(1) : '–'}</p>
       {#if station !== undefined}<p>{arrived ? 'Arrived at' : station.stops ? 'Stop at' : 'Drive through'} <strong>{station.station}</strong>{arrived ? '' : `, ${station['to go'] < 100 ? 'here' : kilometres(station['to go'])}`}</p>{/if}
     </div>

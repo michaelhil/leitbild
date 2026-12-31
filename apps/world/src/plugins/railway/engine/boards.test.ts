@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
-import { networkOf } from '../line/lines.ts'
+import { networkOf } from '../../../engines/rail/laws/line/lines.ts'
 import { practiceLine } from '../line/practice.ts'
-import { speedBoards } from './boards.ts'
-import { norway } from './country.ts'
-import { createNetwork } from './network.ts'
+import { speedBoards } from '../../../engines/rail/laws/engine/boards.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
+import { createNetwork } from '../../../engines/rail/laws/engine/network.ts'
 
 /** A line of one track between two stations with these speeds, km/h from m. */
 const open = (speeds: ReadonlyArray<readonly [number, number]>) => {

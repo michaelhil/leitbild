@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
-import { norway } from '../engine/country.ts'
-import type { Direction } from '../line/schema.ts'
-import { networkOf } from '../line/lines.ts'
-import { trainSettingsSchema, type TrainSettings } from '../model.ts'
-import { beginsAt } from './begins.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
+import type { Direction } from '../../../engines/rail/laws/line/schema.ts'
+import { networkOf } from '../../../engines/rail/laws/line/lines.ts'
+import { trainSettingsSchema, type TrainSettings } from '../../../engines/rail/laws/model.ts'
+import { beginsAt } from '../../../engines/rail/laws/run/begins.ts'
 import { createRun, type Run } from './run.ts'
 
 const net = networkOf('sarpsborg-halden'), stations = net.line.stations

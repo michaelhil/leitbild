@@ -1,7 +1,7 @@
-import type { Leg } from '../line/schema.ts'
-import type { Country, TrainKind } from './country.ts'
-import type { Network } from './network.ts'
-import { beginRailway, createRailway, type Railway } from './railway.ts'
+import type { Leg } from '../../../engines/rail/laws/line/schema.ts'
+import type { Country, TrainKind } from '../../../engines/rail/laws/engine/country.ts'
+import type { Network } from '../../../engines/rail/laws/engine/network.ts'
+import { beginRailway, createRailway, type Railway } from '../../../engines/rail/laws/engine/railway.ts'
 
 /**
  * A run in which everything is asked for at random: routes set and taken back at any moment, sections closed, trains that

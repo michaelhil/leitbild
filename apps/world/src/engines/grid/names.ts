@@ -1,6 +1,6 @@
 // The names of a grid's components, made from the ids of the law's own model files: "generator:nve-hydro-222" is the component
 // "generators/nve-hydro-222" of the grid. One rule for the tool that writes the definitions and for the engine that reads them.
-import type { GridModelDefinition } from '../../plugins/electric-grid/grid-model.ts'
+import type { GridModelDefinition } from './laws/grid-model.ts'
 
 export const GROUPS = ['buses', 'lines', 'generators', 'loads', 'links', 'neighbours'] as const
 export type Group = (typeof GROUPS)[number]

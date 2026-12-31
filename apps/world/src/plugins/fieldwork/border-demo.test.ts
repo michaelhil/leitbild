@@ -5,9 +5,9 @@ import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
 import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome } from './fixtures/border-demo.ts'
 import { thingsMade } from './fixtures/scene-harness.ts'
-import { unitTypeOf } from './engine/model.ts'
+import { unitTypeOf } from '../../engines/dispatch/laws/engine/model.ts'
 import { panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
-import { capabilityOf } from './unit-capabilities.ts'
+import { capabilityOf } from '../../engines/dispatch/laws/unit-capabilities.ts'
 
 /**
  * halden-border as a demo, played headless on a real scene with every Blue

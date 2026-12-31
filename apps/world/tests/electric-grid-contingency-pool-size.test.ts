@@ -6,8 +6,8 @@ import {
   parseCgroupV2Path,
   type HostCpuLimit,
   type TextFileReader,
-} from '../src/plugins/electric-grid/runtime/contingency-pool-size.ts'
-import { contingencyPoolConfigFromEnv } from '../src/plugins/electric-grid/runtime/contingency-pool.ts'
+} from '../src/engines/grid/laws/runtime/contingency-pool-size.ts'
+import { contingencyPoolConfigFromEnv } from '../src/engines/grid/laws/runtime/contingency-pool.ts'
 
 /** A Linux host's files as fixture strings; a missing path does not exist. */
 const filesOf = (files: Readonly<Record<string, string>>): TextFileReader => path => files[path] ?? null

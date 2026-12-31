@@ -2,13 +2,13 @@
 // is imported as it is; this file adds nothing to what it computes.
 import type { Data, Named } from '@leitbild/scenario'
 import type { ElectricalConnectionDefinition, IsoTimestamp } from '../../core/model/index.ts'
-import { compileGridDefinition } from '../../plugins/electric-grid/definitions.ts'
-import type { CompiledGridDefinition, GridModelDefinition } from '../../plugins/electric-grid/grid-model.ts'
-import { gridAcState } from '../../plugins/electric-grid/runtime/ac-load-flow.ts'
-import { createGridAlarmState } from '../../plugins/electric-grid/runtime/alarms.ts'
-import { createGridRuntimeInstance, type GridExternalConnectionState, type GridRuntimeInstance } from '../../plugins/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../../plugins/electric-grid/runtime/solver.ts'
-import { type ElectricGridRuntimeState, parseElectricGridRuntimeState, restoredGridRuntimeStateFor, runtimeStateForElectricGrids } from '../../plugins/electric-grid/sim/runtime-state.ts'
+import { compileGridDefinition } from './laws/definitions.ts'
+import type { CompiledGridDefinition, GridModelDefinition } from './laws/grid-model.ts'
+import { gridAcState } from './laws/runtime/ac-load-flow.ts'
+import { createGridAlarmState } from './laws/runtime/alarms.ts'
+import { createGridRuntimeInstance, type GridExternalConnectionState, type GridRuntimeInstance } from './laws/runtime/instance.ts'
+import { advanceGrid } from './laws/runtime/solver.ts'
+import { type ElectricGridRuntimeState, parseElectricGridRuntimeState, restoredGridRuntimeStateFor, runtimeStateForElectricGrids } from './laws/sim/runtime-state.ts'
 
 export type Grid = GridRuntimeInstance
 /** The law goes in steps of two seconds, counted from 0, so that nothing is left over between two computings. */

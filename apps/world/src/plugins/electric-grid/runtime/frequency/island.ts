@@ -1,8 +1,8 @@
-import type { GridAutomation } from '../../schemas/grid-automation.ts'
-import { advanceFrequencyWorkspace, advancedSynchronised, workspaceAfrrStatus, workspaceKineticEnergyMws } from './advance.ts'
-import type { FrequencyAction, IslandFrequencyState } from './island-state.ts'
-import { validateIslandInput } from './island-state.ts'
-import type { IslandFrequencyInput } from './types.ts'
+import type { GridAutomation } from '../../../../engines/grid/laws/schemas/grid-automation.ts'
+import { advanceFrequencyWorkspace, advancedSynchronised, workspaceAfrrStatus, workspaceKineticEnergyMws } from '../../../../engines/grid/laws/runtime/frequency/advance.ts'
+import type { FrequencyAction, IslandFrequencyState } from '../../../../engines/grid/laws/runtime/frequency/island-state.ts'
+import { validateIslandInput } from '../../../../engines/grid/laws/runtime/frequency/island-state.ts'
+import type { IslandFrequencyInput } from '../../../../engines/grid/laws/runtime/frequency/types.ts'
 import {
   createFrequencyWorkspace,
   frequencyStateOf,
@@ -10,9 +10,9 @@ import {
   type ExternalFrequencyOutput,
   type IslandFrequencyWorkspace,
   type StorageFrequencyOutput,
-} from './workspace.ts'
+} from '../../../../engines/grid/laws/runtime/frequency/workspace.ts'
 
-export type { ExternalFrequencyOutput, StorageFrequencyOutput } from './workspace.ts'
+export type { ExternalFrequencyOutput, StorageFrequencyOutput } from '../../../../engines/grid/laws/runtime/frequency/workspace.ts'
 
 export interface UnitFrequencyOutput {
   readonly id: string

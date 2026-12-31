@@ -4,8 +4,8 @@ import { fieldworkCommandIds as ids } from '../capabilities.ts'
 import { configOf, low, templates, types } from '../fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, screenOf, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
 import { crewRoleId, fieldworkSided } from '../fixtures/sided-scene.ts'
-import { fieldworkPluginId } from '../ids.ts'
-import { hasCapability } from '../unit-capabilities.ts'
+import { fieldworkPluginId } from '../../../engines/dispatch/laws/ids.ts'
+import { hasCapability } from '../../../engines/dispatch/laws/unit-capabilities.ts'
 
 /**
  * Plans in a sided role scene with its clock running: who may give and

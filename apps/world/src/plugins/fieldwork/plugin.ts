@@ -1,7 +1,7 @@
 import { fieldworkInspectionReferences } from './inspection.ts'
 import type { WorldPlugin } from '../../core/plugins/protocol.ts'
 import { fieldworkGuidance } from './capabilities.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { fieldworkSceneRoles } from './groups.ts'
 import { fieldworkAnswers, fieldworkConditions, fieldworkPlays } from './form-answers.ts'
 import { dispatchLibraryRoot } from './library.ts'

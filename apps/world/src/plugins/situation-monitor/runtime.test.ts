@@ -12,7 +12,7 @@ import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { createSituationMonitorRuntimeAdapter } from './runtime.ts'
 import { situationMonitorPlugin } from './plugin.ts'
 import { situationStatusSchema, situationCapabilities } from './capabilities.ts'
-import { situationSourceSchema } from './model.ts'
+import { situationSourceSchema } from '../../engines/monitor/laws/model.ts'
 import type { ActorId } from '../../core/model/index.ts'
 
 test('monitor-only scene uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {

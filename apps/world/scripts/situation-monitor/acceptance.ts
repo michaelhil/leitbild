@@ -1,11 +1,11 @@
 import { sceneConfigs } from '../../src/core/scenes/compile.ts'
 import { textsOf } from '../../src/core/scenes/stored.ts'
 import { builtinScene, worldForm } from '../../src/scenes/definitions.ts'
-import { situationConfigSchema, situationPluginId } from '../../src/plugins/situation-monitor/model.ts'
-import { sourceRequestUrl } from '../../src/plugins/situation-monitor/adapters/catalog.ts'
-import { decodeSource } from '../../src/plugins/situation-monitor/adapters/decode.ts'
-import { publicHttp } from '../../src/plugins/situation-monitor/ingestion/public-http.ts'
-import { openRecordStore } from '../../src/plugins/situation-monitor/ingestion/store.ts'
+import { situationConfigSchema, situationPluginId } from '../../src/engines/monitor/laws/model.ts'
+import { sourceRequestUrl } from '../../src/engines/monitor/laws/adapters/catalog.ts'
+import { decodeSource } from '../../src/engines/monitor/laws/adapters/decode.ts'
+import { publicHttp } from '../../src/engines/monitor/laws/ingestion/public-http.ts'
+import { openRecordStore } from '../../src/engines/monitor/laws/ingestion/store.ts'
 
 // Explicit live-provider acceptance, not a network-dependent unit test or a runtime source list. The sources are the
 // shipped scene's, as World reads its configuration.

@@ -71,7 +71,7 @@
           "of": "tools/moment",
           "parameters": {
             "time": 0,
-            "label": "Compare a contingency at +10 minutes",
+            "label": "A line trips ten minutes after the start",
             "say": "In ten minutes the line from Svartisen to Rana trips. Keep the session, open the line Smibelg to Sjona or take another remedy, and see what the trip does. Then go back to what you kept, and see it with no remedy. The guide leads you through it.",
             "show": ["../exercise/norway"]
           }

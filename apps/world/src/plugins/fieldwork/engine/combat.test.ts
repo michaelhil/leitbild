@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { advanceTo, at, blue, config, cycles, fireOn, place, red, run, start, stateWith, trackOf, types, unit, withTypes } from '../fixtures/combat-harness.ts'
 import { borderDefinitions, groupOf } from '../fixtures/border-harness.ts'
-import { removeRecords } from '../runtime/removal.ts'
-import { destroyedCode, underFireCode } from './combat.ts'
-import { trackTimeoutMs } from './detection.ts'
-import type { EngineState, Transition } from './model.ts'
-import { sameValue } from './values.ts'
-import { hasCapability } from '../unit-capabilities.ts'
+import { removeRecords } from '../../../engines/dispatch/laws/runtime/removal.ts'
+import { destroyedCode, underFireCode } from '../../../engines/dispatch/laws/engine/combat.ts'
+import { trackTimeoutMs } from '../../../engines/dispatch/laws/engine/detection.ts'
+import type { EngineState, Transition } from '../../../engines/dispatch/laws/engine/model.ts'
+import { sameValue } from '../../../engines/dispatch/laws/engine/values.ts'
+import { hasCapability } from '../../../engines/dispatch/laws/unit-capabilities.ts'
 
 const hold = (unitId: string) => ({ kind: 'set-roe' as const, unitId, roe: 'hold' as const })
 const free = (unitId: string) => ({ kind: 'set-roe' as const, unitId, roe: 'free' as const })

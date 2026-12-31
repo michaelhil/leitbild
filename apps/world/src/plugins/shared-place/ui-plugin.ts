@@ -1,8 +1,8 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField, pluginStatus } from '../../core/plugins/presentation.ts'
 import { createWorldPluginDescriptor, type WorldPluginView } from '../../core/plugins/protocol.ts'
-import { machineDataSchema, sharedPlacePluginId, sharedPlaceRuntimeId, taskDataSchema, type MachineData, type TaskData } from './model.ts'
-import { taskText } from './task.ts'
+import { machineDataSchema, sharedPlacePluginId, sharedPlaceRuntimeId, taskDataSchema, type MachineData, type TaskData } from '../../engines/quarry/laws/model.ts'
+import { taskText } from '../../engines/quarry/laws/task.ts'
 
 export const sharedPlacePanelId = 'shared-place.machines'
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { createNetwork } from './network.ts'
+import { createNetwork } from '../../../engines/rail/laws/engine/network.ts'
 import { plainLine, randomRuns } from './random-runs.ts'
 
 test('whatever is asked for, no two trains get one stretch and nothing moves under a train', () => {

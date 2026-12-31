@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Data, type Spec, sortOf } from '@leitbild/scenario'
-  import { amongOf, itemsIn, listAs } from './changes.ts'
+  import { amongOf, itemsIn, listAs, unitBeside } from './changes.ts'
 
   /** A list in a form: a field for each item, one to add and one to take away. `text`: the list as the form holds it, and nothing where nobody
    *  touched it: then it is not sent. An empty list is sent, and may mean something else than none: so a person can say it, and sees it. */
@@ -10,7 +10,7 @@
 </script>
 
 <fieldset title={says.means}>
-  <legend>{name}{says.unit === undefined ? '' : `, ${says.unit}`}</legend>
+  <legend>{name}{unitBeside(says)}</legend>
   {#each items as item, i (i)}
     <div>
       {#if among !== undefined}<select aria-label="{name}, {i + 1}" value={item} onchange={event => put(i, event.currentTarget.value)}><option value=""></option>{#each among as one (one)}<option>{one}</option>{/each}</select>

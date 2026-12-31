@@ -7,10 +7,10 @@
 // The way of a run is, as it was then, the quickest by the rule, without a turn; and a crossover, which the squares did not name, is a main track as it
 // was then. This first count decides. The two after it are told beside it: crossovers no main tracks, as the finder has it, and the way the finder gives first.
 import { z } from 'zod'
-import { createCountryNetwork, farBetween, placeAt, type CountryNetwork, type Station } from '../../src/plugins/railway/country/network.ts'
-import { countryRailsSchema, type CountryRails } from '../../src/plugins/railway/country/schema.ts'
-import { search } from '../../src/plugins/railway/country/search.ts'
-import { describe, findWays, type TrainWay } from '../../src/plugins/railway/country/way.ts'
+import { createCountryNetwork, farBetween, placeAt, type CountryNetwork, type Station } from '../../src/engines/rail/laws/country/network.ts'
+import { countryRailsSchema, type CountryRails } from '../../src/engines/rail/laws/country/schema.ts'
+import { search } from '../../src/engines/rail/laws/country/search.ts'
+import { describe, findWays, type TrainWay } from '../../src/engines/rail/laws/country/way.ts'
 import pairsFile from './right-hand-pairs.json'
 
 const NEAR = 70, OUT = 1_000, COUNTS = 500, LEFT = 200, GOAL = 0.9

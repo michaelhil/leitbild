@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ES-1.4 Transfer to Hot Leg Recirculation" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify transfer time",
         "does": [
-          "Time since LOCA exceeds 8 hours; boric-acid concentration in RCS sample (RCS-BORON) trending up (indicating precipitation accumulation in lower plenum); cold-leg recirculation flow still stable"
+          "Check: Time since LOCA exceeds 8 hours; boric-acid concentration in RCS sample (RCS-BORON) trending up (indicating precipitation accumulation in lower plenum); cold-leg recirculation flow still stable"
         ],
         "reads": { "list": [{ "label": "RCS-BORON: RCS boron concentration (sampled)", "variable": "vessel.boron-concentration", "unit": "parts in a million" }] }
       },
@@ -96,7 +96,9 @@
       "parameters": {
         "number": 3,
         "label": "Monitor hot leg recirc",
-        "does": ["HL-FLOW stable; core temperatures CET-AVG responding; boric-acid concentration trending DOWN (washout indicator); subcooling SUB-MARGIN maintained"],
+        "does": [
+          "Check: HL-FLOW stable; core temperatures CET-AVG responding; boric-acid concentration trending DOWN (washout indicator); subcooling SUB-MARGIN maintained"
+        ],
         "cautions": ["Time: Re-evaluate every 1 hour during long-term hot-leg recirculation"],
         "reads": {
           "list": [

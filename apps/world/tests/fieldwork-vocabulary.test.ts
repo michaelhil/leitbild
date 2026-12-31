@@ -5,7 +5,7 @@ import { fieldworkQueryIds } from '../src/plugins/fieldwork/capabilities.ts'
 import { configOf } from '../src/plugins/fieldwork/fixtures/engine-harness.ts'
 import { renameScene } from '../src/plugins/fieldwork/fixtures/renaming.ts'
 import { openScene } from '../src/plugins/fieldwork/fixtures/scene-harness.ts'
-import type { Situation } from '../src/plugins/fieldwork/situation/schema.ts'
+import type { Situation } from '../src/engines/dispatch/laws/situation/schema.ts'
 import { builtinScene } from '../src/scenes/definitions.ts'
 
 // No asset type is built into Fieldwork: its code, tests included, never names a
@@ -16,7 +16,7 @@ import { builtinScene } from '../src/scenes/definitions.ts'
 // to ui/**, core/**, simulation/**, tests/helpers* and the integration tests.
 
 const worldRoot = join(import.meta.dir, '..')
-const scopeRoots: ReadonlyArray<string> = ['src/plugins/fieldwork']
+const scopeRoots: ReadonlyArray<string> = ['src/plugins/fieldwork', 'src/engines/dispatch/laws']
 /**
  * JSON and TOML (scene data, the library types and the icon catalogue),
  * the walkthrough observations written against a Definition in its own words,

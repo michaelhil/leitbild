@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
 import { advanceTo, at, blue, config, cycles, place, red, run, start, stateWith, trackOf, types } from '../fixtures/combat-harness.ts'
-import { removeRecords } from '../runtime/removal.ts'
-import { trackDataSchema } from './combat-model.ts'
-import { fixWindowMs, sense, signatureFactor, trackTimeoutMs } from './detection.ts'
-import type { UnitRecord } from './model.ts'
+import { removeRecords } from '../../../engines/dispatch/laws/runtime/removal.ts'
+import { trackDataSchema } from '../../../engines/dispatch/laws/engine/combat-model.ts'
+import { fixWindowMs, sense, signatureFactor, trackTimeoutMs } from '../../../engines/dispatch/laws/engine/detection.ts'
+import type { UnitRecord } from '../../../engines/dispatch/laws/engine/model.ts'
 import { engineObjects, readEngineState, runtimeStateOf } from './objects.ts'
-import { refusalCode } from '../refusal.ts'
+import { refusalCode } from '../../../engines/dispatch/laws/refusal.ts'
 import { trackDeletionRefusal, trackIndexObject, trackObject } from './track-objects.ts'
-import { capabilityOf } from '../unit-capabilities.ts'
+import { capabilityOf } from '../../../engines/dispatch/laws/unit-capabilities.ts'
 
 const typeOf = (id: string) => config.unitTypes.find(type => type.id === id)!
 const sensorOf = (id: string) => capabilityOf(typeOf(id), 'sensor')!

@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ECA-1.1 Loss of Emergency Coolant Recirculation" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify recirc failure",
         "does": [
-          "RWST level RWST-LVL at or below low-low setpoint AND cold-leg recirculation flow not established (LO-HEAD-FLOW low or zero); sump-strainer differential pressure SUMP-SCREEN-DP (high indicates blockage); RHR pump status RHR-PUMP-A / RHR-PUMP-B"
+          "Check: RWST level RWST-LVL at or below low-low setpoint AND cold-leg recirculation flow not established (LO-HEAD-FLOW low or zero); sump-strainer differential pressure SUMP-SCREEN-DP (high indicates blockage); RHR pump status RHR-PUMP-A / RHR-PUMP-B"
         ],
         "cautions": ["A momentary flow disturbance during transfer is NOT recirculation failure — confirm that the recirc path has been attempted AND failed"],
         "reads": {
@@ -134,7 +134,7 @@
       "parameters": {
         "number": 4,
         "label": "Monitor recovery",
-        "does": ["Ongoing recirculation-restoration efforts; RWST level; ECCS flow status"],
+        "does": ["Check: Ongoing recirculation-restoration efforts; RWST level; ECCS flow status"],
         "cautions": ["Time: Re-evaluate every 15 minutes"]
       },
       "contains": {

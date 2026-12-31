@@ -7,9 +7,9 @@ import type { RoutingAdapter } from '../../../routing/protocol.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from '../capabilities.ts'
 import { config, dispatchPlugins, engineScene, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
 import { compiledScene, engineSceneWith, isoAt, lonLat, openScene, operator, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
-import { fieldworkPluginId, fieldworkRuntimeId } from '../ids.ts'
-import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
-import { refusalCode } from '../refusal.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../../../engines/dispatch/laws/ids.ts'
+import type { RecommendAnswer as Recommendation } from '../../../engines/dispatch/laws/recommendation-schema.ts'
+import { refusalCode } from '../../../engines/dispatch/laws/refusal.ts'
 
 const point = (east: number, north = 0) => ({ type: 'Point', coordinates: lonLat(east, north) })
 /** An order of one stop; a busy unit given `drops` leaves that task for it. */

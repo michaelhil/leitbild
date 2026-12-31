@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test'
-import { railwayOf } from '../country/source.ts'
+import { railwayOf } from '../../../engines/rail/laws/country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
-import { norway } from '../engine/country.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
 import { BEGIN, driveASecond, driverOf, openSession, type Session } from '../test-session.ts'
 import type { OperationalObject } from '../../../core/model/index.ts'
-import type { SightView, TrackView } from '../run/sight.ts'
-import { trackView } from '../run/sight.ts'
-import { createLines, type LineInUse, type Lines } from './lines.ts'
+import type { SightView, TrackView } from '../../../engines/rail/laws/run/sight.ts'
+import { trackView } from '../../../engines/rail/laws/run/sight.ts'
+import { createLines, type LineInUse, type Lines } from '../../../engines/rail/laws/line/lines.ts'
 
 // From Vest twelve kilometres east to Øst, a branch that leaves the line before Øst, and back over it to Nord: a train to Nord must change ends at Øst. A road crosses the rails it uses twice.
 const country: Drawing = {

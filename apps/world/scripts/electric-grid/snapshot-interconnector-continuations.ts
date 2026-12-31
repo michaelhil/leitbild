@@ -6,7 +6,7 @@
 //   bun run scripts/electric-grid/snapshot-interconnector-continuations.ts \
 //     --sidecar <builds/osm-YYYYMMDD/grid-norway.features.geojson> --sidecar-sha256 <hex> \
 //     --curations <norway-grid-curations.geojson> --interconnectors <norway-interconnectors.json> \
-//     --systems hvdc --out <src/plugins/electric-grid/models/norway-interconnector-continuations.json>
+//     --systems hvdc --out <src/engines/grid/laws/models/norway-interconnector-continuations.json>
 //
 // The free ends come from the same topology the model build compiles, so the build accepts the
 // snapshot only while they match. Refuses to overwrite a file whose seeds are the same; ODbL data.

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, meters, type IsoTimestamp } from '../../../core/model/index.ts'
-import type { RoutePort } from './movement.ts'
+import type { RoutePort } from '../../../engines/dispatch/laws/engine/movement.ts'
 import { advance, at, config, controller, emptyState, first, low, middle, newTask, newUnit, refusalOf, run, runAll, send, start, taskOf, templates, third, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { refusalCode } from '../refusal.ts'
-import { advanceEngine, executeIntent } from './engine.ts'
-import { intentSchema } from './intents.ts'
+import { refusalCode } from '../../../engines/dispatch/laws/refusal.ts'
+import { advanceEngine, executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import { intentSchema } from '../../../engines/dispatch/laws/engine/intents.ts'
 import { engineObjects, readEngineState, runtimeStateOf } from './objects.ts'
 
 const sidedState = () => runAll(emptyState(['north', 'south']), [

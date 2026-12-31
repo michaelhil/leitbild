@@ -1,10 +1,10 @@
-// The railway: the engine that runs the trains of a line by its signals. The law is the railway's own (plugins/railway), stepped ten
+// The railway: the engine that runs the trains of a line by its signals. The law is the railway's own (the folder laws), stepped ten
 // times a second; this file reads what the line and its trains are, tells the law whether the desk and the cabs are taken, and gives
 // what it says as variables. The run is large, so it is held here while the session runs and given when the session keeps or rests (39).
 import { type Data, type Engine, type EngineCode, type Read, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
-import { norway } from '../../plugins/railway/engine/country.ts'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import { STEP_MS } from '../../plugins/railway/engine/railway.ts'
+import { norway } from './laws/engine/country.ts'
+import type { Network } from './laws/engine/network.ts'
+import { STEP_MS } from './laws/engine/railway.ts'
 import { builtOn } from './built.ts'
 import { carriedOut, no } from './orders.ts'
 import { createRun, DISPATCHER, type Run, type RunState } from './run.ts'

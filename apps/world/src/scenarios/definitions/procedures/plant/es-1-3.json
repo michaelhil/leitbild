@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ES-1.3 Source transfer and cold-leg recirculation — Current PWR model" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,11 +22,11 @@
         "number": 1,
         "label": "Check the requested objective and finite sources",
         "does": [
-          "Reactor trip breakers A and B TRIP-BKR-A-POS TRIP-BKR-B-POS — OPEN.",
-          "Rods on bottom ROD-BOTTOM — ON.",
-          "Power range NIS-PR-AVG — below 5%.",
-          "RWST and containment sump — each above 0 kg.",
-          "Ultimate heat sink and both component-cooling tanks — contain water."
+          "Check whether this is so: Reactor trip breakers A and B TRIP-BKR-A-POS TRIP-BKR-B-POS — OPEN.",
+          "Check whether this is so: Rods on bottom ROD-BOTTOM — ON.",
+          "Check whether this is so: Power range NIS-PR-AVG — below 5%.",
+          "Check whether this is so: RWST and containment sump — each above 0 kg.",
+          "Check whether this is so: Ultimate heat sink and both component-cooling tanks — contain water."
         ],
         "cautions": ["Inventory alone does not establish strainer performance or pump suction adequacy."],
         "otherwise": [
@@ -142,9 +142,9 @@
         "does": [
           "If service-water flow is absent, start available pumps.",
           "If component-cooling flow is absent, start available pumps.",
-          "Service-water and component-cooling pumps on both trains — RUNNING.",
-          "Both RHR heat exchangers — positive cold-side flow.",
-          "Both component-cooling heat exchangers — positive flow on both sides.",
+          "This should now be so: Service-water and component-cooling pumps on both trains — RUNNING.",
+          "Check whether this is so: Both RHR heat exchangers — positive cold-side flow.",
+          "Check whether this is so: Both component-cooling heat exchangers — positive flow on both sides.",
           "Recheck shutdown, sump inventory and receiving-water inventories (Step 1)."
         ],
         "otherwise": [
@@ -306,11 +306,11 @@
           "Fully open both sump suction valves.",
           "If pressure prevents direct injection, open that train's piggyback valve SI-PIGGYBACK-A or.",
           "If the piggyback path requires its safety injection pump, start it SI-PUMP-A or SI-PUMP-B when available.",
-          "Both sump suction valves RHR-SUMP-A-POS RHR-SUMP-B-POS — FULLY OPEN.",
-          "Both low-head RWST suction valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY OPEN.",
-          "Both sump suction branches RHR-SUMP-A-FLOW RHR-SUMP-B-FLOW — positive flow.",
-          "Both RHR pumps — RUNNING.",
-          "Both RHR heat exchangers — positive hot-side flow.",
+          "Check whether this is so: Both sump suction valves RHR-SUMP-A-POS RHR-SUMP-B-POS — FULLY OPEN.",
+          "Check whether this is so: Both low-head RWST suction valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY OPEN.",
+          "Check whether this is so: Both sump suction branches RHR-SUMP-A-FLOW RHR-SUMP-B-FLOW — positive flow.",
+          "Check whether this is so: Both RHR pumps — RUNNING.",
+          "Check whether this is so: Both RHR heat exchangers — positive hot-side flow.",
           "On each train, verify direct cold-leg flow or use the piggyback checks below.",
           "For piggyback, verify positive flow to the same train's running safety injection pump.",
           "For piggyback, verify flow from the common safety injection header to the cold legs.",
@@ -786,8 +786,8 @@
         "does": [
           "Before closing either valve, recheck measured sump supply and delivery on both trains (Step 3).",
           "When both trains pass, close low-head RWST suction valves.",
-          "Both valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY CLOSED.",
-          "Both low-head RWST suction branches RHR-RWST-A-FLOW RHR-RWST-B-FLOW — zero flow.",
+          "This should now be so: Both valves RHR-RWST-A-POS RHR-RWST-B-POS — FULLY CLOSED.",
+          "This should now be so: Both low-head RWST suction branches RHR-RWST-A-FLOW RHR-RWST-B-FLOW — zero flow.",
           "Recheck sump flow and direct or piggyback delivery on each train (Step 3).",
           "Recheck both receiving circuits (Step 2)."
         ],
@@ -1255,11 +1255,11 @@
         "does": [
           "Fully open both safety injection piggyback valves.",
           "Start any available stopped safety injection pump.",
-          "Both piggyback valves SI-PIGGYBACK-A-POS SI-PIGGYBACK-B-POS — FULLY OPEN.",
-          "Both high-head RWST suction valves SI-RWST-A-POS SI-RWST-B-POS — FULLY OPEN.",
-          "Both same-train piggyback branches SI-PIGGYBACK-A-FLOW SI-PIGGYBACK-B-FLOW — positive flow.",
-          "Both safety injection pumps — RUNNING with positive discharge flow.",
-          "Common safety injection header to the cold legs — positive flow.",
+          "This should now be so: Both piggyback valves SI-PIGGYBACK-A-POS SI-PIGGYBACK-B-POS — FULLY OPEN.",
+          "This should now be so: Both high-head RWST suction valves SI-RWST-A-POS SI-RWST-B-POS — FULLY OPEN.",
+          "Check whether this is so: Both same-train piggyback branches SI-PIGGYBACK-A-FLOW SI-PIGGYBACK-B-FLOW — positive flow.",
+          "Check whether this is so: Both safety injection pumps — RUNNING with positive discharge flow.",
+          "Check whether this is so: Common safety injection header to the cold legs — positive flow.",
           "Recheck both sump-fed RHR supplies and receiving circuits (Steps 2 and 3)."
         ],
         "cautions": ["Keep both high-head RWST suction valves SI-RWST-A SI-RWST-B open until both trains have piggyback supply and high-head delivery."],
@@ -1682,10 +1682,10 @@
         "does": [
           "Before closing either valve, recheck measured piggyback supplies and high-head delivery on both trains (Step 5).",
           "When both trains pass, close high-head RWST suction valves.",
-          "Both valves SI-RWST-A-POS SI-RWST-B-POS — FULLY CLOSED.",
-          "Both high-head RWST suction branches SI-RWST-A-FLOW SI-RWST-B-FLOW — zero flow.",
+          "This should now be so: Both valves SI-RWST-A-POS SI-RWST-B-POS — FULLY CLOSED.",
+          "This should now be so: Both high-head RWST suction branches SI-RWST-A-FLOW SI-RWST-B-FLOW — zero flow.",
           "Recheck both sump-fed RHR supplies, piggyback paths, high-head delivery and receiving circuits (Steps 2, 3 and 5).",
-          "Both low-head injection valves — OPEN.",
+          "Check whether this is so: Both low-head injection valves — OPEN.",
           "Report low-head injection flow, including zero flow if receiver pressure prevents delivery.",
           "Read sump-water temperature CTMT-SUMP-TEMP and indications on both sides of each heat exchanger.",
           "Read RWST and sump inventories, actual delivery, subcooling and current safety-function states.",

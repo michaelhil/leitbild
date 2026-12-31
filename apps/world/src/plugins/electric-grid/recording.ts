@@ -6,9 +6,9 @@ import type {
   RecordingSeriesDescriptor,
   SceneRecordingSelection,
 } from '../../core/model/index.ts'
-import type { GridModelAssetCounts } from './definition-refs.ts'
-import type { GridRuntimeInstance } from './runtime/instance.ts'
-import { flowModelAc, flowModelNone, publishedNullable } from './runtime/state/arrays.ts'
+import type { GridModelAssetCounts } from '../../engines/grid/laws/definition-refs.ts'
+import type { GridRuntimeInstance } from '../../engines/grid/laws/runtime/instance.ts'
+import { flowModelAc, flowModelNone, publishedNullable } from '../../engines/grid/laws/runtime/state/arrays.ts'
 
 export const electricGridRecordingProfiles: ReadonlyArray<RecordingProfileDescriptor> = [{
   id: 'operations',

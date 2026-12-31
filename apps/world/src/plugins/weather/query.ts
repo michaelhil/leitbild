@@ -12,11 +12,11 @@ import { hexCellsForPolygon, hexCellCenter, hexResolution } from '../../core/spa
 import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
 import { defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { PluginRuntimeQuery, SimulationCapability } from '../../simulation/protocol.ts'
-import { weatherSampleSchema, weatherPluginConfigSchema } from './model.ts'
-import { sampleWeather, weatherLimits, type WeatherField } from './cell-field.ts'
+import { weatherSampleSchema, weatherPluginConfigSchema } from '../../engines/weather/laws/model.ts'
+import { sampleWeather, weatherLimits, type WeatherField } from '../../engines/weather/laws/cell-field.ts'
 import { projectWeatherFieldForMap } from './projection.ts'
-import { weatherQuantities } from './quantities.ts'
-import { weatherPresentationSeverityForState } from './conditions.ts'
+import { weatherQuantities } from '../../engines/weather/laws/quantities.ts'
+import { weatherPresentationSeverityForState } from '../../engines/weather/laws/conditions.ts'
 import { rejectCapabilityInput, rejectCapabilityWork } from '../../simulation/capability-rejection.ts'
 
 const routeSchema = z

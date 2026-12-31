@@ -514,7 +514,7 @@ describe('model adapters', () => {
 })
 
 describe('repository golden list and curations', () => {
-  const modelsDirectory = join(import.meta.dir, '../src/plugins/electric-grid/models')
+  const modelsDirectory = join(import.meta.dir, '../src/engines/grid/laws/models')
   const load = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(modelsDirectory, name), 'utf8')) as unknown
 
   test('validate and cite a public source for every entry', async () => {

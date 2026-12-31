@@ -5,8 +5,8 @@ import {
   borderConfig, borderDefinitions, borderStart, isScout, isShooter, overwatchGround, playBorder, pointAt, sensingCommandOf, stepsLost, timelineOf, unitsWhere,
   type Play, type PlayContext, type PlayLog, type TimedOrder,
 } from './fixtures/border-harness.ts'
-import { unitTypeOf } from './engine/model.ts'
-import { capabilityOf, hasCapability } from './unit-capabilities.ts'
+import { unitTypeOf } from '../../engines/dispatch/laws/engine/model.ts'
+import { capabilityOf, hasCapability } from '../../engines/dispatch/laws/unit-capabilities.ts'
 
 /**
  * The halden-border acceptance plays, headless on the direct router. Blue

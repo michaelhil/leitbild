@@ -1,13 +1,13 @@
 // What a look tells of the line, of what stands on it and of its trains, worked out from the railway's own views of a run: what a
 // dispatcher does not know, and what a driver could not see, those views leave out.
 import type { Data, Named, Read, Variables } from '@leitbild/scenario'
-import type { LogEntry } from '../../plugins/railway/model.ts'
-import { lineView } from '../../plugins/railway/run/views.ts'
+import type { LogEntry } from './laws/model.ts'
+import { lineView } from './laws/run/views.ts'
 import { atTheDesk, headingOf, placed, rounded } from './built.ts'
 import { devicesSay } from './cab.ts'
-import type { Shape } from '../../plugins/railway/line/shape.ts'
-import { sightView } from '../../plugins/railway/run/sight.ts'
-import { toldTracks } from '../../plugins/railway/run/told-tracks.ts'
+import type { Shape } from './laws/line/shape.ts'
+import { sightView } from './laws/run/sight.ts'
+import { toldTracks } from './laws/run/told-tracks.ts'
 import { DISPATCHER, type Run } from './run.ts'
 import { tracksOn } from './tracks.ts'
 import type { Train } from './trains.ts'

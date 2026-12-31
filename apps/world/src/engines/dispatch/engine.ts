@@ -1,12 +1,12 @@
-// The dispatch: the engine that sends units to calls. The law is today's (plugins/fieldwork/engine); this file tells it which components
+// The dispatch: the engine that sends units to calls. The law is today's (laws/engine); this file tells it which components
 // there are, lets it run up to a time, gives it what is requested, and gives what it holds as variables. Who may see and request
 // what is said nowhere here: it is the lists of the roles in the scenario.
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested, Variables } from '@leitbild/scenario'
-import { advanceEngine, executeIntent } from '../../plugins/fieldwork/engine/engine.ts'
-import { commandsEveryUnit } from '../../plugins/fieldwork/engine/intents.ts'
-import { motionOf } from '../../plugins/fieldwork/engine/model.ts'
-import { sameValue } from '../../plugins/fieldwork/engine/values.ts'
-import { handLostBy } from '../../plugins/fieldwork/ids.ts'
+import { advanceEngine, executeIntent } from './laws/engine/engine.ts'
+import { commandsEveryUnit } from './laws/engine/intents.ts'
+import { motionOf } from './laws/engine/model.ts'
+import { sameValue } from './laws/engine/values.ts'
+import { handLostBy } from './laws/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'

@@ -4,7 +4,7 @@
 // and alert messages name it instead by where it is, from the nearest named substation: "Substation 5.4 km NE of
 // Tofte", or "Substation at Smestad" within a kilometre of it. Read from the model's own names and places; nothing is
 // stored, and a model without a named substation keeps its tokens.
-import type { GridBusDefinition } from '../grid-model.ts'
+import type { GridBusDefinition } from '../../../engines/grid/laws/grid-model.ts'
 
 const UNNAMED = /Unnamed substation ((?:way|relation|node)\/\d+)/g
 /** A bus label's voltage ("420 kV", "300/132 kV") and a station's kind of station, which a place name leaves out. */

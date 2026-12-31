@@ -1,12 +1,12 @@
 import { geoPointFromLonLat, type GeoJsonPoint } from '../../../core/model/index.ts'
-import type { FieldworkConfig, UnitType } from '../config-schema.ts'
-import { fieldworkConfigSchema } from '../config-validation.ts'
-import { advanceEngine, executeIntent } from '../engine/engine.ts'
-import { commandsEveryUnit, type EngineActor, type Intent } from '../engine/intents.ts'
-import { emptyEngineState, type EngineState, type Transition, type UnitRecord } from '../engine/model.ts'
-import type { TrackRecord } from '../engine/combat-model.ts'
+import type { FieldworkConfig, UnitType } from '../../../engines/dispatch/laws/config-schema.ts'
+import { fieldworkConfigSchema } from '../../../engines/dispatch/laws/config-validation.ts'
+import { advanceEngine, executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import { commandsEveryUnit, type EngineActor, type Intent } from '../../../engines/dispatch/laws/engine/intents.ts'
+import { emptyEngineState, type EngineState, type Transition, type UnitRecord } from '../../../engines/dispatch/laws/engine/model.ts'
+import type { TrackRecord } from '../../../engines/dispatch/laws/engine/combat-model.ts'
 import { borderConfig, borderDefinitions, groupOf, isScout, isShooter, ports } from './border-harness.ts'
-import { capabilityOf } from '../unit-capabilities.ts'
+import { capabilityOf } from '../../../engines/dispatch/laws/unit-capabilities.ts'
 
 /**
  * Test-only helpers for engagement tests on the halden-border configuration:

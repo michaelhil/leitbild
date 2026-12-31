@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
-import { railwayOf } from '../country/source.ts'
+import { railwayOf } from '../../../engines/rail/laws/country/source.ts'
 import { drawn, type Drawing } from '../country/test-drawing.ts'
 import { createRailwayRuntimeAdapter } from '../runtime.ts'
 import { createRailwaySceneSupport } from '../scene.ts'
 import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from '../test-session.ts'
-import { norway } from '../engine/country.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
 import { markOfLine } from '../run/run.ts'
-import { trackView, type SightView } from '../run/sight.ts'
-import { createLines, type LineInUse, type Lines } from './lines.ts'
-import { stationWordOf, wordOf } from './word.ts'
+import { trackView, type SightView } from '../../../engines/rail/laws/run/sight.ts'
+import { createLines, type LineInUse, type Lines } from '../../../engines/rail/laws/line/lines.ts'
+import { stationWordOf, wordOf } from '../../../engines/rail/laws/line/word.ts'
 
 // Eighteen kilometres of double track from Vest by Ås and a halt to Øst, with a tunnel, a bridge and a road; the lower track is the right one towards Øst. The branch to Nord leaves the wrong way.
 const country: Drawing = {

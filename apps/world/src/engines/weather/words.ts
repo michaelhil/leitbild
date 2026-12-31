@@ -2,8 +2,8 @@
 // of one hexagon of the ground.
 import type { Data, Named } from '@leitbild/scenario'
 import type { GeoJsonPolygon } from '../../core/model/index.ts'
-import { weatherAdvisories, weatherPresentationSeverityForState } from '../../plugins/weather/conditions.ts'
-import type { WeatherAtmosphere, WeatherAtmospherePatch, WeatherState, WeatherSurface } from '../../plugins/weather/model.ts'
+import { weatherAdvisories, weatherPresentationSeverityForState } from './laws/conditions.ts'
+import type { WeatherAtmosphere, WeatherAtmospherePatch, WeatherState, WeatherSurface } from './laws/model.ts'
 
 type Numbers = Exclude<keyof WeatherAtmosphere, 'precipitation'>
 const AIR: readonly (readonly [string, Numbers, places: number])[] = [

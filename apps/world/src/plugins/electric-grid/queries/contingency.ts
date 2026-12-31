@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { rejectCapabilityInput } from '../../../simulation/capability-rejection.ts'
-import { liveContingencyCase, switchedContingencyCase, type ContingencyCase } from '../runtime/contingency-case.ts'
-import { sizedContingencyScreen } from '../runtime/contingency-execution.ts'
-import { processContingencyPool } from '../runtime/contingency-pool.ts'
+import { liveContingencyCase, switchedContingencyCase, type ContingencyCase } from '../../../engines/grid/laws/runtime/contingency-case.ts'
+import { sizedContingencyScreen } from '../../../engines/grid/laws/runtime/contingency-execution.ts'
+import { processContingencyPool } from '../../../engines/grid/laws/runtime/contingency-pool.ts'
 import {
   screenContingencies,
   selectContingencies,
@@ -10,9 +10,9 @@ import {
   type ContingencyRecordScreen,
   type ContingencySelection,
   type ScreeningSummary,
-} from '../runtime/contingency-screen.ts'
-import type { GridContingency } from '../runtime/contingency-snapshot.ts'
-import { remedialCaseChanges } from '../runtime/remedial-actions.ts'
+} from '../../../engines/grid/laws/runtime/contingency-screen.ts'
+import type { GridContingency } from '../../../engines/grid/laws/runtime/contingency-snapshot.ts'
+import { remedialCaseChanges } from '../../../engines/grid/laws/runtime/remedial-actions.ts'
 import { defineGridQuery, gridFor } from './common.ts'
 
 const finite = z.number().finite()

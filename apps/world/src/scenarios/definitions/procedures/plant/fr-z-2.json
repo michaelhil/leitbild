@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-Z.2 Response to Containment Flooding" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -21,7 +21,7 @@
       "parameters": {
         "number": 1,
         "label": "Verify flooding",
-        "does": ["Containment sump level CTMT-SUMP-LVL above post-LOCA design level (typically > 85%); containment temperature CTMT-TEMP and pressure"],
+        "does": ["Check: Containment sump level CTMT-SUMP-LVL above post-LOCA design level (typically > 85%); containment temperature CTMT-TEMP and pressure"],
         "cautions": ["High sump level alone is not flooding — must be ABOVE expected post-LOCA inventory accounting (RWST delivered minus expected RCS retention)"],
         "reads": {
           "list": [

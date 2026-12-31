@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp } from '../../../core/model/index.ts'
 import { advance, arrivalAt, at, commanding, config, emptyState, low, newTask, newUnit, pointOf, refusalOf, run, runAll, send, start, taskOf, templates, types, unitOf } from '../fixtures/engine-harness.ts'
-import { readSituation } from '../situation/situation.ts'
-import { handLostBy } from '../ids.ts'
-import { openViewer } from '../viewer.ts'
-import type { Intent } from './intents.ts'
-import { motionOf, type EngineState } from './model.ts'
-import { legEnd } from './movement.ts'
+import { readSituation } from '../../../engines/dispatch/laws/situation/situation.ts'
+import { handLostBy } from '../../../engines/dispatch/laws/ids.ts'
+import { openViewer } from '../../../engines/dispatch/laws/viewer.ts'
+import type { Intent } from '../../../engines/dispatch/laws/engine/intents.ts'
+import { motionOf, type EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { legEnd } from '../../../engines/dispatch/laws/engine/movement.ts'
 import { engineObjects, readEngineState, runtimeStateOf, unitObject } from './objects.ts'
 
 /** Stopping a unit where it is, driving it by hand, and letting it go on (halt.ts). */

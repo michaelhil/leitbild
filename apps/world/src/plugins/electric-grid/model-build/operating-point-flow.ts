@@ -1,15 +1,15 @@
-import { compileGridModelV2 } from '../models/compile-v2.ts'
-import { createAcNetwork, type AcNetwork } from '../runtime/network/ac-network.ts'
+import { compileGridModelV2 } from '../../../engines/grid/laws/models/compile-v2.ts'
+import { createAcNetwork, type AcNetwork } from '../../../engines/grid/laws/runtime/network/ac-network.ts'
 import {
   createAcIslandSystem,
   createAcPowerFlowState,
   solveAcIsland,
   type AcIslandOutcome,
   type AcPowerFlowState,
-} from '../runtime/network/fdlf.ts'
-import type { GridModelV2 } from '../schemas/grid-model.ts'
-import type { GridLoadProfiles } from '../schemas/grid-load-profile.ts'
-import type { GridOperatingPointV2 } from '../schemas/grid-operating-point.ts'
+} from '../../../engines/grid/laws/runtime/network/fdlf.ts'
+import type { GridModelV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
+import type { GridLoadProfiles } from '../../../engines/grid/laws/schemas/grid-load-profile.ts'
+import type { GridOperatingPointV2 } from '../../../engines/grid/laws/schemas/grid-operating-point.ts'
 
 // AC load flow of a generated Grid Model v2 at one Operating Point, per energised island, with
 // the runtime's fast-decoupled solver: the build's measure of the model's own branch losses at an

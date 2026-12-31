@@ -1,6 +1,6 @@
 import { pointInPolygon } from '../../../reference-data/point-in-polygon.ts'
-import type { PriceArea } from '../schemas/grid-ids.ts'
-import type { GridBusV2 } from '../schemas/grid-model.ts'
+import type { PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
+import type { GridBusV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import { compareText } from '../topology/ids.ts'
 import type { TopologyPolygonGeometry } from '../topology/geometry.ts'
 import type { TopologyBus } from '../topology/result.ts'

@@ -2,8 +2,8 @@
 // once, when it is lit, the seed and the numbers that were drawn for it. Read through the scene's recording like any other.
 import { nowIso, type IsoTimestamp, type PluginRuntimeRecordingBatch, type RecordingProfileDescriptor, type SceneRecordingSelection } from '../../core/model/index.ts'
 import { recordingSeriesIdFor } from '../../core/model/recording.ts'
-import type { FireEvent } from './law/fire.ts'
-import { fireObjectId, NOTHING, type BurningFire } from './model.ts'
+import type { FireEvent } from '../../engines/fire/laws/law/fire.ts'
+import { fireObjectId, NOTHING, type BurningFire } from '../../engines/fire/laws/model.ts'
 
 export const fireRecordingProfiles: ReadonlyArray<RecordingProfileDescriptor> = [{
   id: 'truth', title: 'The truth of every fire',

@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import { fieldworkCapabilities, fieldworkCommandIds as ids } from './capabilities.ts'
 import { borderDefinitions, groupOf, roleCommanding, runOrder, together } from './fixtures/border-harness.ts'
 import { advanceTo, at, blue, place, red, run, stateWith, trackOf, types, unit } from './fixtures/combat-harness.ts'
-import type { EngineState } from './engine/model.ts'
-import { refusalCode } from './refusal.ts'
-import { openViewer, type FieldworkViewer } from './viewer.ts'
+import type { EngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { refusalCode } from '../../engines/dispatch/laws/refusal.ts'
+import { openViewer, type FieldworkViewer } from '../../engines/dispatch/laws/viewer.ts'
 
 const scene = borderDefinitions.scripted
 const blueGunner = roleCommanding(scene, blue, types.blueGun)

@@ -18,7 +18,7 @@
 
 <div class="grid">
   <div class="frequency" data-band={frequency.band} title="The frequency of the largest island by its demand">
-    <strong>{frequency.says}</strong>{#if frequency.band !== 'none'} <span>Hz</span>{/if}
+    <strong>{frequency.says}</strong>{#if frequency.band !== 'none'}{' '}<span>Hz</span>{/if}
     <p>{frequency.means}{#if frequency.change !== ''}, {frequency.change}{/if}</p>
     {#if happened.lowest !== undefined}<p><b>{happened.lowest}</b></p>{/if}
   </div>

@@ -4,7 +4,7 @@
 // is written down twice.
 import { z } from 'zod'
 import type { PluginRole } from '../../core/plugins/protocol.ts'
-import { situationSourceSchema, watchedAreaSchema } from './model.ts'
+import { situationSourceSchema, watchedAreaSchema } from '../../engines/monitor/laws/model.ts'
 import { FEED, WATCHED } from './scene-share.ts'
 
 /** A thing's name and label are the form's own: an entry's id and name. */

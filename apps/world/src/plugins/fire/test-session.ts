@@ -4,8 +4,8 @@ import type { ActorId, CommandEnvelope, IsoTimestamp, ObjectId, OperationalObjec
 import { createSimulationClock } from '../../core/model/time.ts'
 import { recordingSeriesIdFor } from '../../core/model/recording.ts'
 import type { PluginRuntimeStateStore } from '../../simulation/protocol.ts'
-import { FIRE_IGNITE, fireCapabilities } from './capabilities.ts'
-import { fireDataOf, fireObjectId, type FireData } from './model.ts'
+import { FIRE_IGNITE, fireCapabilities } from '../../engines/fire/laws/capabilities.ts'
+import { fireDataOf, fireObjectId, type FireData } from '../../engines/fire/laws/model.ts'
 import type { FireSignal } from './recording.ts'
 import { createFireRuntimeAdapter } from './runtime.ts'
 

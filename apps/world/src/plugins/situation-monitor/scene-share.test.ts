@@ -5,7 +5,7 @@ import type { Scene } from '@shared/components'
 import { worldPlugins } from '../../app-assembly.ts'
 import { sceneConfigs } from '../../core/scenes/compile.ts'
 import { formGiven, playersOf } from '../../core/scenes/components.ts'
-import { situationConfigSchema, situationPluginId } from './model.ts'
+import { situationConfigSchema, situationPluginId } from '../../engines/monitor/laws/model.ts'
 import { arrangedWith } from './scene-share.ts'
 
 const form = formGiven(worldPlugins)

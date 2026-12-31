@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { WorldPlugin } from '../../core/plugins/protocol.ts'
 import { situationMonitorPlays } from './form-answers.ts'
-import { situationConfigSchema } from './model.ts'
+import { situationConfigSchema } from '../../engines/monitor/laws/model.ts'
 import { configOfThings } from './scene-share.ts'
 import { situationMonitorPluginView } from './ui-plugin.ts'
 

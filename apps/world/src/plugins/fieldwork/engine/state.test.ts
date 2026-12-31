@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import type { EventId, IsoTimestamp, OperationalObject, SceneEvent, SceneId } from '../../../core/model/index.ts'
 import { persistenceDispositionFor } from '../../../core/scenes/persistence-policy.ts'
 import { arrivalAt, at, config, emptyState, low, newTask, newUnit, pointOf, ports, run, runAll, send, start, templates, types, unitOf } from '../fixtures/engine-harness.ts'
-import { advanceEngine } from './engine.ts'
-import type { EngineState } from './model.ts'
+import { advanceEngine } from '../../../engines/dispatch/laws/engine/engine.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
 import { engineObjects, readEngineState, runtimeStateOf, transitionObject, unitObject } from './objects.ts'
 
 const isoAt = (ms: number) => new Date(ms).toISOString() as IsoTimestamp

@@ -5,10 +5,10 @@
 import { z } from 'zod'
 import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { commandsOf } from '../../core/scenes/words.ts'
-import { electricGridCommandCapabilities } from './commands/index.ts'
-import { gridStartOverridesSchema } from './config.ts'
-import { electricGridDefinitionCatalog } from './definition-refs.ts'
-import { electricGridPluginId } from './model.ts'
+import { electricGridCommandCapabilities } from '../../engines/grid/laws/commands/index.ts'
+import { gridStartOverridesSchema } from '../../engines/grid/laws/config.ts'
+import { electricGridDefinitionCatalog } from '../../engines/grid/laws/definition-refs.ts'
+import { electricGridPluginId } from '../../engines/grid/laws/model.ts'
 
 /** The role of a grid. */
 export const GRID = 'power-grid'

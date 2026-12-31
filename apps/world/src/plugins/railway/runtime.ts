@@ -4,15 +4,15 @@
 import { geoPointFromLonLat, meters, nowIso, type AlertState, type IsoTimestamp, type ObjectId, type OperationalObject } from '../../core/model/index.ts'
 import type { PluginRuntimeAdapter, PluginRuntimeEvent, PluginRuntimeEventHandler } from '../../simulation/protocol.ts'
 import { railwayCapabilities, railwayCommandId, railwayInputs, type RailwayOrder } from './capabilities.ts'
-import { norway } from './engine/country.ts'
-import { STEP_MS } from './engine/railway.ts'
-import type { LineInUse, Lines } from './line/lines.ts'
-import { headingAt, lonLatAt } from './line/places.ts'
-import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf, type LineData } from './model.ts'
+import { norway } from '../../engines/rail/laws/engine/country.ts'
+import { STEP_MS } from '../../engines/rail/laws/engine/railway.ts'
+import type { LineInUse, Lines } from '../../engines/rail/laws/line/lines.ts'
+import { headingAt, lonLatAt } from '../../engines/rail/laws/line/places.ts'
+import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf, type LineData } from '../../engines/rail/laws/model.ts'
 import { createRecorder } from './recording.ts'
 import { createRun, savedRun, type Run, type RunTrain } from './run/run.ts'
-import { sightView, trackView } from './run/sight.ts'
-import { alarmsOf, lineView } from './run/views.ts'
+import { sightView, trackView } from '../../engines/rail/laws/run/sight.ts'
+import { alarmsOf, lineView } from '../../engines/rail/laws/run/views.ts'
 
 /** ms: how often it looks at the scene's clock, how long one round of steps may take before the server goes on, how often the map is told. */
 const LOOK_MS = 100, ROUND_MS = 25, TELL_MS = 1_000

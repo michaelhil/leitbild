@@ -8,14 +8,14 @@ import { fieldworkCommandIds as ids, fieldworkQueryIds } from './capabilities.ts
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
 import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDemo, slowedRouting, type Beat, type CallLog, type PlayLog, type Policy } from './fixtures/demo-play.ts'
 import { compiledScene, openScene, thingsMade, type OpenScene } from './fixtures/scene-harness.ts'
-import type { RecommendAnswer } from './recommendation-schema.ts'
-import type { Situation, UnitOptions } from './situation/schema.ts'
+import type { RecommendAnswer } from '../../engines/dispatch/laws/recommendation-schema.ts'
+import type { Situation, UnitOptions } from '../../engines/dispatch/laws/situation/schema.ts'
 import { fieldworkPluginView } from './ui-plugin.ts'
 import { dispatchMapCover, panelBottomClearancePx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
 import { dispatchWords } from './ui/dispatch-words.ts'
 import { fieldworkRecordsKey, receiptUndoMs } from './ui/presenters.ts'
 import { planExpectation } from './ui/selection.ts'
-import { capabilityOf, hasCapability } from './unit-capabilities.ts'
+import { capabilityOf, hasCapability } from '../../engines/dispatch/laws/unit-capabilities.ts'
 
 /**
  * The demo Definitions every leitbild.app user can start, held to the demo

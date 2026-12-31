@@ -1,6 +1,6 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import type { PluginPhysicalTargetDescription } from '../../core/plugins/protocol.ts'
-import { electricGridPluginDataSchema, electricGridPluginId } from './model.ts'
+import { electricGridPluginDataSchema, electricGridPluginId } from '../../engines/grid/laws/model.ts'
 
 const descriptions = new Map<string, Omit<PluginPhysicalTargetDescription, 'objectId'>>()
 
@@ -12,7 +12,7 @@ export const describeElectricGridPhysicalTargets = async (object: OperationalObj
   if (description === undefined) {
     // Keep model files/compiler out of World startup. Description is an explicit,
     // read-only catalog use and is also available while the simulator is closed.
-    const { gridModelV2 } = await import('./definitions.ts')
+    const { gridModelV2 } = await import('../../engines/grid/laws/definitions.ts')
     const model = gridModelV2(selection.ref)
     // A subject's kind is the part of the model it is in: a bus, a branch, a generator, ...
     const parts = { bus: model.buses, branch: model.branches, hvdcLink: model.hvdcLinks, externalSystem: model.externalSystems,

@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { advance, append, at, commanding, config, emptyState, first, low, newTask, newUnit, ports, run, runAll, second, send, start, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
 import { commandIdSchema } from '../../../core/model/index.ts'
-import { fieldworkConfigSchema } from '../config-validation.ts'
-import { executeIntent } from '../engine/engine.ts'
-import { emptyEngineState, type EngineState } from '../engine/model.ts'
-import { openViewer } from '../viewer.ts'
-import { situationSchema } from './schema.ts'
+import { fieldworkConfigSchema } from '../../../engines/dispatch/laws/config-validation.ts'
+import { executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import { emptyEngineState, type EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { openViewer } from '../../../engines/dispatch/laws/viewer.ts'
+import { situationSchema } from '../../../engines/dispatch/laws/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import { recommend } from '../recommend.ts'
-import { readSituation } from './situation.ts'
+import { recommend } from '../../../engines/dispatch/laws/recommend.ts'
+import { readSituation } from '../../../engines/dispatch/laws/situation/situation.ts'
 
 /**
  * `world.fieldwork.situation`: the calls by priority, the units with their

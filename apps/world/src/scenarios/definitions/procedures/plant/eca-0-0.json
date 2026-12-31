@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ECA-0.0 Loss of AC power and finite vital DC support — Current PWR model" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -107,13 +107,13 @@
         "label": "Connect finite storage and verify vital support",
         "does": [
           "If a storage isolator is open, close it using DC-A-ISOLATOR-CLOSE or.",
-          "Both storage isolators indicate closed.",
-          "Both stored-energy diagnostics DC-A-ENERGY-MJ and DC-B-ENERGY-MJ exceed 0 MJ.",
-          "Essential service is at least 0.4 MW on each train.",
-          "All four delta-T channels have power.",
-          "All four atmospheric relief valve motors have power.",
-          "All four auxiliary feedwater valve motors have power.",
-          "Both turbine-driven feedwater motive-steam valve motors have power."
+          "Check whether this is so: Both storage isolators indicate closed.",
+          "Check whether this is so: Both stored-energy diagnostics DC-A-ENERGY-MJ and DC-B-ENERGY-MJ exceed 0 MJ.",
+          "Check whether this is so: Essential service is at least 0.4 MW on each train.",
+          "Check whether this is so: All four delta-T channels have power.",
+          "Check whether this is so: All four atmospheric relief valve motors have power.",
+          "Check whether this is so: All four auxiliary feedwater valve motors have power.",
+          "Check whether this is so: Both turbine-driven feedwater motive-steam valve motors have power."
         ],
         "cautions": ["An energized rail under AC does not prove that backup storage is connected."],
         "otherwise": [

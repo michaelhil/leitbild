@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { idSchema } from '../../core/model/index.ts'
-import { configIdSchema } from './config-schema.ts'
-import { priorityOf, type EngineState } from './engine/model.ts'
-import { inPicture, type FieldworkViewer } from './viewer.ts'
+import { configIdSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { priorityOf, type EngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { inPicture, type FieldworkViewer } from '../../engines/dispatch/laws/viewer.ts'
 
 /**
  * How a play went, in seconds of scene time from when the scene began: every call the viewer sees, open or closed, by the

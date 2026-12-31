@@ -190,6 +190,8 @@ export const colourLiterals = (path: string, text: string): ReadonlyArray<Colour
 export const areaOf = (path: string): string => {
   const plugin = path.match(/^src\/plugins\/([^/]+)\//)
   if (plugin !== null) return `plugin ${plugin[1]}`
+  const engine = path.match(/^src\/engines\/([^/]+)\//)
+  if (engine !== null) return `engine ${engine[1]}`
   if (path.startsWith('src/scenes/')) return 'scenes'
   if (path.startsWith('src/ui/map-runtime/')) return 'World map'
   if (path.startsWith('src/ui/grid/')) return 'grid work surface'
@@ -198,6 +200,8 @@ export const areaOf = (path: string): string => {
 
 export const defaultScan: ReadonlyArray<string> = [
   'src/plugins/**/*.{ts,svelte,css,json}',
+  'src/engines/*/laws/**/*.{ts,svelte,css,json}',
+  'src/engines/rail/diagram/*.{ts,svelte}',
   'src/scenes/**/*.json',
   'src/ui/map-runtime/**/*.ts',
   'src/ui/grid/**/*.{ts,svelte,css}',

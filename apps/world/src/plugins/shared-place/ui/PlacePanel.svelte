@@ -4,8 +4,8 @@
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
-  import { placeViewSchema, type PlaceView } from '../model.ts'
-  import { clockText, metresBetween, taskText, tonnesText } from '../task.ts'
+  import { placeViewSchema, type PlaceView } from '../../../engines/quarry/laws/model.ts'
+  import { clockText, metresBetween, taskText, tonnesText } from '../../../engines/quarry/laws/task.ts'
   import { machineDataOf, readingText, taskDataOf } from '../ui-plugin.ts'
 
   /** The supervisor's side of a shared place: the task and its result, who drives which machine, what it carries, and the place from the air. */

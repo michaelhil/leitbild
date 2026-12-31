@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import type { WorldPlugin } from '../../core/plugins/protocol.ts'
 import { commandsOf } from '../../core/scenes/words.ts'
-import { fireCapabilities } from './capabilities.ts'
-import { FIRE_KINDS, firePluginId } from './model.ts'
+import { fireCapabilities } from '../../engines/fire/laws/capabilities.ts'
+import { FIRE_KINDS, firePluginId } from '../../engines/fire/laws/model.ts'
 import { fireRecordingProfiles } from './recording.ts'
 import { firePluginView } from './ui-plugin.ts'
-import { UNIT_KINDS } from './units.ts'
+import { UNIT_KINDS } from '../../engines/fire/laws/units.ts'
 
 export const firePlugin: WorldPlugin = {
   ...firePluginView,

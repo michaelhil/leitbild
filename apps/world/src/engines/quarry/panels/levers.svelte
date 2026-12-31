@@ -49,11 +49,11 @@
   <div><dt>Does</dt><dd>{inWords(does)}</dd></div>
   <div><dt>Speed</dt><dd>{inWords(typeof now.speed === 'number' ? Math.round(now.speed) : undefined, 'km/h')}</dd></div>
   <div><dt>Load</dt><dd>{inWords(typeof now.load === 'number' ? Math.round(now.load * 10) / 10 : undefined, 't')}</dd></div>
-  <div><dt>Points</dt><dd>{inWords(heading, 'deg')}{#if heading !== undefined} <span class="way" aria-hidden="true" style:transform={`rotate(${heading}deg)`}>↑</span>{/if}</dd></div>
+  <div><dt>Points</dt><dd>{inWords(heading, 'deg')}{#if heading !== undefined}{' '}<span class="way" aria-hidden="true" style:transform={`rotate(${heading}deg)`}>↑</span>{/if}</dd></div>
 </dl>
 {#snippet lever(button: Button, hint: string)}
   {@const { name } = button}
-  <button type="button" aria-pressed={pressed.includes(name)} onkeydown={event => key(event, name, true)} onkeyup={event => key(event, name, false)} onpointerdown={event => { event.currentTarget.setPointerCapture(event.pointerId); press(name, true) }} onpointerup={() => press(name, false)} onpointercancel={() => press(name, false)}>{name}{#if hint !== ''} <kbd>{hint}</kbd>{/if}</button>
+  <button type="button" aria-pressed={pressed.includes(name)} onkeydown={event => key(event, name, true)} onkeyup={event => key(event, name, false)} onpointerdown={event => { event.currentTarget.setPointerCapture(event.pointerId); press(name, true) }} onpointerup={() => press(name, false)} onpointercancel={() => press(name, false)}>{name}{#if hint !== ''}{' '}<kbd>{hint}</kbd>{/if}</button>
 {/snippet}
 <div class="hold" role="group" aria-label="Levers: W A S D or the arrows, Space brakes" onfocusout={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) letGo() }}>
   <div class="levers">{#each offered.drives as button (button.name)}{@render lever(button, '')}{/each}</div>

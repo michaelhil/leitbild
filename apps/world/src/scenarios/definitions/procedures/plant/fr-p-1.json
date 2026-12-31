@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-P.1 Response to Imminent Pressurized Thermal Shock Condition" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify pts trajectory",
         "does": [
-          "RCS pressure PT-455 AND cold-leg temperatures (lowest of TE-411-COLD / TE-421-COLD / TE-431-COLD / TE-441-COLD); compare against the PTS limit curve; trajectory must be evaluated as (T_cold, P_RCS) point AND its rate of motion toward the limit"
+          "Check: RCS pressure PT-455 AND cold-leg temperatures (lowest of TE-411-COLD / TE-421-COLD / TE-431-COLD / TE-441-COLD); compare against the PTS limit curve; trajectory must be evaluated as (T_cold, P_RCS) point AND its rate of motion toward the limit"
         ],
         "cautions": [
           "PTS is a TRAJECTORY criterion not a point criterion — entry into FR-P.1 is justified by predicted crossing within minutes, not by exceeding curve at current instant",
@@ -111,7 +111,7 @@
       "parameters": {
         "number": 3,
         "label": "Verify recovery",
-        "does": ["(T_cold, P_RCS) point + trajectory back inside the PTS curve with positive margin; subcooling margin SUB-MARGIN maintained ≥ 30 °F"],
+        "does": ["Check: (T_cold, P_RCS) point + trajectory back inside the PTS curve with positive margin; subcooling margin SUB-MARGIN maintained ≥ 30 °F"],
         "cautions": [
           "Time: Hold this step for ≥ 5 minutes of stable, improving trends before exit — vessel-beltline thermal-stress relaxation takes longer than instrument-loop time constants"
         ],

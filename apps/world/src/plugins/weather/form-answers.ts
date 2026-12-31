@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { weatherEventCommands } from './commands.ts'
-import { weatherAreaSchema } from './model.ts'
+import { weatherAreaSchema } from '../../engines/weather/laws/model.ts'
 
 /** An area's words but those the form says itself: its plugin, what it is, its name and label, and where it stands. */
 const { plugin: _plugin, type: _type, id: _id, label: _label, center: _center, ...areaWords } = weatherAreaSchema.shape

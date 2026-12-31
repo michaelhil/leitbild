@@ -156,7 +156,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
   {
     id: 'railway-track',
     draws: 'A railway line as its dispatcher sees it: each section of track as a line whose weight and dashes say free, set for a route, safety stretch, taken or closed, with the number of the train on it.',
-    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'aria-label="Track diagram', drawn: 'svg' }],
+    sites: [{ file: 'engines/rail/diagram/TrackDiagram.svelte', mark: 'aria-label="Track diagram', drawn: 'svg' }],
     standsInFor: 'none',
     reason: 'A',
     evidence: 'OpenBridge draws ships, automation and power, and has no track, section or route.',
@@ -166,7 +166,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
   {
     id: 'railway-points',
     draws: 'A set of points on that diagram: a dot with a short bar along the way it lies for, and an open dot while it moves.',
-    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="points"', drawn: 'code' }],
+    sites: [{ file: 'engines/rail/diagram/TrackDiagram.svelte', mark: 'class="points"', drawn: 'code' }],
     standsInFor: 'none',
     reason: 'A',
     evidence: 'OpenBridge\'s three-way valve shows where a fluid is let through, not which of two tracks a train will take.',
@@ -177,9 +177,9 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     id: 'railway-signal',
     draws: 'A signal: a square for stop and a triangle for proceed on the diagram, never told apart by colour alone; and on the driver\'s desk the lamps as they look beside a Norwegian line, in the lamps\' own colours.',
     sites: [
-      { file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="signal"', drawn: 'code' },
-      { file: 'plugins/railway/ui/Lamps.svelte', mark: 'viewBox="0 0 44 104"', drawn: 'svg' },
-      { file: 'plugins/railway/ui/Lamps.svelte', mark: 'viewBox="0 0 44 74"', drawn: 'svg' },
+      { file: 'engines/rail/diagram/TrackDiagram.svelte', mark: 'class="signal"', drawn: 'code' },
+      { file: 'engines/rail/diagram/Lamps.svelte', mark: 'viewBox="0 0 44 104"', drawn: 'svg' },
+      { file: 'engines/rail/diagram/Lamps.svelte', mark: 'viewBox="0 0 44 74"', drawn: 'svg' },
     ],
     standsInFor: 'none',
     reason: 'A',
@@ -190,7 +190,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
   {
     id: 'railway-level-crossing',
     draws: 'A level crossing on the diagram: two strokes across the track, closed by two bars while its barriers are down.',
-    sites: [{ file: 'plugins/railway/ui/TrackDiagram.svelte', mark: 'class="crossing"', drawn: 'code' }],
+    sites: [{ file: 'engines/rail/diagram/TrackDiagram.svelte', mark: 'class="crossing"', drawn: 'code' }],
     standsInFor: 'none',
     reason: 'A',
     evidence: 'OpenBridge has no level crossing. It was not among the three shapes the owner approved for the railway.',

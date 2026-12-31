@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import type { z } from 'zod'
 import { fieldworkCommandIds, fieldworkQueryIds } from './capabilities.ts'
-import type { configurationOutputSchema } from './config-schema.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import type { configurationOutputSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { advance, at, config, configOf, engineScene, newTask, refusalOf, run, start, taskOf } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
-import { emptyEngineState } from './engine/model.ts'
-import { refusalCode } from './refusal.ts'
-import type { Situation } from './situation/schema.ts'
+import { emptyEngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { refusalCode } from '../../engines/dispatch/laws/refusal.ts'
+import type { Situation } from '../../engines/dispatch/laws/situation/schema.ts'
 
 type Configuration = z.output<typeof configurationOutputSchema>
 

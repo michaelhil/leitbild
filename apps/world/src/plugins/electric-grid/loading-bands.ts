@@ -1,4 +1,4 @@
-import type { GridAlarmSettings } from './schemas/grid-protection-automation.ts'
+import type { GridAlarmSettings } from '../../engines/grid/laws/schemas/grid-protection-automation.ts'
 
 // How the Grid's map, panel and asset status band a branch's loading (% of its derated continuous
 // rating): attention from GRID_ATTENTION_LOADING_PERCENT, the corridors the summary lists before any

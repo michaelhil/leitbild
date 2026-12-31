@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "E-0 Reactor Trip or Safety Injection" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
     "about": { "means": "The plant it is for.", "is": "../plant" },
@@ -28,10 +28,10 @@
         "label": "Verify reactor trip",
         "does": [
           "ALL of:",
-          "Reactor trip breakers A and B — OPEN.",
-          "Rods on bottom — ON.",
-          "Power range — BELOW 5%.",
-          "Intermediate-range startup rate — ZERO OR NEGATIVE."
+          "Check whether this is so: Reactor trip breakers A and B — OPEN.",
+          "Check whether this is so: Rods on bottom — ON.",
+          "Check whether this is so: Power range — BELOW 5%.",
+          "Check whether this is so: Intermediate-range startup rate — ZERO OR NEGATIVE."
         ],
         "otherwise": ["1. Press TRIP REACTOR.", "2. IF power range stays at or above 5%, OR startup rate stays above 0, THEN go to FR-S.1, Step 1."],
         "reads": {
@@ -93,7 +93,7 @@
       "parameters": {
         "number": 2,
         "label": "Verify turbine trip",
-        "does": ["Turbine stop valve — CLOSED."],
+        "does": ["Check whether this is so: Turbine stop valve — CLOSED."],
         "otherwise": ["1. Press TRIP TURBINE.", "2. IF it stays open, THEN close all main steam isolation valves."],
         "reads": {
           "list": [
@@ -125,7 +125,7 @@
       "parameters": {
         "number": 3,
         "label": "Verify emergency AC",
-        "does": ["Emergency AC buses A and B — AT LEAST ONE ENERGIZED."],
+        "does": ["Check whether this is so: Emergency AC buses A and B — AT LEAST ONE ENERGIZED."],
         "otherwise": ["IF both are dead, THEN go to ECA-0.0."],
         "reads": {
           "list": [
@@ -232,7 +232,7 @@
       "parameters": {
         "number": 5,
         "label": "Verify high-head SI",
-        "does": ["High-head SI pumps A and B — RUNNING.", "SI flow to ANY cold leg — ABOVE 0 kg/s."],
+        "does": ["Check whether this is so: High-head SI pumps A and B — RUNNING.", "Check whether this is so: SI flow to ANY cold leg — ABOVE 0 kg/s."],
         "otherwise": ["Start any stopped pump.", "IF flow stays absent, go on."],
         "reads": {
           "list": [
@@ -297,7 +297,9 @@
       "parameters": {
         "number": 6,
         "label": "Verify steam isolation",
-        "does": ["IF steam isolation is actuated or required: ALL main steam isolation valves CLOSED. Required: containment pressure above 0.147 MPa."],
+        "does": [
+          "Check whether this is so: IF steam isolation is actuated or required: ALL main steam isolation valves CLOSED. Required: containment pressure above 0.147 MPa."
+        ],
         "otherwise": ["Close each.", "IF one fails, identify it and go on."],
         "reads": {
           "list": [
@@ -320,7 +322,7 @@
       "parameters": {
         "number": 7,
         "label": "Verify feedwater isolation",
-        "does": ["Main feedwater regulating valves — ALL CLOSED.", "Main feedwater pumps A and B — STOPPED."],
+        "does": ["Check whether this is so: Main feedwater regulating valves — ALL CLOSED.", "Check whether this is so: Main feedwater pumps A and B — STOPPED."],
         "otherwise": ["Close each valve. Stop both pumps. Go on."],
         "reads": {
           "list": [
@@ -383,7 +385,7 @@
       "parameters": {
         "number": 8,
         "label": "Check feed",
-        "does": ["Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
+        "does": ["Check whether this is so: Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
         "otherwise": [
           "1. Start motor-driven AFW pumps A and B.",
           "2. Fully open turbine-driven AFW steam valves B and C. Start the turbine-driven AFW pump.",
@@ -455,7 +457,7 @@
       "parameters": {
         "number": 9,
         "label": "Check containment spray",
-        "does": ["IF containment pressure is at or above 0.186 MPa: both spray pumps RUNNING, spray flow ABOVE 0."],
+        "does": ["Check whether this is so: IF containment pressure is at or above 0.186 MPa: both spray pumps RUNNING, spray flow ABOVE 0."],
         "otherwise": ["Start both pumps. Go on."],
         "reads": {
           "list": [
@@ -475,7 +477,7 @@
       "parameters": {
         "number": 10,
         "label": "Verify PZR relief closed",
-        "does": ["Pressurizer PORV A OR its block valve — CLOSED.", "Pressurizer safety valve — NOT OPEN."],
+        "does": ["Check whether this is so: Pressurizer PORV A OR its block valve — CLOSED.", "Check whether this is so: Pressurizer safety valve — NOT OPEN."],
         "otherwise": ["1. Close the PORV, then the block valve.", "2. IF it cannot be isolated, THEN go to E-1."],
         "reads": {
           "list": [
@@ -523,7 +525,7 @@
       "parameters": {
         "number": 11,
         "label": "Check for high SG level",
-        "does": ["Steam generator narrow-range levels — ALL BELOW 82%."],
+        "does": ["Check whether this is so: Steam generator narrow-range levels — ALL BELOW 82%."],
         "otherwise": ["1. Verify main feedwater valves CLOSED.", "2. Reduce AFW to that steam generator, as the foldout says."],
         "reads": {
           "list": [
@@ -576,7 +578,10 @@
       "parameters": {
         "number": 12,
         "label": "Check steam release",
-        "does": ["A. Steam generator pressures — ALL BELOW 8.1 MPa.", "B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."],
+        "does": [
+          "Check whether this is so: A. Steam generator pressures — ALL BELOW 8.1 MPa.",
+          "Check whether this is so: B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."
+        ],
         "otherwise": [
           "1. Select turbine bypass AUTO. Verify it opens.",
           "2. IF the bypass does not open, THEN select all four atmospheric relief valve controllers AUTO at 7.86 MPa.",
@@ -679,7 +684,11 @@
       "parameters": {
         "number": 14,
         "label": "Check for tube leak",
-        "does": ["ALL of:", "Reactor coolant leakage — AT MOST 0.063 kg/s.", "Steam generator radiation — ALL AT MOST 0.03 mSv/h."],
+        "does": [
+          "ALL of:",
+          "Check whether this is so: Reactor coolant leakage — AT MOST 0.063 kg/s.",
+          "Check whether this is so: Steam generator radiation — ALL AT MOST 0.03 mSv/h."
+        ],
         "otherwise": ["IF containment pressure and radiation are steady, THEN go to E-3.", "IF either is rising, THEN go to E-1."],
         "reads": {
           "list": [
@@ -734,7 +743,12 @@
       "parameters": {
         "number": 15,
         "label": "Check for loss of coolant",
-        "does": ["ALL of:", "Containment pressure — BELOW 0.186 MPa.", "Containment radiation — BELOW 0.5 mSv/h.", "Pressurizer level — ABOVE 17%."],
+        "does": [
+          "ALL of:",
+          "Check whether this is so: Containment pressure — BELOW 0.186 MPa.",
+          "Check whether this is so: Containment radiation — BELOW 0.5 mSv/h.",
+          "Check whether this is so: Pressurizer level — ABOVE 17%."
+        ],
         "otherwise": ["Go to E-1.", "IF signs conflict, THEN go to ES-0.0."],
         "reads": {
           "list": [

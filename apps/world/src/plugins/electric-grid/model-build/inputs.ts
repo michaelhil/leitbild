@@ -3,7 +3,7 @@ import { gridCurationCollectionSchema, type GridCurationCollection } from '../sc
 import { interconnectorTableSchema, type GridInterconnectorTable } from '../schemas/grid-interconnector.ts'
 import { majorSiteTableSchema, type GridMajorSiteTable } from '../schemas/grid-major-site.ts'
 import { referenceDispatchTableSchema, type GridReferenceDispatchTable } from '../schemas/grid-reference-dispatch.ts'
-import { priceAreas } from '../schemas/grid-ids.ts'
+import { priceAreas } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import { continuationSnapshotSchema, type ContinuationSnapshot } from './interconnector-continuations.ts'
 
 // The explicit inputs of the Norway model build: the DS1 OSM sidecar and its manifest, the OSM

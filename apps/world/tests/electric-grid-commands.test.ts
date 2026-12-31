@@ -6,7 +6,7 @@ import {
   gridCloseBranchCommandKind,
   gridDerateBranchCommandKind,
   gridOpenBranchCommandKind,
-} from '../src/plugins/electric-grid/commands/branch.ts'
+} from '../src/engines/grid/laws/commands/branch.ts'
 import {
   gridDispatchGeneratorCommandKind,
   gridResetGeneratorTripCommandKind,
@@ -14,30 +14,30 @@ import {
   gridStartGeneratorCommandKind,
   gridStopGeneratorCommandKind,
   gridTripGeneratorCommandKind,
-} from '../src/plugins/electric-grid/commands/generator.ts'
+} from '../src/engines/grid/laws/commands/generator.ts'
 import {
   gridRestoreLoadCommandKind,
   gridSetEvChargingDemandCommandKind,
   gridShedLoadCommandKind,
-} from '../src/plugins/electric-grid/commands/load.ts'
-import { gridBlockHvdcCommandKind, gridTripHvdcCommandKind } from '../src/plugins/electric-grid/commands/hvdc.ts'
-import { gridDefinitionSchema } from '../src/plugins/electric-grid/config.ts'
-import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/plugins/electric-grid/definition-refs.ts'
-import { compileGridDefinition, compileGridModelIndex, gridModelV2 } from '../src/plugins/electric-grid/definitions.ts'
-import type { CompiledGridDefinition, GridGeneratorDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+} from '../src/engines/grid/laws/commands/load.ts'
+import { gridBlockHvdcCommandKind, gridTripHvdcCommandKind } from '../src/engines/grid/laws/commands/hvdc.ts'
+import { gridDefinitionSchema } from '../src/engines/grid/laws/config.ts'
+import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/engines/grid/laws/definition-refs.ts'
+import { compileGridDefinition, compileGridModelIndex, gridModelV2 } from '../src/engines/grid/laws/definitions.ts'
+import type { CompiledGridDefinition, GridGeneratorDefinition } from '../src/engines/grid/laws/grid-model.ts'
 import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/plugins/electric-grid/queries/index.ts'
-import { applyGridCommand } from '../src/plugins/electric-grid/runtime/apply-command.ts'
-import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
-import { topologyPlanForGrid } from '../src/plugins/electric-grid/runtime/topology.ts'
-import { generatorMinimumStableMw, generatorStartupSeconds } from '../src/plugins/electric-grid/runtime/unit-commitment.ts'
+import { applyGridCommand } from '../src/engines/grid/laws/runtime/apply-command.ts'
+import { createGridRuntimeInstance, type GridRuntimeInstance } from '../src/engines/grid/laws/runtime/instance.ts'
+import { advanceGrid } from '../src/engines/grid/laws/runtime/solver.ts'
+import { topologyPlanForGrid } from '../src/engines/grid/laws/runtime/topology.ts'
+import { generatorMinimumStableMw, generatorStartupSeconds } from '../src/engines/grid/laws/runtime/unit-commitment.ts'
 import { createLocalElectricGridPluginRuntimeAdapter } from '../src/plugins/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/plugins/electric-grid/sim/constants.ts'
 import {
   electricGridRuntimeStateSchema,
   restoredGridRuntimeStateFor,
   runtimeStateForElectricGrids,
-} from '../src/plugins/electric-grid/sim/runtime-state.ts'
+} from '../src/engines/grid/laws/sim/runtime-state.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import type { PluginRuntimeEvent } from '../src/simulation/protocol.ts'
 import { balanceSeparablePart, separableBranch } from './fixtures/grid-split.ts'

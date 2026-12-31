@@ -1,6 +1,6 @@
 // The way out over the net, with an answer in place of the net and an hour that the test moves.
 import { expect, test } from 'bun:test'
-import type { PublicHttpResult } from '../../../plugins/situation-monitor/ingestion/public-http.ts'
+import type { PublicHttpResult } from '../laws/ingestion/public-http.ts'
 import { overTheNet } from '../outside.ts'
 
 type Sent = { readonly address: string; readonly at: number; readonly etag?: string | undefined; readonly run: number }

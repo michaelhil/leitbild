@@ -297,7 +297,7 @@
           "of": "tools/moment",
           "parameters": {
             "time": 1800,
-            "label": "Scheduled request sequence complete",
+            "label": "End of the exercise",
             "say": "The 30 minutes are over: no more requests come, and what is under way goes on. Open “How it went so far” on the desk: it says for each priority how many requests a first truck reached in time, late or not at all. In time is within 4 minutes for the urgent ones and 10 for the others.\n\nWhat was to be reached:\n– Get a heavy truck to every urgent bulk request within 4 minutes of the request.\n– Let no request wait more than 10 minutes for a truck."
           }
         }

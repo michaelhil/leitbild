@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { fieldworkCommandIds, fieldworkQueryIds } from './capabilities.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { advance, at, config, configOf, engineScene, newTask, newUnit, refusalOf, run, runAll, send, start, taskOf } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
-import { emptyEngineState, type EngineState } from './engine/model.ts'
-import { fieldworkRuntimeId } from './ids.ts'
-import { proposePackage } from './recommend.ts'
-import { refusalCode } from './refusal.ts'
-import type { PackageAnswer, Situation } from './situation/schema.ts'
+import { emptyEngineState, type EngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { fieldworkRuntimeId } from '../../engines/dispatch/laws/ids.ts'
+import { proposePackage } from '../../engines/dispatch/laws/recommend.ts'
+import { refusalCode } from '../../engines/dispatch/laws/refusal.ts'
+import type { PackageAnswer, Situation } from '../../engines/dispatch/laws/situation/schema.ts'
 import { fieldworkPluginView } from './ui-plugin.ts'
-import { openViewer } from './viewer.ts'
+import { openViewer } from '../../engines/dispatch/laws/viewer.ts'
 
 /**
  * `incidentTypes`, a condition of the scene: the types a person at the desk

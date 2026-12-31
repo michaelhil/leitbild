@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { decodeSource } from './adapters/decode.ts'
-import { describeSourceAdapters, recordForSource } from './adapters/catalog.ts'
-import { situationSourceSchema, situationConfigSchema, intersectsBounds, externalRecordSchema, recordSearchSchema, externalGeometrySchema, boundsSchema } from './model.ts'
+import { decodeSource } from '../../engines/monitor/laws/adapters/decode.ts'
+import { describeSourceAdapters, recordForSource } from '../../engines/monitor/laws/adapters/catalog.ts'
+import { situationSourceSchema, situationConfigSchema, intersectsBounds, externalRecordSchema, recordSearchSchema, externalGeometrySchema, boundsSchema } from '../../engines/monitor/laws/model.ts'
 import { recordMapFeatures, watchedAreaFeatures } from './map.ts'
-import { isPublicAddress, publicHttp } from './ingestion/public-http.ts'
-import { createCollector, providerWaitSeconds, collectionKey } from './ingestion/collector.ts'
-import { openRecordStore } from './ingestion/store.ts'
+import { isPublicAddress, publicHttp } from '../../engines/monitor/laws/ingestion/public-http.ts'
+import { createCollector, providerWaitSeconds, collectionKey } from '../../engines/monitor/laws/ingestion/collector.ts'
+import { openRecordStore } from '../../engines/monitor/laws/ingestion/store.ts'
 
 const now = '2026-09-03T12:00:00.000Z'
 const rss = situationSourceSchema.parse({ id: 'news', name: 'News', adapter: 'rss', url: 'https://example.com/feed' })

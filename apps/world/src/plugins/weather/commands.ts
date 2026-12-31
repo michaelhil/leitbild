@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { geoJsonPolygonSchema,objectIdSchema } from '../../core/model/index.ts'
-import { weatherItemSchema,weatherSurfacePatchSchema } from './model.ts'
+import { weatherItemSchema,weatherSurfacePatchSchema } from '../../engines/weather/laws/model.ts'
 
 export const weatherCommandSchemas = {
   'world.weather.create': weatherItemSchema,

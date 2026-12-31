@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-C.3 Response to Saturated Core Cooling Conditions" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify saturation",
         "does": [
-          "Subcooling margin SUB-MARGIN = 0 (saturated) ± instrument deadband; reactor vessel level RVLS-DYN stable above 70%; core-exit thermocouples CET-AVG at T_sat (within 5 °F of saturation temperature at"
+          "Check: Subcooling margin SUB-MARGIN = 0 (saturated) ± instrument deadband; reactor vessel level RVLS-DYN stable above 70%; core-exit thermocouples CET-AVG at T_sat (within 5 °F of saturation temperature at"
         ],
         "cautions": [
           "Instrument noise can show momentary zero-subcooling readings; verify saturation persists for ≥ 2 minutes before entering FR-C.3 — transient zero-margin during pressure transients is not YELLOW-path",
@@ -114,7 +114,7 @@
       "parameters": {
         "number": 3,
         "label": "Monitor",
-        "does": ["Subcooling margin SUB-MARGIN, CET trends CET-AVG, RVLS RVLS-DYN trends; SI status and flow"],
+        "does": ["Check: Subcooling margin SUB-MARGIN, CET trends CET-AVG, RVLS RVLS-DYN trends; SI status and flow"],
         "cautions": [
           "Time: Re-evaluate every 15 minutes minimum — saturated regime can persist for hours during natural-circulation cooldown but conditions can change without obvious announcement"
         ],

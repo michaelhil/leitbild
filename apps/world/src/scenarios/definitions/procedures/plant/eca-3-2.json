@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ECA-3.2 SGTR with Loss of Reactor Coolant — Saturated Recovery" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Confirm saturated",
         "does": [
-          "Subcooling margin SUB-MARGIN at or near zero; pressurizer level PZR-LVL off-scale low or empty; core-exit thermocouples CET-AVG at T_sat; RVLS RVLS-DYN showing voiding above core"
+          "Check: Subcooling margin SUB-MARGIN at or near zero; pressurizer level PZR-LVL off-scale low or empty; core-exit thermocouples CET-AVG at T_sat; RVLS RVLS-DYN showing voiding above core"
         ],
         "cautions": ["Saturated SGTR is the FR-C.1 precursor — if vessel level drops or CETs go superheated, escalate immediately"],
         "reads": {

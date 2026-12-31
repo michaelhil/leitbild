@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { gridIslandFlowModel } from '../runtime/ac-load-flow.ts'
-import { hvdcInjectionIntoIslandMw } from '../runtime/hvdc.ts'
-import type { GridIsland, GridIslandPlan, GridRuntimeInstance } from '../runtime/instance.ts'
-import { islandFixedInjectionMw, islandMembers } from '../runtime/island-input.ts'
-import { gridIslandFrequencyHz, solvedGridIslands } from '../runtime/island-lifecycle.ts'
+import { gridIslandFlowModel } from '../../../engines/grid/laws/runtime/ac-load-flow.ts'
+import { hvdcInjectionIntoIslandMw } from '../../../engines/grid/laws/runtime/hvdc.ts'
+import type { GridIsland, GridIslandPlan, GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { islandFixedInjectionMw, islandMembers } from '../../../engines/grid/laws/runtime/island-input.ts'
+import { gridIslandFrequencyHz, solvedGridIslands } from '../../../engines/grid/laws/runtime/island-lifecycle.ts'
 import { defineGridQuery, gridFor } from './common.ts'
 
 const finite = z.number().finite()

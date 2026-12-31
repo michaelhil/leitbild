@@ -8,7 +8,7 @@ import { borderConfig, borderDefinitions, groupOf, isScout, roleCommanding, side
 import { blue, red } from '../fixtures/combat-harness.ts'
 import { builtinScene } from '../../../scenes/definitions.ts'
 import { openScene, screenOf, type OpenScene } from '../fixtures/scene-harness.ts'
-import { fieldworkPluginId } from '../ids.ts'
+import { fieldworkPluginId } from '../../../engines/dispatch/laws/ids.ts'
 
 /**
  * Tracks as the Fieldwork runtime publishes them in a sided scene (§7.1, §7.2),

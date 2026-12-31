@@ -4,7 +4,7 @@ import { type Data, type Named, checkEngine } from '@leitbild/scenario'
 import { AREAS, monitorOver } from '../engine.ts'
 import { all, definitions, scenario, start, written } from './definitions.ts'
 import { cameras, hour, madeUp, stations } from './outside.ts'
-import { sourceAdapters } from '../../../plugins/situation-monitor/adapters/catalog.ts'
+import { sourceAdapters } from '../laws/adapters/catalog.ts'
 
 const feed = (parameters: Named<Data>, more: object = {}) => ({ of: 'monitor/feed', parameters, ...more })
 const rss = (...titles: string[]): string => `<rss><channel>${titles.map((title, i) => `<item><title>${title}</title><link>https://example.org/${title.length}</link><guid>${title}</guid><pubDate>${new Date(hour(-i)).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`

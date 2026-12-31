@@ -1,7 +1,7 @@
 // The grid in a session in memory: what a person or an AI sees and requests, and that it goes on as it was.
 import { afterAll, expect, spyOn, test } from 'bun:test'
 import { checkEngine, type Data, type Definition, definitionsInMemory, type EngineCode, isRefusal, type Named, startSession } from '@leitbild/scenario'
-import * as solver from '../../../plugins/electric-grid/runtime/solver.ts'
+import * as solver from '../laws/runtime/solver.ts'
 import { codeInWorker } from '../../../session-server/in-worker.ts'
 import { CODE, onDisk, sooner, start } from './start.ts'
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { parseGridData } from './data-issues.ts'
-import { gridIdPatterns } from './grid-ids.ts'
+import { parseGridData } from '../../../engines/grid/laws/schemas/data-issues.ts'
+import { gridIdPatterns } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 
 // Grid Geometry v1: the plugin-owned map paths of one Grid Model build, generated beside the
 // model as models/<model-id>.geometry.json, or beside a Model Addition for its own branches.

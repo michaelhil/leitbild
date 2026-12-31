@@ -1,7 +1,7 @@
 // What the devices in the cab of a train say to its driver, in one sentence. It is worked out from the railway's own view of a driver, which
 // leaves out what a driver could not see or know. No key of a view stands in it: which key does what is a view's to say.
-import type { DriverView } from '../../plugins/railway/run/views.ts'
-import { arrivedAt } from '../../plugins/railway/ui/hand.ts'
+import type { DriverView } from './laws/run/views.ts'
+import { arrivedAt } from './diagram/hand.ts'
 
 /**
  * What they say now: what the train stop or the vigilance device does and what ends it, or why the train stands. Null: they say

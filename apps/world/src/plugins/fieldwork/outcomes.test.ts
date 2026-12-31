@@ -3,7 +3,7 @@ import { fieldworkCommandIds as ids, fieldworkQueryIds } from './capabilities.ts
 import { engineScene } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
 import type { Outcomes } from './outcomes.ts'
-import { refusalCode } from './refusal.ts'
+import { refusalCode } from '../../engines/dispatch/laws/refusal.ts'
 
 // A fixed play, read in scene time: two guards sent to a watch that needs both, a note closed with nobody sent, a call an
 // event brings later that nobody reaches, and one order refused (a busy unit given no when). The watch's priority declares how long it may wait.

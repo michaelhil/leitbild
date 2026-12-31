@@ -2,14 +2,14 @@ import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { gridCurationCollectionSchema } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
-import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
+import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/engines/grid/laws/schemas/grid-operating-point.ts'
 
 // The committed Norway model carries the topology corrections that published documents give and
 // OSM does not map (lanes VAL1 and TOP1, norway-grid-curations.geojson): station transformer units,
 // normally-open sectioning points and a tap operated below the model's 132 kV floor.
 
-const models = join(import.meta.dir, '../src/plugins/electric-grid/models')
+const models = join(import.meta.dir, '../src/engines/grid/laws/models')
 const load = async (name: string): Promise<unknown> => JSON.parse(await readFile(join(models, name), 'utf8')) as unknown
 const model = validateGridModel(await load('norway-transmission.grid-model.json'), 'norway-transmission.grid-model.json')
 const curations = gridCurationCollectionSchema.parse(await load('norway-grid-curations.geojson'))

@@ -3,10 +3,10 @@
 // Neighbours: of a station's eight nearest, those the quickest way without a turn leads to past no other station. A way looks wrong if it turns or takes
 // more than half as long again though that quickest one is no freight link, or if it runs more than 200 m against the direction the map gives a track,
 // or where the map gives none, on the left one of two tracks, further than 1,000 m from both stations.
-import { createCountryNetwork, farBetween, placeAt } from '../../src/plugins/railway/country/network.ts'
-import { countryRailsSchema } from '../../src/plugins/railway/country/schema.ts'
-import { passengersOn, search } from '../../src/plugins/railway/country/search.ts'
-import { describe, findWays, type TrainWay } from '../../src/plugins/railway/country/way.ts'
+import { createCountryNetwork, farBetween, placeAt } from '../../src/engines/rail/laws/country/network.ts'
+import { countryRailsSchema } from '../../src/engines/rail/laws/country/schema.ts'
+import { passengersOn, search } from '../../src/engines/rail/laws/country/search.ts'
+import { describe, findWays, type TrainWay } from '../../src/engines/rail/laws/country/way.ts'
 
 const NEAREST = 8, LINK = 1_000, LEFT = 200, OUT = 1_000, LONGER = 1.5
 const path = process.argv[2]
