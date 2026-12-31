@@ -410,7 +410,7 @@
   {
    "id": 5,
    "word": "component",
-   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
+   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. It may say what it is called where it is shown, what its two ends or its choices are called, and how far one press goes; and of what is sent with an action, where it goes when nobody holds it. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
   },
   {
    "id": 6,
@@ -1028,13 +1028,18 @@
     "for",
     "limits",
     "one of",
-    "known"
+    "known",
+    "label",
+    "says",
+    "step",
+    "springs to"
    ]
   },
   {
    "where": "an action",
    "names": [
     "means",
+    "label",
     "with",
     "tells",
     "loses"

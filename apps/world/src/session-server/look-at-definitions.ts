@@ -1,6 +1,6 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
-import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept, wordsOfAction } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import type { WhyNot } from './can-run.ts'
 
@@ -32,8 +32,9 @@ const ownTags = ({ parameters }: Definition): readonly string[] | undefined => {
   const tags = (parameters?.tags as { readonly is?: unknown } | undefined)?.is, words = Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string' && tag !== '') : []
   return words.length > 0 ? words : undefined
 }
-/** What a word is looked for in: the name of a definition, what it is of, what it means, the label it is shown under, and its tags. */
-const wordsOf = (definition: Definition): string => `${definition.name}\n${definition.of ?? ''}\n${definition.means}\n${ownLabel(definition) ?? ''}\n${ownTags(definition)?.join(' ') ?? ''}`.toLowerCase()
+/** What a word is looked for in: the name of a definition, what it is of, what it means, the label it is shown under, its tags, and the actions it says itself. */
+const wordsOf = (definition: Definition): string => [definition.name, definition.of ?? '', definition.means, ownLabel(definition) ?? '', ...ownTags(definition) ?? [],
+  ...Object.entries(definition.actions ?? {}).map(([name, action]) => wordsOfAction(name, action))].join('\n').toLowerCase()
 
 type Whole = { readonly label?: string; readonly tags?: readonly string[]; readonly session?: SessionForm }
 /** What the whole definition says under `session`, its label and its tags: its own, over that of what it is of (7). `session` tells what is meant to be started. */

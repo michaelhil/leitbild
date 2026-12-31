@@ -5,7 +5,7 @@
 export { type Check, type Checked, type Data, type Fault, type Named, same } from './data.ts'
 export { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isOfItself, isRightsAction, isSessionAction, keptTime, readAgent, readComponentName,
   readDefinitionName, scenarioOf } from './names.ts'
-export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, sortOf } from './spec.ts'
+export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, endsOf, sortOf, wordsOfAction } from './spec.ts'
 export {
   type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
     type Line, type Link, type Refused, type RoleForm,
@@ -26,5 +26,6 @@ export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, PartOfFile, ProgramRuns, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, rolesWritten, startSession } from './session.ts'
 export { realTimeInWords, timeInWords } from './text.ts'
+export { MESSAGE_TOOLS, type MessageTool } from './tools.ts'
 export { NOTHING_SAID, type SoFar, atOf, further, metresOfLat, metresOfLon, saysWhere, told } from './where.ts'
 export { type ProofKeys, type Proven, checkingKey, isCalled, makeProof, proofKeys, readProof, whoIs } from './proof.ts'
