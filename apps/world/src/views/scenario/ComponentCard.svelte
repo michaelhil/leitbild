@@ -3,7 +3,7 @@
   import { type Held, type Inside, asSentence, saidBy } from '@leitbild/view'
   import { alarmedIn, alarmedInWords, offOf, rowsIn } from '../at-a-glance.ts'
   import type { Reach } from '../panel.ts'
-  import { calledNow, dataOf, decimalsOf, inWords, lineInWords, opensInWords, recordedInWords, specOf, visualOf } from '../visuals.ts'
+  import { calledBy, calledNow, dataOf, decimalsOf, inWords, lineInWords, opensInWords, recordedInWords, rowCalled, specOf, visualOf } from '../visuals.ts'
   import { standsOf } from '../stands.ts'
   import type { Snippet } from 'svelte'
   import ActionForm from './ActionForm.svelte'
@@ -39,7 +39,7 @@
   const all = $derived([...Object.keys(held.variables ?? {}), ...Object.keys(held.parameters ?? {})].map(name => [name, name] as const))
   const requests = $derived(panel?.visual.action)
   /** What may be requested and fits what it does now, each with what its button says. */
-  const offered = $derived(may.filter(action => action !== requests).flatMap(action => { const called = calledNow(visualOf(definition, 'text'), held, action); return called === undefined ? [] : [{ action, called }] }))
+  const offered = $derived(may.filter(action => action !== requests).flatMap(action => { const called = calledNow(visualOf(definition, 'text'), held, action, calledBy(action, definition?.actions?.[action])); return called === undefined ? [] : [{ action, called }] }))
   /** The engine that moves it stands. A panel that is drawn here says it itself. */
   const stands = $derived(panel !== undefined && !standsAlready ? [] : standsOf([held.name], reach.all))
   const called = (name: string): string => { const its = reach.all.get(name); return its === undefined ? name : calledIn(its, definitionOf(its, reach.definitions)) }
@@ -49,7 +49,7 @@
 </script>
 
 {#snippet data(shown: readonly Row[])}
-  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{name}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}</dd></div>{/each}</dl>
+  <dl class="rows">{#each shown as [name, of] (name)}<div><dt title={specOf(definition, of)?.means}>{rowCalled(definition, name, of)}</dt><dd>{inWords(dataOf(held, of), specOf(definition, of)?.unit, decimalsOf(visualOf(definition, 'text'), name))}</dd></div>{/each}</dl>
 {/snippet}
 
 <section aria-label={held.name}>
@@ -64,7 +64,7 @@
   <div class="actions">{#each offered as { action, called } (action)}<ActionForm {action} {called} spec={definition?.actions?.[action]} {request} />{/each}</div>
   {#if said !== undefined}
     <p role="status" class:wrong={!said.done}>{saidBy(said)}</p>
-    {#if said.done && said.tells !== undefined}<dl class="rows">{#each Object.entries(said.tells ?? {}) as [name, told] (name)}<div><dt>{name}</dt><dd>{Array.isArray(told) ? told.map(one => inWords(one as Data)).join(' ') : inWords(told as Data)}</dd></div>{/each}</dl>{/if}
+    {#if said.done && said.tells !== undefined}<dl class="rows">{#each Object.entries(said.tells ?? {}) as [name, told] (name)}<div><dt>{calledBy(name)}</dt><dd>{Array.isArray(told) ? told.map(one => inWords(one as Data)).join(' ') : inWords(told as Data)}</dd></div>{/each}</dl>{/if}
   {/if}
   {#if all.length > rows.length}<details><summary>All its data</summary>{@render data(all)}</details>{/if}
   {@render changes()}

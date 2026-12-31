@@ -24,14 +24,18 @@ test('a definition of another says only what differs', () => {
 
 test('what a machine shows, what is set on it and its levers are written, each name once', () => {
   const machine: Machine = {
-    settings: [{ id: 'blue', label: 'Blue lights', options: [{ id: 'off', label: 'Off' }, { id: 'siren', label: 'With siren' }] }],
+    settings: [{ id: 'blue', label: 'Blue lights', options: [{ id: 'off', label: 'Off' }, { id: 'siren', label: 'With siren' }] }, { id: 'tip', label: 'Tip', glyph: 'pose-tip', options: [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }] }],
     readings: [{ id: 'mass', label: 'Weight now', unit: 't' }, { id: 'frontLeft', label: 'Front left wheel', unit: 'turn' }],
-    controls: [{ signal: 'steer', label: 'Steering wheel', ends: ['Right', 'Left'], from: -1 }],
+    controls: [{ signal: 'steer', label: 'Steering wheel', ends: ['Right', 'Left'], from: -1, glyphs: ['steer-right', 'steer-left'] }, { signal: 'horn', label: 'Horn', ends: ['Off', 'On'], from: 0 }],
   }
   const { definitions, notSaid } = definitionsOf({ ...given, machines: new Map([['police-patrol-car', machine]]) }), car = definitions.find(one => one.name === 'emergency/police-patrol-car')!
-  expect(car.parameters?.blue).toEqual({ means: 'Blue lights: off, siren (With siren).', sort: 'text', 'one of': ['off', 'siren'] })
+  expect(car.parameters?.blue).toEqual({ label: 'Blue lights', means: 'What it is set to.', sort: 'text', 'one of': ['off', 'siren'], says: ['Off', 'With siren'] })
+  // What only says the name or the options again is not written.
+  expect(car.parameters?.tip).toEqual({ means: 'What it is set to.', sort: 'text', 'one of': ['on', 'off'] })
   expect(car.variables).toEqual({ 'mass now': { means: 'Weight now', sort: 'number', unit: 't' }, 'front-left': { means: 'Front left wheel, in turn', sort: 'number' } })
-  expect(Object.keys(car.actions!['move the levers']!.with!)).toEqual(['steer'])
+  const held = { means: 'How far it is held towards one of its ends.', sort: 'number', 'springs to': 0 } as const
+  expect(car.actions!['move the levers']!.with).toEqual({ steer: { label: 'Steering wheel', ...held, limits: [-1, 1], says: ['Right', 'Left'] }, horn: { ...held, limits: [0, 1], says: ['Off', 'On'] } })
+  expect(car.visuals).toEqual({ help: { icons: { tip: 'pose-tip', steer: ['steer-right', 'steer-left'] } } })
   expect(notSaid).toContain('unit: police-patrol-car shows "frontLeft" in turn, which is not in the table of units: written in words')
   expect(checkDefinition(car).faults).toBeUndefined()
 })

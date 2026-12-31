@@ -4,9 +4,9 @@
   "means": "A log. It writes down how variables ran.",
   "engine": { "code": "log", "moves": [] },
   "parameters": {
-    "of": { "sort": ["name"], "is": [], "means": "what it writes: a component or a scenario with every variable inside it, or one variable as name.variable" },
-    "every": { "is": 1, "unit": "s", "limits": [0.1, 60], "means": "a number is written at most this often" },
-    "back": { "is": 3600, "unit": "s", "limits": [0, 604800], "means": "how far back it holds what it wrote; older lines are cut" }
+    "of": { "label": "What it writes", "sort": ["name"], "is": [], "means": "what it writes: a component or a scenario with every variable inside it, or one variable as name.variable" },
+    "every": { "label": "At most every", "is": 1, "unit": "s", "limits": [0.1, 60], "means": "a number is written at most this often" },
+    "back": { "label": "Held for", "is": 3600, "unit": "s", "limits": [0, 604800], "means": "how far back it holds what it wrote; older lines are cut" }
   },
   "variables": {
     "whole from": { "is": 0, "means": "the number of the line from which on what it wrote is whole" }

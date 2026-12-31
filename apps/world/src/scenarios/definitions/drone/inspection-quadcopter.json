@@ -433,17 +433,25 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Inspection quadcopter" },
     "flying": {
-      "means": "Who flies: hand (By hand), hold (Holds its place), home (Flies home), rise (Takes off), land (Lands), point (On its way to a point), fall (Falls), ground (On the ground), down.",
+      "label": "Who flies",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["hand", "hold", "home", "rise", "land", "point", "fall", "ground", "down"]
+      "one of": ["hand", "hold", "home", "rise", "land", "point", "fall", "ground", "down"],
+      "says": ["By hand", "Holds its place", "Flies home", "Takes off", "Lands", "On its way to a point", "Falls", "On the ground", "Down"]
     },
-    "load as set": { "means": "Load: none, parcel, heavy (Too much).", "sort": "text", "one of": ["none", "parcel", "heavy"] },
-    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
-    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
-    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
-    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
-    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
-    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+    "load as set": { "label": "Load", "means": "What it is set to.", "sort": "text", "one of": ["none", "parcel", "heavy"], "says": ["None", "Parcel", "Too much"] },
+    "lock": { "label": "Keep looking there", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "label": "Take a picture", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["Off", "Now"] },
+    "link": { "label": "Radio link", "means": "What it is set to.", "sort": "text", "one of": ["on", "lost"], "says": ["There", "Lost"] },
+    "position": { "label": "Its position", "means": "What it is set to.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "label": "Slow gear, a tenth", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"] },
+    "wind as set": {
+      "label": "Wind from the west, with gusts",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["0", "5", "10", "15"],
+      "says": ["None", "5 m/s", "10 m/s", "15 m/s"]
+    }
   },
   "variables": {
     "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
@@ -479,13 +487,62 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
-        "aside": { "means": "Aside, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Turn, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "up": { "means": "Down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
-        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
-        "look-aside": { "means": "Camera, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "look-near": { "means": "Zoom: -1 is Wide, 1 is Near.", "sort": "number", "limits": [-1, 1] }
+        "ahead": {
+          "label": "Back and ahead",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Back", "Ahead"],
+          "springs to": 0
+        },
+        "aside": {
+          "label": "Aside, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0
+        },
+        "turn": {
+          "label": "Turn, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0
+        },
+        "up": {
+          "label": "Down and up",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Down", "Up"],
+          "springs to": 0
+        },
+        "look-up": {
+          "label": "Camera, down and up",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Down", "Up"],
+          "springs to": 0
+        },
+        "look-aside": {
+          "label": "Camera, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0
+        },
+        "look-near": {
+          "label": "Zoom",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Wide", "Near"],
+          "springs to": 0
+        }
       }
     }
   },

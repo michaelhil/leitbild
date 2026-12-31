@@ -4,13 +4,13 @@
   "means": "More hours of a crew or a tool that can be bought.",
   "parameters": {
     "label": { "means": "What it is called where it is shown. Not set: its name.", "sort": "text" },
-    "for": { "means": "The crew or the tool that is had longer.", "sort": "name" },
+    "for": { "label": "Crew or tool", "means": "The crew or the tool that is had longer.", "sort": "name" },
     "shifts": { "means": "The hours it adds; or say \"open\".", "sort": "name" },
     "open": { "means": "The hours it adds. {\"list\": [{\"from\", \"to\"}]}, each a day and hour with its offset.", "sort": "data" },
     "instead of": { "means": "Hours that are lost once it is bought. {\"list\": [{\"from\", \"to\"}]}, each a day and hour with its offset.", "sort": "data" },
-    "once": { "means": "What it costs, however much of it is used.", "sort": "number", "limits": [0, 1000000000000.0] },
-    "per person and hour": { "means": "What each hour of each person costs.", "sort": "number", "limits": [0, 1000000000000.0] },
-    "per use": { "means": "What each of its periods costs that is used.", "sort": "number", "limits": [0, 1000000000000.0] },
+    "once": { "label": "Fixed cost", "means": "What it costs, however much of it is used.", "sort": "number", "limits": [0, 1000000000000.0] },
+    "per person and hour": { "label": "Cost per person-hour", "means": "What each hour of each person costs.", "sort": "number", "limits": [0, 1000000000000.0] },
+    "per use": { "label": "Cost per use", "means": "What each of its periods costs that is used.", "sort": "number", "limits": [0, 1000000000000.0] },
     "order by": {
       "means": "The hour after which it cannot be ordered any more. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
       "sort": "text"
@@ -19,6 +19,6 @@
       "means": "When it was ordered: it is then paid for, used or not. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
       "sort": "text"
     },
-    "allowed": { "means": "Whether it may be bought.", "is": true }
+    "allowed": { "means": "Whether it may be bought.", "is": true, "says": ["Do not buy it", "Let it be bought"] }
   }
 }

@@ -8,18 +8,23 @@
 //   its sources                stay in its own file; "[1]" in what is said of how a thing is known points there
 //   a component it is made of  a use in "contains"
 //   the table of its machine   what a machine shows becomes a variable, what is set on it a parameter, its levers one action
+//   its words in that table    "label", and "says" for the options of a setting and the two ends of a lever; what the name or the option
+//                              says already, but for a capital letter, is left out
+//   a lever let go             "springs to" 0: the table is of what a hand holds, and a run takes a lever that nobody holds as at rest. What
+//                              the lever moved stays: a bucket, the handle of a vessel
+//   the small pictures of it   in the visuals, under "icons" of "help": one of a setting, one for each end of a lever, by their names
 //
 // What the rule cannot say is told in words, and nothing is made up for it.
 
-import type { ActionSpec, Data, Definition, Named, SortOf, Spec, Use } from '@leitbild/scenario'
+import type { ActionSpec, Data, Definition, Named, SortOf, Spec, Use, Visual } from '@leitbild/scenario'
 import { assembly, body, declOf, lineage, offers, resolve, typeOf, type Comp, type Library, type Offered } from '@shared/components'
 import { definitionOf } from './where-components-lie.ts'
 
 /** What is read off the table of a machine: as data, for the tool reads no other app. */
 export type Machine = {
-  readonly settings: readonly { readonly id: string; readonly label: string; readonly options: readonly { readonly id: string; readonly label: string }[] }[]
+  readonly settings: readonly { readonly id: string; readonly label: string; readonly glyph?: string; readonly options: readonly { readonly id: string; readonly label: string }[] }[]
   readonly readings: readonly { readonly id: string; readonly label: string; readonly unit: string }[]
-  readonly controls?: readonly { readonly signal: string; readonly label: string; readonly ends: readonly [string, string]; readonly from: -1 | 0 }[]
+  readonly controls?: readonly { readonly signal: string; readonly label: string; readonly ends: readonly [string, string]; readonly from: -1 | 0; readonly glyphs?: readonly [string, string] }[]
 }
 export type Given = {
   readonly library: Library
@@ -35,6 +40,9 @@ const sortOfValue = (x: unknown): SortOf => Array.isArray(x) ? [sortOfValue(x[0]
   : typeof x === 'number' ? 'number' : typeof x === 'boolean' ? 'true or false' : typeof x === 'object' && x !== null ? 'data' : 'text'
 /** The names of the machines' tables are written in one word with capitals inside; a name of the form has none. */
 const asName = (x: string): string => x.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/_/g, '-').toLowerCase()
+/** Whether a word only says a name again, with a capital letter: a page writes that by itself, so it is not written. */
+const isSaid = (word: string, name: string): boolean => word.toLowerCase() === name
+const labelled = (label: string, name: string): { readonly label?: string } => (isSaid(label, name) ? {} : { label })
 
 /** The sort of each property that is nowhere set where it stands, taken from where the same name is set. */
 const sortsByName = (library: Library): ReadonlyMap<string, SortOf> => {
@@ -93,7 +101,7 @@ export const definitionsOf = ({ library, described = new Map(), machines = new M
   const differs = (own: Named<Spec>, base: Named<Spec>): Named<Spec> | undefined =>
     some(Object.fromEntries(Object.entries(own).filter(([name, spec]) => JSON.stringify(spec) !== JSON.stringify(base[name]))))
 
-  const machine = (component: Comp, used: ReadonlySet<string>): { parameters: Named<Spec>; variables?: Named<Spec>; actions?: Named<ActionSpec> } => {
+  const machine = (component: Comp, used: ReadonlySet<string>): { parameters: Named<Spec>; variables?: Named<Spec>; actions?: Named<ActionSpec>; visuals?: Named<Visual> } => {
     const table = machines.get(component.id), names = new Set(used)
     const free = (name: string, more: string): string => { const own = names.has(asName(name)) ? `${asName(name)} ${more}` : asName(name); names.add(own); return own }
     if (table === undefined) return { parameters: {} }
@@ -102,11 +110,21 @@ export const definitionsOf = ({ library, described = new Map(), machines = new M
       notSaid.push(`unit: ${component.id} shows "${id}" in ${unit}, which is not in the table of units: written in words`)
       return [free(id, 'now'), { means: `${label}, in ${unit}`, sort: 'number' }]
     }))
-    const parameters = Object.fromEntries(table.settings.map(({ id, label, options }) =>
-      [free(id, 'as set'), { means: `${label}: ${options.map(one => (one.id === one.label.toLowerCase() ? one.id : `${one.id} (${one.label})`)).join(', ')}.`, sort: 'text' as const, 'one of': options.map(one => one.id) }]))
-    const levers = Object.fromEntries((table.controls ?? []).map(({ signal, label, ends, from }) =>
-      [asName(signal), { means: `${label}: ${from} is ${from === 0 ? 'let go' : ends[0]}, 1 is ${ends[1]}.`, sort: 'number' as const, limits: [from, 1] as const }]))
-    return { parameters, variables, ...(some(levers) ? { actions: { 'move the levers': { means: 'Holds each lever that is named where it is said, until it is said again.', with: levers } } } : {}) }
+    const icons: { [name: string]: Data } = {}
+    const parameters = Object.fromEntries(table.settings.map(({ id, label, glyph, options }): [string, Spec] => {
+      const name = free(id, 'as set'), says = options.map(one => one.label)
+      if (glyph !== undefined) icons[name] = glyph
+      return [name, { ...labelled(label, name), means: 'What it is set to.', sort: 'text', 'one of': options.map(one => one.id), ...(options.every(one => isSaid(one.label, one.id)) ? {} : { says }) }]
+    }))
+    const levers = Object.fromEntries((table.controls ?? []).map(({ signal, label, ends, from, glyphs }): [string, Spec] => {
+      const name = asName(signal)
+      if (glyphs !== undefined) icons[name] = glyphs
+      return [name, { ...labelled(label, name), means: 'How far it is held towards one of its ends.', sort: 'number', limits: [from, 1], says: ends, 'springs to': 0 }]
+    }))
+    return {
+      parameters, variables, ...(some(levers) ? { actions: { 'move the levers': { means: 'Holds each lever that is named where it is said, until it is said again.', with: levers } } } : {}),
+      ...(some(icons) ? { visuals: { help: { icons } } } : {}),
+    }
   }
 
   const write = (component: Comp): void => {
@@ -125,7 +143,7 @@ export const definitionsOf = ({ library, described = new Map(), machines = new M
     const definition: Mutable<Definition> = { form: 'definition/1', name, means: typeof does === 'string' ? does : text ?? component.label ?? component.id }
     const baseName = base && definitionOf(base.id)
     if (baseName !== undefined) definition.of = baseName
-    const lists = { properties: differs(own.properties, below?.properties ?? {}), parameters: some({ ...differs(own.parameters, below?.parameters ?? {}), ...more.parameters }), variables: more.variables, actions: more.actions, contains: some(contains) }
+    const lists = { properties: differs(own.properties, below?.properties ?? {}), parameters: some({ ...differs(own.parameters, below?.parameters ?? {}), ...more.parameters }), variables: more.variables, actions: more.actions, visuals: more.visuals, contains: some(contains) }
     definitions.push({ ...definition, ...Object.fromEntries(Object.entries(lists).filter(([, list]) => list !== undefined)) })
     for (const type of Object.values(component.types)) write(type)
   }

@@ -8,7 +8,7 @@
     "fed by": { "means": "The items without which it is out as well.", "sort": ["name"], "is": [] },
     "does": { "means": "What it is there for, in one word that the items share that stand in for each other.", "sort": "text" },
     "group": { "means": "The group it is counted in.", "sort": "name" },
-    "taken out for work": { "means": "Whether it must be out of service while work is done on it.", "is": true },
+    "taken out for work": { "means": "Whether it must be out of service while work is done on it.", "is": true, "says": ["Keep it in service for work", "Take it out for work"] },
     "note": { "means": "What whoever plans should know of it.", "sort": "text" }
   },
   "variables": {

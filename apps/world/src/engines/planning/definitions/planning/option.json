@@ -40,7 +40,7 @@
     "explain": {
       "means": "Tell why it is as it is.",
       "with": {
-        "ask": { "means": "What is asked.", "is": "what sets the finish", "one of": ["why it starts then", "what sets the finish", "why it cannot be done"] },
+        "ask": { "label": "Question", "means": "What is asked.", "is": "what sets the finish", "one of": ["why it starts then", "what sets the finish", "why it cannot be done"] },
         "task": { "means": "The task that is asked about. Not sent: the whole option.", "sort": "name" }
       },
       "tells": { "means": "The answer: {\"list\"} of sentences.", "sort": "data" }
@@ -51,6 +51,7 @@
       "tells": { "means": "Hours later and cost more than the other, and the tasks that are at another time.", "sort": "data" }
     },
     "try": {
+      "label": "What becomes of it?",
       "means": "Tell what becomes of it if a task takes longer or shorter: the same order and the same crews, and nothing is changed.",
       "with": {
         "task": { "means": "The task.", "sort": "name" },
@@ -59,8 +60,9 @@
       "tells": { "means": "What it then breaks, when it is finished, and the tasks that are at another time.", "sort": "data" }
     },
     "hold": {
+      "label": "Choose it",
       "means": "Hold it as what was agreed: it stays, with the schedule as it was, when the options are worked out anew.",
-      "with": { "as": { "means": "The name it is held under.", "sort": "text" }, "note": { "means": "Why, or who agreed.", "sort": "text" } }
+      "with": { "as": { "label": "Agreed as", "means": "The name it is held under.", "sort": "text" }, "note": { "means": "Why, or who agreed.", "sort": "text" } }
     },
     "let go": { "means": "Hold it no longer." }
   },

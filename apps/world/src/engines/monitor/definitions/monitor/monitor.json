@@ -20,9 +20,9 @@
       "with": {
         "words": {"sort": "text", "means": "words that must each stand in its label, in what it says or in its details; capital letters make no difference"},
         "feed": {"sort": "name", "means": "the feed it came from"},
-        "near": {"sort": "data", "means": "where to look: lon and lat, or pos counted from the component that from names"},
-        "within": {"sort": "number", "unit": "m", "limits": [1, 20000000], "means": "how far from there at most; left out, 50000"},
-        "most": {"sort": "number", "limits": [1, 100], "means": "how many are told at most; left out, 20"}
+        "near": {"label": "Near this place", "sort": "data", "means": "where to look: lon and lat, or pos counted from the component that from names"},
+        "within": {"label": "Within this distance", "sort": "number", "unit": "m", "limits": [1, 20000000], "means": "how far from there at most; left out, 50000"},
+        "most": {"label": "Most to tell", "sort": "number", "limits": [1, 100], "means": "how many are told at most; left out, 20"}
       },
       "tells": {"sort": "data", "means": "found: how many there are; reports: of each the name to look at, its feed, its label, what it says, and its time"}
     }

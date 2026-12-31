@@ -310,12 +310,12 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Tipper truck" },
-    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
-    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "tip": { "means": "Tip: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "lower": { "means": "Lower: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "last-axle": { "means": "Last axle: auto (Lifts when empty), down.", "sort": "text", "one of": ["auto", "down"] },
-    "engine": { "means": "Engine: off (Engine off), on (Runs).", "sort": "text", "one of": ["off", "on"] }
+    "direction": { "means": "What it is set to.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "label": "Parking brake", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "tip": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "lower": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "last-axle": { "label": "Last axle", "means": "What it is set to.", "sort": "text", "one of": ["auto", "down"], "says": ["Lifts when empty", "Down"] },
+    "engine": { "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["Engine off", "Runs"] }
   },
   "variables": {
     "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
@@ -352,14 +352,40 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "steer": { "means": "Steering wheel: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "body": { "means": "Body lever: -1 is Lower, 1 is Raise.", "sort": "number", "limits": [-1, 1] },
-        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
-        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
-        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
-        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+        "steer": {
+          "label": "Steering wheel",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0
+        },
+        "body": {
+          "label": "Body lever",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Lower", "Raise"],
+          "springs to": 0
+        },
+        "throttle": {
+          "label": "Accelerator",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [0, 1],
+          "says": ["Up", "Down"],
+          "springs to": 0
+        },
+        "brake": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Up", "Down"], "springs to": 0 },
+        "horn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Off", "On"], "springs to": 0 },
+        "go": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [-1, 1], "says": ["Back", "Forward"], "springs to": 0 },
+        "turn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [-1, 1], "says": ["Right", "Left"], "springs to": 0 }
       }
+    }
+  },
+  "visuals": {
+    "help": {
+      "icons": { "tip": "pose-tip", "lower": "arms-down", "body": ["arms-down", "arms-up"], "go": ["drive-back", "drive-ahead"], "turn": ["steer-right", "steer-left"] }
     }
   },
   "contains": {

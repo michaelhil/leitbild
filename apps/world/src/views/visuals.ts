@@ -1,15 +1,15 @@
 // How a view shows a component is said in its visuals, by the sort of view (109): this reads them, and says data as words.
 // Every view uses it, a page as a text does.
 
-import { type Data, type Definition, type Line, type SessionForm, type Spec, type Visual, keptTime, realTimeInWords, timeInWords } from '@leitbild/scenario'
+import { type Data, type Definition, type Line, type SessionForm, type Spec, type Visual, endsOf, keptTime, realTimeInWords, same, timeInWords } from '@leitbild/scenario'
 import { type Held, asSentence } from '@leitbild/view'
 
 /** The visual of a definition for one sort of view. Undefined: the view shows what the component means (110). */
 export const visualOf = (definition: Definition | undefined, sort: string): Visual | undefined =>
   definition?.visuals !== undefined && Object.hasOwn(definition.visuals, sort) ? definition.visuals[sort] : undefined
 
-/** The sorts of visuals that the page with the map shows itself or lets sound, and `text`, which is for a view in words. */
-const HERE: readonly string[] = ['map', 'panel', 'text', 'sound']
+/** The sorts of visuals that the page with the map shows itself or lets sound, `text`, which is for a view in words, and `help`, whose glyphs belong to a control and are no view. */
+const HERE: readonly string[] = ['map', 'panel', 'text', 'sound', 'help']
 /** The other views that a definition has a visual for: a visual has the name of the view it is for. */
 export const otherViews = (definition: Definition | undefined): readonly string[] => Object.keys(definition?.visuals ?? {}).filter(sort => !HERE.includes(sort))
 
@@ -26,19 +26,23 @@ export const followed = (visual: Visual, held: Held): { readonly [name: string]:
     const data = dataOf(held, of)
     return data === undefined || data === null ? [] : [[name, data]]
   }))
+/** What an action, data or a parameter is called where a person reads it: its label as that is written, or else its name, which begins with a large letter there. */
+export const calledBy = (name: string, spec?: { readonly label?: string | undefined }): string => spec?.label ?? `${name.slice(0, 1).toUpperCase()}${name.slice(1)}`
 /** What an action is called on the card now, or undefined where it does not fit what the component does now: it would be refused, or change nothing.
- *  The visual `text` says it, the first that holds counts, and an action it does not name always fits and is called by its name:
+ *  The visual `text` says it, the first that holds counts, and an action it does not name always fits. Where it says no `as`, it is `called` so:
  *
  *    "fits": {"sail": [{"when": {"does": ["lies"]}, "as": "Leave now"}, {"when": {"waits": ["here"]}, "as": "Sail on"}]}
  *
  *  Only what is offered depends on it: the engine decides what is done, and an AI requests an action by its name. */
-export const calledNow = (visual: Visual | undefined, held: Held, action: string): string | undefined => {
+export const calledNow = (visual: Visual | undefined, held: Held, action: string, called = action): string | undefined => {
   const fits = visual?.fits as { readonly [action: string]: readonly { readonly when?: { readonly [name: string]: readonly Data[] }; readonly as?: string }[] } | undefined
-  if (fits === undefined || !Object.hasOwn(fits, action)) return action
+  if (fits === undefined || !Object.hasOwn(fits, action)) return called
   const now = fits[action]!.find(({ when = {} }) => Object.entries(when).every(([name, among]) => among.includes(dataOf(held, name) ?? null)))
-  return now === undefined ? undefined : now.as ?? action
+  return now === undefined ? undefined : now.as ?? called
 }
 export const specOf = (definition: Definition | undefined, name: string): Spec | undefined => definition?.variables?.[name] ?? definition?.parameters?.[name]
+/** What a row is called: a visual gives it a name of its own under `shows`, or leaves it that of the data, which then has its label. */
+export const rowCalled = (definition: Definition | undefined, name: string, of: string): string => calledBy(name, name === of ? specOf(definition, of) : undefined)
 
 /** The unit as a reader sees it. Data say a temperature in kelvin, and a reader sees degrees Celsius; a difference of two temperatures, dK in the
  *  scale of units, is seen in kelvin. */
@@ -63,6 +67,10 @@ export const inWords = (data: Data | undefined, unit?: string, decimals?: number
   if (Array.isArray(data) && data.every(one => typeof one !== 'object' || one === null)) return data.length === 0 ? 'none' : `${listed(data.map(one => inWords(typeof one === 'number' ? asSeen(one, unit) : one as Data, undefined, decimals)))}${unit === undefined || UNITS[unit] === '' ? '' : ` ${UNITS[unit] ?? unit}`}`
   return JSON.stringify(data)
 }
+/** The words a definition has for data of a choice, or for no and yes: what choosing it does, so they stand where something is chosen and not where a row says how
+ *  things are. Undefined: it has none; of a number between limits they are for its two ends, and say no number. */
+export const choiceInWords = (spec: Spec | undefined, data: Data | undefined): string | undefined =>
+  (spec?.says === undefined || (spec['one of'] === undefined && typeof data !== 'boolean') ? undefined : spec.says[(endsOf(spec) ?? []).findIndex(one => same(one, data))])
 
 /** How long something takes, as a person says it: "40 s", "8 min". */
 export const inMinutes = (seconds: number): string => (seconds < 90 ? `${Math.max(0, Math.round(seconds))} s` : `${Math.round(seconds / 60)} min`)

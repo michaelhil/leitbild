@@ -199,8 +199,8 @@
     {#if near !== undefined}
       <section aria-label="With">
         <h2>{calledIn(near, nearOf)}</h2>
-        <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, words } (name)}<div><dt>{name}</dt><dd>{words}</dd></div>{/each}{#if goal !== undefined && isLonLat(nearAt)}<div><dt>goes to</dt><dd>{goalInWords(nearAt, goal)}</dd></div>{/if}</dl>
-        {#if offers.length > 0}<div class="many">{#each offers as { component, action, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{action}</button>{/each}</div>{/if}
+        <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, called, words } (name)}<div><dt>{called}</dt><dd>{words}</dd></div>{/each}{#if goal !== undefined && isLonLat(nearAt)}<div><dt>Goes to</dt><dd>{goalInWords(nearAt, goal)}</dd></div>{/if}</dl>
+        {#if offers.length > 0}<div class="many">{#each offers as { component, action, called, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{called}</button>{/each}</div>{/if}
         {#if seat !== undefined && along !== undefined}{@const { name, eye } = along}<button type="button" onclick={() => { along = eye.seated === true ? { name, eye: eyeOver(bodyOf(visual, near)) } : { name, eye: seat } }}>{eye.seated === true ? 'See it from outside' : 'See from on board'}</button>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>
       </section>

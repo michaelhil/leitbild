@@ -305,9 +305,9 @@ test('a handle goes a step at a time, each a request; held on it stops at 0 and 
 
 test('what takes nothing is offered of the component the hands are on and of those in it, where it may be requested', () => {
   const one = (name: string, of: string, may: readonly string[], contains: readonly string[] = []) => [name, { name, of, 'may be requested': may, contains }] as const
-  const known = new Map(Object.entries({ train: { actions: { 'set handle': { means: 'Put it.', with: { notch } }, 'press awake': { means: 'Show it.' }, 'change ends': { means: 'Go over.' } } }, door: { actions: { open: { means: 'Open it.' } } } }))
+  const known = new Map(Object.entries({ train: { actions: { 'set handle': { means: 'Put it.', with: { notch } }, 'press awake': { means: 'Show it.' }, 'change ends': { means: 'Go over.' } } }, door: { actions: { open: { means: 'Open it.', label: 'Open the door' } } } }))
   const seen = new Map([one('/t', 'train', ['set handle', 'press awake'], ['/t/door', '/t/cab']), one('/t/door', 'door', ['open']), one('/t/cab', 'cab', []), one('/other', 'door', ['open'])])
-  expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', means: 'Open it.' }])
+  expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', called: 'Press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', called: 'Open the door', means: 'Open it.' }])
 })
 
 test('the address says one role: the one the view was opened from last, else the newest that is held', () => {
@@ -424,8 +424,8 @@ test('a definition that comes moves nothing that is drawn, and a vehicle under w
 
 test('the card says a list and data under names as words, and leaves out what is for the picture or no person can read', () => {
   const shows = Object.fromEntries(['label', 'body', 'length', 'lamps', 'speed', 'main signal', 'sight', 'heights', 'on'].map(name => [name, name]))
-  const card = (variables: Named<unknown>) => onCard({ shows } as never, { name: '/it', contains: [], variables } as never, { form: 'definition/1', name: 'a/b', means: 'm', variables: { speed: { sort: 'number', unit: 'km/h', means: 'm' } } }).map(({ name, words }) => `${name}: ${words}`)
+  const card = (variables: Named<unknown>) => onCard({ shows } as never, { name: '/it', contains: [], variables } as never, { form: 'definition/1', name: 'a/b', means: 'm', variables: { speed: { sort: 'number', unit: 'km/h', means: 'm' }, on: { sort: 'true or false', label: 'Engine', says: ['Stop it', 'Start it'], means: 'm' } } }).map(({ called, words }) => `${called}: ${words}`)
   expect(card({ label: 'It', body: 'tipper-truck', length: 9, lamps: ['head', 'blue'], speed: 40, 'main signal': { label: 'A 12', aspect: 'proceed', size: 0.25 }, sight: { bodies: [{ id: 1 }] }, heights: [1, 2, 3], on: null })).toEqual([
-    'lamps: head, blue', 'speed: 40 km/h', 'main signal: label A 12, aspect proceed, size 0.25'])
-  expect(card({ lamps: [], speed: 0 })).toEqual(['lamps: none', 'speed: 0 km/h'])
+    'Lamps: head, blue', 'Speed: 40 km/h', 'Main signal: label A 12, aspect proceed, size 0.25'])
+  expect(card({ lamps: [], speed: 0, on: true })).toEqual(['Lamps: none', 'Speed: 0 km/h', 'Engine: yes'])
 })

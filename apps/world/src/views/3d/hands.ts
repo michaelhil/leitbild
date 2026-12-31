@@ -2,6 +2,7 @@
 // they do to the vehicle the engine works out: nothing here moves anything.
 import type { Answer, Definition, Named, Spec, Visual } from '@leitbild/scenario'
 import type { Held, HeldRequest } from '@leitbild/view'
+import { calledBy, calledNow, visualOf } from '../visuals.ts'
 
 /** `brake`: 1 while the stop key is held; not set: it is let go. */
 export type Order = { readonly wheel: number; readonly go: number; readonly brake?: number }
@@ -88,13 +89,14 @@ export const createHandle = ({ name, steps }: Handle, asks: (sent: Named<number>
   }
 }
 
-export type Offer = { readonly component: string; readonly action: string; readonly means: string }
+/** `called`: what its button says. */
+export type Offer = { readonly component: string; readonly action: string; readonly called: string; readonly means: string }
 /** Each action that takes nothing, of the component the hands are on and of those in it, that may be requested from the role the hands have. */
 export const offersOf = (near: string, components: ReadonlyMap<string, Held>, definitions: ReadonlyMap<string, Definition>): readonly Offer[] =>
   [near, ...components.get(near)?.contains ?? []].flatMap(component => {
-    const held = components.get(component), actions = definitions.get(held?.of ?? '')?.actions ?? {}
-    return (held?.['may be requested'] ?? []).flatMap(action => {
+    const held = components.get(component), definition = definitions.get(held?.of ?? ''), actions = definition?.actions ?? {}
+    return held === undefined ? [] : (held['may be requested'] ?? []).flatMap(action => {
       const spec = actions[action]
-      return spec === undefined || Object.keys(spec.with ?? {}).length > 0 ? [] : [{ component, action, means: spec.means }]
+      return spec === undefined || Object.keys(spec.with ?? {}).length > 0 ? [] : [{ component, action, called: calledNow(visualOf(definition, 'text'), held, action, calledBy(action, spec)) ?? calledBy(action, spec), means: spec.means }]
     })
   })

@@ -22,11 +22,11 @@
     "confirmed from": { "sort": "name", "means": "the role it was confirmed from; not set before" }
   },
   "actions": {
-    "mark": { "means": "mark a line as done, or as not done after all", "with": {
-      "line": { "sort": "number", "limits": [1, 100], "means": "the number of the line, the first is 1" },
-      "done": { "is": true, "means": "whether it is done" } } },
+    "mark": { "label": "Mark a line", "means": "mark a line as done, or as not done after all", "with": {
+      "line": { "label": "Number of the line", "sort": "number", "limits": [1, 100], "means": "the number of the line, the first is 1" },
+      "done": { "is": true, "means": "whether it is done", "says": ["Mark it as not done", "Mark it as done"] } } },
     "confirm": { "means": "confirm the step, and go on from it", "with": {
-      "way": { "is": "", "means": "the way on, by its name in the step, where the step has any" },
+      "way": { "label": "Way on", "is": "", "means": "the way on, by its name in the step, where the step has any" },
       "why": { "is": "", "means": "why, where a line is not marked or a check of the way is not met" } } }
   },
   "visuals": { "text": { "shows": { "label": "label", "done": "done", "way": "way", "why": "why" } } }

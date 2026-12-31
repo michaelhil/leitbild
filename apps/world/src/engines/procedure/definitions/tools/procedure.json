@@ -22,7 +22,7 @@
   },
   "actions": {
     "begin": { "means": "begin it at its first step or at the one that is named, anew where it was worked through before", "with": {
-      "at": { "is": "", "means": "the step to begin at, by its name in the procedure, where another procedure leads to one; else the first" } } },
+      "at": { "label": "Step to begin at", "is": "", "means": "the step to begin at, by its name in the procedure, where another procedure leads to one; else the first" } } },
     "stop": { "means": "leave it before its end", "with": { "why": { "sort": "text", "means": "why" } } }
   },
   "visuals": {

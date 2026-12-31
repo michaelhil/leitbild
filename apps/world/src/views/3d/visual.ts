@@ -41,7 +41,7 @@
 //                                                        and 45 where it is not said
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { type LonLat, followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
+import { type LonLat, followed, inWords, isLonLat, rowCalled, specOf, visualOf } from '../visuals.ts'
 
 export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string; /** The shared component whose body it is, by its name; not set: none, and the box is all there is. */ readonly of?: string; /** m: so far ahead of its place its middle lies; not set: 0. */ readonly middle?: number }
 export type Eye = {
@@ -76,7 +76,7 @@ const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens', 
 const isPlain = (x: unknown): boolean => typeof x !== 'object' || x === null
 /** The rows of the card of what the view goes along with: what its visual shows, in words. Of data under names each is said by its name. What
  *  no person can read is left out: numbers in a row, and data in data. */
-export const onCard = (visual: Visual | undefined, held: Held, definition: Definition | undefined): readonly { readonly name: string; readonly words: string }[] => {
+export const onCard = (visual: Visual | undefined, held: Held, definition: Definition | undefined): readonly { readonly name: string; readonly called: string; readonly words: string }[] => {
   if (visual === undefined) return []
   const words = (data: Data, unit: string | undefined): string | undefined => {
     if (isPlain(data) || isLonLat(data)) return inWords(data, unit)
@@ -84,8 +84,8 @@ export const onCard = (visual: Visual | undefined, held: Held, definition: Defin
     return Object.keys(data as object).length > 0 && Object.values(data as object).every(isPlain) ? Object.entries(data as object).map(([name, one]) => `${name} ${inWords(one as Data)}`).join(', ') : undefined
   }
   return Object.entries(followed(visual, held)).flatMap(([name, data]) => {
-    const said = NOT_ON_THE_CARD.includes(name) ? undefined : words(data, specOf(definition, String((visual.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)
-    return said === undefined ? [] : [{ name, words: said }]
+    const of = String((visual.shows as Record<string, string> | undefined)?.[name] ?? name), said = NOT_ON_THE_CARD.includes(name) ? undefined : words(data, specOf(definition, of)?.unit)
+    return said === undefined ? [] : [{ name, called: rowCalled(definition, name, of), words: said }]
   })
 }
 /** m: what names no body and is longer, wider or higher than this is no car, and is drawn as a plain box. The design site's page has the same rule. */

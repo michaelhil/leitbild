@@ -494,21 +494,30 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Supply carrier" },
     "flying": {
-      "means": "Who drives: hand (By hand), hold (Stands, braked), own-track (Back along its own track), point (On its way to a point), stop (Stopped for good), down (Tipped over).",
+      "label": "Who drives",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["hand", "hold", "own-track", "point", "stop", "down"]
+      "one of": ["hand", "hold", "own-track", "point", "stop", "down"],
+      "says": ["By hand", "Stands, braked", "Back along its own track", "On its way to a point", "Stopped for good", "Tipped over"]
     },
     "load": {
-      "means": "Load: none, pallet (Pallet with boxes), rough (Water, all it takes on rough ground), full (Boxes, all it takes), heavy (Too much).",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["none", "pallet", "rough", "full", "heavy"]
+      "one of": ["none", "pallet", "rough", "full", "heavy"],
+      "says": ["None", "Pallet with boxes", "Water, all it takes on rough ground", "Boxes, all it takes", "Too much"]
     },
-    "lock": { "means": "Keep looking there: off, on.", "sort": "text", "one of": ["off", "on"] },
-    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
-    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
-    "position": { "means": "Its position: known, lost.", "sort": "text", "one of": ["known", "lost"] },
-    "slow": { "means": "Slow gear, a tenth: off, on.", "sort": "text", "one of": ["off", "on"] },
-    "ground": { "means": "The ground is: road, gravel (Firm gravel), field, mud (Mud or sand).", "sort": "text", "one of": ["road", "gravel", "field", "mud"] }
+    "lock": { "label": "Keep looking there", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"] },
+    "picture": { "label": "Take a picture", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["Off", "Now"] },
+    "link": { "label": "Radio link", "means": "What it is set to.", "sort": "text", "one of": ["on", "lost"], "says": ["There", "Lost"] },
+    "position": { "label": "Its position", "means": "What it is set to.", "sort": "text", "one of": ["known", "lost"] },
+    "slow": { "label": "Slow gear, a tenth", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"] },
+    "ground": {
+      "label": "The ground is",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["road", "gravel", "field", "mud"],
+      "says": ["Road", "Firm gravel", "Field", "Mud or sand"]
+    }
   },
   "variables": {
     "speed": { "means": "Speed", "sort": "number", "unit": "km/h" },
@@ -538,10 +547,31 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "ahead": { "means": "Back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "look-up": { "means": "Camera, down and up: -1 is Down, 1 is Up.", "sort": "number", "limits": [-1, 1] },
-        "look-aside": { "means": "Camera, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+        "ahead": {
+          "label": "Back and ahead",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Back", "Ahead"],
+          "springs to": 0
+        },
+        "turn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [-1, 1], "says": ["Right", "Left"], "springs to": 0 },
+        "look-up": {
+          "label": "Camera, down and up",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Down", "Up"],
+          "springs to": 0
+        },
+        "look-aside": {
+          "label": "Camera, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0
+        }
       }
     }
   },

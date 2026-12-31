@@ -10,7 +10,7 @@
     "helps": { "means": "What it gives now to hold the frequency, in MW: fcr and afrr.", "sort": "data" }
   },
   "actions": {
-    "order export": { "means": "Agree another flow to it over the lines.", "with": { "to": { "means": "Above 0: out of the country.", "sort": "number", "unit": "MW" } } }
+    "order export": { "means": "Agree another flow to it over the lines.", "with": { "to": { "label": "Export", "means": "Above 0: out of the country.", "sort": "number", "unit": "MW" } } }
   },
   "visuals": {
     "map": { "code": "grid-network", "as": "neighbour", "colour": "#6a3fb5", "shows": { "powered": "powered" } },

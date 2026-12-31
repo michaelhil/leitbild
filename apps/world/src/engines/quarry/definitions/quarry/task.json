@@ -7,7 +7,7 @@
     "carrier": { "sort": "name", "means": "the machine that brings the stone; needed" },
     "stone": { "sort": "number", "unit": "t", "limits": [0.1, 1000], "means": "how much stone is to be brought; needed" },
     "time": { "sort": "number", "unit": "min", "limits": [0.1, 240], "means": "in how long; needed" },
-    "within": { "sort": "number", "unit": "m", "limits": [1, 500], "means": "how near to here it must be tipped; needed" }
+    "within": { "label": "Within this distance", "sort": "number", "unit": "m", "limits": [1, 500], "means": "how near to here it must be tipped; needed" }
   },
   "variables": {
     "does": { "is": "waits", "one of": ["waits", "runs", "done", "late"], "means": "waits for the first driver; runs; is done, with all of the stone there; or is late: the time was over first" },

@@ -4,7 +4,7 @@
   "means": "How the track lies ahead of the train it is in, for a picture: told a stretch at a time to whoever is in the train, its driver or a rider. It changes nothing.",
   "parameters": {"label": {"is": "Track ahead", "means": "what it is called where it is shown"}},
   "actions": {
-    "tell": {"means": "Tell how the track lies: about 50 km of it at a time.",
+    "tell": {"label": "How the track lies", "means": "Tell how the track lies: about 50 km of it at a time.",
       "with": {"from": {"sort": "text", "means": "the track the stretch begins with, as the last answer named it under \"next\". Left out: from a little behind where the train is"}},
       "tells": {"sort": "data", "means": "under \"tracks\" each track by its name with its length (\"long\") and its places (\"at\": longitude, latitude and metres above the sea in turn); \"spans\" (bridges and tunnels), \"masts\", \"signs\", \"gates\", \"gaps\" and \"floors\" (platforms) on them, each by track and metres; and \"next\", the track the next stretch begins with, or nothing at the line's end"}}
   },
