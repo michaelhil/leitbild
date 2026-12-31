@@ -5164,3 +5164,15 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   `main`) remembered that the time stood, and went on saying so after the line was cut, while the time ran (seen on 31 December in a look with a line
   that could be cut). Now the page asks when it is quiet, asks again while it stays so, and an answer from before the line was lost counts for nothing.
   The tests hold a clock and a line that dies in both ways, told and untold, with the time running and standing.
+## 2026-12-31 — A golf cart that is driven on grass
+
+- **What:** `golf-cart`, the Grovberg TUE-24: an electric cart for two, 2.36 m long, with a roof on four posts, a folding windscreen, two golf bags with their clubs, wheels, pedals, steering wheel and direction switch that move,
+  and a view from either seat ([its page](89-golf-cart/overview.md)). Only Synergon has it: its facts stand in `assets/golf-cart/component.toml`, not in the shared package.
+- **Driving:** the laws of the patrol car (`simulations/patrol-driving/model.ts`) now take a row, as those of the ground vehicles do; `simulations/cart-driving/` is the cart's. The patrol car drives as before.
+- **The course:** `simulations/practice-course.ts`, data only. A field may now say what lies on each of its squares (`Field.kinds`, `KINDS` in `shared/simulation.ts`), and a world that it is grass all round (`World.grass`);
+  the page draws long grass, lawn, greens, path and sand. A field without `kinds` is gravel, as before.
+- **Sound:** a voice `hum` for an electric motor (`viewer/src/drive-sound.ts`).
+- **The list of components:** one that only this site has may say its own heading (`[carried.synergon] group`); without one it stands under "Workplace", as before (`generator/component-cards.ts`; `server/room-installed.ts` reads it).
+  `assets/library.toml` knows km/h, as the shared package does.
+- **Looked at by two fresh reviewers** who had only pictures. After the first: headlamps with depth, soft shoulder straps, real iron heads, turf tyres with a round outline, the bonnet, dashboard and floor joined, a rubber strip that follows the bonnet.
+- **Checked:** the cart's and the patrol car's driving tests, the sound test, the types, and the page driven by keys in a browser without a screen. On a real phone nobody has driven it yet.

@@ -151,8 +151,9 @@ export const hasRole = (release: Pick<RoomRelease, "roles">, role: string) => !!
 /** What Synergon reads of an asset beside its roles: its component.toml's [carried.synergon] table. display-centre: the
  *  member a reading of its display is bound to (shared/assessment.ts); located-by: the parameter records that locate an end
  *  of a sight line, "eye" for the seated eye and a screen's id for that screen (server/assess.ts); carries: the asset of the boxes it carries (packages/place/cargo.ts);
- *  in-a-scene: the parts tagged "surroundings" that a scene shows all the same (shared/surroundings.ts). */
-export interface RoomCarried { carries?: string; "display-centre"?: string; "located-by"?: Record<string, readonly string[]>; "in-a-scene"?: readonly string[] }
+ *  in-a-scene: the parts tagged "surroundings" that a scene shows all the same (shared/surroundings.ts); group: its heading in
+ *  the list of components, where only this site has it (generator/component-cards.ts). */
+export interface RoomCarried { carries?: string; group?: string; "display-centre"?: string; "located-by"?: Record<string, readonly string[]>; "in-a-scene"?: readonly string[] }
 export interface RoomRelease {
   /** kind: the release's first role. variant: "wall" or "freestanding", from the roles wall-mounted and freestanding. roles:
    *  all its asset's roles, in order; carried: what Synergon reads of its asset beside them. */

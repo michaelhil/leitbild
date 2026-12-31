@@ -33,3 +33,5 @@
 # does not; the lifted views (generator/lift.ts) write values in the units they were written in.
 [units]
 ratio = { of = "ratio", factor = 1 }
+# Speeds of a vehicle that only this site has are told as those in the shared package are (packages/components/src/common/library.toml says the same).
+"km/h" = { of = "speed", factor = 0.2777777777777778 }

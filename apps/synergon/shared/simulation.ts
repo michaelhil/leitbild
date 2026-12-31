@@ -33,20 +33,22 @@ export interface Control { signal: string; label: string; ends: readonly [string
 export const HAND = { rise: .35, fall: .15 } as const;
 /** What is heard of a machine that is steered. Each voice follows one reading: `beat`: how often a cylinder fires, Hz; `effort`: how hard the engine works,
  *  0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `gravel`: how much of it is dug or poured, kg/s; `knock`: blows so far; `horn`: above nought while it sounds;
- *  `back`: below nought while it goes backwards. */
-export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "horn" | "back";
+ *  `back`: below nought while it goes backwards; `hum`: how fast an electric motor turns, turns a second. */
+export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "horn" | "back" | "hum";
 /** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll, each the right-handed way: to the left, nose
  *  down, left side up. */
 export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
 /** Loose ground: how high it lies, in whole steps of `step` metres, on `long` by `wide` squares of `cell` metres, row by row along x from the corner
- *  at its place. `changed` counts up whenever a height has changed. */
-export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number }
+ *  at its place. `changed` counts up whenever a height has changed. `kinds`: what lies on each square, by its number in `KINDS`; without them it is gravel. They never change. */
+export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number; readonly kinds?: Uint8Array }
+/** What can lie on a square of a field that is no gravel: long grass, short grass, the shortest round a flag, a path of fine stone, sand. */
+export const KINDS = ["rough", "lawn", "green", "path", "sand"] as const;
 /** What is around a machine that moves about. A field or a thing lies in the yard, or moves with a node of the model (`on`): the heap in a bucket, the
  *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched. `falling`: loose material on its way
  *  from a line between two points down to a height, in kilograms a second. `water`: the yard is water, as far as the land around it: its largest field says
- *  how wide it is and is not drawn, and nothing stands in it but the things named here. */
+ *  how wide it is and is not drawn, and nothing stands in it but the things named here. `grass`: the land around the yard is grass and trees, and no heaps of gravel stand there. */
 export interface World {
-  water?: true;
+  water?: true; grass?: true;
   fields: readonly { id: string; field: Field; at: Place; on?: string }[];
   things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
   falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];

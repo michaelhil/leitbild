@@ -1,0 +1,107 @@
+# The main sizes, which every group reads, and the body: nose, tail, floor, roof, windscreen. x is metres ahead of the rear axle, y to the driver's left, z above the ground.
+# "Own": our own judgement of what such a cart looks like; no single maker's shape is followed. All shapes are drawn on the left and mirrored.
+[main]
+wheelbase = { value = 1.65, unit = "m", range = 0.02, fact = "wheelbase", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact." }
+track = { value = [0.90, 0.98], unit = "m", range = 0.02, fact = ["track", "rear-track"], class = "document", tier = "critical", evidence = "The component's facts, in front and at the back." }
+nose = { value = 0.34, unit = "m", range = 0.05, fact = "front-overhang", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The component's fact: from the front axle to the nose." }
+width = { value = 1.20, unit = "m", range = 0.02, fact = "width", class = "document", tier = "critical", evidence = "The component's fact." }
+height = { value = 1.79, unit = "m", range = 0.02, fact = "height", class = "document", tier = "critical", evidence = "The component's fact: ground to the top of the roof." }
+floor = { value = 0.31, unit = "m", range = 0.02, fact = "floor-height", class = "document", tier = "critical", evidence = "The component's fact: ground to the upper side of the mat." }
+sway = { value = [0.80, 0.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the point about which the body leans and dips: ahead of the rear axle and above the ground, low between the springs." }
+sways = { value = [7, 4], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the springs let it lean to a side, and dip at either end, at most." }
+
+[nose]
+stations = { value = [
+  [1.990, 0.000, 0.500, 1.795, 0, 0.716, 2.2, 0], [1.984, 0.150, 0.500, 1.795, 0, 0.716, 2.2, 0], [1.965, 0.280, 0.505, 1.770, 0, 0.730, 2.3, 0], [1.920, 0.400, 0.515, 1.730, 0, 0.750, 2.3, 0], [1.850, 0.480, 0.530, 1.680, 0, 0.770, 2.4, 0],
+  [1.760, 0.530, 0.550, 1.620, 0, 0.790, 2.5, 0], [1.650, 0.555, 0.575, 1.550, 0, 0.812, 2.6, 0], [1.520, 0.560, 0.620, 1.480, 0, 0.838, 2.7, 0], [1.400, 0.552, 0.670, 1.410, 0, 0.860, 2.8, 0], [1.300, 0.540, 0.700, 1.360, 0, 0.875, 2.8, 0],
+], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the skin of the nose, from the middle of its front along the left side to the entrance: ahead, aside, height where it begins to round over; the line it rounds over to, ahead, aside, height; how square the rounding is (2 is a quarter of a circle); unused. The first gives the stated length. The heights of the line are those of the crown below." }
+crown = { value = [[1.300, 0.875], [1.360, 0.875], [1.410, 0.860], [1.480, 0.838], [1.550, 0.812], [1.620, 0.790], [1.680, 0.770], [1.730, 0.750], [1.770, 0.730], [1.800, 0.713], [1.900, 0.648], [1.990, 0.575]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high the middle of the bonnet is, by how far ahead; at its front it goes on falling under the rounding, so that the two meet without a dent." }
+foot = { value = [[1.30, 0.25], [1.38, 0.26], [1.90, 0.29], [2.0, 0.29]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how low the skin reaches, by how far ahead." }
+tilt = { value = [[0.20, 0.034], [0.30, 0.020], [0.42, 0.004], [0.50, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it draws in towards its foot, by height." }
+arch = { value = [0.272, 1.65], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the wheel's opening, 48 mm more than the tyre's, and how far ahead its middle is: the front axle." }
+band = { value = [0.42, 0.468, 0.552, 0.036, 0.004], unit = "m", class = "invented", tier = "cosmetic", evidence = "The dark field between the headlamps: half its length round the nose, lower and upper edge, rounding, how far it stands out." }
+slats = { value = [0.165, 0.007, 0.006], unit = "m", class = "invented", tier = "cosmetic", evidence = "The slats in it: half their length, height, how far they stand out." }
+slats_at = { value = [0.489, 0.510, 0.531], unit = "m", class = "invented", tier = "cosmetic", evidence = "Their heights." }
+badge = { value = [0.615, 0.030, 0.0045, 0.004], unit = "m", class = "invented", tier = "cosmetic", evidence = "A round mark of our own, a tuft of grass in a ring: height of its middle, radius, width of its line, how far it stands out." }
+blades = { value = [[0, 0.022, 0.0042], [0.0125, 0.013, 0.0036], [-0.0125, 0.013, 0.0036]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its three blades: where each points aside, how far up, half its width." }
+
+[tail]
+stations = { value = [
+  [0.575, 0.000, 0.545, 0.545, 0.000, 0.555, 2.0, 0.520], [0.575, 0.300, 0.545, 0.545, 0.300, 0.555, 2.0, 0.520], [0.574, 0.460, 0.545, 0.545, 0.450, 0.555, 2.0, 0.520], [0.567, 0.512, 0.545, 0.530, 0.478, 0.555, 2.0, 0.520], [0.535, 0.534, 0.545, 0.500, 0.488, 0.555, 2.0, 0.520],
+  [0.400, 0.545, 0.543, 0.400, 0.490, 0.555, 2.0, 0.520], [0.280, 0.562, 0.540, 0.280, 0.490, 0.556, 2.1, 0.520], [0.160, 0.585, 0.540, 0.170, 0.488, 0.566, 2.3, 0.520], [0.080, 0.597, 0.545, 0.090, 0.475, 0.590, 2.6, 0.520], [0.020, 0.600, 0.550, 0.020, 0.425, 0.612, 2.8, 0.500],
+  [-0.050, 0.600, 0.552, -0.050, 0.378, 0.622, 2.8, 0.480], [-0.160, 0.598, 0.552, -0.160, 0.366, 0.624, 2.8, 0.480], [-0.250, 0.582, 0.546, -0.250, 0.362, 0.618, 2.8, 0.480], [-0.318, 0.545, 0.538, -0.300, 0.355, 0.604, 2.7, 0.470], [-0.356, 0.475, 0.520, -0.322, 0.345, 0.572, 2.6, 0.450],
+  [-0.370, 0.385, 0.450, -0.335, 0.325, 0.492, 2.4, 0.420], [-0.370, 0.290, 0.420, -0.335, 0.275, 0.455, 2.2, 0.410], [-0.370, 0.000, 0.420, -0.335, 0.000, 0.455, 2.2, 0.410],
+], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the skin of the seat box and tail, from the middle of the seat's front along the left side to the middle of the tail, told as the nose's; last, how low its lip reaches inside. In the middle of the tail it is lower, so that the bags are seen and lifted out." }
+foot = { value = [[-0.40, 0.30], [-0.27, 0.29], [0.27, 0.24], [0.58, 0.25]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how low the skin reaches, by how far ahead." }
+tilt = { value = [[0.20, 0.034], [0.30, 0.018], [0.42, 0.003], [0.50, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it draws in towards its foot, by height." }
+arch = { value = [0.272, 0], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the wheel's opening, and how far ahead its middle is: the rear axle." }
+tub = { value = [-0.338, -0.035, 0.362, 0.05, 0.383, 0.395, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the well for the bags: rear and front end, half its width, rounding of its corners, underside, floor, thickness." }
+tub_top = { value = [[-0.338, 0.446], [-0.300, 0.450], [-0.240, 0.600], [-0.120, 0.612], [-0.035, 0.665]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high its sides reach, by how far ahead: under the body's rim, and up behind the seat." }
+
+shelf = { value = [[-0.045, 0.652], [0.022, 0.652], [0.092, 0.556], [0.092, 0.548], [0.018, 0.643], [-0.045, 0.643]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the sheet that closes the gap between the well and the seat, seen from the side: ahead, height." }
+shelf_half = { value = 0.43, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half its width." }
+
+[skin]
+sheet = { value = 0.005, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of the moulded skin." }
+lip = { value = [0.009, 0.027, 0.009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark guard round a wheel's opening: how far outside the opening its middle runs, its width, how far it stands out." }
+bumper = { value = [[0.283, 0.002], [0.290, 0.012], [0.312, 0.020], [0.344, 0.022], [0.372, 0.016], [0.386, 0.002]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the dark bumper in front and at the back, from its foot, which covers the skin's, up: height, how far it stands out." }
+bumper_ends = { value = [-0.004, 0.150, 0.55], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far before a wheel's opening it ends, below nought: under the guard round it; over what length it runs out; what is left there of its height, as a share." }
+flash_nose = { value = [[1.301, 0.613, 0.062], [1.45, 0.600, 0.056], [1.65, 0.572, 0.042], [1.80, 0.548, 0.028], [1.885, 0.534, 0.014], [1.913, 0.529, 0.005]], unit = "m", class = "invented", tier = "cosmetic", evidence = "The ivory flash along the nose: how far ahead, height of its middle, its width." }
+flash_tail = { value = [[-0.335, 0.560, 0.004], [-0.27, 0.560, 0.014], [-0.12, 0.552, 0.028], [0.05, 0.540, 0.038], [0.18, 0.518, 0.037], [0.29, 0.494, 0.025], [0.378, 0.476, 0.004]], unit = "m", class = "invented", tier = "cosmetic", evidence = "The same along the tail; it runs out just behind the charging socket." }
+flash_out = { value = [-0.002, 0.0028], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far it lies in the skin and stands out of it." }
+housing = { value = [0.268, 0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the dark housings over the wheels, which end where the skin does: radius, thickness." }
+housing_y = { value = [[0.218, 0.700], [0.368, 0.700]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where aside they reach, in front and at the back; the skin ends them before that." }
+flange = { value = [1.300, 1.306, 0.045, 1.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nose's rear edge, turned in so that it meets floor and dashboard: from and to ahead, how far in, and up to where, 1 being where the skin begins to round." }
+
+[deck]
+pan = { value = [[0.55, 0.285], [1.235, 0.285], [1.425, 0.545], [1.425, 0.665], [1.411, 0.665], [1.411, 0.551], [1.227, 0.303], [0.55, 0.303]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the floor with its toe board and the wall behind the dashboard, seen from the side: ahead, height." }
+pan_half = { value = 0.512, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width." }
+mat = { value = [0.60, 1.205, 0.445, 0.0035, 0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the mat, from and to, half its width, thickness, height of its ribs; with these its upper side is the stated height of the floor." }
+mat_toe = { value = [0.030, 0.270], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the mat on the toe board, from and to, along its slope." }
+ribs = { value = 19, unit = "count", class = "invented", tier = "cosmetic", evidence = "Ribs of the mat, lengthwise." }
+rib = { value = [0.014, 0.012], unit = "m", class = "invented", tier = "cosmetic", evidence = "Width of a rib; how far it ends before the mat does." }
+sill = { value = [[0.450, 0.215, 0], [0.500, 0.215, 0.016], [0.522, 0.245, 0.018], [0.522, 0.302, 0.012], [0.508, 0.322, 0.010], [0.450, 0.322, 0]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the dark sill at the entrance, cut across: aside, height, rounding." }
+sill_x = { value = [0.545, 1.330], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where it runs." }
+tread = { value = [0.62, 1.25, 0.458, 0.506, 0.0025, 5], unit = "m", class = "invented", tier = "cosmetic", evidence = "Tread strips on the sill: from and to, from and to aside, height, how many." }
+
+[roof]
+plan = { value = [-0.36, 1.52, 0.56, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: rear and front edge, half its width, rounding of its corners." }
+crown = { value = [0.022, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how much lower it is at its sides and at its ends than in the middle." }
+edge = { value = [0.050, 0.042], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its rolled edge: how wide, how far down." }
+sheet = { value = 0.007, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+channel = { value = [0.225, 0.022, 0.0065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a channel for the rain that runs round it: how far from the edge its middle lies, half its width, depth." }
+rounds = { value = 0.055, unit = "m", class = "invented", tier = "cosmetic", evidence = "Rounding of the lines of its net, towards the middle, at least." }
+rings = { value = [0, 0.0012, 0.004, 0.009, 0.016, 0.025, 0.036, 0.050, 0.09, 0.15, 0.203, 0.210, 0.218, 0.225, 0.232, 0.240, 0.247, 0.34, 0.45], unit = "m", class = "invented", tier = "cosmetic", evidence = "Lines of its net, by how far each lies from the edge: closer where it bends." }
+sides = { value = [12, 7], unit = "count", class = "invented", tier = "cosmetic", evidence = "Pieces of such a line along a long side and along an end." }
+front_post = { value = [1.36, 0.485, 0.805, 1.17, 0.472], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: foot of a front post, ahead, aside, height; where it bends into the rail, ahead and aside." }
+rear_post = { value = [-0.02, 0.500, 0.608, -0.10, 0.470], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same of a rear post." }
+rail = { value = [1.742, 0.0135, 0.07, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the rail under the roof, radius of rail and posts, of the bend between them, how far a post goes on into the body." }
+flange = { value = [0.030, 0.007], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the round foot of a post: radius, height." }
+hangers = { value = [-0.02, 0.52, 1.08], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the roof is bolted to its rails, ahead." }
+hanger = { value = [0.045, 0.030, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: size of such a block: long, wide, high." }
+bars = { value = [[1.17, 0.472, 1.742], [-0.10, 0.470, 1.742], [-0.0368, 0.4937, 0.840], [-0.0523, 0.4879, 1.060]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cross bars between the posts: two under the roof, two behind the seat back, which they carry: ahead, half length, height." }
+bar_radius = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[screen]
+hinge = { value = [1.291, 1.294], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hinge across the middle of the windscreen, just ahead of the front posts: ahead and height." }
+folds = { value = 178, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the upper half folds: down in front of the lower one." }
+lean = { value = 11.4, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The lean of the front posts." }
+pane = { value = [0.500, 0.007, 0.418, 0.008, 0.005, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of a pane, from and to, told from the hinge, how far behind the hinge its middle lies, its thickness, rounding of its corners." }
+gasket = { value = [0.011, 0.010], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the dark edge round a pane: width, thickness." }
+knuckles = { value = [-0.38, 0, 0.38], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: hinges, aside." }
+knuckle = { value = [0.0065, 0.036], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a hinge, half its length." }
+clips = { value = [[-0.33, 0.476], [-0.10, 0.476], [0.33, 0.474]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: clips that hold the panes to the posts, along the pane from the hinge and aside." }
+clip = { value = [0.034, 0.030, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: size of a clip: high, wide, deep." }
+seal = { value = [0.012, 0.003, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber strip between the lower pane, whose foot follows the bonnet, and the bonnet: its height, how far it reaches into the bonnet, thickness." }
+
+[fine]
+step = { value = 0.0015, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far apart two points lie from which the direction of the skin is told." }
+halvings = { value = 32, unit = "count", class = "invented", tier = "cosmetic", evidence = "Steps in which a place on the skin is found." }
+wall = { value = [0, 0.3, 0.65, 1], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Places of the net up the wall." }
+over = { value = 9, unit = "count", class = "invented", tier = "cosmetic", evidence = "Pieces of the net over a rounding." }
+arch = { value = 14, unit = "count", class = "invented", tier = "cosmetic", evidence = "Pieces round a wheel's opening." }
+cell = { value = 0.032, unit = "m", class = "invented", tier = "cosmetic", evidence = "Length of a piece of the net along an outline, at most." }
+crease = { value = 38, unit = "1", class = "invented", tier = "cosmetic", evidence = "Degrees above which an edge is drawn sharp." }
+round = { value = 14, unit = "count", class = "invented", tier = "cosmetic", evidence = "Corners of a tube." }
+turn = { value = 6, unit = "count", class = "invented", tier = "cosmetic", evidence = "Pieces to a rounded corner." }
+line = { value = 0.02, unit = "m", class = "invented", tier = "cosmetic", evidence = "Length of a piece of a line laid on the skin." }

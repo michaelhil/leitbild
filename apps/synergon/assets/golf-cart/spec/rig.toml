@@ -1,0 +1,108 @@
+# A golf cart for two: a green shell in two pieces, nose and tail, on a frame of steel, with an ivory roof on four slender posts. Its facts are its component's (component.toml);
+# a size that is drawn too names its fact (`fact` in params/). Fictional in name: it bears no mark and no word.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left.
+# All that the springs carry hangs on C_carriage, which leans on J_lean and dips on J_dip; axles and wheels stay on the ground.
+# The upper half of the windscreen folds down over the lower one (J_windscreen); the seat cushion tips forward and shows the battery (J_seat_cushion).
+
+asset = "golf-cart"
+title = "Golf cart"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle of the rear axle; X points forward, Y to the driver's left."
+groups = ["body", "lamps", "cabin", "running", "rack"]
+stage = { min = [-0.7, -0.9, -0.05], max = [2.3, 0.9, 1.95] }
+budget = { equal_once = true, primitives = 72 }
+
+[materials]
+paint        = { color = "#24594a", metallic = 0.12, roughness = 0.26 }   # the body: a deep green
+paint_light  = { color = "#e4dcc6", metallic = 0.0, roughness = 0.34 }    # the roof and the flash along the side: ivory
+trim_dark    = { color = "#2a2c2e", metallic = 0.0, roughness = 0.68 }    # bumpers, sills, dashboard
+frame_dark   = { color = "#1d1f21", metallic = 0.35, roughness = 0.45 }   # frame, posts, rails: painted steel
+mat_dark     = { color = "#34373a", metallic = 0.0, roughness = 0.92 }    # the mat on the floor, pedal pads
+seat_tan     = { color = "#a06f46", metallic = 0.0, roughness = 0.62 }    # seats
+seat_piping  = { color = "#ded3b8", metallic = 0.0, roughness = 0.70 }
+tyre         = { color = "#1c1d1e", metallic = 0.0, roughness = 0.90 }
+alloy        = { color = "#b2b7bb", metallic = 0.75, roughness = 0.34 }   # rims, handles, buckles
+glass_clear  = { color = "#5d6b69", metallic = 0.0, roughness = 0.05, opacity = 0.09 }   # hardly seen, also when the windscreen is folded and one looks through both halves
+lamp_clear   = { color = "#e8edf0", metallic = 0.0, roughness = 0.10, emissive = "#8a8878" }   # the small lights of the headlamps: lit, but not bright
+lamp_red     = { color = "#a5161b", metallic = 0.0, roughness = 0.25 }
+battery_grey = { color = "#4b545c", metallic = 0.1, roughness = 0.55 }
+marker_orange = { color = "#c46a28", metallic = 0.0, roughness = 0.55 }   # small: the needle, a tee
+bag_navy     = { color = "#28405c", metallic = 0.0, roughness = 0.82 }
+bag_red      = { color = "#8a312c", metallic = 0.0, roughness = 0.82 }
+club_steel   = { color = "#c3c7ca", metallic = 0.9, roughness = 0.24 }
+card_white   = { color = "#eeebe0", metallic = 0.0, roughness = 0.75 }    # scorecard, balls, marks of a scale
+screen_glow  = { color = "#101a18", metallic = 0.0, roughness = 0.20, emissive = "#123b30" }   # the charge gauge
+
+[nodes]
+C_golf_cart = { label = "Golf cart", assembly = true }
+D_floor = { parent = "C_golf_cart", label = "Ground under the middle of the rear axle" }
+C_carriage = { parent = "C_golf_cart", group = "body", label = "All that the springs carry", assembly = true, joints = ["J_lean", "J_dip"], pos = ["-main.sway[0]", "0", "-main.sway[1]"] }
+# ---- body (params/body.toml)
+C_body = { parent = "C_carriage", group = "body", label = "Body" }
+C_floor = { parent = "C_carriage", group = "body", label = "Floor and sills", from = [150, 35] }
+C_roof = { parent = "C_carriage", group = "body", label = "Roof on its posts" }
+C_windscreen = { parent = "C_carriage", group = "body", label = "Windscreen, lower half" }
+C_windscreen_upper = { parent = "C_windscreen", group = "body", label = "Windscreen, upper half", joints = ["J_windscreen"] }
+C_lamp_head = { parent = "C_body", group = "lamps", label = "Headlamps", lit = "#ffffff", lamp = "head" }
+C_lamp_tail = { parent = "C_body", group = "lamps", label = "Tail lamps", lit = "#a01010", lamp = "head" }
+C_lamp_brake = { parent = "C_body", group = "lamps", label = "Brake lamps", lit = "#ff1a10", lamp = "brake" }
+# ---- cabin (params/cabin.toml)
+C_dashboard = { parent = "C_carriage", group = "cabin", label = "Dashboard, with cup holders and trays", from = [-160, 40] }
+C_direction_switch = { parent = "C_dashboard", group = "cabin", label = "Direction switch", joints = ["J_direction_switch"], from = [-160, 40] }
+C_steering_wheel = { parent = "C_carriage", group = "cabin", label = "Steering wheel", joints = ["J_steering_wheel"], from = [-150, 40] }
+C_scorecard_clip = { parent = "C_steering_wheel", group = "cabin", label = "Scorecard in its clip", from = [-160, 50] }
+C_pedal_accelerator = { parent = "C_carriage", group = "cabin", label = "Accelerator pedal", joints = ["J_pedal_accelerator"], from = [-150, 40] }
+C_pedal_brake = { parent = "C_carriage", group = "cabin", label = "Brake pedal", joints = ["J_pedal_brake"], from = [-150, 40] }
+C_seat = { parent = "C_carriage", group = "cabin", label = "Seat back and arm rests" }
+C_seat_cushion = { parent = "C_carriage", group = "cabin", label = "Seat cushion for two, over the battery", joints = ["J_seat_cushion"] }
+C_battery = { parent = "C_carriage", group = "cabin", label = "Battery, under the seat" }
+C_charging_socket = { parent = "C_carriage", group = "cabin", label = "Charging socket", from = [60, 20] }
+D_eye_driver = { parent = "C_carriage", label = "Eye of the driver, seated; x the way they look, z up", pos = ["eye.at[0]", "eye.at[1]", "eye.at[2]"], rpy = ["0", "eye.down", "0"], view = { label = "Driver", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
+D_eye_passenger = { parent = "C_carriage", label = "Eye of the passenger, seated; x the way they look, z up", pos = ["eye.at[0]", "-eye.at[1]", "eye.at[2]"], rpy = ["0", "eye.down", "0"], view = { label = "Passenger", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true } }
+# ---- running gear (params/running.toml)
+C_frame = { parent = "C_carriage", group = "running", label = "Frame and springs" }
+C_axles = { parent = "C_golf_cart", group = "running", label = "Axles with motor and steering" }
+C_wheel = { parent = "C_golf_cart", group = "running", label = "Wheels", assembly = true }
+C_wheel_front_left = { parent = "C_wheel", group = "running", label = "Front wheel, left", joints = ["J_steer_left", "J_wheel_front_left"] }
+C_wheel_front_right = { parent = "C_wheel", group = "running", label = "Front wheel, right", joints = ["J_steer_right", "J_wheel_front_right"] }
+C_wheel_rear_left = { parent = "C_wheel", group = "running", label = "Rear wheel, left", joints = ["J_wheel_rear_left"] }
+C_wheel_rear_right = { parent = "C_wheel", group = "running", label = "Rear wheel, right", joints = ["J_wheel_rear_right"] }
+# ---- what stands at the back (params/rack.toml)
+C_bag_rack = { parent = "C_carriage", group = "rack", label = "Rack for the bags, with its straps", from = [-150, 25] }
+C_golf_bag = { parent = "C_bag_rack", group = "rack", label = "Golf bags", assembly = true }
+C_golf_bag_left = { parent = "C_golf_bag", group = "rack", label = "Golf bag, left, with its clubs", from = [-150, 25] }
+C_golf_bag_right = { parent = "C_golf_bag", group = "rack", label = "Golf bag, right, with its clubs", from = [150, 25] }
+
+# The front wheels follow the steering wheel, each on its own circle about one point on the line of the rear axle. The wheels roll by the way the cart goes.
+# J_lean: left side up is more; J_dip: nose down is more; both turn about a point between the axles, low between the springs, and only the run moves them.
+[joints]
+J_lean = { type = "revolute", axis = [1, 0, 0], pos = ["main.sway[0]", "0", "main.sway[1]"], lower = "-main.sways[0]", upper = "main.sways[0]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, says = ["Left side down", "Left side up"] }
+J_dip = { type = "revolute", axis = [0, 1, 0], lower = "-main.sways[1]", upper = "main.sways[1]", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, says = ["Nose up", "Nose down"] }
+J_windscreen = { type = "revolute", axis = [0, 1, 0], pos = ["screen.hinge[0]", "0", "screen.hinge[1]"], lower = "0", upper = "screen.folds", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Folded"] }
+J_seat_cushion = { type = "revolute", axis = [0, 1, 0], pos = ["seat.hinge[0]", "0", "seat.hinge[1]"], lower = "0", upper = "seat.opens", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Tipped forward"] }
+J_steering_wheel = { type = "revolute", axis = [0, 0, 1], pos = ["steering.at[0]", "steering.at[1]", "steering.at[2]"], rpy = ["0", "-steering.lean", "0"], lower = "-steer.ratio * steer.angle", upper = "steer.ratio * steer.angle", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "steer", says = ["Right", "Left"] }
+J_pedal_accelerator = { type = "revolute", axis = [0, 1, 0], pos = ["pedals.at[0]", "pedals.across[0]", "pedals.at[1]"], lower = "0", upper = "pedals.travel", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "throttle", says = ["Up", "Down"] }
+J_pedal_brake = { type = "revolute", axis = [0, 1, 0], pos = ["pedals.at[0]", "pedals.across[1]", "pedals.at[1]"], lower = "0", upper = "pedals.travel", neutral = "0", kind = "control", evidence = "seen", locked = false, signal = "brake", says = ["Up", "Down"] }
+J_direction_switch = { type = "revolute", axis = [0, 1, 0], pos = ["direction.at[0]", "direction.at[1]", "direction.at[2]"], rpy = ["0", "direction.lean", "0"], lower = "-direction.throw", upper = "direction.throw", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Reverse", "Forward"] }
+J_steer_left = { type = "revolute", axis = [0, 0, 1], pos = ["main.wheelbase", "main.track[0] / 2", "wheels.high"], lower = "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle) - main.track[0] / 2))", upper = "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle) - main.track[0] / 2))", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_steering_wheel", points = [["-steer.ratio * steer.angle", "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle) - main.track[0] / 2))"], ["-steer.ratio * steer.angle / 2", "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle / 2) - main.track[0] / 2))"], ["0", "0"], ["1 * steer.ratio * steer.angle / 2", "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle / 2) - main.track[0] / 2))"], ["1 * steer.ratio * steer.angle", "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle) - main.track[0] / 2))"]] } }
+J_steer_right = { type = "revolute", axis = [0, 0, 1], pos = ["main.wheelbase", "-main.track[0] / 2", "wheels.high"], lower = "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle) + main.track[0] / 2))", upper = "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle) + main.track[0] / 2))", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_steering_wheel", points = [["-steer.ratio * steer.angle", "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle) + main.track[0] / 2))"], ["-steer.ratio * steer.angle / 2", "atan(main.wheelbase / (main.wheelbase / tan(-steer.angle / 2) + main.track[0] / 2))"], ["0", "0"], ["1 * steer.ratio * steer.angle / 2", "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle / 2) + main.track[0] / 2))"], ["1 * steer.ratio * steer.angle", "atan(main.wheelbase / (main.wheelbase / tan(1 * steer.angle) + main.track[0] / 2))"]] } }
+J_wheel_front_left = { type = "revolute", axis = [0, 1, 0], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_wheel_front_right = { type = "revolute", axis = [0, 1, 0], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_wheel_rear_left = { type = "revolute", axis = [0, 1, 0], pos = ["0", "main.track[1] / 2", "wheels.high"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_wheel_rear_right = { type = "revolute", axis = [0, 1, 0], pos = ["0", "-main.track[1] / 2", "wheels.high"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+
+[motion]
+J_lean = ["C_carriage", "C_body", "C_floor", "C_roof", "C_windscreen", "C_windscreen_upper", "C_lamp_*", "C_dashboard", "C_direction_switch", "C_steering_wheel", "C_scorecard_clip", "C_pedal_*", "C_seat", "C_seat_cushion", "C_battery", "C_charging_socket", "D_eye_*", "C_frame", "C_bag_rack", "C_golf_bag", "C_golf_bag_*"]
+J_dip = ["C_carriage", "C_body", "C_floor", "C_roof", "C_windscreen", "C_windscreen_upper", "C_lamp_*", "C_dashboard", "C_direction_switch", "C_steering_wheel", "C_scorecard_clip", "C_pedal_*", "C_seat", "C_seat_cushion", "C_battery", "C_charging_socket", "D_eye_*", "C_frame", "C_bag_rack", "C_golf_bag", "C_golf_bag_*"]
+J_windscreen = ["C_windscreen_upper"]
+J_seat_cushion = ["C_seat_cushion"]
+J_steering_wheel = ["C_steering_wheel", "C_scorecard_clip"]
+J_pedal_accelerator = ["C_pedal_accelerator"]
+J_pedal_brake = ["C_pedal_brake"]
+J_direction_switch = ["C_direction_switch"]
+J_steer_left = ["C_wheel_front_left"]
+J_steer_right = ["C_wheel_front_right"]
+J_wheel_front_left = ["C_wheel_front_left"]
+J_wheel_front_right = ["C_wheel_front_right"]
+J_wheel_rear_left = ["C_wheel_rear_left"]
+J_wheel_rear_right = ["C_wheel_rear_right"]

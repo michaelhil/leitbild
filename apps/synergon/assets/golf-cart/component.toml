@@ -1,0 +1,62 @@
+# An electric golf cart for two, with a roof, a folding windscreen and two golf bags on its back. Its facts stand here: only Synergon has it.
+# Fictional in name: it stands for its kind, and its sizes lie between those of two much-used carts of that kind, [1], [2] and [3]. It bears no mark and no word.
+#
+# Lengths along the cart are told from the rear axle; ahead is more.
+#
+# Does the value set fit together? (own arithmetic)
+#   length      0.37 + 1.65 + 0.34 = 2.36 m.
+#   weight      340 kg for the cart; two people of 80 kg and two bags of 13 kg are 186 more, which its springs carry.
+#   turning     outer front tyre on a circle of 5.6 m: sqrt(2.8² - 1.65²) = 2.26 m to its outer edge, less 0.56: the middle runs on 1.70 m, the front wheels stand at 53 and 37 degrees.
+#   pulling     3.3 kW, less 15 % for gears and axle, hold 526 kg at 24 km/h on level grass, whose resistance at 0.05 of the weight takes 1.7 kW, and are enough for a slope of 1 in 40 at that speed.
+#   stopping    from 24 km/h at 0.45 of its weight 5 m: the brakes are on the rear wheels only.
+label = "Golf cart"
+roles = ["equipment"]
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement, read from no source. No maker publishes the weight of a single part; ours are set so that together they give the stated weight."
+
+[properties]
+function = { value = "Takes two players and their bags round a golf course, quietly, at the pace of a bicycle. It runs on a battery and is charged from a socket overnight.", label = "What it does" }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real ones." }
+model = { value = "TUE-24", label = "Model", class = "decided", evidence = "Tue is the Norwegian word for a tuft of grass; 24 is its top speed in km/h. A fictional make and model that stands in for the real ones." }
+paints = { value = ["green #24594a", "ivory #e4dcc6"], label = "Paints", class = "decided", evidence = "Our choice: green for the body, ivory for the roof and the flash along the side." }
+not-drawn = { value = ["People", "Cables, and the wires of the lamps", "Seat belts: a cart of this kind has none on the course"], label = "Left out", class = "decided", evidence = "Not needed to look at it or to drive it." }
+# what people look up first
+seats = { value = "2 count", label = "Seats", class = "document", evidence = "[1] [2] [3] Two, side by side." }
+mass = { value = "340 kg", range = 15, label = "Weight, nobody on board and no bags", class = "assumed", evidence = "[2] 328 kg and [3] 302 to 330 kg with a lithium battery; [1] 450 kg with six lead ones. Ours has a lithium battery, and lamps and a windscreen more." }
+length = { value = "2.36 m", label = "Length", class = "assumed", evidence = "[1] [2] 2.38 m, [3] 2.32 m. Ours lies between them." }
+width = { value = "1.2 m", label = "Width", class = "document", evidence = "[1] 1.20 m; [2] 1.21 m, [3] 1.24 m." }
+height = { value = "1.79 m", label = "Height, with its roof", class = "document", evidence = "[1] 1.79 m; [2] 1.78 m, [3] 1.80 m." }
+top-speed = { value = "24 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[1] 15 mph. [2] 12, [3] 19. Its controller holds it there, downhill too." }
+reverse-speed = { value = "10 km/h", unit = "km/h", label = "Fastest in reverse", class = "document", evidence = "[1] [2] 6.2 mph." }
+power = { value = "3.3 kW", label = "Power of its motor", class = "document", evidence = "[1] [2] 4.4 hp, alternating current at 48 V. [3] 2.4 kW rated and 9.6 kW for a moment." }
+power-peak = { value = "7 kW", unit = "kW", range = 2, label = "Power of its motor for a moment", class = "assumed", evidence = "[3] 9.6 kW from a motor of 2.4 kW. Ours is set lower: own estimate." }
+battery-energy = { value = "5 kWh", unit = "kWh", range = 1, label = "Energy in its battery", class = "assumed", evidence = "[3] 4.0 or 7.0 kWh, 48 V. Ours lies between them." }
+turning-circle = { value = "5.6 m", label = "Turning circle", class = "document", evidence = "[1] [2] Radius 2.8 m, [3] 2.82 m. We take it over the outer front tyre; the pages do not say." }
+stops-in = { value = "5.5 m", range = 1, label = "Stops from 24 km/h on dry grass, foot on the brake", class = "computed", evidence = "From the grip when braking, and the moment in which the brakes come on." }
+# lengths and axles
+wheelbase = { value = "1.65 m", label = "Between the axles", class = "assumed", evidence = "[1] [2] 1.64 m, [3] 1.66 m. Ours lies between them." }
+front-overhang = { value = "0.34 m", range = 0.05, label = "From the front axle to the nose", class = "assumed", evidence = "Own estimate; not published. With the axles and the tail it gives the stated length." }
+track = { value = "0.9 m", label = "Between the front wheels, middle to middle", class = "document", evidence = "[1] [2] 0.89 m, [3] 0.91 m." }
+rear-track = { value = "0.98 m", label = "Between the rear wheels, middle to middle", class = "document", evidence = "[1] [2] 0.98 m, [3] 1.02 m." }
+clearance = { value = "0.115 m", range = 0.01, label = "Free under the cart", class = "document", evidence = "[1] 0.104 m, [3] 0.114 m, [2] 0.124 m." }
+floor-height = { value = "0.31 m", range = 0.02, label = "Floor above the ground", class = "document", evidence = "[1] 0.294 m, [2] 0.33 m." }
+front-share = { value = "42 %", unit = "%", range = 4, label = "Of the weight on the front wheels, two on board", class = "assumed", evidence = "Own estimate: battery, people and bags sit between the axles and behind them." }
+tyre-width = { value = "0.216 m", label = "Width of a tyre", class = "document", evidence = "[1] [2] 18 x 8.5 - 8: 8.5 inches." }
+tyre-radius = { value = "0.224 m", label = "Middle of a wheel to the tread", class = "document", evidence = "[4] A tyre of this size is 17.6 inches across when inflated." }
+eye-height = { value = "1.44 m", range = 0.05, label = "Driver's eye above the ground", evidence = "Own estimate; not published. 0.74 m over the seat." }
+seat-height = { value = "0.7 m", range = 0.03, label = "Seat above the ground", evidence = "Own estimate; not published. 0.39 m over the floor." }
+air-area = { value = "1.6 m2", range = 0.4, label = "Area with which it meets the air, times its shape", class = "assumed", evidence = "Own estimate: open sides, a flat windscreen, two people. It hardly matters at this speed." }
+grip-along = { value = 0.45, allowed = [0.35, 0.55], label = "Grip on dry grass when braking, as a share of the weight", class = "assumed", evidence = "Own estimate: it brakes with its rear wheels only, which carry a little more than half of the weight." }
+grip = { value = 0.5, allowed = [0.4, 0.6], label = "Grip on dry grass in a bend, as a share of the weight", class = "assumed", evidence = "Own estimate for wide turf tyres on short, dry grass." }
+sources = { value = [
+  "[1] A maker's data sheet of a two-seat electric cart, https://yamahagolfcar.com/models/drive-2-fleet-powertech-ac/specs, read",
+  "[2] The same with a lithium battery, https://www.yamahagolfcar.com/models/drive-2-fleet-li/specs, read",
+  "[3] Another maker's data sheet of a two-seat cart, https://www.clubcar.com/en/personal/golf-carts/onward-2-passenger/specifications, read",
+  "[4] A shop's page on a tyre of this size, https://www.zoro.com/marastar-golf-cart-tire-rubber-size-18x85-8-84-20113/i/G0226532, extract",
+], label = "Sources" }
+
+[carried.synergon]
+group = "Road vehicles"
