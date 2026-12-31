@@ -46,7 +46,7 @@
   </header>
   {#if session !== undefined}<OneSession {messages} {conversations} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} opensAsk={address.ask === true} me={showsInside ? `${lettingIn}/me` : undefined} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
-  {:else if at === 'mine'}<AllOfYours {messages} />
+  {:else if at === 'mine'}<AllOfYours {messages} out={showsInside ? `${lettingIn}/out` : undefined} />
   {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} />
   {:else if at === 'guide'}<Guide {guide} {lettingIn} {ask} />
   {:else}<ScenarioList {messages} />{/if}

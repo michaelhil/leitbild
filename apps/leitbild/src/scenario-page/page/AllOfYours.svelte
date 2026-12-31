@@ -2,6 +2,7 @@
   import { tick } from 'svelte'
   import type { Answer, BinAction, Definition, ListedBin, ListedOwn } from '@leitbild/scenario'
   import { type Messages, listIn } from './messages.ts'
+  import ForgetMe from './ForgetMe.svelte'
   import Said from './Said.svelte'
   import { definitionsOf } from './scenarios.ts'
   import YourBin from './YourBin.svelte'
@@ -9,7 +10,11 @@
   import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords } from './yours.ts'
 
   /** All that is this person's own: every session and everything they kept, and below it what lies in the bin. */
-  const { messages }: { readonly messages: Messages } = $props()
+  const { messages, out }: {
+    readonly messages: Messages
+    /** Where this browser is told to forget who the person is. Undefined: it does not know it, as in a frame of another site. */
+    readonly out: string | undefined
+  } = $props()
   let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>()
   let now = $state(Date.now()), wrong = $state.raw<Answer>(), busy = $state(false), left = $state(0), became = $state.raw<Became>(), says = $state<HTMLElement>()
   const all = $derived((own ?? []).map(one => asOwn(one, definitions)))
@@ -61,6 +66,7 @@
     <YourList {all} {now} {busy} looks={look} laysInBin={of => sends(of, 'take out')} />
     <YourBin all={inBin} {me} {now} {busy} asksFor={(one, action) => sends([one], action)} />
   {:else if wrong === undefined}<p role="status">Looking …</p>{/if}
+  {#if out !== undefined}<ForgetMe {out} />{/if}
 </main>
 
 <style>
