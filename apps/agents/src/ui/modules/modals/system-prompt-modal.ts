@@ -4,7 +4,7 @@ import { apiFetch } from "../api-client.ts"
 import { createModal, createTextarea } from '../modals/detail-modal.ts'
 
 export const openSystemPromptModal = async (): Promise<void> => {
-  const res = await apiFetch('/workspace/settings').catch(() => null)
+  const res = await apiFetch('/settings').catch(() => null)
   if (!res || !res.ok) return
   const data = await res.json() as { workspacePrompt?: string; responseFormat?: string } | null
   if (!data) return
