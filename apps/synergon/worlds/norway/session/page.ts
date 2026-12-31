@@ -10,7 +10,7 @@ import { Along } from "./along.ts"; import { askAround, inFrame, LEFT_OUT, waysS
 
 // A release (../release.ts) tells the page where its files lie and where the sessions are (window.PUBLIC); the lab's program says the files in the address,
 // and passes the messages on from its own address.
-const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: Omit<Parameters<typeof visit>[0], "level" | "places" | "told"> & { /** The site that lets agents in and takes their messages. */ sessions: string; sets: Record<string, string> } }).PUBLIC,
+const ask = new URLSearchParams(location.search), told = (window as { PUBLIC?: Omit<Parameters<typeof visit>[0], "level" | "places" | "told"> & { /** The site that lets agents in and takes their messages. */ sessions: string; /** Its addresses, at which a page round this one is asked who the person is. */ askedAt: string[]; sets: Record<string, string> } }).PUBLIC,
   places = Object.values(workedPlaces(false)).map((p) => ({ earth: p.scene.place!, heights: new URL(told?.sets[p.entry.works.heights] ?? `places/${p.entry.works.heights}`, location.href).href })),
   files = told ? handedOn(told, settings.heightLevel, places)
     : { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", builder: "builder.js", people: { bin: "people/people.bin", f: "people/skin-f.jpg", m: "people/skin-m.jpg" }, atlas: { style: "/map/style.json", script: "atlas-map.js", worker: "map-worker.mjs" }, level: Number(ask.get("level") ?? settings.heightLevel), places, told: false },
@@ -24,7 +24,7 @@ const fails = (e: Error) => { const w = document.getElementById("wait")!; w.hidd
 
 async function open() {
   const session = ask.get("session") ?? undefined, scenario = ask.get("scenario") ?? undefined; if (!session && !scenario) { if (told) throw new Error("This page shows a session: its address names one (?session=<its name>). Open it from the page of the scenario."); return void await visit(files, ways); }
-  const line = new Line(`${sessions}/messages`, `${sessions}/letting-in`, framed ? (site) => askAround(window, site) : undefined), joined = await join(line, { ...(session ? { session } : {}), ...(scenario ? { scenario } : {}), ...(ask.has("role") ? { role: ask.get("role")! } : {}), ...(ask.has("component") ? { component: ask.get("component")! } : {}) });
+  const line = new Line(`${sessions}/messages`, `${sessions}/letting-in`, framed ? () => askAround(window, told?.askedAt ?? []) : undefined), joined = await join(line, { ...(session ? { session } : {}), ...(scenario ? { scenario } : {}), ...(ask.has("role") ? { role: ask.get("role")! } : {}), ...(ask.has("component") ? { component: ask.get("component")! } : {}) });
   // the address names the session and the role from now on, so that loading the page again goes back to them and starts nothing new
   const named = () => history.replaceState(null, "", `${location.pathname}?${ask}`); ask.delete("scenario"); ask.set("session", joined.session); ask.set("role", joined.cab); if (joined.kind === "ride" && joined.vehicle) ask.set("component", joined.vehicle); else ask.delete("component"); named();
   if (joined.kind === "line") {

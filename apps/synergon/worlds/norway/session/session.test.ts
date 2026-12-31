@@ -297,19 +297,23 @@ test("in another page's frame the page offers the session's own way alone, and t
   expect(LEFT_OUT).toContain("#here"); expect(readFileSync(new URL("../page.html", import.meta.url), "utf8")).toContain('<div id="here"');
 });
 
-test("in a frame the page asks the page right round it who the person is, and reads the answer of that page and that site alone", async () => {
-  const site = "https://host.test", proof = { proof: "p1", name: "visitor-7", until: 2_000_000 };
+test("in a frame the page asks the page right round it who the person is, and reads the answer of that page at the addresses it is told alone", async () => {
+  const site = "https://host.test", sites = ["https://host-two.test", site], proof = { proof: "p1", name: "visitor-7", until: 2_000_000 };
   const made = () => { const parent = { posted: [] as [unknown, string][], postMessage(m: unknown, to: string) { this.posted.push([m, to]); } }; let hears: ((e: { source: unknown; origin: string; data: unknown }) => void) | undefined, late: (() => void) | undefined, waits = 0;
     const w: Asking = { parent, addEventListener: (_n, h) => { hears = h; }, removeEventListener: (_n, h) => { if (hears === h) hears = undefined; }, setTimeout: (does, ms) => { late = does; waits = ms; return 0; } };
     return { w, parent, tell: (e: { source: unknown; origin: string; data: unknown }) => hears?.(e), late: () => late?.(), waits: () => waits, listens: () => hears !== undefined }; };
   // asked of that site alone, with the model's words; the answer of the page round it at that site is taken, and nobody listens after
-  const a = made(), first = askAround(a.w, site); expect(a.parent.posted).toEqual([[ASKS, site]]); expect(ASKS).toEqual({ asks: "proof" }); expect(a.waits()).toBe(5000);
+  const a = made(), first = askAround(a.w, sites); expect(a.parent.posted).toEqual(sites.map((at) => [ASKS, at])); expect(ASKS).toEqual({ asks: "proof" }); expect(a.waits()).toBe(5000);
   a.tell({ source: {}, origin: site, data: proof }); a.tell({ source: a.parent, origin: "https://other.test", data: proof }); a.tell({ source: a.parent, origin: site, data: { proof: "p1" } }); expect(a.listens()).toBe(true);
   a.tell({ source: a.parent, origin: site, data: { ...proof, more: 1 } }); expect(await first).toEqual(proof); expect(a.listens()).toBe(false);
+  // at either address it is asked and answered; a third one is not asked, and what it says is not read, nor what only begins or ends like one of the two
+  for (const at of sites) { const c = made(), of = askAround(c.w, sites); for (const other of ["https://third.test", site + ".evil.test", "https://evil-host.test", "http://host.test", "null", ""]) c.tell({ source: c.parent, origin: other, data: { ...proof, name: "somebody else" } });
+    expect(c.parent.posted.map(([, to]) => to)).toEqual(sites); expect(c.listens()).toBe(true); c.tell({ source: c.parent, origin: at, data: proof }); expect(await of).toEqual(proof); expect(c.listens()).toBe(false); }
+  const third = made(), refused = askAround(third.w, sites); third.tell({ source: third.parent, origin: "https://third.test", data: proof }); third.late(); expect(await refused).toBeUndefined();
   // no answer in time: nothing, and the page says so and does not come in as another visitor (./line.ts)
-  const b = made(), none = askAround(b.w, site); b.late(); expect(await none).toBeUndefined(); expect(b.listens()).toBe(false);
+  const b = made(), none = askAround(b.w, sites); b.late(); expect(await none).toBeUndefined(); expect(b.listens()).toBe(false);
   // a page round it that cannot be posted to
-  expect(await askAround({ ...made().w, parent: { postMessage() { throw new Error("no"); } } }, site)).toBeUndefined();
+  expect(await askAround({ ...made().w, parent: { postMessage() { throw new Error("no"); } } }, sites)).toBeUndefined();
   for (const no of [undefined, null, 7, "p", {}, { proof: "p", name: "n" }, { proof: 1, name: "n", until: 2 }]) expect(givenIn(no)).toBeUndefined();
   // renewed at three quarters of its day, never sooner than in a minute or later than in eighteen hours
   expect(renewedIn(24 * 3600_000, 0)).toBe(18 * 3600); expect(renewedIn(4000_000, 0)).toBe(3000); expect(renewedIn(10_000, 0)).toBe(60); expect(renewedIn(0, 5000)).toBe(60);
@@ -350,7 +354,7 @@ test("the next one to go along with: those with a body of their own first, then 
 });
 
 test("what a release tells the page of its files is handed on whole, without the site of the sessions", () => {
-  const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test" };
+  const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test", askedAt: ["https://host.test"] };
   expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
 });
 

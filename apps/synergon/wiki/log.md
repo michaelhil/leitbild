@@ -5189,3 +5189,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Why:** the row "Where the picture is slow" came into the panel only once the 3D stage stood. The whole check of 4de480149 failed at "component links" by it: that test compares the panel by address and by click,
   and met it now with the row and now without.
 - **What:** the choice and its row are a file of their own (`viewer/src/drive-picture.ts`), made with the panel; the stage listens to it. The row's place moved from `drive.css` to `component.css`, which is there first.
+
+## 2026-12-31 · The 3D picture in a scenario's page is let in at leitbild.ai too
+
+- **Asked at two addresses, by name** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
+  person is, and did so at leitbild.app alone; on a page opened at leitbild.ai it got no answer and was not let in. The owner decided on 31 December that leitbild.ai becomes the
+  one address and leitbild.app leads there. The messages and the map still go to leitbild.app, which goes on answering them. This must be live before Leitbild's redirect.

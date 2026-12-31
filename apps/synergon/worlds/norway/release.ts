@@ -9,7 +9,7 @@
 import { createHash } from "node:crypto"; import { mkdirSync, rmSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { workerFile } from "@shared/map/files"; import { placeForEngine, placesWorkedIn } from "../../packages/place/for-engine.ts"; import { PLACES } from "./register.ts";
 const HERE = import.meta.dir;
 /** Where the page stands in a release; where its map and heights lie. */
-export const PAGE = "worlds/norway", PUBLIC = await Bun.file(join(HERE, "public.json")).json() as { facts: string; heights: string; map: string; /** The site that lets agents in and takes their messages (session/page.ts). */ sessions: string };
+export const PAGE = "worlds/norway", PUBLIC = await Bun.file(join(HERE, "public.json")).json() as { facts: string; heights: string; map: string; /** The site that lets agents in and takes their messages (session/page.ts). */ sessions: string; /** The addresses of that site: a page round the page of a session is asked who the person is at these alone (session/in-frame.ts). */ askedAt: string[] };
 /** What may never be in a released script: a path of this computer or of the repository's own layout, and nothing else, so that a word inside three.js cannot trip it. */
 const LEAKS = ["/Users/", "worktrees"];
 /** One entry of this folder for the browser, minified, three.js from the repository's node_modules. */
@@ -31,7 +31,7 @@ export async function buildNorway(out: string): Promise<string> {
   // the page of a session, and the grounds its sessions may name; a place with a machine this site has no simulation of has no such file
   const session = keep(await bundle("session/page.ts"), "session", "js"); mkdirSync(join(dir, "session-grounds"));
   const without: string[] = [], grounds = placesWorkedIn().filter((id) => { try { const file = placeForEngine(id)!; writeFileSync(join(dir, "session-grounds", `${file.sha256}.json`), file.text); return true; } catch { without.push(id); return false; } });
-  writeFileSync(join(dir, "session.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ ...told, sessions: PUBLIC.sessions })}</script>\n<script type="module" src="${session.as}"></script>`));
+  writeFileSync(join(dir, "session.html"), parts.join(`<script>window.PUBLIC=${JSON.stringify({ ...told, sessions: PUBLIC.sessions, askedAt: PUBLIC.askedAt })}</script>\n<script type="module" src="${session.as}"></script>`));
   return `page script ${script.kB} kB, builder ${builder.kB} kB, the map to pick on ${map.kB} kB and its worker ${worker.kB} kB, the people ${bin.kB} kB, the page of a session ${session.kB} kB with the ground of ${grounds.join(", ") || "no place"}${without.length ? ` (none of ${without.join(", ")})` : ""}, map data from ${PUBLIC.facts} → ${PAGE}/`;
 }
 if (import.meta.main) { const to = process.argv[2]; if (!to) { console.error("usage: bun worlds/norway/release.ts <out folder>   (writes <out>/worlds/norway/)"); process.exit(2); } console.log("norway: " + await buildNorway(to)); }

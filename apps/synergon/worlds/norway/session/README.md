@@ -64,7 +64,8 @@ ground, houses and ways of getting about, and nothing of the places' own program
 and shows nothing. With `&framed` it is the page for another page's frame (`in-frame.ts`): a pane beside that page's own view. Its bar then holds
 the session's own way of getting about alone, with nobody else to be (no Walk, Drive, Fly) and no other place to go to, and the name of the
 place is left out. What the pane shows comes from the session. **The agent in the frame is the person at the page round it:** where the sessions lie on
-another site than this page, it asks the page right round it, at that site alone, for a proof of that person (`{ asks: "proof" }`, answered
+another site than this page, it asks the page right round it, at that site's own addresses alone (`askedAt` in `../public.json`: leitbild.ai and
+leitbild.app, by name), for a proof of that person (`{ asks: "proof" }`, answered
 with `{ proof, name, until }`; the Host's scenario page gives one to a frame it holds), keeps it in the page alone and never in the browser's
 store, and asks anew before it ends and when it is refused. So it takes the very role the person holds, a cab for one too. With no answer it
 says so and is let in by nobody: it never comes as another visitor. And it never gives a role back (`leave`), since the role is the person's
