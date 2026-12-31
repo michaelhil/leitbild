@@ -5156,3 +5156,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **`tools/banned.ts` reads the listed words** from `private/banned-words.txt` of the main checkout and tells a hit by its line there. A machine
   without the list fails the check; GitHub says that this part was not checked ([C-15](40-method/checks.md#c-15)).
+
+## 2026-12-31 · In a train of a session the page tells a pause from a lost line
+
+- **"The session is paused." and "No word from the session."** (on a branch; its own tests and the types passed on 31 December, not seen in a browser yet): `worlds/norway/session/hears.ts`. The page of today
+  says "No word from the scene" also while the time is only stopped, for a session whose time stands tells nothing. A first try (28 December, never on
+  `main`) remembered that the time stood, and went on saying so after the line was cut, while the time ran (seen on 31 December in a look with a line
+  that could be cut). Now the page asks when it is quiet, asks again while it stays so, and an answer from before the line was lost counts for nothing.
+  The tests hold a clock and a line that dies in both ways, told and untold, with the time running and standing.
