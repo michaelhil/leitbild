@@ -5176,3 +5176,10 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   `assets/library.toml` knows km/h, as the shared package does.
 - **Looked at by two fresh reviewers** who had only pictures. After the first: headlamps with depth, soft shoulder straps, real iron heads, turf tyres with a round outline, the bonnet, dashboard and floor joined, a rubber strip that follows the bonnet.
 - **Checked:** the cart's and the patrol car's driving tests, the sound test, the types, and the page driven by keys in a browser without a screen. On a real phone nobody has driven it yet.
+
+## 2026-12-31 — The driving page draws coarser by itself where it is slow
+
+- **Why:** the owner drove the golf cart in a browser that drew without the graphics card, at five or six pictures a second.
+- **What:** the page of every driven machine draws a coarser picture where fewer than 28 a second come, and a plainer yard where no graphics card draws. A line says so, its button gives the full picture,
+  and the same choice stands in the panel ([how finely the driving page draws](50-implementation/driving-picture.md)). The golf cart's grass and path read their tiles fewer times without a card.
+- **Files:** new `viewer/src/drive-pace.ts` with its test; `drive-stage.ts`, `component-run.ts`, `component-drive.ts`, `drive-look.ts`, `drive-course.ts`, `drive.css` in `viewer/src`; `tools/component-drive-check.ts` looks that the line covers nothing.
