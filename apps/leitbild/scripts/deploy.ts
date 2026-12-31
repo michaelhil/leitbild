@@ -7,11 +7,14 @@ import { validateKnowledgeSources } from '@leitbild/knowledge/publish'
 import { cleanRevision, knowledgeRepositoryPath, withPreparedPlatform } from '../../../scripts/prepare-platform.ts'
 import type { KnowledgeSnapshot } from '@leitbild/knowledge'
 import { unnamed } from '../../../scripts/commit-names.ts'
+import { programDigest, type Ask } from './release-login-server.ts'
 import { activeReleaseScript, APP_ID, PUBLIC_HEALTH_URL, releaseScript, REQUIRED_BUN_VERSION, STATE_ROOT } from './release-on-server.ts'
 
 export { caddySnippetPreflight, moduleRoutingPreflight, releaseActivation } from './release-on-server.ts'
 
 const SSH_HOST = process.env.LEITBILD_SSH_HOST ?? 'samsinn'
+/** The login that can only release (deploy/README.md). */
+const RELEASE_LOGIN = process.env.LEITBILD_RELEASE_LOGIN ?? 'leitbild-release'
 const WORKSPACE_ROOT = resolve(import.meta.dir, '../../..')
 export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/contracts',
@@ -46,6 +49,7 @@ interface Options {
   readonly dryRun: boolean
   readonly yes: boolean
   readonly install: boolean
+  readonly releaseLogin: boolean
   readonly forceCheck: ReadonlyArray<string>
 }
 
@@ -71,11 +75,12 @@ interface DeploymentManifest {
   readonly persistentRootsExcluded: ReadonlyArray<string>
 }
 
-const usage = (): string => `Usage: bun run deploy -- [--dry-run] [--yes] [--install] [--force-check "<test>,<test>"]
+const usage = (): string => `Usage: bun run deploy -- [--dry-run] [--yes] [--install | --release-login] [--force-check "<test>,<test>"]
 
   --dry-run  Package without contacting production
   --yes      Skip the interactive production confirmation
   --install  Install the service, state directory, environment, and Caddy topology
+  --release-login  Go over the login that can only release, and not over the administrator's. Not with --install
   --force-check  Release although the whole check's last run failed: name exactly its failed tests, as the refusal prints them
 `
 
@@ -83,6 +88,7 @@ export const parseDeployArgs = (args: ReadonlyArray<string>): Options => {
   let dryRun = false
   let yes = false
   let install = false
+  let releaseLogin = false
   let forceCheck: ReadonlyArray<string> = []
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!
@@ -91,12 +97,14 @@ export const parseDeployArgs = (args: ReadonlyArray<string>): Options => {
     else if (arg === '--dry-run') dryRun = true
     else if (arg === '--yes') yes = true
     else if (arg === '--install') install = true
+    else if (arg === '--release-login') releaseLogin = true
     else if (arg === '--help' || arg === '-h') {
       console.log(usage())
       process.exit(0)
     } else throw new Error(`Unknown argument: ${arg}\n\n${usage()}`)
   }
-  return { dryRun, yes, install, forceCheck }
+  if (install && releaseLogin) throw new Error('--install changes the server itself: it goes over the administrator\'s login only')
+  return { dryRun, yes, install, releaseLogin, forceCheck }
 }
 
 const run = async (label: string, command: ReadonlyArray<string>, cwd = WORKSPACE_ROOT): Promise<void> => {
@@ -136,9 +144,11 @@ export const remoteInput = async (script: string, file?: string): Promise<{ read
 
 /** Every call is a login of its own. Several within seconds can look like an attack and get this machine shut out, so a release makes two:
  *  one before the build and one after it. */
-const onHost = async (script: string, file?: string): Promise<string> => {
-  const { command, stdin } = await remoteInput(script, file)
-  const child = Bun.spawn([await unixProgram('ssh'), SSH_HOST, command], { stdin, stdout: 'pipe', stderr: 'inherit' })
+const onHost = async (does: string | Ask, file?: string): Promise<string> => {
+  // The login that can only release has its scripts on the server: it is told in one line what is asked, and the file follows that line.
+  const [to, stdin] = typeof does === 'string' ? await remoteInput(does, file).then(({ command, stdin }) => [[SSH_HOST, command], stdin] as const)
+    : [['-T', RELEASE_LOGIN], new Blob([`${JSON.stringify(does)}\n`, ...(file === undefined ? [] : [await Bun.file(file).bytes()])])] as const
+  const child = Bun.spawn([await unixProgram('ssh'), ...to], { stdin, stdout: 'pipe', stderr: 'inherit' })
   const said: string[] = [], decoder = new TextDecoder()
   for await (const part of child.stdout) {
     const text = decoder.decode(part, { stream: true })
@@ -146,7 +156,7 @@ const onHost = async (script: string, file?: string): Promise<string> => {
     if (file !== undefined) process.stdout.write(text)
   }
   const code = await child.exited
-  if (code !== 0) throw new Error(`The command on ${SSH_HOST} failed with exit code ${code}`)
+  if (code !== 0) throw new Error(`The command on ${typeof does === 'string' ? SSH_HOST : RELEASE_LOGIN} failed with exit code ${code}`)
   return said.join('')
 }
 
@@ -405,6 +415,8 @@ const onServer = ({ manifest, lockChecksum, archiveChecksum }: Artifact) => ({
 })
 export const remoteDeploy = (artifact: Artifact, remoteArchive: string, install: boolean, expectedActiveRelease: string | null): string =>
   releaseScript({ ...onServer(artifact), expectedActiveRelease }, remoteArchive, install)
+const releaseAsk = async (artifact: Artifact, expectedActiveRelease: string): Promise<Ask> =>
+  ({ do: 'release', program: await programDigest(import.meta.dir), release: { ...onServer(artifact), expectedActiveRelease } })
 
 const confirmMutation = (id: string, yes: boolean): void => {
   if (yes) return
@@ -412,8 +424,8 @@ const confirmMutation = (id: string, yes: boolean): void => {
   if (prompt(`Deploy Leitbild ${id} to production? Type "deploy" to continue:`) !== 'deploy') throw new Error('Deployment cancelled')
 }
 
-const observeActiveRelease = async (baseCommit: string, install: boolean) => {
-  const output = await onHost(activeReleaseScript)
+const observeActiveRelease = async (baseCommit: string, install: boolean, releaseLogin: boolean) => {
+  const output = await onHost(releaseLogin ? { do: 'look', program: await programDigest(import.meta.dir) } : activeReleaseScript)
   const active = JSON.parse(output) as { releaseId?: string; baseCommit?: string; knowledgeRevision?: string; dirty?: boolean } | null
   if (active === null && install) return null
   if (active?.dirty !== false || !active.releaseId || !active.baseCommit || !active.knowledgeRevision
@@ -434,7 +446,7 @@ const main = async (): Promise<void> => {
   // Said, and no reason to stop: the place to refuse is the short check, before a commit is on main.
   const nameless = await unnamed(WORKSPACE_ROOT, baseCommit)
   if (nameless !== null) console.log(nameless)
-  const activeRelease = options.dryRun ? null : await observeActiveRelease(baseCommit, options.install)
+  const activeRelease = options.dryRun ? null : await observeActiveRelease(baseCommit, options.install, options.releaseLogin)
   const branch = (await capture(['git', 'branch', '--show-current'])).trim() || '(detached)'
   const knowledgeRoot = knowledgeRepositoryPath(WORKSPACE_ROOT)
   const artifact = await withPreparedPlatform({
@@ -456,7 +468,8 @@ const main = async (): Promise<void> => {
     confirmMutation(artifact.manifest.releaseId, options.yes)
     const remoteArchive = `/tmp/leitbild-${artifact.manifest.releaseId}.tgz`
     console.log('\n→ Check production, upload and activate the Leitbild release')
-    await onHost(remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null), artifact.archivePath)
+    await onHost(options.releaseLogin && activeRelease !== null ? await releaseAsk(artifact, activeRelease.releaseId)
+      : remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null), artifact.archivePath)
     console.log(`✓ Release activation and ${PUBLIC_HEALTH_URL} verified on the host`)
   } finally {
     await artifact.cleanup()

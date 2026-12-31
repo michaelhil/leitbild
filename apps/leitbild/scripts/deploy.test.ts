@@ -14,9 +14,11 @@ import {
   referencedInspectionEntries,
   artifactTarArguments,
   releaseActivation,
+  parseDeployArgs,
   remoteInput,
   unixProgram,
 } from './deploy.ts'
+import { releaseScript } from './release-on-server.ts'
 
 const workspaceRoot = resolve(import.meta.dir, '../../..')
 // On Windows Git's own shell, by its path: by name alone Windows may start another program that is called bash.
@@ -181,11 +183,24 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   expect(await cut.exited).not.toBe(0)
 })
 
+test('the login that can only release goes without --install, and its script takes no file of Caddy', async () => {
+  expect(parseDeployArgs(['--yes', '--release-login'])).toMatchObject({ yes: true, releaseLogin: true, install: false })
+  expect(() => parseDeployArgs(['--install', '--release-login'])).toThrow('administrator')
+  const release = { releaseId: 'one', knowledgeRevision: 'a'.repeat(40), dependencyPackagesDigest: 'b', lockChecksum: 'c', archiveChecksum: 'd', expectedActiveRelease: 'before', packages: PRODUCTION_DEPENDENCY_WORKSPACE_PATHS, manifestsOnly: INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS }
+  for (const [install, login] of [[false, false], [true, false], [false, true]] as const) {
+    const script = releaseScript(release, '/tmp/one.tgz', install, login)
+    expect(script.includes('which this login may not')).toBe(login)
+    const shell = Bun.spawn([bash, '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
+})
+
 test('the Host has a user of its own, and the scripts for the server can be read by the shell', async () => {
   const unit = (name: string) => Bun.file(resolve(workspaceRoot, `apps/leitbild/deploy/leitbild-${name}.service`)).text()
   expect(await unit('host')).toMatch(/^User=leitbild-host\nGroup=leitbild-host$/m)
   for (const name of ['world', 'agents', 'planning', 'sessions']) expect(await unit(name)).toMatch(/^User=leitbild\nGroup=leitbild$/m)
-  for (const name of ['host-own-user.sh']) {
+  for (const name of ['host-own-user.sh', 'release-login.sh']) {
     const shell = Bun.spawn([bash, '-n'], { stdin: Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', name)), stderr: 'pipe' })
     expect(await new Response(shell.stderr).text()).toBe('')
     expect(await shell.exited).toBe(0)

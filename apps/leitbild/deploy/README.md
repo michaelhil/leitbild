@@ -32,6 +32,23 @@ by itself.
 The step hands over the whole folder, whatever lies in it; `--check` lists it. What the Host is told in its environment stands in the files
 that its unit names as `EnvironmentFile`, under `/etc/leitbild`, root's and 0600.
 
+# The login that can only release
+
+`bun run deploy -- --release-login` releases over the user `leitbild-release`. Each of its keys starts one program of root's, whatever the
+client typed: `release-login-server.ts`, which lies on the server with `release-on-server.ts`, the same steps the administrator's login
+sends. It answers what is live, or takes an archive and releases it. It gives no shell and reads no file out, it installs no unit, and
+it refuses a release that changes the site's file of Caddy. Such a release, `--install`, and a change of the steps themselves go over the
+administrator's login.
+
+It has a key pair of its own, ed25519, in `~/.ssh/leitbild_release` on the machine that releases. To replace it: `--remove`, a new pair,
+`--put`. Once, and again each time a release says that its steps have changed, from a clean checkout:
+
+    tar -cf - -C apps/leitbild deploy/release-login.sh scripts/release-login-server.ts scripts/release-on-server.ts -C ~/.ssh leitbild_release.pub \
+      | ssh <server> 'd=$(mktemp -d) && tar -xf - --no-same-owner -C "$d" && bash "$d/deploy/release-login.sh" --check; s=$?; rm -rf -- "$d"; exit $s'
+
+and the same with `--put`; `--remove` takes it away. In `~/.ssh/config` of that machine: `Host leitbild-release`, `User leitbild-release`,
+`HostName` as for the server, `IdentityFile ~/.ssh/leitbild_release`, `IdentitiesOnly yes`.
+
 # The server of the sessions
 
 `leitbild-sessions.service` stands beside the other services and is added by hand once:
