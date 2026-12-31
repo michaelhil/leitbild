@@ -29,6 +29,8 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   bringBack(names: readonly string[]): Promise<void>
   /** The bytes these have on the disk, each named with its number, and when the last of them was written or taken away. With a session goes all that it kept. */
   sizeOf(names: readonly string[]): Promise<{ readonly bytes: number; readonly at: number }>
+  /** The bytes of the file of this one alone. None: it is not there. */
+  bytesOf(name: string): Promise<number>
   /** A session at rest counts as written at this time, in milliseconds since 1970. */
   touch(name: string, at: number): Promise<void>
   /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
@@ -69,8 +71,9 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
 }
 
 /** The store over the data folder of a server and the folders in which people's definitions lie. `tell`: what whoever runs the server should read. A file
- *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. */
-export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}): Promise<DefinitionsHeld> => {
+ *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. So it is with one of more
+ *  bytes than `most`: reading it takes several times as much memory, and the server reads all of them when it starts. */
+export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}, most = Infinity): Promise<DefinitionsHeld> => {
   const people = await writtenByPeople(folders), numbersFile = join(data, 'numbers.json')
   const last = new Map(Object.entries(JSON.parse(await readFile(numbersFile, 'utf8').catch(ifThere) ?? '{}') as Named<Last>))
   /** The numbers of each name kept that are there, lowest first; and what is held, by name and number. */
@@ -121,8 +124,10 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   let isPaused = false
   const readFrom = async (where: Where, full: string): Promise<Definition> => {
     const file = fileOf(where, full)
-    let why: string
+    let why: string, large: string | undefined
     try {
+      const { size } = await stat(file)
+      if (size > most) throw new Error(large = `is too large to be read: it has ${size} bytes, and this server reads at most ${most}`)
       const checked = checkDefinition(JSON.parse(await readFile(file, 'utf8')))
       if (checked.faults === undefined) return checked.data
       why = inOneText(checked.faults)
@@ -132,7 +137,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       why = failure instanceof Error ? failure.message : String(failure)
     }
     if (!toldOf.has(file)) toldOf.add(file), tell(`${file} cannot be read, and is left as it is: ${why.slice(0, 500).replaceAll(/\p{Cc}+/gu, ' ')}`)
-    throw new CannotRead(full)
+    throw new CannotRead(full, large)
   }
   const read = async (name: string): Promise<Definition | undefined> => {
     const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
@@ -228,6 +233,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       const all = (await Promise.all(files.flat().map(file => stat(file).catch(ifThere)))).filter(one => one !== undefined)
       return { bytes: all.reduce((sum, one) => sum + one.size, 0), at: Math.max(0, ...all.map(one => one.mtimeMs)) }
     },
+    bytesOf: async name => { const number = numberNow(name); return number === undefined ? 0 : stat(fileOf('definitions', `${name}#${number}`)).then(({ size }) => size, () => 0) },
     touch: (name, at) => inTurn(() => utimes(fileOf('definitions', `${name}#${numberNow(name)}`), new Date(at), new Date(at))),
     find: name => {
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))

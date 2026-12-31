@@ -17,9 +17,9 @@ export const oneFor = async (definitions: DefinitionsHeld, keeper: string, found
   const one = await (isFor({ name: found }, keeper) ? definitions.read(found) : ifReadable(definitions.read(found)))
   return one !== undefined && isFor(one, keeper) ? one : undefined
 }
-/** `what`: the definition or the session that was named. */
-export const cannotRead = (what: string): Refused =>
-  no('server', `The ${what} cannot be read by this release of the server.`, 'It stays as it is. Take another, or tell whoever runs the server.')
+/** `what`: the definition or the session that was named; `why` it is not read. */
+export const cannotRead = (what: string, why: string): Refused =>
+  no('server', `The ${what} ${why}.`, 'It stays as it is. Take another, or tell whoever runs the server.')
 
 const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
 /** What a definition itself says it is called where it is shown. */

@@ -9,7 +9,7 @@ import type { PartOfFile } from './given.ts'
 import { grow, variableFaults } from './grow.ts'
 import { type Inside, letsOthers, waitsItsTurn } from './inside.ts'
 import { no, sizeOf } from './limits.ts'
-import { cutLogs, lastLine, linesForEngine, next } from './lines.ts'
+import { cutLogs, holdLine, lastLine, linesForEngine, next } from './lines.ts'
 import { inScenario, isIn, isPart, lastPart, scenarioOf } from './names.ts'
 import { nearIn, variablesOf } from './near.ts'
 import { type HeldProgram, holdProgram } from './program.ts'
@@ -200,7 +200,7 @@ export const carryLater = (on: Inside): void => {
       if (line === undefined) continue
       // It is refused once; a session that is set back to before that may refuse it again (76).
       on.carriedOut = on.carriedOut.filter(one => one.n !== line.n)
-      on.lines.push({ n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, ...stamp,
+      holdLine(on, { n: next(on), time: on.time, component: line.component, action: line.action!, refuses: line.n, ...stamp,
         answer: no('engine', why, instead ?? 'Look at the component: asking again helps only when that has changed.') })
     }
     on.waiting.push(...requests.map(request => [engine, request] as const))

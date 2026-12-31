@@ -117,6 +117,9 @@ const isBack = (sent: LookMessage | RequestMessage): boolean => {
 const SIGNS = '0123456789abcdefghjkmnpqrstvwxyz'
 /** A name that cannot be guessed: sixteen signs of five bits each. */
 const newName = (): string => [...randomBytes(16)].map((byte, i) => (i > 0 && i % 4 === 0 ? '-' : '') + SIGNS[byte % 32]).join('')
+/** So many times the bytes of its file a session that wakes takes while it is read: the bytes, the text, what it says as data, and copies of that. MEASURED: 16 to 18
+ *  times from 20 to 40 MB, the start of the server with it, and what that leaves behind, among them (`fileBytes`). */
+const READING = 16
 /** The most real seconds that pass in a session at once: what an agent sends meanwhile waits no longer. A slow engine makes the time run slower (33). */
 const TURN = 0.25
 
@@ -141,8 +144,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     known.set(name, one)
     return one
   }
-  /** The sessions that this release cannot read. */
-  const unread = new Set<string>()
+  /** The sessions that this release cannot read, each with why. */
+  const unread = new Map<string, string>()
   for (const full of definitions.names('session')) {
     const name = readDefinitionName(full)!.name.split('/')
     if (name.length !== 2) continue
@@ -152,7 +155,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       const one = know(name[1]!)
       one.rested = rested, one.starter = rested.session!['started by']!, one.scenario = nameOnly(rested.of)
     } catch (failure) {
-      unread.add(name[1]!)
+      unread.set(name[1]!, (failure instanceof CannotRead ? failure : new CannotRead(full)).why)
       // Of a file that is not as this release reads it the store has told.
       if (!(failure instanceof CannotRead)) tell(`the session ${name[1]} cannot be read, and does not go on: ${String(failure)}`)
     }
@@ -410,7 +413,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const besides = held().filter(other => other !== one && other.hasTurn === true), others = besides.length
     if (others >= limits.running) return { full: full(), onlyCounted: false }
     // One that wakes takes what the scenario takes that it was started from.
-    const of = one.rested?.of ?? scenario, name = await countsAs(definitions.find(of) ?? of), isRead = collect(), counted = countedBeside(one), stands = await inUse(one), will = await takes.of(name, besides.some(other => other.runs === name))
+    const of = one.rested?.of ?? scenario, name = await countsAs(definitions.find(of) ?? of), isRead = collect(), counted = countedBeside(one), stands = await inUse(one), reads = one.rested === undefined ? 0 : READING * await definitions.bytesOf(`session/${one.name}`),
+      will = Math.max(reads, await takes.of(name, besides.some(other => other.runs === name)))
     const running = besides.map(other => other.runs ?? ''), isMeasured = others > 0 && isMeasuredTogether([...running, name])
     // No waiting for those that begin helps where all that run and it are too much.
     if (others > 0 && !isMeasured && atTheirHighest(running, will) >= limits.memory) return { full: full(), onlyCounted: false }
@@ -480,7 +484,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'real time': realTimeFor(one), 'has begun': hasBegun,
+      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'lines have': limits.linesBytes, 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
@@ -494,7 +498,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (known.get(one.name) !== one) return
     if (session.is === 'ended') return forget(one)
     if (session.is !== 'resting') return
-    const rested = await definitions.read(`session/${one.name}`)
+    const rested = await Promise.resolve(definitions.read(`session/${one.name}`)).catch((failure: unknown): undefined => {
+      if (!(failure instanceof CannotRead)) throw failure
+      // It is on the disk, and is not read back: it is known no more, and whoever names it is told why.
+      if (one.busy === 0 && session.is === 'resting') known.delete(one.name), unread.set(one.name, failure.why), isToCollect = true, one.open.clear()
+    })
     if (rested !== undefined && one.busy === 0 && session.is === 'resting') one.rested = restedAs(rested), one.held = one.stuck = undefined, isToCollect = true, one.open.clear()
   }
 
@@ -579,7 +587,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   /** The session of that name, where this agent may come into it, or why not: whoever is not let in wakes nothing and keeps nothing awake. */
   const atItsDoor = (name: string, who: Proven): Known | Refused => {
     const one = known.get(name)
-    if (one === undefined) return unread.has(name) ? cannotRead(`session ${name}`) : no('name', `There is no session ${name}.`, 'Look with no "session" to find your sessions.')
+    if (one === undefined) return unread.has(name) ? cannotRead(`session ${name}`, unread.get(name)!) : no('name', `There is no session ${name}.`, 'Look with no "session" to find your sessions.')
     if (isInBin(one)) return theirOwn.whereItLies(one, who)
     return mayComeIn(hasIn(one, keeperOf(who))) ? one : notLetIn(one, who)
   }
@@ -680,7 +688,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   /** Whoever names what this release cannot read is told that, and it is no fault of the server. */
   const send: Sessions['send'] = async (...sent) => {
-    try { return await answerTo(...sent) } catch (failure) { if (failure instanceof CannotRead) return cannotRead(`definition ${failure.definition}`); throw failure }
+    try { return await answerTo(...sent) } catch (failure) { if (failure instanceof CannotRead) return cannotRead(`definition ${failure.definition}`, failure.why); throw failure }
   }
 
   /** The session that is to be written now: the one that was not for longest, if that is long enough. */

@@ -18,7 +18,7 @@ const program = (its: Told['in'], means: string): Told => ({ in: its, means, 'ch
 const OF_A_SESSION: { readonly [L in keyof Limits]-?: Told } = {
   components: scenario('each', 'How many components one session holds.'),
   'far in': scenario('each', 'How far in one component lies in another.'),
-  lines: scenario('each', 'How many lines of what was done one session holds.'),
+  lines: scenario('each', 'How many lines one session holds: of what was done in it, and of its logs. With more, the oldest lines of the logs go first. It belongs together with how much the lines have, and with the size of a file that is read.'),
   speed: scenario('times', 'How many times as fast as it is the time of a session runs.'),
   text: scenario('signs', 'How long one text in a message is.'),
   request: scenario('signs', 'How long one message is.'),
@@ -34,6 +34,9 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   restsFor: server('seconds', 'How long a session rests, with nobody coming to it, before it goes into the bin.'),
   binsFor: server('seconds', 'How long what lies in the bin can be brought back. Then it is gone.'),
   diskFree: server('bytes', 'How much of the disk is kept free. With less, no session starts and nothing more is kept; what runs goes on, and clearing away works.'),
+  linesBytes: server('bytes', 'How much the lines of what was done in one session have together. With more, nothing more is requested in it: it can be looked at, kept, left and ended. Whoever raises this raises the size of a file that is read too: else a session could grow so large that it is not read again.'),
+  refusedSigns: server('signs', 'How much is written down of what was sent with a request that was refused. Of more only how it begins, and how much it was.'),
+  fileBytes: server('bytes', 'How large a file of a session at rest, or of what somebody kept, may be to be read. A larger one is not read, and its session does not go on: it is cleared away like any other that nobody comes to. Hold it several times as large as what the lines of a session may have.'),
   runsOnAlone: server('seconds', 'How long a session runs on with nobody looking. Its scenario may say less. Then it rests, and goes on when somebody looks.'),
   givesWay: server('seconds', 'How long nobody has looked at a session before it rests to make room for one that starts. Nothing of it is lost.'),
   keptBytes: server('bytes', 'How much all sessions together have on the disk of what they keep by themselves to be set back to. The oldest of it goes first.'),
