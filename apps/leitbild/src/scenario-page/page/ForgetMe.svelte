@@ -23,7 +23,7 @@
   <h2 id="forget">On a computer that others use too</h2>
   <p class="quiet">Whoever uses this browser after you is taken for you: they see your sessions and what you kept, and can change and end them.</p>
   {#if asks}<div role="group" aria-label="Before this browser forgets you">
-    <p>You cannot come back to anything on this page then, also not from this browser, and nobody can bring it back to you. It is not deleted. The older scenes that this browser remembers are forgotten too.</p>
+    <p>You cannot come back as the same person then: nothing on this page is yours any more, also not from this browser, and nobody can bring it back to you. It is not deleted. The older scenes that this browser remembers are forgotten too.</p>
     <p>Where only you are in charge of a session, nobody is then. To keep it, first put a second person in charge, under “Who is in”.</p>
     <p>Close all other pages of this site in this browser too.</p>
     <button type="button" disabled={busy} onclick={forgets}>Forget me</button> <button type="button" bind:this={leave} disabled={busy} onclick={leaves}>No</button>

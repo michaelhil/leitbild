@@ -1,6 +1,7 @@
 [Unit]
 Description=Leitbild Agents module
-After=network-online.target
+# It stops before the Host, through which its AIs leave their roles in the sessions.
+After=network-online.target leitbild-host.service
 Wants=network-online.target
 
 [Service]

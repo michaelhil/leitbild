@@ -61,3 +61,13 @@ given its role without the Room's words around it, and only written models have 
 The front page leads to the earlier demos until the owner says otherwise. `NEW_FRONT_PAGE=yes` in `host.env`, and a restart of
 `leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
 `/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.
+
+Signing in is off until the owner says otherwise. To switch it on: the two lines `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
+`host.env`, which stays 0600, and a restart of `leitbild-host`. At Google the address to come back to is
+`https://<the site>/letting-in/back/google`, exactly so. Then press "Sign in" at the top of the list: where something is wrong with it, that page
+and the log of the Host say so, and visitors come as before. To switch it off: take the lines out and restart. Whoever signed in stays so
+until they sign out. The people lie in `/var/lib/leitbild/host/people.sqlite`, a copy of each day in `copies/` beside it, on the same
+disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a copy back.
+
+Once somebody has signed in, no release from before signing in is to be put back: it knows nothing of the file, so every cookie
+from before an account was made counts again, also that of an account that was stopped or deleted.
