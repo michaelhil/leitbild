@@ -14,7 +14,8 @@ export const whoOf = (agent: Agent): Who => {
   return tidy<Who>({ agent: written, keeps: read?.is === 'person' ? read.name : read?.is === 'ai' ? person : undefined })
 }
 
-/** `ofs`: the names, with no numbers, of the definition and of every definition it is of: an engine that moves one moves it (7). */
+/** `ofs`: the names, with no numbers, of the definition and of every definition it is of: an engine that moves one moves it (7). One that
+ *  was kept again under its own name has that name in it more than once. */
 export type Whole = { readonly definition: Definition; readonly ofs: readonly string[]
   /** The definition as it is written, and every one it is of, each saying only what differs. */
   readonly all: readonly Definition[] }
@@ -67,17 +68,19 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
     for (const name of namesIn(said)) if (!name.includes('#') && !now.has(name)) now.set(name, await definitions.find(name) ?? name)
     return now.size === 0 ? said : naming(said, name => now.get(name) ?? name)
   }
+  /** `chain`: the definitions, by name and number, that this one was met in. A number of a name may be of an earlier number of it: so is what
+   *  is started, changed and kept again. Met twice under one number it has no end. A name written with no number was read as the newest. */
   const make = async (raw: Definition, chain: readonly string[]): Promise<Whole | string> => {
     const found = held.get(raw.name), own = plainName(raw.name)
     if (found !== undefined) return found
-    if (chain.includes(own)) return `the definition ${own} is of itself`
+    if (chain.includes(raw.name)) return `the definition ${own} is of itself`
     const { faults } = checkDefinition(raw)
     if (faults !== undefined) return `the definition ${raw.name} is not as the form says: ${inOneText(faults)}`
     const said = await numbered(raw)
     if (said.of === undefined) return { definition: said, ofs: [own], all: [said] }
     const baseSaid = await read(said.of)
     if (baseSaid === undefined) return `there is no definition ${said.of}, and ${own} is of it`
-    const base = await make(baseSaid, [...chain, own])
+    const base = await make(baseSaid, [...chain, raw.name])
     if (typeof base === 'string') return base
     const definition = definitionOver(base.definition, said), twice = usedTwice(definition).map(([, name]) => name)
     if (twice.length > 0) return `the definition ${own}, with what it has of ${plainName(base.definition.name)}, uses a name twice: ${twice.join(', ')}`

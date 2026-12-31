@@ -362,3 +362,55 @@ test('6, 69: what an engine computed past a limit is kept, starts again, and goe
   const by = (name: string, more: object): unknown => checkDefinition({ form: 'definition/1', name, means, variables: { heat: { is: 12, limits: [0, 10], means } }, ...more }).faults?.map(fault => fault.in)
   expect([by('a/lamp', {}), by('a/lamp', { kept: true }), by('agent/one/lamp', {}), by('agent/one/lamp', { kept: true })]).toEqual([['variables.heat.is'], ['name'], ['variables.heat.is'], undefined])
 })
+
+/** A fresh session, with a reader of its own, of what lies in the port: whoever started it leads it. */
+const fresh = (port: Definitions, name: string, scenario: string): ReturnType<typeof atDesk> => atDesk(scenario, [], { definitions: port, name })
+test('8, 69: a scenario that is started, changed and kept again under its own name starts by that name, as often as that is done', async () => {
+  const as = 'agent/one/h7', first = await atDesk(), { port } = first, along: number[] = []
+  await first.to('start', '/amb')
+  await first.session.pass(2)
+  await first.to('keep', '/', { as, means })
+  for (const number of [2, 3, 4]) {
+    const { to, session, variables } = await fresh(port, `try-${number}`, as)
+    along.push((await variables('/amb')).along as number)
+    await session.pass(2)
+    await to('keep', '/', { as, means })
+    expect(await port.read(as)).toMatchObject({ name: `${as}#${number}`, of: `${as}#${number - 1}` })
+  }
+  const last = await fresh(port, 'try-5', as)
+  expect([...along, (await last.variables('/amb')).along]).toEqual([4, 8, 12, 16])
+  expect((await last.look('/')).seen).toMatchObject({ of: `${as}#4` })
+  // Each earlier one starts by its number, as it was kept.
+  expect((await (await fresh(port, 'try-6', `${as}#2`)).variables('/amb')).along).toBe(8)
+})
+test('8, 69: kept under another name and then under the first again, it starts by both', async () => {
+  const { to, port } = await atDesk(), a = 'agent/one/a', b = 'agent/one/b'
+  await to('keep', '/', { as: a, means })
+  await (await fresh(port, 'try-2', a)).to('keep', '/', { as: b, means })
+  await (await fresh(port, 'try-3', b)).to('keep', '/', { as: a, means })
+  expect([await port.read(a), await port.read(b)]).toMatchObject([{ name: `${a}#2`, of: `${b}#1` }, { name: `${b}#1`, of: `${a}#1` }])
+  for (const [i, name] of [a, b].entries()) done((await begin(name, [], { definitions: port, name: `try-${4 + i}` })).answer)
+})
+test('8: a component that is kept again under its own name is taken in by that name', async () => {
+  const { to, port } = await atDesk(), as = 'agent/one/fast one'
+  await to('keep', '/amb', { as, means })
+  for (const number of [2, 3]) {
+    const again = await fresh(port, `try-${number}`, 'site/town')
+    await again.to('take in', '/', { name: 'more', of: as })
+    await again.to('start', '/more')
+    await again.session.pass(1)
+    await again.to('keep', '/more', { as, means })
+    expect(await port.read(as)).toMatchObject({ name: `${as}#${number}`, of: `${as}#${number - 1}` })
+  }
+  const last = await fresh(port, 'try-4', 'site/town')
+  await last.to('take in', '/', { name: 'more', of: as })
+  expect((await last.variables('/more')).going).toBe(true)
+})
+test('8, 20: a definition that is of itself in a circle is refused, with numbers and with none, of one or of several', async () => {
+  const of = (name: string, base: string): object => definition(name, means, { of: base })
+  for (const circle of [[of('a/one', 'a/one')], [of('a/one', 'a/one#1')], [of('a/one', 'a/two'), of('a/two', 'a/one')], [of('a/one', 'a/two#1'), of('a/two', 'a/one#1')],
+    [of('a/one', 'a/two'), of('a/two', 'a/three#1'), of('a/three', 'a/one')]])
+    refused((await begin('a/one', circle)).answer, 'name', 'is of itself')
+  // It is entered from outside, and written anew: the newest of each is of the newest of the other.
+  refused((await begin('a/in', [of('a/in', 'a/one'), of('a/one', 'site/town'), of('a/two', 'a/one'), of('a/one', 'a/two')])).answer, 'name', 'is of itself')
+})
