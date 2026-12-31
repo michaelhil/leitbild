@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { findLicence } from '../../../reference-data/licences.ts'
 import { asLicenceId } from '../../../reference-data/types.ts'
-import { priceAreaSchema } from './grid-ids.ts'
+import { priceAreaSchema } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 
 // Measured national production and cross-border exchange of Norway at the model's reference hours
 // (models/norway-reference-dispatch.json), the evidence the Operating Points dispatch from. Values

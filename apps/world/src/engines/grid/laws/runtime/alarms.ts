@@ -1,4 +1,4 @@
-import type { IsoTimestamp } from '../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../core/model/index.ts'
 import type { GridAlarmTiming } from '../schemas/grid-protection-automation.ts'
 import { gridAlarmObservations } from './alarm-conditions.ts'
 import { queueGridSignal } from './grid-signals.ts'

@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { GridExternalSystemDefinition } from '../grid-model.ts'
-import { gridAlarmCounts, gridAlarmPhase, gridAlarmShelved, type GridAlarmRecord } from '../runtime/alarms.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
-import { solvedGridIslands } from '../runtime/island-lifecycle.ts'
+import type { GridExternalSystemDefinition } from '../../../engines/grid/laws/grid-model.ts'
+import { gridAlarmCounts, gridAlarmPhase, gridAlarmShelved, type GridAlarmRecord } from '../../../engines/grid/laws/runtime/alarms.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { solvedGridIslands } from '../../../engines/grid/laws/runtime/island-lifecycle.ts'
 import { defineGridQuery, gridFor, requireGridIsland } from './common.ts'
 
 const finite = z.number().finite()

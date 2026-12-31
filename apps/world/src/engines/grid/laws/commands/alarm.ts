@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { SimulationCapability } from '../../../simulation/protocol.ts'
+import type { SimulationCapability } from '../../../../simulation/protocol.ts'
 import { gridCommandCapability } from './capability.ts'
 
 export const gridAlarmLifecycleCommandKind = 'world.electric-grid.alarm.lifecycle'

@@ -8,7 +8,7 @@ import type {
   GridStorageDefinition,
 } from '../grid-model.ts'
 import type { GridProjection } from '../model.ts'
-import type { ElectricalConnectionDefinition } from '../../../core/model/index.ts'
+import type { ElectricalConnectionDefinition } from '../../../../core/model/index.ts'
 import type { IslandFrequencyState } from './frequency/island-state.ts'
 import type { IslandFrequencyWorkspace } from './frequency/workspace.ts'
 import type { FrequencyReserveAllocation } from './frequency/types.ts'

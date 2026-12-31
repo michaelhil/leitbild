@@ -15,7 +15,7 @@ import { corridorPath } from '../src/plugins/electric-grid/model-build/paths.ts'
 import { sourceBuildId } from '../src/plugins/electric-grid/model-build/sources.ts'
 import { gridCurationCollectionSchema } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
 import { interconnectorTableSchema } from '../src/plugins/electric-grid/schemas/grid-interconnector.ts'
-import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
+import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
 import type { GridReferenceHourDispatch } from '../src/plugins/electric-grid/schemas/grid-reference-dispatch.ts'
 import type { TopologyInput } from '../src/plugins/electric-grid/topology/input.ts'
 import type { TopologyBranch } from '../src/plugins/electric-grid/topology/result.ts'
@@ -170,7 +170,7 @@ describe('model build: dispatch', () => {
   })
 })
 
-const modelsDirectory = new URL('../src/plugins/electric-grid/models/', import.meta.url)
+const modelsDirectory = new URL('../src/engines/grid/laws/models/', import.meta.url)
 const interconnectorTable = interconnectorTableSchema.parse(await Bun.file(new URL('norway-interconnectors.json', modelsDirectory)).json())
 const norwayModel = validateGridModel(await Bun.file(new URL('norway-transmission.grid-model.json', modelsDirectory)).json(), 'norway-transmission.grid-model.json')
 

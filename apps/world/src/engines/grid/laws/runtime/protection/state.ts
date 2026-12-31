@@ -1,4 +1,4 @@
-import type { IsoTimestamp } from '../../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../../core/model/index.ts'
 
 /** The branch protection element that operated. */
 export type GridBranchTripElement = 'thermal' | 'emergency-duration' | 'instantaneous'

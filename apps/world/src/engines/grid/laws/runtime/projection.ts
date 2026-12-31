@@ -1,4 +1,4 @@
-import type { IsoTimestamp } from '../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../core/model/index.ts'
 import type { GridIslandProjection } from '../model.ts'
 import { gridAlarmCounts, gridIslandAlarmCounts } from './alarms.ts'
 import type { GridIsland, GridIslandPlan, GridRuntimeInstance } from './instance.ts'

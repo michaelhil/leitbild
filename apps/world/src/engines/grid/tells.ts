@@ -1,11 +1,11 @@
 // What the engine of a grid tells on request and changes nothing by: which outage would overload what, what a remedy would do to that,
 // and what the law leaves out. It works out both on the grid as it is solved now, with the law's own screening.
 import type { Data, Named } from '@leitbild/scenario'
-import { liveContingencyCase, type ContingencyCase, switchedContingencyCase } from '../../plugins/electric-grid/runtime/contingency-case.ts'
-import { sizedContingencyScreen } from '../../plugins/electric-grid/runtime/contingency-execution.ts'
-import { processContingencyPool } from '../../plugins/electric-grid/runtime/contingency-pool.ts'
-import { type ContingencySelection, type ScreenedBranch, type ScreeningSummary, screenContingencies, selectContingencies } from '../../plugins/electric-grid/runtime/contingency-screen.ts'
-import { type GridRemedialAction, remedialCaseChanges } from '../../plugins/electric-grid/runtime/remedial-actions.ts'
+import { liveContingencyCase, type ContingencyCase, switchedContingencyCase } from './laws/runtime/contingency-case.ts'
+import { sizedContingencyScreen } from './laws/runtime/contingency-execution.ts'
+import { processContingencyPool } from './laws/runtime/contingency-pool.ts'
+import { type ContingencySelection, type ScreenedBranch, type ScreeningSummary, screenContingencies, selectContingencies } from './laws/runtime/contingency-screen.ts'
+import { type GridRemedialAction, remedialCaseChanges } from './laws/runtime/remedial-actions.ts'
 import type { Grid } from './law.ts'
 import type { Asset } from './names.ts'
 

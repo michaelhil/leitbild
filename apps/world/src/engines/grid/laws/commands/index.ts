@@ -1,4 +1,4 @@
-import type { SimulationCapability } from '../../../simulation/protocol.ts'
+import type { SimulationCapability } from '../../../../simulation/protocol.ts'
 import { gridAlarmCommandCapabilities, gridAlarmLifecycleCommandKind } from './alarm.ts'
 import {
   gridClearDerateCommandKind,

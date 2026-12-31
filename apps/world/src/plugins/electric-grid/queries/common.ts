@@ -3,8 +3,8 @@ import { objectIdSchema, type SceneRecordingSelection } from '../../../core/mode
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
 import { defineSimulationQueryCapability } from '../../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../../simulation/protocol.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
-import { solvedGridIslands } from '../runtime/island-lifecycle.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { solvedGridIslands } from '../../../engines/grid/laws/runtime/island-lifecycle.ts'
 
 export type GridRuntimes = ReadonlyMap<string, GridRuntimeInstance>
 

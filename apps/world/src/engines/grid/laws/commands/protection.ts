@@ -1,4 +1,4 @@
-import type { SimulationCapability } from '../../../simulation/protocol.ts'
+import type { SimulationCapability } from '../../../../simulation/protocol.ts'
 import { assetPayload, gridCommandCapability } from './capability.ts'
 
 export const gridResetBranchProtectionCommandKind = 'world.electric-grid.reset-branch-protection'

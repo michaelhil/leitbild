@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import type { SignalId, SceneId } from '../../../core/model/index.ts'
 import { nowIso } from '../../../core/model/index.ts'
 import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
-import { drainGridSignals } from '../runtime/grid-signals.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
+import { drainGridSignals } from '../../../engines/grid/laws/runtime/grid-signals.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
 import { electricGridAdapterId, electricGridRuntimeId } from './constants.ts'
 
 /** Signal ids are bounded identifiers; Grid asset ids are not, so the id is a digest of the Grid and the signal key. */

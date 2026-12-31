@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { gridOperatingPointOverridesSchema } from '../config.ts'
-import { electricGridDefinitionCatalog } from '../definition-refs.ts'
+import { gridOperatingPointOverridesSchema } from '../../../engines/grid/laws/config.ts'
+import { electricGridDefinitionCatalog } from '../../../engines/grid/laws/definition-refs.ts'
 import { defineGridQuery } from './common.ts'
 
 const emptyPayloadSchema = z.object({}).strict()

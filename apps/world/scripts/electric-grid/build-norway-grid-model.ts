@@ -41,7 +41,7 @@ import { buildNorwayGridModel } from '../../src/plugins/electric-grid/model-buil
 import { gridGoldenSchema } from '../../src/plugins/electric-grid/schemas/grid-golden.ts'
 import type { z } from 'zod'
 
-const modelsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/plugins/electric-grid/models')
+const modelsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/engines/grid/laws/models')
 
 const usage = (message: string): never => {
   console.error(`build-norway-grid-model: ${message}`)

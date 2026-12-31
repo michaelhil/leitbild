@@ -1,5 +1,5 @@
 import type { GridConnectionPointDefinition, GridModelFidelity } from './grid-model.ts'
-import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
+import { rejectCapabilityInput } from '../../../simulation/capability-rejection.ts'
 
 // The one Electric Grid Definition catalog. Authoring, scene expansion, recording estimates
 // and the catalog query read it without loading or compiling a model: it does no filesystem

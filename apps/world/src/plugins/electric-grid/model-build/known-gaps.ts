@@ -1,4 +1,4 @@
-import type { GridModelV2 } from '../schemas/grid-model.ts'
+import type { GridModelV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 
 // Equipment in service that Grid Model v2 cannot represent yet; the ledger lists each with its
 // evidence so a later schema change can close it. A gap whose bus left the model fails the build.

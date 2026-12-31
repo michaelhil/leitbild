@@ -12,7 +12,7 @@ import type {
   PluginMapFeatureSelection,
 } from '../../../core/plugins/protocol.ts'
 import type { PluginMapAppearance, PluginMapLegend, PluginMapTheme, PluginMapThemedColor } from '../../../core/plugins/reference-style.ts'
-import { gridModelAttribution, parseElectricGridObjectData } from '../model.ts'
+import { gridModelAttribution, parseElectricGridObjectData } from '../../../engines/grid/laws/model.ts'
 import {
   gridMapGeometryResultSchema,
   gridMapStateResultSchema,

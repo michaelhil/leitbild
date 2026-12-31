@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { norwayGridModelRef } from '../src/plugins/electric-grid/definition-refs.ts'
-import { gridLoadProfiles } from '../src/plugins/electric-grid/definitions.ts'
-import { compileGridModelV2 } from '../src/plugins/electric-grid/models/compile-v2.ts'
-import { validateGridModel } from '../src/plugins/electric-grid/schemas/grid-model.ts'
-import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/plugins/electric-grid/schemas/grid-operating-point.ts'
+import { norwayGridModelRef } from '../src/engines/grid/laws/definition-refs.ts'
+import { gridLoadProfiles } from '../src/engines/grid/laws/definitions.ts'
+import { compileGridModelV2 } from '../src/engines/grid/laws/models/compile-v2.ts'
+import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
+import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/engines/grid/laws/schemas/grid-operating-point.ts'
 import { solveOperatingPointFlow } from '../src/plugins/electric-grid/model-build/operating-point-flow.ts'
 
 // Realism gate: the Norway model's AC load flow at each Operating Point against what was measured in
@@ -93,7 +93,7 @@ interface Comparison {
   readonly toleranceMw: number
 }
 
-const models = join(import.meta.dir, '../src/plugins/electric-grid/models')
+const models = join(import.meta.dir, '../src/engines/grid/laws/models')
 const loadJson = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, 'utf8')) as unknown
 const model = validateGridModel(await loadJson(join(models, 'norway-transmission.grid-model.json')), 'norway-transmission.grid-model.json')
 const measured = measuredSchema.parse(await loadJson(join(import.meta.dir, 'fixtures/electric-grid/norway-measured-exchange.json')))

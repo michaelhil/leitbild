@@ -2,7 +2,7 @@
 // imported as it is (law.ts). This file finds the components, lets the law go on, and gives what changed as variables of buses, lines,
 // generating units, loads, links and neighbours. The law holds what it computes on while the session runs; "carried" is all of that, packed.
 import type { CarriedOut, Computed, Data, EngineCode, Named, Read, Refusal, Requested } from '@leitbild/scenario'
-import { dispatchGridFromLiveIslands } from '../../plugins/electric-grid/runtime/dispatch.ts'
+import { dispatchGridFromLiveIslands } from './laws/runtime/dispatch.ts'
 import { alarmOrders, carryOutOn, orderOf, type Ordered, stageOrder } from './actions.ts'
 import { alarmsTold, LIST, type Low, lowAfter } from './alarms.ts'
 import { begin, copied, definitionOf, type Grid, hourAt, packed, STEP, type Started, step, stepsAt, unpacked } from './law.ts'

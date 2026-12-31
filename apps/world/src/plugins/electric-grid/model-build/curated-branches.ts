@@ -1,6 +1,6 @@
-import type { PriceArea } from '../schemas/grid-ids.ts'
+import type { PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import type { GridCuration, GridCurationCollection } from '../schemas/grid-curation.ts'
-import type { GridBusV2 } from '../schemas/grid-model.ts'
+import type { GridBusV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import { polylineKm } from '../topology/geometry.ts'
 import { compareText, stationToken } from '../topology/ids.ts'
 import type { TopologyLedgerEntry } from '../topology/ledger.ts'

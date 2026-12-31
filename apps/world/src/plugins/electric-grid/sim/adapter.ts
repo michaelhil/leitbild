@@ -22,22 +22,22 @@ import type {
   PluginRuntimeEventHistory,
   PluginRuntimeQuery,
 } from '../../../simulation/protocol.ts'
-import { electricGridCommandCapabilities,electricGridCommandKinds } from '../commands/index.ts'
-import { gridDefinitionSchema } from '../config.ts'
+import { electricGridCommandCapabilities,electricGridCommandKinds } from '../../../engines/grid/laws/commands/index.ts'
+import { gridDefinitionSchema } from '../../../engines/grid/laws/config.ts'
 import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { electricGridPluginDataSchema,electricGridPluginId } from '../model.ts'
+import { electricGridPluginDataSchema,electricGridPluginId } from '../../../engines/grid/laws/model.ts'
 import { answerElectricGridQuery,electricGridQueryCapabilities } from '../queries/index.ts'
 import { createGridRecordingPlan } from '../recording.ts'
-import { dispatchGridFromLiveIslands } from '../runtime/dispatch.ts'
-import { createGridRuntimeInstance,type GridRuntimeInstance } from '../runtime/instance.ts'
-import { applyGridCommand } from '../runtime/apply-command.ts'
-import { advanceGrid } from '../runtime/solver.ts'
+import { dispatchGridFromLiveIslands } from '../../../engines/grid/laws/runtime/dispatch.ts'
+import { createGridRuntimeInstance,type GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { applyGridCommand } from '../../../engines/grid/laws/runtime/apply-command.ts'
+import { advanceGrid } from '../../../engines/grid/laws/runtime/solver.ts'
 import { commandProvenanceSource } from './command-provenance.ts'
 import { electricGridAdapterId,electricGridRuntimeId } from './constants.ts'
 import { gridSignalEvents } from './grid-signal-events.ts'
 import { gridProjectionEvents,projectGridObject,projectedInitialGridObjects } from './object-projection.ts'
-import { parseElectricGridRuntimeState,restoredGridRuntimeStateFor,runtimeStateForElectricGrids } from './runtime-state.ts'
+import { parseElectricGridRuntimeState,restoredGridRuntimeStateFor,runtimeStateForElectricGrids } from '../../../engines/grid/laws/sim/runtime-state.ts'
 
 const updateIntervalMs = 2_000
 
@@ -99,7 +99,7 @@ export const createLocalElectricGridPluginRuntimeAdapter = (): PluginRuntimeAdap
   clock: 'simulation',
   capabilities: [...electricGridCommandCapabilities, ...electricGridQueryCapabilities],
   connect: async (config: PluginRuntimeConnectionConfig): Promise<PluginRuntimeConnection> => {
-    const { compileGridDefinition } = await import('../definitions.ts')
+    const { compileGridDefinition } = await import('../../../engines/grid/laws/definitions.ts')
     const sceneId = config.sceneId
     const initialObjects = (config.initialObjects ?? config.scene.initialObjects).filter(object => object.pluginId === electricGridPluginId)
     const rawState = await config.runtimeStateStore?.load()

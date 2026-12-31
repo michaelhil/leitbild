@@ -5,8 +5,8 @@ import { defineObservationCapability, observationShapes } from '../../../core/ob
 import type { Observation } from '../../../core/observation/model.ts'
 import { refObjectId } from '../../../core/model/alerts.ts'
 import { gridFor, type GridRuntimes } from '../queries/common.ts'
-import { gridAlarmShelved, type GridAlarmRecord } from '../runtime/alarms.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
+import { gridAlarmShelved, type GridAlarmRecord } from '../../../engines/grid/laws/runtime/alarms.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
 import { gridElement, gridPriority, gridSignalId, gridSignals, gridWideSignals, type GridSignal } from './declarations.ts'
 
 /** The signal an alarm record is about, if it has one: frequency, loading and trips by element, energisation by island. */

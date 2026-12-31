@@ -1,4 +1,4 @@
-import type { IsoTimestamp } from '../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../core/model/index.ts'
 import { applyGridDemand, demandSampleMs, rampSampleMs, segmentEndMs } from './demand.ts'
 import { advanceGridFrequencyControl } from './frequency-control.ts'
 import { advanceExternalExchanges, externalExchangesRamping } from './external-exchange.ts'

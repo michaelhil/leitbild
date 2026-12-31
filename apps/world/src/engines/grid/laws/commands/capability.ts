@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { commandResultSchema, objectIdSchema } from '../../../core/model/index.ts'
-import { defineSimulationCommandCapability } from '../../../simulation/capabilities.ts'
-import type { SimulationCapability } from '../../../simulation/protocol.ts'
+import { commandResultSchema, objectIdSchema } from '../../../../core/model/index.ts'
+import { defineSimulationCommandCapability } from '../../../../simulation/capabilities.ts'
+import type { SimulationCapability } from '../../../../simulation/protocol.ts'
 
 export const assetPayload = z.object({ assetId: z.string().min(1) }).strict()
 

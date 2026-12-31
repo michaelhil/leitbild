@@ -1,7 +1,7 @@
 // What a look tells of each component of a grid: the law's own data in the names and the units of the definitions. Rounded to what a
 // control room reads, so that a component whose numbers stand still is not written again.
 import type { Data, Named } from '@leitbild/scenario'
-import { transformerIdParts } from '../../plugins/electric-grid/schemas/grid-ids.ts'
+import { transformerIdParts } from './laws/schemas/grid-ids.ts'
 import type { Grid } from './law.ts'
 import { type Asset, nameOf } from './names.ts'
 

@@ -23,7 +23,7 @@ export const routesIn = (files: readonly RoutesFile[]): Routes => new Map(files.
 let read: Promise<Routes> | undefined
 /** Read once for the page. What could not be read is asked for again by the next picture. */
 export const readRoutes = (): Promise<Routes> => (read ??= Promise.all([
-  import('../../plugins/electric-grid/models/norway-transmission.geometry.json'), import('../../plugins/electric-grid/models/halden-four-unit.geometry.json'),
+  import('./laws/models/norway-transmission.geometry.json'), import('./laws/models/halden-four-unit.geometry.json'),
 ]).then(files => routesIn(files.map(file => file.default as unknown as RoutesFile))).catch((fault: unknown) => { read = undefined; throw fault }))
 
 /** How far two places lie apart, in metres, as near as a drawing needs it. */

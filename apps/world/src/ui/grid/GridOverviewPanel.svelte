@@ -2,7 +2,7 @@
   import { Activity, Bell, ListTree, LocateFixed, ShieldAlert, X } from 'lucide-svelte'
   import { untrack } from 'svelte'
   import type { OperationalObject, SceneId } from '../../core/model/index.ts'
-  import { parseElectricGridObjectData } from '../../plugins/electric-grid/model.ts'
+  import { parseElectricGridObjectData } from '../../engines/grid/laws/model.ts'
   import type { GridIslandsResult } from '../../plugins/electric-grid/queries/islands.ts'
   import { gridAssetItemId, parseGridAssetItemId } from '../../plugins/electric-grid/ui/grid-live-layer.ts'
   import { gridCount, gridLocalTimeZone } from '../../plugins/electric-grid/ui/operator-alarms.ts'

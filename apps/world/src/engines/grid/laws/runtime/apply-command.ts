@@ -1,4 +1,4 @@
-import type { CommandEnvelope } from '../../../core/model/index.ts'
+import type { CommandEnvelope } from '../../../../core/model/index.ts'
 import {
   gridClearDerateCommandKind,
   gridClearDeratePayloadSchema,

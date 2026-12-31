@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import type { OperationalObject } from '../../core/model/index.ts'
-import { electricalPortDefinitionSchema } from '../../core/model/index.ts'
+import type { OperationalObject } from '../../../core/model/index.ts'
+import { electricalPortDefinitionSchema } from '../../../core/model/index.ts'
 import {
   gridAutomationSelectionSchema,
   gridModelSelectionSchema,

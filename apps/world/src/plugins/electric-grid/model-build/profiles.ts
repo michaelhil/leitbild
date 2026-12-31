@@ -1,7 +1,7 @@
-import { municipalityLoadGroups, priceAreas, type PriceArea } from '../schemas/grid-ids.ts'
-import type { GridLoadProfiles } from '../schemas/grid-load-profile.ts'
-import { osloLocalMs } from '../runtime/demand-profiles.ts'
-import { isNorwegianPublicHoliday } from '../runtime/norwegian-holidays.ts'
+import { municipalityLoadGroups, priceAreas, type PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
+import type { GridLoadProfiles } from '../../../engines/grid/laws/schemas/grid-load-profile.ts'
+import { osloLocalMs } from '../../../engines/grid/laws/runtime/demand-profiles.ts'
+import { isNorwegianPublicHoliday } from '../../../engines/grid/laws/runtime/norwegian-holidays.ts'
 import { roundTo } from './geo.ts'
 import type { WeekProfileSnapshot } from './inputs.ts'
 

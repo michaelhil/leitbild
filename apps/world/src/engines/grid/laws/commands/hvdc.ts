@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { SimulationCapability } from '../../../simulation/protocol.ts'
+import type { SimulationCapability } from '../../../../simulation/protocol.ts'
 import { assetPayload, gridCommandCapability } from './capability.ts'
 
 export const gridSetHvdcSetpointCommandKind = 'world.electric-grid.set-hvdc-setpoint'

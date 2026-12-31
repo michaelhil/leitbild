@@ -6,10 +6,10 @@ import {
   gridModelSelectionSchema,
   gridOperatingPointSelectionSchema,
   gridStartOverridesSchema,
-} from './config.ts'
-import { electricGridPluginId, emptyGridProjection, type ElectricGridPluginData } from './model.ts'
+} from '../../engines/grid/laws/config.ts'
+import { electricGridPluginId, emptyGridProjection, type ElectricGridPluginData } from '../../engines/grid/laws/model.ts'
 import { electricGridAdapterId } from './sim/constants.ts'
-import { gridDefinitionSchema } from './config.ts'
+import { gridDefinitionSchema } from '../../engines/grid/laws/config.ts'
 import { gridElectricalPortDefinitions } from './electrical-ports.ts'
 import { z } from 'zod'
 
@@ -55,7 +55,7 @@ const expandGridObject = async (spec: PluginSceneItemSpec, at: IsoTimestamp): Pr
   const operatingPoint = gridOperatingPointSelectionSchema.parse(spec.operatingPoint)
   const automation = gridAutomationSelectionSchema.parse(spec.automation)
   // Loaded on first expansion so that importing the plugin never reads or compiles a model.
-  const { compileGridDefinition } = await import('./definitions.ts')
+  const { compileGridDefinition } = await import('../../engines/grid/laws/definitions.ts')
   const compiledGrid = compileGridDefinition(gridDefinitionSchema.parse({ id: spec.id, model, operatingPoint, automation }))
   const pluginData: ElectricGridPluginData = {
     type: 'electric-grid',

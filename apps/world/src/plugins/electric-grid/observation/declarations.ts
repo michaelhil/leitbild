@@ -10,11 +10,11 @@ import type { Observable, Observation, Quantity } from '../../../core/observatio
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
 import { gridFor, type GridRuntimes } from '../queries/common.ts'
 import { electricGridRecordingProfiles, gridOperationsSignals } from '../recording.ts'
-import type { GridAlarmPriority } from '../runtime/alarms.ts'
-import type { GridBranchDefinition } from '../grid-model.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
-import { solvedGridIslands } from '../runtime/island-lifecycle.ts'
-import { generatorLifecycleCodes } from '../runtime/state/arrays.ts'
+import type { GridAlarmPriority } from '../../../engines/grid/laws/runtime/alarms.ts'
+import type { GridBranchDefinition } from '../../../engines/grid/laws/grid-model.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { solvedGridIslands } from '../../../engines/grid/laws/runtime/island-lifecycle.ts'
+import { generatorLifecycleCodes } from '../../../engines/grid/laws/runtime/state/arrays.ts'
 import { readableLabels } from './names.ts'
 
 export type GridReading = Pick<Observation, 'value' | 'quality'>

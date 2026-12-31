@@ -1,4 +1,4 @@
-import type { IsoTimestamp } from '../../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../../core/model/index.ts'
 import { queueGridSignal } from '../grid-signals.ts'
 import type { GridFrequencyEvent, GridRuntimeInstance } from '../instance.ts'
 import { generatorTripped } from '../state/arrays.ts'

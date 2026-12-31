@@ -1,5 +1,5 @@
 import type { GridGeometryArtifact, GridGeometrySource } from '../schemas/grid-geometry.ts'
-import type { GridModelV2 } from '../schemas/grid-model.ts'
+import type { GridModelV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import { compareText } from '../topology/ids.ts'
 import type { TopologyBoundary, TopologyBranch, TopologyHvdcLink } from '../topology/result.ts'
 import { roundLonLat, simplifyPath, type LonLat } from './geo.ts'

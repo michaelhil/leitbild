@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { IslandFrequencyState } from '../runtime/frequency/island-state.ts'
-import type { IsoTimestamp } from '../../../core/model/index.ts'
+import type { IsoTimestamp } from '../../../../core/model/index.ts'
 import { persistedGridAlarmState } from '../runtime/alarms.ts'
 import type { GridRuntimeInstance, RestoredGridRuntimeState } from '../runtime/instance.ts'
 import { branchStatusCodes, generatorLifecycleCodes, publishedNullable } from '../runtime/state/arrays.ts'

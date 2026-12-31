@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { electricGridDefinitionCatalog } from '../src/plugins/electric-grid/definition-refs.ts'
-import { gridAutomationPreset } from '../src/plugins/electric-grid/definitions.ts'
-import { evaluateGeneratorProtection, createGeneratorProtectionState } from '../src/plugins/electric-grid/runtime/frequency/generator-protection.ts'
-import { allocateFrequencyReserves, noReserves } from '../src/plugins/electric-grid/runtime/frequency/governors.ts'
+import { electricGridDefinitionCatalog } from '../src/engines/grid/laws/definition-refs.ts'
+import { gridAutomationPreset } from '../src/engines/grid/laws/definitions.ts'
+import { evaluateGeneratorProtection, createGeneratorProtectionState } from '../src/engines/grid/laws/runtime/frequency/generator-protection.ts'
+import { allocateFrequencyReserves, noReserves } from '../src/engines/grid/laws/runtime/frequency/governors.ts'
 import {
   createIslandFrequencyState,
   rearmIslandLfddStage,
@@ -10,12 +10,12 @@ import {
   restoreIslandLfddStage,
   type FrequencyAction,
   type IslandFrequencyState,
-} from '../src/plugins/electric-grid/runtime/frequency/island-state.ts'
+} from '../src/engines/grid/laws/runtime/frequency/island-state.ts'
 import { advanceIslandFrequency, type IslandFrequencyAdvance } from '../src/plugins/electric-grid/runtime/frequency/island.ts'
-import { mfrrOutputMw, mfrrRampInProgress, mfrrTiming } from '../src/plugins/electric-grid/runtime/frequency/mfrr.ts'
-import { integrateSwingSubStep } from '../src/plugins/electric-grid/runtime/frequency/swing.ts'
-import type { FrequencyLoad, FrequencyStorageUnit, FrequencyUnit, IslandFrequencyInput } from '../src/plugins/electric-grid/runtime/frequency/types.ts'
-import { gridAutomationSchema, type GridAutomation } from '../src/plugins/electric-grid/schemas/grid-automation.ts'
+import { mfrrOutputMw, mfrrRampInProgress, mfrrTiming } from '../src/engines/grid/laws/runtime/frequency/mfrr.ts'
+import { integrateSwingSubStep } from '../src/engines/grid/laws/runtime/frequency/swing.ts'
+import type { FrequencyLoad, FrequencyStorageUnit, FrequencyUnit, IslandFrequencyInput } from '../src/engines/grid/laws/runtime/frequency/types.ts'
+import { gridAutomationSchema, type GridAutomation } from '../src/engines/grid/laws/schemas/grid-automation.ts'
 
 const nordic = gridAutomationPreset('electric-grid.frequency.nordic-2025')
 const training = gridAutomationPreset('electric-grid.frequency.manual-balancing-training')

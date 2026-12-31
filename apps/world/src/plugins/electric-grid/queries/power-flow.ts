@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import type { GridBranchDefinition, GridHvdcLinkDefinition } from '../grid-model.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
+import type { GridBranchDefinition, GridHvdcLinkDefinition } from '../../../engines/grid/laws/grid-model.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
 import { defineGridQuery, gridBusIslandId, gridFor, requireGridIsland } from './common.ts'
 import { branchDefinitionSchema, branchSwitchingStateSchema, hvdcLinkDefinitionSchema, hvdcLinkOperatingStateSchema } from './schemas.ts'
 

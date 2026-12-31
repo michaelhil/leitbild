@@ -1,7 +1,7 @@
 // What may be requested of the components of a grid, as the orders the law carries out. The law refuses with its reason what cannot be.
 import type { Data, Named } from '@leitbild/scenario'
 import type { CommandEnvelope } from '../../core/model/index.ts'
-import { applyGridCommand } from '../../plugins/electric-grid/runtime/apply-command.ts'
+import { applyGridCommand } from './laws/runtime/apply-command.ts'
 import { alarmName, LIST } from './alarms.ts'
 import type { Grid } from './law.ts'
 import type { Asset, Group } from './names.ts'
