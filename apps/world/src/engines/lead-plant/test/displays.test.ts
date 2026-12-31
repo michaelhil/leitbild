@@ -66,7 +66,11 @@ test('the files are what the tool writes, and nothing else lies beside them; eac
   const drawn = drawnOf(shown[0]!)!
   expect(drawn.nodes.length).toBe(52); expect(drawn.edges.length).toBe(65)
   // It writes another list for each way the unit leads.
-  expect(valuesOf(shown[0]).ways.map(({ values }) => values.length)).toEqual([9, 8, 8, 8])
+  expect(valuesOf(shown[0]).ways.map(({ values }) => values.length)).toEqual([9, 9, 8, 8])
+  // After a trip the lead flow stands under today's eight, and the feedwater, a quarter of a kilogram a second after days, is not written as 0.
+  const shutDown = valuesOf(shown[0]).ways[1]!.values, feed = shutDown.find(({ ref }) => ref === 'fp.flow')!
+  expect(shutDown.at(-1)!.ref).toBe('core.lead-flow')
+  expect([numberIn(0.25, feed), numberIn(0, feed), numberIn(6.214, feed)]).toEqual(['0.25', '0.00', '6.21'])
   expect(shown.slice(1).flatMap(one => valuesOf(one).ways)).toEqual([])
 })
 

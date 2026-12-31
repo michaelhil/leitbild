@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-TRIP After a reactor trip" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has tripped, and when it must be tripped: at power two or more lead pumps have stopped and it has not tripped by itself. Step 1 says how to trip it. It ends with all lead held at about 400°C and the trip reset. LFR01-START then brings the unit back to power. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has tripped, and when it must be tripped: at power two or more lead pumps have stopped and it has not tripped by itself. Step 1 says how to trip it. It ends with all lead held at about 400°C and the trip reset. LFR01-START then brings the unit back to power. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -38,7 +38,7 @@
       "parameters": {
         "number": 1,
         "label": "Check that the reactor is shut down",
-        "does": ["Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "does": ["Check whether this is so: Both banks of shutdown rods — IN.", "Check whether this is so: Neutron power — BELOW 5%."],
         "otherwise": [
           "1. IF it is less than 10 seconds after the trip, THEN wait and look again.",
           "2. Trip the reactor by hand: \"Reactor trip\".",
@@ -77,7 +77,7 @@
       "parameters": {
         "number": 2,
         "label": "Check that both buses have power",
-        "does": ["Both buses — POWERED."],
+        "does": ["Check whether this is so: Both buses — POWERED."],
         "cautions": ["A start that was given up does not count: go by the trip before it. \"Hot or frozen\" has the hours since then."],
         "otherwise": [
           "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
@@ -122,7 +122,7 @@
       "parameters": {
         "number": 3,
         "label": "Check that the lead pumps run",
-        "does": ["All eight lead pumps, motor — ON."],
+        "does": ["Check whether this is so: All eight lead pumps, motor — ON."],
         "cautions": ["After a trip the pumps run slowly, at about 90 turns a minute. That is as it should be."],
         "otherwise": [
           "1. Look for the alarm \"tube broken\". It names the steam generator.",
@@ -215,9 +215,9 @@
         "number": 4,
         "label": "Check that no lead gets too cold",
         "does": [
-          "Coldest lead anywhere — AT LEAST 380°C.",
-          "Tubes of all eight steam generators, coldest surface — AT LEAST 335°C.",
-          "Change of all lead in an hour — AT LEAST -45°C."
+          "Check whether this is so: Coldest lead anywhere — AT LEAST 380°C.",
+          "Check whether this is so: Tubes of all eight steam generators, coldest surface — AT LEAST 335°C.",
+          "Check whether this is so: Change of all lead in an hour — AT LEAST -45°C."
         ],
         "cautions": ["\"Change of all lead in an hour\" goes by the last five minutes. The box \"The unit now\" reckons from this moment, so the two can differ."],
         "otherwise": [
@@ -355,7 +355,7 @@
       "parameters": {
         "number": 5,
         "label": "Check that the heat is taken from the lead",
-        "does": ["Feedwater — ABOVE 0.1 kg/s.", "Cold pool — AT MOST 480°C."],
+        "does": ["Check whether this is so: Feedwater — ABOVE 0.1 kg/s.", "Check whether this is so: Cold pool — AT MOST 480°C."],
         "cautions": [
           "\"Change of all lead in an hour\" goes by the last five minutes. The box \"The unit now\" reckons from this moment, so the two can differ.",
           "In the first minutes the lead may warm although all is well, because heat still comes out of the fuel.",
@@ -443,7 +443,11 @@
       "parameters": {
         "number": 6,
         "label": "Check that all of the core gets enough lead",
-        "does": ["Hottest assembly above the mean outlet — AT MOST 20°C.", "Hottest cladding — BELOW 600°C.", "Lead leaving the core — BELOW 590°C."],
+        "does": [
+          "Check whether this is so: Hottest assembly above the mean outlet — AT MOST 20°C.",
+          "Check whether this is so: Hottest cladding — BELOW 600°C.",
+          "Check whether this is so: Lead leaving the core — BELOW 590°C."
+        ],
         "otherwise": [
           "1. Put \"Speed of all lead pumps\" by hand and set \"Speed asked for, all lead pumps\" to 100%.",
           "2. IF one assembly stays more than 20°C above the mean, THEN put \"Hydrogen through the lead\" on \"On\". It works over days.",
@@ -492,8 +496,8 @@
         "label": "Check that the lead is held at about 400°C",
         "does": [
           "IF the trip was two days or more ago and a bus has power, THEN set \"Air dampers open\" to 0%. Else the heaters soon work against the outside air.",
-          "Cold pool — 390 TO 410°C.",
-          "Change of all lead in an hour — AT LEAST -10°C."
+          "Check whether this is so: Cold pool — 390 TO 410°C.",
+          "Check whether this is so: Change of all lead in an hour — AT LEAST -10°C."
         ],
         "cautions": [
           "On automatic the feedwater does this by itself. It cools the lead by about 30°C an hour, and then holds it at 398 to 399°C.",
@@ -558,10 +562,10 @@
         "number": 8,
         "label": "Reset the trip",
         "does": [
-          "Find the first cause of the trip and put it right. The box \"The unit now\" names it, and the alarms that stood when it came.",
+          "Find the cause of the trip and put it right. The box \"The unit now\" names the trip that came first, and the alarms that stood when it came.",
           "Tell the person in charge what is still broken.",
           "Press \"Reset the trip\" on the card of the unit.",
-          "Reactor trip order — GONE."
+          "Check whether this is so: Reactor trip order — GONE."
         ],
         "cautions": [
           "The shutdown rods stay in after the reset, until a person draws them out.",

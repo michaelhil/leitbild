@@ -96,7 +96,7 @@
           "parameters": {
             "number": 5,
             "label": "Set the dampers by hand",
-            "say": "On the card of the unit open \"All controls\" and set \"Air dampers open\" to a position, or press the dampers in the drawing and set it on their card. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
+            "say": "On the card of the unit open \"All controls\" and set \"Air dampers open\" to a position, or press the dampers in the drawing and set it on their card. On this third day about 74 % open lets out as much heat as the lead gets, on the fourth 46 %, on the fifth 32 %. That is for lead near 400 °C; warmer lead needs less. A person on the spot winds them there, in up to ten minutes. Then look at Hot or frozen again: how many hours are left now?",
             "until": "../unit/plant/dmp.position-demand",
             "at most": 99.99
           }

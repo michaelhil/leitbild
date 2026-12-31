@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-PUMPS Lead pumps lost" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". IF its alarm says \"seized\", THEN it cannot be started: leave it off. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure when the reactor has tripped and two or more lead pumps stand. It ends with the pumps running again and leads back to After a reactor trip. IF one pump alone stands and the reactor still makes power, THEN do not use this procedure. Start that pump: put \"Lead pump\" with its number on \"Run\". IF its alarm says \"seized\", THEN it cannot be started: leave it off. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -33,7 +33,7 @@
       "parameters": {
         "number": 1,
         "label": "Check that the reactor is shut down",
-        "does": ["Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "does": ["Check whether this is so: Both banks of shutdown rods — IN.", "Check whether this is so: Neutron power — BELOW 5%."],
         "otherwise": ["1. Trip the reactor by hand: \"Reactor trip\".", "2. Go to LFR01-TRIP, Step 1."],
         "because": ["Two slow pumps trip the reactor by themselves, within a few seconds. The limits are those of the trip procedure."],
         "reads": {
@@ -68,7 +68,7 @@
       "parameters": {
         "number": 2,
         "label": "Check that the core is cooled without pumps",
-        "does": ["Hottest cladding — BELOW 600°C.", "Lead leaving the core — BELOW 590°C."],
+        "does": ["Check whether this is so: Hottest cladding — BELOW 600°C.", "Check whether this is so: Lead leaving the core — BELOW 590°C."],
         "cautions": ["With no pump running, lead moves by its own warmth alone. In the first minute the cladding may touch 600°C. Then it cools."],
         "otherwise": [
           "1. IF it is less than 2 minutes after the pumps stopped, THEN wait and look again.",
@@ -116,7 +116,7 @@
       "parameters": {
         "number": 3,
         "label": "Check that the air takes heat",
-        "does": ["Air dampers — AT LEAST 95% open."],
+        "does": ["Check whether this is so: Air dampers — AT LEAST 95% open."],
         "cautions": ["While a lead pump stands, its steam generator takes no feedwater. With all pumps standing only the air cools."],
         "otherwise": [
           "1. Set \"Air dampers open\" to 100%.",
@@ -155,7 +155,7 @@
       "parameters": {
         "number": 4,
         "label": "Check that both buses have power",
-        "does": ["Both buses — POWERED."],
+        "does": ["Check whether this is so: Both buses — POWERED."],
         "cautions": ["Bus A feeds pumps 1, 3, 5 and 7. Bus B feeds pumps 2, 4, 6 and 8.", "A start that was given up does not count: go by the trip before it."],
         "otherwise": [
           "1. Press \"Start diesel A\" or \"Start diesel B\" for the dead bus.",
@@ -212,7 +212,7 @@
           "Look for the alarm \"Lead pump seized\" with a number. Leave that pump off: it cannot be started.",
           "Start each other pump that stands: put \"Lead pump\" with its number on \"Run\".",
           "Start all that can start, one straight after the other.",
-          "All eight lead pumps, motor — ON."
+          "Check whether this is so: All eight lead pumps, motor — ON."
         ],
         "cautions": ["The eight switches \"Lead pump 1\" to \"Lead pump 8\" stand together on the card of the unit, under \"Lead pumps\"."],
         "otherwise": [
@@ -323,9 +323,9 @@
         "label": "Check that the lead now cools slowly enough",
         "does": [
           "Wait 5 minutes. For so long the lead may still warm.",
-          "Change of all lead in an hour — AT LEAST -45°C.",
-          "Coldest lead anywhere — AT LEAST 380°C.",
-          "Tubes of all eight steam generators, coldest surface — AT LEAST 335°C."
+          "Check whether this is so: Change of all lead in an hour — AT LEAST -45°C.",
+          "Check whether this is so: Coldest lead anywhere — AT LEAST 380°C.",
+          "Check whether this is so: Tubes of all eight steam generators, coldest surface — AT LEAST 335°C."
         ],
         "cautions": ["Feedwater comes back by itself once a pump runs."],
         "otherwise": [
