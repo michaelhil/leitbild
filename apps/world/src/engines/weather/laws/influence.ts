@@ -3,7 +3,7 @@ import {
   type GeoJsonPoint,
   type GeoJsonPolygon,
   type OperationalObject,
-} from '../../core/model/index.ts'
+} from '../../../core/model/index.ts'
 import {
   weatherPluginDataSchema,
   type WeatherArea,

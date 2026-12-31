@@ -2,9 +2,9 @@ import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField,pluginStatus } from '../../core/plugins/presentation.ts'
 import type { WorldPluginView } from '../../core/plugins/protocol.ts'
 import { createWorldPluginDescriptor } from '../../core/plugins/protocol.ts'
-import { weatherPresentationSeverityForState } from './conditions.ts'
-import { backgroundAtmosphere, weatherItemSchema, weatherPluginDataSchema, weatherSampleSchema } from './model.ts'
-import { formatWeatherQuantity,weatherQuantities } from './quantities.ts'
+import { weatherPresentationSeverityForState } from '../../engines/weather/laws/conditions.ts'
+import { backgroundAtmosphere, weatherItemSchema, weatherPluginDataSchema, weatherSampleSchema } from '../../engines/weather/laws/model.ts'
+import { formatWeatherQuantity,weatherQuantities } from '../../engines/weather/laws/quantities.ts'
 import { weatherSimRuntimeId } from './sim/constants.ts'
 
 /** The weather data of an object of this plugin, or null. */

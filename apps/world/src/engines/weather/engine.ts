@@ -1,10 +1,10 @@
 // The weather: the engine that lets it wet, dry, freeze and thaw the ground, and tells what it is at a place. The law lies in
-// plugins/weather. Nothing is held between two computings but which hexagons an ellipse covers: the ground is the variable "cells" of its
+// the folder laws. Nothing is held between two computings but which hexagons an ellipse covers: the ground is the variable "cells" of its
 // parts, components in this engine, so a look names the part it wants, and what is kept goes on from there.
 import type { CarriedOut, Data, EngineCode, Named, Read, ReadComponent, Refusal, Requested } from '@leitbild/scenario'
 import { hexCellsForPolygon, hexResolution, type HexCellId } from '../../core/spatial/index.ts'
 import { geoPointFromLonLat } from '../../core/model/index.ts'
-import { advanceWeather, interveneGround, weatherLimits, type WeatherField } from '../../plugins/weather/cell-field.ts'
+import { advanceWeather, interveneGround, weatherLimits, type WeatherField } from './laws/cell-field.ts'
 import { allTold, areaOf, areaTold, type Course, dateAt, frameNow, partAt, placeAt, type Point, weatherOf } from './field.ts'
 import { airOf, groundOf } from './words.ts'
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { GeoJsonPoint, IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
+import type { GeoJsonPoint, IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
 import {
   hexCellAtPoint,
   hexCellCenter,
@@ -8,7 +8,7 @@ import {
   hexCellResolution,
   hexResolution,
   type HexCellId,
-} from '../../core/spatial/index.ts'
+} from '../../../core/spatial/index.ts'
 import { evolveSurface } from './conditions.ts'
 import {
   atmosphereAt,

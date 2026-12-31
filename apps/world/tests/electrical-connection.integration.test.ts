@@ -24,7 +24,7 @@ import { processPlantActionInvokeCommandKind } from '../src/plugins/process-plan
 import { processPlantPlugin } from '../src/plugins/process-plant/plugin.ts'
 import { physicalLayoutPlugin } from '../src/plugins/physical-layout/plugin.ts'
 import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/plugins/process-plant/sim/adapter.ts'
-import { weatherSampleSchema } from '../src/plugins/weather/model.ts'
+import { weatherSampleSchema } from '../src/engines/weather/laws/model.ts'
 import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
 import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'

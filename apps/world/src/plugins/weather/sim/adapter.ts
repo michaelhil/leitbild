@@ -25,12 +25,12 @@ import {
   sampleWeather,
   setWeatherObjects,
   type WeatherField,
-} from '../cell-field.ts'
+} from '../../../engines/weather/laws/cell-field.ts'
 import { weatherCommandSchemas, weatherEventCommands } from '../commands.ts'
-import { weatherAdvisories } from '../conditions.ts'
-import { frameAt } from '../influence.ts'
-import { weatherItemSchema,weatherPluginConfigSchema,weatherPluginDataSchema } from '../model.ts'
-import { weatherQuantities,weatherRecordingProfiles } from '../quantities.ts'
+import { weatherAdvisories } from '../../../engines/weather/laws/conditions.ts'
+import { frameAt } from '../../../engines/weather/laws/influence.ts'
+import { weatherItemSchema,weatherPluginConfigSchema,weatherPluginDataSchema } from '../../../engines/weather/laws/model.ts'
+import { weatherQuantities,weatherRecordingProfiles } from '../../../engines/weather/laws/quantities.ts'
 import { answerWeatherQuery,weatherQueryCapabilities } from '../query.ts'
 import { weatherObservationDeclarations } from '../observation/declarations.ts'
 import { weatherObservationRead } from '../observation/read.ts'

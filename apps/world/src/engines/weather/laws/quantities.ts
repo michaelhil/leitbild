@@ -1,4 +1,4 @@
-import type { Quantity } from '../../core/observation/model.ts'
+import type { Quantity } from '../../../core/observation/model.ts'
 import type { WeatherState } from './model.ts'
 
 /** Display text of a value in its unit code (World's codes: degC, deg from north, 1 for a fraction). */

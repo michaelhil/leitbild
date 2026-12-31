@@ -1,5 +1,5 @@
-import type { AlertState } from '../../core/model/alerts.ts'
-import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
+import type { AlertState } from '../../../core/model/alerts.ts'
+import type { IsoTimestamp, OperationalObject } from '../../../core/model/index.ts'
 import type { WeatherState, WeatherSurface, WeatherAtmosphere } from './model.ts'
 import { weatherQuantities } from './quantities.ts'
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value))

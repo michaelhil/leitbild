@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { objectIdSchema } from '../../core/model/index.ts'
+import { objectIdSchema } from '../../../core/model/index.ts'
 
 export const weatherPluginId = 'weather' as const
 export const precipitationTypeSchema = z.enum(['none', 'rain', 'snow', 'sleet', 'freezing_rain', 'hail'])
