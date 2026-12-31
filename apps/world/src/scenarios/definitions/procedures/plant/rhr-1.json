@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "RHR-1 Finite sump-source cooled injection — Current PWR model" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
     "about": { "means": "The plant it is for.", "is": "../plant" }
@@ -19,11 +19,11 @@
         "number": 1,
         "label": "Check shutdown and finite sources",
         "does": [
-          "Reactor trip breakers A and B TRIP-BKR-A-POS TRIP-BKR-B-POS — OPEN.",
-          "Rods on bottom ROD-BOTTOM — ON.",
-          "Power range NIS-PR-AVG — below 5%.",
-          "Containment sump and ultimate heat sink — each above 0 kg.",
-          "Component-cooling tanks — at least one contains water."
+          "Check whether this is so: Reactor trip breakers A and B TRIP-BKR-A-POS TRIP-BKR-B-POS — OPEN.",
+          "Check whether this is so: Rods on bottom ROD-BOTTOM — ON.",
+          "Check whether this is so: Power range NIS-PR-AVG — below 5%.",
+          "Check whether this is so: Containment sump and ultimate heat sink — each above 0 kg.",
+          "Check whether this is so: Component-cooling tanks — at least one contains water."
         ],
         "otherwise": [
           "Retain useful cooling and obtain direction if a shutdown or source check fails.",
@@ -142,10 +142,10 @@
           "Allow the pumps to respond before checking delivered flow.",
           "Recheck shutdown and water sources (Step 1).",
           "Select one train, A or B, for all the following checks.",
-          "Its component-cooling tank contains water.",
-          "Its service-water and component-cooling pumps indicate RUNNING.",
-          "RHR heat exchanger — positive cold-side flow.",
-          "Component-cooling heat exchanger — positive flow on both sides."
+          "Check whether this is so: Its component-cooling tank contains water.",
+          "Check whether this is so: Its service-water and component-cooling pumps indicate RUNNING.",
+          "Check whether this is so: RHR heat exchanger — positive cold-side flow.",
+          "Check whether this is so: Component-cooling heat exchanger — positive flow on both sides."
         ],
         "otherwise": [
           "Check source inventories and feeder positions.",
@@ -343,12 +343,12 @@
           "Fully open the selected train's sump suction valve RHR-SUMP-A or.",
           "Fully open its low-head injection valve RHR-INJ-A or.",
           "Start its available RHR pump RHR-PUMP-A or.",
-          "Sump suction and injection valves — FULLY OPEN. RHR pump — RUNNING.",
+          "This should now be so: Sump suction and injection valves — FULLY OPEN. RHR pump — RUNNING.",
           "Recheck shutdown, water sources and the selected receiving path (Steps 1 and 2).",
-          "Sump suction and cold-leg injection — positive flow on the selected train.",
+          "Check whether this is so: Sump suction and cold-leg injection — positive flow on the selected train.",
           "On train A use RHR-SUMP-A-FLOW and RHR-INJ-A-FLOW. On train B use the corresponding indications.",
-          "RHR heat exchanger — hot-side flow above 0 kg/s.",
-          "RHR and component-cooling heat exchangers — each transfers more than 0 MW.",
+          "Check whether this is so: RHR heat exchanger — hot-side flow above 0 kg/s.",
+          "Check whether this is so: RHR and component-cooling heat exchangers — each transfers more than 0 MW.",
           "Read sump-water temperature CTMT-SUMP-TEMP and the inlet and outlet temperatures at both heat exchangers."
         ],
         "cautions": ["The RWST may also supply the selected train. Use ES-1.3 for RWST isolation.", "Continue independent core-cooling checks."],

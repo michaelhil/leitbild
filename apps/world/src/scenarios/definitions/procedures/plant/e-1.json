@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "E-1 Loss of Reactor or Secondary Coolant" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify LOCA symptoms",
         "does": [
-          "RCS pressure PT-455 decreasing AND containment pressure CTMT-PR rising OR containment sump level CTMT-SUMP-LVL rising OR containment radiation CTMT-RAD rising"
+          "Check: RCS pressure PT-455 decreasing AND containment pressure CTMT-PR rising OR containment sump level CTMT-SUMP-LVL rising OR containment radiation CTMT-RAD rising"
         ],
         "reads": {
           "list": [
@@ -51,7 +51,7 @@
       "parameters": {
         "number": 2,
         "label": "Verify SI active",
-        "does": ["SI signal SI-SIG active AND high-head SI pumps SI-PUMP-A / SI-PUMP-B running", "If SI not active and required, manually actuate SI"],
+        "does": ["Check: SI signal SI-SIG active AND high-head SI pumps SI-PUMP-A / SI-PUMP-B running", "If SI not active and required, manually actuate SI"],
         "reads": {
           "list": [
             { "label": "SI-SIG: Safety injection actuation signal (latched)", "variable": "logic.safety-injection-actuated" },
@@ -78,7 +78,10 @@
       "parameters": {
         "number": 3,
         "label": "Check RCP status",
-        "does": ["RCS pressure PT-455 AND subcooling margin SUB-MARGIN AND RCP status", "If subcooling margin SUB-MARGIN < 30 °F AND RCPs running, trip all RCPs"],
+        "does": [
+          "Check: RCS pressure PT-455 AND subcooling margin SUB-MARGIN AND RCP status",
+          "If subcooling margin SUB-MARGIN < 30 °F AND RCPs running, trip all RCPs"
+        ],
         "cautions": [
           "Tripping RCPs after voiding has begun may stop natural circulation; do not restart RCPs once voiding is established",
           "Time: 30 seconds of identifying subcooling loss — RCP seal damage accumulates rapidly once voiding begins"
@@ -128,7 +131,7 @@
       "parameters": {
         "number": 4,
         "label": "Verify MSIV status",
-        "does": ["MSIVs status — closed if MSLI signal was generated", "If MSIV open with MSLI signal active, manually close"]
+        "does": ["Check: MSIVs status — closed if MSLI signal was generated", "If MSIV open with MSLI signal active, manually close"]
       },
       "contains": {
         "msivs-closed-or-msli-not-generated": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "MSIVs closed (or MSLI not generated)", "to": "../monitor-sg-levels" } }
@@ -140,7 +143,7 @@
         "number": 5,
         "label": "Monitor SG levels",
         "does": [
-          "SG narrow-range levels (SG-A-LVL-NR, SG-B-LVL-NR, SG-C-LVL-NR, SG-D-LVL-NR) and AFW flow to each SG",
+          "Check: SG narrow-range levels (SG-A-LVL-NR, SG-B-LVL-NR, SG-C-LVL-NR, SG-D-LVL-NR) and AFW flow to each SG",
           "Maintain SG levels at no-load setpoint with AFW"
         ],
         "reads": {
@@ -174,7 +177,7 @@
         "number": 6,
         "label": "Verify ecc alignment",
         "does": [
-          "ECCS aligned in injection mode (high-head pumps suction from RWST, low-head pumps available, accumulators armed)",
+          "Check: ECCS aligned in injection mode (high-head pumps suction from RWST, low-head pumps available, accumulators armed)",
           "If misaligned, correct alignment and verify flow"
         ]
       },
@@ -187,7 +190,7 @@
       "parameters": {
         "number": 7,
         "label": "Check RCS pressure trend",
-        "does": ["RCS pressure PT-455 trend after SI delivery", "Classify break severity and recovery path from the RCS pressure response to full SI"],
+        "does": ["Check: RCS pressure PT-455 trend after SI delivery", "Classify break severity and recovery path from the RCS pressure response to full SI"],
         "cautions": ["Pressure trend is the primary classifier of break size and disposition"],
         "reads": { "list": [{ "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" }] }
       },
@@ -221,7 +224,7 @@
       "parameters": {
         "number": 8,
         "label": "Check SI termination criteria",
-        "does": ["All four SI termination criteria"],
+        "does": ["Check: All four SI termination criteria"],
         "cautions": [
           "Criteria are (1) subcooling ≥ minimum, (2) secondary heat sink available, (3) RCS pressure stable or rising, (4) pressurizer level on-scale or recovering"
         ]
@@ -260,7 +263,7 @@
       "parameters": {
         "number": 10,
         "label": "Monitor RWST level",
-        "does": ["RWST level RWST-LVL trend"],
+        "does": ["Check: RWST level RWST-LVL trend"],
         "cautions": ["Time: Anticipate transfer to recirculation when RWST reaches low-low setpoint"],
         "reads": { "list": [{ "label": "RWST-LVL: Refueling water storage tank level", "variable": "rwst.level", "unit": "%" }] }
       },
@@ -283,7 +286,7 @@
         "number": 11,
         "label": "Check natural circulation",
         "does": [
-          "Hot-leg / cold-leg ΔT and Tcold trends in each loop using TE-411-HOT / TE-411-COLD (loop 1) and analogous loop-2/3/4 instruments (only relevant if RCPs tripped)"
+          "Check: Hot-leg / cold-leg ΔT and Tcold trends in each loop using TE-411-HOT / TE-411-COLD (loop 1) and analogous loop-2/3/4 instruments (only relevant if RCPs tripped)"
         ],
         "reads": {
           "list": [
@@ -310,7 +313,7 @@
     },
     "check-cold-leg-recirc-needed": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 12, "label": "Check cold leg recirc needed", "does": ["Time since LOCA; cold-leg recirc transfer status"] },
+      "parameters": { "number": 12, "label": "Check cold leg recirc needed", "does": ["Check: Time since LOCA; cold-leg recirc transfer status"] },
       "contains": {
         "recirc-transfer-not-yet-needed-rwst": {
           "of": "tools/procedure/way",

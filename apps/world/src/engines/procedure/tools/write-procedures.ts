@@ -12,7 +12,7 @@ import { createPwrReferencePlantDefinition } from '../../../plugins/process-plan
 import { procedureSources } from '../../../procedure-sources.ts'
 import { writtenAsText } from '../../../scenarios/tools/written-as-text.ts'
 import { binder } from '../../../views/display/tools/bind.ts'
-import { type Compare, type Needs, forbiddenFor, holdsFor, leftOutFor, limitsIn, needsOf, plainer } from './written.ts'
+import { type Compare, type Needs, forbiddenFor, holdsFor, leftOutFor, limitsIn, needsOf, plainer, toCheck, toExpect } from './written.ts'
 
 export const FOLDER = join(import.meta.dir, '../../../scenarios/definitions'), SHELF = 'procedures/plant'
 /** What stands in `lost` of a procedure that names a real plant or a paper on one. */
@@ -78,7 +78,9 @@ export const definitionsFrom = async (pageAt: (path: string) => Promise<string>)
   const LINES = { check: '', expected: '', action: '', decision: '', when: 'When this is so: ', until: 'Until this is so: ', concurrent: 'At the same time: ', text: '' } as const
   const FIRST = { within: 'Time: ', caution: '', note: '', against: '' } as const
   const stepOf = (page: ParsedProcedure, path: string, step: ProcedureStep, at: number): Use => {
-    const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map(line => `${which[kind]!}${plain(line)}`) : []))
+    // Of a check with a list under it the first line says that it is one.
+    const says = (kind: string, line: string, at: number): string => (kind === 'check' && at === 0 ? toCheck(line, path.startsWith('archive/')) : kind === 'expected' ? toExpect(line) : line)
+    const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map((line, at) => `${which[kind]!}${says(kind, plain(line), at)}`) : []))
     const normal = step.branches.findIndex(({ outcome }) => outcome === 'normal'), reference = path.startsWith('archive/'), tags = [...new Set(step.tagIds)], ways: { [name: string]: Use } = {}
     counted.steps++
     step.branches.forEach((branch, i) => {
@@ -124,7 +126,7 @@ export const definitionsFrom = async (pageAt: (path: string) => Promise<string>)
       form: 'definition/1', name: `${SHELF}/${idOf(read.procedureId)}`, of: 'tools/procedure', means: `${labelOf(read)}, as a procedure of the plant of this site. Its limits are those of its source, whether the plant meets them or not.`,
       parameters: {
         label: is('What it is called where it is shown.', labelOf(read)),
-        applies: is('What it was written for, and what it is not for.', reference ? 'A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise.' : 'Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant.'),
+        applies: is('What it was written for, and what it is not for.', reference ? 'A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so.' : 'Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so.'),
         source: is('Where its text comes from, and under what terms.', adapted ? `Adapted from ${read.procedureId} of pwr-ops by its contributors, ${CC}, ${REPOSITORY}. Changed: brought into steps, ways and checks, limits written in the units of this site, names of real plants and of papers on them left out${reference ? '' : ', and written anew for the plant of this site'}. This does not imply that they endorse it.` : 'Written for the wiki of this site.'),
         about: is('The plant it is for.', '../plant'),
         ...(always.length === 0 ? {} : { always: is('What holds in every step of it.', always) }),

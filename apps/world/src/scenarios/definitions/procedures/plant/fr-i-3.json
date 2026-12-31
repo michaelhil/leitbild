@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-I.3 Response to Voids in Reactor Vessel" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify voids",
         "does": [
-          "Reactor vessel level RVLS-DYN indicating two-phase or voided in the upper head region; head-vent line HV-LINE activity (any flow at the head vent during venting attempts confirms voids); subcooling SUB-MARGIN positive at core exit"
+          "Check: Reactor vessel level RVLS-DYN indicating two-phase or voided in the upper head region; head-vent line HV-LINE activity (any flow at the head vent during venting attempts confirms voids); subcooling SUB-MARGIN positive at core exit"
         ],
         "cautions": [
           "RVLS instrumentation is sensitive to natural-circulation flow direction; verify voids persist for ≥ 2 minutes and corroborate with at least one secondary indication (RCS sample for non-condensables, pressurizer-level mismatch with charging-letdown balance) before action"
@@ -106,7 +106,7 @@
       "parameters": {
         "number": 3,
         "label": "Monitor",
-        "does": ["RVLS-DYN; SUB-MARGIN; head-vent line indicators"],
+        "does": ["Check: RVLS-DYN; SUB-MARGIN; head-vent line indicators"],
         "cautions": ["Time: Re-evaluate every 15 min during continued recovery"],
         "reads": {
           "list": [

@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ES-3.1 Post-SGTR Cooldown Using Backfill" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Confirm leak terminated",
         "does": [
-          "RCS pressure PT-455 ≤ ruptured SG pressure — compare against SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR as appropriate to the identified ruptured SG; no continued primary-to-secondary flow indications (ruptured SG level stable not rising, SG-A-N16 / SG-B-N16 / SG-C-N16 / SG-D-N16 trending down)"
+          "Check: RCS pressure PT-455 ≤ ruptured SG pressure — compare against SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR as appropriate to the identified ruptured SG; no continued primary-to-secondary flow indications (ruptured SG level stable not rising, SG-A-N16 / SG-B-N16 / SG-C-N16 / SG-D-N16 trending down)"
         ],
         "cautions": ["Leak-termination criterion is rate of change, not absolute level — confirm trend persists ≥ 5 minutes"],
         "reads": {
