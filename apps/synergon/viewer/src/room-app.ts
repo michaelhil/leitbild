@@ -26,7 +26,8 @@ import { freeFloor } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { compose } from '@shared/components/place';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
-import { embeddable, frameAddress, LIVE_PATTERNS, type AppSource, type SceneContent } from '../../shared/room-content.ts';
+import { embeddable, frameAddress, sessionOk, type AppSource, type SceneContent } from '../../shared/room-content.ts';
+import { startAtApp } from './app-start.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';
 import { CABLING, shownRelease } from './room-cabling.ts';
 import { DESIGN, ROOM_OBJECT } from '../../shared/room-design-names.ts';
@@ -1253,10 +1254,40 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   const screenLabel = (part: string, screen: string) => plainLabel(content.list()?.screens.find(x => x.part === part && x.screen === screen)?.label ?? screen);
   const sourceLabel = (id: string) => { const src = sceneContent().sources[id]; return src?.kind === 'page' ? siteLabel(src.url) : src?.label ?? id; };
   /** A fresh run for an app source, with a notice whose Undo brings the earlier run back. */
-  function restart(source: string) {
-    void contentWrite('content.restart', { source }).then(r => {
+  async function restart(source: string) {
+    const src = sceneContent().sources[source];
+    const join = src?.kind === 'app' ? await sessionAtApp(src.app, src.item) : undefined;
+    if (join === null) return;
+    void contentWrite('content.restart', { source, ...(join ? { join } : {}) }).then(r => {
       if (r) tell('Restarted ' + sourceLabel(source) + '. A fresh run starts within 30 s.', false, r.recorded ?? undefined);
     });
+  }
+  /**
+   * The session a new run of an app's item shows. Undefined: the item's session is worked out from the room's key, and
+   * nothing is asked. A name: the item is started at its app (`starts`), and this page has just started a session of it
+   * there. Null: the app refused or did not answer; its sentence is on the notice, and nothing is to be stored.
+   */
+  let startingAtApp = false;
+  async function sessionAtApp(appId: string, itemId: string): Promise<string | undefined | null> {
+    const app = content.list()?.apps.find(a => a.id === appId), item = app?.items.find(i => i.id === itemId);
+    if (!app || !item?.starts) return undefined;
+    if (startingAtApp) return null;
+    startingAtApp = true;
+    tell('Starting ' + item.label + ' at ' + app.label + '…');
+    try {
+      let storage: Storage | null = null;
+      try { storage = localStorage; } catch { /* blocked: the app sees a new visitor each time */ }
+      const started = await startAtApp(app, item, { fetch: (url, init) => fetch(url, init), storage });
+      if (started.ok) return started.session;
+      tell(item.label + ' did not start. ' + started.why, true);
+      return null;
+    } finally { startingAtApp = false; }
+  }
+  /** content.show of an item: one that is started at its app and does not run in this scene yet is started there first. */
+  async function showItem(args: Args & { item: string; app: string }) {
+    const runs = Object.values(sceneContent().sources).some(s => s.kind === 'app' && s.app === args.app && s.item === args.item);
+    const join = runs ? undefined : await sessionAtApp(args.app, args.item);
+    return join === null ? null : contentWrite<{ assigned: { part: string; screen: string }[] }>('content.show', { ...args, ...(join ? { join } : {}) });
   }
   /** One sentence for a set of screens, with at most one action. */
   function statusOf(keys: string[], card = false): Worst | null {
@@ -1353,7 +1384,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   /** An app item over all of an asset's screens; the notice offers Look (when they face away, it says so) and Undo. */
   function spread(item: AssetPlace, appId: string, itemId: string) {
     const label = content.list()?.apps.find(a => a.id === appId)?.items.find(i => i.id === itemId)?.label ?? itemId;
-    void contentWrite<{ assigned: { part: string; screen: string }[] }>('content.show', { part: item.id, item: itemId, app: appId }).then(async r => {
+    void showItem({ part: item.id, item: itemId, app: appId }).then(async r => {
       if (!r || !r.result.assigned.length) return;
       const keys = r.result.assigned.map(a => screenKey(a.part, a.screen)), n = keys.length;
       // the frames are placed at the next renders: look then whether any of these screens can be seen
@@ -1394,7 +1425,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       address.hidden = true;
       if (pick.value === 'builtin') void contentWrite('content.clear', { part: item.id, screen: part });
       else if (pick.value.startsWith('source:')) void contentWrite('content.show', { part: item.id, screen: part, source: pick.value.slice(7) });
-      else { const [appId, itemId] = pick.value.slice(5).split('/'); void contentWrite('content.show', { part: item.id, screen: part, item: itemId, app: appId }); }
+      else { const [appId, itemId] = pick.value.slice(5).split('/'); void showItem({ part: item.id, screen: part, item: itemId!, app: appId! }); }
     };
     const box = h('div', 'rm-live-screen', field('Shows', pick), address);
     if (source?.kind === 'app' && show) {
@@ -1443,7 +1474,8 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       const app = apps.find(a => a.id === src.app);
       const keys = () => Object.entries(sceneContent().shows).flatMap(([i, screens]) => Object.entries(screens).filter(([, v]) => v.source === id).map(([k]) => screenKey(i, k)));
       // the app's session the screens show, for another room to join by its id
-      const session = l.sources.find(x => x.id === id)?.session;
+      // (a session the scene names itself is shown at once; one worked out from the room's key comes with the list)
+      const session = 'session' in src.run ? src.run.session : l.sources.find(x => x.id === id)?.session;
       body.append(h('div', 'rm-sim-run', h('strong', null, (app?.label ?? src.app) + ' · ' + src.label),
         ...(session ? [h('div', 'rm-sim-session', 'Session ' + session)] : []),
         statusLine(keys),
@@ -1465,8 +1497,13 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     form.addEventListener('submit', e => {
       e.preventDefault();
       const session = input.value.trim().toLowerCase();
-      // a session of the other site a person gives the screens by its id (the contract's "Screens on another site")
-      if (!LIVE_PATTERNS.session.test(session)) { tell('A session id is scene- and a uuid: the session id another room\'s Simulation section shows (…&session=scene-…).', true); return; }
+      // a session of the app a person gives the screens by its id: one another room's Simulation section shows
+      const chosen = app.items.find(i => i.id === simulation.item);
+      if (chosen && !sessionOk(chosen, session)) {
+        tell(chosen.starts ? 'A session of ' + chosen.label + ' is four groups of four signs: the session another room\'s Simulation section shows.'
+          : 'A session id is scene- and a uuid: the session id another room\'s Simulation section shows (…&session=scene-…).', true);
+        return;
+      }
       startSimulation(app.id, simulation.item, session);
     });
     joinBox.replaceChildren(h('p', 'rm-help', 'Show a session of ' + app.label + ' that is open elsewhere: paste its id.'), form);
@@ -1481,9 +1518,13 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     return [section('Simulation', body)];
   }
   /** Start an item (scenario) on the scene's screens, or join a run; the notice offers Undo. */
-  function startSimulation(app: string, item: string, join?: string) {
+  async function startSimulation(app: string, item: string, join?: string) {
     const label = content.list()?.apps.find(a => a.id === app)?.items.find(i => i.id === item)?.label ?? item;
-    void contentWrite<{ assigned: unknown[] }>('simulation.start', { app, item, ...(join ? { join } : {}) }).then(r => {
+    // an item that is started at its app: this page starts a session of it there, and the scene stores its name
+    const started = join ? undefined : await sessionAtApp(app, item);
+    if (started === null) return;
+    const session = join ?? started;
+    void contentWrite<{ assigned: unknown[] }>('simulation.start', { app, item, ...(session ? { join: session } : {}) }).then(r => {
       if (!r) return;
       simulation.join = false; simulation.session = '';
       const n = r.result.assigned.length;

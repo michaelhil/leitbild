@@ -73,7 +73,7 @@ export function appSession(sceneId: string, key: string): string {
 export function sourceSession(sceneId: string, run: unknown): string | null {
   if (!run || typeof run !== "object") return null;
   const r = run as { key?: unknown; session?: unknown };
-  if (typeof r.session === "string") return LIVE_PATTERNS.session.test(r.session) ? r.session : null;
+  if (typeof r.session === "string") return LIVE_PATTERNS.session.test(r.session) || LIVE_PATTERNS.started.test(r.session) ? r.session : null;
   return typeof r.key === "string" && LIVE_PATTERNS.key.test(r.key) ? appSession(sceneId, r.key) : null;
 }
 

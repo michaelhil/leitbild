@@ -44,8 +44,8 @@ describe("probe: the framing header of each app", () => {
     expect(lines.every(l => !l.ok && l.detail === "connection refused")).toBe(true);
   });
   test("an item's page fills the session, the scene id and the view", () => {
-    const item = app.items[0]!, s = "scene-00000000-0000-4000-8000-000000000000";
-    const page = appPage(app, item, item.views[0]!.id, s);
-    expect(page.ok && page.href).toBe(app.origin + item.page.replace("{session}", s).replace("{scene}", item.id).replace("{view}", item.views[0]!.id));
+    const keyed = all.apps.find(a => a.items.some(i => !i.starts))!, item = keyed.items.find(i => !i.starts)!, s = "scene-00000000-0000-4000-8000-000000000000";
+    const page = appPage(keyed, item, item.views[0]!.id, s);
+    expect(page.ok && page.href).toBe(keyed.origin + item.page.replace("{session}", s).replace("{scene}", item.id).replace("{view}", item.views[0]!.id));
   });
 });

@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -116,7 +116,18 @@ Since 2026-12-05 **every scene opens with its built-in pictures**, a new session
 **The Simulation section.** With no asset in focus, the side panel has a section *Simulation*:
 
 - for each app running in the scene: the app and its scene, the status line, *Restart* and *Stop*;
-- the menus *App* and *Scenario* (Leitbild's eight scenes, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes the id of a session of the app (`scene-` and a uuid, from that site's session link) and shows it on the screens.
+- the menus *App* and *Scenario* (Leitbild's eight scenarios, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes a session of the app as another room's Simulation section shows it (a Leitbild scenario: four groups of four signs; the others: `scene-` and a uuid) and shows it on the screens.
+
+**Started items** (built 2026-12-28, not released: held until Leitbild's new pages are switched on). An item with `starts` in the list is a scenario the app starts for whoever asks: all eight of Leitbild's, LFR-01 among them. For such an item the **room's page**, not Synergon's server, asks the app, in six requests before the edit is stored (`viewer/src/app-start.ts`):
+
+1. `POST <lettingIn>` with `{"proof": "in the answer"}`: the app lets the visitor in and answers a proof, which the page keeps in this browser for that app and sends as `authorization: Bearer …` with every request after it (no cookie is used; a kept proof the app refuses is asked for anew);
+2. `POST <messages>` `{"do": "start", "scenario": <item>}`: the answer names the session (four groups of four signs);
+3. the page takes the role that leads (`starts.leads`: `/instructor`, or `/desk` where the scenario has no instructor);
+4. it opens every view that stands on a shelf (each unit's overview display and its procedure), so changing a screen later needs no request; one the scenario begins with is there already and is left as it is;
+5. it adds the role `/screens`, which sees (`starts.sees`) and can request and change nothing;
+6. it sets the speed to 1: a new session stands still until then.
+
+Then `simulation.start` stores the session's name with `join`. Each screen frames `/views/<kind>/?session=<name>&component=<the view's component>&role=/screens&theme=dark`: a screen is never opened with the role that leads, and the settings refuse a page that would. *Restart* starts another session the same way. The first refusal ends it with the app's own sentences on the notice, and nothing is stored. A view without a kind has no page (the eight dashboards, kept with a note until the owner says whether they are given up): it is offered for no screen, and a screen a stored scene gave it keeps its built-in picture, as does every screen of a started item whose stored session is not one the app named.
 
 Start new and Join are one undoable edit each (`simulation.start`), with a note that offers *Undo*. **Placement:** the app's earlier source in the scene is replaced; a screen that showed this app keeps its view; the screens the **layout** names for this app get theirs where the item has that view; the item's other views are spread over the remaining free offered screens, asset by asset in scene order (largest first, then left to right), skipping screens the layout keeps for another app. Screens beyond the item's views keep their pictures; web pages, other apps' screens and hand-placed pages are left alone. *Stop* (`simulation.stop`) gives every screen of the app its built-in picture back. Joining stores the app session's id itself (`run: {session}` in the scene), so two rooms, or two installations, watch one session.
 
@@ -124,18 +135,18 @@ Start new and Join are one undoable edit each (`simulation.start`), with a note 
 
 | Asset | Screen | View |
 |---|---|---|
-| Operator desk A (`desk-a`) | `S_big_screen_L`, `S_big_screen_R`, `S_small_screen_1` to `_3` | Leitbild *Map*, *Dashboard*, *Unit 1*, *Unit 2*, *Procedures 1* |
+| Operator desk A (`desk-a`) | `S_big_screen_L`, `S_big_screen_R`, `S_small_screen_1` to `_3` | Leitbild *Map*, *Dashboard* (for a started item, which has none: a view that is left), *Unit 1*, *Unit 2*, *Procedures 1* |
 | Operator desk B (`desk-b`) | the same five | Leitbild *Unit 2*, *Grid*, *Dashboard*, *Unit 1*, *Procedures 1* |
 | Wall display (`wall-display`) | `S_screen` | Leitbild *Map* |
 | Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), *Dashboard* (B) |
 | Station A, Station B | `S_mon_screen` (the curved monitor) | Fieldwork *Camera: excavator EX-04* (A), *Camera: gantry crane GC-02* (B) |
 | LFR-01's control room: the desk of units 3 and 4 (`console-units-3-4`) | `S_screen_1` to `_3` | Leitbild's LFR-01: *Map*, *LFR-01 overview*, *LFR-01 procedures* |
-| LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, *Dashboard* |
+| LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, *Dashboard* (no page: the screen keeps its picture) |
 | LFR-01's control room: the first wall display (`display-1`) | `S_screen` | LFR-01: *LFR-01 overview* |
 
 So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
 
-**LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, two of the supervisor's and the wall display of units 1 to 3. The layout names all four of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
+**LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, one of the supervisor's (two until the dashboard lost its page) and the wall display of units 1 to 3. The layout names all of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
 
 **Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={session}&role=observer&view={view}&embed=1`, so the room's app session is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
 
@@ -145,13 +156,13 @@ The agent guide `/llms.txt` has a section *Live screen content* with worked exam
 
 | Command | What it does |
 |---|---|
-| `simulation.start {app, item, join?}` | One undoable edit: a session of the item of this room's own (or, with `join`, the app session with that id, `scene-` and a uuid) on the scene's screens, placed by the layout as in *Simulations* above. Reply: `source`, `run`, `session`, `assigned`, `cleared` |
+| `simulation.start {app, item, join?}` | One undoable edit: a session of the item of this room's own (or, with `join`, the app session with that id) on the scene's screens; a started item always needs `join` (`needs_session` without it: the room's page starts the session, the server never does), placed by the layout as in *Simulations* above. Reply: `source`, `run`, `session`, `assigned`, `cleared` |
 | `simulation.stop {app?}` | Every screen of the app (the scene's only app when omitted) back to its built-in picture; `nothing_to_stop` when none shows it |
 | `content.list {part?}` (also `GET /api/scenes/<id>/content`) | Read: apps with items and views, the allowed public sites and the trusted ones, the scene's sources with their run ids and app sessions (`session`), every screen with size, flat, facing, offered (and why not), what it shows, and **what each open viewer reports** (`seen`); shows waiting for a removed asset |
 | `content.show {part, screen?, item \| url \| source, app?, view?}` | One undoable edit. Without `screen`, an item's views are distributed; a page goes to the largest screen. Reply: `source`, `run`, `assigned`, `skipped` (with why), `unplaced` |
 | `content.move {from, to}` | Swaps what two screens show, or moves a show to an empty screen, across assets too |
 | `content.clear {part?, screen?, source?}` | Built-in pictures again; sources no screen uses are removed; accepts a removed asset's id |
-| `content.restart {source}` | A fresh run (a new key); undo rejoins the earlier one |
+| `content.restart {source, join?}` | A fresh run (a new key; for a started item the session `join` names, started anew at the app); undo rejoins the earlier one |
 | `content.set {content}` | Replaces the whole block in one edit, for example a setup read with `content.list` from another scene (its sources, and its shows by part and screen); `expectedVersion` required |
 
 The placement of the screens themselves uses the existing commands (`parts.add`, `parts.move`, `parts.swap`, `parts.remove`, `pose.set` for a tilt), which every viewer already follows and which are undoable. A swapped asset keeps its shows: those on a screen the new model lacks wait, the reply says so (`content.waiting`), and Undo or a swap back brings them back. A removed asset takes its shows along (`content.removed`), and Undo brings them back. A source is a part of the scene, by its own id (since plan 2b): `parts.remove` of it takes every show of it and its run along.
@@ -166,6 +177,7 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
  "shows": {"desk-a": {"S_big_screen_L": {"source": "halden-offsite-power-restoration", "view": "dashboard"}}}}
 ```
 
+- A source of a **started item** names its session instead of a key: `"run": {"session": "0123-4567-89ab-cdef"}`, the name the app gave when the room's page started it. A key is refused there.
 - `sources`: ids are made by the server (the item id, or `page`, `page-2`, … for pages). The same app item, or the same address, reuses its source and so its run. A page source is `{"kind": "page", "url", "label"}` with the address already turned into its player and checked.
 - `shows`: part id → `S_` member id → `{source, view}`; `view` is required for an app source and absent for a page.
 - **The app session** (since 21 December 2026, `appSession` in `shared/run-name.ts`): `scene-` and a v4 uuid made of the first 16 bytes of SHA-256("scene-links/1\n" + the room's own id + "\n" + key), its version and variant bits set. One-way, so it never reveals the room's link; the same for one room and key, another for a copy (whose id differs). The page template fills it in: Leitbild's is `/workspaces/<reserved>/world/scenes/{session}?scene={scene}&view={view}&theme=dark`, and that page starts the named session of the scene or joins it. The key is 10 random characters, drawn when a source is created and on *Restart*. A joined session is stored by its id instead (`"run": {"session": "scene-<uuid>"}`), the same in every room that joins it. Until then a run was named by 26 base32 characters (`scene-ext-<name>` in Leitbild).
@@ -178,7 +190,7 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 | What | Where |
 |---|---|
 | Which page each screen shows | the scene: each source is a part of the scene by its own id (an `another-scene` or a `web-page`; no other part has that id), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions and the live channel |
-| The running simulation | the app (Leitbild): a session of the item's scene under the worked-out id |
+| The running simulation | the app: a session under the worked-out id, or, for a started item, the session the app named when the room's page started it |
 | The live-content switch, sites accepted with *Show*, addresses typed in *Web address…* | this browser only (`localStorage`); never changes what others see |
 | Apps, their origins, items and views; the sites allowed on the public site and the trusted ones; the other site (`otherSite`); the simulation layout (`demo`) | `server/live-apps.json`, committed and deployed with Synergon; a local file can replace the apps (`SYNERGON_APPS=<path>`, local only) and an origin the other site (`SYNERGON_OTHER_SITE`, local only); the items are written by hand (a Leitbild item is a scene by its id); `bun run live-apps check` probes that each page may be framed |
 | What each viewer currently shows | the Synergon server's memory, at most 60 s, never stored |
@@ -187,7 +199,7 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 
 The contract between Synergon and a page it frames (`live-surfaces/1`) is written once, on [the screen protocol](screen-protocol.md): the list an app serves and the page per view, every message, the framing header, the frame's attributes, the timings, what `rate 0` asks of a page, and the rules that were each found by a breakage. That page also has the reference host page an app tests its own page against (`tools/live-host.html`) and the probe Synergon runs before a deploy (`bun run live-apps check`).
 
-Synergon never calls an app, and an app's own limits (how many runs it keeps loaded, how long an unwatched run lives) are the app's: they are documented with the app, not here.
+Synergon's server never calls an app (`server/no-outbound.test.ts`); for a started item the room's page does, from the visitor's browser, with the six requests above and nothing else. An app's own limits (how many runs it keeps loaded, how long an unwatched run lives) are the app's: they are documented with the app, not here.
 
 ## Security rules
 

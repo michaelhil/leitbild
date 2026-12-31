@@ -24,6 +24,7 @@ export const LIVE_PATTERNS = {
   source: /^[a-z][a-z0-9-]{0,31}$/,             // source id: a source is a part of the scene, so its id is a part id
   key: /^[a-z2-7]{10}$/,                         // run key (base32)
   session: /^scene-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,   // an app's session (shared/run-name.ts)
+  started: /^[0-9a-hjkmnp-tv-z]{4}(-[0-9a-hjkmnp-tv-z]{4}){3}$/,   // a session an app named itself when the room's page started it (an item with `starts`)
   view: /^[A-Za-z0-9._:-]{1,64}$/,               // view id
   run: /^[A-Za-z0-9_-]{1,64}$/,                  // app-side run id (reports, status messages)
   part: /^[a-z0-9][a-z0-9_-]{0,79}$/,            // part id (as parts.add names a part)
@@ -55,10 +56,35 @@ export interface LiveApps {
 }
 /** One screen of the simulation layout. `item` says which item the entry was written for; it is not read. */
 export interface LayoutShow { part: string; screen: string; app: string; item?: string; view: string }
-export interface LiveApp  { id: string; label: string; origin: string; items: LiveItem[] }
+/** `lettingIn` and `messages`: the paths at the app's origin where a page is let in and sends its messages. An app has them
+ *  when one of its items is started by the room's page (`starts`). */
+export interface LiveApp  { id: string; label: string; origin: string; items: LiveItem[]; lettingIn?: string; messages?: string }
 /** An item is a scene of the app, by its id, with the views a screen may show of it. `page` is the template of a view's
- *  address: `{session}`, `{scene}` (the item's id) and `{view}` are filled in. */
-export interface LiveItem { id: string; label: string; page: string; views: { id: string; label: string }[] }
+ *  address: `{session}`, `{scene}` (the item's id) and `{view}` are filled in, and for a view with a `kind` also `{kind}`,
+ *  `{component}` and `{role}` (the role that only sees, SCREEN_ROLE).
+ *  `starts`: the item is a scenario of the app by its name, and a session of it is started by the room's page
+ *  (viewer/src/app-start.ts), never worked out from a key: the page takes the role `leads`, opens every view that says
+ *  `in` and `of`, and makes the role for the screens, which sees `sees`. No frame is ever opened with `leads`. */
+export interface LiveItem { id: string; label: string; page: string; views: LiveView[]; starts?: { leads: string; sees: string[] } }
+/** A view of an item. With `kind`, the app has a page for it at a component: `at` (one that is there from the start), or
+ *  `in` + "/" + the last word of `of` (one the room's page opens first: `of` taken into the shelf `in`). A view of a
+ *  started item without `kind` has no page: it is kept in the list, placed on no screen, and `note` says why. */
+export interface LiveView { id: string; label: string; kind?: ViewKind; in?: string; of?: string; at?: string; note?: string }
+export const VIEW_KINDS = ["display", "map", "panel", "3d"] as const;
+export type ViewKind = (typeof VIEW_KINDS)[number];
+/** The role every screen of a started item takes: it only sees. */
+export const SCREEN_ROLE = "screens";
+/** The component a view's page opens at, or null for a view without one. */
+export function viewComponent(v: LiveView): string | null {
+  if (v.at !== undefined) return v.at;
+  return v.in !== undefined && v.of !== undefined ? v.in.replace(/\/$/, "") + "/" + v.of.slice(v.of.lastIndexOf("/") + 1) : null;
+}
+/** The views of an item that a screen can show: all of them, or for a started item those with a page. */
+export const pagedViews = (item: LiveItem): LiveView[] => item.starts ? item.views.filter((v) => v.kind !== undefined) : item.views;
+/** Whether `session` can be a session of this item: one the app named (a started item), or one worked out from a room's key. */
+export const sessionOk = (item: Pick<LiveItem, "starts">, session: string): boolean => (item.starts ? LIVE_PATTERNS.started : LIVE_PATTERNS.session).test(session);
+/** A session of the item's form that no room has, for checks of a template. */
+export const sampleSession = (item: Pick<LiveItem, "starts">): string => item.starts ? "0000-0000-0000-0000" : "scene-00000000-0000-4000-8000-000000000000";
 
 export type SeenState = "starting" | "showing" | "waiting" | "ended" | "refused" | "not_answering"
   | "awaiting_click" | "not_allowed" | "off";
@@ -182,14 +208,19 @@ export function templateOk(page: string): boolean {
 }
 
 /** The address of an app view, or a refusal (§3.5). Run it through `frameAddress` with `app` before framing it. */
-export function appPage(app: LiveApp, item: LiveItem, view: string, session: string): { ok: true; href: string } | { ok: false; why: string } {
+export function appPage(app: LiveApp, item: LiveItem, view: string, session: string): { ok: true; href: string } | { ok: false; why: string; picture?: true } {
   const no = (why: string) => ({ ok: false as const, why });
-  if (!LIVE_PATTERNS.session.test(session)) return no("not a session id");
   if (!app.items.some((i) => i.id === item.id)) return no(item.id + " is not an item of " + app.label);
-  if (!item.views.some((v) => v.id === view)) return no(view + " is not a view of " + item.label);
+  const found = item.views.find((v) => v.id === view);
+  if (!found) return no(view + " is not a view of " + item.label);
+  // `picture`: nothing is wrong with the scene, there is only nothing to show yet, and the screen keeps its built-in picture
+  if (item.starts && !LIVE_PATTERNS.started.test(session)) return { ...no(item.label + " is not started at " + app.label), picture: true };
+  if (item.starts && !found.kind) return { ...no(app.label + " has no page for " + found.label), picture: true };
+  if (!sessionOk(item, session)) return no("not a session id");
   if (!templateOk(item.page)) return no("the page template of " + item.label + " is not allowed");
   const filled = item.page.replaceAll("{session}", session).replaceAll("{scene}", encodeURIComponent(item.id))
-    .replaceAll("{view}", encodeURIComponent(view));
+    .replaceAll("{view}", encodeURIComponent(view)).replaceAll("{kind}", found.kind ?? "")
+    .replaceAll("{component}", encodeURIComponent(viewComponent(found) ?? "")).replaceAll("{role}", encodeURIComponent("/" + SCREEN_ROLE));
   let u: URL;
   try { u = new URL(filled, app.origin); } catch { return no("the page template of " + item.label + " does not make an address"); }
   if (u.origin !== app.origin) return no("the page of " + item.label + " leaves " + app.origin);
@@ -251,9 +282,11 @@ export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
       let run: RunRef;
       if ("session" in s.run) {
         onlyKeys(s.run, where + ".run", ["session"]);
-        if (typeof s.run.session !== "string" || !LIVE_PATTERNS.session.test(s.run.session)) throw refuse(where + ".run.session", "a session id: scene- and a lower-case v4 uuid");
+        if (typeof s.run.session !== "string" || !sessionOk(item, s.run.session))
+          throw refuse(where + ".run.session", item.starts ? "a session " + app.label + " named: four groups of four signs" : "a session id: scene- and a lower-case v4 uuid");
         run = { session: s.run.session };
       } else {
+        if (item.starts) throw refuse(where + ".run", item.label + " is started at " + app.label + ", which names its session: run must be { session }");
         onlyKeys(s.run, where + ".run", ["key"]);
         if (typeof s.run.key !== "string" || !LIVE_PATTERNS.key.test(s.run.key)) throw refuse(where + ".run.key", "10 characters of a–z and 2–7");
         run = { key: s.run.key };
@@ -282,7 +315,7 @@ export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
       if (source.kind === "app") {
         if (typeof show.view !== "string" || !LIVE_PATTERNS.view.test(show.view)) throw refuse(at, "an app source needs a view");
         const item = ctx.apps.apps.find((a) => a.id === source.app)!.items.find((i) => i.id === source.item)!;
-        if (!item.views.some((v) => v.id === show.view)) throw refuse(at, "no view " + JSON.stringify(show.view) + " in " + item.label);
+        if (!pagedViews(item).some((v) => v.id === show.view)) throw refuse(at, "no view " + JSON.stringify(show.view) + " with a page in " + item.label);
         (shows[part] ??= {})[screen] = { source: show.source as string, view: show.view };
       } else {
         if (show.view !== undefined) throw refuse(at, "a page source takes no view");

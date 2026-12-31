@@ -27,7 +27,7 @@ import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
 import { chairFindings, MEASURED_FROM, REPORT_BY, REPORT_PARTS, standFindings, stationFindings, type Findings, type Solved } from "../shared/person-report.ts";
 import rawScene from "../assets/manikin/params/runtime-scene.toml";
 import { stripRuntime } from "../shared/runtime-params.ts";
-import { appRunId, contentShapeOk, LIVE_PATTERNS, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
+import { appRunId, contentShapeOk, LIVE_PATTERNS, distribute, embeddable, frameAddress, LIVE, orderScreens, pagedViews, SCREEN_ROLE, screenWhy, sessionOk, validateContent,
   type ContentContext, type ContentSource, type LiveApp, type LiveItem, type RunRef, type SceneContent, type SeenReport, type Show, type SurfaceInfo } from "../shared/room-content.ts";
 import { newKey, sourceSession } from "../shared/run-name.ts";
 import { DESIGN, DESIGN_STATUSES, ROOM_OBJECT, decisionState, designCounts, designObjects, designOf, designStatus, keptOf, prevOf, settled, validDay, type DesignPrev, type DesignState, type DesignStatus } from "../shared/room-design.ts";
@@ -1157,6 +1157,22 @@ function store(draft: Draft, c: SceneContent): SceneContent | undefined {
   writeContent(draft, kept);
   return kept;
 }
+/**
+ * The run of a new source, or of a restart. An item worked out from a key draws one, or joins the session `join` names.
+ * A started item (`starts`) has its session named by its app, and this server calls no app: the room's page starts it
+ * there (viewer/src/app-start.ts), or an agent does, and `join` brings the name.
+ */
+function freshRun(app: LiveApp, item: LiveItem, join: string | undefined): RunRef {
+  if (join === undefined) {
+    if (!item.starts) return { key: newKey() };
+    throw new RoomError("needs_session", item.label + " is started at " + app.label + ", which names its session; this server calls no app.",
+      "In the viewer press Start new, which starts it there. As an agent, start the scenario " + item.id + " at " + app.origin + " as its own guide says, open its displays and make the role /" + SCREEN_ROLE + " that only sees, then send the session's name as join.");
+  }
+  if (!sessionOk(item, join)) throw invalid(item.starts
+    ? "join is the session " + app.label + " named: four groups of four signs, as content.list gives it for another room's source."
+    : "join is a session of the app: scene- and a lower-case v4 uuid (content.list gives a source's session).");
+  return { session: join };
+}
 function itemOf(ctx: ContentCtx, s: ContentSource | undefined): { app: LiveApp; item: LiveItem } | null {
   if (!s || s.kind !== "app") return null;
   const app = ctx.content.apps.apps.find(a => a.id === s.app), item = app?.items.find(i => i.id === s.item);
@@ -1224,7 +1240,7 @@ function contentList(scene: SceneView, catalog: RoomCatalog, ctx: ContentCtx, pa
   const waiting = waitingShows(scene, catalog, c).filter(w => only === undefined || w.part === only);
   const { apps, publicSites, trustedSites = [] } = ctx.content.apps;
   return { version: scene.version, mode: ctx.content.mode, viewers: ctx.seen.size,
-    apps: apps.map(({ id, label, origin, items }) => ({ id, label, origin, items })), publicSites, trustedSites, sources, screens, waiting };
+    apps: apps.map(({ id, label, origin, items, lettingIn, messages }) => ({ id, label, origin, items, ...(lettingIn && messages ? { lettingIn, messages } : {}) })), publicSites, trustedSites, sources, screens, waiting };
 }
 
 type ContentArgs = { part?: string; screen?: string; item?: string; app?: string; url?: string; source?: string; view?: string; join?: string;
@@ -1254,8 +1270,8 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
         id = Object.keys(c.sources).find(k => { const s = c.sources[k]; return s.kind === "app" && s.app === app.id && s.item === item.id; }) ?? "";
         if (!id) {
           id = newSourceId(draft, c, item.id);
-          c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run: { key: newKey() } };
-        }
+          c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run: freshRun(app, item, a.join) };
+        } else if (a.join !== undefined) throw invalid("join starts a source; " + item.label + " already runs in this scene (content.restart gives it another session).");
       } else if (a.url !== undefined) {
         const { mode, self, apps } = ctx.content;
         const checked = frameAddress(embeddable(a.url), { mode, self, apps: apps.apps, publicSites: apps.publicSites, typed: false });
@@ -1283,10 +1299,10 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
       if (source.kind === "app") {
         const found = itemOf(ctx, source);
         if (!found) throw new RoomError("unknown_item", "This installation no longer offers " + source.app + " › " + source.item + ".", "Clear the source with content.clear, or show another item.");
-        const views = found.item.views.map(v => v.id), shownBy = allShows(c).filter(s => s.show.source === id);
+        const views = pagedViews(found.item).map(v => v.id), shownBy = allShows(c).filter(s => s.show.source === id);
         if (target !== undefined) {
           if (a.view !== undefined && !views.includes(a.view))
-            throw new RoomError("unknown_view", found.item.label + " has no view " + a.view + ".", "Choose one of its views.", found.item.views);
+            throw new RoomError("unknown_view", found.item.label + " has no view " + a.view + (found.item.views.some(x => x.id === a.view) ? " with a page at " + found.app.label : "") + ".", "Choose one of its views.", pagedViews(found.item));
           const elsewhere = new Set(shownBy.filter(s => !(s.part === i.id && s.screen === target)).map(s => s.show.view));
           put(target, a.view ?? views.find(v => !elsewhere.has(v)) ?? views[0]);
         } else {
@@ -1341,10 +1357,18 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
       const s = c.sources[a.source!];
       if (!s) throw unknownSource(a.source!);
       if (s.kind !== "app") throw invalid("Only an app source has a run to restart; " + a.source + " is a " + String(s.kind) + ".");
-      const previous = runIdOf(scene, ctx, s);
-      let key = newKey();
-      while (key === (s.run as { key?: string } | undefined)?.key) key = newKey();
-      s.run = { key }; store(draft, c);
+      const previous = runIdOf(scene, ctx, s), found = itemOf(ctx, s);
+      if (found?.item.starts || a.join !== undefined) {
+        if (!found) throw new RoomError("unknown_item", "This installation no longer offers " + s.app + " › " + s.item + ".", "Clear the source with content.clear, or show another item.");
+        const run = freshRun(found.app, found.item, a.join);
+        if ("session" in run && run.session === (s.run as { session?: string } | undefined)?.session) throw invalid("join is the session " + a.source + " already shows; a restart needs a fresh one.");
+        s.run = run;
+      } else {
+        let key = newKey();
+        while (key === (s.run as { key?: string } | undefined)?.key) key = newKey();
+        s.run = { key };
+      }
+      store(draft, c);
       return { source: a.source, run: runIdOf(scene, ctx, s), previous };
     }
     case "content.set": {
@@ -1388,8 +1412,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
   if (!app) throw new RoomError("unknown_app", "This installation has no app " + a.app + ".", contentHint);
   const item = app.items.find(i => i.id === a.item);
   if (!item) throw new RoomError("unknown_item", app.label + " offers no item " + a.item + ".", contentHint, app.items.map(i => ({ item: i.id, label: i.label })));
-  if (a.join !== undefined && !LIVE_PATTERNS.session.test(a.join))
-    throw invalid("join is a session of the app: scene- and a lower-case v4 uuid (content.list gives a source's session).");
+  const run = freshRun(app, item, a.join);
   // the app's earlier sources go; the views their screens showed are remembered
   const earlier = new Set(Object.keys(c.sources).filter(id => { const s = c.sources[id]; return s.kind === "app" && s.app === app.id; }));
   const before = new Map<string, string>();
@@ -1399,9 +1422,8 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
   }
   for (const id of earlier) delete c.sources[id];
   const id = newSourceId(draft, c, item.id);
-  const run: RunRef = a.join !== undefined ? { session: a.join } : { key: newKey() };
   c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run };
-  const views = item.views.map(v => v.id), has = (v: string | undefined): v is string => v !== undefined && views.includes(v);
+  const views = pagedViews(item).map(v => v.id), has = (v: string | undefined): v is string => v !== undefined && views.includes(v);
   const layout = new Map<string, { app: string; view: string }>((ctx.content.apps.demo ?? []).map(e => [e.part + "/" + e.screen, e]));
   const assigned: { part: string; screen: string; view: string }[] = [], used = new Set<string>(), free = new Map<string, SurfaceInfo[]>();
   const put = (part: string, screen: string, view: string) => {

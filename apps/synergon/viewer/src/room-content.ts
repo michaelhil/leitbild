@@ -89,6 +89,8 @@ export function resolveShows(content: SceneContent | undefined, sceneId: string,
         const name = sourceSession(sceneId, source.run);
         if (!name) { out.push({ ...head, refused: "no run" }); continue; }
         const page = appPage(app, item, view, name);
+        // nothing to show yet (a started item that is not started, a view without a page): the screen keeps its built-in picture
+        if (!page.ok && page.picture) continue;
         if (!page.ok) { out.push({ ...head, refused: page.why }); continue; }
         const address = frameAddress(page.href, { ...policy, app });
         const run = appRunId(item, name) ?? undefined;

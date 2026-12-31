@@ -5135,3 +5135,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   machines' own pages follows; whoever is in a machine hears it, everybody near it more faintly. The place a component goes to may say words for whoever
   is near enough. A role that looks from above looks from the south at half a right angle, as in the model's own 3D view, or as many degrees down as the point says (`down`), and not straight down: from
   70 m, by the numbers, a narrow pane had the quarry's tipping place at its very edge and the far side of the heap outside. Agreed with the session that moves the scenarios, which writes the definitions. Its tests ran once, before `down` was added; neither seen nor heard yet.
+
+## 2026-12-28 · The rooms can show sessions of Leitbild's scenario model (built, not released)
+
+- **Leitbild's eight scenarios are started items**, the lead-cooled plant LFR-01 among them. The list (`server/live-apps.json`, a shared file) gives each a role that leads and what the screens see, and each view a kind and a component. The room's page starts the session at the app in six requests and stores its name; each screen frames a view by address with the role `/screens`, which can request nothing. Synergon's server still never calls an app. Detail: [live screen content](50-implementation/live-screen-content.md#simulations).
+- **32 of the 40 views have a page.** The eight dashboards have none at Leitbild since its move and stay in the list with a note, on no screen, until the owner says whether they are given up.
+- **A new refusal:** `needs_session`, where a command names a started item without `join`. `content.show` and `content.restart` take `join` too.
+- **Held:** nothing of this is released before Leitbild's new pages are switched on; the rooms on the public site work as before until then.
+- **Laid on that day's `main` on 31 December 2026; its own tests and the types passed there, no browser yet.** Every scenario, role, component and view of the list was read against Leitbild's scenarios of that day: all are there. Two scenarios, LFR-01 and the cold leg recirculation, begin with the overview open since 29 December, and a second opening is refused: the start would have ended there. It now looks whether what is there is the display meant, and goes on.

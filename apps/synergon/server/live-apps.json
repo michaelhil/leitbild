@@ -6,222 +6,364 @@
       "id": "leitbild",
       "label": "Leitbild",
       "origin": "https://leitbild.app",
+      "lettingIn": "/letting-in",
+      "messages": "/messages",
       "items": [
         {
           "id": "halden-offsite-power-restoration",
           "label": "Halden: loss of offsite power",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "unit-1",
-              "label": "Unit 1 overview"
+              "label": "Unit 1 overview",
+              "kind": "display",
+              "in": "/exercise/halden-1/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-2",
-              "label": "Unit 2 overview"
+              "label": "Unit 2 overview",
+              "kind": "display",
+              "in": "/exercise/halden-2/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-3",
-              "label": "Unit 3 overview"
+              "label": "Unit 3 overview",
+              "kind": "display",
+              "in": "/exercise/halden-3/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-4",
-              "label": "Unit 4 overview"
+              "label": "Unit 4 overview",
+              "kind": "display",
+              "in": "/exercise/halden-4/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "procedures-1",
-              "label": "Unit 1 procedures"
+              "label": "Unit 1 procedure E-0",
+              "kind": "panel",
+              "in": "/exercise/halden-1/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-2",
-              "label": "Unit 2 procedures"
+              "label": "Unit 2 procedure E-0",
+              "kind": "panel",
+              "in": "/exercise/halden-2/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-3",
-              "label": "Unit 3 procedures"
+              "label": "Unit 3 procedure E-0",
+              "kind": "panel",
+              "in": "/exercise/halden-3/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-4",
-              "label": "Unit 4 procedures"
+              "label": "Unit 4 procedure E-0",
+              "kind": "panel",
+              "in": "/exercise/halden-4/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "grid",
-              "label": "Grid overview"
+              "label": "Grid overview",
+              "kind": "map",
+              "at": "/exercise/halden-four-unit"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "nordland-corridor-security",
           "label": "Northern grid: one line trip, two futures",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "grid",
-              "label": "Grid overview"
+              "label": "Grid overview",
+              "kind": "map",
+              "at": "/exercise/norway"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "halden-emergency",
           "label": "Halden dispatch: medical, police, fire",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "halden-normal-operation",
           "label": "Halden: normal operation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "unit-1",
-              "label": "Unit 1 overview"
+              "label": "Unit 1 overview",
+              "kind": "display",
+              "in": "/halden-1/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-2",
-              "label": "Unit 2 overview"
+              "label": "Unit 2 overview",
+              "kind": "display",
+              "in": "/halden-2/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-3",
-              "label": "Unit 3 overview"
+              "label": "Unit 3 overview",
+              "kind": "display",
+              "in": "/halden-3/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "unit-4",
-              "label": "Unit 4 overview"
+              "label": "Unit 4 overview",
+              "kind": "display",
+              "in": "/halden-4/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "procedures-1",
-              "label": "Unit 1 procedures"
+              "label": "Unit 1 procedure E-0",
+              "kind": "panel",
+              "in": "/halden-1/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-2",
-              "label": "Unit 2 procedures"
+              "label": "Unit 2 procedure E-0",
+              "kind": "panel",
+              "in": "/halden-2/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-3",
-              "label": "Unit 3 procedures"
+              "label": "Unit 3 procedure E-0",
+              "kind": "panel",
+              "in": "/halden-3/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "procedures-4",
-              "label": "Unit 4 procedures"
+              "label": "Unit 4 procedure E-0",
+              "kind": "panel",
+              "in": "/halden-4/procedures",
+              "of": "procedures/plant/e-0"
             },
             {
               "id": "grid",
-              "label": "Grid overview"
+              "label": "Grid overview",
+              "kind": "map",
+              "at": "/halden-four-unit"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/halden-campus"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/desk",
+            "sees": [
+              "."
+            ]
+          }
         },
         {
           "id": "nordic-frequency-event",
           "label": "Nordic frequency event · Kvilldal trip",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "grid",
-              "label": "Grid overview"
+              "label": "Grid overview",
+              "kind": "map",
+              "at": "/exercise/norway"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "supply-run",
           "label": "Supply run",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "halden-cold-leg-recirculation",
           "label": "Halden: cold-leg recirculation",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "unit-2",
-              "label": "Unit 2 overview"
+              "label": "Unit 2 overview",
+              "kind": "display",
+              "in": "/exercise/halden-2/displays",
+              "of": "displays/plant/overview"
             },
             {
               "id": "procedures-2",
-              "label": "Unit 2 procedures"
+              "label": "Unit 2 procedure ES-1.3",
+              "kind": "panel",
+              "in": "/exercise/halden-2/procedures",
+              "of": "procedures/plant/es-1-3"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/exercise"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "exercise"
+            ]
+          }
         },
         {
           "id": "lfr-01",
           "label": "LFR-01",
-          "page": "/workspaces/ff425285-7069-458c-82f1-da40271b0d35/world/scenes/{session}?scene={scene}&view={view}&theme=dark",
+          "page": "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark",
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard"
+              "label": "Dashboard",
+              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
             },
             {
               "id": "unit-lfr-unit",
-              "label": "LFR-01 overview"
+              "label": "LFR-01 overview",
+              "kind": "display",
+              "in": "/unit/displays",
+              "of": "lead-plant/displays/overview"
             },
             {
               "id": "procedures-lfr-unit",
-              "label": "LFR-01 procedures"
+              "label": "LFR-01 procedure LFR01-TRIP",
+              "kind": "panel",
+              "in": "/unit/procedures",
+              "of": "lead-plant/procedures/lfr01-trip"
             },
             {
               "id": "map",
-              "label": "Map"
+              "label": "Map",
+              "kind": "map",
+              "at": "/"
             }
-          ]
+          ],
+          "starts": {
+            "leads": "/instructor",
+            "sees": [
+              "."
+            ]
+          }
         }
       ]
     },

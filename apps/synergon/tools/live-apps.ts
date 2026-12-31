@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./timeline.ts";
 import { checkLiveApps } from "../server/live-apps.ts";
-import { appPage, type LiveApps } from "../shared/room-content.ts";
+import { appPage, pagedViews, sampleSession, type LiveApps } from "../shared/room-content.ts";
 
 export const FILE = join(ROOT, "server", "live-apps.json");
 
@@ -38,7 +38,7 @@ export async function probe(settings: LiveApps, site: string, get: (url: string)
     return "frame-ancestors names " + site;
   };
   for (const app of settings.apps) {
-    const item = app.items[0]!, address = appPage(app, item, item.views[0]!.id, "scene-00000000-0000-4000-8000-000000000000");
+    const item = app.items.find(i => pagedViews(i).length) ?? app.items[0]!, view = pagedViews(item)[0] ?? item.views[0]!, address = appPage(app, item, view.id, sampleSession(item));
     await line(app.id + ": its page may be framed by Synergon", () => address.ok ? page(address.href) : Promise.reject(new Error(address.why)));
   }
   return lines;
