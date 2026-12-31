@@ -40,11 +40,16 @@ test('one broken among three good: every list tells the three, and the server sa
   expect(running!.told).toEqual([expect.stringMatching(/bad#1\.json.*cannot be read.*of a later release/)])
 })
 test('whoever names their own is told that it cannot be read; anybody else learns nothing of it', async () => {
-  for (const message of [{ do: 'look at definitions', name: 'agent/one/bad' }, { do: 'look at definitions', name: 'agent/one/bad#1' }, { do: 'start', scenario: 'agent/one/bad' }, { do: 'request', action: 'take out', name: 'agent/one/bad' }])
+  for (const message of [{ do: 'look at definitions', name: 'agent/one/bad' }, { do: 'look at definitions', name: 'agent/one/bad#1' }, { do: 'start', scenario: 'agent/one/bad' }])
     expect(await running!.send(one, message)).toMatchObject(CANNOT)
   expect(await running!.send(one, { do: 'start', scenario: 'agent/one/of bad' })).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('the definition agent/one/bad#1 cannot be read by this release of the server') })
   for (const message of [{ do: 'look at definitions', name: 'agent/one/bad' }, { do: 'start', scenario: 'agent/one/bad' }])
     expect(await running!.send(two, message)).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('There is no definition agent/one/bad') })
+  // It is taken away no more than any other while one under the same name is of it, and then it is said to be unreadable.
+  const takeOut = (name: string): Promise<Answer> => running!.send(one, { do: 'request', action: 'take out', name })
+  expect(await takeOut('agent/one/bad')).toMatchObject({ done: false, because: 'name', why: 'The definition agent/one/of bad#1 under your name is of agent/one/bad#1.' })
+  expect(await takeOut('agent/one/of bad')).toMatchObject({ done: true })
+  expect(await takeOut('agent/one/bad')).toMatchObject(CANNOT)
   // Nothing of it was a fault of the server.
   expect(tells('failed')).toEqual([])
 })

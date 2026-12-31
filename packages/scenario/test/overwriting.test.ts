@@ -45,7 +45,7 @@ test('8, 69: what was begun from none is not kept under a name that is taken, an
   await to('keep', '/', { as: 'session/try-1/before', means })
   refused(await tryTo('keep', '/', { as: 'session/try-1/before', means }), 'name', 'this name is taken')
   // What was taken away stands in nobody's way.
-  await port.takeAway(AS)
+  await port.takeAway(`${AS}#1`)
   await to('keep', '/', { as: AS, means })
   expect(port.find(AS)).toBe(`${AS}#2`)
 })

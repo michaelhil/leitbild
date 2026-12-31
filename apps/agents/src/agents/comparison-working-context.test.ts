@@ -90,7 +90,8 @@ test('comparison checkpoint projects whole native groups, recalls exact archived
     const after = await reloaded.detail(state.room.profile.id, state.message.id, started.id)
     expect(after.calls).toEqual(result.calls)
     expect(after.execution.stages).toEqual(result.execution.stages)
-    expect((await reloaded.model(state.room.profile.id, state.message.id, started.id, 'model_4', true))?.request).toEqual(state.requests[3])
+    expect((await reloaded.model(state.room.profile.id, state.message.id, started.id, 'model_4'))?.request)
+      .toEqual({ ...state.requests[3]!, messages: state.requests[3]!.messages.map(({ continuation: _protocol, ...message }) => message) })
     await reloaded.remove(state.room.profile.id, state.message.id, started.id)
     await expect(reloaded.detail(state.room.profile.id, state.message.id, started.id)).rejects.toThrow('Comparison not found')
   } finally { await reloaded?.close(); await state.close() }

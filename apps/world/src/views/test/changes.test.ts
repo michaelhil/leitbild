@@ -50,7 +50,10 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   expect(again).toMatchObject({ component: '/', action: 'take in', sent: { name: 'log 2', at: { lon: 10.6, lat: 59.4 } } })
   // It is brought back from what the session kept of it.
   expect(again.sent!.of).toMatch(/\/taken out \d+$/)
-  expect(await change(again)).toEqual(back)
+  // It is another line of the session that is taken back then.
+  const anew = await change(again)
+  expect(anew).toEqual({ ...back, reverses: expect.any(Number) })
+  expect(anew.reverses!).toBeGreaterThan(back.reverses!)
   // Where the same was set since, the session does not take it back: it says so, and the page need not know.
   back = await change({ component: '/log', action: 'set', sent: { parameters: { every: 12 } } })
   await change({ component: '/log', action: 'set', sent: { parameters: { every: 15 } } })
