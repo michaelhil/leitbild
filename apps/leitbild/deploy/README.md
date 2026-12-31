@@ -33,6 +33,18 @@ Without `sessions.env`, a release leaves the service out and is as it was. Once 
 each running session is written down and rests, for which it has at most 90 seconds (`TimeoutStopSec`), and goes on when a page
 looks at it again. The Host waits for none of this.
 
+Going back to a release that knows no rights of sessions (`rights/` in its data) by turning the link alone opens every closed session to whoever
+has its address, brings back what a person laid in the bin, and deletes for good what has rested for more than seven days: what lies in the bin for
+that reason, and a session that opens on a later day. So a person does it in this order, on the owner's word:
+
+1. Stop `leitbild-sessions`, then `ssh <server> 'bash -s -- away' < apps/leitbild/deploy/sessions-aside.sh`. It lays every session that is closed, has a
+   link of its own or lies in the bin aside. Until they are home they are not there, for anybody. All others go on, and count seven days from now.
+2. Turn the link to the older release and restart the services.
+3. Once a release that knows the rights is live again: stop `leitbild-sessions`, the same with `home`, start it. Not sooner: a release that fails and
+   is taken back would open them after all. What lay in the bin goes when its days are over, and they run on meanwhile.
+
+Limits set in `limits.json` do not hold in the older release either: a session that was to rest for longer than seven days is deleted there after seven.
+
 To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the service, remove its unit file and
 `sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data stays in `/var/lib/leitbild/sessions`.
 
