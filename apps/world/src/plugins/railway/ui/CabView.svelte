@@ -4,14 +4,14 @@
   import type { SceneId } from '../../../core/model/index.ts'
   import { SITE_PATIENCE_MS, siteSaid, siteWord } from '../../../ui/site-frame.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import type { SightView, TrackView } from '../run/sight.ts'
+  import type { SightView, TrackView } from '../../../engines/rail/laws/run/sight.ts'
   import type { InsideAs } from '../../../core/plugins/protocol.ts'
   import type { DeskView } from './desk.svelte.ts'
   import { oneAtATime } from '../../../ui/person-at-page.ts'
   import Seat from '../../../ui/Seat.svelte'
   import { askRailway, clockAt, seatAt } from './client.ts'
-  import { arrivedAt, askedIn, BUTTONS, deskSays, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from './hand.ts'
-  import Lamps from './Lamps.svelte'
+  import { arrivedAt, askedIn, BUTTONS, deskSays, handleAt, handleSays, holdsTo, HORN, protectionSays, soundKey, standingSays, typesIn, type Does } from '../../../engines/rail/diagram/hand.ts'
+  import Lamps from '../../../engines/rail/diagram/Lamps.svelte'
 
   /**
    * The view from a train's cab: Synergon's page of Norway in a frame, told how the line lies and then, again and again, what

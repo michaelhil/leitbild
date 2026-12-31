@@ -1,8 +1,8 @@
 // How the tracks of a line lie on the earth, for a map: each track as a line, and each station as a point with its name. A point is
 // left out where the line passes it by less than a few metres, so that a trip across the country stays small.
 import type { Data } from '@leitbild/scenario'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import { lonLatAt } from '../../plugins/railway/line/places.ts'
+import type { Network } from './laws/engine/network.ts'
+import { lonLatAt } from './laws/line/places.ts'
 import { rounded } from './built.ts'
 
 /** m a point may lie beside the line that is drawn without it. */

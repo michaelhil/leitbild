@@ -1,8 +1,8 @@
 // A trip: the tracks a train takes between two stations, cut from the railway of the whole country. The cutting is asked of the engine's
 // files (`from-files.ts`), which the session server does once for all sessions; here the cut line becomes a network to run on.
 import { isRefusal, type Read } from '@leitbild/scenario'
-import { createNetwork, type Network } from '../../plugins/railway/engine/network.ts'
-import type { Shape } from '../../plugins/railway/line/shape.ts'
+import { createNetwork, type Network } from './laws/engine/network.ts'
+import type { Shape } from './laws/line/shape.ts'
 import { askFiles } from '../ask-files.ts'
 import { fromFiles } from './from-files.ts'
 

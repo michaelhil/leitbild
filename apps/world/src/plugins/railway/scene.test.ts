@@ -3,8 +3,8 @@ import { compileScene } from '../../core/scenes/compile.ts'
 import { worldPlugins } from '../../app-assembly.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { builtinScene } from '../../scenes/definitions.ts'
-import { networkOf } from './line/lines.ts'
-import { lineDataOf, type LogEntry } from './model.ts'
+import { networkOf } from '../../engines/rail/laws/line/lines.ts'
+import { lineDataOf, type LogEntry } from '../../engines/rail/laws/model.ts'
 import { BEGIN, dispatcherOf, driveASecond, driverOf, openSession, type Session } from './test-session.ts'
 
 const compiled = await compileScene(builtinScene('two-trains-one-track'), worldPlugins, { routing: createDirectRoutingAdapter() })

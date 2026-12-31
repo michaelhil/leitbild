@@ -1,8 +1,8 @@
 // What is requested of the line's components and of its trains, carried out by the railway's law: what it told, or why not and what
 // to do instead.
 import { type Data, isIn, type Named, type Read, type Refusal, type Requested } from '@leitbild/scenario'
-import type { Shape } from '../../plugins/railway/line/shape.ts'
-import type { Refusal as Refused } from '../../plugins/railway/engine/interlocking.ts'
+import type { Shape } from './laws/line/shape.ts'
+import type { Refusal as Refused } from './laws/engine/interlocking.ts'
 import { trackAhead } from './ahead.ts'
 import { atTheDesk, lastOf } from './built.ts'
 import { DISPATCHER, type Run } from './run.ts'

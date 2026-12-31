@@ -1,5 +1,5 @@
-import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainLamps, type Lamp, type LampColour } from '../run/lamps.ts'
-import type { DriverView } from '../run/views.ts'
+import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainLamps, type Lamp, type LampColour } from '../laws/run/lamps.ts'
+import type { DriverView } from '../laws/run/views.ts'
 
 /** What a hand asks of a train at its desk or in the picture from the cab: a step of the handle, or one of the buttons. */
 export type Does = 'up' | 'down' | 'brake' | 'awake' | 'emergency' | 'release' | 'turn'

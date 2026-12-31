@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SceneId } from '../../../core/model/index.ts'
-  import type { LogEntry } from '../model.ts'
+  import type { LogEntry } from '../../../engines/rail/laws/model.ts'
   import { clockAt, orderRailway } from './client.ts'
 
   const { sceneId, began, messages, from, to, ready, mine }: {

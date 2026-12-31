@@ -201,6 +201,7 @@ export const areaOf = (path: string): string => {
 export const defaultScan: ReadonlyArray<string> = [
   'src/plugins/**/*.{ts,svelte,css,json}',
   'src/engines/*/laws/**/*.{ts,svelte,css,json}',
+  'src/engines/rail/diagram/*.{ts,svelte}',
   'src/scenes/**/*.json',
   'src/ui/map-runtime/**/*.ts',
   'src/ui/grid/**/*.{ts,svelte,css}',

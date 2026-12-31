@@ -3,14 +3,14 @@
 // while nobody has the desk. Of people it is told two things only: that the desk is taken, and that a cab is. Who that is, and who
 // may ask for what, the session has said already.
 import { createHash } from 'node:crypto'
-import type { Country, TrainKind } from '../../plugins/railway/engine/country.ts'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import { beginRailway, createRailway, type Call, type Railway, type RailwayState } from '../../plugins/railway/engine/railway.ts'
-import { DISPATCHER, kindOf, type LogEntry, type Seat, type TrainSettings } from '../../plugins/railway/model.ts'
-import { direct } from '../../plugins/railway/run/automatic.ts'
-import { beginsAt } from '../../plugins/railway/run/begins.ts'
-import { forecast } from '../../plugins/railway/run/forecast.ts'
-import { dispatcherView, driverView, type DispatcherView, type DriverView, type Known } from '../../plugins/railway/run/views.ts'
+import type { Country, TrainKind } from './laws/engine/country.ts'
+import type { Network } from './laws/engine/network.ts'
+import { beginRailway, createRailway, type Call, type Railway, type RailwayState } from './laws/engine/railway.ts'
+import { DISPATCHER, kindOf, type LogEntry, type Seat, type TrainSettings } from './laws/model.ts'
+import { direct } from './laws/run/automatic.ts'
+import { beginsAt } from './laws/run/begins.ts'
+import { forecast } from './laws/run/forecast.ts'
+import { dispatcherView, driverView, type DispatcherView, type DriverView, type Known } from './laws/run/views.ts'
 
 export { DISPATCHER }
 export interface RunTrain { readonly id: string; readonly label: string; readonly settings: TrainSettings }

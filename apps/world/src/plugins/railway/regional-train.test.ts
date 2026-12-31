@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { COMMON, read, resolve } from '@shared/components'
 import { regional } from './engine/random-run.ts'
-import { kindOf, trainSettingsSchema } from './model.ts'
+import { kindOf, trainSettingsSchema } from '../../engines/rail/laws/model.ts'
 
 /** What a shared component states of a train in one unit, and World's train in another. */
 const PER: Readonly<Record<string, number>> = { t: 1_000, kg: 1, m: 1 }

@@ -1,5 +1,5 @@
-import { step } from './network.ts'
-import { countryRailsSchema, type CountryRails, type JointRow, type WayRow } from './schema.ts'
+import { step } from '../../../engines/rail/laws/country/network.ts'
+import { countryRailsSchema, type CountryRails, type JointRow, type WayRow } from '../../../engines/rail/laws/country/schema.ts'
 
 /** For tests: a small railway drawn in metres east and north, as the country's file would hold it. */
 export interface Drawing {

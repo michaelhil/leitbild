@@ -1,7 +1,7 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField, pluginStatus } from '../../core/plugins/presentation.ts'
 import { createWorldPluginDescriptor, type PluginObjectPresentation, type WorldPluginView } from '../../core/plugins/protocol.ts'
-import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf } from './model.ts'
+import { lineDataOf, railwayPluginId, railwayRuntimeId, trainDataOf } from '../../engines/rail/laws/model.ts'
 
 const presentation = (object: OperationalObject): PluginObjectPresentation => {
   const train = trainDataOf(object), line = lineDataOf(object), trouble = object.alerts.length > 0

@@ -1,7 +1,7 @@
 // The railway of Norway as World reads it: the published files beside the map squares the roads come from (made by Synergon's
 // apps/synergon/worlds/norway/bake/rails.ts and rail-heights.ts), read whole on first use and kept.
 import { z } from 'zod'
-import { COMPONENT_SITE } from '../../../core/external-screens.ts'
+import { COMPONENT_SITE } from '../../../../core/external-screens.ts'
 import type { GroundOf } from '../line/trip.ts'
 import { createCountryNetwork, type CountryNetwork } from './network.ts'
 import { countryRailsSchema } from './schema.ts'

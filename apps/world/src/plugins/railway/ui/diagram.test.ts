@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
-import { norway } from '../engine/country.ts'
-import { createNetwork } from '../engine/network.ts'
-import { beginRailway, createRailway } from '../engine/railway.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
+import { createNetwork } from '../../../engines/rail/laws/engine/network.ts'
+import { beginRailway, createRailway } from '../../../engines/rail/laws/engine/railway.ts'
 import { practiceLine } from '../line/practice.ts'
-import { lineView } from '../run/views.ts'
-import { layOut } from './diagram.ts'
+import { lineView } from '../../../engines/rail/laws/run/views.ts'
+import { layOut } from '../../../engines/rail/diagram/diagram.ts'
 
 const net = createNetwork(practiceLine({ loops: [{ tracks: 3, lengthM: 700 }, { tracks: 2, lengthM: 780 }, { tracks: 3, lengthM: 900 }], between: [{ lengthM: 5_000, kmh: 130, crossings: [2_500] }, { lengthM: 4_000, kmh: 130, crossings: [] }] }))
 const line = lineView(createRailway(net, norway, new Map(), beginRailway(net)))

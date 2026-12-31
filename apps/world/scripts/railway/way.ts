@@ -1,10 +1,10 @@
 // Shows the ways a train can take between two stations of a country's railway file, station by station, with the track used.
 //   bun scripts/railway/way.ts <the country's rails.json> <from> <to> [--pieces <file>]
 // The file gets the numbers of the pieces of all the ways shown, for the tool that looks up the heights along them (Synergon's bake/rail-heights.ts).
-import { type CountryNetwork } from '../../src/plugins/railway/country/network.ts'
+import { type CountryNetwork } from '../../src/engines/rail/laws/country/network.ts'
 import { readCountry } from '../../src/plugins/railway/country/read.ts'
-import { findStation } from '../../src/plugins/railway/country/stations.ts'
-import { findWays, type TrainWay } from '../../src/plugins/railway/country/way.ts'
+import { findStation } from '../../src/engines/rail/laws/country/stations.ts'
+import { findWays, type TrainWay } from '../../src/engines/rail/laws/country/way.ts'
 
 /** m to either side of a station that are looked at by hand. */
 const ROUND = 1_000

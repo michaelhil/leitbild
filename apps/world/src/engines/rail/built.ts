@@ -1,8 +1,8 @@
 // What stands on a line: its signals, sections, points and crossings, and what is known of each train at the desk, as the components
 // the engine takes into the line when it begins.
 import type { Named, Use } from '@leitbild/scenario'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import { headingAt, lonLatAt } from '../../plugins/railway/line/places.ts'
+import type { Network } from './laws/engine/network.ts'
+import { headingAt, lonLatAt } from './laws/line/places.ts'
 import type { Train } from './trains.ts'
 
 export const rounded = (x: number, places: number): number => +x.toFixed(places)

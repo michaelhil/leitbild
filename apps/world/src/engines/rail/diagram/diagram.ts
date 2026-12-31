@@ -1,7 +1,7 @@
 // The line as a dispatcher sees it, drawn from the line's own data: stations and the line between them in the order of
 // their kilometres, a row for each track of a station. Stations are drawn wide and the line between them short, so no
 // length on it means anything; which section is which does. Pure: numbers in, numbers out.
-import type { LineView } from '../run/views.ts'
+import type { LineView } from '../laws/run/views.ts'
 
 export const LOOKS = { stationW: 170, lineW: 72, edge: 24, rowH: 46, top: 58, slant: 26 } as const
 export type Point = readonly [number, number]

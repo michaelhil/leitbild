@@ -1,11 +1,11 @@
 // What a railway line and its trains say of themselves, read into the words of the railway's law.
 import type { Data, Read } from '@leitbild/scenario'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import { networkOf } from '../../plugins/railway/line/lines.ts'
-import { shapeOf } from '../../plugins/railway/line/shape.ts'
-import { faceEachOther } from '../../plugins/railway/run/automatic.ts'
-import { beginsAt } from '../../plugins/railway/run/begins.ts'
-import { LINES, trainSettingsSchema, type TrainSettings } from '../../plugins/railway/model.ts'
+import type { Network } from './laws/engine/network.ts'
+import { networkOf } from './laws/line/lines.ts'
+import { shapeOf } from './laws/line/shape.ts'
+import { faceEachOther } from './laws/run/automatic.ts'
+import { beginsAt } from './laws/run/begins.ts'
+import { LINES, trainSettingsSchema, type TrainSettings } from './laws/model.ts'
 import { type LineInUse, tripOf } from './country.ts'
 import type { RunTrain } from './run.ts'
 

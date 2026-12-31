@@ -2,7 +2,7 @@
 // a time to whoever is in the train. A seat rides and drives nothing.
 import { expect, test } from 'bun:test'
 import type { Data, Named } from '@leitbild/scenario'
-import type { SightView, TrackView } from '../../../plugins/railway/run/sight.ts'
+import type { SightView, TrackView } from '../laws/run/sight.ts'
 import { files } from './country.ts'
 import { alone, definitions, start, tripScenario, written } from './definitions.ts'
 

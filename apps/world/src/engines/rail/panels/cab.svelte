@@ -1,8 +1,8 @@
 <script lang="ts">
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
-  import type { DriverView } from '../../../plugins/railway/run/views.ts'
-  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../../../plugins/railway/ui/hand.ts'
-  import Lamps from '../../../plugins/railway/ui/Lamps.svelte'
+  import type { DriverView } from '../laws/run/views.ts'
+  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../diagram/hand.ts'
+  import Lamps from '../diagram/Lamps.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Messages from '../Messages.svelte'
 

@@ -2,11 +2,11 @@
 // tell at once. A stretch is so many tracks of the line, in the order a train runs over them, with the masts, boards, barriers, gaps,
 // bridges, tunnels and platforms on them, and the name of the track the next stretch begins with.
 import type { Data } from '@leitbild/scenario'
-import { norway } from '../../plugins/railway/engine/country.ts'
-import type { Network } from '../../plugins/railway/engine/network.ts'
-import type { Shape } from '../../plugins/railway/line/shape.ts'
-import { trackView, type TrackView } from '../../plugins/railway/run/sight.ts'
-import { toldTracks } from '../../plugins/railway/run/told-tracks.ts'
+import { norway } from './laws/engine/country.ts'
+import type { Network } from './laws/engine/network.ts'
+import type { Shape } from './laws/line/shape.ts'
+import { trackView, type TrackView } from './laws/run/sight.ts'
+import { toldTracks } from './laws/run/told-tracks.ts'
 
 /** m of track a stretch has at least, where the line has as much; so many tracks behind where a train is go with its first one. */
 const STRETCH_M = 50_000, BEHIND = 2

@@ -1,8 +1,8 @@
 <script lang="ts">
   // The lamps of a signal as they look beside a Norwegian line. Their red, yellow and green are the lamps' own colours, a
   // picture of the thing and no alert of ours; the words beside them say the same.
-  import type { Aspect, DistantAspect } from '../engine/interlocking.ts'
-  import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainLamps } from '../run/lamps.ts'
+  import type { Aspect, DistantAspect } from '../laws/engine/interlocking.ts'
+  import { DISTANT_LAMPS, DISTANT_SAYS, distantLamps, MAIN_LAMPS, MAIN_SAYS, mainLamps } from '../laws/run/lamps.ts'
   /** `small`: over a picture, where both stand in one low line. */
   const { main, distant, small = false }: { small?: boolean; main: { readonly label: string; readonly kind: 'entry' | 'exit'; readonly aspect: Aspect; readonly size: number } | null; distant: { readonly label: string; readonly aspect: DistantAspect } | null } = $props()
   /** A signal far off is drawn small and grows as the train comes nearer; never so small that its lamps cannot be told apart. */

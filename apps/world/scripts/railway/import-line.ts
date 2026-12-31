@@ -4,8 +4,8 @@
 //   bun scripts/railway/import-line.ts <map.json>
 // The query: way[railway=rail]->.r; node(w.r)->.n; (.r;); out body; .n out body;
 import { z } from 'zod'
-import { buildLine, type LineDraft } from '../../src/plugins/railway/line/build.ts'
-import { lineSchema, type Line, type Track } from '../../src/plugins/railway/line/schema.ts'
+import { buildLine, type LineDraft } from '../../src/engines/rail/laws/line/build.ts'
+import { lineSchema, type Line, type Track } from '../../src/engines/rail/laws/line/schema.ts'
 import { sarpsborgHalden } from './sarpsborg-halden.ts'
 
 /** A piece of track between two nodes of the map, by the way it takes through a third where there are several. */
@@ -139,7 +139,7 @@ if (import.meta.main) {
   const file = process.argv[2]
   if (file === undefined) throw new Error('Say which file holds the map: bun scripts/railway/import-line.ts <map.json>')
   const line = lineFrom(mapSchema.parse(await Bun.file(file).json()), sarpsborgHalden)
-  await Bun.write(new URL('../../src/plugins/railway/line/sarpsborg-halden.json', import.meta.url), written(line))
+  await Bun.write(new URL('../../src/engines/rail/laws/line/sarpsborg-halden.json', import.meta.url), written(line))
   for (const t of line.tracks) console.log(`${t.id.padEnd(20)} km ${t.km.toFixed(3)}  ${t.lengthM} m  ${t.speeds.map(([at, kmh]) => `${kmh}@${Math.round(at)}`).join(' ')}`)
   for (const c of line.crossings) console.log(`${c.label}: ${c.track} ${c.at} m`)
   for (const s of line.signals) console.log(`${s.label} ${s.kind} ${s.direction} ${s.track} ${Math.round(s.at)}`)

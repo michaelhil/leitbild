@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
-import { norway } from '../engine/country.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
 import { kinds, regional } from '../engine/random-run.ts'
-import { beginRailway, createRailway } from '../engine/railway.ts'
-import { networkOf } from '../line/lines.ts'
-import { shapeOf } from '../line/shape.ts'
-import { sightView, trackView } from './sight.ts'
+import { beginRailway, createRailway } from '../../../engines/rail/laws/engine/railway.ts'
+import { networkOf } from '../../../engines/rail/laws/line/lines.ts'
+import { shapeOf } from '../../../engines/rail/laws/line/shape.ts'
+import { sightView, trackView } from '../../../engines/rail/laws/run/sight.ts'
 
 const net = networkOf('sarpsborg-halden'), shape = shapeOf('sarpsborg-halden')
 const begin = () => {

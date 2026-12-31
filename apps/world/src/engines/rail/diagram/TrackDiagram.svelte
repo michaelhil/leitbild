@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { DispatcherView, LineView } from '../run/views.ts'
+  import type { DispatcherView, LineView } from '../laws/run/views.ts'
   import { layOut, pathText } from './diagram.ts'
 
   const { line, view, mine, begin, section, onSignal, onSection }: {

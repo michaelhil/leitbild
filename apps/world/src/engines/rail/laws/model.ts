@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { AdapterId, OperationalObject } from '../../core/model/index.ts'
+import type { AdapterId, OperationalObject } from '../../../core/model/index.ts'
 import type { TrainKind } from './engine/country.ts'
 import { directionSchema } from './line/schema.ts'
 
