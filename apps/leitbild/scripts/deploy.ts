@@ -3,7 +3,7 @@
 import { chmod, copyFile, lstat, mkdir, mkdtemp, readlink, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, posix, relative, resolve } from 'node:path'
-import { validateKnowledgeSources } from '@leitbild/knowledge/publish'
+import { openedSince, validateKnowledgeSources } from '@leitbild/knowledge/publish'
 import { cleanRevision, knowledgeRepositoryPath, withPreparedPlatform } from '../../../scripts/prepare-platform.ts'
 import type { KnowledgeSnapshot } from '@leitbild/knowledge'
 import { unnamed } from '../../../scripts/commit-names.ts'
@@ -438,6 +438,24 @@ const observeActiveRelease = async (baseCommit: string, install: boolean, releas
   return { releaseId: active.releaseId, knowledgeRevision: active.knowledgeRevision }
 }
 
+/** The wiki that the live site serves, as anybody may read it: a dry run goes over no login. */
+const publicKnowledgeRevision = async (): Promise<string> => {
+  const answer = await fetch(new URL('/api/knowledge/index', PUBLIC_HEALTH_URL), { signal: AbortSignal.timeout(20_000) })
+  if (!answer.ok) throw new Error(`the live site answered ${answer.status}`)
+  const { revision } = await answer.json() as { readonly revision?: string }
+  if (!/^[a-f0-9]{40}$/.test(revision ?? '')) throw new Error('the live site says no revision of its wiki')
+  return revision!
+}
+/** What the owner is to know before the yes: what a release opens to everybody stays known, also when it is closed again. */
+export const openedInWords = (opened: Awaited<ReturnType<typeof openedSince>>): string => {
+  const list = (was: (typeof opened)[number]['was'], words: string): string[] => {
+    const paths = opened.filter(page => page.was === was).map(({ path }) => `  ${path}`)
+    return paths.length === 0 ? [] : [`${words} (${paths.length}):`, ...paths]
+  }
+  return opened.length === 0 ? 'This release opens no page of the wiki to everybody that was not open before'
+    : [...list('closed', 'CLOSED UNTIL NOW, and open to everybody with this release'), ...list('not there', 'New pages of the wiki, open to everybody')].join('\n')
+}
+
 const main = async (): Promise<void> => {
   const options = parseDeployArgs(process.argv.slice(2))
   if (Bun.version !== REQUIRED_BUN_VERSION) throw new Error(`Bun ${REQUIRED_BUN_VERSION} required; found ${Bun.version}`)
@@ -457,6 +475,10 @@ const main = async (): Promise<void> => {
         throw new Error(`Active knowledge ${activeRelease.knowledgeRevision} is not an ancestor of the candidate`, { cause: error })
       })
     }
+    // A first installation has nothing to compare with. A dry run says so where the live site does not answer, and goes on.
+    if (activeRelease !== null) console.log(openedInWords(await openedSince(knowledgeRoot, activeRelease.knowledgeRevision, knowledge)))
+    else if (options.dryRun) console.log(await publicKnowledgeRevision().then(async live => openedInWords(await openedSince(knowledgeRoot, live, knowledge)))
+      .catch(error => `NOT KNOWN which pages of the wiki this release opens to everybody: ${error instanceof Error ? error.message : String(error)}`))
     await publicSourceRefs(WORKSPACE_ROOT, PUBLIC_CODE_REPOSITORY, revision)
     return await createArtifact(root, revision, branch, knowledge)
   })

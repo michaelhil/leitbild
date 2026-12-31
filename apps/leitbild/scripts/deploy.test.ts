@@ -14,6 +14,7 @@ import {
   referencedInspectionEntries,
   artifactTarArguments,
   releaseActivation,
+  openedInWords,
   parseDeployArgs,
   remoteInput,
   unixProgram,
@@ -181,6 +182,13 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   const cut = Bun.spawn([bash, '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
   expect(await new Response(cut.stdout).text()).toBe('')
   expect(await cut.exited).not.toBe(0)
+})
+
+test('a release names the pages of the wiki that it opens to everybody, those that were closed first', () => {
+  expect(openedInWords([])).toBe('This release opens no page of the wiki to everybody that was not open before')
+  expect(openedInWords([{ path: 'a/new.md', was: 'not there' }, { path: 'b/plan.md', was: 'closed' }])).toBe([
+    'CLOSED UNTIL NOW, and open to everybody with this release (1):', '  b/plan.md', 'New pages of the wiki, open to everybody (1):', '  a/new.md',
+  ].join('\n'))
 })
 
 test('the login that can only release goes without --install, and its script takes no file of Caddy', async () => {
