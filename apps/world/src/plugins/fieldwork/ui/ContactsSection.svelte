@@ -1,7 +1,7 @@
 <script lang="ts">
   import { fieldworkColors } from '../colors.ts'
   import { svgImageSource } from './fieldwork-client.ts'
-  import { contactIcon } from '../text.ts'
+  import { contactIcon } from '../../../engines/dispatch/laws/text.ts'
   import type { ContactRowView } from './presenters.ts'
   import type { ClickedObject } from './selection.ts'
 

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
-import type { RoutePort } from './movement.ts'
+import type { RoutePort } from '../../../engines/dispatch/laws/engine/movement.ts'
 import { advance, at, controller, emptyState, low, newTask, newUnit, run, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { advanceEngine, executeIntent } from './engine.ts'
-import type { EngineState, Transition } from './model.ts'
-import { nextBoundaryMs } from './reflexes.ts'
+import { advanceEngine, executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import type { EngineState, Transition } from '../../../engines/dispatch/laws/engine/model.ts'
+import { nextBoundaryMs } from '../../../engines/dispatch/laws/engine/reflexes.ts'
 
 /** A test router that can be taken offline; it counts every route asked of it. */
 const switchableRouter = () => {

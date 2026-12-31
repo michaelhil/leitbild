@@ -1,4 +1,4 @@
-import type { AdapterId } from '../../core/model/index.ts'
+import type { AdapterId } from '../../../core/model/index.ts'
 
 /** The plugin id every Fieldwork object carries, the local runtime's id and the adapter id its objects' provenance names. */
 export const fieldworkPluginId = 'fieldwork'

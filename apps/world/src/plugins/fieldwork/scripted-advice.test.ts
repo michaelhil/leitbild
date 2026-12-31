@@ -1,12 +1,12 @@
 import type { Settings } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { fieldworkCommandIds, fieldworkQueryIds } from './capabilities.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { advance, at, config, configOf, engineScene, newTask, run, start, taskOf } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, operator, taskItem, unitItem } from './fixtures/scene-harness.ts'
-import { emptyEngineState } from './engine/model.ts'
-import { fieldworkRuntimeId } from './ids.ts'
-import type { Situation } from './situation/schema.ts'
+import { emptyEngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { fieldworkRuntimeId } from '../../engines/dispatch/laws/ids.ts'
+import type { Situation } from '../../engines/dispatch/laws/situation/schema.ts'
 
 /**
  * `scriptedAdvice`, a condition of the scene, with `advice` on a kind of

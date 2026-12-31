@@ -1,4 +1,4 @@
-import { routeDistanceMeters } from '../../../core/model/index.ts'
+import { routeDistanceMeters } from '../../../../core/model/index.ts'
 import { capabilityOf, hasCapability, type CapabilityWords } from '../unit-capabilities.ts'
 import { standingOrderBy } from '../ids.ts'
 import { wordFor } from '../lexicon.ts'

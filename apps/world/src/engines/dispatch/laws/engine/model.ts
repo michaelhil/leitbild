@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { commandIdSchema, geoJsonLineStringSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint, type RouteImpact } from '../../../core/model/index.ts'
+import { commandIdSchema, geoJsonLineStringSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint, type RouteImpact } from '../../../../core/model/index.ts'
 import { configIdSchema, roeModes, sideIdSchema, type FieldworkConfig, type LoadClass, type Priority, type TaskTemplate, type UnitType } from '../config-schema.ts'
 import { validateFieldworkConfig } from '../config-validation.ts'
 import { unitPhases } from '../lexicon.ts'

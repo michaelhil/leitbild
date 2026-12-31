@@ -1,6 +1,6 @@
 import type { GeoJsonPoint } from '../../../core/model/index.ts'
-import type { Stop, UnitOrderInput } from '../order-schema.ts'
-import type { SituationUnit, UnitOptions } from '../situation/schema.ts'
+import type { Stop, UnitOrderInput } from '../../../engines/dispatch/laws/order-schema.ts'
+import type { SituationUnit, UnitOptions } from '../../../engines/dispatch/laws/situation/schema.ts'
 import { dispatchWords } from './dispatch-words.ts'
 
 /** Opening an asset selects it for dispatch; only a subsequent target selection may issue an order. */

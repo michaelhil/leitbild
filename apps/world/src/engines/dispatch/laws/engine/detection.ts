@@ -1,4 +1,4 @@
-import { routeDistanceMeters, type GeoJsonPoint } from '../../../core/model/index.ts'
+import { routeDistanceMeters, type GeoJsonPoint } from '../../../../core/model/index.ts'
 import { capabilityOf, hasCapability, type CapabilityWords } from '../unit-capabilities.ts'
 import { trackId, type TrackRecord, type TrackTier, type UnitCombat } from './combat-model.ts'
 import type { Draft } from './draft.ts'

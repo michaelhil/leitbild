@@ -1,4 +1,4 @@
-import type { RouteImpact } from '../../../core/model/index.ts'
+import type { RouteImpact } from '../../../../core/model/index.ts'
 import { standingOrderBy } from '../ids.ts'
 import { refusalCode } from '../refusal.ts'
 import { planChainNext, planStopRemove, skipHead } from './chain.ts'

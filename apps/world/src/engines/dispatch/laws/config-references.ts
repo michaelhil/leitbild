@@ -1,4 +1,4 @@
-import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
+import { isMapSymbol } from '../../../core/map-symbols/catalog.ts'
 import { configIssue, listItem, repeatedValues, undeclaredValues, type ConfigCheck, type ConfigIssue, type ConfigPath } from './config-issues.ts'
 import type { FieldworkConfig, TaskTemplate, UnitType } from './config-schema.ts'
 

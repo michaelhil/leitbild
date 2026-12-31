@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { commandIdSchema, idSchema } from '../../core/model/index.ts'
+import { commandIdSchema, idSchema } from '../../../core/model/index.ts'
 import { maxHeldSteps, maxSteps, stepStates, stepTargetSchema } from './steps.ts'
 
 /**

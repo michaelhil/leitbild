@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema } from '../../core/model/ids.ts'
+import { idSchema } from '../../../core/model/ids.ts'
 import { lexiconSchema, unitLexiconSchema } from './lexicon.ts'
 import { maxOrderUnits } from './order-schema.ts'
 

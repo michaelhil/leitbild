@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema, type GeoJsonPoint } from '../../../core/model/index.ts'
+import { idSchema, type GeoJsonPoint } from '../../../../core/model/index.ts'
 import { sideIdSchema, type UnitType } from '../config-schema.ts'
 import { wordFor, type Lexicon } from '../lexicon.ts'
 import type { UnitRecord } from './model.ts'

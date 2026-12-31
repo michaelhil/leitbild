@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { geoPointFromLonLat, idSchema, type GeoJsonLineString, type GeoJsonPoint, type OperationalObject } from '../../core/model/index.ts'
 import type { PluginMapFeature, PluginMapFeatureQuery } from '../../core/plugins/protocol.ts'
-import { fieldworkPluginId } from './ids.ts'
-import { planExpectationSchema } from './order-schema.ts'
-import { ordersSchema, type Step } from './steps.ts'
+import { fieldworkPluginId } from '../../engines/dispatch/laws/ids.ts'
+import { planExpectationSchema } from '../../engines/dispatch/laws/order-schema.ts'
+import { ordersSchema, type Step } from '../../engines/dispatch/laws/steps.ts'
 
 /**
  * The planned path of each unit's job chain, read from the objects in the

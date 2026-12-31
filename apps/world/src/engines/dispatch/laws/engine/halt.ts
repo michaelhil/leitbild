@@ -1,4 +1,4 @@
-import { routeDistanceMeters } from '../../../core/model/index.ts'
+import { routeDistanceMeters } from '../../../../core/model/index.ts'
 import { handLostBy } from '../ids.ts'
 import { putUnit, setMotion, unitIn } from './draft.ts'
 import { actionBy, immobile, notInPicture, refused } from './intent-support.ts'

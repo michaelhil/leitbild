@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { advance, at, emptyState, first, low, middle, newTask, newUnit, refusalOf, run, runAll, second, send, start, taskOf, templates, third, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { needsFrom, roleViewOf, taskPriorityOf } from './coverage.ts'
-import type { EngineState } from './model.ts'
-import { isFree } from './rules.ts'
+import { needsFrom, roleViewOf, taskPriorityOf } from '../../../engines/dispatch/laws/engine/coverage.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { isFree } from '../../../engines/dispatch/laws/engine/rules.ts'
 
 const far = (index: number) => at(0.05 * (index + 1), 0.02)
 

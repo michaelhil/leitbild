@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { fieldworkConfigSchema } from '../config-validation.ts'
+import { fieldworkConfigSchema } from '../../../engines/dispatch/laws/config-validation.ts'
 import { advance, append, at, config, configOf, emptyState, engineScene, newTask, newUnit, refusalOf, run, runAll, send, start, taskOf, templates, types, unitOf } from '../fixtures/engine-harness.ts'
 import { engineSceneWith, openScene, taskItem, unitItem, lonLat } from '../fixtures/scene-harness.ts'
 import { fieldworkCommandIds, fieldworkQueryIds } from '../capabilities.ts'
-import type { Situation, UnitOptions } from '../situation/schema.ts'
-import { freeInS } from './estimates.ts'
-import { emptyEngineState, type EngineState } from './model.ts'
-import { isStandingBy } from './rules.ts'
+import type { Situation, UnitOptions } from '../../../engines/dispatch/laws/situation/schema.ts'
+import { freeInS } from '../../../engines/dispatch/laws/engine/estimates.ts'
+import { emptyEngineState, type EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { isStandingBy } from '../../../engines/dispatch/laws/engine/rules.ts'
 
 /**
  * `extra-units`, a setting of a kind of call: units the call does not need

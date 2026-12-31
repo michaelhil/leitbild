@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { commandIdSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint } from '../../core/model/index.ts'
+import { commandIdSchema, geoJsonPointSchema, idSchema, type GeoJsonPoint } from '../../../core/model/index.ts'
 
 /**
  * Plans: every unit holds an ordered list of steps (the stops of its plan)

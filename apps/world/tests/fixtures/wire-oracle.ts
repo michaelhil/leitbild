@@ -36,8 +36,8 @@ import {
 import { applySceneEventBatchMessage } from '../../src/ui/scene-events.ts'
 import { configureActiveWorkspace } from '../../src/ui/workspace-context.ts'
 import { fieldworkQueryIds } from '../../src/plugins/fieldwork/capabilities.ts'
-import type { RecommendAnswer as Recommendation } from '../../src/plugins/fieldwork/recommendation-schema.ts'
-import type { Situation } from '../../src/plugins/fieldwork/situation/schema.ts'
+import type { RecommendAnswer as Recommendation } from '../../src/engines/dispatch/laws/recommendation-schema.ts'
+import type { Situation } from '../../src/engines/dispatch/laws/situation/schema.ts'
 import { createRoleSceneWorkspaces } from './role-scenes.ts'
 import { waitForCondition } from '../helpers.ts'
 

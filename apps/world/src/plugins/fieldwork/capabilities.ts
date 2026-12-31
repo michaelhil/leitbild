@@ -4,13 +4,13 @@ import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
 import { queuedPlanRoutesId, queuedPlanRoutesInputSchema } from './chain-path.ts'
-import { configurationOutputSchema } from './config-schema.ts'
-import { intentFields } from './engine/intents.ts'
-import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from './order-schema.ts'
+import { configurationOutputSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { intentFields } from '../../engines/dispatch/laws/engine/intents.ts'
+import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from '../../engines/dispatch/laws/order-schema.ts'
 import { outcomesSchema } from './outcomes.ts'
 import { fieldworkPlanningCapability } from './planning-source.ts'
-import { recommendAnswerSchema } from './recommendation-schema.ts'
-import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './situation/schema.ts'
+import { recommendAnswerSchema } from '../../engines/dispatch/laws/recommendation-schema.ts'
+import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from '../../engines/dispatch/laws/situation/schema.ts'
 
 /**
  * The Fieldwork Capabilities: eight queries and sixteen commands. Commands are

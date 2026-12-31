@@ -2,10 +2,10 @@
 // only tells. Where the needs of calls are hidden it tells nothing that would say them. The same is worked out for every open call, so
 // that a desk reads it and need not ask.
 import type { Data, Named, Refusal } from '@leitbild/scenario'
-import { proposePackage, recommend } from '../../plugins/fieldwork/recommend.ts'
-import { openViewer } from '../../plugins/fieldwork/viewer.ts'
-import { isFree } from '../../plugins/fieldwork/engine/rules.ts'
-import type { Eta } from '../../plugins/fieldwork/recommendation-schema.ts'
+import { proposePackage, recommend } from './laws/recommend.ts'
+import { openViewer } from './laws/viewer.ts'
+import { isFree } from './laws/engine/rules.ts'
+import type { Eta } from './laws/recommendation-schema.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { no, refusedBy } from './orders.ts'
 import { type Advised, idOf, nameOf, type Run, whyOf } from './run.ts'

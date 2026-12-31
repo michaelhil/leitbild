@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { fieldworkCommandIds, fieldworkQueryIds } from './capabilities.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { config, configOf, engineScene } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
-import type { Situation, UnitOptions } from './situation/schema.ts'
+import type { Situation, UnitOptions } from '../../engines/dispatch/laws/situation/schema.ts'
 import { fieldworkPluginView } from './ui-plugin.ts'
 
 /**

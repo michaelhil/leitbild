@@ -1,4 +1,4 @@
-import { capabilityRejection } from '../../simulation/capability-rejection.ts'
+import { capabilityRejection } from '../../../simulation/capability-rejection.ts'
 import type { Eta, RecommendAnswer } from './recommendation-schema.ts'
 import { asAssigned, assignedTo, contributionOf, coverageOf, freeToHelp, loadAllocation, needsFrom, roleViewFor, type RoleView } from './engine/coverage.ts'
 import { countedWithPlanned, plannedStops } from './engine/planned.ts'

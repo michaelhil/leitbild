@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test'
 import { fieldworkQueryIds } from './capabilities.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
 import { config, configOf, engineScene } from './fixtures/engine-harness.ts'
 import { engineSceneWith, lonLat, openScene, unitItem } from './fixtures/scene-harness.ts'
-import type { Situation } from './situation/schema.ts'
+import type { Situation } from '../../engines/dispatch/laws/situation/schema.ts'
 
 /** `placeSets`, a condition of the scene: the sets of the special places that Ride along shows in its 3D view. */
 

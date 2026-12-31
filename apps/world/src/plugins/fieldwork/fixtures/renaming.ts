@@ -1,7 +1,7 @@
 import { sceneCast } from '../../../core/scenes/compile.ts'
 import { formGiven } from '../../../core/scenes/components.ts'
 import type { StoredScene } from '../../../core/scenes/stored.ts'
-import { fieldworkPluginId } from '../ids.ts'
+import { fieldworkPluginId } from '../../../engines/dispatch/laws/ids.ts'
 import { dispatchPlugins } from './engine-harness.ts'
 
 /**

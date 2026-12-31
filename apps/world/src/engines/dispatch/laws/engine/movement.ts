@@ -1,5 +1,5 @@
-import { geoPointFromLonLat, routeDistanceMeters, type GeoJsonLineString, type GeoJsonPoint, type RouteImpact } from '../../../core/model/index.ts'
-import type { RoutingAdapter } from '../../../routing/protocol.ts'
+import { geoPointFromLonLat, routeDistanceMeters, type GeoJsonLineString, type GeoJsonPoint, type RouteImpact } from '../../../../core/model/index.ts'
+import type { RoutingAdapter } from '../../../../routing/protocol.ts'
 import type { Mobility } from '../unit-capabilities.ts'
 import { refusal } from '../refusal.ts'
 import { legSchema, type Leg, type UnitMotion, type UnitRecord } from './model.ts'

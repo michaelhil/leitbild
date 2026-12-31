@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema } from '../../core/model/index.ts'
+import { idSchema } from '../../../core/model/index.ts'
 import { configIdSchema } from './config-schema.ts'
 import { unitOrderInputSchema } from './order-schema.ts'
 

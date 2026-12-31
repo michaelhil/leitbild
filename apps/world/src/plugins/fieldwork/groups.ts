@@ -1,7 +1,7 @@
 import type { SceneRole } from '../../core/model/index.ts'
 import type { PluginSceneRolesContext } from '../../core/plugins/protocol.ts'
-import { fieldworkConfigShapeSchema, type Group } from './config-schema.ts'
-import { groupRoleId } from './ids.ts'
+import { fieldworkConfigShapeSchema, type Group } from '../../engines/dispatch/laws/config-schema.ts'
+import { groupRoleId } from '../../engines/dispatch/laws/ids.ts'
 
 /**
  * Groups as roles, in sided scenes only. In a scene with sides each

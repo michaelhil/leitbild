@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { commandIdSchema, idSchema } from '../../../core/model/index.ts'
+import { commandIdSchema, idSchema } from '../../../../core/model/index.ts'
 import { configIdSchema } from '../config-schema.ts'
 import { unitPhases } from '../lexicon.ts'
 import { planExpectationSchema, stopSchema, unitOrderInputSchema } from '../order-schema.ts'

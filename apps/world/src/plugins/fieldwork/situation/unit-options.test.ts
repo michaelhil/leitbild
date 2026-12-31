@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../../routing/direct-adapter.ts'
 import { advance, append, arrivalAt, at, controller, emptyState, first, newTask, newUnit, refusalOf, run, runAll, send, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import type { EngineState } from '../engine/model.ts'
-import { openViewer } from '../viewer.ts'
-import { unitOptionsSchema } from './schema.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { openViewer } from '../../../engines/dispatch/laws/viewer.ts'
+import { unitOptionsSchema } from '../../../engines/dispatch/laws/situation/schema.ts'
 import { readUnitOptions } from './unit-options.ts'
 
 /**

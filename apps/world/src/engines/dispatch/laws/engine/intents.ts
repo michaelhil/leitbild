@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { idSchema, type CommandId, type GeoJsonPoint } from '../../../core/model/index.ts'
+import { idSchema, type CommandId, type GeoJsonPoint } from '../../../../core/model/index.ts'
 import { configIdSchema, roeModes, sideIdSchema } from '../config-schema.ts'
 import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from '../order-schema.ts'
 import type { Draft } from './draft.ts'

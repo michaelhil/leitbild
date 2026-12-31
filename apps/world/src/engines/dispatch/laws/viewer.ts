@@ -1,5 +1,5 @@
-import type { RoleSees, SceneViewer, SceneRole } from '../../core/model/index.ts'
-import type { CommandOrigin } from '../../simulation/protocol.ts'
+import type { RoleSees, SceneViewer, SceneRole } from '../../../core/model/index.ts'
+import type { CommandOrigin } from '../../../simulation/protocol.ts'
 import { aiByPrefix } from './ids.ts'
 import { commandsEveryUnit, type EngineActor } from './engine/intents.ts'
 import { notInPicture, refused, type Refused } from './engine/intent-support.ts'

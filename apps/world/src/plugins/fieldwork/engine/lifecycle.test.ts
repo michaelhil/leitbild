@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { meters, routeDistanceMeters, type IsoTimestamp, type RouteImpact } from '../../../core/model/index.ts'
-import type { RoutePort } from './movement.ts'
+import type { RoutePort } from '../../../engines/dispatch/laws/engine/movement.ts'
 import { advance, arrivalAt, at, config, controller, emptyState, low, middle, newTask, newUnit, pointOf, ports, refusalOf, run, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { advanceEngine, commitIntent, executeIntent, planIntent, prepareLegs, setRouteImpacts } from './engine.ts'
-import type { EngineState } from './model.ts'
+import { advanceEngine, commitIntent, executeIntent, planIntent, prepareLegs, setRouteImpacts } from '../../../engines/dispatch/laws/engine/engine.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
 import { engineObjects, readEngineState, runtimeStateOf, unitObject } from './objects.ts'
 
 const stampAt = new Date(start).toISOString() as IsoTimestamp

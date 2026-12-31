@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test'
 import type { z } from 'zod'
 import { commandIdSchema } from '../../../core/model/index.ts'
 import { capabilityJsonSchema } from '../../../simulation/capabilities.ts'
-import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from '../order-schema.ts'
-import { recommendAnswerSchema } from '../recommendation-schema.ts'
-import { refusal, refusalCode } from '../refusal.ts'
-import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from './schema.ts'
+import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema } from '../../../engines/dispatch/laws/order-schema.ts'
+import { recommendAnswerSchema } from '../../../engines/dispatch/laws/recommendation-schema.ts'
+import { refusal, refusalCode } from '../../../engines/dispatch/laws/refusal.ts'
+import { situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema } from '../../../engines/dispatch/laws/situation/schema.ts'
 
 /** Through JSON and back: what a Capability answers is what the browser and agents read. */
 const roundTrip = <S extends z.ZodType>(schema: S, value: unknown): z.output<S> => schema.parse(JSON.parse(JSON.stringify(schema.parse(value))))

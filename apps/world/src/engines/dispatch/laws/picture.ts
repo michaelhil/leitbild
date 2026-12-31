@@ -1,4 +1,4 @@
-import type { RoleClass, RoleSees } from '../../core/model/index.ts'
+import type { RoleClass, RoleSees } from '../../../core/model/index.ts'
 import type { TaskTemplate, UnitType } from './config-schema.ts'
 import { groupOfRoleId } from './ids.ts'
 import { capabilityOf } from './unit-capabilities.ts'

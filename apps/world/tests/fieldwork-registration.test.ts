@@ -9,7 +9,7 @@ import { fieldworkCommandIds, fieldworkQueryIds } from '../src/plugins/fieldwork
 import { low, templates, types } from '../src/plugins/fieldwork/fixtures/engine-harness.ts'
 import { groupScene, groups } from '../src/plugins/fieldwork/fixtures/groups-scene.ts'
 import { engineSceneWith, lonLat, taskItem, unitItem } from '../src/plugins/fieldwork/fixtures/scene-harness.ts'
-import { fieldworkPluginId, fieldworkRuntimeId } from '../src/plugins/fieldwork/ids.ts'
+import { fieldworkPluginId, fieldworkRuntimeId } from '../src/engines/dispatch/laws/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
 import { createRoleSceneWorkspaces, roleScenePlugins } from './fixtures/role-scenes.ts'
 import { sceneWith } from './fixtures/scene.ts'

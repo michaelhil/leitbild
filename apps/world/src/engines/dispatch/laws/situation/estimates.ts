@@ -1,4 +1,4 @@
-import { routeDistanceMeters, type GeoJsonPoint } from '../../../core/model/index.ts'
+import { routeDistanceMeters, type GeoJsonPoint } from '../../../../core/model/index.ts'
 import { refusal } from '../refusal.ts'
 import type { Eta } from '../recommendation-schema.ts'
 import type { Step, StepTarget } from '../steps.ts'

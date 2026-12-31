@@ -1,4 +1,4 @@
-import type { GeoJsonPoint } from '../../../core/model/index.ts'
+import type { GeoJsonPoint } from '../../../../core/model/index.ts'
 import { skipSteps } from './chain-steps.ts'
 import { engagementFieldsAtCreate, isTrackId } from './combat-model.ts'
 import { coverageOf, taskPriorityOf } from './coverage.ts'

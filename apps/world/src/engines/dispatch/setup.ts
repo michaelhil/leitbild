@@ -1,9 +1,9 @@
-// What the components of a scenario say, as the configuration today's law of dispatch reads (plugins/fieldwork): its types of units, its
+// What the components of a scenario say, as the configuration today's law of dispatch reads (the folder laws): its types of units, its
 // templates of calls, its sides. Pure: components in, a configuration and the units and calls that are there out, or why it cannot be.
 import type { Data, Named, Read, ReadComponent } from '@leitbild/scenario'
 import { geoPointFromLonLat, type GeoJsonPoint } from '../../core/model/index.ts'
-import type { FieldworkConfig, TaskTemplate, UnitProperty, UnitType } from '../../plugins/fieldwork/config-schema.ts'
-import type { PropertyValue } from '../../plugins/fieldwork/engine/model.ts'
+import type { FieldworkConfig, TaskTemplate, UnitProperty, UnitType } from './laws/config-schema.ts'
+import type { PropertyValue } from './laws/engine/model.ts'
 
 export const UNIT = 'dispatch/unit', CALL = 'dispatch/call', SIDE = 'dispatch/side', CALLS = 'dispatch/calls', CONTACTS = 'dispatch/contacts'
 

@@ -1,4 +1,4 @@
-import { routeDistanceMeters, type GeoJsonPoint } from '../../../core/model/index.ts'
+import { routeDistanceMeters, type GeoJsonPoint } from '../../../../core/model/index.ts'
 import { deliversByOrder, loadAfter } from './chain.ts'
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './model.ts'
 import { isDestroyed, isSite, linksToSite } from './rules.ts'

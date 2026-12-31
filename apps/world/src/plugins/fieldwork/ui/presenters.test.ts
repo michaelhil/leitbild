@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../../../core/model/index.ts'
 import { assertMapTargeting, mapTargetingMaxTags } from '../../../ui/surface-panel-interaction.ts'
-import { fieldworkPluginId } from '../ids.ts'
-import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
-import { situationSchema, unitOptionsSchema, type Situation, type SituationUnit, type UnitOptions } from '../situation/schema.ts'
+import { fieldworkPluginId } from '../../../engines/dispatch/laws/ids.ts'
+import { recommendAnswerSchema, type RecommendAnswer } from '../../../engines/dispatch/laws/recommendation-schema.ts'
+import { situationSchema, unitOptionsSchema, type Situation, type SituationUnit, type UnitOptions } from '../../../engines/dispatch/laws/situation/schema.ts'
 import {
   callCard,
   cardFor,
