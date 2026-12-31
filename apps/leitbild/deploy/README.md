@@ -52,7 +52,7 @@ The front page leads to the earlier demos until the owner says otherwise. `NEW_F
 
 Signing in is off until the owner says otherwise. To switch it on: the two lines `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
 `host.env`, which stays 0600, and a restart of `leitbild-host`. At Google the address to come back to is
-`https://<the site>/letting-in/back/google`, exactly so. Then look at `/scenarios/?account`: where something is wrong with it, that page
+`https://<the site>/letting-in/back/google`, exactly so. Then press "Sign in" at the top of the list: where something is wrong with it, that page
 and the log of the Host say so, and visitors come as before. To switch it off: take the lines out and restart. Whoever signed in stays so
 until they sign out. The people lie in `/var/lib/leitbild/host/people.sqlite`, a copy of each day in `copies/` beside it, on the same
 disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a copy back.
