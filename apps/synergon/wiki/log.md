@@ -5183,3 +5183,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **What:** the page of every driven machine draws a coarser picture where fewer than 28 a second come, and a plainer yard where no graphics card draws. A line says so, its button gives the full picture,
   and the same choice stands in the panel ([how finely the driving page draws](50-implementation/driving-picture.md)). The golf cart's grass and path read their tiles fewer times without a card.
 - **Files:** new `viewer/src/drive-pace.ts` with its test; `drive-stage.ts`, `component-run.ts`, `component-drive.ts`, `drive-look.ts`, `drive-course.ts`, `drive.css` in `viewer/src`; `tools/component-drive-check.ts` looks that the line covers nothing.
+
+## 2026-12-31 — The panel's row on the picture is there from the start
+
+- **Why:** the row "Where the picture is slow" came into the panel only once the 3D stage stood. The whole check of 4de480149 failed at "component links" by it: that test compares the panel by address and by click,
+  and met it now with the row and now without.
+- **What:** the choice and its row are a file of their own (`viewer/src/drive-picture.ts`), made with the panel; the stage listens to it. The row's place moved from `drive.css` to `component.css`, which is there first.
