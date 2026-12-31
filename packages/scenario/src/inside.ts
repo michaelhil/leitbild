@@ -61,8 +61,8 @@ export type Inside = {
   readonly openLooks: Set<OpenLook>
   readonly openRequests: Map<string, OpenRequest>
   /** How a role was lost since open looks were last told, by role and agent: who sent `leave`, and from which role; or after how many
-   *  seconds in which nothing came. */
-  readonly lost: Map<string, { readonly by: string; readonly from?: string } | { readonly after: number }>
+   *  seconds in which nothing came; or because its right to it ended. */
+  readonly lost: Map<string, { readonly by: string; readonly from?: string } | { readonly after: number } | { readonly may: true }>
   /** While engines compute, or one carries out an action, the copy is as it was before. `looks`: called when that begins (92). */
   isComputing: boolean
   looks?: () => void

@@ -130,8 +130,11 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
 
   // A definition with its number is never written again (8), so it is asked for once.
   const known = new Map<string, Promise<Definition | undefined>>()
+  /** The session this page is in. */
+  let through: string | undefined
   const readDefinition = async (name: string): Promise<Definition | undefined> => {
-    const answer = await send({ do: 'look at definitions', name })
+    // What somebody kept for fewer is seen through the session it is in.
+    const answer = await send({ do: 'look at definitions', name, ...(through !== undefined && name.startsWith('agent/') ? { session: through } : {}) })
     if (!answer.done) { if (answer.because === 'server') known.delete(name); return undefined }
     const said = answer.seen as Definition | readonly unknown[] | undefined
     if (said === undefined || Array.isArray(said) || !('form' in said)) return undefined
@@ -158,6 +161,8 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
   const wake = (): void => { if (resting === undefined) return; resting = undefined, turns += 1; for (const each of watching) each.wakes() }
 
   const session = (name: string): InSession => {
+    // What was refused before may be seen from in there.
+    if (through !== name) through = name, known.clear()
     let last: Promise<unknown> = Promise.resolve()
 
     const watch: InSession['watch'] = async (from, told, component, undone) => {

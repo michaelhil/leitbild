@@ -8,7 +8,8 @@
 import { type ProofKeys, type Proven, type Refused, makeProof, readProof } from '@leitbild/scenario'
 
 const DAY = 24 * 60 * 60 * 1000
-const HOLDS = DAY, COMES_BACK = 30 * DAY
+/** How long such a proof holds, and for how long after it was made a page is given the next one with it: in milliseconds. */
+export const HOLDS = DAY, COMES_BACK = 30 * DAY
 export type Held = 'page' | 'frame'
 
 export const makeHeld = async (agent: Proven, held: Held, now: number, signing: CryptoKey): Promise<{ readonly until: number; readonly proof: string }> => {

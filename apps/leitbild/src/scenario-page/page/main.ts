@@ -1,4 +1,4 @@
-// The page of the scenarios. Its address says what it shows (address.ts): the list, one scenario, one session, or the guide.
+// The page of the scenarios. Its address says what it shows (address.ts): the list, one scenario, one session, all that is one's own, the limits, or the guide.
 import { mount } from 'svelte'
 import { AWAY, AWAY_WITH_NONE, askingWith, letIn, ofThisProgram, pageIn, untilAnswered } from '@leitbild/view'
 import { readAddress, themeIn } from './address.ts'

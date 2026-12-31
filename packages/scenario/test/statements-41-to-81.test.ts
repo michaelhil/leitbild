@@ -1,6 +1,6 @@
 // The model, statement by statement: 41 to 81, role and session. The number of a statement begins the title of its test.
 import { expect, test } from 'bun:test'
-import { type Data, type Done, type Named, type Use, checkDefinition, definitionsInMemory } from '../src/index.ts'
+import { type Data, type Done, type Has, type Named, type Use, checkDefinition, definitionsInMemory } from '../src/index.ts'
 import { ADA, BUS, ONE, PUMP, TWO, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', role = (says: object, name = 'a/desk'): object => definition(name, means, { role: { for: ['person', 'ai'], ...says } })
@@ -445,16 +445,27 @@ test('78, 79: a session that is left rests, is written whole, and is the same se
   expect(session.is).toBe('resting')
   expect(await port.names('session/try-1', true)).toHaveLength(1)
 })
-test('80, 81: end is requested from a role that may change "/" or by whoever started; what it kept for itself is gone, and the answer names what stays', async () => {
+test('78: whoever lost their right to a role while the session rested has it no more when it goes on, also on another server', async () => {
+  const out = new Set<string>(), may = (agent: string): Has => (out.has(agent) ? { roles: [] } : { word: agent === ONE ? 'in charge' : 'change', roles: [] })
+  const { session, port } = await atDesk('a/logged', logged(), { may })
+  done(await session.request(TWO, { component: from, action: 'take' }))
+  await session.rest()
+  out.add(TWO)
+  const again = await begin('session/try-1', [], { definitions: port, may })
+  expect(again.session.roles()?.get(from)?.['taken by']).toEqual([ONE])
+  done(await session.look(ONE, { from }))
+  expect(session.roles()?.get(from)?.['taken by']).toEqual([ONE])
+})
+test('80, 81: end is requested by a person who is in charge; what it kept for itself is gone, and the answer names what stays', async () => {
   const ADAS = { agent: ADA, for: 'one' }, { session, port, to } = await atDesk('site/town', [], { by: ONE })
   await to('keep', '/amb', { as: 'session/try-1/x', means })
   await to('keep', '/amb', { as: 'agent/one/x', means })
-  refused(await session.request(TWO, { component: '/', action: 'end' }), 'role', 'by whoever started it')
+  refused(await session.request(TWO, { component: '/', action: 'end' }), 'role', 'Only a person who is in charge')
   expect(done(await session.request(ONE, { from, component: '/', action: 'end' })).stays).toEqual(['agent/one/x#1'])
   expect(await port.names('session')).toEqual([])
   expect(session.is).toBe('ended')
-  // An AI that comes for a person ends what it started, and that person did not start it.
-  const its = await begin('site/town', [], { by: ADAS })
-  refused(await its.session.request(ONE, { component: '/', action: 'end' }), 'role', '')
-  done(await its.session.request(ADAS, { component: '/', action: 'end' }))
+  // No AI ends a session, not even one it started: whoever lets agents in says that its person is in charge.
+  const its = await begin('site/town', [], { by: ADAS, may: agent => ({ word: agent === ONE ? 'in charge' : 'change', roles: [] }) })
+  refused(await its.session.request(ADAS, { component: '/', action: 'end' }), 'role', 'Only a person who is in charge')
+  done(await its.session.request(ONE, { component: '/', action: 'end' }))
 })

@@ -116,7 +116,9 @@ export const enters = async ({ way, session, agent, place: { role, letGoAfter },
     const send = async (message: unknown, stops?: AbortSignal): Promise<Answer> => {
       const sent = message as { readonly do: string } & Partial<Omit<RequestMessage, 'do'>>
       if (sent.do === 'look at definitions') {
-        const answer = await way.send(sent, stops)
+        // What somebody kept for fewer is seen through the session it is in.
+        const { name = '', word, after } = message as { readonly name?: string; readonly word?: string; readonly after?: string }, isOne = name.startsWith('agent/') && word === undefined && after === undefined
+        const answer = await way.send(isOne ? { ...sent, session } : sent, stops)
         // One definition whole, and that of something to be started: what happens later in it stands there in clear.
         return answer.done && answer.seen !== undefined && !Array.isArray(answer.seen) && (answer.seen as Definition).session !== undefined
           ? no('role', 'The definition of a scenario tells what is still to come, and nobody in the session is to learn that from you.', 'Look at the session, and at the definitions of its components.') : answer

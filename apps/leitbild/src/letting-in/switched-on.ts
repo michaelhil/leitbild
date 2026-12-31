@@ -9,13 +9,15 @@
 //   ASK_THE_ASSISTANT        yes: a person may talk with the assistant, beside a session or outside of any, which costs the same. Else /conversations is not there
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
-//   /letting-in, /letting-in/ai, /messages, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
+//   /letting-in, /letting-in/ai, /letting-in/me, /letting-in/out, /letting-in/limits, /messages, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
 
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
+import { LIMITS, answersLimits } from './limits.ts'
+import { ME, OUT, createMe } from './me.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
@@ -55,7 +57,7 @@ export type SwitchedOn = {
 type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
 
 export const switchOn = async ({ signing, sessions, app, sites = [], page, views, front }: Given): Promise<SwitchedOn> => {
-  const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), passMap = createPassMap(sessions)
+  const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), me = createMe(keys), passMap = createPassMap(sessions)
   const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites })
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
   const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist'), norway: norwayIn(sites) })
@@ -66,13 +68,14 @@ export const switchOn = async ({ signing, sessions, app, sites = [], page, views
   }
   const letsIn = forPagesElsewhere(sites, lettingIn), passes = forPagesElsewhere(sites, passOn.answers)
   return {
-    has: pathname => ['/letting-in', '/letting-in/ai', MESSAGES, PAGE.slice(0, -1)].includes(pathname) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
+    has: pathname => ['/letting-in', '/letting-in/ai', ME, OUT, LIMITS, MESSAGES, PAGE.slice(0, -1)].includes(pathname) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
     answers: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === MESSAGES) return passes(request, server)
+      if (pathname === LIMITS) return answersLimits(request)
       const asksTheApp = toApp.get(pathname)
       if (asksTheApp !== undefined) return asksTheApp(request, server)
-      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? forThePages(request, pathname)
+      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? await me(request) ?? forThePages(request, pathname)
     },
     websocket: passOn.websocket,
     ...(front === undefined ? {} : { front }),

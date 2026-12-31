@@ -27,7 +27,7 @@ It runs scenarios. You look and request with plain web requests, from any progra
 curl -s ${site}/messages -H "authorization: Bearer <your proof>" -H "content-type: application/json" -d '{"do": "look at definitions"}'
 \`\`\`
 
-3. To show a person a session, give this link: \`${site}${PAGE}?session=<the session's name>&role=<a role, as /desk>\`. It opens the session, takes the role for that person and shows the view. With no role, the person chooses one.
+3. To show a person a session, give this link: \`${site}${PAGE}?session=<the session's name>&role=<a role, as /desk>\`. It opens the session, takes the role for that person and shows the view. With no role, the person chooses one. If the session is not open to everybody, this lets nobody in: tell the person you come for. Whoever is in charge makes a link under "Who is in".
 
 ${guide}`
 

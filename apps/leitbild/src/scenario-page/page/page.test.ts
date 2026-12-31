@@ -1,10 +1,10 @@
-// What the page works out, on a session in memory: which scenarios there are, their roles, an address that gives a session, a role and
-// a view, and the end of a session.
+// What the page works out, on a session in memory: which scenarios there are, their roles, and an address that gives a session, a role and a view.
 import { expect, test } from 'bun:test'
 import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { norwayAddress, readAddress, themeIn, viewAddress, writeAddress } from './address.ts'
-import { type Messages, createMessages, end, mineIn, take, takeAway } from './messages.ts'
-import { forAnother, rolesIn, rolesOf, scenariosFrom, tagsIn, whenLeftInWords, whomInWords } from './scenarios.ts'
+import { type Messages, asksBin, createMessages, mineIn, take } from './messages.ts'
+import type { What } from './rights.ts'
+import { forAnother, rolesIn, rolesOf, scenariosFrom, tagsIn, toLetInFor, whenLeftInWords, whomInWords } from './scenarios.ts'
 
 const definition = (name: string, more: object): Definition => ({ form: 'definition/1', name, means: `It is ${name}.`, ...more })
 const written: readonly Definition[] = [
@@ -37,7 +37,13 @@ test('an address gives a session, a role and a view, and is read as it was writt
   expect(readAddress(writeAddress(said))).toEqual(said)
   expect(readAddress(writeAddress({ scenario: 'agent/one/my region#2' }))).toEqual({ scenario: 'agent/one/my region#2' })
   expect(viewAddress('map', '7kq2-m4x9', '/van/cab')).toBe('/views/map/?session=7kq2-m4x9&role=/van/cab')
-  expect([writeAddress({}), writeAddress({ guide: true }), readAddress('?guide'), readAddress('')]).toEqual(['./', '?guide', { guide: true }, {}])
+  expect([writeAddress({}), readAddress('')]).toEqual(['./', {}])
+  // The pages that show no scenario and no session: each has its own word, and says nothing else.
+  for (const [page, address] of [[{ guide: true }, '?guide'], [{ mine: true }, '?mine'], [{ limits: true }, '?limits']] as const) {
+    expect(writeAddress(page)).toBe(address)
+    expect(readAddress(address)).toEqual(page)
+    expect(readAddress(`${address}&session=try-1`)).toEqual(page)
+  }
   // No name that is none gets into a message or into the address of the frame.
   expect(readAddress('?session=../x&role=desk&view=//other.test')).toEqual({})
   expect(readAddress('?scenario=A B&view=..')).toEqual({})
@@ -65,35 +71,46 @@ test('the roles of a scenario are found however far in, without those of engines
   expect(roles.map(role => [role.name, whomInWords(role)])).toEqual([['/desk', 'persons and AIs'], ['/own', 'whoever started the session'], ['/van/cab', 'persons and AIs, 1 at once']])
 })
 
-test('a link is opened by another person: the role is taken, and only whoever started it ends the session without one that may', async () => {
+test('a link is opened by another person: the role is taken, and is full for everybody else', async () => {
   const { session } = await startSession({ definitions: definitionsInMemory(written), name: 'try-1', by: 'person one', scenario: 'region' })
   const of = (agent: string) => over(async message => (message.do === 'look at definitions' ? looks(message)
     : message.do === 'look' && message.session === undefined ? { done: true, seen: [session!.listed(agent)].filter(each => each !== undefined) } as Answer : session!.send(agent, message)))
   const one = of('person one'), two = of('person two'), mine = async (messages: Messages): Promise<Listed> => mineIn(await messages.list({ do: 'look' })).sessions[0]!
   const { role = '', session: name = '' } = readAddress('?session=try-1&role=/van/cab&view=map')
-  const roles = await rolesOf(two, await two.list({ do: 'look', session: name }))
+  // As the server tells it of whoever comes into a session that is open to everybody.
+  const rights: What = { has: { word: 'change', roles: [] }, needs: { '/desk': 'change', '/own': 'use', '/van/cab': 'use' } }
+  const roles = await rolesOf(two, await two.list({ do: 'look', session: name }), rights)
   expect(roles.map(each => each.name)).toEqual(['/desk', '/own', '/van/cab'])
   expect(roles.find(each => each.name === role)).toMatchObject({ take: true, full: false, means: 'It is try/chair.', 'at most': 1 })
   expect(await take(two, name, role)).toMatchObject({ done: true })
   expect(await take(one, name, role)).toMatchObject({ done: false, because: 'role' })
   // To another it is full now; to the one who has it, it is not; and one for whoever started is not full, but not for this person.
-  const seen = async (messages: Messages) => Object.fromEntries((await rolesOf(messages, await messages.list({ do: 'look', session: name }))).map(each => [each.name, [each.take, each.full]]))
+  const seen = async (messages: Messages, may: What | undefined = rights) => Object.fromEntries((await rolesOf(messages, await messages.list({ do: 'look', session: name }), may)).map(each => [each.name, [each.take, each.full]]))
   expect([await seen(one), await seen(two)]).toEqual([{ '/desk': [true, false], '/own': [true, false], '/van/cab': [false, true] }, { '/desk': [true, false], '/own': [false, false], '/van/cab': [true, false] }])
-  // A link asks nobody into a role that is full, also where the one who has it is whoever makes the link.
-  const linked = async (messages: Messages) => forAnother(await rolesOf(messages, await messages.list({ do: 'look', session: name })), (await mine(messages)).roles).map(each => each.name)
-  expect([await linked(one), await linked(two)]).toEqual([['/desk', '/own'], ['/desk', '/own']])
+  // One that may not be taken is full only to whoever could have it otherwise: to one who was let in for another role it is not for them. Where the server did not say what they may, none is said to be full.
+  expect([(await seen(one, { ...rights, has: { roles: ['/desk'] } }))['/van/cab'], (await seen(one, { ...rights, has: { roles: ['/van/cab'] } }))['/van/cab']]).toEqual([[false, false], [false, true]])
+  expect((await rolesOf(one, await one.list({ do: 'look', session: name }), undefined)).some(({ full }) => full)).toBe(false)
+  // A link asks nobody into a role that is full, also where the one who has it is whoever makes the link, nor into one that no other person can have.
+  const linked = async (messages: Messages) => forAnother(await rolesOf(messages, await messages.list({ do: 'look', session: name }), rights), (await mine(messages)).roles).map(each => each.name)
+  expect([await linked(one), await linked(two)]).toEqual([['/desk'], ['/desk']])
+  expect(toLetInFor(roles)).toEqual(['/desk', '/van/cab'])
   expect((await mine(two)).roles).toEqual(['/van/cab'])
-  expect(await end(two, await mine(two))).toMatchObject({ done: false, because: 'role' })
-  expect(await end(one, await mine(one), true)).toMatchObject({ done: true })
-  expect(session!.is).toBe('running')
-  expect(await end(one, await mine(one))).toMatchObject({ done: true })
-  expect(session!.is).toBe('ended')
 })
 
-test('what an agent kept is taken away by its name, in the one form of that message', async () => {
-  const messages = over(() => ({ done: true, told: 'Gone.' }))
-  expect(await takeAway(messages, 'agent/one/my region#2')).toEqual({ done: true, told: 'Gone.' })
-  expect(messages.sent).toEqual([{ do: 'request', name: 'agent/one/my region#2', action: 'take out' }])
+test('a session and what was kept go into the bin and come back by name, in the one form of that message', async () => {
+  const messages = over(() => ({ done: true, told: 'It is so.' }))
+  expect(await asksBin(messages, 'agent/one/my region', 'take out')).toEqual({ done: true, told: 'It is so.' })
+  await asksBin(messages, 'agent/one/my region', 'bring back')
+  await asksBin(messages, 'session/try-1', 'end')
+  expect(messages.sent).toEqual([{ do: 'request', name: 'agent/one/my region', action: 'take out' }, { do: 'request', name: 'agent/one/my region', action: 'bring back' }, { do: 'request', name: 'session/try-1', action: 'end' }])
+})
+
+test('what a session is made of is asked for again after it rested, and what is not there for anybody only once', async () => {
+  let is: Answer = { done: false, because: 'name', why: 'There is none.', instead: 'Look.' }
+  const messages = over(() => is), name = 'agent/two/lamp#1', its = { form: 'definition/1', name, means: 'A lamp.', kept: true }
+  expect([await messages.definition(name, 'try-1'), await messages.definition('gone', 'try-1')]).toEqual([undefined, undefined])
+  is = { done: true, seen: its } as unknown as Answer
+  expect([await messages.definition(name, 'try-1'), await messages.definition('gone', 'try-1')]).toEqual([its as unknown as Definition, undefined])
 })
 
 test('what does not come back as an answer is said as one', async () => {
@@ -107,7 +124,7 @@ test('the colours an address says go along to every address of the page and to t
   const page = globalThis as { document?: unknown }, before = page.document
   page.document = { documentElement: { dataset: { theme: 'dark' } } }
   try {
-    expect([{}, { guide: true } as const, { scenario: 'region' }, { session: 'try-1', role: '/desk' }].map(writeAddress)).toEqual(['?theme=dark', '?guide&theme=dark', '?scenario=region&theme=dark', '?session=try-1&role=/desk&theme=dark'])
+    expect([{}, { guide: true } as const, { mine: true } as const, { scenario: 'region' }, { session: 'try-1', role: '/desk' }].map(writeAddress)).toEqual(['?theme=dark', '?guide&theme=dark', '?mine&theme=dark', '?scenario=region&theme=dark', '?session=try-1&role=/desk&theme=dark'])
     expect(viewAddress('map', 'try-1', '/desk')).toBe('/views/map/?session=try-1&role=/desk&theme=dark')
     // It is of the page and not of what the address shows.
     expect([readAddress('?guide&theme=dark'), readAddress('?theme=dark')]).toEqual([{ guide: true }, {}])

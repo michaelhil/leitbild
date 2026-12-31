@@ -59,6 +59,24 @@ export const isFor = (definition: Pick<Definition, 'name' | 'for'>, keeps: strin
     && (keeps === whose || definition.for?.includes(keeps) === true))
 }
 
+/** What is kept for some only in these definitions, each once: themselves, what they are of and what they contain, however far in. What people wrote names nothing
+ *  that was kept, and is not read. One that cannot be read is left out: nothing is made of it. */
+export const keptForSome = async (definitions: Pick<Definitions, 'read' | 'find'>, names: readonly string[]): Promise<readonly Definition[]> => {
+  const met = new Set<string>(), all: Definition[] = []
+  const goInto = async (name: string): Promise<void> => {
+    const full = /^(agent|session)\//.test(name) && !name.includes('#') ? await definitions.find(name) ?? name : name
+    if (!/^(agent|session)\//.test(name) || met.has(full)) return
+    met.add(full)
+    let said: Definition | undefined
+    try { said = await definitions.read(full) } catch (failure) { if (failure instanceof CannotRead) return; throw failure }
+    if (said === undefined) return
+    if (full.startsWith('agent/') && !isFor(said, undefined)) all.push(said)
+    for (const inner of namesIn(said)) await goInto(inner)
+  }
+  for (const name of names) await goInto(name)
+  return all
+}
+
 export const readerOf = (definitions: Definitions, session: string): Reader => {
   // By name with its number: what is written under a number is never written again (8).
   const held = new Map<string, Whole>()

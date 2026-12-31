@@ -12,7 +12,7 @@
     <li><b>Start it from a role.</b> A role says what you see in it and what you may request there.</li>
     <li><b>Let time pass.</b> Set the speed at the top. Click what is on the map to see its data, and request what its card offers. Where the scenario has a guide, it stands beside the map.</li>
   </ol>
-  <p>You may leave at any time: your sessions stand on this page when you come back. In some scenarios an AI can take a role beside you: <a href={writeAddress({ guide: true })}>let it in from the guide</a>.</p>
+  <p>You may leave at any time: the sessions you used last stand on this page when you come back, and <a href={writeAddress({ mine: true })}>all of yours</a> on a page of their own. In some scenarios an AI can take a role beside you: <a href={writeAddress({ guide: true })}>let it in from the guide</a>.</p>
 {/snippet}
 
 {#if first}

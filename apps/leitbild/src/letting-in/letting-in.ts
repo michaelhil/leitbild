@@ -7,6 +7,7 @@
 //                         of the Host in a frame there (elsewhere.ts, held-proof.ts).
 //                         With {"proof": "for a frame", "site": "https://a.test"} a page of the Host, with its cookie, is given a proof of
 //                         the same person to hand to a page of that listed site which it frames. One person is one agent in both.
+//                         What the person calls themselves (me.ts) stands in no proof that a page holds: a script beside it can read that one.
 //   POST /letting-in/ai   {"name": "ada"} from a person: an AI that comes for that person (84). The proof is in the answer.
 
 import { type ProofKeys, type Proven, type Refused, isPart, makeProof } from '@leitbild/scenario'
@@ -50,19 +51,21 @@ export const createLettingIn = (keys: ProofKeys, now: () => number = Date.now, s
   if (typeof asks === 'object') {
     if (by || agent?.sort !== 'person' || held !== undefined) return answer(refused('Only a page of this site with its cookie is given a proof for a frame.', 'Be let in with the cookie first, and send no "authorization".'), 401)
     if (!sites.includes(asks.site)) return answer(refused(`${asks.site} is not on the list of the sites that may come.`, 'Hand no proof to it.'), 403)
-    return answer({ done: true, ...agent, ...await makeHeld(agent, 'frame', now(), keys.signing) })
+    const { called: _called, ...person } = agent
+    return answer({ done: true, ...person, ...await makeHeld(person, 'frame', now(), keys.signing) })
   }
   if (held === 'frame') return answer(refused('This proof was handed over by the page that frames yours.', 'Ask that page for a new one.'), 403)
   if (agent?.sort === 'ai') return answer(refused('An AI is let in by the person it comes for.', 'Ask that person for POST /letting-in/ai.'), 403)
   // What a page holds makes no cookie: it would hold for a year then.
   const person = agent === undefined || (!holdsIt && held !== undefined) ? { name: visitorName(), sort: 'person' } as const : agent
   if (holdsIt) return answer({ done: true, ...person, ...await makeHeld(person, 'page', now(), keys.signing) })
-  const until = now() + HOLDS.person
-  const cookie = new Bun.Cookie(COOKIE, await makeProof(person, until, keys.signing), {
-    path: '/', httpOnly: true, sameSite: 'lax', maxAge: HOLDS.person / 1000,
-    secure: address.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
-  })
-  return answer({ done: true, ...person, until }, 200, { 'set-cookie': cookie.serialize() })
+  const { cookie, until } = await cookieWith(person, request, now(), keys.signing)
+  return answer({ done: true, ...person, until }, 200, { 'set-cookie': cookie })
+}
+/** The cookie in which a browser holds the proof of a person, anew for a year, and until when. */
+export const cookieWith = async (person: Proven, request: Request, now: number, signing: CryptoKey): Promise<{ readonly cookie: string; readonly until: number }> => {
+  const until = now + HOLDS.person, secure = new URL(request.url).protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https'
+  return { until, cookie: new Bun.Cookie(COOKIE, await makeProof(person, until, signing), { path: '/', httpOnly: true, sameSite: 'lax', maxAge: HOLDS.person / 1000, secure }).serialize() }
 }
 
 const HOLDS_IT = '{"proof": "in the answer"}'
@@ -87,5 +90,5 @@ const wantedName = async (request: Request, person: string): Promise<string | un
   return isPart(name) ? name : undefined
 }
 
-const answer = (said: Refused | (Proven & { readonly done: true; readonly until: number; readonly proof?: string }), status = 200, headers: Record<string, string> = {}): Response =>
+export const answer = (said: Refused | { readonly done: true } | (Proven & { readonly done: true; readonly until?: number; readonly proof?: string }), status = 200, headers: Record<string, string> = {}): Response =>
   Response.json(said, { status, headers: { 'cache-control': 'no-store', ...headers } })

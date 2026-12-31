@@ -62,7 +62,7 @@
     <button type="button" onclick={closes}><span class="wide">Close</span><span class="narrow">Back to the session</span></button>
   </header>
   <div class="log" bind:this={log}>
-    <p class="quiet">It sees this session as the desk does, can try out losses on the grid where there is one, and changes nothing by itself. It can be wrong: the numbers on the page decide.</p>
+    <p class="quiet">It sees this session from a role of its own, can try out losses on the grid where there is one, and changes nothing by itself. It can be wrong: the numbers on the page decide.</p>
     {#if its.does === 'looks'}<p class="quiet">Looking for what was said here …</p>
     {:else if its.said.length === 0 && !waits}
       <ul class="questions">{#each QUESTIONS as question (question)}<li><button type="button" disabled={!can} onclick={() => sendThis(question)}>{question}</button></li>{/each}</ul>

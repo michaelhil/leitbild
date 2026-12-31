@@ -45,9 +45,8 @@ test('whoever names their own is told that it cannot be read; anybody else learn
   expect(await running!.send(one, { do: 'start', scenario: 'agent/one/of bad' })).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('the definition agent/one/bad#1 cannot be read by this release of the server') })
   for (const message of [{ do: 'look at definitions', name: 'agent/one/bad' }, { do: 'start', scenario: 'agent/one/bad' }])
     expect(await running!.send(two, message)).toMatchObject({ done: false, because: 'name', why: expect.stringContaining('There is no definition agent/one/bad') })
-  // It is taken away no more than any other while one under the same name is of it, and then it is said to be unreadable.
+  // It is not taken away: what cannot be read could not be brought back as it is. Another is, also one that is of it.
   const takeOut = (name: string): Promise<Answer> => running!.send(one, { do: 'request', action: 'take out', name })
-  expect(await takeOut('agent/one/bad')).toMatchObject({ done: false, because: 'name', why: 'The definition agent/one/of bad#1 under your name is of agent/one/bad#1.' })
   expect(await takeOut('agent/one/of bad')).toMatchObject({ done: true })
   expect(await takeOut('agent/one/bad')).toMatchObject(CANNOT)
   // Nothing of it was a fault of the server.
@@ -64,7 +63,7 @@ test('another of the same agent is taken away, and what the broken one may name 
   await running.sessions.sweep()
   expect(await running.send(one, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: true })
 })
-test('a session that cannot be read is said to be so when it is named, and goes after its seven days as any other; one that does not use it wakes', async () => {
+test('a session that cannot be read is said to be so when it is named, and goes after as many days as any other has at rest and in the bin; one that does not use it wakes', async () => {
   const begun = await running!.send(one, { do: 'start', scenario: 'agent/one/a' }) as Done
   await running!.close()
   const file = fileOf('session/half#1'), young = fileOf('session/young#1')
@@ -73,8 +72,9 @@ test('a session that cannot be read is said to be so when it is named, and goes 
   expect(await running.send(one, { do: 'look', session: 'half', from: '/desk' })).toMatchObject({ done: false, because: 'server', why: 'The session half cannot be read by this release of the server.' })
   expect(await running.send(one, { do: 'request', session: begun.session!, component: '/desk', action: 'take' })).toMatchObject({ done: true })
   await running.definitions.write(kept('session/old'))
-  const long = new Date(Date.now() - 8 * 24 * 3600 * 1000)
+  const long = new Date(Date.now() - 15 * 24 * 3600 * 1000)
   for (const each of [file, fileOf('session/old#1')]) await utimes(each, long, long)
+  // This server never knew the one written beside it either: it holds both for as long.
   await running.sessions.sweep()
   expect(await Promise.all([file, fileOf('session/old#1'), young].map(each => Bun.file(each).exists()))).toEqual([false, false, true])
   expect(await running.send(one, { do: 'look', session: 'half', from: '/desk' })).toMatchObject({ done: false, because: 'name', why: 'There is no session half.' })

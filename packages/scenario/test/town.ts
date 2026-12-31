@@ -32,7 +32,7 @@ const street: EngineCode = () => ({
   carryOut: (request, read) => {
     if (request.action === 'bring') return { done: true,
       takesIn: { [request.with.as as string]: { of: 'road/ambulance', parameters: { speed: 3 } } } }
-    if (request.action === 'let out') return { done: true, takesOut: [`${read.engine}/${request.with.as as string}`] }
+    if (request.action === 'send out') return { done: true, takesOut: [`${read.engine}/${request.with.as as string}`] }
     if (request.action === 'start later')
       return { done: true, told: 'It will start at 3 s.', time: 3, variables: { [request.component]: { starts: 3 } } }
     if (request.action === 'look at') return { done: true, told: 'That far.',
@@ -71,7 +71,7 @@ export const town: readonly object[] = [
   definition('road/street', 'A street. It moves the vehicles in it and beside it.', {
     engine: { code: 'street', moves: ['road/ambulance'] },
     actions: { bring: { means: 'take a vehicle in', with: { as: { sort: 'text', means: 'its name' } } },
-      'let out': { means: 'take one out', with: { as: { sort: 'text', means: 'its name' } } } },
+      'send out': { means: 'take one out', with: { as: { sort: 'text', means: 'its name' } } } },
   }),
   definition('road/town', 'What is put into it is in it.', { contains: {} }),
   definition('room/indicator', 'A round gauge. It shows one number.', { parameters: { label: { is: '', means: 'what is written on it' } },

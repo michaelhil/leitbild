@@ -28,14 +28,16 @@ export const holdersOf = (role: string, all: ReadonlyMap<string, Held>, watches:
   return { seen: form !== undefined, by, away: form?.away ?? [], full: by.length >= (form?.['at most'] ?? Infinity), out: may ? by.filter(who => who !== me && !who.startsWith('engine ')) : [] }
 }
 /** What the page offers at a role this agent has not. The list is no open look, so what a role of this agent sees goes before it. Who opens
- *  the page is a person (83): where the role is for persons and may not be taken, it is full. */
-export const offered = ({ for: whom, may }: Role, its?: Holders): 'take' | 'full' | undefined => {
-  const isFor = may || whom.split(', ').includes('person')
-  return !isFor ? undefined : (its?.seen === true ? its.full : !may) ? 'full' : 'take'
+ *  the page is a person (83): a role that is for persons and may not be taken is full, or they are not let in to it. Only where it is seen that is known: else it is
+ *  not free for them, and no more is said. One that any number may have is never full. */
+export const offered = ({ for: whom, may, most }: Role, its?: Holders): 'take' | 'full' | 'not free' | undefined => {
+  if (!may && !whom.split(', ').includes('person')) return undefined
+  if (its?.seen === true && its.full) return 'full'
+  return may || (its?.seen === true && most !== undefined) ? 'take' : 'not free'
 }
 /** Whether an AI may be asked into a role here. Not the place of the assistant: that one is spoken with beside the session, and whoever were asked
  *  into its place could be read nowhere. */
 export const isForAskedIn = ({ of, for: whom }: Role): boolean => whom.split(', ').includes('ai') && readDefinitionName(of)?.name !== 'people/assistant'
 /** Whether there may be room in a role for another than this agent, `has`: this agent has it. Only what is known to be full is left out. */
 export const roomForAnother = (role: Role, has: boolean, its?: Holders): boolean =>
-  its?.seen === true ? !its.full : has ? role.most !== 1 : offered(role) !== 'full'
+  its?.seen === true ? !its.full : has ? role.most !== 1 : offered(role) !== 'not free'

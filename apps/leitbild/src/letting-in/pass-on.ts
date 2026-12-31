@@ -19,12 +19,12 @@ import { fromAnotherSite, refused, whoComes } from './visitor.ts'
 
 export const MESSAGES = '/messages'
 /** How long the proof made for one message or one socket holds, in milliseconds. It is checked when it comes, and a socket stays. */
-const PROOF_HOLDS = 60_000
+export const PROOF_HOLDS = 60_000
 /** How many seconds an answer may take. */
-const ANSWER_TAKES = 60
+export const ANSWER_TAKES = 60
 const MB = 1024 * 1024
 /** How much may wait on one socket, in each direction, before it is closed: bytes, and signs before the way is open. */
-const MAY_WAIT = 16 * MB
+export const MAY_WAIT = 16 * MB
 /** What goes through here at once in all, so that the memory of the Host is not used up and it goes on answering all else. Nobody is counted for
  *  himself: a class of thirty sits behind one address. The heaviest page holds 19 sockets and sends 71 messages at once; thirty people
  *  with two such pages each are 1,140 sockets and 4,260 messages. Of the 1,024 MB of its unit: 3,000 sockets of 160 kB (480), the line at
@@ -39,7 +39,7 @@ export const PASSES = {
   provesIn: 30_000,
 }
 /** So many sockets more are opened only to be told why they are not kept. */
-const TOLD_WHY = 200
+export const TOLD_WHY = 200
 
 /** The same body, and `over` once it is read to its end or given up. */
 const readTo = (body: ReadableStream<Uint8Array>, over: () => void): ReadableStream<Uint8Array> => {

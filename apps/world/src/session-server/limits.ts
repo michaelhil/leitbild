@@ -1,4 +1,5 @@
-// The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them.
+// The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them. What each is for, and who can
+// change it, `limits-told.ts` says: a look at the limits tells all of them, so that none is hidden.
 
 import type { Limits, Named } from '@leitbild/scenario'
 import scenariosTake from './scenarios-take.json'
@@ -38,8 +39,15 @@ export type ServerLimits = {
   /** After how many real seconds with no agent looking or requesting a session gives way to one that finds no room: it rests then, sooner than
    *  its scenario says, and nothing of it is lost. Long enough for a page that is opened anew. */
   readonly givesWay: number
-  /** For how many real seconds a resting session is held. */
+  /** After how many real seconds at rest a session goes into the bin, and for how many what lies there can be brought back. */
   readonly restsFor: number
+  readonly binsFor: number
+  /** The bytes that are kept free on the disk: below them no session starts and nothing more is kept, and what runs is still written. */
+  readonly diskFree: number
+  /** Who may come into a session: how many rights one session has, how many names came in by one of them, and how many real seconds from now one may begin. */
+  readonly rights: number
+  readonly cameByOne: number
+  readonly beginsWithin: number
   /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
   readonly writtenEvery: number
   /** A session keeps itself, to be set back to: once in so many seconds of its time, at most once in so many real seconds, and so many are held.
@@ -102,5 +110,5 @@ export type ServerLimits = {
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 const { takes, empty, together, 'on the server': more } = scenariosTake as { readonly takes: Named<number>; readonly empty: number; readonly 'on the server': number; readonly together: readonly { readonly scenarios: readonly string[]; readonly reached: number }[] }, inBytes = (mb: number): number => mb * 1e6
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, binsFor: 7 * 24 * 3600, diskFree: 2_000_000_000, rights: 1_000, cameByOne: 10_000, beginsWithin: 90 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
 }

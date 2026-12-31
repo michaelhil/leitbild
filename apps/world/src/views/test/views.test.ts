@@ -100,7 +100,7 @@ test('a text sails the same ferry: what a page can do, a text can do', async () 
 test('a person keeps a session, goes on from what was kept, starts a copy and ends it', async () => {
   const { client, session } = await begin(), mine = async () => mineIn(await client.mine()), as = 'agent/one/under way'
   await session.request(undefined, DESK, 'take')
-  expect(await mine()).toEqual({ sessions: [{ name: session.name, scenario: 'horten-moss-ferry#1', is: 'running', roles: [DESK] }], kept: [], under: 'agent/one' })
+  expect(await mine()).toEqual({ sessions: [{ name: session.name, scenario: 'horten-moss-ferry#1', is: 'running', roles: [DESK], may: 'in charge' }], kept: [], under: 'agent/one' })
   const desk = await watched(session, DESK)
   await setSpeed(session, 60)
   await pass(desk, 10, 60)

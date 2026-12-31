@@ -20,14 +20,14 @@ type Entry = readonly [name: string, told: Tree | null, now?: ToldOnce]
 
 /** Everything a role sees in a component, each as it is told now. What did not change since it was last told is not worked out again.
  *  The component looked at is, each time: it alone is told `where` it is, and that follows from what is around it. */
-const allNow = (on: Inside, name: string, rights: Rights, before: ReadonlyMap<string, ToldOnce>): Map<string, ToldOnce> => {
+const allNow = (on: Inside, agent: string, name: string, rights: Rights, before: ReadonlyMap<string, ToldOnce>): Map<string, ToldOnce> => {
   const out = new Map<string, ToldOnce>(), { copy } = on
   const walk = (here: InCopy): void => {
     if (!rights.sees(here.name) && here.name !== '/') return
     const last = before.get(here.name), fresh = last?.here === here && last.shape === copy.shape && here.link === undefined
       // Who is away from a role changes with nothing in the copy.
       && !here.role?.['taken by'].length && here.name !== name
-    out.set(here.name, fresh ? last : { here, shape: copy.shape, use: seenFrom(on, here, rights, here.name === name) })
+    out.set(here.name, fresh ? last : { here, shape: copy.shape, use: seenFrom(on, here, rights, here.name === name, agent) })
     if (rights.sees(here.name)) for (const inner of here.contains) walk(copy.get(inScenario(here.name, inner))!)
   }
   walk(copy.get(name)!)
@@ -98,7 +98,7 @@ export const openLook = (on: Inside, who: Who, sent: LookSent, told: Told | unde
   const open: OpenLook = { who, role: sent.from!, component, told, before: new Map(), n: (lines[0]?.n ?? on.count + 1) - 1, time: on.time,
     // Where fewer than the last so many counted, it was told all there are.
     first: sent.since !== undefined ? sent.since + 1 : lines.length < LAST ? 0 : lines[0]!.n, undone: on.undone, text: sent.as === 'text', isNew: true }
-  const first = nextOf(on, open, [...allNow(on, component, rights, new Map())].map(([name, one]) => [name, whole(one), one]), lines)
+  const first = nextOf(on, open, [...allNow(on, who.agent, component, rights, new Map())].map(([name, one]) => [name, whole(one), one]), lines)
   if (!until?.aborted) on.openLooks.add(open)
   return { ...first, ...(first.written === undefined ? { written: [] } : {}), ...(faults.length > 0 ? { faults } : {}) }
 }
@@ -106,6 +106,7 @@ export const openLook = (on: Inside, who: Who, sent: LookSent, told: Told | unde
 const howLost = (on: Inside, { role: name, who: { agent } }: OpenLook, not: Answer): Answer => {
   const how = on.lost.get(`${name}\n${agent}`), role = on.copy.get(name)
   if (not.done || how === undefined || role === undefined) return not
+  if ('may' in how) return { ...not, why: `You have ${name} no more: your time was over, or whoever is in charge ended it.`, instead: 'Look at the session with no "from": it says which roles you can take.' }
   if ('after' in how) return { ...not, why: `You were let go from ${name}: for ${how.after} seconds nothing came from you.` }
   if (how.by === agent) return { ...not, why: `You left ${name}.` }
   const line = lastLine(on.lines, one => one.component === name && one.action === 'leave' && one.by === how.by && one.from === how.from && one.answer?.done === true)
@@ -126,7 +127,7 @@ export const tellOpen = (on: Inside): void => {
       if (again !== undefined) open.n = Math.min(upTo, again.n - 1)
     }
     for (let more = true; more;) {
-      const { before } = open, now = allNow(on, component, rights, before), changed: Entry[] = []
+      const { before } = open, now = allNow(on, open.who.agent, component, rights, before), changed: Entry[] = []
       for (const [name, one] of now) {
         const was = before.get(name)
         if (was === one) continue
