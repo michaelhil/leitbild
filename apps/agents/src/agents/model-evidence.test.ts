@@ -73,10 +73,19 @@ test.each(['question', 'trigger'] as const)('a real Agent/tool/inspection chain 
     const readable = await detail.json()
     expect(readable).toMatchObject({ id: 'model_2', status: 'completed', request: { model: 'openrouter:test' }, protocolWithheld: true })
     expect(JSON.stringify(readable)).not.toContain('opaque-test-protocol')
-    const sensitive = await detailRoute.handler(new Request(`http://local${detailPath}?sensitive=1`), detailPath.match(detailRoute.pattern)!, context)
-    expect(JSON.stringify(await sensitive.json())).toContain('opaque-test-protocol')
-    const invalid = await detailRoute.handler(new Request(`http://local${detailPath}?sensitive=true`), detailPath.match(detailRoute.pattern)!, context)
-    expect(invalid.status).toBe(400)
+    for (const asked of ['sensitive=1', 'sensitive=true', 'sensitive=']) {
+      const refused = await detailRoute.handler(new Request(`http://local${detailPath}?${asked}`), detailPath.match(detailRoute.pattern)!, context)
+      expect(refused.status).toBe(403)
+      expect(await refused.json()).toEqual({ error: "The provider's own part of a model call is not given out" })
+    }
+    const messageId = turn.messageId!
+    expect(JSON.stringify(room.getGenerationQuery(messageId))).toContain('opaque-test-protocol') // Kept for the Agent's own use.
+    const queryPath = `/rooms/${room.profile.id}/messages/${messageId}/generation-query`, queryRoute = roomRoutes.find(route => route.method === 'GET' && route.pattern.test(queryPath))!
+    const query = await queryRoute.handler(new Request(`http://local${queryPath}`), queryPath.match(queryRoute.pattern)!, context)
+    expect(query.status).toBe(200)
+    const given = await query.json() as { query: { messages: ReadonlyArray<unknown> } }
+    expect(given.query.messages.length).toBeGreaterThan(0)
+    expect(JSON.stringify(given)).not.toContain('opaque-test-protocol')
   } finally { store.close() }
 })
 

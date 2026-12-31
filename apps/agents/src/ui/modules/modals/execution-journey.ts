@@ -14,8 +14,7 @@ export interface QueryMessage extends Record<string, unknown> {
   readonly continuation?: ProviderContinuation
 }
 
-// Ordinary prompt/tool inspection must not disclose provider protocol payloads.
-// The original inspection remains intact for explicit sensitive inspection/copy.
+// Inspection does not show the part of a model call that only its provider reads.
 export const readableQueryMessage = (message: QueryMessage): Omit<QueryMessage, 'continuation'> => {
   const { continuation: _continuation, ...readable } = message
   return readable

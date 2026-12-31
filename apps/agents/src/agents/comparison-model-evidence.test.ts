@@ -55,12 +55,14 @@ test('comparison tool, model, correction and selected HTTP records survive reloa
     expect(result.execution.models.map(call => call.phase)).toEqual(['initial', 'tool-response', 'correction'])
     expect(result.execution.calls.map(call => call.id)).toEqual(['call_0_0'])
     expect(result.execution.models[0]?.requestedTools?.[0]?.executionCallId).toBe('call_0_0')
-    expect(JSON.stringify(result.execution)).not.toContain('PRIVATE-PROTOCOL')
+    expect(result.query?.messages.length).toBeGreaterThan(0)
+    expect(JSON.stringify(result)).not.toContain('PRIVATE-PROTOCOL')
+    expect(JSON.stringify(requests)).toContain('PRIVATE-PROTOCOL')
     for (let ordinal = 1; ordinal <= 3; ordinal++) {
       const normal = await state.service.model(state.room.profile.id, state.message.id, started.id, `model_${ordinal}`)
-      const exact = await state.service.model(state.room.profile.id, state.message.id, started.id, `model_${ordinal}`, true)
       expect(JSON.stringify(normal)).not.toContain('PRIVATE-PROTOCOL')
-      expect(exact?.request).toEqual(requests[ordinal - 1])
+      const sent = requests[ordinal - 1]!
+      expect(normal?.request).toEqual({ ...sent, messages: sent.messages.map(({ continuation: _protocol, ...message }) => message) })
     }
     expect(JSON.stringify(requests)).not.toContain('Original answer is outside')
     const path = `/rooms/${state.room.profile.id}/messages/${state.message.id}/comparisons/${started.id}/models/model_2`
@@ -68,11 +70,12 @@ test('comparison tool, model, correction and selected HTTP records survive reloa
     const context = { system: { comparisons: state.service } } as unknown as RouteContext
     const normal = await endpoint.handler(new Request(`http://fixture${path}`), path.match(endpoint.pattern)!, context)
     expect(JSON.stringify(await normal.json())).not.toContain('PRIVATE-PROTOCOL')
-    const sensitive = await endpoint.handler(new Request(`http://fixture${path}?sensitive=1`), path.match(endpoint.pattern)!, context)
-    expect(JSON.stringify(await sensitive.json())).toContain('PRIVATE-PROTOCOL')
-    const invalid = await endpoint.handler(new Request(`http://fixture${path}?sensitive=yes`), path.match(endpoint.pattern)!, context)
-    expect(invalid.status).toBe(400)
-    await expect(state.service.model('unrelated-room', state.message.id, started.id, 'model_1', true)).rejects.toThrow()
+    for (const asked of ['sensitive=1', 'sensitive=yes']) {
+      const refused = await endpoint.handler(new Request(`http://fixture${path}?${asked}`), path.match(endpoint.pattern)!, context)
+      expect(refused.status).toBe(403)
+      expect(await refused.json()).toEqual({ error: "The provider's own part of a model call is not given out" })
+    }
+    await expect(state.service.model('unrelated-room', state.message.id, started.id, 'model_1')).rejects.toThrow()
     await state.service.close()
     reloaded = createComparisons(state.deps)
     expect((await reloaded.detail(state.room.profile.id, state.message.id, started.id)).execution.models).toHaveLength(3)

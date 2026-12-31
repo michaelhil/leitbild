@@ -111,7 +111,8 @@ const manifestSchema = z.object({
   stages: z.array(z.object({ id: z.string(), at: z.number().finite(), event: stageEventSchema }).strict()),
 }).strict()
 
-const publicRequest = (request: ChatRequest): ChatRequest => ({
+/** A request without the provider's own part: what may be given out. */
+export const publicRequest = (request: ChatRequest): ChatRequest => ({
   ...request, messages: request.messages.map(({ continuation: _protocol, ...message }) => message),
 })
 const publicResponse = (response: ExecutionModelResponse): ExecutionModelResponse => {

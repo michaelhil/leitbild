@@ -1,5 +1,5 @@
 import type { RouteEntry } from './types.ts'
-import {json,errorResponse} from './helpers.ts'
+import {json,errorResponse,PROVIDER_PART_STAYS} from './helpers.ts'
 import {z} from 'zod'
 
 const path = '^/rooms/([^/]+)/messages/([^/]+)/comparisons'
@@ -23,9 +23,8 @@ export const comparisonRoutes:RouteEntry[] = [
   }},
   {method:'GET',pattern:new RegExp(`${path}/([^/]+)/models/([^/]+)$`),handler:async(req,m,{system})=>{
     try{
-      const sensitive=new URL(req.url).searchParams.get('sensitive')
-      if(sensitive!==null&&sensitive!=='1')return errorResponse('Sensitive protocol disclosure requires sensitive=1')
-      const model=await system.comparisons.model(decodeURIComponent(m[1]!),decodeURIComponent(m[2]!),decodeURIComponent(m[3]!),decodeURIComponent(m[4]!),sensitive==='1')
+      if(new URL(req.url).searchParams.has('sensitive'))return errorResponse(PROVIDER_PART_STAYS,403)
+      const model=await system.comparisons.model(decodeURIComponent(m[1]!),decodeURIComponent(m[2]!),decodeURIComponent(m[3]!),decodeURIComponent(m[4]!))
       return model?json(model):errorResponse('Comparison model call not found',404)
     }catch(e){return failed(e)}
   }},

@@ -166,22 +166,15 @@ export const showGenerationInspector = (options: {
     note(host, message)
     host.appendChild(createButton({ label: 'Retry loading evidence', onClick: retry }))
   }
-  const renderRaw = (host: HTMLElement, record: unknown, sensitive = false): void => {
-    const readable = sensitive ? { value: record, protocolPaths: [] } : readableEvidence(record)
+  const renderRaw = (host: HTMLElement, record: unknown): void => {
+    const readable = readableEvidence(record)
     host.appendChild(createCodeBlock(prettyJson(readable.value), 'none'))
-    host.appendChild(createButton({ label: sensitive ? 'Copy complete sensitive record' : 'Copy selected record', onClick: async () => {
+    host.appendChild(createButton({ label: 'Copy selected record', onClick: async () => {
       try {
         await navigator.clipboard.writeText(prettyJson(readable.value))
         showToast(document.body, 'Selected evidence copied', { type: 'success', position: 'fixed' })
       } catch { showToast(document.body, 'Copy failed — clipboard unavailable', { type: 'error', position: 'fixed' }) }
     } }))
-    if (readable.protocolPaths.length) {
-      note(host, `${readable.protocolPaths.length} provider continuation ${readable.protocolPaths.length === 1 ? 'record is' : 'records are'} withheld from ordinary inspection and copy.`)
-      host.appendChild(createButton({ label: 'Reveal sensitive protocol and enable complete copy', onClick: () => {
-        host.replaceChildren(text('p', 'Sensitive provider protocol included by explicit request.', 'inspector-note'))
-        renderRaw(host, record, true)
-      } }))
-    }
   }
   // A schema-neutral view of the owning Module's recorded evidence. Nested
   // values mount only when opened; large historical payloads remain lazy.
@@ -265,16 +258,15 @@ export const showGenerationInspector = (options: {
     renderRaw(host, query)
   }
 
-  const renderModel = async (host: HTMLElement, event: JourneyEvent, token: number, sensitive = false): Promise<void> => {
+  const renderModel = async (host: HTMLElement, event: JourneyEvent, token: number): Promise<void> => {
     if (!execution || event.source.kind !== 'model') return
     const call = event.source.call
     const path = `${execution.evidencePath ?? executionPath(execution.turn.roomId, execution.turn.id)}/models/${encodeURIComponent(call.id)}`
-    const record = sensitive ? await safeFetchJson<ExecutionModelCall>(`${path}?sensitive=1`) : modelRecords.get(call.id) ?? await safeFetchJson<ExecutionModelCall>(path)
+    const record = modelRecords.get(call.id) ?? await safeFetchJson<ExecutionModelCall>(path)
     if (token !== selection || !modal.overlay.isConnected) return
     host.replaceChildren()
-    if (!record) { error(host, 'The exact model record is unavailable.', () => { void renderModel(host, event, token, sensitive) }); return }
-    if (!sensitive) modelRecords.set(call.id, record)
-    if (sensitive) { note(host, 'Sensitive provider protocol included by explicit request.'); renderRaw(host, record, true); return }
+    if (!record) { error(host, 'The exact model record is unavailable.', () => { void renderModel(host, event, token) }); return }
+    modelRecords.set(call.id, record)
     phase(host, 'Input', `${record.messageCount} messages · ${record.toolCount} available tools`)
     phase(host, 'Reported cost', record.metrics?.costUsd === undefined ? 'Unknown' : `USD ${record.metrics.costUsd}`)
     if (record.parentToolCallId) {
@@ -306,7 +298,7 @@ export const showGenerationInspector = (options: {
       } else note(body, 'No durable model response was captured. Its outcome is unknown; the turn status does not establish the model outcome.')
     }, body => {
       renderRaw(body, record)
-      if (record.protocolWithheld) body.appendChild(createButton({ label: 'Reveal sensitive protocol and enable complete copy', onClick: () => { body.replaceChildren(text('p', 'Loading sensitive record…', 'inspector-note')); void renderModel(body, event, token, true) } }))
+      if (record.protocolWithheld) note(body, "The provider's own part of this call is not given out.")
     })
   }
   const renderTool = async (host: HTMLElement, event: JourneyEvent, token: number): Promise<void> => {

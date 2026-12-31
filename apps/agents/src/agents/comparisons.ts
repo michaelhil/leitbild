@@ -20,7 +20,7 @@ import { resolveScope } from '../tools/built-in/workspace-capability-tools.ts'
 import { readProductRevision } from '@leitbild/knowledge/source'
 import { resolve } from 'node:path'
 import { conversationReadInputSchema } from '../tools/built-in/conversation-read.ts'
-import { createModelEvidenceStore, executionStageEvent } from '../core/executions/model-evidence.ts'
+import { createModelEvidenceStore, executionStageEvent, publicRequest } from '../core/executions/model-evidence.ts'
 import type { ExecutionCall, ExecutionCallSummary, ExecutionTurn } from '../core/executions/store.ts'
 import { CONTEXT_CHECKPOINT_TOOL, workingContextArchiveFailure, type WorkingContextArchive } from '../core/working-context.ts'
 
@@ -376,9 +376,11 @@ export const createComparisons = (deps: Dependencies) => {
       const calls: ExecutionCallSummary[] = alternative.calls.map(call => ({ id: call.id, tool: call.tool, startedAt: call.startedAt,
         argumentBytes: Buffer.byteLength(JSON.stringify(call.arguments)), ...(call.completedAt === undefined ? {} : { completedAt: call.completedAt }),
         ...(call.result === undefined ? {} : { resultBytes: Buffer.byteLength(JSON.stringify(call.result)) }) }))
-      return {...alternative,startingInput:record.source,notice:guidance,execution:{turn,calls,...modelsFor(roomId,messageId).summary(roomId,id)}}
+      return {...alternative,...(alternative.query===undefined?{}:{query:publicRequest(alternative.query)}),
+        ...(alternative.nestedQueries===undefined?{}:{nestedQueries:alternative.nestedQueries.map(publicRequest)}),
+        startingInput:record.source,notice:guidance,execution:{turn,calls,...modelsFor(roomId,messageId).summary(roomId,id)}}
     }finally{release(recordKey(roomId,messageId),record)}},
-    model:async(roomId:string,messageId:string,id:string,modelId:string,sensitive=false)=>{const {record}=await find(roomId,messageId,id);try{return modelsFor(roomId,messageId).get(roomId,id,modelId,sensitive)}finally{release(recordKey(roomId,messageId),record)}},
+    model:async(roomId:string,messageId:string,id:string,modelId:string)=>{const {record}=await find(roomId,messageId,id);try{return modelsFor(roomId,messageId).get(roomId,id,modelId)}finally{release(recordKey(roomId,messageId),record)}},
     call:async(roomId:string,messageId:string,id:string,callId:string)=>{const {record,alternative}=await find(roomId,messageId,id);try{
       const call=alternative.calls.find(call=>call.id===callId)
       return call === undefined ? undefined : {...call,argumentBytes:Buffer.byteLength(JSON.stringify(call.arguments)),...(call.result===undefined?{}:{resultBytes:Buffer.byteLength(JSON.stringify(call.result))})}

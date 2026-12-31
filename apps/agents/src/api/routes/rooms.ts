@@ -1,4 +1,5 @@
-import { json, errorResponse, parseBody } from './helpers.ts'
+import { json, errorResponse, parseBody, PROVIDER_PART_STAYS } from './helpers.ts'
+import { publicRequest } from '../../core/executions/model-evidence.ts'
 import { SETTABLE_DELIVERY_MODES } from '../../core/types/messaging.ts'
 import type { SettableDeliveryMode } from '../../core/types/messaging.ts'
 import { validateSummaryConfig } from '../../core/types/summary.ts'
@@ -43,9 +44,8 @@ export const roomRoutes: RouteEntry[] = [
     handler: (req, match, { system }) => {
       const room = system.rooms.getRoom(decodeURIComponent(match[1]!))
       if (!room) return errorResponse('Room not found', 404)
-      const sensitive = new URL(req.url).searchParams.get('sensitive')
-      if (sensitive !== null && sensitive !== '1') return errorResponse('Sensitive protocol disclosure requires sensitive=1')
-      const model = system.executionStore.getModelCall(room.profile.id, decodeURIComponent(match[2]!), decodeURIComponent(match[3]!), sensitive === '1')
+      if (new URL(req.url).searchParams.has('sensitive')) return errorResponse(PROVIDER_PART_STAYS, 403)
+      const model = system.executionStore.getModelCall(room.profile.id, decodeURIComponent(match[2]!), decodeURIComponent(match[3]!))
       return model ? json(model) : errorResponse('Execution model call not found', 404)
     },
   },
@@ -127,6 +127,7 @@ export const roomRoutes: RouteEntry[] = [
       if (!record) return errorResponse(`Generation query for message "${messageId}" is unavailable`, 404)
       return json({
         ...record,
+        query: publicRequest(record.query),
         generation: {
           ...(message.provider ? { provider: message.provider } : {}),
           ...(message.model ? { model: message.model } : {}),
