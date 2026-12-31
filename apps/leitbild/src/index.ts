@@ -44,6 +44,7 @@ let stopping = false
 const shutdown = (): void => {
   stopping = true
   server.stop(true)
+  lettingIn?.stop()
   store.close()
 }
 

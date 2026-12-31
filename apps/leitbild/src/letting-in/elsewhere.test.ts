@@ -8,6 +8,7 @@ import { norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
 import { type OfSocket, createPassOn, socketWith } from './pass-on.ts'
+import { createWhoComes } from './visitor.ts'
 import { switchOn, switchedOnBy } from './switched-on.ts'
 
 const LISTED = 'https://listed.test', OTHER = 'https://other.test', HOLDS_IT = '{"proof": "in the answer"}'
@@ -26,7 +27,7 @@ const sessions = Bun.serve<{ name: string }>({
 })
 const on = await switchOn({ signing, sessions: sessions.url.origin, sites: [LISTED], page: join(folder, 'page'), views: join(folder, 'views') })
 const site = Bun.serve<OfSocket>({ hostname: '127.0.0.1', port: 0, fetch: (request, server) => on.answers(request, server), websocket: on.websocket })
-const { answers, websocket } = createPassOn({ to: `${sessions.url.origin}/messages`, keys, sites: [LISTED], limits: { provesIn: 50 } })
+const { answers, websocket } = createPassOn({ to: `${sessions.url.origin}/messages`, who: createWhoComes({ checking: keys.checking, sites: [LISTED] }), signing: keys.signing, limits: { provesIn: 50 } })
 const hasty = Bun.serve<OfSocket>({ hostname: '127.0.0.1', port: 0, fetch: (request, server) => answers(request, server), websocket })
 afterAll(async () => { for (const server of [site, hasty, sessions]) await server.stop(true); await rm(folder, { recursive: true, force: true }) })
 
@@ -127,7 +128,7 @@ test('a page of the Host in a frame elsewhere has no cookie to send, and comes w
 test('a proof a page holds is good for a day, and brings the same name until thirty days after it was made', async () => {
   const DAY = 86_400_000, START = Date.UTC(2027, 0, 1)
   let now = START
-  const lettingIn = createLettingIn(keys, () => now, [LISTED])
+  const lettingIn = createLettingIn({ who: createWhoComes({ checking: keys.checking, now: () => now, sites: [LISTED] }), signing: keys.signing, now: () => now })
   const come = async (headers: Record<string, string>, body = HOLDS_IT) => {
     const back = (await lettingIn(new Request('http://127.0.0.1/letting-in', { method: 'POST', headers, body })))!
     return { status: back.status, set: back.headers.get('set-cookie'), said: await back.json() as { name: string; until: number; proof: string } }

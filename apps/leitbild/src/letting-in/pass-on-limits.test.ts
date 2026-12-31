@@ -5,8 +5,10 @@ import { makeProof, proofKeys } from '@leitbild/scenario'
 import { type Turn, createLine } from './line.ts'
 import { makeKeys } from './make-keys.ts'
 import { MESSAGES, type OfSocket, PASSES, createPassOn, socketWith } from './pass-on.ts'
+import { createWhoComes } from './visitor.ts'
 
 const keys = await proofKeys((await makeKeys()).signing)
+const given = { who: createWhoComes({ checking: keys.checking }), signing: keys.signing }
 let came = 0, goes = Promise.withResolvers<void>()
 const sessions = Bun.serve({
   hostname: '127.0.0.1', port: 0,
@@ -19,7 +21,7 @@ const sessions = Bun.serve({
   websocket: { message: (socket, sent) => { if (sent !== '') socket.send(`${sent}`) } },
 })
 const host = (limits: Partial<typeof PASSES>) => {
-  const { answers, websocket } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, keys, limits })
+  const { answers, websocket } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, ...given, limits })
   return Bun.serve<OfSocket>({
     hostname: '127.0.0.1', port: 0, websocket,
     fetch: (request, server) => (new URL(request.url).pathname === MESSAGES ? answers(request, server) : new Response('the old site')),
@@ -73,7 +75,7 @@ test('thirty people at one address, each with two pages of the heaviest scenario
   const heard = await Promise.all(people.flatMap(who => Array.from({ length: 2 * 19 }, () => hears(asItIs, who))))
   expect(heard.filter(text => text !== 'hello')).toEqual([])
   // All at once. They are handed over in this process: it sends no more than 256 requests at a time, and the Host here is one of those who send.
-  const { answers } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, keys }), server = { timeout: () => undefined } as unknown as Bun.Server<OfSocket>
+  const { answers } = createPassOn({ to: `http://127.0.0.1:${sessions.port}${MESSAGES}`, ...given }), server = { timeout: () => undefined } as unknown as Bun.Server<OfSocket>
   const back = await Promise.all(people.flatMap(who => Array.from({ length: 2 * 71 }, async () => {
     const answer = await answers(new Request(new URL(MESSAGES, asItIs.url), { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', 'content-length': '2', ...who } }), server)
     await answer!.text()
