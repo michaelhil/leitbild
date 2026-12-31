@@ -83,6 +83,9 @@ test('what is too long or not understood is refused, and the answer says so', as
   expect(await running.send(one, { do: 'look', session: 'x'.repeat(30_000) })).toMatchObject({ done: false, because: 'limit' })
   expect(await running.send(one, { do: 'dance' })).toMatchObject({ done: false, because: 'message' })
   expect(await running.send(one, { do: 'look', session: 'nobody' })).toMatchObject({ done: false, because: 'name' })
+  // Of many faults the first are told, and how many more there are.
+  const many = await running.send(one, { do: 'request', session: 'nobody', from: '/desk', component: '/', action: 'take in', with: { name: 'lamp', of: 'try/lamp', connected: Array.from({ length: 30 }, () => 1) } })
+  expect(many).toMatchObject({ done: false, because: 'message', why: expect.stringMatching(/connected\[19\]: [^;]*; and 10 more\.$/) })
   expect(await running.send(one, { do: 'start', scenario: 'try/nothing' })).toMatchObject({ done: false, because: 'name' })
 })
 
@@ -169,4 +172,13 @@ test('an AI starts a session, and the person it comes for ends it', async () => 
   const { session } = await running.send(ada, { do: 'start', scenario: 'try/room' }) as Done
   expect(await running.send(ada, { do: 'request', session: session!, component: '/', action: 'end' })).toMatchObject({ done: false, because: 'role' })
   expect(await running.send(one, { do: 'request', session: session!, component: '/', action: 'end' })).toMatchObject({ done: true })
+})
+
+test('the words by which definitions are looked for are together no longer than so', async () => {
+  const look = (word: string): Promise<Answer> => running.send(one, { do: 'look at definitions', word })
+  expect(await look('room ROOM room')).toMatchObject({ done: true })
+  expect(await look('e '.repeat(100))).toMatchObject({ done: true })
+  expect(await look('e '.repeat(101))).toMatchObject({ done: false, because: 'limit', why: 'The words to look for have 202 signs, and they have at most 200 together.' })
+  // So it is in a session, whoever asks and whether or not it is there.
+  expect(await running.send(one, { do: 'look', session: 'none', from: '/desk', word: 'e '.repeat(101) })).toMatchObject({ done: false, because: 'limit', why: 'The words to look for have 202 signs, and they have at most 200 together.' })
 })

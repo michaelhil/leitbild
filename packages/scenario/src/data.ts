@@ -1,5 +1,5 @@
 // Data, and what every check of the form is made of.
-// A check takes unknown data and gives the checked data, or every fault with words: what is wrong, and where.
+// A check takes unknown data and gives the checked data, or what is wrong with it in words, and where.
 
 /** Data as it is written and sent. `null` stands only where the form says so: a use that is not there, no link, a parameter not set. */
 export type Data = null | boolean | number | string | readonly Data[] | { readonly [name: string]: Data }
@@ -18,9 +18,25 @@ export const checked = <T>(check: Check<T>) => (x: unknown): Checked<T> => {
   const faults: Fault[] = [], data = check(x, '', faults)
   return faults.length > 0 ? { faults } : { data }
 }
-export const wrong = (faults: Fault[], here: string, why: string): void => void faults.push({ in: here === '' ? '.' : here, why })
-/** Every fault in one text: where, and why. */
-export const inOneText = (faults: readonly Fault[]): string => faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+/** Only the first faults are written, each cut to what is told of it; of the others there is only that they are there, so that they are counted. */
+export const wrong = (faults: Fault[], here: string, why: string): void =>
+  void faults.push(faults.length < FAULTS_TOLD.faults ? { in: cut(here === '' ? '.' : here), why: cut(why) } : ONE_MORE)
+const ONE_MORE: Fault = { in: '.', why: 'one more is wrong' }
+/** How much is told of what is wrong: so many faults, and so many signs of each. A limit like the others, and told with them. */
+export const FAULTS_TOLD = { faults: 20, signs: 300 } as const
+/** A long text without its middle: what it begins with is what was sent, and what it ends with says what is wrong with it. */
+export const cut = (x: string, most: number = FAULTS_TOLD.signs): string =>
+  (x.length <= most ? x : `${x.slice(0, Math.ceil(most / 2) - 1)}…${x.slice(x.length - Math.floor(most / 2))}`)
+/** The first faults in one text, and how many more there are. Only of those that are told are words made. */
+export const firstOf = <T>(faults: readonly T[], words: (fault: T) => string, between = '; '): string => {
+  const told = faults.slice(0, FAULTS_TOLD.faults).map(fault => cut(words(fault))), more = faults.length - told.length
+  return [...told, ...(more > 0 ? [`and ${more} more`] : [])].join(between)
+}
+/** The same of faults in data: where, and why. A long way to it leaves room for why. */
+export const inOneText = (faults: readonly Fault[], between?: string): string =>
+  firstOf(faults, fault => `${cut(fault.in, FAULTS_TOLD.signs / 3)}: ${fault.why}`, between)
+/** The words a text is looked for by, each once. */
+export const wordsIn = (text: string): readonly string[] => [...new Set(text.toLowerCase().split(/\s+/).filter(word => word !== ''))]
 /** The way to a name inside `here`. */
 export const under = (here: string, name: string): string => (here === '' ? name : `${here}.${name}`)
 
@@ -65,6 +81,10 @@ export const firstPlace = (many: number, isSo: (place: number) => boolean): numb
   while (least < most) { const middle = (least + most) >> 1; if (isSo(middle)) most = middle; else least = middle + 1 }
   return least
 }
+/** Data as a text or a number that is the same for all data that say the same: to look it up among many. */
+export const keyOf = (x: unknown): unknown => (typeof x === 'string' ? `text ${x}` : typeof x !== 'object' || x === null ? x : `data ${JSON.stringify(inOrder(x))}`)
+const inOrder = (x: unknown): unknown => (Array.isArray(x) ? x.map(inOrder)
+  : isNamed(x) ? Object.fromEntries(Object.keys(x).sort().map(name => [name, inOrder(x[name])])) : x)
 /** Whether two data say the same; the order of names carries no meaning. */
 export const same = (a: unknown, b: unknown): boolean => a === b
   || (Array.isArray(a) ? Array.isArray(b) && a.length === b.length && a.every((item, i) => same(item, b[i]))
@@ -113,23 +133,27 @@ export const byName = <T>(each: Check<T>, name: (x: string) => boolean, sep = '.
   if (!isNamed(x)) return wrong(faults, here, 'is not data with names'), out
   for (const [n, item] of Object.entries(x)) {
     if (!name(n)) wrong(faults, here, `"${n}" is not a name: a name has small letters, digits, and inside it single spaces and hyphens`)
-    out[n] = each(item, here === '' ? n : `${here}${sep}${n}`, faults)
+    // The way to what is wrong stays short, however long the names are that lead to it.
+    const step = cut(n, 100)
+    out[n] = each(item, here === '' ? step : `${here}${sep}${step}`, faults)
   }
   return out
 }
 /** Data with the names of the form: each name with its check. Any other name is refused, and a needed one that is left out. */
 export const shape = <T>(table: Named<Check<unknown>>, needed: readonly string[] = [], also?: (read: T, here: string, faults: Fault[]) =>
-  void): Shape<T> =>
-  Object.assign((x: unknown, here: string, faults: Fault[]): T => {
+  void): Shape<T> => {
+  const names = Object.keys(table), known = names.join(', ')
+  return Object.assign((x: unknown, here: string, faults: Fault[]): T => {
     const out: { [name: string]: unknown } = {}
     if (!isNamed(x)) return wrong(faults, here, 'is not data with names'), out as T
     const before = faults.length
     for (const name of Object.keys(x)) if (!Object.hasOwn(table, name))
-      wrong(faults, here, `the name "${name}" is not known here; known are: ${Object.keys(table).join(', ')}`)
+      wrong(faults, here, `the name "${name}" is not known here; known are: ${known}`)
     for (const [name, check] of Object.entries(table)) {
       if (x[name] !== undefined) out[name] = check(x[name], under(here, name), faults)
       else if (needed.includes(name)) wrong(faults, here, `"${name}" is needed`)
     }
     if (also !== undefined && faults.length === before) also(out as T, here, faults)
     return out as T
-  }, { names: Object.keys(table) })
+  }, { names })
+}

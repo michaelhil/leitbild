@@ -3,7 +3,7 @@
 
 import { type Check, type Checked, type Data, type Fault, type Named, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
   whole, wrong, yes } from './data.ts'
-import { NAMES, type Use, allNoneOrSeconds, forAgents, use, useAsSent } from './form.ts'
+import { NAMES, type Use, allNoneOrSeconds, forAgents, useAsSent, useSent } from './form.ts'
 import { EVERYBODY, type LetIn, MAY } from './may.ts'
 import { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isPart, isRightsAction, isSessionAction,
   part } from './names.ts'
@@ -75,7 +75,7 @@ const goIn = shape<GoIn>({ link: text }, ['link'])
 const nothing = (name: string): Check<unknown> => held<unknown>(x => x === undefined || same(x, {}), `"${name}" is sent nothing`, undefined)
 /** What is sent with each action of the session, and with those that say who comes in: a check of `with`. */
 const sent: { readonly [A in SessionAction | RightsAction]: Check<unknown> } = {
-  set: use, keep, 'take in': takeIn, 'take out': nothing('take out'), take: nothing('take'), end: nothing('end'),
+  set: useSent, keep, 'take in': takeIn, 'take out': nothing('take out'), take: nothing('take'), end: nothing('end'),
   'let in': letIn, 'let out': letOut, 'nobody new': nothing('nobody new'), 'go in': goIn,
   leave: (x, here, faults) => (x === undefined ? undefined : leave(x, here, faults)),
 }

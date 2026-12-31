@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto'
 import {
   type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Has, type HasRole, type LetIn, type LetOut, type NameMessage, type Named, type Proven, type RealTime,
-  type Refused, type RequestMessage, type RightsAction, type Now, type Right, type Seen, type Session, type Use, CannotRead, checkMessage, comesIn, goIn, hasNow, inText, isAtLeast, isFor, isOfItself, isRightsAction, keptForSome, letIn, letOut, mayComeIn, isOpen, namesIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, readAgent, whyNotIn, keptTime, listedFrom, no, rolesWritten, readDefinitionName, startSession, toldKept,
+  type Refused, type RequestMessage, type RightsAction, type Now, type Right, type Seen, type Session, type Use, CannotRead, checkMessage, comesIn, goIn, hasNow, inText, isAtLeast, isFor, isOfItself, isRightsAction, keptForSome, letIn, letOut, mayComeIn, isOpen, namesIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, readAgent, whyNotIn, keptTime, listedFrom, no, rolesWritten, readDefinitionName, startSession, toldKept, inOneText,
 } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import { canRun, insideOf } from './can-run.ts'
@@ -663,8 +663,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const answerTo: Sessions['send'] = async (who, message, told, until) => {
     if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
-    if (sent === undefined) return no('message', `The message is not understood: ${faults!.map(fault => `${fault.in}: ${fault.why}`).join('; ')}.`, 'Send one of the four messages, as the guide writes them.')
+    if (sent === undefined) return no('message', `The message is not understood: ${inOneText(faults!)}.`, 'Send one of the four messages, as the guide writes them.')
     if ('open' in sent && sent.open && told === undefined) return no('message', 'What stays open is sent over a socket, and this came as one request.', 'Open a socket at the same path, or leave "open" out and send "since".')
+    const signs = 'word' in sent ? sent.word?.length ?? 0 : 0
+    if (signs > limits.wordSigns) return no('limit', `The words to look for have ${signs} signs, and they have at most ${limits.wordSigns} together.`, 'Look for fewer words.')
     if (sent.do === 'look at definitions') {
       const answer = await lookAtDefinitions(definitions, keeperOf(who), sent, limits.listed, whyNot)
       return answer.done || sent.session === undefined ? answer : await lookThrough(sent.session, who, sent.name!) ?? answer

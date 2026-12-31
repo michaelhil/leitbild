@@ -2,7 +2,7 @@
 
 import { namesWrongIn, wrongIn } from './check.ts'
 import { type InCopy, type Runs, dropFrom, putIn, within } from './copy.ts'
-import { type Data, type Named, asHeld, inOneText, once, same, saidOf, tidy } from './data.ts'
+import { type Data, type Named, asHeld, firstOf, inOneText, once, same, saidOf, tidy } from './data.ts'
 import { type Computed, type Later as Soon, type Read, type ReadComponent, type Refusal, isRefusal } from './engine.ts'
 import { type Definition, type Refused, inList } from './form.ts'
 import type { PartOfFile } from './given.ts'
@@ -130,7 +130,7 @@ export const letStand = (on: Inside, name: string, why: string, time = on.time, 
 const notOfSort = ({ name, definition: { variables } }: InCopy, variable: string, x: Data, does: 'gave' | 'writes', program?: HeldProgram): string | undefined => {
   const faults = variableFaults(variables, variable, x, true) ?? [], words = `what it ${does} of ${name} does not fit: `
   if (faults.length === 0) return undefined
-  const not = saidOf(variables, variable) === undefined ? `at: ${faults.map(fault => fault.why).join('; ')}` : inOneText(faults.slice(0, 1))
+  const not = saidOf(variables, variable) === undefined ? `at: ${firstOf(faults, fault => fault.why)}` : inOneText(faults.slice(0, 1))
   program?.tells(words + not)
   return words + (program === undefined ? not : `"${variable}" is not of the sort its definition says, or is none of its "one of"`)
 }

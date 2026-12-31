@@ -2,7 +2,7 @@
 // `tools/moment`, its names read as they are there. So a scenario's moments can be moved into a file, and back, as they are written.
 // What stands in it the engine tells nobody; what is wrong with it, it says as it starts, and stands.
 
-import { type Data, type Named, type Read, type Use, checkUse, fullName, isPart } from '@leitbild/scenario'
+import { type Data, type Named, type Read, type Use, checkUse, fullName, inOneText, isPart } from '@leitbild/scenario'
 import { halfSaid } from './requesting.ts'
 
 /** `said`: its parameters, with full names in them. `names`: the full names of the components that these name. */
@@ -16,7 +16,7 @@ const SAYS: Named<(x: Data) => boolean> = {
 const inFile = (name: string, x: unknown, { engine, computedTo, component }: Read): InFile | string => {
   const checked = checkUse(x), use = checked.data
   if (!isPart(name) || name === 'card') return 'that is no name for a moment'
-  if (use === undefined) return checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+  if (use === undefined) return inOneText(checked.faults)
   if (use.of !== 'tools/moment') return 'it is not of tools/moment'
   const said = use.parameters ?? {}, wrong = Object.entries(said).find(([under, x]) => !Object.hasOwn(SAYS, under) || !SAYS[under]!(x))
   if (wrong !== undefined) return `the definition tools/moment has no parameter "${wrong[0]}" that may be ${JSON.stringify(wrong[1])}`

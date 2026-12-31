@@ -3,7 +3,7 @@
 import { type Copy, type InCopy, type Wrong } from './copy.ts'
 import { type Named, once, same, saidOf } from './data.ts'
 import { type FileForm, inList } from './form.ts'
-import { isIn, scenarioOf, withNoVariable } from './names.ts'
+import { isInOneOf, scenarioOf, withNoVariable } from './names.ts'
 import { from, linkedTo, moves, nearIn, through } from './near.ts'
 import { type Rights, namesIn, places } from './rights.ts'
 import { sortOf } from './spec.ts'
@@ -109,11 +109,11 @@ export const wrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => {
   for (const name of names) {
     const here = copy.get(name)
     if (here === undefined) continue
-    const sees = places(here, 'sees')
+    const isSeen = isInOneOf(places(here, 'sees'))
     for (const list of ['requests', 'changes'] as const) for (const place of here.role?.[list] ?? []) {
       const to = from(here, place)
       if (to === undefined) wrong.push({ component: name, why: `"${place}" in its list "${list}" leads above "/"` })
-      else if (!sees.some(seen => isIn(to, seen))) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
+      else if (!isSeen(to)) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
     }
   }
   return wrong

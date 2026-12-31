@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, inOneText, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -57,7 +57,7 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
     const fault = (why: string): void => void faults.push(`${file}: ${why}`)
     try {
       const raw = await readFile(file, 'utf8'), read = checkDefinition(path.endsWith('.toml') ? Bun.TOML.parse(raw) : JSON.parse(raw)), name = read.data?.name
-      if (name === undefined) read.faults!.forEach(one => fault(`${one.in}: ${one.why}`))
+      if (name === undefined) fault(inOneText(read.faults!, `\n  ${file}: `))
       else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!), files.set(name, file)
       else fault(!byPeople(name) ? 'a file that people write says no "kept", and lies under no "session" and no "agent"' : all.has(name) ? `the definition ${name} is written in two files` : `it says it is ${name}, and lies at ${lies}`)
     } catch (failure) { fault(failure instanceof Error ? failure.message : String(failure)) }
@@ -125,7 +125,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
     try {
       const checked = checkDefinition(JSON.parse(await readFile(file, 'utf8')))
       if (checked.faults === undefined) return checked.data
-      why = checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+      why = inOneText(checked.faults)
     } catch (failure) {
       // Too many files open at once is no fault of this one, and is over in a moment.
       if (['EMFILE', 'ENFILE'].includes((failure as NodeJS.ErrnoException).code ?? '')) throw failure

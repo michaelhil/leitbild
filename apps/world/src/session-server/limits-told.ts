@@ -7,7 +7,7 @@
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { Data, Limits, ListedLimit, Named } from '@leitbild/scenario'
+import { type Data, FAULTS_TOLD, type Limits, type ListedLimit, type Named } from '@leitbild/scenario'
 import type { ServerLimits } from './limits.ts'
 
 type Told = Pick<ListedLimit, 'in' | 'means' | 'changed by'>
@@ -60,9 +60,15 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   ownPrograms: program('each', 'How many programs that engines start by themselves are at work at once.'),
   ownProgramKeepsPlace: program('seconds', 'How long the place of one that waits is kept.'),
   ownProgramBytes: program('bytes', 'How much memory is kept for each of them.'),
+  wordSigns: server('signs', 'How long the words are together by which definitions, or the components of a session, are looked for.'),
   behind: program('signs', 'How much waits to be sent to one page. One that falls further behind is told everything anew.'),
 }
-export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION }
+/** Of a refusal, wherever it is made. */
+const OF_A_REFUSAL: { readonly [L in keyof typeof FAULTS_TOLD as `${L} told`]: Told } = {
+  'faults told': program('each', 'How many faults one refusal tells. It says how many more there are.'),
+  'signs told': program('signs', 'How long one fault in a refusal is. A longer one is told without its middle.'),
+}
+export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION, ...OF_A_REFUSAL }
 
 /** Room that is kept is switched off with none; what may be had at most, with no end. */
 const offOf = (name: string): number => (name === 'diskFree' ? 0 : Infinity)
@@ -71,6 +77,7 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly Name
   return [
     ...Object.entries(OF_THE_SERVER).map(([name, its]) => told(name, limits[name as keyof typeof OF_THE_SERVER], its)),
     ...Object.entries(OF_A_SESSION).flatMap(([name, its]) => { const is = session[name as keyof Limits]; return is === undefined ? [] : [told(name, is, its)] }),
+    told('faults told', FAULTS_TOLD.faults, OF_A_REFUSAL['faults told']), told('signs told', FAULTS_TOLD.signs, OF_A_REFUSAL['signs told']),
   ] as readonly Named<Data>[]
 }
 

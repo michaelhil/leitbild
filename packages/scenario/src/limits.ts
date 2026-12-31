@@ -27,8 +27,8 @@ export const limitsOf = (server: Limits, says: SessionForm): Limits | string => 
   return out
 }
 
-const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Array.isArray(x) ? Math.max(0, ...x.map(longest))
-  : isNamed(x) ? Math.max(0, ...Object.values(x).map(longest)) : 0)
+const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Array.isArray(x) ? x.reduce<number>((most, item) => Math.max(most, longest(item)), 0)
+  : isNamed(x) ? longest(Object.values(x)) : 0)
 /** A message above a limit is refused before anything of it is carried out. */
 export const tooLarge = (limits: Limits, message: unknown): Refused | undefined => {
   if (limits.request === undefined && limits.text === undefined) return undefined

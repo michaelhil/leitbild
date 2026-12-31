@@ -23,7 +23,7 @@ const startsNot = ({ scenario }: Given, wrong: readonly Wrong[]): Refused => {
   const refusal = refusedFor(() => true, wrong, 'Mend what "faults" names, and start it again.')
   return { ...refusal, why: `The scenario ${scenario} does not start: ${refusal.why}.` }
 }
-/** Everything a session holds, before any engine runs; or why the scenario does not start, with every fault at once. */
+/** Everything a session holds, before any engine runs; or why the scenario does not start, with the first of what is wrong with it. */
 export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused> => {
   const reader: Reader = readerOf(given.definitions, given.name), rests = goesOn(given), rested = rests ? await reader.read(given.scenario)
     : undefined
