@@ -100,7 +100,7 @@ curl() {
 // Execute the complete generated remote shell. All absolute host paths are mapped
 // into one disposable fixture; privileged/network commands are controlled functions.
 // mv only adapts Linux's atomic -T replacement to BSD -h on macOS.
-const fixture = async (fault: string, install = false, fresh = false) => {
+const fixture = async (fault: string, install = false, fresh = false, holds: 'files' | 'link' = 'files') => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'leitbild-activation-')))
   const put = async (path: string, text: string) => {
     const target = join(root, path)
@@ -144,6 +144,7 @@ const fixture = async (fault: string, install = false, fresh = false) => {
   await put('package/apps/agents/package.json', '{}')
   await put('package/apps/planning/package.json', '{}')
   await put('package/DEPLOYMENT.json', JSON.stringify({ app: 'leitbild-platform', releaseId: 'next' }))
+  if (holds === 'link') await symlink('/etc/hosts', join(root, 'package/bun.lock'))
   const archive = join(root, 'archive.tgz')
   const tar = Bun.spawn(['tar', '-czf', archive, '-C', join(root, 'package'), '.'], { stdout: 'pipe', stderr: 'pipe' })
   expect(await tar.exited).toBe(0)
@@ -205,6 +206,28 @@ for (const install of [false, true]) {
     })
   }
 }
+
+test('an install asks for host-own-user.sh first where the folder of the Host is not of its user yet', async () => {
+  const f = await fixture('success', true)
+  try {
+    await f.put('state-data/host/workspaces.sqlite', 'what the Host keeps')
+    const result = await f.run("stat() { echo leitbild; }\n")
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('host-own-user.sh first')
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+  } finally { await f.dispose() }
+})
+
+test('a release is plain files and folders: any other archive is refused before it is used', async () => {
+  const f = await fixture('success', false, false, 'link')
+  try {
+    const result = await f.run()
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('neither a plain file nor a folder')
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+    expect(await readdir(join(f.root, 'deploy/releases'))).not.toContain('next')
+  } finally { await f.dispose() }
+})
 
 test('refuses a candidate when the active release changed during validation', async () => {
   const f = await fixture('stale')

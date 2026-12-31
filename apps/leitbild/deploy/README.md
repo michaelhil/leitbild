@@ -16,6 +16,22 @@ validating, reloading and checking its site. Leitbild validates the full shared
 configuration and restores only its own snippet on validation, reload or public
 health failure. The shared root and other products' snippets remain untouched.
 
+# The Host's own user
+
+The Host runs as the system user `leitbild-host`, and its folder `/var/lib/leitbild/host` belongs to it. A server that was set up before
+this needs one step, `host-own-user.sh`, when a release that carries the new unit is live. `--install` refuses until then. Run from a
+clean checkout, over the administrator's login:
+
+    ssh <server> 'bash -s -- --check' < apps/leitbild/deploy/host-own-user.sh
+    ssh <server> 'bash -s -- --do'    < apps/leitbild/deploy/host-own-user.sh
+    ssh <server> 'bash -s -- --back'  < apps/leitbild/deploy/host-own-user.sh
+
+Only the Host stops and starts. The sessions run on, and an open page opens its look again by itself. Where something fails, the step goes back
+by itself.
+
+The step hands over the whole folder, whatever lies in it; `--check` lists it. What the Host is told in its environment stands in the files
+that its unit names as `EnvironmentFile`, under `/etc/leitbild`, root's and 0600.
+
 # The server of the sessions
 
 `leitbild-sessions.service` stands beside the other services and is added by hand once:

@@ -181,6 +181,17 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   expect(await cut.exited).not.toBe(0)
 })
 
+test('the Host has a user of its own, and the scripts for the server can be read by the shell', async () => {
+  const unit = (name: string) => Bun.file(resolve(workspaceRoot, `apps/leitbild/deploy/leitbild-${name}.service`)).text()
+  expect(await unit('host')).toMatch(/^User=leitbild-host\nGroup=leitbild-host$/m)
+  for (const name of ['world', 'agents', 'planning', 'sessions']) expect(await unit(name)).toMatch(/^User=leitbild\nGroup=leitbild$/m)
+  for (const name of ['host-own-user.sh']) {
+    const shell = Bun.spawn([bash, '-n'], { stdin: Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', name)), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
+})
+
 test('Planning service keeps its writer and internal routing boundaries explicit', async () => {
   const read = (path: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', path)).text()
   const unit = await read('leitbild-planning.service')
