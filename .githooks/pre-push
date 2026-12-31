@@ -1,2 +1,5 @@
 #!/bin/sh
-exec bun --no-env-file "$(git rev-parse --show-toplevel)/scripts/before-push.ts" "$1"
+top=$(git rev-parse --show-toplevel)
+# Git tells a hook of a linked worktree its folder in GIT_DIR. Whoever then asks git from a folder below is told that this one is the top.
+unset $(git rev-parse --local-env-vars)
+exec bun --no-env-file "$top/scripts/before-push.ts" "$1"
