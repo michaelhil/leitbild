@@ -2,7 +2,7 @@
   // The OpenBridge it draws (policy §5).
   import '@oicl/openbridge-webcomponents/dist/building-blocks/readout-block/readout-block.js'
   import { wholeWords } from './fit-words.ts'
-  import type { AlertTone, ReadingLook } from './readout.ts'
+  import type { AlertTone, ReadingLook } from '../../../drawing/readout.ts'
 
   // A number on one row (architecture B): its label, the chip of the limit it
   // is past, the value in OpenBridge's readout block with its unit and what it

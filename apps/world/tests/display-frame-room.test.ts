@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseDisplayFrameMessage, parseDisplayFramePresentation, type DisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { createViewHost, visibleRoom, type ReceivedMessage } from '../src/ui/embed/view-host.ts'
-import { fillsWindow } from '../src/ui/embed/vignette/grid.ts'
+import { fillsWindow } from '../src/drawing/grid.ts'
 import { displayFrameGeometry } from '../src/ui/process-display/display-zoom.ts'
 
 // The room a display's faceplate has (plan v5 W3.3, W3.4; the R1 spike's must-fix 1 and 2): the window tells each

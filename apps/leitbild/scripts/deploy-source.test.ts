@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { LEITBILD_SOURCE_URL } from '../../world/src/ui/embed/openbridge-notice.ts'
+import { LEITBILD_SOURCE_URL } from '../../world/src/drawing/openbridge-notice.ts'
 import {
   assertPublicWorldSource,
   normalizedRepositoryUrl,

@@ -1,7 +1,7 @@
 import type { SceneId } from '../../../core/model/index.ts'
 import { workspaceApiPath } from '../../../ui/workspace-context.ts'
 import { displayValue, formatQuantity, formatValue } from '../quantity-text.ts'
-import { sparkline as drawnSparkline, type Sparkline } from '../../../ui/sparkline.ts'
+import { sparkline as drawnSparkline, type Sparkline } from '../../../drawing/sparkline.ts'
 
 // A recorded value's line: the scene's recorded points of a Plant value, how a
 // line extends with newer readings, and the sparkline it draws, step and hold
@@ -32,9 +32,9 @@ export const readHistory = async (sceneId: SceneId, seriesId: string, window: { 
     .sort((left, right) => left.t - right.t)
 }
 
-export type { Sparkline } from '../../../ui/sparkline.ts'
+export type { Sparkline } from '../../../drawing/sparkline.ts'
 
-/** The registered sparkline (World's one geometry, ui/sparkline.ts) over one window ending now, a value held across the Historian's hold; null where nothing recorded reaches into it. */
+/** The registered sparkline (World's one geometry, drawing/sparkline.ts) over one window ending now, a value held across the Historian's hold; null where nothing recorded reaches into it. */
 export const sparkline = (points: ReadonlyArray<TrendPoint>, now: number, windowMs: number, size: { readonly width: number; readonly height: number }): Sparkline | null =>
   drawnSparkline(points, now, windowMs, size, HOLD_GAP_MS)
 

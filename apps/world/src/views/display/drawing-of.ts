@@ -2,7 +2,7 @@
 // loads no drawing code.
 import type { Observation } from '../../core/observation/model.ts'
 import { itemText } from '../../features/displays/topology/layout.ts'
-import { type FlowDrawing, flowDrawing } from '../../ui/embed/vignette/flow-symbols.ts'
+import { type FlowDrawing, flowDrawing } from '../../drawing/flow-symbols.ts'
 import { isDifference, numberByUnit, numberIn, signOf } from './kelvin.ts'
 import { sectionOf } from './messages.ts'
 import { type Drawn, nothingAt } from './readings.ts'

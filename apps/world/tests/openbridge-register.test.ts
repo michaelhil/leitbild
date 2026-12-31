@@ -133,13 +133,13 @@ const unlistedInternals = (sources: Sources, listed: ReadonlyArray<Internal>): R
 })
 
 // A plugin's display panels the embed loads (plugins/<plugin>/ui/embed.ts) are embed sources as well.
-const displays = sourcesUnder('ui/embed', 'ui/displays', 'ui/map/physical-scene', 'ui/physical-layout', 'plugins/process-plant/ui/displays', 'plugins/railway/ui')
-const embed = new Map([...displays].filter(([file]) => file.startsWith('ui/embed/') || file.startsWith('plugins/process-plant/')))
+const displays = sourcesUnder('ui/embed', 'drawing', 'ui/displays', 'ui/map/physical-scene', 'ui/physical-layout', 'plugins/process-plant/ui/displays', 'plugins/railway/ui')
+const embed = new Map([...displays].filter(([file]) => ['ui/embed/', 'drawing/', 'plugins/process-plant/'].some(folder => file.startsWith(folder))))
 const sites = drawingSites(displays)
 const registered = registeredSites(customShapes, surfaces)
 
 describe('the OpenBridge custom-shape register', () => {
-  test('every SVG and drawing canvas in the embed and ui/displays is one register entry\'s or one surface\'s', () => {
+  test('every SVG and drawing canvas in the embed, the drawing and ui/displays is one register entry\'s or one surface\'s', () => {
     // The vignette's own SVGs and canvases since the old renderer went (D3): the scan finds them.
     expect(sites.length).toBeGreaterThan(5)
     expect(unregistered(sites, registered)).toEqual([])

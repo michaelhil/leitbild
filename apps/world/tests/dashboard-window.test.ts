@@ -12,7 +12,7 @@ import { createBoardVisibility, FRAME_TITLE, frameAlertRows, frameEnvelope, isPh
 import { dashboardEnvelope, dashboardStateSchema, pinToSceneDashboard, staleText, type DashboardSection } from '../src/ui/embed/dashboard/dashboard.ts'
 import { parseDisplayFrameMessage } from '../src/ui/embed/display-frame-protocol.ts'
 import { openedListing } from '../src/ui/embed/opened-display.ts'
-import { VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
+import { VIGNETTE_ROW_PX } from '../src/drawing/grid.ts'
 import { answerDeckEntry, assetDeckKey, buildWindowDeck, dashboardDeckEntry, deckEntryAsset, steppedDeckEntry, type DeckAsset } from '../src/ui/process-display/display-deck.ts'
 import { DASHBOARD_VIEW_TYPE, listingRefusal } from '../src/ui/process-display/display-window-messages.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
@@ -199,7 +199,7 @@ describe('phones (< 768 px) get the frame and one section (D9)', () => {
   test('no word below 12 px: the page writes none, and a phone draws the vignettes\' smallest type at PHONE_SCALE', () => {
     const sizesIn = (source: string): ReadonlyArray<number> => [...source.matchAll(/font-size: (\d+(?:\.\d+)?)px/g)].map(match => Number(match[1]))
     expect(Math.min(...sizesIn(read('ui/embed/dashboard/Dashboard.svelte')))).toBeGreaterThanOrEqual(12)
-    const vignette = [...new Bun.Glob('*.svelte').scanSync({ cwd: join(src, 'ui/embed/vignette') })].flatMap(file => sizesIn(read(`ui/embed/vignette/${file}`)))
+    const vignette = ['ui/embed/vignette', 'drawing'].flatMap(folder => [...new Bun.Glob('*.svelte').scanSync({ cwd: join(src, folder) })].flatMap(file => sizesIn(read(`${folder}/${file}`))))
     expect(Math.min(...vignette) * PHONE_SCALE).toBeGreaterThanOrEqual(12)
     const page = read('ui/embed/dashboard/Dashboard.svelte')
     for (const part of ['class="frame"', 'class="bar"', 'class="sections"']) expect(page).toMatch(new RegExp(`${part}[^>]*style:zoom=\\{phone \\? scale : undefined\\}`))

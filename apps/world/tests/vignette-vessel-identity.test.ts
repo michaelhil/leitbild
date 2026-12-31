@@ -13,7 +13,7 @@ const moduleUrl = (source: string, filename: string, imports: ReadonlyMap<string
 }
 
 test('repeated vessel item ids in separate component instances keep their own SVG clipping geometry', async () => {
-  const path = new URL('../src/ui/embed/vignette/Vessel.svelte', import.meta.url)
+  const path = new URL('../src/drawing/Vessel.svelte', import.meta.url)
   const vessel = moduleUrl(await Bun.file(path).text(), path.href)
   const parent = moduleUrl(`<script>import Vessel from 'vessel-under-test';</script>
     <Vessel id="same-reactor" width={48} height={168} origin={{x:0,y:0}} drawing={{core:null,span:{x:0,width:48},nozzles:[]}} level={100} parts={[]} />

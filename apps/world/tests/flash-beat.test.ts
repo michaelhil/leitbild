@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createFlashBeat, flashAt } from '../src/ui/embed/vignette/flash-beat.ts'
+import { createFlashBeat, flashAt } from '../src/drawing/flash-beat.ts'
 import { createTestTimers } from './sample-timers.ts'
 
 // OpenBridge's alerts flash by animating six custom properties on each element, which cost a display a style pass

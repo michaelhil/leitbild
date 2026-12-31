@@ -10,10 +10,10 @@ import { gridTopology } from '../src/plugins/electric-grid/observation/topology.
 import { createGridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
 import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
 import { entityCell, mapCaption, slotLook } from '../src/ui/embed/vignette/collection.ts'
-import { distanceText } from '../src/ui/embed/vignette/format.ts'
-import { VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
+import { distanceText } from '../src/drawing/format.ts'
+import { VIGNETTE_ROW_PX } from '../src/drawing/grid.ts'
 import type { EntityRow, VignetteSection } from '../src/features/displays/compose/model.ts'
-import { barLine, networkDrawing, stub, widthFit } from '../src/ui/embed/vignette/network.ts'
+import { barLine, networkDrawing, stub, widthFit } from '../src/drawing/network.ts'
 
 // The vignette's objects and networks (architecture B2): entity cells, the map
 // section's words, and the network drawing over the server's ELK layout on the

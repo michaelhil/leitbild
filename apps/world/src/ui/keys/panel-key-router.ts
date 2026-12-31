@@ -1,4 +1,4 @@
-import type { PanelKey } from './panel-key.ts'
+import type { PanelKey } from '../../core/plugins/surface-panel.ts'
 
 /**
  * The plugin-agnostic World key router. It owns no keymap: it decides only

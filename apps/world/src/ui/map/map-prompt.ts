@@ -1,5 +1,5 @@
 import { Popup, type Map as MapLibreMap, type PositionAnchor } from 'maplibre-gl'
-import type { MapPrompt } from '../surface-panel-interaction.ts'
+import type { MapPrompt } from '../../core/plugins/surface-panel.ts'
 
 /**
  * The map's one panel prompt: one or two buttons offset from a point, drawn

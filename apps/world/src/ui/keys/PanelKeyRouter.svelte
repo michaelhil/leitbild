@@ -1,6 +1,6 @@
 <script lang="ts">
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
-  import type { PanelKey } from './panel-key.ts'
+  import type { PanelKey } from '../../core/plugins/surface-panel.ts'
   import { installPanelKeyRouter } from './panel-key-router.ts'
 
   /**

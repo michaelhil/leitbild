@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { alertStateSchema, type Priority } from '../src/core/model/alerts.ts'
 import { geoPointFromLonLat, nowIso, type IsoTimestamp, type ObjectId, type OperationalObject, type PluginId } from '../src/core/model/index.ts'
 import type { PluginObjectPresentation, PluginObjectStatusTone } from '../src/core/plugins/protocol.ts'
-import { severityTable } from '../src/ui/displays/severity.ts'
+import { severityTable } from '../src/drawing/severity.ts'
 import { alertBadge, createMapFeatureStore } from '../src/ui/map-runtime/map-feature-store.ts'
 
 // The live map's alert badges (plan v5 R4 B4, D9): an object's worst alert

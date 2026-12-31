@@ -1,5 +1,5 @@
 import { numberText, unitSymbol, type Observable, type Quantity } from '../../../../../core/observation/model.ts'
-import { orderWord } from '../../../../../ui/embed/vignette/readout.ts'
+import { orderWord } from '../../../../../drawing/readout.ts'
 
 // What a proposal's card shows of each reading it cites (QA-9, D3 ruling 1):
 // its margin to its limits in World's number format and limit words, and its

@@ -2,7 +2,7 @@ import { numberText, unitSymbol, type Observation } from '../../core/observation
 import type { TopologyBinding } from '../../core/observation/topology.ts'
 import type { LayoutIncidentConnection, LayoutOperationalSubject, LayoutSubjectTopology } from '../../features/displays/layout/operation.ts'
 import type { VignetteValue } from '../../features/displays/compose/model.ts'
-import { activeState } from '../displays/active-state.ts'
+import { activeState } from '../../drawing/active-state.ts'
 
 // A validated sample is immutable and shared by all bound occurrences. Do not
 // rescan the owner's full observation population separately for every subject.

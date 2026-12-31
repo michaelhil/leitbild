@@ -1,7 +1,7 @@
 import notoSans, { characters } from 'virtual:noto-sans-subset'
 
 // OpenBridge's Noto Sans for the embed's text (plan v5 W6.5; U-26): the subset
-// the build cuts (ui/embed/noto-sans-font.ts), for the characters it carries,
+// the build cuts (drawing/noto-sans-font.ts), for the characters it carries,
 // at every weight. The composer reserves a flow drawing's text by its widths
 // (features/displays/topology/text.ts); any other character falls back to the
 // system face OpenBridge's family token names after it (embed.css).

@@ -9,7 +9,7 @@ import type { IsoTimestamp } from '../src/core/model/time.ts'
 import type { PluginObjectPresentation, PluginObjectStatusTone } from '../src/core/plugins/protocol.ts'
 import { alertRows, type AlertObject, type AlertPresentation } from '../src/features/displays/alerts/rows.ts'
 import { alertStrip } from '../src/features/displays/alerts/strip.ts'
-import { severityStyle, severityTable } from '../src/ui/displays/severity.ts'
+import { severityStyle, severityTable } from '../src/drawing/severity.ts'
 import { definedIn } from './openbridge-elements.ts'
 import {
   deltaE, openBridgeCssPath, paletteTokens, palettes, parseColour, readReservedSets, reservedColourNames, resolveToken, tokenName, type Palette,
@@ -28,9 +28,11 @@ const filesUnder = (dir: string): ReadonlyArray<string> => !existsSync(dir) ? []
 })
 
 /** World's own display code: the new composer and renderer. The old embed renderer (ui/embed) is frozen until the swap (D3) and leaves with it. */
-const worldDisplayRoots = ['features/displays', 'ui/displays'] as const
+const worldDisplayRoots = ['features/displays', 'ui/displays', 'drawing'] as const
 /** The one place a World display's alert colours are written down, as OpenBridge's values per palette. */
-const severityTablePath = 'ui/displays/severity.ts'
+const severityTablePath = 'drawing/severity.ts'
+/** Where OpenBridge's alert tokens become the drawing's own: every other file takes the colour from there. */
+const tokensPath = 'drawing/embed.css'
 
 const colourLiteral = /#[0-9a-fA-F]{3,8}(?![0-9A-Za-z_])|\b(?:rgba?|hsla?)\([^)]*\)/g
 const alertToken = /--(?:alert-[\w-]+|(?:alarm|warning|caution|critical|notification)-[\w-]+)/g
@@ -61,7 +63,7 @@ describe('T04a: World-drawn colours come from the severity table only', () => {
     const offenders = worldDisplayRoots.flatMap(root => filesUnder(join(src, root)))
       .filter(file => /\.(ts|svelte|css)$/.test(file) && !file.includes('.test.'))
       .map(file => relative(src, file))
-      .filter(path => path !== severityTablePath)
+      .filter(path => path !== severityTablePath && path !== tokensPath)
       .flatMap(path => ownColours(path, readFileSync(join(src, path), 'utf8')))
     expect(offenders).toEqual([])
   })
@@ -134,7 +136,7 @@ describe('T04a: an alert\'s priority agrees with its severity (core/model/alerts
   })
 })
 
-describe('T04a: the World severity table matches OpenBridge 2.1.0 in every palette (ui/displays/severity.ts)', () => {
+describe('T04a: the World severity table matches OpenBridge 2.1.0 in every palette (drawing/severity.ts)', () => {
   const css = readFileSync(openBridgeCssPath, 'utf8')
   // Plan v3.1 §2.7, channel A: emergency → level-critical magenta, alarm → alarm red, warning → warning orange,
   // caution → caution yellow, notice → no hue. Written out here, not read from the table.

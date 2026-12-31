@@ -3,7 +3,7 @@
   import { geoPointFromLonLat, objectIdSchema, type ObjectId } from '../../../core/model/index.ts'
   import type { PluginMapTarget } from '../../../core/plugins/protocol.ts'
   import { loadMapSymbols } from '../../../ui/map-runtime/map-symbols.ts'
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import { neutralLexicon } from '../lexicon.ts'
   import type { Stop, UnitOrderInput } from '../order-schema.ts'

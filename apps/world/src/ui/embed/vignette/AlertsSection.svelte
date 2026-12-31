@@ -9,7 +9,7 @@
   import AlertRowLine from './AlertRowLine.svelte'
   import AlertsView from './AlertsView.svelte'
   import AlertTiles from './AlertTiles.svelte'
-  import { VIGNETTE_ROW_PX } from './grid.ts'
+  import { VIGNETTE_ROW_PX } from '../../../drawing/grid.ts'
   import { rowMeasure } from './row-measure.ts'
   import { acknowledging } from './acknowledging.svelte.ts'
   import { drawsElement, markElements, onDrawingsChange, requestElement } from './selection.ts'

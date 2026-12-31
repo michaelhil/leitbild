@@ -7,9 +7,9 @@ import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/p
 import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
 import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
 import { recordedPlantVariables } from '../src/plugins/process-plant/recording.ts'
-import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
+import { flowDrawing } from '../src/drawing/flow-symbols.ts'
 import { shownSeries } from '../src/ui/embed/vignette/kept-series.ts'
-import { SPARK_WINDOW_MS } from '../src/ui/sparkline.ts'
+import { SPARK_WINDOW_MS } from '../src/drawing/sparkline.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

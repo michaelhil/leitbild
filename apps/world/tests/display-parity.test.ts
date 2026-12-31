@@ -10,7 +10,7 @@ import { validateOperatorWrite } from '../src/plugins/process-plant/operations/c
 import type { ListedItem } from '../src/plugins/process-plant/operations/instance-ports.ts'
 import type { VariablePath } from '../src/plugins/process-plant/graph/index.ts'
 import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
-import { observedInput, readingLook } from '../src/ui/embed/vignette/readout.ts'
+import { observedInput, readingLook } from '../src/drawing/readout.ts'
 import { observeListings } from './display-parity/listings.ts'
 import { observeProposalFlow } from './display-parity/proposal-flow.ts'
 import { askOf, CHIP_SIGNALS, PLANT_ID, plantIn, plantModel, REFERENCE_MIMICS, SIMULATION_TIME, STATES } from './display-parity/states.ts'

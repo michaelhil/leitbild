@@ -3,7 +3,7 @@
 import { afterAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { Answer, Definition, Use } from '@leitbild/scenario'
-import { flowDrawing } from '../../../ui/embed/vignette/flow-symbols.ts'
+import { flowDrawing } from '../../../drawing/flow-symbols.ts'
 import { sectionOf } from '../../../views/display/messages.ts'
 import { type Drawn, type ReadAs, type Row, changesOf, namedBy, nothingBefore, readingsOf, saysWay, shownBy, valuesOf, wayNow, WINDOW } from '../../../views/display/readings.ts'
 import { type Held, allIn, laidOver } from '@leitbild/view'

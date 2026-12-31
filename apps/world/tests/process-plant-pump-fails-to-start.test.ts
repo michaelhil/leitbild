@@ -28,7 +28,7 @@ import { plantDeclaration } from '../src/plugins/process-plant/observation/decla
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
+import { flowDrawing } from '../src/drawing/flow-symbols.ts'
 import { alertIcon } from '../src/ui/embed/vignette/alerts.ts'
 import { tileBadge } from '../src/ui/embed/vignette/tile-fit.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'

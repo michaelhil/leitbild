@@ -4,7 +4,7 @@
   import { alertRows, type AlertRow } from '../../features/displays/alerts/rows.ts'
   import { alertStrip, alertStripSpan, type StripGroup } from '../../features/displays/alerts/strip.ts'
   import AlertList, { type AlertLine } from './AlertList.svelte'
-  import { severityStyle } from './severity.ts'
+  import { severityStyle } from '../../drawing/severity.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
 
   // The read-only alarm strip above the operational map (plan v3.1 §2.7; lead

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { fileURLToPath } from 'node:url'
 import { build, mergeConfig, type Rollup } from 'vite'
-import { fromOpenBridge, LEITBILD_SOURCE_URL, openBridgeNotice } from '../src/ui/embed/openbridge-notice.ts'
+import { fromOpenBridge, LEITBILD_SOURCE_URL, openBridgeNotice } from '../src/drawing/openbridge-notice.ts'
 import { worldUiConfig } from '../vite.config.ts'
 
 const packages = [

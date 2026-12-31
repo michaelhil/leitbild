@@ -18,7 +18,7 @@ import { zoneRows, type VignetteSample, type VignetteValue, type VignetteView } 
 import { decodeSample, type WireSample } from '../../../features/displays/compose/wire.ts'
 import { kept } from './kept.ts'
 import { keptAfter, shownSeries, unkept, widestWindow } from './kept-series.ts'
-import type { DrawnSeries } from './trend.ts'
+import type { DrawnSeries } from '../../../drawing/trend.ts'
 import { lookForRelease } from '../../release/page-release.ts'
 
 export interface ScenePresence {

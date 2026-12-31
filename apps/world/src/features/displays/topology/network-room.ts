@@ -1,4 +1,4 @@
-// A network drawing's items as the renderer sets them (ui/embed/vignette/network.ts), and the room the composer
+// A network drawing's items as the renderer sets them (drawing/network.ts), and the room the composer
 // reserves for them in ELK's boxes: every name and reading whole, measured in the Noto Sans the embed ships
 // (text.ts), as a flow drawing's are (plan v5 W6.5, R3 eval: "Follo - Tegneby / Syllin", "Sylling trafostasjon
 // 420/…"). A device's symbol stands over one row: its name, then its reading after " · ". A bus's name stands in its

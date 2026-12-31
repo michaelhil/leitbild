@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import * as hb from 'harfbuzzjs'
 import { FLOW_TEXT, FLOW_TEXT_CHARACTERS, readingPrefix, readingRoom, textFigures, textWidth, type FlowTextStyle } from '../src/features/displays/topology/text.ts'
-import { NOTO_SANS_MODULE, notoSansSubset } from '../src/ui/embed/noto-sans-font.ts'
+import { NOTO_SANS_MODULE, notoSansSubset } from '../src/drawing/noto-sans-font.ts'
 
 // The drawing's text in OpenBridge's Noto Sans (plan v5 W6.5; U-26; the old mimic-text-metrics and mimic-font tests,
 // re-expressed): the composer reserves each line by the font's own advances, held here to the font OpenBridge ships as

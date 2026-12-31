@@ -9,8 +9,8 @@
 import type { Observation } from '../../../core/observation/model.ts'
 import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
 import type { VignetteElement, VignetteSample, VignetteView, VignetteValue } from '../../../features/displays/compose/model.ts'
-import { underTitle } from './format.ts'
-import type { DrawnSeries } from './trend.ts'
+import { underTitle } from '../../../drawing/format.ts'
+import type { DrawnSeries } from '../../../drawing/trend.ts'
 import { valueRows, type ValueRow } from './value-rows.ts'
 
 /** The most readings and own alerts a faceplate shows (W3.2). */

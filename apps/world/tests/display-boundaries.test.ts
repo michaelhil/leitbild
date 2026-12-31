@@ -110,17 +110,18 @@ describe('display boundaries (plan v3.1 §2.10)', () => {
     expect(offendersIn(sourcesUnder('features'))).toEqual([])
   })
 
-  test('3. ui/displays imports no plugin (it holds nothing yet: the rule waits for it)', () => {
+  test('3. ui/displays and drawing import no plugin', () => {
     expect(offendersIn(sourcesUnder('ui/displays'))).toEqual([])
+    expect(offendersIn(sourcesUnder('drawing'))).toEqual([])
   })
 
   test('4. features/displays holds no pixel constants', () => {
     expect(sourcesUnder('features/displays').flatMap(pixelConstants)).toEqual([])
   })
 
-  test('5. ui/embed/vignette imports no plugin and names no plugin', () => {
-    const files = sourcesUnder('ui/embed/vignette')
-    expect(files.map(file => relative(src, file))).toContain('ui/embed/vignette/Vignette.svelte')
+  test('5. ui/embed/vignette and drawing import no plugin and name no plugin', () => {
+    const files = [...sourcesUnder('ui/embed/vignette'), ...sourcesUnder('drawing')]
+    expect(files.map(file => relative(src, file))).toEqual(expect.arrayContaining(['ui/embed/vignette/Vignette.svelte', 'drawing/flow-symbols.ts']))
     expect(offendersIn(files)).toEqual([])
     expect(files.flatMap(file => pluginWords(readFileSync(file, 'utf8')).map(word => `${relative(src, file)}: ${word}`))).toEqual([])
   })
@@ -195,9 +196,9 @@ describe('ELK stays on the server (D6)', () => {
     expect(importers).toEqual([relative(repository, NETWORK)])
   })
 
-  test('no World UI module reaches network.ts through value imports', () => {
+  test('no World UI or drawing module reaches network.ts through value imports', () => {
     const seen = new Set<string>()
-    const chains = filesUnder(join(src, 'ui')).filter(file => /\.(ts|svelte)$/.test(file) && !file.includes('/dist/'))
+    const chains = [...filesUnder(join(src, 'ui')), ...filesUnder(join(src, 'drawing'))].filter(file => /\.(ts|svelte)$/.test(file) && !file.includes('/dist/'))
       .map(file => importChain(file, NETWORK, seen)).filter(chain => chain !== null).map(chain => chain.map(file => relative(src, file)).join(' -> '))
     expect(chains).toEqual([])
     expect(seen.size).toBeGreaterThan(100)

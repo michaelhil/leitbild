@@ -7,10 +7,10 @@
 // consequence, so the names read in value order. No two names touch: where the room is short the least telling gives
 // way, never one a value is past or heading for. An element's own trend marks its control set points faint ("CTL").
 // Pens are told apart by dash, colour is kept for alerts.
-import { priorityLevels } from '../../../core/model/alerts.ts'
-import { decadeParts, numberShown, numberStep, numberText, shownFactor, unitSymbol, type Observable, type Observation, type Quantity } from '../../../core/observation/model.ts'
-import type { RecordedSeries, SeriesPoint, VignetteValue } from '../../../features/displays/compose/model.ts'
-import { drawsAsLimit } from '../../../features/displays/compose/strips.ts'
+import { priorityLevels } from '../core/model/alerts.ts'
+import { decadeParts, numberShown, numberStep, numberText, shownFactor, unitSymbol, type Observable, type Observation, type Quantity } from '../core/observation/model.ts'
+import type { RecordedSeries, SeriesPoint, VignetteValue } from '../features/displays/compose/model.ts'
+import { drawsAsLimit } from '../features/displays/compose/strips.ts'
 import { orderWord, toneOf, type AlertTone } from './readout.ts'
 
 type Threshold = Observable['thresholds'][number]

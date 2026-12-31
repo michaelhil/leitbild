@@ -3,14 +3,14 @@
   import { refObjectId } from '../../../core/model/alerts.ts'
   import { sceneIdSchema } from '../../../core/model/index.ts'
   import type { VignetteValue } from '../../../features/displays/compose/model.ts'
-  import { severityStyle, severityTable, type Palette } from '../../displays/severity.ts'
+  import { severityStyle, severityTable, type Palette } from '../../../drawing/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { embeddedDisplayFrame, hostDisplayFrame } from '../view-host.ts'
   import { alertsTarget, worstChip } from './alerts.ts'
-  import { clockText, provenanceMark, provenanceMarks } from './format.ts'
+  import { clockText, provenanceMark, provenanceMarks } from '../../../drawing/format.ts'
   import { firstFitting, wholeWords } from './fit-words.ts'
-  import { fillsWindow, flowFrameWidth, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from './grid.ts'
-  import { toneOf } from './readout.ts'
+  import { fillsWindow, flowFrameWidth, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from '../../../drawing/grid.ts'
+  import { toneOf } from '../../../drawing/readout.ts'
   import { chipOrder, stateChipLook } from './state-chip.ts'
   import { createVignetteSession, sampleStale, vignetteRoutes, type VignetteSnapshot } from './vignette-client.ts'
   import { provideOpening } from './opening.svelte.ts'
@@ -20,7 +20,7 @@
   import Sections from './Sections.svelte'
   import StateChip from './StateChip.svelte'
   import TripLine from './TripLine.svelte'
-  import './openbridge.ts'
+  import '../../../drawing/openbridge.ts'
 
   // A vignette's frame (architecture B): its title row (the title, the
   // "Assistant" mark where the Assistant composed it, the worst it shows,

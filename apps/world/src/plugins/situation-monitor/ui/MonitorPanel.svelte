@@ -14,7 +14,7 @@
   import { invokeSituation } from './client.ts'
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
   import MeasurementChart from './MeasurementChart.svelte'
-  import type { MapView } from '../../../ui/map-view.ts'
+  import type { MapView } from '../../../core/plugins/surface-panel.ts'
   const { sceneId, onClose, onFocusMap = () => {}, dataRevision = 0, selectedItemId = null, mapView = null }: { sceneId: SceneId; onClose: () => void; onFocusMap?: (target: { kind: 'bounds'; bounds: readonly [readonly [number, number], readonly [number, number]] }) => void; dataRevision?: number; selectedItemId?: string | null; mapView?: MapView | null } = $props()
   const workspaceId = parseControlSurfaceRoute(location.pathname).workspaceId
   let status = $state<z.infer<typeof situationStatusSchema> | null>(null)

@@ -10,8 +10,8 @@
 // Generic: nothing here names what a state is about.
 import type { Observation } from '../../../core/observation/model.ts'
 import type { VignetteValue } from '../../../features/displays/compose/model.ts'
-import { underTitle } from './format.ts'
-import { toneOf } from './readout.ts'
+import { underTitle } from '../../../drawing/format.ts'
+import { toneOf } from '../../../drawing/readout.ts'
 
 export interface StateChipLook {
   readonly text: string

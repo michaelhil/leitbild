@@ -5,8 +5,8 @@ import { assembleCard, valueItem } from '../src/features/displays/compose/card.t
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
-import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
-import { readingLook, valueLook } from '../src/ui/embed/vignette/readout.ts'
+import { flowDrawing } from '../src/drawing/flow-symbols.ts'
+import { readingLook, valueLook } from '../src/drawing/readout.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

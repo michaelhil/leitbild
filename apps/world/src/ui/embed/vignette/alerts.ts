@@ -14,7 +14,7 @@ import type { Observation } from '../../../core/observation/model.ts'
 import type { VignetteSection, VignetteView } from '../../../features/displays/compose/model.ts'
 import { ageText, firstOutMark, listPart } from '../../../features/displays/alerts/list.ts'
 import { asksAttention, priorityRank, stateWords, subjectOf, unacknowledged, type AlertRow } from '../../../features/displays/alerts/rows.ts'
-import { severityStyle } from '../../displays/severity.ts'
+import { severityStyle } from '../../../drawing/severity.ts'
 
 export type IconType = 'level-critical' | 'alarm' | 'warning' | 'caution'
 

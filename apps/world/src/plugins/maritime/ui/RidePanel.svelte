@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import VesselPanel from './VesselPanel.svelte'
   import VesselView from './VesselView.svelte'
 

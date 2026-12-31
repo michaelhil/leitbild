@@ -5,7 +5,7 @@
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { openedListing } from '../opened-display.ts'
   import { embeddedDisplayFrame, hostDisplayFrame, type DisplayOpening } from '../view-host.ts'
-  import { VIGNETTE_ROW_PX } from '../vignette/grid.ts'
+  import { VIGNETTE_ROW_PX } from '../../../drawing/grid.ts'
   import Vignette from '../vignette/Vignette.svelte'
   import { createBoardVisibility, defaultText, frameAlertRows, frameEnvelope, isPhone, leadObjectOf, PHONE_SCALE, sectionEnvelope, sectionKey, sectionsShown } from './board.ts'
   import { changeDashboard, dashboardStateSchema, holdsText, pinToSceneDashboard, readDashboard, REVISION_CONFLICT, staleText, type DashboardReading, type DashboardScope, type DashboardSection } from './dashboard.ts'

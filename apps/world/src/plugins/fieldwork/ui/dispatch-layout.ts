@@ -1,4 +1,4 @@
-import type { MapCover } from '../../../ui/surface-panel-contract.ts'
+import type { MapCover } from '../../../core/plugins/surface-panel.ts'
 import { noMapCover } from '../../../ui/surface-panel-interaction.ts'
 
 /**

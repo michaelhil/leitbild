@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { topologyGraphSchema, type TopologyGraph, type TopologyPlaces } from '../src/core/observation/topology.ts'
 import { FLOW_ROOM, flowWithin, overviewOf, scopeWithin, topologySection } from '../src/features/displays/compose/topology.ts'
 import { flowLayout, placedFlow } from '../src/features/displays/topology/flow-sizing.ts'
-import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
+import { flowDrawing } from '../src/drawing/flow-symbols.ts'
 
 // An overview whose plugin gives its places: a tank on the right, two alike pumps drawn as one, a boiler on the left,
 // and a valve outside the overview where the drawing stops.

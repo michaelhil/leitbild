@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Segment } from '@oicl/connector-diagram'
-  import type { Palette } from '../../displays/severity.ts'
+  import type { Palette } from './severity.ts'
   import type { FlowDrawing } from './flow-symbols.ts'
   import { LEGEND_PIPE, legendKeys } from './flow-legend.ts'
   import { paintLines } from './lines.ts'

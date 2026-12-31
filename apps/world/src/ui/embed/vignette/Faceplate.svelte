@@ -19,7 +19,7 @@
   import { objectIdSchema, type SceneId } from '../../../core/model/index.ts'
   import type { PluginElementActionsProps } from '../../../core/plugins/protocol.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
-  import { severityStyle, severityTable } from '../../displays/severity.ts'
+  import { severityStyle, severityTable } from '../../../drawing/severity.ts'
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { loadEmbedPlugin } from '../plugin-embed-loader.ts'
   import { COMPONENT_WINDOW_ROOM, openComponentWindow } from '../../component-window.ts'
@@ -28,9 +28,9 @@
   import ElementNumbers from './ElementNumbers.svelte'
   import { worstChip } from './alerts.ts'
   import { FACEPLATE_ALERTS, FACEPLATE_READINGS, faceplateRows, ownAlerts, shortOfRoom, shownReadings, type FaceplateReadings } from './faceplate.ts'
-  import { VIGNETTE_ROW_PX } from './grid.ts'
+  import { VIGNETTE_ROW_PX } from '../../../drawing/grid.ts'
   import { elementOffer, faceplateHeight, faceplatePlacement, FACEPLATE_CHOICE, FACEPLATE_ROW, FACEPLATE_WIDTH, stoodPlacement, type Box, type OverlayChange, type PinnedOverlay } from './popover.ts'
-  import { toneOf } from './readout.ts'
+  import { toneOf } from '../../../drawing/readout.ts'
   import ValueRows from './ValueRows.svelte'
 
   // An element's faceplate (L2, plan v5 §3, W3.2): a card in OpenBridge's card

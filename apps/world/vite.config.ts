@@ -2,8 +2,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { notoSansSubset } from './src/ui/embed/noto-sans-font.ts'
-import { openBridgeLicenceNotice, type OpenBridgePackage } from './src/ui/embed/openbridge-notice.ts'
+import { notoSansSubset } from './src/drawing/noto-sans-font.ts'
+import { openBridgeLicenceNotice, type OpenBridgePackage } from './src/drawing/openbridge-notice.ts'
 
 const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   readonly version: string

@@ -16,7 +16,7 @@ import { FLOW_ROOM, overviewOf, scopeWithin, topologyOf } from '../src/features/
 import { resolveSubject } from '../src/features/displays/compose/resolve.ts'
 import { declaredRefs, visibleObject } from '../src/features/displays/compose/declared.ts'
 import { zoneRows, type VignetteView } from '../src/features/displays/compose/model.ts'
-import { SPARK_WINDOW_MS } from '../src/ui/sparkline.ts'
+import { SPARK_WINDOW_MS } from '../src/drawing/sparkline.ts'
 import { alertsOf, compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { overlaps } from './helpers/network-layout-measure.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'

@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { X } from 'lucide-svelte'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
   import { placeViewSchema, type PlaceView } from '../model.ts'
   import { clockText, metresBetween, taskText, tonnesText } from '../task.ts'

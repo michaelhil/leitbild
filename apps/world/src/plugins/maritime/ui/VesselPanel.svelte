@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import type { OperationalObject } from '../../../core/model/index.ts'
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { vesselDataOf } from '../model.ts'
 
   /** A panel about one vessel of the scene, over the whole map or beside where the vessel goes on it. */

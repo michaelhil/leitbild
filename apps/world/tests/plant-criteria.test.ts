@@ -16,7 +16,7 @@ import { zoneRows, type VignetteSection, type VignetteView } from '../src/featur
 import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { valueLook } from '../src/ui/embed/vignette/readout.ts'
+import { valueLook } from '../src/drawing/readout.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import faceplates from './fixtures/display-parity/faceplate-rows.json'
 import { guardPlantTests } from './plant-hang-guard.ts'

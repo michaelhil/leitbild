@@ -6,7 +6,7 @@ import { plantControlsFor } from '../src/plugins/process-plant/operations/contro
 import { scopeTopology } from '../src/features/displays/topology/scope.ts'
 import { flowLayout } from '../src/features/displays/topology/flow-sizing.ts'
 import { FLOW_ROOM } from '../src/features/displays/compose/topology.ts'
-import { symbolOf } from '../src/ui/embed/vignette/flow-symbols.ts'
+import { symbolOf } from '../src/drawing/flow-symbols.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

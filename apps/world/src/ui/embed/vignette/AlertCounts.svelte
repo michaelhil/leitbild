@@ -2,7 +2,7 @@
   import type { Priority } from '../../../core/model/alerts.ts'
   import { sameFilter, type AlertCensus, type AlertFilter } from '../../../features/displays/alerts/census.ts'
   import { counterCounts, priorityWords, UNACK_WORD } from './alerts.ts'
-  import './openbridge.ts'
+  import '../../../drawing/openbridge.ts'
   // The OpenBridge it draws (policy §5): an alerts section's counts (W2.1).
   import '@oicl/openbridge-webcomponents/dist/components/alert-counter-item/alert-counter-item.js'
 

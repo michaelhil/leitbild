@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { beatWithTheDocument, createAnimationFrameGate, createAnimationRest, createPageRest } from '../src/ui/page-rest.ts'
+import { beatWithTheDocument, createAnimationFrameGate, createAnimationRest, createPageRest } from '../src/drawing/page-rest.ts'
 
 // A framing site's screen told `rate 0` kept its renderer busy for the eye alone: flashing alert icons recalculated
 // style on every frame and the map's overlay asked for a frame on every frame. At rest the page draws nothing.

@@ -5,12 +5,12 @@
   import '@oicl/openbridge-webcomponents/dist/navigation-instruments/readout-list-item/readout-list-item.js'
   import '@oicl/openbridge-webcomponents/dist/building-blocks/bar-horizontal/bar-horizontal.js'
   import { wholeWords } from './fit-words.ts'
-  import type { AlertTone } from './readout.ts'
+  import type { AlertTone } from '../../../drawing/readout.ts'
   import type { ValueRow } from './value-rows.ts'
-  import { SPARK_WINDOW_MS } from '../../sparkline.ts'
+  import { SPARK_WINDOW_MS } from '../../../drawing/sparkline.ts'
   import { numberText, unitSymbol } from '../../../core/observation/model.ts'
   import CriterionRow from './CriterionRow.svelte'
-  import Sparkline from './Sparkline.svelte'
+  import Sparkline from '../../../drawing/Sparkline.svelte'
   import StateWord from './StateWord.svelte'
 
   // A values section's rows (plan v5 W4.2), one 24 px grid row each, in

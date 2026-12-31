@@ -2,7 +2,7 @@
   // The OpenBridge it draws (policy §5).
   import '@oicl/openbridge-webcomponents/dist/components/status-indicator/status-indicator.js'
   import { wholeWords } from './fit-words.ts'
-  import type { AlertTone, ReadingLook } from './readout.ts'
+  import type { AlertTone, ReadingLook } from '../../../drawing/readout.ts'
 
   // A state on one row (architecture B; visual grammar channel D), in
   // OpenBridge's status indicator: active where it reads "on", inactive

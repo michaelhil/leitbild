@@ -19,7 +19,7 @@
   import type { OperationalObject, ProcedureId, SceneId } from '../../core/model/index.ts'
   import type { PluginObjectStatusPresentation, PluginWindowToolsProps } from '../../core/plugins/protocol.ts'
   import StatusIndicator from '../components/StatusIndicator.svelte'
-  import type { MapFocusTarget } from '../map-view.ts'
+  import type { MapFocusTarget } from '../../core/plugins/surface-panel.ts'
   import { DISPLAY_ZOOM_MAX, DISPLAY_ZOOM_MIN, type DisplayFrameOpen, type DisplayFrameZoomRequest } from '../embed/display-frame-protocol.ts'
   import { dashboardEnvelope, pinToSceneDashboard, type DashboardCollection } from '../embed/dashboard/dashboard.ts'
   import { openedListing } from '../embed/opened-display.ts'

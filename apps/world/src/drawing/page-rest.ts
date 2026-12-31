@@ -1,7 +1,7 @@
 // A page nobody sees draws nothing. Holding back requests is not enough: a framing site's screen told `rate 0` kept
 // its renderer busy with work for the eye alone. OpenBridge's alert icons flashed through animated custom properties,
 // so every one of them recalculated its document's style on every frame (they now flash by the document's beat,
-// embed/vignette/flash-beat.ts); the map's Deck overlay and its frame-lag monitor asked for an animation frame on every
+// drawing/flash-beat.ts); the map's Deck overlay and its frame-lag monitor asked for an animation frame on every
 // frame. At rest the document's animations and its beat stand where they are and the page asks the browser for no
 // animation frames; on waking every animation is where it would have been had it run on, the beat shows the flash of
 // the moment, and the frames asked for meanwhile run once.
@@ -11,7 +11,7 @@ export interface RestingAnimations {
   readonly getAnimations: () => ReadonlyArray<Animation>
 }
 
-/** A beat the document keeps besides its animations (OpenBridge's flashing, embed/vignette/flash-beat.ts). */
+/** A beat the document keeps besides its animations (OpenBridge's flashing, drawing/flash-beat.ts). */
 export interface DocumentBeat {
   readonly start: () => void
   readonly stop: () => void

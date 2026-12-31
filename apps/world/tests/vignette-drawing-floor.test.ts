@@ -16,7 +16,7 @@ import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { compileVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { DRAWING_TEXT_PX, TEXT_FLOOR_PX, VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
+import { DRAWING_TEXT_PX, TEXT_FLOOR_PX, VIGNETTE_ROW_PX } from '../src/drawing/grid.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

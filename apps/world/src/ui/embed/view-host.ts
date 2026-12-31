@@ -12,7 +12,7 @@
 // message).
 import { EMBEDDED_VIEW_MAX_HEIGHT, EMBEDDED_VIEW_MIN_HEIGHT, embeddedViewHostMessageSchema, type EmbeddedViewHeightMessage, type EmbeddedViewListing, type EmbeddedViewOpenMessage } from '@leitbild/contracts'
 import { onUnusedEscape } from '../external-screen/greeting.ts'
-import { createAnimationRest } from '../page-rest.ts'
+import { createAnimationRest } from '../../drawing/page-rest.ts'
 import { parseDisplayFramePresentation, parseDisplayFrameSelect, type DisplayFrameMap, type DisplayFrameMessage, type DisplayFrameRoom } from './display-frame-protocol.ts'
 import { EXTENT_SETTLE_MS, observeDisplayExtent, type DisplayExtent } from './display-extent.ts'
 import type { WorldViewType } from '../process-display/display-window-messages.ts'

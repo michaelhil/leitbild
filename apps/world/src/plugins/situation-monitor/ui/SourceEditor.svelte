@@ -4,7 +4,7 @@
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
   import { situationConfigSchema, situationSourceSchema, type SituationConfig, type SituationSource } from '../model.ts'
   import { invokeSituation } from './client.ts'
-  import type { MapView } from '../../../ui/map-view.ts'
+  import type { MapView } from '../../../core/plugins/surface-panel.ts'
   const { config, workspaceId, mapView, onchange }: { config: SituationConfig; workspaceId: string; mapView: MapView | null; onchange: (value: SituationConfig) => void } = $props()
   const center = $derived(mapView?.center ?? [0, 0] as const)
   const settings = $derived(situationConfigSchema.parse(config))

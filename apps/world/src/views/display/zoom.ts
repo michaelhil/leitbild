@@ -3,7 +3,7 @@
 // The letters of a drawing are 12 to 16 px high as it is made. A whole unit is about 1500 px wide, so fitted beside a map they are 4 px high:
 // where they could not be read it opens as large as it is made, and "Fit" shows the whole of it.
 import { FLOW_TEXT } from '../../features/displays/topology/text.ts'
-import { type FlowItem, FLOW_LINE_PX } from '../../ui/embed/vignette/flow-symbols.ts'
+import { type FlowItem, FLOW_LINE_PX } from '../../drawing/flow-symbols.ts'
 import { rememberedAs } from '../scenario/large.ts'
 
 export type Zoom = 'fit' | number

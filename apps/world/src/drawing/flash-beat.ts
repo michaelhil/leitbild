@@ -8,8 +8,13 @@
 // rests and wakes with the document's animations (page-rest.ts).
 import { FLASH_ON_MS, FLASH_TEMPOS, flashPeriodMs, flashVariable } from '@oicl/openbridge-webcomponents/dist/palettes/blinking.js'
 import { FlashingController } from '@oicl/openbridge-webcomponents/dist/palettes/flashing-controller.js'
-import { beatWithTheDocument } from '../../page-rest.ts'
-import type { WorldClockTimers } from '../../world-clock.ts'
+import { beatWithTheDocument } from './page-rest.ts'
+
+/** The wall clock, and a function run once after a time; the returned function cancels it. */
+export interface BeatTimers {
+  readonly now: () => number
+  readonly after: (delayMs: number, run: () => void) => () => void
+}
 
 /** The value of every flash property at wall time `nowMs`, and the next instant one of them changes. */
 export const flashAt = (nowMs: number): { readonly values: ReadonlyMap<string, string>; readonly nextMs: number } => {
@@ -30,7 +35,7 @@ export const flashAt = (nowMs: number): { readonly values: ReadonlyMap<string, s
  * Sets the flash properties at each instant one changes, and only the ones that do. A wake a little early finds
  * nothing changed and asks again for the same instant.
  */
-export const createFlashBeat = (ports: { readonly timers: WorldClockTimers; readonly set: (name: string, value: string) => void }) => {
+export const createFlashBeat = (ports: { readonly timers: BeatTimers; readonly set: (name: string, value: string) => void }) => {
   const shown = new Map<string, string>()
   let cancel: (() => void) | null = null
   const beat = (): void => {

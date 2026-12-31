@@ -12,8 +12,8 @@ import { readPlant } from '../src/plugins/process-plant/observation/read.ts'
 import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
 import { createProcessPlantProtectionRunner, createProcessPlantRuntime } from '../src/plugins/process-plant/runtime/index.ts'
 import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
-import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
-import { CHEVRON_PIECE, endStraight, pipeSegments } from '../src/ui/embed/vignette/pipe-segments.ts'
+import { flowDrawing } from '../src/drawing/flow-symbols.ts'
+import { CHEVRON_PIECE, endStraight, pipeSegments } from '../src/drawing/pipe-segments.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -13,7 +13,7 @@
 
 <script lang="ts">
   import { raisedWords, stateWords } from '../../features/displays/alerts/rows.ts'
-  import { severityStyle, type Palette, type SeverityGlyph } from './severity.ts'
+  import { severityStyle, type Palette, type SeverityGlyph } from '../../drawing/severity.ts'
 
   // Alert rows as the strip draws them, read-only: the priority's glyph and
   // hue from the severity table (no hue without a priority, R1), the alert's

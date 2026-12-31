@@ -3,11 +3,11 @@
   import type { VignetteSection, VignetteValue } from '../../../features/displays/compose/model.ts'
   import { isState, PLOT_ROWS } from '../../../features/displays/compose/strips.ts'
   import { wordsThatFit } from './alerts.ts'
-  import { underTitle } from './format.ts'
-  import { VIGNETTE_ROW_PX } from './grid.ts'
-  import { valueLook } from './readout.ts'
+  import { underTitle } from '../../../drawing/format.ts'
+  import { VIGNETTE_ROW_PX } from '../../../drawing/grid.ts'
+  import { valueLook } from '../../../drawing/readout.ts'
   import { rowMeasure } from './row-measure.ts'
-  import { bandStretches, LABEL_GAP, LABEL_INDENT, LABEL_LINE, labelWidth, rateNow, rateText, stripDrawing, timeTicks, type DrawnSeries } from './trend.ts'
+  import { bandStretches, LABEL_GAP, LABEL_INDENT, LABEL_LINE, labelWidth, rateNow, rateText, stripDrawing, timeTicks, type DrawnSeries } from '../../../drawing/trend.ts'
 
   // A vignette's trend (W5): its strips one under another over one window
   // ending now, each one quantity on its own scale (strips.ts). A strip's plot

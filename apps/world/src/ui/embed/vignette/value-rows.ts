@@ -8,11 +8,11 @@
 // (`unjudged`), so the margins never say "none near a limit" over it.
 import { numberStep, type Observation } from '../../../core/observation/model.ts'
 import type { VignetteValue, VignetteView } from '../../../features/displays/compose/model.ts'
-import { underTitle } from './format.ts'
+import { underTitle } from '../../../drawing/format.ts'
 import { kept } from './kept.ts'
 import { marginOf, tendencyOf, type Margin, type Written } from './margin.ts'
-import { valueLook, type ReadingLook } from './readout.ts'
-import { rateText, type DrawnSeries } from './trend.ts'
+import { valueLook, type ReadingLook } from '../../../drawing/readout.ts'
+import { rateText, type DrawnSeries } from '../../../drawing/trend.ts'
 
 export interface ValueRow {
   readonly ref: string

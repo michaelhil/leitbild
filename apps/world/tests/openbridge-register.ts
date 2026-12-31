@@ -8,7 +8,7 @@
 // record's, until the plan item that ends it.
 //
 // openbridge-register.test.ts holds every SVG and drawing canvas in
-// src/ui/embed and src/ui/displays to an entry or a surface here, every entry
+// src/ui/embed, src/drawing and src/ui/displays to an entry or a surface here, every entry
 // to a shape still drawn, and every shadow root, CSS part and OpenBridge
 // custom property the embed uses to an internal listed here.
 // openbridge-tokens.test.ts checks that each listed internal still exists in
@@ -81,8 +81,8 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     id: 'reactor-vessel',
     draws: 'The reactor core as its vessel: head, flange, body, bottom, nozzle collars, the level as its fill and the rod banks by inserted length.',
     sites: [
-      { file: 'ui/embed/vignette/vessel-symbol.ts', mark: 'export const vesselGeometry', drawn: 'code' },
-      { file: 'ui/embed/vignette/Vessel.svelte', mark: 'class="vessel"', drawn: 'svg' },
+      { file: 'drawing/vessel-symbol.ts', mark: 'export const vesselGeometry', drawn: 'code' },
+      { file: 'drawing/Vessel.svelte', mark: 'class="vessel"', drawn: 'svg' },
     ],
     standsInFor: 'none',
     reason: 'A',
@@ -94,7 +94,7 @@ export const customShapes: ReadonlyArray<CustomShape> = [
     id: 'bus-and-header-straights',
     draws: 'Process and steam headers and electrical buses as connector-diagram\'s large straight segments.',
     sites: [
-      { file: 'ui/embed/vignette/flow-symbols.ts', mark: "kind: 'straight', connectionId: node.id", drawn: 'code' },
+      { file: 'drawing/flow-symbols.ts', mark: "kind: 'straight', connectionId: node.id", drawn: 'code' },
     ],
     standsInFor: ['obc-bus'],
     reason: 'A',
@@ -105,10 +105,10 @@ export const customShapes: ReadonlyArray<CustomShape> = [
   // The Plant's operating panel (embed only).
   {
     id: 'sparkline',
-    draws: 'A reading\'s recent trend as a hand-drawn sparkline, standing in for OpenBridge\'s mini graph: the last ten minutes of each values row\'s reading in a vignette (W4.2, D-C), of the readings a flow drawing traces (W6.6: a tank\'s level and the core-exit temperature under their readings, D-C; an exchanger\'s level in its tile, D-D) and of a proposal\'s cited reading beside its margin to its limit; one geometry (ui/sparkline.ts).',
+    draws: 'A reading\'s recent trend as a hand-drawn sparkline, standing in for OpenBridge\'s mini graph: the last ten minutes of each values row\'s reading in a vignette (W4.2, D-C), of the readings a flow drawing traces (W6.6: a tank\'s level and the core-exit temperature under their readings, D-C; an exchanger\'s level in its tile, D-D) and of a proposal\'s cited reading beside its margin to its limit; one geometry (drawing/sparkline.ts).',
     sites: [
       { file: 'plugins/process-plant/ui/displays/operation/ProposalSection.svelte', mark: '<svg class="spark"', drawn: 'svg' },
-      { file: 'ui/embed/vignette/Sparkline.svelte', mark: "<svg class={['spark'", drawn: 'svg' },
+      { file: 'drawing/Sparkline.svelte', mark: "<svg class={['spark'", drawn: 'svg' },
     ],
     standsInFor: ['obc-graph-mini'],
     reason: 'A',
@@ -241,8 +241,8 @@ export const surfaces: ReadonlyArray<Surface> = [
   { file: 'ui/physical-layout/PhysicalExplorer.svelte', mark: "document.createElement('canvas').getContext('2d')", paints: 'nothing: measures text' },
   { file: 'ui/embed/vignette/NetworkTopology.svelte', mark: 'use:lines', paints: 'connector-diagram' },
   { file: 'ui/embed/vignette/FlowTopology.svelte', mark: 'use:lines', paints: 'connector-diagram' },
-  { file: 'ui/embed/vignette/FlowLegend.svelte', mark: 'use:lines', paints: 'connector-diagram' },
-  { file: 'ui/embed/vignette/lines.ts', mark: "canvas.getContext('2d')", paints: 'connector-diagram' },
+  { file: 'drawing/FlowLegend.svelte', mark: 'use:lines', paints: 'connector-diagram' },
+  { file: 'drawing/lines.ts', mark: "canvas.getContext('2d')", paints: 'connector-diagram' },
   { file: 'ui/embed/vignette/row-measure.ts', mark: "document.createElement('canvas').getContext('2d')", paints: 'nothing: measures text' },
 ]
 
@@ -288,13 +288,13 @@ export const internals: ReadonlyArray<Internal> = [
     defined: { file: 'dist/navigation-instruments/readout-list/readout-list.js', mark: 'part="list"' },
     why: 'The list\'s documented stack set in columns of 340 px in the band (W4.3), its rows read down each column.',
   },
-  property('--font-family-main', 'every element', { file: 'ui/embed/embed.css', mark: '--font-family-main:' },
-    'dist/openbridge.css', 'Noto Sans, the subset the embed ships (vignette/noto-sans.ts), then system faces for what it does not carry: OpenBridge declares it without a fallback.'),
-  property('--global-typography-font-family', 'every element', { file: 'ui/embed/embed.css', mark: '--global-typography-font-family:' },
+  property('--font-family-main', 'every element', { file: 'drawing/embed.css', mark: '--font-family-main:' },
+    'dist/openbridge.css', 'Noto Sans, the subset the embed ships (drawing/noto-sans.ts), then system faces for what it does not carry: OpenBridge declares it without a fallback.'),
+  property('--global-typography-font-family', 'every element', { file: 'drawing/embed.css', mark: '--global-typography-font-family:' },
     'dist/components/status-indicator/status-indicator.css.js', 'Components read the family in their shadow roots through this token; re-derived per element so they take the same system faces.'),
   // Alerts flash by one beat on <html> instead of OpenBridge's animation on each element (its FlashingController's
   // hostConnected and hostUpdated emptied): the same tempos and phases at a few style passes a second, not one a frame.
   ...['fast', 'slow', 'very-slow'].flatMap(tempo => (['on', 'off'] as const).map(phase =>
-    property(`--flash-${tempo}-${phase}`, 'every element', { file: 'ui/embed/vignette/flash-beat.ts', mark: `flashVariable(tempo, '${phase}')` },
+    property(`--flash-${tempo}-${phase}`, 'every element', { file: 'drawing/flash-beat.ts', mark: `flashVariable(tempo, '${phase}')` },
       'dist/components/alert-frame/alert-frame.css.js', 'Set on <html> at each instant a tempo turns on or off, for every alert frame, icon and alert button to inherit.'))),
 ]

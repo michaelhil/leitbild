@@ -29,7 +29,7 @@ export const FLOW_TEXT: Readonly<Record<FlowTextStyle, { readonly size: number; 
 export const FLOW_TEXT_CHARACTERS = ` !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\`abcdefghijklmnopqrstuvwxyz{|}~×⁻⁰¹²³⁴⁵⁶⁷⁸⁹°·µ−–—…`
 
 /**
- * A reading a drawing traces with its item (W6.6): the registered sparkline (ui/embed/vignette/Sparkline.svelte) of its
+ * A reading a drawing traces with its item (W6.6): the registered sparkline (drawing/Sparkline.svelte) of its
  * last ten minutes, as a values row draws it, on a line of its own under the item's readings; an exchanger draws it in
  * its tile instead.
  */

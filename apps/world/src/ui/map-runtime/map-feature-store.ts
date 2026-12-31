@@ -2,7 +2,7 @@ import type { GeoJsonPoint, OperationalObject } from '../../core/model/index.ts'
 import { remainingRouteGeometry } from '../../core/model/index.ts'
 import type { PluginMapFeature, PluginObjectPresentation } from '../../core/plugins/protocol.ts'
 import { alertRows, asksAttention, worstFirst } from '../../features/displays/alerts/rows.ts'
-import { severityTable, type Palette } from '../displays/severity.ts'
+import { severityTable, type Palette } from '../../drawing/severity.ts'
 import { colorWithAlpha, dimmedAlpha, hexToRgba, toneColor, white } from './colors.ts'
 import { symbolAtlasFor, symbolSizePx } from './symbol-kit.ts'
 import {

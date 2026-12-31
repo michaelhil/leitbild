@@ -5,7 +5,7 @@ import type { Observation } from '../src/core/observation/model.ts'
 import type { VignetteValue } from '../src/features/displays/compose/model.ts'
 import { safetyFunctionReading } from '../src/plugins/process-plant/observation/safety-function-reading.ts'
 import type { SafetyFunctionEvaluation } from '../src/plugins/process-plant/safety-functions.ts'
-import { DRAWING_TEXT_PX, drawnScale, frameLayout, standsBeside, TEXT_FLOOR_PX } from '../src/ui/embed/vignette/grid.ts'
+import { DRAWING_TEXT_PX, drawnScale, frameLayout, standsBeside, TEXT_FLOOR_PX } from '../src/drawing/grid.ts'
 import { tripFit, tripWidth } from '../src/ui/embed/vignette/trip-fit.ts'
 import { chipOrder, stateChipLook } from '../src/ui/embed/vignette/state-chip.ts'
 

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import type { VignetteView } from '../src/features/displays/compose/model.ts'
 import { adviceExtent, occupiedCanvas } from '../src/ui/embed/display-extent.ts'
-import { COLUMN_PX, BESIDE_GAP_PX, flowColumnWidth, flowFrameWidth, frameLayout, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
+import { COLUMN_PX, BESIDE_GAP_PX, flowColumnWidth, flowFrameWidth, frameLayout, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from '../src/drawing/grid.ts'
 import { displayFrameGeometry } from '../src/ui/process-display/display-zoom.ts'
 import { openBridgeCssPath, paletteTokens, parseColour, resolveToken } from '../scripts/displays/reserved-colour-distance.ts'
 

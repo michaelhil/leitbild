@@ -25,9 +25,9 @@ const withoutComments = (source: string): string => source
 
 type Sources = ReadonlyMap<string, string>
 
-/** The embed's sources (relative to src, as written), and the ui/displays files it imports. */
+/** The embed's sources (relative to src, as written), the drawing's, and the ui/displays files they import. */
 const embedSources = (): Sources => {
-  const embed = filesUnder(join(src, 'ui/embed')).filter(file => /\.(svelte|ts|css)$/.test(file) && !file.endsWith('.test.ts'))
+  const embed = [...filesUnder(join(src, 'ui/embed')), ...filesUnder(join(src, 'drawing'))].filter(file => /\.(svelte|ts|css)$/.test(file) && !file.endsWith('.test.ts'))
   const reached = new Set(embed)
   const pending = [...embed]
   while (pending.length > 0) {
@@ -142,13 +142,13 @@ const palettes = new Map(embedPalettes.map(palette => [palette, openBridgeTokens
 
 describe('OpenBridge tokens in the embed', () => {
   test('every token the embed reads resolves, in day and dusk, to its own definition or to OpenBridge\'s', () => {
-    expect([...sources.keys()]).toContain('ui/displays/severity.ts')
+    expect([...sources.keys()]).toContain('drawing/severity.ts')
     expect(palettes.get('dusk')!.has('--alert-alarm-color')).toBe(true)
     expect(unresolvedTokens(sources, palettes)).toEqual([])
   })
 
   test('the embed writes no colour literal', () => {
-    expect([...sources].filter(([file]) => file.startsWith('ui/embed/')).flatMap(([file, source]) => colourLiterals(file, source))).toEqual([])
+    expect([...sources].filter(([file]) => file.startsWith('ui/embed/') || (file.startsWith('drawing/') && file !== 'drawing/severity.ts')).flatMap(([file, source]) => colourLiterals(file, source))).toEqual([])
   })
 
   test('every OpenBridge internal the register lists still exists in the installed package', () => {

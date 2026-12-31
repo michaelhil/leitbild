@@ -1,7 +1,7 @@
 // Words around the numbers a vignette writes. The numbers themselves come from
 // the one formatter beside quantityUnits, so a live readout shows exactly the
 // digits its card cites.
-import { distanceParts, durationParts, numberText, unitSymbol } from '../../../core/observation/model.ts'
+import { distanceParts, durationParts, numberText, unitSymbol } from '../core/observation/model.ts'
 
 /** Value and unit symbol, as the card reads it: "91.3 %", "287.4 °C", "3". */
 export const quantityText = (value: number, unit: string): string => {

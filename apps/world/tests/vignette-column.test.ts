@@ -8,12 +8,12 @@ import { nameFloor, nameThatFits, partsThatFit, wholeWordsThatFit } from '../src
 import { qualifiedLabel } from '../src/features/displays/compose/declared.ts'
 import { keptAfter, shownSeries, unkept } from '../src/ui/embed/vignette/kept-series.ts'
 import { marginOf, slopePerMinute, tendencyOf } from '../src/ui/embed/vignette/margin.ts'
-import { rateNow, rateText } from '../src/ui/embed/vignette/trend.ts'
-import { SPARK_WINDOW_MS, sparkline } from '../src/ui/sparkline.ts'
+import { rateNow, rateText } from '../src/drawing/trend.ts'
+import { SPARK_WINDOW_MS, sparkline } from '../src/drawing/sparkline.ts'
 import { keptRows, marginLines, marginsNote, ownLabel, spanBar, unjudgedRows, valueRows } from '../src/ui/embed/vignette/value-rows.ts'
 import { createVignetteSession, keptSample, type VignetteSnapshot } from '../src/ui/embed/vignette/vignette-client.ts'
 import { encodeSample } from '../src/features/displays/compose/wire.ts'
-import { valueLook } from '../src/ui/embed/vignette/readout.ts'
+import { valueLook } from '../src/drawing/readout.ts'
 import { recordingSeriesIdFor, type ObjectId } from '../src/core/model/index.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
@@ -413,9 +413,9 @@ describe('value words (W4.4)', () => {
 
 describe('the column moves nothing (W8.4)', () => {
   test('its rows, sparklines and margins neither animate nor transition, so reduced motion has nothing to stop', () => {
-    const dir = join(import.meta.dir, '../src/ui/embed/vignette')
-    for (const file of ['ValueRows.svelte', 'Sparkline.svelte', 'Sections.svelte']) {
-      const style = readFileSync(join(dir, file), 'utf8').match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
+    const src = join(import.meta.dir, '../src')
+    for (const file of ['ui/embed/vignette/ValueRows.svelte', 'drawing/Sparkline.svelte', 'ui/embed/vignette/Sections.svelte']) {
+      const style = readFileSync(join(src, file), 'utf8').match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
       expect(style, file).not.toMatch(/\b(animation|transition)\s*:/)
     }
   })
@@ -504,9 +504,9 @@ describe('no word is cut (plan v5 §2 rule 2)', () => {
   })
 
   test('the column\'s parts never cut text with a CSS ellipsis: each gives way by whole words', () => {
-    const dir = join(import.meta.dir, '../src/ui/embed/vignette')
-    for (const file of ['ValueRows.svelte', 'StateWord.svelte', 'CriterionRow.svelte', 'Readout.svelte', 'Sections.svelte', 'GroupedValues.svelte', 'Vignette.svelte', 'Sparkline.svelte']) {
-      const style = readFileSync(join(dir, file), 'utf8').match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
+    const src = join(import.meta.dir, '../src')
+    for (const file of ['ui/embed/vignette/ValueRows.svelte', 'ui/embed/vignette/StateWord.svelte', 'ui/embed/vignette/CriterionRow.svelte', 'ui/embed/vignette/Readout.svelte', 'ui/embed/vignette/Sections.svelte', 'ui/embed/vignette/GroupedValues.svelte', 'ui/embed/vignette/Vignette.svelte', 'drawing/Sparkline.svelte']) {
+      const style = readFileSync(join(src, file), 'utf8').match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
       expect(style, file).not.toContain('text-overflow: ellipsis')
     }
   })

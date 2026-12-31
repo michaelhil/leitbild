@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte'
   import type { SceneViewPreferences } from './scene-view-preferences.ts'
-  import type { MapCover } from './surface-panel-contract.ts'
+  import type { MapCover } from '../core/plugins/surface-panel.ts'
   import { runOnMount } from './svelte-lifecycle.svelte.ts'
 
   interface Props {

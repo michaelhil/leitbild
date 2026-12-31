@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { lineTheme } from '../src/ui/embed/vignette/line-theme.ts'
+import { lineTheme } from '../src/drawing/line-theme.ts'
 import { openBridgeCssPath, paletteTokens, resolveToken } from '../scripts/displays/reserved-colour-distance.ts'
 
 const css = readFileSync(openBridgeCssPath, 'utf8')

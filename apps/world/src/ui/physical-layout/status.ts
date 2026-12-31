@@ -4,7 +4,7 @@ import type { Observation } from '../../core/observation/model.ts'
 import type { VignetteValue } from '../../features/displays/compose/model.ts'
 import { alertCensus, countedAs, type AlertCensus } from '../../features/displays/alerts/census.ts'
 import { priorityRank, subjectOf, type AlertRow } from '../../features/displays/alerts/rows.ts'
-import { severityTable, type Palette } from '../displays/severity.ts'
+import { severityTable, type Palette } from '../../drawing/severity.ts'
 import type { PhysicalSubjectOperation, PhysicalStateOperation } from './operation.ts'
 
 /** The physical occurrence never substitutes its own id for an owner's element. */

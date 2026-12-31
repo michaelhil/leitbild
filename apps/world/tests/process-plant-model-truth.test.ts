@@ -24,7 +24,7 @@ import { derivedObservables, readDerived } from '../src/plugins/process-plant/ob
 import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
 import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
 import { textWidth } from '../src/features/displays/topology/text.ts'
-import { orderWord } from '../src/ui/embed/vignette/readout.ts'
+import { orderWord } from '../src/drawing/readout.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

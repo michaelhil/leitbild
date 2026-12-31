@@ -15,7 +15,7 @@ import { compileVignette, type ViewScene } from '../src/features/displays/compos
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { nameStem } from '../src/features/displays/topology/flow-sizing.ts'
-import { standsBeside } from '../src/ui/embed/vignette/grid.ts'
+import { standsBeside } from '../src/drawing/grid.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -2,9 +2,9 @@
 // slots present, and a map section's caption. Urgency sorts and reads as a
 // code, never as a colour; only an alert's own priority colours its cell.
 import { distanceParts, durationParts } from '../../../core/observation/model.ts'
-import { clockText, distanceText, durationText } from './format.ts'
+import { clockText, distanceText, durationText } from '../../../drawing/format.ts'
 import type { EntityColumn, EntityRow, SlotDeclaration, VignetteSample } from '../../../features/displays/compose/model.ts'
-import { readingLook, toneOf, type AlertTone, type ReadingLook } from './readout.ts'
+import { readingLook, toneOf, type AlertTone, type ReadingLook } from '../../../drawing/readout.ts'
 
 export const columnHead = (column: EntityColumn, near: { readonly label: string } | undefined): string =>
   column === 'status' ? 'Status' : column === 'urgency' ? 'Urgency' : column === 'alert' ? 'Worst alert' : column === 'eta' ? 'ETA'

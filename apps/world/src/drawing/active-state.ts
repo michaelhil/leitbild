@@ -1,4 +1,4 @@
-import type { Observable, Observation } from '../../core/observation/model.ts'
+import type { Observable, Observation } from '../core/observation/model.ts'
 
 /** True means active only by boolean truth or an explicitly active enum state. */
 export const activeState = (value: Observation['value'] | undefined, states: Observable['states']): boolean | null => {

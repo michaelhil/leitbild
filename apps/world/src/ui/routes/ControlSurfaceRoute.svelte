@@ -2,7 +2,7 @@
   import { pluginDataChangedSchema } from '../../core/plugins/protocol.ts'
   import { MARKS_MOVED, marksMovedSchema, metresApart, WATCH_MS, type MarksMoved, type MarksWatch } from '../../core/plugins/moving-marks.ts'
   import { PEOPLE_FROM_ZOOM } from '../map-runtime/moving-marks-layer.ts'
-  import type { MapFocusTarget, MapView } from '../map-view.ts'
+  import type { MapCover, MapFocusTarget, MapPrompt, MapTargeting, MapView, PanelKey, SurfacePanelInteraction, SurfacePanelProps } from '../../core/plugins/surface-panel.ts'
   import type { EmbeddedViewListing } from '@leitbild/contracts'
   import { initialSceneViewPreferences, readSceneViewPreferences, sceneViewPreferencesKey, writeSceneViewPreferences, type SceneViewPreferences } from '../scene-view-preferences.ts'
   import SceneViewControls from '../SceneViewControls.svelte'
@@ -52,7 +52,7 @@
   } from '../scene-client.ts'
   import { readExternalScreen } from '../external-screen/screen-address.ts'
   import { createScreenGreeting, onUnusedEscape, screenParentOrigin, type ScreenGreeting } from '../external-screen/greeting.ts'
-  import { createPageRest } from '../page-rest.ts'
+  import { createPageRest } from '../../drawing/page-rest.ts'
   import { startRefusal, viewRefusal } from '../external-screen/refusal-text.ts'
   import {
     parseControlSurfaceRoute,
@@ -79,10 +79,8 @@
   import { startupSceneSource } from '../app/startup-scene.ts'
   import { loadActivePluginViews } from '../plugin-loader.ts'
   import { groundClicksWanted, mapAloneClicks, previewObjectTarget, routeGroundClick, routeObjectClick, targetPickingWanted, targetPreviewsWanted, type ClosedMapTargetPanel, type MapClickContext, type MapClickRoute, type MapTargetPanel } from '../map-target-routing.ts'
-  import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, armedPanelStays, mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelIsOpen, surfacePanelPluginId, surfacePanelsOffered, type MapPrompt, type MapTargeting, type SurfacePanelInteraction, type SurfacePanelProps } from '../surface-panel-interaction.ts'
-  import type { MapCover } from '../surface-panel-contract.ts'
+  import { assertMapCover, assertMapPrompt, assertMapTargeting, assertPanelInteraction, cameraPaddingFor, armedPanelStays, mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, startingControllerId, surfacePanelIsOpen, surfacePanelPluginId, surfacePanelsOffered } from '../surface-panel-interaction.ts'
   import PanelKeyRouter from '../keys/PanelKeyRouter.svelte'
-  import type { PanelKey } from '../keys/panel-key.ts'
   import {
     categoryRowsFor,
     placementCursorFor,

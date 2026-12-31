@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import type { DispatcherView, LineView } from '../run/views.ts'
   import { DISPATCHER } from '../model.ts'
   import { markOf, oneAtATime } from '../../../ui/person-at-page.ts'

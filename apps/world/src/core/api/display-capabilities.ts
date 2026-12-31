@@ -24,7 +24,7 @@ import { dashboardScopeSchema, DASHBOARD_MAX_PINS, pinIdSchema, type DashboardSc
 import { requestPort } from '../../features/displays/observation/port.ts'
 import { recordedHoldMs } from '../../features/historian/policy.ts'
 import { capabilityJsonSchema } from '../../simulation/capabilities.ts'
-import { VIGNETTE_ROW_PX } from '../../ui/embed/vignette/grid.ts'
+import { VIGNETTE_ROW_PX } from '../../drawing/grid.ts'
 import { DASHBOARD_VIEW_TYPE } from '../../ui/process-display/display-window-messages.ts'
 import { observableRefSchema } from '../model/alerts.ts'
 import { OBSERVATION_READ_REFS } from '../observation/capabilities.ts'

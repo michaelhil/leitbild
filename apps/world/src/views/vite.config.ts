@@ -2,8 +2,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { readdirSync, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import { notoSansSubset } from '../ui/embed/noto-sans-font.ts'
-import { openBridgeLicenceNotice, type OpenBridgePackage } from '../ui/embed/openbridge-notice.ts'
+import { notoSansSubset } from '../drawing/noto-sans-font.ts'
+import { openBridgeLicenceNotice, type OpenBridgePackage } from '../drawing/openbridge-notice.ts'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 /** Each folder with a page of its own is a view, found by its name: no list says which there are. */

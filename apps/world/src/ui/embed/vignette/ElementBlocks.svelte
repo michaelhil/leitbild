@@ -2,7 +2,7 @@
   import type { Observation } from '../../../core/observation/model.ts'
   import { bareLabel } from '../../../features/displays/compose/element-groups.ts'
   import type { ValueBlock, VignetteValue, VignetteView } from '../../../features/displays/compose/model.ts'
-  import type { DrawnSeries } from './trend.ts'
+  import type { DrawnSeries } from '../../../drawing/trend.ts'
   import ComponentName from './ComponentName.svelte'
   import { componentValueOwner } from './component-activation.ts'
   import { valueRows, type ValueRow } from './value-rows.ts'

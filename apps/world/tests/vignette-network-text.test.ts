@@ -17,7 +17,7 @@ import { FLOW_TEXT, textWidth } from '../src/features/displays/topology/text.ts'
 import { wholeWordsWithin } from '../src/plugins/electric-grid/observation/declarations.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { networkDrawing, type NetworkDrawing } from '../src/ui/embed/vignette/network.ts'
+import { networkDrawing, type NetworkDrawing } from '../src/drawing/network.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

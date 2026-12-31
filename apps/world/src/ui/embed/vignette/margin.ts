@@ -8,8 +8,8 @@
 // condition (`when`): World never reads a condition's words.
 import { numberShown, numberText, unitSymbol, type Observable, type Quantity } from '../../../core/observation/model.ts'
 import type { SeriesPoint } from '../../../features/displays/compose/model.ts'
-import { orderWord } from './readout.ts'
-import { hasTurned, ownPoints, rateNow, type DrawnSeries } from './trend.ts'
+import { orderWord } from '../../../drawing/readout.ts'
+import { hasTurned, ownPoints, rateNow, type DrawnSeries } from '../../../drawing/trend.ts'
 
 type Threshold = Observable['thresholds'][number]
 

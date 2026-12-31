@@ -1,6 +1,6 @@
 import type { GeoJsonPoint, OperationalObject } from '../../core/model/index.ts'
 import type { PluginMapFeature, PluginObjectPresentation } from '../../core/plugins/protocol.ts'
-import type { Palette } from '../displays/severity.ts'
+import type { Palette } from '../../drawing/severity.ts'
 import {
   createDisplayMotionState,
   displayObjectsFor,

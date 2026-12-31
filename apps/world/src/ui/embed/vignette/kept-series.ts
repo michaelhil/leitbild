@@ -9,8 +9,8 @@
 // reading whose object was put in another state says so (`recordFrom`), which
 // its record keeps: no rate is read across it (trend.ts).
 import type { RecordedSeries, VignetteSample, VignetteView } from '../../../features/displays/compose/model.ts'
-import { SPARK_WINDOW_MS } from '../../sparkline.ts'
-import { appendPoint, type DrawnSeries } from './trend.ts'
+import { SPARK_WINDOW_MS } from '../../../drawing/sparkline.ts'
+import { appendPoint, type DrawnSeries } from '../../../drawing/trend.ts'
 
 /** A record a view draws: its ref, its series and the widest window it is drawn over. */
 export interface ShownSeries { readonly ref: string; readonly seriesId: string; readonly horizonMs: number }

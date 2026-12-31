@@ -12,7 +12,7 @@
   import GridAssetBrowser from './GridAssetBrowser.svelte'
   import GridContingencyView from './GridContingencyView.svelte'
   import GridLfddStages from './GridLfddStages.svelte'
-  import type { MapCover } from '../surface-panel-contract.ts'
+  import type { MapCover } from '../../core/plugins/surface-panel.ts'
   import { gridPanelMapCover } from './panel-cover.ts'
 
   type MapTarget =

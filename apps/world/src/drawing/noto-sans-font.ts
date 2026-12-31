@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import subsetFont from 'subset-font'
 import type { Plugin } from 'vite'
-import { FLOW_TEXT_CHARACTERS } from '../../features/displays/topology/text.ts'
+import { FLOW_TEXT_CHARACTERS } from '../features/displays/topology/text.ts'
 
 // The embed sets its text in OpenBridge's Noto Sans (plan v5 W6.5; U-26), whose
 // widths the composer reserves a flow drawing's text by (features/displays/

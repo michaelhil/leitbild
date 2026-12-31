@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { chevronSegment, endStraight, pipeSegments, pipeValue, STUB_STRAIGHT, stubEndSegment } from '../src/ui/embed/vignette/pipe-segments.ts'
+import { chevronSegment, endStraight, pipeSegments, pipeValue, STUB_STRAIGHT, stubEndSegment } from '../src/drawing/pipe-segments.ts'
 
 describe('pipes as OpenBridge connector-diagram segments', () => {
   test('a bend is a radius-8 corner between straights', () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { ProcedureTag, SceneId } from '../../core/model/index.ts'
-  import { sparkline, sparklineScale } from '../sparkline.ts'
+  import { sparkline, sparklineScale } from '../../drawing/sparkline.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
   import { readProcedureTagHistory, type ProcedureTrendPoint } from './procedure-client.ts'
   import { procedureInlineLayout, procedureInlineValue, procedureNumberText, type ProcedureIndication } from './procedure-view.ts'

@@ -2,7 +2,7 @@
   import { unitSymbol, type Observation } from '../../../core/observation/model.ts'
   import type { VignetteSection } from '../../../features/displays/compose/model.ts'
   import { wholeWords } from './fit-words.ts'
-  import { valueLook } from './readout.ts'
+  import { valueLook } from '../../../drawing/readout.ts'
   import Readout from './Readout.svelte'
   import StateWord from './StateWord.svelte'
   import ComponentName from './ComponentName.svelte'

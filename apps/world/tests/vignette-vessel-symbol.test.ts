@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { ROD_SHOWN, VESSEL_SHAPE, vesselGeometry } from '../src/ui/embed/vignette/vessel-symbol.ts'
+import { ROD_SHOWN, VESSEL_SHAPE, vesselGeometry } from '../src/drawing/vessel-symbol.ts'
 
 // The reactor vessel's geometry as the vignette draws it: a pure function of
 // the drawn box, its level and its rod banks' insertion.

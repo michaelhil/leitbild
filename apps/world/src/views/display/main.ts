@@ -2,7 +2,7 @@
 // else, for a frame of any size. With no session it stands in a frame of the page of a session, which sends what to draw. The drawing's
 // symbols are of a library with a licence of its own (AGPL): they are loaded in this page only, never in the page around it.
 import { mount } from 'svelte'
-import '../../ui/embed/embed.css'
+import '../../drawing/embed.css'
 import { dressed, entered } from '../entered.ts'
 import { readAddress } from '../scenario/address.ts'
 import FramedDrawing from './FramedDrawing.svelte'

@@ -3,11 +3,11 @@
 // indicator. Colour comes only from the
 // observation's own priority; a value without one (an entity's telemetry, a
 // core slot) is neutral, whatever its source calls it.
-import type { Priority } from '../../../core/model/alerts.ts'
-import { criterionWords, numberShown, numberText, unitSymbol, type Observable, type Observation, type Quantity } from '../../../core/observation/model.ts'
+import type { Priority } from '../core/model/alerts.ts'
+import { criterionWords, numberShown, numberText, unitSymbol, type Observable, type Observation, type Quantity } from '../core/observation/model.ts'
 import { clockText, durationText } from './format.ts'
-import { activeState } from '../../displays/active-state.ts'
-export { activeState } from '../../displays/active-state.ts'
+import { activeState } from './active-state.ts'
+export { activeState } from './active-state.ts'
 
 type Threshold = Observable['thresholds'][number]
 

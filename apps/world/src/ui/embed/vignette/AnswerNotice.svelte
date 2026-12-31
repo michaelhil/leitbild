@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { VignetteView } from '../../../features/displays/compose/model.ts'
   import { answerNotices, resetSeen } from './answer-notice.ts'
-  import { clockText } from './format.ts'
+  import { clockText } from '../../../drawing/format.ts'
 
   // An answer's vignette, in its one reserved row under the title (plan v5
   // W8.2): first what makes it stale, "Scene reset after this answer" (said

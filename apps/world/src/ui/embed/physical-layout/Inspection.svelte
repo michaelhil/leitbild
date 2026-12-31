@@ -15,7 +15,7 @@
   import type { FaceplateReadings } from '../vignette/faceplate.ts'
   import { FACEPLATE_MARGIN } from '../vignette/popover.ts'
   import { provideOpening } from '../vignette/opening.svelte.ts'
-  import '../vignette/openbridge.ts'
+  import '../../../drawing/openbridge.ts'
   // The OpenBridge it draws itself (policy §5).
   import '@oicl/openbridge-webcomponents/dist/components/button/button.js'
 

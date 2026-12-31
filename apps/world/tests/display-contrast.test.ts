@@ -10,7 +10,7 @@ import { join, relative } from './slash-paths.ts'
 
 const root = join(import.meta.dir, '..')
 const openBridgeCss = readFileSync(join(root, 'node_modules/@oicl/openbridge-webcomponents/dist/openbridge.css'), 'utf8')
-const embedCss = readFileSync(join(root, 'src/ui/embed/embed.css'), 'utf8')
+const embedCss = readFileSync(join(root, 'src/drawing/embed.css'), 'utf8')
 
 type Palette = 'day' | 'dusk' | 'night'
 const PALETTES: ReadonlyArray<Palette> = ['day', 'dusk', 'night']
@@ -130,8 +130,8 @@ const svelteFiles = (directory: string): ReadonlyArray<string> => readdirSync(di
 })
 
 test('display text is never written in a raw alert colour or plain white: it goes through the display tokens', () => {
-  const directory = join(root, 'src/ui/embed')
-  const offending = svelteFiles(directory).flatMap(path => {
+  const directory = join(root, 'src')
+  const offending = ['ui/embed', 'drawing'].flatMap(folder => svelteFiles(join(directory, folder))).flatMap(path => {
     const file = relative(directory, path)
     const style = readFileSync(path, 'utf8').match(/<style>([\s\S]*)<\/style>/)?.[1] ?? ''
     return [...style.matchAll(/(?:^|[;{\s])color:\s*(var\(--alert-[\w-]+\)|#fff\b|#ffffff\b|white\b)/g)].map(match => `${file}: color: ${match[1]}`)

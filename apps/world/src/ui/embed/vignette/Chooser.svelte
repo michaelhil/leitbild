@@ -1,7 +1,7 @@
 <script lang="ts">
   import { runOnMount } from '../../svelte-lifecycle.svelte.ts'
   import { faceplatePlacement, type Box } from './popover.ts'
-  import './openbridge.ts'
+  import '../../../drawing/openbridge.ts'
   // The OpenBridge it draws (policy §5).
   import '@oicl/openbridge-webcomponents/dist/components/card/card.js'
 

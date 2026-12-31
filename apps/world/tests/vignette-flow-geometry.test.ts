@@ -8,9 +8,9 @@ import type { TopologyRequest } from '../src/features/displays/topology/scope.ts
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
 import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
-import { flowDrawing, lineHeight, SILHOUETTE, toSilhouette } from '../src/ui/embed/vignette/flow-symbols.ts'
-import { legendKeys } from '../src/ui/embed/vignette/flow-legend.ts'
-import { STUB_STRAIGHT } from '../src/ui/embed/vignette/pipe-segments.ts'
+import { flowDrawing, lineHeight, SILHOUETTE, toSilhouette } from '../src/drawing/flow-symbols.ts'
+import { legendKeys } from '../src/drawing/flow-legend.ts'
+import { STUB_STRAIGHT } from '../src/drawing/pipe-segments.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

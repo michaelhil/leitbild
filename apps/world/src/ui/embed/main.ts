@@ -7,7 +7,7 @@ import EmbedUpdateNotice from './EmbedUpdateNotice.svelte'
 import { EMBED_LOOK_EVERY_MS, startPageRelease } from '../release/page-release.ts'
 import { setReleaseStale } from '../release/release-notice.svelte.ts'
 import { applyTheme, themeAfterStorageChange, themeFromAddress } from '../theme.ts'
-import './embed.css'
+import '../../drawing/embed.css'
 
 const target = document.getElementById('view')
 if (!target) throw new Error('missing #view mount point')

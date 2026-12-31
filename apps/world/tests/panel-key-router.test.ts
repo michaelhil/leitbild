@@ -8,7 +8,7 @@ import {
   type PanelKeyEvent,
   type PanelKeySurface,
 } from '../src/ui/keys/panel-key-router.ts'
-import type { PanelKey } from '../src/ui/keys/panel-key.ts'
+import type { PanelKey } from '../src/core/plugins/surface-panel.ts'
 
 const press = (patch: Partial<PanelKeyEvent> = {}): PanelKeyEvent => ({
   key: 'Enter',

@@ -37,12 +37,14 @@ const mainGraph = (): { readonly files: ReadonlySet<string>; readonly packages: 
 describe('the main-app alarm strip', () => {
   test('T28: the main app loads the strip and no OpenBridge package', () => {
     const { files, packages } = mainGraph()
-    expect([...files].map(file => relative(src, file))).toEqual(expect.arrayContaining(['ui/displays/AlertStrip.svelte', 'ui/displays/AlertList.svelte', 'ui/displays/severity.ts']))
+    expect([...files].map(file => relative(src, file))).toEqual(expect.arrayContaining(['ui/displays/AlertStrip.svelte', 'ui/displays/AlertList.svelte', 'drawing/severity.ts']))
     expect([...packages.entries()].filter(([name]) => name.startsWith('@oicl/'))).toEqual([])
   })
 
-  test('T28: the main app reaches no vignette module, so the vignette renderer and its OpenBridge stay in the embed bundle', () => {
-    expect([...mainGraph().files].map(file => relative(src, file)).filter(file => file.startsWith('ui/embed/vignette/'))).toEqual([])
+  test('T28: the main app reaches no vignette module, and of the drawing only what draws no OpenBridge, so both stay out of its bundle', () => {
+    const reached = [...mainGraph().files].map(file => relative(src, file))
+    expect(reached.filter(file => file.startsWith('ui/embed/vignette/'))).toEqual([])
+    expect(reached.filter(file => file.startsWith('drawing/')).sort()).toEqual(['drawing/active-state.ts', 'drawing/page-rest.ts', 'drawing/severity.ts', 'drawing/sparkline.ts'])
   })
 
   test('T24: the strip invokes nothing and offers no acknowledge, shelve or suppress, only visibility controls and each unit\'s "open ›" (W2.8); it states who may acknowledge as the code allows', () => {

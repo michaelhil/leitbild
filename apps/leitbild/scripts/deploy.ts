@@ -49,7 +49,7 @@ const REQUIRED_BUN_VERSION = '1.4.0'
 /**
  * The public repository a release must be built from. World's browser bundle
  * contains AGPL-3.0-only OpenBridge code, whose licence notice names this
- * repository as its corresponding source (apps/world/src/ui/embed/openbridge-notice.ts).
+ * repository as its corresponding source (apps/world/src/drawing/openbridge-notice.ts).
  */
 export const PUBLIC_CODE_REPOSITORY = 'https://github.com/michaelhil/leitbild'
 

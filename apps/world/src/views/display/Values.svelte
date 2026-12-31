@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Observation } from '../../core/observation/model.ts'
-  import { SPARK_WINDOW_MS, sparkline } from '../../ui/sparkline.ts'
+  import { SPARK_WINDOW_MS, sparkline } from '../../drawing/sparkline.ts'
   import { numberIn, signOf } from './kelvin.ts'
   import { type Before, type Row, nothingAt } from './readings.ts'
 

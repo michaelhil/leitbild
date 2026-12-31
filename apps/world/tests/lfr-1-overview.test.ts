@@ -11,7 +11,7 @@ import { compileLfr } from '../src/engines/lead-plant/laws/definition.ts'
 import { lfrControls } from '../src/engines/lead-plant/laws/model.ts'
 import { answerLfrQuery } from '../src/plugins/lfr-1/queries.ts'
 import { createLfrUnit } from '../src/engines/lead-plant/laws/sim/unit.ts'
-import { BESIDE_GAP_PX, COLUMN_PX, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
+import { BESIDE_GAP_PX, COLUMN_PX, VIGNETTE_INSET_PX, VIGNETTE_ROW_PX } from '../src/drawing/grid.ts'
 import { FIT_MIN_ZOOM } from '../src/ui/process-display/display-zoom.ts'
 import { runScene } from './fixtures/lfr-1-scene.ts'
 

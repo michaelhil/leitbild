@@ -18,7 +18,7 @@ import { blockRows, elementBlocks } from '../src/features/displays/compose/eleme
 import { FRAME_ROWS, type VignetteElement, type VignetteSection, type VignetteValue } from '../src/features/displays/compose/model.ts'
 import { compileVignette, sampleVignette, type ViewScene } from '../src/features/displays/compose/view.ts'
 import { answerNotices, resetSeen } from '../src/ui/embed/vignette/answer-notice.ts'
-import { underTitle } from '../src/ui/embed/vignette/format.ts'
+import { underTitle } from '../src/drawing/format.ts'
 import { ownLabel } from '../src/ui/embed/vignette/value-rows.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'

@@ -1,4 +1,4 @@
-import type { FlowItem } from './flow-symbols.ts'
+import type { FlowItem } from '../../../drawing/flow-symbols.ts'
 import { refObjectId } from '../../../core/model/alerts.ts'
 
 export type ComponentActivation =

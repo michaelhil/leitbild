@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { DISPATCHER, trainDataOf } from '../model.ts'
   import Seat from '../../../ui/Seat.svelte'
   import { clockAt, seatAt } from './client.ts'

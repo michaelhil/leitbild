@@ -6,12 +6,12 @@
 // Names and readings are text. Colour comes only from the bound observations'
 // priorities; "on" only from a boolean or a state declared active (ruling Q8).
 import type { Segment } from '@oicl/connector-diagram'
-import type { Observation } from '../../../core/observation/model.ts'
-import { NETWORK, NETWORK_READING_ROLES, NETWORK_ROW } from '../../../features/displays/topology/network-room.ts'
-import { textWidth, type FlowTextStyle } from '../../../features/displays/topology/text.ts'
+import type { Observation } from '../core/observation/model.ts'
+import { NETWORK, NETWORK_READING_ROLES, NETWORK_ROW } from '../features/displays/topology/network-room.ts'
+import { textWidth, type FlowTextStyle } from '../features/displays/topology/text.ts'
 import { endStraight, pipeSegments, stubEndSegment } from './pipe-segments.ts'
 import { DRAWING_TEXT_PX, TEXT_FLOOR_PX, VIGNETTE_ROW_PX } from './grid.ts'
-import type { TopologyBinding, VignetteSection } from '../../../features/displays/compose/model.ts'
+import type { TopologyBinding, VignetteSection } from '../features/displays/compose/model.ts'
 import { activeState, readingLook, toneOf, type AlertTone } from './readout.ts'
 
 type Topology = Extract<VignetteSection, { kind: 'topology' }>

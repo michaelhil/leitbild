@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from 'lucide-svelte'
   import type { OperationalObject } from '../../../core/model/index.ts'
-  import type { SurfacePanelProps } from '../../../ui/surface-panel-interaction.ts'
+  import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
   import { lfrControls, lfrControlWriteId, lfrProjectionOf, lfrStatusLabel, lfrTripResetId, whoSet, type LfrControl, type NumberControl } from '../../../engines/lead-plant/laws/model.ts'
   import { send, type Answer } from './send.ts'
   import UnitNow from './UnitNow.svelte'

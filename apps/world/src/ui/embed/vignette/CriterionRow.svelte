@@ -1,6 +1,6 @@
 <script lang="ts">
   import { wholeWords } from './fit-words.ts'
-  import type { ReadingLook } from './readout.ts'
+  import type { ReadingLook } from '../../../drawing/readout.ts'
   import StateWord from './StateWord.svelte'
 
   // A criterion on one row (W1.4): its name, those of its checks not yet met,

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { SceneId } from '../src/core/model/ids.ts'
 import type { VignetteSample, VignetteView } from '../src/features/displays/compose/model.ts'
 import type { WireSample } from '../src/features/displays/compose/wire.ts'
-import { stripDrawing } from '../src/ui/embed/vignette/trend.ts'
+import { stripDrawing } from '../src/drawing/trend.ts'
 import { createVignetteSession, GAP_MS, INACTIVE_RETRY_MS, SAMPLE_BACKOFF_MS, SAMPLE_INTERVAL_MS, sampleStale, STALE_AFTER_MS, type ScenePresence, type VignetteSnapshot } from '../src/ui/embed/vignette/vignette-client.ts'
 
 // The vignette's link to its scene (architecture B1): presence before anything,

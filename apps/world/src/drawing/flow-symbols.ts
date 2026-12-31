@@ -19,12 +19,12 @@
 // unknown: a static device or tank, a dashed pipe; never as off or empty. One
 // outside its declared validity draws as unknown and writes "—".
 import type { Segment } from '@oicl/connector-diagram'
-import type { Observation } from '../../../core/observation/model.ts'
-import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
-import type { TopologyBinding, VignetteSection } from '../../../features/displays/compose/model.ts'
-import { groupName, itemText } from '../../../features/displays/topology/layout.ts'
-import { farState } from '../../../features/displays/topology/stops.ts'
-import { FLOW_TEXT, FLOW_TRACE, readingPrefix, TEXT_INSET, type FlowTextStyle } from '../../../features/displays/topology/text.ts'
+import type { Observation } from '../core/observation/model.ts'
+import type { AlertRow } from '../features/displays/alerts/rows.ts'
+import type { TopologyBinding, VignetteSection } from '../features/displays/compose/model.ts'
+import { groupName, itemText } from '../features/displays/topology/layout.ts'
+import { farState } from '../features/displays/topology/stops.ts'
+import { FLOW_TEXT, FLOW_TRACE, readingPrefix, TEXT_INSET, type FlowTextStyle } from '../features/displays/topology/text.ts'
 import { VIGNETTE_ROW_PX } from './grid.ts'
 import { CHEVRON_PIECE, chevronSegment, endStraight, pipeSegments, pipeValue, stubEndSegment, type PipeLook } from './pipe-segments.ts'
 import { stub } from './network.ts'

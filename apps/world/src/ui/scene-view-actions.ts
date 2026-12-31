@@ -1,5 +1,5 @@
 import type { OperationalObject } from '../core/model/index.ts'
-import type { MapFocusTarget } from './map-view.ts'
+import type { MapFocusTarget } from '../core/plugins/surface-panel.ts'
 
 /** Fit only available point positions. Absent positions are not guessed from labels. */
 export const fitObjectsTarget = (objects: ReadonlyArray<Pick<OperationalObject, 'spatial'>>): MapFocusTarget | null => {

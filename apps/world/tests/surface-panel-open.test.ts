@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { objectIdSchema } from '../src/core/model/index.ts'
 import type { PluginSurfacePanelContribution } from '../src/core/plugins/protocol.ts'
 import { loadUiPlugin } from '../src/ui/plugin-loader.ts'
-import { armedPanelStays, openPanelDeclaring, surfacePanelIsOpen, surfacePanelsOffered, type MapTargeting } from '../src/ui/surface-panel-interaction.ts'
+import type { MapTargeting } from '../src/core/plugins/surface-panel.ts'
+import { armedPanelStays, openPanelDeclaring, surfacePanelIsOpen, surfacePanelsOffered } from '../src/ui/surface-panel-interaction.ts'
 
 const panelOf = (id: string, defaultOpen: boolean, hooks: Pick<PluginSurfacePanelContribution, 'mapTargets' | 'overMap'> = {}): PluginSurfacePanelContribution => ({
   id,
