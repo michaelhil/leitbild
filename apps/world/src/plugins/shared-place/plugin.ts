@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { geoPointFromLonLat, objectIdSchema, type IsoTimestamp, type OperationalObject } from '../../core/model/index.ts'
 import type { PluginSceneThing, WorldPlugin } from '../../core/plugins/protocol.ts'
 import { isMapSymbol } from '../../core/map-symbols/catalog.ts'
-import { placeMachineSchema, placeTaskSchema, sharedPlaceConfigSchema, sharedPlacePluginId, sharedPlaceRuntimeId } from './model.ts'
+import { placeMachineSchema, placeTaskSchema, sharedPlaceConfigSchema, sharedPlacePluginId, sharedPlaceRuntimeId } from '../../engines/quarry/laws/model.ts'
 import { sharedPlacePluginView } from './ui-plugin.ts'
 
 const MACHINE = 'place-machine', TASK = 'place-task'

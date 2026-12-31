@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { adapterIdSchema, pluginIdSchema } from '../../core/model/ids.ts'
+import { adapterIdSchema, pluginIdSchema } from '../../../core/model/ids.ts'
 
 /**
  * A shared place is somewhere in Norway where several people work together in
