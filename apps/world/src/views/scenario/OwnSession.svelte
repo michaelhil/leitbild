@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { type Answer, type SessionForm, isPart } from '@leitbild/scenario'
+  import { type Answer, type SessionForm, isPart, readDefinitionName } from '@leitbild/scenario'
   import { type Client, type InSession, type Mine, STARTING, mineIn, oneStartAtOnce, saidBy } from '@leitbild/view'
   import Confirm from './Confirm.svelte'
+  import { asksBegunFrom } from './keeps.ts'
   import type { ToChange } from './shown.ts'
   import { NAME_IS } from './words.ts'
 
@@ -27,7 +28,11 @@
   const keep = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault()
     if (change === undefined || mine?.under === undefined) return
-    said = await session.request(change.from, '/', 'keep', { as: `${mine.under}/${name.trim()}`, means: means.trim() })
+    const as = `${mine.under}/${name.trim()}`
+    // Another page or an AI of this person may have kept under the name since this list was read.
+    await find()
+    const begun = mine.kept.some(each => readDefinitionName(each.name)?.name === as) ? await asksBegunFrom(session, change.from, as) : undefined
+    said = await session.request(change.from, '/', 'keep', { as, means: means.trim(), ...(begun === undefined ? {} : { 'begun from': begun }) })
     if (said.done) name = means = ''
     await find()
   }

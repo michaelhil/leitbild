@@ -6,7 +6,7 @@ import type { Definitions } from './definitions.ts'
 import { type EngineCode, type Read, isRefusal } from './engine.ts'
 import type { Answer, Definition, Refused, Seen, Use } from './form.ts'
 import type { Given, Session } from './given.ts'
-import { fullName, inScenario, isIn, plainName, withNoVariable } from './names.ts'
+import { fullName, inScenario, isIn, plainName, readDefinitionName, withNoVariable } from './names.ts'
 import { startSession } from './session.ts'
 
 export type EngineTried = {
@@ -106,8 +106,10 @@ export const checkEngine = async (tried: EngineTried): Promise<string[]> => {
     say(await goesOn.request(BY, { from, ...request }), `${request.action} of ${request.component}`)
   }
   if (keptAt > now) await goesOn.pass(keptAt - now)
+  // The same definitions may have been checked before.
+  const stood = await definitions.find(as)
   const answer = say(await goesOn.request(BY, { from, component: '/', action: 'keep',
-    with: { as, means: 'What the check of an engine kept.' } }), 'it is not kept')
+    with: { as, means: 'What the check of an engine kept.', ...(stood === undefined ? {} : { 'begun from': readDefinitionName(stood)!.number! }) } }), 'it is not kept')
   if (!answer.done) return faults
   // What a session kept for itself another may not read: the check gives it to the second session under its own name.
   const second = 'check-of-engine-2', kept = await definitions.read(as), again = `session/${second}/kept`

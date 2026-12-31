@@ -282,7 +282,7 @@ test('69: keep writes what differs from the first definition that is not a sessi
   const before = await everything(seen)
   await to('set', '/', { of: 'session/try-1/a' })
   expect(await everything(seen)).toEqual(before)
-  await to('keep', '/', { as: 'session/try-1/a', means })
+  await to('keep', '/', { as: 'session/try-1/a', means, 'begun from': 1 })
   expect(await port.read('session/try-1/a')).toMatchObject({ name: 'session/try-1/a#2', of: 'site/town#1' })
   // Of a component: a definition like any other, with its variables.
   await to('keep', '/amb', { as: 'agent/one/fast one', means })
@@ -317,7 +317,7 @@ test('71: a scenario that would not start is not kept, and it is refused with th
     'It would not start').faults).toEqual([{ component: '/amb', why: 'its parameter "home" names /room, and no component is there' }])
   await to('keep', '/amb', { as: 'agent/one/x', means })
   await to('set', '/amb', { parameters: { home: null } })
-  await to('keep', '/', { as: 'agent/one/x', means })
+  await to('keep', '/', { as: 'agent/one/x', means, 'begun from': 1 })
 })
 test('72, 73: keep of "/" takes lines along: all, none or the last seconds; a session from it tells them as written before it', async () => {
   const { to, session, port } = await atDesk()

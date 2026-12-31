@@ -222,7 +222,7 @@ test('kept and gone back to many times, it is still one definition of the first;
   const row = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`g${i}`,
     { of: 'room/indicator', link: { to: i === 0 ? 'plant/unit/rcp-a' : `g${i - 1}`, ...(i === 0 ? { as: { shows: 'flow' } } : {}) } }]))
   const { to, session, port, variables, tryTo } = await atDesk('a/one', [scenario('a/one', { plant: { of: 'site/plant' }, ...row })])
-  for (let i = 0; i < 25; i += 1) { await session.pass(1); await to('keep', '/', { as: 'session/try-1/again', means });
+  for (let i = 0; i < 25; i += 1) { await session.pass(1); await to('keep', '/', { as: 'session/try-1/again', means, ...(i === 0 ? {} : { 'begun from': i }) });
   await to('set', '/', { of: 'session/try-1/again' }) }
   const kept = await port.read('session/try-1/again')
   expect([kept!.name, kept!.of, JSON.stringify(kept).length < 1500]).toEqual(['session/try-1/again#25', 'a/one#1', true])

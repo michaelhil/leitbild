@@ -98,7 +98,7 @@ test('each tool sends its message as it was written, and gives the answer unchan
   expect(await call('look_at_definitions', { word: 'pump', after: 'site/plant' })).toEqual({ success: true, data: refusal })
   await call('start', { scenario: 'site/region' })
   await call('look')
-  const request = { session: 's', from: '/instructor', component: '/plant', action: 'set', with: { parameters: { capacity: 60 } }, once: 'ada-41', tried: true }
+  const request = { session: 's', from: '/instructor', component: '/plant', action: 'set', with: { parameters: { capacity: 60 } }, once: 'ada-41', tried: true, reverses: 3 }
   await call('request', request)
   await call('request', { name: 'agent/one/monday#2', action: 'take out' })
   expect(sent).toEqual([

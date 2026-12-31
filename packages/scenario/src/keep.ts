@@ -5,6 +5,7 @@ import { namesWrongIn, wrongIn } from './check.ts'
 import { refusedFor } from './change.ts'
 import { type InCopy, copyWith, within } from './copy.ts'
 import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } from './data.ts'
+import type { NotAfter } from './definitions.ts'
 import { type Definition, type Line, type Refused, type RoleForm, type SessionForm, type Use, checkDefinition } from './form.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
@@ -15,7 +16,7 @@ import { inScenario, isIn, isOfItself, nameFrom, scenarioOf } from './names.ts'
 import { nearIn } from './near.ts'
 import { type Rights, withNames } from './rights.ts'
 import { type Spec, sortOf } from './spec.ts'
-import { timeInWords } from './text.ts'
+import { realTimeInWords, timeInWords } from './text.ts'
 import { allMarked } from './undone.ts'
 import type { Who } from './whole.ts'
 
@@ -111,6 +112,14 @@ const sessionOf = async (on: Inside, of: string): Promise<SessionForm> => {
   return { time: on.time, ...Object.fromEntries(Object.entries(now).filter(([name, x]) => !same(x, was[name as keyof SessionForm]))) }
 }
 
+/** A keep that would write over what it did not begin from: the refusal says what stands there and since when, and nothing is written. */
+export const newerStands = ({ as, 'begun from': begun }: Pick<Keep, 'as' | 'begun from'>, not: NotAfter): Refused => {
+  if ('never' in not) return no('data', `Nothing was kept: there was never a ${as}#${begun} to begin from.`, 'Send as "begun from" the number that stood behind the name when you began from it, or leave it out.')
+  const since = not.at === undefined ? '' : ` since ${realTimeInWords(not.at)}`
+  return no('name', begun === undefined ? `Nothing was kept: this name is taken. ${not.newest} stands under it${since}, and yours is not known to have begun from it.`
+    : `Nothing was kept: a newer one stands under this name, ${not.newest}${since}. Yours began from ${as}#${begun}.`,
+  `What is so here stays as it is. Keep it under a new name, or go on from ${not.newest} in its place.`)
+}
 /** Makes the definition that keep writes, and checks what a start would check, with the same words (71). */
 export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, root: string,
   sent: Keep): Promise<Refused | Definition> => {
@@ -121,6 +130,8 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     return no('name', `The session keeps itself under session/${on.name}/time and a number: no agent keeps under such a name.`, 'Give it another name.')
   if (own && isOfItself(sent.as)) return no('name', 'The session keeps what is taken out under such a name: no agent does.', 'Give it another name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
+  const not = await on.given.definitions.notAfter(sent.as, sent['begun from'])
+  if (not !== undefined) return newerStands(sent, not)
   const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
     w = await writing(on, 'kept', root, log => (rights.sees(log) ? allMarked(on.undone, chosen(on, on.logs.read(log), how)) : []))
   const lines = chosen(on, on.lines, how).flatMap(line => toldOne(on, line, role, rights.sees)

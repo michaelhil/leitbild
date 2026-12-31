@@ -51,8 +51,8 @@ export type Watch = {
   readonly faults: readonly AnswerFault[]
   close(): void
 }
-/** `tried`: answered as it would be, and nothing is changed (103). With no `once` the request gets a name of its own. */
-export type RequestMore = { readonly tried?: true; readonly once?: string }
+/** `reverses`: the number of the line it takes back (98). `tried`: answered as it would be, and nothing is changed (103). With no `once` the request gets a name of its own. */
+export type RequestMore = { readonly tried?: true; readonly once?: string; readonly reverses?: number }
 /** A request that stays open (105): the engine follows what is sent until it is closed, or until the way to the server is lost. */
 export type HeldRequest = { change(sent: Named<Data>): void; close(): void }
 /** One session, as a view reaches it. */

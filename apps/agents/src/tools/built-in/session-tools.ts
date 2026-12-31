@@ -73,6 +73,7 @@ export const createSessionTools = (letIn: LetIn): ReadonlyArray<Tool> => {
         with: { type: 'object', description: 'What is sent with the action, by name: {"parameters": {"capacity": 60}}.' },
         once: text('A name of your own for this request: sent again with it, it is carried out once.'),
         tried: { type: 'boolean', description: 'true: you are told what would happen, and nothing is changed. Else leave it out.' },
+        reverses: { type: 'integer', minimum: 1, description: 'Only to take a change back: the n of the answer to it. Refused where the same was set since.' },
         name: text('Only for take out of what you kept, in place of session, from and component: agent/one/monday.'),
       }, ['action']),
       execute: execute('request', 'Whether the request was carried out is not known: look at the component, or, if you sent "once", send the very same request again.'),

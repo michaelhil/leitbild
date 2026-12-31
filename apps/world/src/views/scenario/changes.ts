@@ -3,7 +3,9 @@
 import { type Answer, type Data, type Named, type Spec, type Use, scenarioOf, sortOf } from '@leitbild/scenario'
 
 /** A request, but for the role it is requested from. */
-export type ToRequest = { readonly component: string; readonly action: string; readonly sent?: Named<Data> }
+export type ToRequest = { readonly component: string; readonly action: string; readonly sent?: Named<Data>
+  /** The line of the change it takes back: where the same was set since, the session refuses it (98). */
+  readonly reverses?: number }
 export type Typed = { readonly sent: Named<Data> } | { readonly wrong: string }
 
 /** Data as it stands in a field. */
@@ -42,9 +44,10 @@ export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, str
  *  answer says only the name and the time of what was, and that brings nothing back. */
 export const takesBack = ({ component, action, sent }: ToRequest, answer: Answer): ToRequest | undefined => {
   if (!answer.done) return undefined
-  if (action === 'take in') return typeof sent?.name === 'string' ? { component: `${component === '/' ? '' : component}/${sent.name}`, action: 'take out' } : undefined
+  const reverses = answer.n === undefined ? {} : { reverses: answer.n }
+  if (action === 'take in') return typeof sent?.name === 'string' ? { component: `${component === '/' ? '' : component}/${sent.name}`, action: 'take out', ...reverses } : undefined
   const was = answer.was as (Use & Named<Data>) | null | undefined
   if (was === null || was === undefined) return undefined
-  if (action === 'take out') return { component: scenarioOf(component) ?? '/', action: 'take in', sent: was }
-  return action === 'set' && !(component === '/' && sent?.of !== undefined) ? { component, action, sent: was } : undefined
+  if (action === 'take out') return { component: scenarioOf(component) ?? '/', action: 'take in', sent: was, ...reverses }
+  return action === 'set' && !(component === '/' && sent?.of !== undefined) ? { component, action, sent: was, ...reverses } : undefined
 }

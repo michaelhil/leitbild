@@ -8,7 +8,7 @@ import { byName, call, carriesAll, carryLater, end, give, gone, letStand, readFo
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
 import { type CarriedOut, type Inside, comes, letsOthers } from './inside.ts'
-import { kept } from './keep.ts'
+import { kept, newerStands } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
 import { addLine, lastLine } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
@@ -18,6 +18,7 @@ import { forEngine, nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
 import { type Rights, fullNames, seenNames } from './rights.ts'
 import { fitting, namesWrong, setOne, startedAgain } from './set.ts'
+import { setSince } from './since.ts'
 import { inWords } from './told.ts'
 import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
 import { timeInWords } from './text.ts'
@@ -103,6 +104,8 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
     return rights.requests(name) ? ownAction(on, here, sent, rights)
       : only(mayNot(rights.role, `request ${action} of`, name))
   if (!rights.changes(name)) return only(mayNot(rights.role, 'change', name))
+  const since = setSince(on, who.agent, role, rights.sees, sent)
+  if (since !== undefined) return only(since)
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
@@ -158,7 +161,9 @@ const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; reado
   const root = on.copy.get(name)!, lost = name !== '/' && (root.link !== undefined || root.connected.length > 0)
     ? ' Its own link and connections are not kept: a definition has none.' : ''
   if (tried) return { done: true, told: `It would be kept as ${sent.as}.${lost}` }
-  const full = await on.given.definitions.write(made)
+  // Another may have kept under this name while this was made: it is looked at once more where the number is given.
+  const full = await on.given.definitions.writeAfter(made, sent['begun from'])
+  if (typeof full !== 'string') return newerStands(sent, full)
   return { done: true, told: `Kept as ${full}.${lost}`, seen: [{ name: full, means: sent.means }] }
 }
 

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Definition, Done, Spec } from '@leitbild/scenario'
+import type { Definition, Done, Line, Spec } from '@leitbild/scenario'
 import { TileType } from 'pmtiles'
 import { drawAll } from '../../engines/grid/drawings/grid-network.ts'
 import { REAL, type Running, one, proofOf, start, temporary } from '../../session-server/test/room.ts'
@@ -14,6 +14,7 @@ import { writePmtilesArchive } from '../../map/pmtiles-writer.ts'
 import { mapFilesIn } from '../map-files.ts'
 import { type ToRequest, isList, itemsIn, listAs, sentFrom, takesBack } from '../scenario/changes.ts'
 import { groundAt } from '../scenario/ground.ts'
+import { asksBegunFrom, begunFrom } from '../scenario/keeps.ts'
 import { onMap } from '../scenario/shown.ts'
 
 const DESK = '/desk'
@@ -30,7 +31,7 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   const watch = await session.watch(DESK, () => undefined) as Watch, held = (component: string): Held | undefined => watch.components.get(component)
   expect(held('/')?.['may be changed']).toEqual(expect.arrayContaining(['set', 'take in']))
   const change = async (to: ToRequest): Promise<ToRequest> => {
-    const answer = await session.request(DESK, to.component, to.action, to.sent)
+    const answer = await session.request(DESK, to.component, to.action, to.sent, to.reverses === undefined ? {} : { reverses: to.reverses })
     expect(answer).toMatchObject({ done: true })
     return takesBack(to, answer)!
   }
@@ -42,7 +43,7 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   await comes(() => every() === was)
 
   back = await change({ component: '/', action: 'take in', sent: { name: 'log 2', of: 'tools/log', at: { lon: 10.6, lat: 59.4 } } })
-  expect(back).toEqual({ component: '/log 2', action: 'take out' })
+  expect(back).toEqual({ component: '/log 2', action: 'take out', reverses: expect.any(Number) })
   await comes(() => held('/log 2') !== undefined)
   const again = await change(back)
   await comes(() => held('/log 2') === undefined)
@@ -50,6 +51,10 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   // It is brought back from what the session kept of it.
   expect(again.sent!.of).toMatch(/\/taken out \d+$/)
   expect(await change(again)).toEqual(back)
+  // Where the same was set since, the session does not take it back: it says so, and the page need not know.
+  back = await change({ component: '/log', action: 'set', sent: { parameters: { every: 12 } } })
+  await change({ component: '/log', action: 'set', sent: { parameters: { every: 15 } } })
+  expect(await session.request(DESK, back.component, back.action, back.sent, { reverses: back.reverses! })).toMatchObject({ done: false, because: 'data', why: expect.stringContaining('you have set the parameter "every" of /log since') })
   // Of a session set to another state only the name and the time of what was are told: nothing takes that back.
   expect(takesBack({ component: '/', action: 'set', sent: { of: 'a/one' } }, { done: true, now: { of: 'a/one#1' }, was: { of: 'a/two#1', session: { time: 5 } } })).toBeUndefined()
   // What cannot sail is not taken in, and the page says why.
@@ -58,6 +63,34 @@ test('a parameter is changed, a component is taken in and one taken out, and eac
   watch.close()
   await session.request(undefined, '/', 'end')
 }, 30_000)
+
+test('a page says which number under a name it began from, and one begun from an older number is refused', async () => {
+  let names = 0
+  const client = createClient({ transport: overTheNet(`http://${running.at}`, (await proofOf(one)).replace('Bearer ', '')), wait: async () => undefined, newName: () => `keep-${++names}` })
+  const as = 'agent/one/crossing', begin = async (scenario: string) => { const session = client.session((await client.start(scenario) as Done).session!); await session.request(undefined, DESK, 'take'); return session }
+  const keep = async (session: Awaited<ReturnType<typeof begin>>) => { const begun = await asksBegunFrom(session, DESK, as); return { begun, answer: await session.request(DESK, '/', 'keep', { as, means: 'A crossing.', ...(begun === undefined ? {} : { 'begun from': begun }) }) } }
+  const first = await begin('horten-moss-ferry')
+  expect(await keep(first)).toMatchObject({ begun: undefined, answer: { done: true } })
+  const [a, b] = [await begin(as), await begin(as)]
+  expect(await keep(a)).toMatchObject({ begun: 1, answer: { done: true, seen: [{ name: `${as}#2` }] } })
+  // What it kept itself it began from: kept again it is the next one.
+  expect(await keep(a)).toMatchObject({ begun: 2, answer: { done: true, seen: [{ name: `${as}#3` }] } })
+  expect(await keep(b)).toMatchObject({ begun: 1, answer: { done: false, because: 'name', why: expect.stringMatching(/a newer one stands under this name, agent\/one\/crossing#3 since \d+ \w{3} \d{4} [\d:]{8} UTC\. Yours began from agent\/one\/crossing#1\.$/) } })
+  // Going on from the newer one, it began from that.
+  await b.request(DESK, '/', 'set', { of: `${as}#3` })
+  expect(await keep(b)).toMatchObject({ begun: 3, answer: { done: true } })
+  for (const session of [first, a, b]) await session.request(undefined, '/', 'end')
+}, 30_000)
+
+test('of what a session has written only what counts says what it began from', () => {
+  const as = 'agent/one/h7', kept = (n: number, more: Partial<Line> = {}, number = n): Line => ({ n, time: 0, component: '/', action: 'keep', with: { as, means: 'm' }, answer: { done: true, seen: [{ name: `${as}#${number}` }] }, ...more })
+  expect(begunFrom(as, [], `${as}#2`)).toBe(2)
+  expect([begunFrom(as, [], 'agent/one/other#2'), begunFrom(as, [], undefined)]).toEqual([undefined, undefined])
+  expect(begunFrom(as, [kept(5), kept(6)], `${as}#2`)).toBe(6)
+  expect(begunFrom(as, [kept(5), kept(6, { undone: 7 }), kept(8, { tried: true }), kept(9, { answer: { done: false, because: 'name', why: 'w', instead: 'i' } }), kept(10, { with: { as: 'agent/one/other', means: 'm' } })], `${as}#2`)).toBe(5)
+  // Lines from before the session began say what another one kept.
+  expect(begunFrom(as, [kept(5)], `${as}#2`, 6)).toBe(2)
+})
 
 test('of a form only what is otherwise is sent, and what was emptied is not set any more', () => {
   const fields: Record<string, Spec> = { load: { sort: 'number', means: 'a load' }, on: { is: true, means: 'on or not' }, label: { sort: 'text', means: 'a label' }, way: { sort: 'data', means: 'a way' } }

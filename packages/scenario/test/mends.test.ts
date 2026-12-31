@@ -374,7 +374,7 @@ test('8, 69: a scenario that is started, changed and kept again under its own na
     const { to, session, variables } = await fresh(port, `try-${number}`, as)
     along.push((await variables('/amb')).along as number)
     await session.pass(2)
-    await to('keep', '/', { as, means })
+    await to('keep', '/', { as, means, 'begun from': number - 1 })
     expect(await port.read(as)).toMatchObject({ name: `${as}#${number}`, of: `${as}#${number - 1}` })
   }
   const last = await fresh(port, 'try-5', as)
@@ -387,7 +387,7 @@ test('8, 69: kept under another name and then under the first again, it starts b
   const { to, port } = await atDesk(), a = 'agent/one/a', b = 'agent/one/b'
   await to('keep', '/', { as: a, means })
   await (await fresh(port, 'try-2', a)).to('keep', '/', { as: b, means })
-  await (await fresh(port, 'try-3', b)).to('keep', '/', { as: a, means })
+  await (await fresh(port, 'try-3', b)).to('keep', '/', { as: a, means, 'begun from': 1 })
   expect([await port.read(a), await port.read(b)]).toMatchObject([{ name: `${a}#2`, of: `${b}#1` }, { name: `${b}#1`, of: `${a}#1` }])
   for (const [i, name] of [a, b].entries()) done((await begin(name, [], { definitions: port, name: `try-${4 + i}` })).answer)
 })
@@ -399,7 +399,7 @@ test('8: a component that is kept again under its own name is taken in by that n
     await again.to('take in', '/', { name: 'more', of: as })
     await again.to('start', '/more')
     await again.session.pass(1)
-    await again.to('keep', '/more', { as, means })
+    await again.to('keep', '/more', { as, means, 'begun from': number - 1 })
     expect(await port.read(as)).toMatchObject({ name: `${as}#${number}`, of: `${as}#${number - 1}` })
   }
   const last = await fresh(port, 'try-4', 'site/town')

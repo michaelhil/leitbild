@@ -13,6 +13,9 @@ export const naming = <T extends Definition | Use>(said: T, named: (name: string
 })
 export const namesIn = (said: Definition | Use): string[] => { const all: string[] = []; naming(said, name => (all.push(name), name)); return all }
 
+/** Why nothing is written after a number: `newest` stands under the name, since `at`, in milliseconds since 1970, where that is known; or the name never
+ *  had that number. */
+export type NotAfter = { readonly newest: string; readonly at?: number } | { readonly never: true }
 export type Definitions = {
   /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). */
   read(name: string): Later<Definition | undefined>
@@ -20,6 +23,11 @@ export type Definitions = {
    *  Only keep, and a session that rests, write (10, 69, 78). How a session rested before goes when it is written again:
    *  `session/try-1` is there once. */
   write(definition: Definition): Later<string>
+  /** As `write`, for what an agent keeps: only where nothing newer stands under its name than the number it was begun from, and with none, where nothing
+   *  stands there. That is looked at where the number is given: so of two that are written at once one is refused. Then nothing is written. */
+  writeAfter(definition: Definition, begunFrom: number | undefined): Later<string | NotAfter>
+  /** What stands against that now; undefined: nothing. */
+  notAfter(name: string, begunFrom: number | undefined): Later<NotAfter | undefined>
   /** Takes a definition away: a name with a number, that one, as an agent does (88); a name with none, every number of it and
    *  everything filed under it, as when a session ends (80). A number that something kept or resting still names is read by that
    *  name with its number for as long (74); by its name alone, and in `names`, it is gone. */
@@ -54,6 +62,11 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
     held.push({ ...definition, name: `${name}#${held.length + 1}` })
     return `${name}#${held.length}`
   }
+  const notAfter = (name: string, begunFrom = 0): NotAfter | undefined => {
+    const newest = find(name)
+    return begunFrom > (numbers.get(name)?.length ?? 0) ? { never: true }
+      : newest !== undefined && readDefinitionName(newest)!.number! > begunFrom ? { newest } : undefined
+  }
   const write = (definition: Definition): string => {
     const { name } = readDefinitionName(definition.name)!, again = new Map<string, Definition>()
     const meansAnother = (one: string): void => {
@@ -80,7 +93,8 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
       const read = readDefinitionName(name)
       return read && (read.number === undefined ? there(read.name).at(-1) : numbers.get(read.name)?.[read.number - 1])
     },
-    write: definition => write(checkedAgain(definition)), find,
+    write: definition => write(checkedAgain(definition)), find, notAfter,
+    writeAfter: (definition, begunFrom) => notAfter(definition.name, begunFrom) ?? write(checkedAgain(definition)),
     names: (under, every) => [...numbers.keys()].filter(name => under === '' || name === under || name.startsWith(`${under}/`)).sort()
       .flatMap(name => (every ? there(name) : there(name).slice(-1)).map(one => one.name)),
     takeAway: name => {

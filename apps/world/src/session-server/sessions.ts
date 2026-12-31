@@ -177,7 +177,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const writingFor = (one: Known): Definitions => ({
     ...definitions,
     write: async definition => {
-      // What an agent keeps of it, and what it keeps of itself, is written by this way too.
+      // What it keeps of itself, and of what is taken out, is written by this way too.
       if (definition.name !== `session/${one.name}`) {
         const name = await definitions.write(definition)
         // What is taken out is kept also while the time stands, and no session keeps itself.

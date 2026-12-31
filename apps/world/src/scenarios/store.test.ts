@@ -98,6 +98,25 @@ test('what is kept gets its numbers, and a number is never given twice', async (
   expect(await (await open()).write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#5')
 })
 
+test('what was begun from a number is written only where nothing newer stands, also where two are written at once', async () => {
+  const { open } = await folders({ 'pwr/pump': pump() }), monday = keptBy('agent/one/monday', 'pwr/pump#1')
+  let store = await open()
+  const before = Date.now(), first = await Promise.all([1, 2, 3].map(() => store.writeAfter(monday, undefined)))
+  expect(first.filter(one => typeof one === 'string')).toEqual(['agent/one/monday#1'])
+  for (const not of first.filter(one => typeof one !== 'string')) expect(not).toMatchObject({ newest: 'agent/one/monday#1', at: expect.any(Number) })
+  const [next, not] = await Promise.all([store.writeAfter(monday, 1), store.writeAfter({ ...monday, means: 'Another.' }, 1)])
+  expect([next, not]).toMatchObject(['agent/one/monday#2', { newest: 'agent/one/monday#2' }])
+  // Since when it stands is told (a second's room for the disk's own clock), also by a server that has just begun.
+  expect((not as { at: number }).at).toBeGreaterThan(before - 1_000)
+  store = await open()
+  expect(await store.notAfter('agent/one/monday', 1)).toMatchObject({ newest: 'agent/one/monday#2' })
+  expect([await store.notAfter('agent/one/monday', 2), await store.notAfter('agent/one/tuesday', undefined)]).toEqual([undefined, undefined])
+  expect(await store.notAfter('agent/one/monday', 3)).toEqual({ never: true })
+  expect(store.names('agent', true)).toEqual(['agent/one/monday#1', 'agent/one/monday#2'])
+  await store.takeAway('agent/one/monday')
+  expect(await store.writeAfter(monday, undefined)).toBe('agent/one/monday#3')
+})
+
 test('a session that ends leaves nothing, and what people wrote is not written or taken away', async () => {
   const { open } = await folders({ 'pwr/pump': pump() })
   const store = await open()

@@ -16,6 +16,8 @@ export type LookMessage = {
 export type RequestMessage = {
   readonly do: 'request'; readonly session: string; readonly from?: string; readonly component: string; readonly action: string
   readonly with?: Named<Data>; readonly once?: string; readonly tried?: true; readonly open?: true
+  /** It takes a change back (98): the number of that change's line. Where a later line has set the same, it is refused. */
+  readonly reverses?: number
 }
 /** A request of a definition under the agent's own name, and not of a session: the agent takes it away (88). */
 export type TakeAwayMessage = { readonly do: 'request'; readonly name: string; readonly action: 'take out' }
@@ -26,17 +28,20 @@ export type Keep = {
   readonly as: string; readonly means: string; readonly written?: 'all' | 'none' | number
   /** Under the agent's name: who else may see, request and take in what is kept (70). */
   readonly for?: readonly string[] | 'all'
+  /** The number under this name that what is kept was begun from; left out: from none. Where a newer one stands there, the keep is refused. */
+  readonly 'begun from'?: number
 }
 /** Sent with `take in`: a name, and a use; or a name, and a component of this session, which enters as it is (77). */
 export type TakeIn = Use & { readonly name: string; readonly component?: string }
 export type Leave = { readonly who?: string }
 
-const keep = shape<Keep>({ as: definitionNameWithNoNumber, means: text, written: allNoneOrSeconds, for: forAgents }, ['as', 'means'],
+const keep = shape<Keep>({ as: definitionNameWithNoNumber, means: text, written: allNoneOrSeconds, for: forAgents, 'begun from': whole }, ['as', 'means'],
   (read, here, faults) => {
   const [first, whose, name] = read.as.split('/')
   if ((first !== 'session' && first !== 'agent') || whose === undefined || name === undefined)
     wrong(faults, under(here, 'as'), 'keep writes under "session/" and the name of the session, or "agent/" and the name of the agent, and then a name')
   if (read.for !== undefined && first === 'session') wrong(faults, under(here, 'for'), 'what a session keeps is its own: "for" goes with "agent/"')
+  if (read['begun from'] === 0) wrong(faults, under(here, 'begun from'), 'numbers count up from 1: left out, it was begun from none')
 })
 const takeIn = shape<TakeIn>({ ...useAsSent, name: part, component: fullComponentName }, ['name'], (read, here, faults) => {
   if ((read.of === undefined) === (read.component === undefined))
@@ -65,12 +70,14 @@ const look = shape<LookMessage>({
 })
 const request = shape<RequestMessage>({
   do: oneOf('request'), session: part, from: fullComponentName, component: fullComponentName, action: part, with: dataWithNames, once: part,
-    tried: yes, open: yes,
+    tried: yes, open: yes, reverses: whole,
 }, ['do', 'session', 'component', 'action'], (read, here, faults: Fault[]) => {
   if (isSessionAction(read.action)) sent[read.action](read.with, under(here, 'with'), faults)
   if (read.open === true && read.once === undefined) wrong(faults, here, 'a request that stays open has a name: say "once"')
   if (read.open === true && isSessionAction(read.action))
     wrong(faults, here, `"${read.action}" is done at once: only a component's own action stays open`)
+  if (read.reverses !== undefined && !['set', 'take in', 'take out'].includes(read.action))
+    wrong(faults, under(here, 'reverses'), 'a change is taken back with "set", "take in" or "take out"')
   if (read.from === undefined && !['take', 'leave', 'end'].includes(read.action))
     wrong(faults, here, `"${read.action}" is requested from a role: say "from". Only take, leave and end are requested with no role`)
 })

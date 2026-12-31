@@ -173,6 +173,8 @@ const refused: readonly (readonly [what: string, read: Checked<unknown>, where: 
   ['keep under a name for all', checkSent('keep', { as: 'site/region', means: 'The region.' }), 'as', 'under "session/"'],
   ['keep under a name with a number', checkSent('keep', { as: 'agent/one/monday#2', means: 'Monday.' }), 'as', 'with no number'],
   ['keep with written that is none', checkSent('keep', { as: 'agent/one/monday', means: 'Monday.', written: 'some' }), 'written', '"all", "none"'],
+  ['keep begun from number 0', checkSent('keep', { as: 'agent/one/monday', means: 'Monday.', 'begun from': 0 }), 'begun from', 'count up from 1'],
+  ['an action that takes a change back and is none that changes', checkMessage({ ...request, action: 'stop', with: {}, reverses: 4 }), 'reverses', 'taken back with'],
   ['take in with neither a definition nor a component', checkSent('take in', { name: 'amb-1' }), '.', 'not both and not neither'],
   ['take in with both', checkSent('take in', { name: 'amb-1', of: 'road/ambulance', component: '/amb-1' }), '.', 'not both and not neither'],
   ['take in with no name', checkSent('take in', { of: 'road/ambulance' }), '.', '"name" is needed'],

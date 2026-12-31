@@ -24,9 +24,9 @@ const begin = async (scenario: string): Promise<string> => {
 }
 const bright = async (session: string): Promise<unknown> => ((await sent({ do: 'look', session, from: '/desk', component: '/lamp' })).seen as Seen).parameters!.bright
 /** It makes the lamp so bright, and keeps the scenario. */
-const changes = async (session: string, to: number): Promise<void> => {
+const changes = async (session: string, to: number, begun?: number): Promise<void> => {
   await request(session, 'set', '/lamp', { from: '/desk', with: { parameters: { bright: to } } })
-  await request(session, 'keep', '/', { from: '/desk', with: { as: AS, means: 'The room as I want it.' } })
+  await request(session, 'keep', '/', { from: '/desk', with: { as: AS, means: 'The room as I want it.', ...(begun === undefined ? {} : { 'begun from': begun }) } })
 }
 
 test('kept three times in a row under one name, it starts by that name in a fresh server each time (8, 69)', async () => {
@@ -35,7 +35,7 @@ test('kept three times in a row under one name, it starts by that name in a fres
     await freshServer()
     const session = await begin(AS)
     expect(await bright(session)).toBe(to - 10)
-    await changes(session, to)
+    await changes(session, to, number - 1)
     expect(await running!.definitions.read(AS)).toMatchObject({ name: `${AS}#${number}`, of: `${AS}#${number - 1}` })
   }
   await freshServer()
@@ -46,7 +46,7 @@ test('kept three times in a row under one name, it starts by that name in a fres
 test('a session set to the second of that name rests, and wakes in a fresh server (78)', async () => {
   await changes(await begin('try/room'), 50)
   const session = await begin(AS)
-  await changes(session, 60)
+  await changes(session, 60, 1)
   await request(session, 'set', '/', { from: '/desk', with: { of: AS } })
   await running!.pass(4)
   await freshServer()

@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { type Definition, type Definitions, type Named, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { type Definition, type Definitions, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -133,20 +133,31 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   let before: Promise<unknown> = Promise.resolve()
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => { const mine = before.then(does); before = mine.catch(() => {}); return mine }
 
+  /** The last number that was given to a name kept, whether or not it is there still. */
+  const given = (name: string): number => Math.max(last.get(name)?.number ?? 0, kept.get(name)?.at(-1) ?? 0)
+  const writtenAt = async (full: string): Promise<number> => ofItself.get(full)?.at ?? (await stat(fileOf('definitions', full))).mtimeMs
+  const writes = async (definition: Definition): Promise<string> => {
+    const { name } = readDefinitionName(definition.name)!
+    if (byPeople(name)) throw new Error(`${name} is a definition for all: people write it, and no session (10)`)
+    const there = kept.get(name) ?? [], number = given(name) + 1, full = `${name}#${number}`
+    await hold(namesIn(definition))
+    const bytes = await put(fileOf('definitions', full), { ...definition, name: full })
+    if (isOfItself(name)) ofItself.set(full, { bytes, at: Date.now(), names: [...new Set(namesIn(definition))] })
+    // A session at rest is one session: when it is written again, nothing names how it rested before.
+    kept.set(name, isSession(name) ? [number] : [...there, number])
+    if (isSession(name)) for (const earlier of there) await rm(fileOf('definitions', `${name}#${earlier}`), { force: true })
+    return full
+  }
+  const notAfter = async (name: string, begunFrom = 0): Promise<NotAfter | undefined> => {
+    const number = kept.get(name)?.at(-1) ?? 0, newest = `${name}#${number}`
+    return begunFrom > given(name) ? { never: true } : number > begunFrom ? { newest, at: await writtenAt(newest) } : undefined
+  }
+
   return {
-    read, names,
-    write: definition => inTurn(async () => {
-      const { name } = readDefinitionName(definition.name)!
-      if (byPeople(name)) throw new Error(`${name} is a definition for all: people write it, and no session (10)`)
-      const there = kept.get(name) ?? [], number = Math.max(last.get(name)?.number ?? 0, there.at(-1) ?? 0) + 1, full = `${name}#${number}`
-      await hold(namesIn(definition))
-      const bytes = await put(fileOf('definitions', full), { ...definition, name: full })
-      if (isOfItself(name)) ofItself.set(full, { bytes, at: Date.now(), names: [...new Set(namesIn(definition))] })
-      // A session at rest is one session: when it is written again, nothing names how it rested before.
-      kept.set(name, isSession(name) ? [number] : [...there, number])
-      if (isSession(name)) for (const earlier of there) await rm(fileOf('definitions', `${name}#${earlier}`), { force: true })
-      return full
-    }),
+    read, names, writtenAt,
+    write: definition => inTurn(() => writes(definition)),
+    writeAfter: (definition, begunFrom) => inTurn(async () => await notAfter(definition.name, begunFrom) ?? writes(definition)),
+    notAfter: (name, begunFrom) => inTurn(() => notAfter(name, begunFrom)),
     // With a number: that one. With none: every number, and everything filed under the name.
     takeAway: name => inTurn(async () => {
       const asked = readDefinitionName(name)
@@ -171,7 +182,6 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))
       return asked !== undefined && number !== undefined && isNow(asked.name, number) ? `${asked.name}#${number}` : undefined
     },
-    writtenAt: async name => ofItself.get(name)?.at ?? (await stat(fileOf('definitions', name))).mtimeMs,
     above: bytes => {
       let over = [...ofItself.values()].reduce((sum, one) => sum + one.bytes, 0) - bytes
       const go: string[] = []
