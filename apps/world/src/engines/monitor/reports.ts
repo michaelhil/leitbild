@@ -3,9 +3,9 @@
 
 import { createHash } from 'node:crypto'
 import type { Data, Named, ReadComponent } from '@leitbild/scenario'
-import { minimumIntervalFor, recordForSource, sourceRequestUrl } from '../../plugins/situation-monitor/adapters/catalog.ts'
-import { decodeSource } from '../../plugins/situation-monitor/adapters/decode.ts'
-import { type ExternalRecord as Decoded, geometryBounds, intersectsBounds, type SituationSource, situationSourceSchema } from '../../plugins/situation-monitor/model.ts'
+import { minimumIntervalFor, recordForSource, sourceRequestUrl } from './laws/adapters/catalog.ts'
+import { decodeSource } from './laws/adapters/decode.ts'
+import { type ExternalRecord as Decoded, geometryBounds, intersectsBounds, type SituationSource, situationSourceSchema } from './laws/model.ts'
 
 /** A feed as it is to be read. `reads` says in a text what its reports are read from: where it changes, they are another source's. */
 export type Feed = {

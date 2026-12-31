@@ -3,7 +3,7 @@ import { mkdirSync, statSync, statfsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { z } from 'zod'
 import { externalRecordSchema, geometryBounds, longitudeIntervals, recordSearchSchema, type ExternalRecord, type SituationConfig } from '../model.ts'
-import { literalSearchTerms } from '../../../core/model/text-search.ts'
+import { literalSearchTerms } from '../../../../core/model/text-search.ts'
 
 export interface CollectionMetadata {
   etag?: string | undefined; modifiedSince?: string | undefined; bodyHash?: string | undefined

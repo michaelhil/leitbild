@@ -1,5 +1,5 @@
 import { createWorldPluginDescriptor, type WorldPluginView } from '../../core/plugins/protocol.ts'
-import { situationPluginId, situationRuntimeId } from './model.ts'
+import { situationPluginId, situationRuntimeId } from '../../engines/monitor/laws/model.ts'
 
 export const situationMonitorPluginView: WorldPluginView = {
   descriptor: createWorldPluginDescriptor({ id: situationPluginId, version: '1.0.0', name: 'Situation Monitor', description: 'Live external reports, geographic features, forecasts and on-demand media, with provenance and explicit freshness. Independent of simulation time and physics.', contributions: ['runtime', 'scene', 'presentation', 'knowledge'] }),

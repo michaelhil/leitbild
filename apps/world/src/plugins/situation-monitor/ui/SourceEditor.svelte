@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { z } from 'zod'
-  import { sourceAdapters, roadDatasets } from '../adapters/catalog.ts'
+  import { sourceAdapters, roadDatasets } from '../../../engines/monitor/laws/adapters/catalog.ts'
   import { invokeWorld } from '../../../ui/workspace-capability-client.ts'
-  import { situationConfigSchema, situationSourceSchema, type SituationConfig, type SituationSource } from '../model.ts'
+  import { situationConfigSchema, situationSourceSchema, type SituationConfig, type SituationSource } from '../../../engines/monitor/laws/model.ts'
   import { invokeSituation } from './client.ts'
   import type { MapView } from '../../../core/plugins/surface-panel.ts'
   const { config, workspaceId, mapView, onchange }: { config: SituationConfig; workspaceId: string; mapView: MapView | null; onchange: (value: SituationConfig) => void } = $props()

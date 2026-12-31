@@ -3,8 +3,8 @@
 // All sessions of a server share one of these: two that read the same address get the same answer, a source is asked no more often
 // than it allows, and one that fails is left alone for a while. Nothing of a session lies here: a server that starts again reads again.
 
-import { providerWaitSeconds } from '../../plugins/situation-monitor/ingestion/collector.ts'
-import { type PublicHttp, publicHttp } from '../../plugins/situation-monitor/ingestion/public-http.ts'
+import { providerWaitSeconds } from './laws/ingestion/collector.ts'
+import { type PublicHttp, publicHttp } from './laws/ingestion/public-http.ts'
 
 /** What an address gave: when it was read, before when it may not be read again (both in milliseconds since 1970), and the text, or why there is none. */
 export type Gave = { readonly at: number; readonly 'not before': number } & ({ readonly text: string } | { readonly why: string })
