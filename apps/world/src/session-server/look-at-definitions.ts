@@ -1,6 +1,6 @@
 // A look at definitions, answered by whoever holds them: those for all, the agent's own, and those of other agents that are for it (9, 70, 86).
 
-import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type SessionForm, type LookAtDefinitionsMessage, type Named, type Refused, isFor, no, readDefinitionName, same, toldKept, wordsIn } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import type { WhyNot } from './can-run.ts'
 
@@ -17,9 +17,9 @@ export const oneFor = async (definitions: DefinitionsHeld, keeper: string, found
   const one = await (isFor({ name: found }, keeper) ? definitions.read(found) : ifReadable(definitions.read(found)))
   return one !== undefined && isFor(one, keeper) ? one : undefined
 }
-/** `what`: the definition or the session that was named. */
-export const cannotRead = (what: string): Refused =>
-  no('server', `The ${what} cannot be read by this release of the server.`, 'It stays as it is. Take another, or tell whoever runs the server.')
+/** `what`: the definition or the session that was named; `why` it is not read. */
+export const cannotRead = (what: string, why: string): Refused =>
+  no('server', `The ${what} ${why}.`, 'It stays as it is. Take another, or tell whoever runs the server.')
 
 const plain = (definition: Definition): string => readDefinitionName(definition.name)!.name
 /** What a definition itself says it is called where it is shown. */
@@ -64,7 +64,7 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
   const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => ({ name: as, means: definition.means, ...await wholeOf(definitions, keeper, definition) })
   let all = await withoutThose(definitions, keeper, await seenBy(definitions, keeper, name ?? ''), whyNot)
   if (word !== undefined) {
-    const words = word.toLowerCase().split(/\s+/).filter(each => each !== '')
+    const words = wordsIn(word)
     all = all.filter(definition => { const text = wordsOf(definition); return words.every(each => text.includes(each)) })
     if (all.length === 0) return { done: true, seen: [], told: `No definition for you has ${words.length > 1 ? 'all these words' : 'this word'}. Look for fewer, or for another.` }
   } else if (name === undefined) {

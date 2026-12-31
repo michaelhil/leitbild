@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, inOneText, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -29,6 +29,8 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   bringBack(names: readonly string[]): Promise<void>
   /** The bytes these have on the disk, each named with its number, and when the last of them was written or taken away. With a session goes all that it kept. */
   sizeOf(names: readonly string[]): Promise<{ readonly bytes: number; readonly at: number }>
+  /** The bytes of the file of this one alone. None: it is not there. */
+  bytesOf(name: string): Promise<number>
   /** A session at rest counts as written at this time, in milliseconds since 1970. */
   touch(name: string, at: number): Promise<void>
   /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
@@ -57,7 +59,7 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
     const fault = (why: string): void => void faults.push(`${file}: ${why}`)
     try {
       const raw = await readFile(file, 'utf8'), read = checkDefinition(path.endsWith('.toml') ? Bun.TOML.parse(raw) : JSON.parse(raw)), name = read.data?.name
-      if (name === undefined) read.faults!.forEach(one => fault(`${one.in}: ${one.why}`))
+      if (name === undefined) fault(inOneText(read.faults!, `\n  ${file}: `))
       else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!), files.set(name, file)
       else fault(!byPeople(name) ? 'a file that people write says no "kept", and lies under no "session" and no "agent"' : all.has(name) ? `the definition ${name} is written in two files` : `it says it is ${name}, and lies at ${lies}`)
     } catch (failure) { fault(failure instanceof Error ? failure.message : String(failure)) }
@@ -69,8 +71,9 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
 }
 
 /** The store over the data folder of a server and the folders in which people's definitions lie. `tell`: what whoever runs the server should read. A file
- *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. */
-export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}): Promise<DefinitionsHeld> => {
+ *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. So it is with one of more
+ *  bytes than `most`: reading it takes several times as much memory, and the server reads all of them when it starts. */
+export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}, most = Infinity): Promise<DefinitionsHeld> => {
   const people = await writtenByPeople(folders), numbersFile = join(data, 'numbers.json')
   const last = new Map(Object.entries(JSON.parse(await readFile(numbersFile, 'utf8').catch(ifThere) ?? '{}') as Named<Last>))
   /** The numbers of each name kept that are there, lowest first; and what is held, by name and number. */
@@ -121,18 +124,20 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   let isPaused = false
   const readFrom = async (where: Where, full: string): Promise<Definition> => {
     const file = fileOf(where, full)
-    let why: string
+    let why: string, large: string | undefined
     try {
+      const { size } = await stat(file)
+      if (size > most) throw new Error(large = `is too large to be read: it has ${size} bytes, and this server reads at most ${most}`)
       const checked = checkDefinition(JSON.parse(await readFile(file, 'utf8')))
       if (checked.faults === undefined) return checked.data
-      why = checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+      why = inOneText(checked.faults)
     } catch (failure) {
       // Too many files open at once is no fault of this one, and is over in a moment.
       if (['EMFILE', 'ENFILE'].includes((failure as NodeJS.ErrnoException).code ?? '')) throw failure
       why = failure instanceof Error ? failure.message : String(failure)
     }
     if (!toldOf.has(file)) toldOf.add(file), tell(`${file} cannot be read, and is left as it is: ${why.slice(0, 500).replaceAll(/\p{Cc}+/gu, ' ')}`)
-    throw new CannotRead(full)
+    throw new CannotRead(full, large)
   }
   const read = async (name: string): Promise<Definition | undefined> => {
     const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
@@ -228,6 +233,7 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       const all = (await Promise.all(files.flat().map(file => stat(file).catch(ifThere)))).filter(one => one !== undefined)
       return { bytes: all.reduce((sum, one) => sum + one.size, 0), at: Math.max(0, ...all.map(one => one.mtimeMs)) }
     },
+    bytesOf: async name => { const number = numberNow(name); return number === undefined ? 0 : stat(fileOf('definitions', `${name}#${number}`)).then(({ size }) => size, () => 0) },
     touch: (name, at) => inTurn(() => utimes(fileOf('definitions', `${name}#${numberNow(name)}`), new Date(at), new Date(at))),
     find: name => {
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))

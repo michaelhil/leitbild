@@ -2,7 +2,7 @@
 
 import { leadsNowhere } from './check.ts'
 import { type InCopy, type Wrong } from './copy.ts'
-import { type Data, type Named, tidy } from './data.ts'
+import { type Data, type Named, tidy, wordsIn } from './data.ts'
 import { type Answer, type AnswerFault, type Done, type Seen, type SessionForm, type Use } from './form.ts'
 import type { LookSent } from './given.ts'
 import { type Inside, whenLeft } from './inside.ts'
@@ -102,7 +102,7 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   if ('done' in found) return found
   const { role, rights } = found, told = (here: InCopy): Named<Data> => ({ name: here.name, of: here.of })
   if (sent.component === undefined) {
-    const words = sent.word?.toLowerCase().split(/\s+/).filter(word => word !== '')
+    const words = sent.word === undefined ? undefined : wordsIn(sent.word)
     const seen = words === undefined ? places(role, 'sees').flatMap(place => { const here = on.copy.get(place); return here ? [told(here)] : [] })
       : [...on.copy.all()].filter(here => rights.sees(here.name)
         && hasAll(`${lastPart(here.name)}\n${plainName(here.of)}\n${here.definition.means}`.toLowerCase(), words)).map(told)
