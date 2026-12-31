@@ -15,6 +15,7 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "wheel-loader": { name: "wheel-loading", load: () => import("./wheel-loading/model.ts") },
   "tipper-truck": { name: "truck-hauling", load: () => import("./truck-hauling/model.ts") },
   "police-patrol-car": { name: "patrol-driving", load: () => import("./patrol-driving/model.ts") },
+  "golf-cart": { name: "cart-driving", load: () => import("./cart-driving/row.ts") },
   "emergency-fire-engine": { name: "fire-engine", load: () => import("./fire-engine/model.ts") },
   "reactor-pressure-vessel": { name: "heat-after-shutdown", load: () => import("./heat-after-shutdown/model.ts") },
   "control-rod-drive": { name: "counter-and-rod", load: () => import("./counter-and-rod/model.ts") },

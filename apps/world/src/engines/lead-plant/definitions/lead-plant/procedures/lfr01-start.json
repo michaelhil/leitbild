@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-START Start up again" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with the generator at 30 MW. The plant uses about 2 MW of that itself, and the grid gets the rest. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure to bring a unit back to power after a reactor trip. It begins with the lead held at about 400°C. It ends with the generator at 30 MW. The plant uses about 2 MW of that itself, and the grid gets the rest. It takes about six and a half hours of plant time, and most of that is waiting while the lead warms. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -46,14 +46,14 @@
           "Find the first cause of the trip and put it right.",
           "Press \"Reset the trip\" on the card of the unit.",
           "Set \"Air dampers open\" to 100%. A later trip then finds its cooling.",
-          "Reactor trip — GONE.",
-          "Both buses — POWERED.",
-          "All eight lead pumps, motor — ON.",
-          "All eight steam generators — IN SERVICE.",
-          "Coldest lead anywhere — AT LEAST 380°C.",
-          "Cold pool — 390 TO 410°C.",
-          "Air dampers — AT LEAST 95% OPEN.",
-          "Core inlet and bottom of the pool, how far they differ — AT MOST 5°C."
+          "Check whether this is so: Reactor trip — GONE.",
+          "Check whether this is so: Both buses — POWERED.",
+          "Check whether this is so: All eight lead pumps, motor — ON.",
+          "Check whether this is so: All eight steam generators — IN SERVICE.",
+          "Check whether this is so: Coldest lead anywhere — AT LEAST 380°C.",
+          "Check whether this is so: Cold pool — 390 TO 410°C.",
+          "Check whether this is so: Air dampers — AT LEAST 95% OPEN.",
+          "Check whether this is so: Core inlet and bottom of the pool, how far they differ — AT MOST 5°C."
         ],
         "otherwise": [
           "1. IF the reset is refused, THEN read why. It stands beside the button.",
@@ -246,10 +246,10 @@
         "does": [
           "Put \"Regulating rods\" on \"By hand\".",
           "Put \"Shutdown rods\" on \"Draw out\". This takes about 24 minutes.",
-          "Gravity bank, inserted — AT MOST 0%.",
-          "Spring bank, inserted — AT MOST 0%.",
-          "Regulating rods, withdrawn — AT MOST 1%.",
-          "Low-range count — BELOW 100 a second."
+          "Check whether this is so: Gravity bank, inserted — AT MOST 0%.",
+          "Check whether this is so: Spring bank, inserted — AT MOST 0%.",
+          "Check whether this is so: Regulating rods, withdrawn — AT MOST 1%.",
+          "Check whether this is so: Low-range count — BELOW 100 a second."
         ],
         "cautions": [
           "The gravity bank goes first, then the spring bank. The regulating rods hold the reactor down meanwhile.",
@@ -312,9 +312,9 @@
         "does": [
           "Set \"Rods withdrawn, asked for\" to 30%. The rods need about 6 and a half minutes.",
           "Wait until they have stood still for 2 minutes. Then read the low-range count.",
-          "Regulating rods, withdrawn — 29.5 TO 30.5%.",
-          "Regulating rods, standing still — AT LEAST 120 s.",
-          "Low-range count — 60 TO 85 a second."
+          "Check whether this is so: Regulating rods, withdrawn — 29.5 TO 30.5%.",
+          "Check whether this is so: Regulating rods, standing still — AT LEAST 120 s.",
+          "Check whether this is so: Low-range count — 60 TO 85 a second."
         ],
         "cautions": ["Expect about 71 a second.", "While rods move, the start-up rate shows more than there is. Judge only with the rods still."],
         "otherwise": [
@@ -384,9 +384,9 @@
         "does": [
           "Set \"Rods withdrawn, asked for\" to 40%. The rods need about 2 minutes.",
           "Wait until they have stood still for 2 minutes. Then read the low-range count.",
-          "Regulating rods, withdrawn — 39.5 TO 40.5%.",
-          "Regulating rods, standing still — AT LEAST 120 s.",
-          "Low-range count — 105 TO 155 a second."
+          "Check whether this is so: Regulating rods, withdrawn — 39.5 TO 40.5%.",
+          "Check whether this is so: Regulating rods, standing still — AT LEAST 120 s.",
+          "Check whether this is so: Low-range count — 105 TO 155 a second."
         ],
         "cautions": ["Expect about 127 a second."],
         "otherwise": [
@@ -456,9 +456,9 @@
         "does": [
           "Set \"Rods withdrawn, asked for\" to 45%. The rods need about 1 minute.",
           "Wait until they have stood still for 2 minutes. Then read the low-range count.",
-          "Regulating rods, withdrawn — 44.5 TO 45.5%.",
-          "Regulating rods, standing still — AT LEAST 120 s.",
-          "Low-range count — 190 TO 310 a second."
+          "Check whether this is so: Regulating rods, withdrawn — 44.5 TO 45.5%.",
+          "Check whether this is so: Regulating rods, standing still — AT LEAST 120 s.",
+          "Check whether this is so: Low-range count — 190 TO 310 a second."
         ],
         "cautions": ["Expect about 240 a second."],
         "otherwise": [
@@ -528,9 +528,9 @@
         "does": [
           "Set \"Rods withdrawn, asked for\" to 48%. The rods need about 40 seconds.",
           "Wait until they have stood still for 2 minutes. Then read the low-range count.",
-          "Regulating rods, withdrawn — 47.5 TO 48.5%.",
-          "Regulating rods, standing still — AT LEAST 120 s.",
-          "Low-range count — 300 TO 1000 a second."
+          "Check whether this is so: Regulating rods, withdrawn — 47.5 TO 48.5%.",
+          "Check whether this is so: Regulating rods, standing still — AT LEAST 120 s.",
+          "Check whether this is so: Low-range count — 300 TO 1000 a second."
         ],
         "cautions": ["Expect about 480 a second.", "So near to critical the count goes on creeping up for many minutes."],
         "otherwise": [
@@ -600,9 +600,9 @@
         "does": [
           "Set \"Rods withdrawn, asked for\" to 51%.",
           "Wait until the rods have stood still for 3 minutes.",
-          "Regulating rods, standing still — AT LEAST 180 s.",
-          "Start-up rate — AT LEAST 0.1.",
-          "Regulating rods, withdrawn — AT MOST 55%."
+          "Check whether this is so: Regulating rods, standing still — AT LEAST 180 s.",
+          "Check whether this is so: Start-up rate — AT LEAST 0.1.",
+          "Check whether this is so: Regulating rods, withdrawn — AT MOST 55%."
         ],
         "cautions": ["Critical means: the rods stand, and the neutrons go on rising by themselves."],
         "otherwise": [
@@ -662,8 +662,8 @@
           "Remember where the rods stand: there the reactor was critical.",
           "Ask for 2% more than that, 55% at most.",
           "Wait until \"Neutron power, wide range\" is at 0.3%. This takes about 20 minutes. Look every minute near the end.",
-          "Neutrons, wide — AT LEAST 0.3%.",
-          "Start-up rate — AT MOST 0.5."
+          "Check whether this is so: Neutrons, wide — AT LEAST 0.3%.",
+          "Check whether this is so: Start-up rate — AT MOST 0.5."
         ],
         "cautions": [
           "The low-range count stops at 1000000 a second. From there on the wide range alone shows the rise.",
@@ -719,8 +719,8 @@
           "Put the rods back to where Step 7 found the reactor critical, as a rule 51%.",
           "Wait until \"Neutron power, wide range\" is at 1%. This takes 3 to 8 minutes.",
           "Put \"Regulating rods\" on \"Automatic\".",
-          "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
-          "Core outlet, change in an hour — AT MOST 60°C."
+          "Check whether this is so: Regulating rods — AUTOMATIC, ON THERMOMETER A.",
+          "Check whether this is so: Core outlet, change in an hour — AT MOST 60°C."
         ],
         "cautions": ["From now on the rods let the lead that leaves the core warm by about 30°C an hour."],
         "otherwise": [
@@ -771,9 +771,9 @@
         "label": "Warm the lead until the unit follows the load",
         "does": [
           "Wait about 4 and a half hours. Look every half hour.",
-          "Core outlet, higher — AT LEAST 540°C.",
-          "Coldest lead anywhere — AT LEAST 380°C.",
-          "Hottest cladding — BELOW 600°C."
+          "Check whether this is so: Core outlet, higher — AT LEAST 540°C.",
+          "Check whether this is so: Coldest lead anywhere — AT LEAST 380°C.",
+          "Check whether this is so: Hottest cladding — BELOW 600°C."
         ],
         "cautions": [
           "The feedwater takes the heat by itself. The steam goes to the condenser through the bypass.",
@@ -831,8 +831,8 @@
         "label": "See the turbine take the steam",
         "does": [
           "Wait 10 to 20 minutes. The turbine runs up to 3000 turns a minute and goes on the grid by itself.",
-          "Generator — 12 TO 18 MW.",
-          "Core outlet, higher — 545 TO 555°C."
+          "Check whether this is so: Generator — 12 TO 18 MW.",
+          "Check whether this is so: Core outlet, higher — 545 TO 555°C."
         ],
         "otherwise": [
           "1. IF the turbine is on its way up, THEN wait.",
@@ -890,9 +890,9 @@
           "Set \"Load asked for\" to 30 MW.",
           "IF one steam generator is isolated, THEN set it to 34 MW instead. The generator then gives about a tenth less than asked.",
           "Wait 5 to 15 minutes.",
-          "Generator — 28 TO 32 MW.",
-          "Core outlet, higher — 545 TO 555°C.",
-          "Coldest lead anywhere — AT LEAST 400°C."
+          "Check whether this is so: Generator — 28 TO 32 MW.",
+          "Check whether this is so: Core outlet, higher — 545 TO 555°C.",
+          "Check whether this is so: Coldest lead anywhere — AT LEAST 400°C."
         ],
         "otherwise": ["1. IF the load is still rising, THEN wait and look again.", "2. IF an alarm stands, THEN read what it asks for in the box \"The unit now\"."],
         "because": [

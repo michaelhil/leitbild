@@ -153,6 +153,21 @@ const begun = async () => {
   return { act, look, pass, everything, variables: async (component: string) => (await look(component)).seen.variables }
 }
 
+test('no line to tick states a reading: a check says to look whether it is so, and each procedure says what a tick means', () => {
+  let looked = 0
+  for (const one of all.slice(1)) {
+    expect((one.parameters!.applies as { readonly is: string }).is).toContain('A tick beside a check does not say that the check is met')
+    for (const [id, step] of Object.entries(one.contains!)) for (const line of (step!.parameters!.does ?? []) as readonly string[]) {
+      if (line.startsWith('Check whether this is so: ')) looked++
+      else expect(line, `${one.name}/${id}`).not.toMatch(/ — /)
+    }
+  }
+  expect(looked).toBe(87)
+  // Waiting without power: whoever goes back because both buses are still dead ticks nothing that is not so.
+  const wait = all.find(({ name }) => name === `${SHELF}/lfr01-nopower`)!.contains!.wait!
+  expect(wait.parameters!.does).toEqual([expect.stringMatching(/^Wait for the shortest of these: /), 'While you wait, look at the buses every half hour.', 'Check whether this is so: Buses — AT LEAST ONE POWERED.'])
+})
+
 test('after a trip by hand the shelf offers the procedure that the unit names, and its first steps go by what the plant reads', async () => {
   const { act, look, pass, variables } = await begun()
   await pass(2)

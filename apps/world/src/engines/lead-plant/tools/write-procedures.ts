@@ -83,12 +83,10 @@ const ON_A_SESSIONS_PAGE: readonly (readonly [string, string])[] = [
   [' in the panel, or slide it on the card "Reactor".', ' on the card of the unit.'],
   [' in the panel, or slide it on the card of the reactor.', ' on the card of the unit.'],
   ['by its speed of 0 on its card.', 'by its speed of 0 on its display.'],
-  ['Open the page "Hot or frozen".', 'Press "Hot or frozen" on the card of the unit.'],
+  ['Open the page "Hot or frozen", or', 'Press "Hot or frozen" on the card of the unit, or'],
   ['The page "Hot or frozen" ', '"Hot or frozen" '],
-  ['the page "Hot or frozen" ', '"Hot or frozen" '],
   ["The page's hours count on that.", '"Hot or frozen" counts its hours on that.'],
   ['The page says how long they still last', '"Hot or frozen" says how long they still last'],
-  ['IF the page names no limit', 'IF "Hot or frozen" names no limit'],
   ['"Neutrons, wide"', '"Neutron power, wide range"'],
   ['"By the assemblies" is their mean.', '"Core outlet lead, by the assemblies" is their mean.'],
   ['AND "By the assemblies" agrees', 'AND "Core outlet, by the assemblies" agrees'],
@@ -161,9 +159,12 @@ const checksFor = (page: ParsedProcedure, all: readonly Needs[], up: string, cou
   return [`checks-${name}`, { of: 'tools/procedure/checks', parameters: { label: any ? 'One of these' : 'All of these', ...(any ? { 'one is enough': true } : {}) }, contains: checksFor(page, (any ? one.any : flat(one)).flatMap(more => ('all' in more && more.all.length === 1 ? flat(more) : [more])), `../${up}`, counted) }]
 }))
 
+/** A check that states how a thing should stand, "Both buses — POWERED". The page has the word "Check" before it, and so has the line: whoever
+ *  ticks it says that they looked, also on the way that is for when it is not so. A check that asks a question says so itself. */
+const STATED = / — /
 /** The lines of a page by where they stand in a step. A line that names the basis of a step is a link to a section of a page of limits:
  *  the step's reason is what that section says (the keeper's ruling 25), and a line of the page that says why, with it. */
-const DOES = { check: '', expected: '', action: '', decision: '', when: 'When this is so: ', until: 'Until this is so: ', concurrent: 'At the same time: ', text: '' } as const
+const DOES = { check: 'Check whether this is so: ', expected: '', action: '', decision: '', when: 'When this is so: ', until: 'Until this is so: ', concurrent: 'At the same time: ', text: '' } as const
 const FIRST = { within: 'Time: ', caution: '', note: '', against: '' } as const
 const WHY = { because: '' } as const
 const OTHERWISE = { rno: '', unknown: 'Where it is not known: ' } as const
@@ -182,7 +183,7 @@ const basisOf = (pages: readonly Page[], here: string, text: string): readonly {
 const STOP = 'stop here'
 
 const stepOf = (pages: readonly Page[], page: ParsedProcedure, step: ProcedureStep, at: number, counted: Counted): Use => {
-  const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map(line => `${which[kind]!}${plain(line)}`) : []))
+  const lines = (which: { readonly [kind: string]: string }): readonly string[] => step.blocks.flatMap(({ kind, text }) => (kind in which ? text.split('\n').filter(line => line.trim() !== '').map(line => `${kind === 'check' && !STATED.test(line) ? '' : which[kind]!}${plain(line)}`) : []))
   const ways: { [name: string]: Use } = {}, here = `${page.procedureId} ${step.id}`
   for (const { kind } of step.blocks) if (kind !== BASIS && !(kind in DOES || kind in FIRST || kind in WHY || kind in OTHERWISE)) throw new Error(`${here}: a line of the kind "${kind}" has no place in a step`)
   // Why: what the page says itself, then each section its basis names. Where it names several, each begins with its title.

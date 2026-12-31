@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-OUTLET Core outlet: A and B differ" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Core outlet: A and B differ\" comes. Use it too when \"Core outlet A: no reading\" or \"Core outlet B: no reading\" comes. It tells which of the two thermometers is right. It ends with the regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Core outlet: A and B differ\" comes. Use it too when \"Core outlet A: no reading\" or \"Core outlet B: no reading\" comes. It tells which of the two thermometers is right. It ends with the regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -160,8 +160,8 @@
         "does": [
           "Put \"Regulating rods\" on \"Automatic\".",
           "Put \"Regulating rods follow\" on \"Thermometer A\".",
-          "Regulating rods — AUTOMATIC, ON THERMOMETER A.",
-          "A, how far from the assemblies — AT MOST 2°C."
+          "Check whether this is so: Regulating rods — AUTOMATIC, ON THERMOMETER A.",
+          "Check whether this is so: A, how far from the assemblies — AT MOST 2°C."
         ],
         "cautions": ["Both switches stand on the card of the unit, under \"All controls\". IF they stand so already, THEN leave them."],
         "otherwise": ["1. IF A is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
@@ -209,8 +209,8 @@
         "does": [
           "Put \"Regulating rods\" on \"Automatic\".",
           "Put \"Regulating rods follow\" on \"Thermometer B\".",
-          "Regulating rods — AUTOMATIC, ON THERMOMETER B.",
-          "B, how far from the assemblies — AT MOST 2°C."
+          "Check whether this is so: Regulating rods — AUTOMATIC, ON THERMOMETER B.",
+          "Check whether this is so: B, how far from the assemblies — AT MOST 2°C."
         ],
         "cautions": ["Both switches stand on the card of the unit, under \"All controls\". IF they stand so already, THEN leave them."],
         "otherwise": ["1. IF B is not within 2°C of the assemblies, THEN go to Step 1. The rods must not follow it."],
@@ -257,8 +257,8 @@
         "label": "Check that the lead leaves the core at 550°C",
         "does": [
           "Stay at this step until 15 minutes after the last change of the switch. The numbers can fit at once and move away later.",
-          "Core outlet by the assemblies — AT LEAST 547°C.",
-          "Core outlet by the assemblies — AT MOST 553°C."
+          "Check whether this is so: Core outlet by the assemblies — AT LEAST 547°C.",
+          "Check whether this is so: Core outlet by the assemblies — AT MOST 553°C."
         ],
         "cautions": [
           "After a change of the switch the lead can go a few degrees too low for some minutes.",

@@ -8,7 +8,7 @@
 // the train's front is on. A stretch is dropped once the train's front is two stretches on from it: the one just behind stays. Ground that was already built does not learn of a stretch that came
 // later: there the track lies on the ground as it was.
 import { Aboard, Bodies, sightIn } from "../bodies.ts"; import { Chase } from "../chase.ts"; import { Course, courseIn, type CourseWord } from "../course.ts"; import type { FolkFiles } from "../folk.ts"; import type { World } from "../world.ts";
-import { InHand } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import { saidBy, type Held, type Line, type Watch } from "./line.ts";
+import { Listening, saidOf, type OfTime } from "./hears.ts"; import { InHand } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import { saidBy, type Held, type Line, type Watch } from "./line.ts";
 
 /** m of track known after the one the train's front is on: with less, the next stretch is asked for. ms until a stretch that did not come is asked for again. */
 export const AHEAD = 8000; const AGAIN = 10_000;
@@ -36,9 +36,10 @@ export class OnLine {
   /** The way of being in the train: its foremost cab, or behind it. */ readonly way = new Aboard(new Chase(false, [.5, -.12], 40)); readonly bodies: Bodies;
   private watch?: Watch; private readonly stretches: string[][]; private asking = false; private askedAt = -Infinity; private heard = 0;
   /** The train as the look told it last. */ private train?: Held;
+  /** Whether the session's time runs or stands, or no word of it comes: the picture says so. */ private readonly time = new Listening(() => this.ofTime());
   private constructor(private readonly line: Line, readonly joined: Joined, first: CourseWord, private next: string | undefined, private readonly hand: InHand, people?: FolkFiles) { this.bodies = this.way.bodies = new Bodies(new Course(first), people); this.stretches = [Object.keys(first.tracks)]; this.way.takes(hand.handle(undefined)); this.way.asks = (does, held) => hand.asks(does, this.train, held); }
   /** The line as it was told first: the ground is built with it (../builder.ts `Start`). */ get word() { return this.bodies.course.word; }
-  /** For whoever measures. */ get figures() { return { tracks: this.bodies.course.tracks.size, stretches: this.stretches.length, more: this.next !== undefined, sights: this.heard, seat: this.bodies.seat, is: this.watch?.is ?? "closed", hand: this.hand.mine, handle: this.hand.handle(this.train), lever: this.hand.lever(this.train), desk: this.way.desk, said: this.way.said }; }
+  /** For whoever measures. */ get figures() { return { tracks: this.bodies.course.tracks.size, stretches: this.stretches.length, more: this.next !== undefined, sights: this.heard, seat: this.bodies.seat, is: this.watch?.is ?? "closed", hand: this.hand.mine, handle: this.hand.handle(this.train), lever: this.hand.lever(this.train), desk: this.way.desk, said: this.way.said, word: this.way.word }; }
   /** Asks the first stretch of the line. */
   static async open(line: Line, joined: Joined, people?: FolkFiles): Promise<OnLine> { const [{ word, next }, hand] = await Promise.all([stretch(line, joined), InHand.open(line, joined)]); return new OnLine(line, joined, word, next, hand, people); }
   /** The role's look is held open; with the first sight the page is told where on the line the train is. */
@@ -50,10 +51,15 @@ export class OnLine {
       await new Promise((r) => setTimeout(r, 20));
     }
   }
-  step(world: World, dt: number) { this.bodies.step(world, dt, this.way.inside); }
+  step(world: World, dt: number) { if (this.watch) this.way.word = saidOf(this.time.hears(this.watch.is), this.watch); this.bodies.step(world, dt, this.way.inside); }
+  /** One look at "/", which tells every role the time and how fast it runs. */
+  private async ofTime(): Promise<OfTime> {
+    const { session, cab } = this.joined, a = await this.line.send({ do: "look", session, from: cab, component: "/" }), of = a.done ? (a.seen as { readonly session?: { readonly speed?: unknown; readonly time?: unknown } } | null | undefined)?.session : undefined;
+    return typeof of?.speed === "number" && typeof of.time === "number" ? { speed: of.speed, time: of.time } : undefined;
+  }
   close() { this.watch?.close(); this.watch = undefined; }
   private hear() {
-    const w = this.watch, train = this.train = w?.is === "open" ? w.components.get(this.joined.vehicle) : undefined, says = train?.variables, sight = sightIn(framedSight(says?.[this.joined.sight!]), this.bodies.course); if (sight) { this.bodies.hear(sight); this.heard++; }
+    const w = this.watch; if (w?.is === "open") this.time.told(w.time); const train = this.train = w?.is === "open" ? w.components.get(this.joined.vehicle) : undefined, says = train?.variables, sight = sightIn(framedSight(says?.[this.joined.sight!]), this.bodies.course); if (sight) { this.bodies.hear(sight); this.heard++; }
     this.way.takes(this.hand.handle(train)); this.way.lever = this.hand.lever(train); this.way.desk = this.hand.desk(train, w?.time); this.way.said = this.hand.said(train);
     const on = this.joined.on === undefined ? undefined : says?.[this.joined.on]; for (let gone = behind(on, this.stretches); gone > 0; gone--) this.bodies.drop(this.stretches.shift()!);
     if (this.next !== undefined && !this.asking && performance.now() - this.askedAt > AGAIN && wantsMore(on, this.stretches.flat(), (id) => this.bodies.course.tracks.get(id)?.long ?? 0)) void this.more();

@@ -61,6 +61,8 @@ function libraryParts(lib: Library, c: Comp, path: string[] = [], out: CardPart[
   return out;
 }
 
+/** The heading a component says it stands under: [carried.synergon] group = "...". */
+const headed = (b: ReturnType<typeof body>) => b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group as string | undefined;
 /** `from`: the heading it stands under in the list. Without one it is a shared component, which says its own: [carried.synergon] group = "...". */
 export function card(lib: Library, id: string, from?: string, edition?: BuiltEdition): ComponentCard {
   const c = lib.comps.get(id)!, m = edition?.manifest, joints = new Set(m?.joints.map((j) => j.id));
@@ -99,7 +101,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
   const inPlant = ({ title, name, note, values = {} }: InPlant) => name || note ? [{ ...(title ? { title } : {}), ...(name ? { name } : {}), ...(note ? { note } : {}), values: Object.entries(values).map(([fact, v]) => ({ fact, plant: v.plant, ...(v.why ? { why: v.why } : {}) })) }] : [];
   const said = b.carried.find((x) => x.owner === "leitbild")?.data ?? {}, others = Object.entries(said).filter(([key, x]) => key !== "values" && !!x && typeof x === "object" && !Array.isArray(x)).map(([, x]) => x);
   const plants = [said, ...others].flatMap((x) => inPlant(x as InPlant));
-  const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group, load = b.carried.find((x) => x.owner === "synergon" && x.data.carries)?.data.carries as string | undefined;
+  const group = headed(b), load = b.carried.find((x) => x.owner === "synergon" && x.data.carries)?.data.carries as string | undefined;
   if (load && !lib.comps.has(load)) throw new Error(`${id} carries ${load}, which the library does not have`);
   const scene = b.carried.find((x) => x.owner === "synergon" && x.data.scene)?.data.scene;
   const box = m && sizeOf(m), drawn = (f: Fact) => Number(!!m?.parameters[f.name]), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact).sort((p, q) => drawn(p) - drawn(q)));      // a size that repeats a fact stands in the list once, as the fact; what only the drawing states (what a camera sees) comes last
@@ -137,7 +139,8 @@ const plantKinds = () => new Set(readdirSync(PLANT).filter((id) => { const f = j
  *  `only`: the editions are those of these assets, so the jobs of the others have no model here to be held against, and are left out. */
 export function componentCards(editions: readonly BuiltEdition[], only?: readonly string[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
-  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? undefined : "Workplace", e));
+  // one that only this site has stands with the workplaces, unless it says where else
+  for (const e of last.values()) { const lib = read([join(ROOT, "assets"), e.lifted, COMMON]); cards.push(card(lib, e.asset, common.comps.has(e.asset) ? undefined : headed(body(lib, lib.comps.get(e.asset)!)) ?? "Workplace", e)); }
   for (const [id, c] of common.comps) {
     // a type that only says what others must state has nothing to show
     if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;

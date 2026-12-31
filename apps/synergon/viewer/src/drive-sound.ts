@@ -7,9 +7,11 @@ import { store, stored } from "../../packages/bar/dom.ts";
 
 type Sounds = NonNullable<Simulation["sounds"]>;
 /** How loud each voice is at its loudest, as a share of what a loudspeaker can: all of it stays in the background, and all at once stay far below 1. */
-const LOUD = { beat: .11, clatter: .025, rolls: .12, slips: .12, gravel: .16, knock: .12, horn: .05, back: .06 };
+const LOUD = { beat: .11, clatter: .025, rolls: .12, slips: .12, gravel: .16, knock: .12, horn: .05, back: .06, hum: .02 };
 /** The engine is heard an octave below its beat: as a large one that turns slowly, which nobody minds for long. */
 const OCTAVE = .5;
+/** An electric motor is heard as so many beats in one turn, never lower than a deep hum, Hz; as loud as it gets above so many turns a second. */
+const POLES = 8, LOWEST = 55, SPINS = 5;
 /** So much gravel on the move is as loud as it gets, kg/s; so many stones are heard in a second of it. */
 const HEAP = 6000, STONES = 420;
 /** Seconds in which a voice gets two thirds of the way to where it should be: no jump is heard; after which all is silent if nothing more is told; one sound of the signal and its pause. */
@@ -41,6 +43,9 @@ export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => vo
   const rolls = gain(all), stones = play(grains, filter(rolls, "lowpass", 220), true), slips = gain(all), back = gain(all), horn = gain(all), reeds = filter(horn, "lowpass", 1100);
   const digs = gain(all), heaps = play(gravel, filter(filter(digs, "lowpass", 4200), "highpass", 350), true); play(grains, filter(slips, "bandpass", 600), true); const hiss = play(grains, filter(back, "bandpass", 800, 1.2), true); hiss.connect(filter(struck, "bandpass", 600)); for (const hertz of [400, 503]) tone(reeds, hertz);
 
+  // an electric motor: a soft tone with little above it, and only for a machine that has one
+  const motor = sounds.hum ? gain(all) : undefined, hum = motor && tone(filter(motor, "lowpass", 1800), LOWEST, ctx.createPeriodicWave(new Float32Array(7), Float32Array.of(0, 1, .22, .07, 0, 0, .06)));
+
   let blows: number | undefined, since: number | undefined;
   return (is) => {
     const now = ctx.currentTime, of = (v: Voice) => sounds[v] ? [is![sounds[v]] ?? 0].flat().at(-1)! : 0; all.gain.cancelScheduledValues(now); if (!is) { to(all.gain, 0, .02); return; }
@@ -49,6 +54,7 @@ export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => vo
     to(engine.gain, LOUD.beat * runs * (.4 + .6 * effort)); to(clatter.gain, LOUD.clatter * runs * (.35 + .65 * effort));
     const speed = part(of("rolls"), 30); to(stones.playbackRate, .5 + speed); to(rolls.gain, LOUD.rolls * speed ** .7); to(slips.gain, LOUD.slips * part(of("slips") - .3, .5)); to(horn.gain, of("horn") > 0 ? LOUD.horn : 0, .012);
     const heaped = part(of("gravel"), HEAP); to(digs.gain, LOUD.gravel * heaped ** .6, .07); to(heaps.playbackRate, .75 + .3 * heaped);
+    if (motor && hum) { const spin = Math.abs(of("hum")); to(hum.frequency, Math.max(LOWEST, POLES * spin)); to(motor.gain, LOUD.hum * part(spin, SPINS) * (.35 + .65 * effort), .06); }
     since = of("back") < 0 ? since ?? now : undefined; to(back.gain, since !== undefined && (now - since) % PULSE < PULSE / 2 ? LOUD.back : 0, .012);
     const n = of("knock"); if (blows !== undefined && n > blows) play(blow, gain(all, LOUD.knock)); blows = n;
   };

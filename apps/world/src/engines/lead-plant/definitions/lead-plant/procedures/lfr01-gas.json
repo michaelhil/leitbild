@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-GAS Steam in the gas?" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Moisture in the gas\" or \"Gas vent almost wide open\" comes. It tells a leaking tube from a meter that is off and from too much argon. It ends with the leaking steam generator isolated, or with none. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Moisture in the gas\" or \"Gas vent almost wide open\" comes. It tells a leaking tube from a meter that is off and from too much argon. It ends with the leaking steam generator isolated, or with none. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -38,7 +38,7 @@
       "parameters": {
         "number": 1,
         "label": "Check that the gas pressure is held",
-        "does": ["Gas vent — BELOW 80% open."],
+        "does": ["Check whether this is so: Gas vent — BELOW 80% open."],
         "otherwise": [
           "1. Read the moisture twice, 1 minute apart. Read the hydrogen.",
           "2. IF the moisture rises AND hydrogen is above 10 ppm, THEN go to Step 6 now.",
@@ -238,7 +238,11 @@
       "parameters": {
         "number": 6,
         "label": "Trip the reactor by hand",
-        "does": ["Trip the reactor by hand: \"Reactor trip\".", "Both banks of shutdown rods — IN.", "Neutron power — BELOW 5%."],
+        "does": [
+          "Trip the reactor by hand: \"Reactor trip\".",
+          "Check whether this is so: Both banks of shutdown rods — IN.",
+          "Check whether this is so: Neutron power — BELOW 5%."
+        ],
         "cautions": ["The trip alone does not end the leak. Go on to Step 7 at once."],
         "otherwise": [
           "1. IF it is less than 10 seconds after the trip, THEN wait and look again.",

@@ -31,6 +31,11 @@ with its own houses. The engine on the server alone decides where everything is.
   stop at 0 and one step before either end, so the last step (the emergency brake) is a press of its own. Each action of the train that takes
   nothing has a key (G, H, J). The two screens in the cab are laid out from what the visual follows (`screens.ts`), and what the train's devices say
   stands over the picture, for a seat too (`in-hand.ts`).
+- **In a train the picture says whether the session's time stands or no word of it comes** (`hears.ts`). By listening alone the two are the same: a
+  session whose time stands tells nothing, and neither does a line that is dead. So the page looks at "/" once nothing later was told for a second,
+  and again every four seconds while it stays quiet. "The session is paused." stands there only while the look is open and the last answer said
+  so, of the very time the look told last; no answer within three seconds, or a look that is broken, ends it at once. A look that is broken or over
+  says so in its own words.
 
 **The ground of a session.** A component whose "3d" visual names a `file` with its `checksum`, and no body, is a ground (the quarry's). The page
 asks its own site for the file of that checksum (`session-grounds/<checksum>.json`, a place as an engine reads it, which a release holds and the lab's program
@@ -85,6 +90,7 @@ this folder.
 | `hearing.ts` | what is heard of the machines: who, how loud and from which side; the switch |
 | `along.ts` | riding along: the eye goes with one component, and N chooses the next |
 | `on-line.ts` | in a train: the stretch of track told, the sight, more track in time |
+| `hears.ts` | whether the session's time runs, stands, or no word of it comes, and what the picture of a train then says |
 | `in-hand.ts` | a train's handle in a person's hands, and what its devices say |
 | `screens.ts` | the two screens before a train's driver, laid out from what its visual follows |
 | `../lab/session/` | the lab's page: this page with the lab's commands, and the program that serves it and passes its messages on |

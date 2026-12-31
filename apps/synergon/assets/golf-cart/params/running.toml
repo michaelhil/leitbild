@@ -1,0 +1,88 @@
+# Wheels, axles with motor and steering, and the frame that carries the body. x is metres ahead of the rear axle, y to the driver's left, z above the ground.
+# "Own": our own judgement.
+[wheels]
+high = { value = 0.218, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Height of the axles: the tyre's radius less what the load presses flat." }
+tyre = { value = [0.224, 0.108], unit = "m", range = 0.005, fact = ["tyre-radius", ""], class = "document", tier = "critical", evidence = "The component's facts: radius, half its width." }
+turn = { value = 180, unit = "deg", class = "invented", tier = "cosmetic", evidence = "A wheel turns on and on; the joint takes half a turn each way." }
+[steer]
+angle = { value = 44, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "How far a single wheel in the middle of the axle would turn: what the component's turning circle of 5.6 m needs. The inner wheel then stands at 53 degrees, the outer at 37." }
+ratio = { value = 9, unit = "count", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how many times as far the steering wheel turns as the front wheels: 2.2 turns from end to end." }
+# ---- the wheel, about its axle: [radius, distance from the wheel's middle], the outside positive
+[tyre]
+crown = { value = [[0.9915, 0], [0.9890, 0.30], [0.9720, 0.58], [0.9350, 0.80], [0.8750, 0.94], [0.7946, 0.9954]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the rubber under its blocks, from the middle of the tread over a round shoulder to where the side stands out most, as shares of radius and half width; the other half is its mirror image." }
+inside = { value = [[0.7165, 0.968], [0.500, 0.648], [0.471, 0.593]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the side that looks at the cart. It draws in early, so that a front wheel at full lock goes clear of its stub axle." }
+outside = { value = [[0.7232, 0.974], [0.692, 1.0], [0.6607, 0.952], [0.509, 0.787], [0.471, 0.704]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the side that is seen, with a raised ring, down to the rim." }
+faces = { value = 52, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the tyre." }
+rows = { value = [[0, 0.0104], [0.0262, 0.0104], [0.0524, 0.0104], [0.0784, 0.0102]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rows of small blocks of a turf tread: middle of a row from the middle of the tread, along its section, and half its width; the outer three are there on both sides." }
+block = { value = [0.0104, 0.0019, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the length of a block round the wheel, how far it stands out, how deep in the rubber the point lies to which its sides run." }
+slant = { value = 0.42, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a block's edges run round the wheel for each metre across it." }
+count = { value = 52, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Blocks of one row; each row is set off by a third of a block against the next." }
+[rim]
+lip = { value = [[0.0985, 0.0640], [0.1165, 0.0845], [0.1160, 0.0893], [0.1100, 0.0900], [0.0985, 0.0750]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the bright edge with the step inside it that the spokes run into: radius, distance from the wheel's middle. A rim of 8 inches." }
+hub = { value = [[0, 0.024], [0.050, 0.024], [0.050, 0.049], [0.047, 0.053], [0.027, 0.053], [0.0245, 0.067], [0.019, 0.0715], [0, 0.0715]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle with its cap, without a badge." }
+spoke = { value = [[0.0400, 0.0420, 0.0500], [0.0555, 0.0262, 0.0530], [0.0745, 0.0210, 0.0600], [0.0920, 0.0280, 0.0688], [0.1030, 0.0480, 0.0750]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a spoke from the middle out: radius, width, how far out its face lies. It rises to the edge: the rim is dished." }
+spoke_thick = { value = [0.0180, 0.0042], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a spoke, and how much narrower its face is than its back, at either side." }
+spokes = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own design: eight spokes, eight openings." }
+back = { value = [[0, 0.021], [0.0210, 0.021], [0.0212, 0.0005], [0.0320, 0.0005], [0.0380, 0.021], [0.1085, 0.021], [0.1085, 0.027], [0, 0.027]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of the dark disc behind the spokes, with the bearing in which the axle ends: radius, distance from the wheel's middle." }
+nut = { value = [0.037, 0.0075, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the circle of the nuts, radius of a nut, its height." }
+nuts = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Four on a wheel of this size." }
+valve = { value = [[0.1040, 0.066], [0.0935, 0.084]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: both ends of the valve: radius, distance from the wheel's middle." }
+valve_radius = { value = 0.0036, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+faces = { value = [36, 20, 13], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the bright edge, round the middle, and round the dark disc." }
+# ---- the rear axle with its drive; heights here are told from the axle's own height
+[axle]
+tube = { value = [[0.030, 0.416], [0.030, 0.110], [0.046, 0.078], [0.060, 0.044]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube from its end to the gearbox: radius, distance from the middle of the cart; the other side is its mirror image." }
+plate = { value = [0.092, 0.072, 0.062], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plate behind the brake drum: radius, from and to, told from the middle of the wheel toward the cart." }
+drum = { value = [[0.088, 0.062], [0.088, 0.050], [0.082, 0.047], [0.082, 0.012], [0.076, 0.004], [0.0200, 0.002], [0.0190, -0.0208]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: brake drum in the wheel, with the shaft that meets the wheel: radius, distance from the wheel's middle toward the cart." }
+case = { value = [0.080, 0.088, -0.050, 0.036], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gearbox: its radius round the axle and round the motor, from and to across the cart." }
+joint = { value = [0.007, 0.012, 0.0055], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the joint of its two halves: how far it stands out, its thickness, radius of its bolts." }
+bolts = { value = 10, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts of that joint." }
+seat = { value = [0.035, 0.029, 0.005, 0.070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how a spring is held to the axle: half the way between a bolt's two legs, half the way between two bolts, radius of a bolt, how far the legs go down." }
+seat_plate = { value = [0.092, 0.078, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate under the spring: long, wide, thick." }
+faces = { value = 18, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round the larger round parts under the cart." }
+small = { value = 7, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Facets round rods, bolts and pins." }
+bevel = { value = 0.004, unit = "m", class = "invented", tier = "cosmetic", evidence = "Broken edges of what is cast or welded." }
+[motor]
+at = { value = [-0.165, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: axis of the motor, behind the rear axle and across the cart: ahead, and above the axle." }
+fins = { value = [0.0740, 0.0830], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius between its cooling ribs and over them." }
+fin_count = { value = 26, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Cooling ribs along the case." }
+long = { value = [0.036, 0.058, 0.186], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: across the cart: where the flange at the gearbox begins, where the ribs begin and end." }
+end = { value = [[0.081, 0.182], [0.081, 0.198], [0.073, 0.208], [0.034, 0.212], [0.030, 0.226]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cover at its far end: radius, distance from the middle of the cart." }
+box = { value = [0.030, 0.070, 0.056, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the box for its cables, on its back: deep, wide, high, rounding." }
+# ---- the front axle with its steering; heights from the axle's own height
+[beam]
+size = { value = [0.044, 0.195, 0.050], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the beam: thick, half its length, high." }
+pin = { value = [0.225, 0.009, 0.056], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: king pin: distance from the middle of the cart, just clear of the wheel at full lock; radius, half its length." }
+yoke = { value = [0.022, 0.031, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the fork that holds it: radius round the pin, where its arms begin above and below the axle, their thickness." }
+stub = { value = [0.0090, 0.0150, 0.028, 0.0200], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: stub axle to the middle of the wheel: its radius, the radius and length of its collar at the pin, radius of its round end, about which the wheel turns." }
+arm = { value = [0.100, 0.205, 0.012, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steering arm: how far behind the axle it ends and how far from the middle of the cart, radius round its end, thickness." }
+rack = { value = [0.0170, 0.105, 0.0230, 0.152, 0.0070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: steering rack: its radius, where its case ends, radius of the bellows, where they end, radius of the rods." }
+folds = { value = 4, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Folds of a bellows." }
+pinion = { value = [0.070, 0.0200, 0.034, 0.0080, 0.075], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the steering shaft comes in: distance from the middle, radius and length of its housing, radius and length of the shaft's end." }
+pinion_way = { value = [-0.55, 0.20, 0.80], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the way it points, up and back at the driver." }
+cup = { value = [0.0410, 0.020, 0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cup that holds a coil spring on the beam: radius, height, thickness." }
+# ---- the frame, on the carriage
+[frame]
+rail = { value = [[-0.345, 0.27, 0.362], [-0.04, 0.27, 0.362], [0, 0.27, 0.342], [0.100, 0.27, 0.236], [0.140, 0.27, 0.220], [1.24, 0.27, 0.220], [1.35, 0.208, 0.250], [1.47, 0.194, 0.345], [1.54, 0.178, 0.360], [1.86, 0.178, 0.360]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle line of the left longitudinal member from the tail to the nose: ahead, to the side, height. It goes over both axles, and under the floor, the battery and the skin of the seat box." }
+section = { value = [0.036, 0.042], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of it." }
+cross = { value = [[-0.322, 0.3625, 0.27], [-0.050, 0.3625, 0.27], [0.165, 0.2605, 0.27], [0.475, 0.2605, 0.27], [0.800, 0.220, 0.27], [1.180, 0.220, 0.27], [1.835, 0.360, 0.178]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cross members: ahead, height, and how far to each side they reach." }
+cross_section = { value = [0.030, 0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of one." }
+arms = { value = [0.655, 1.130], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where arms go out to the sills." }
+arm = { value = [0.4497, 0.032, 0.250], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far out an arm reaches, up to the sill, its size, its height above the ground." }
+mounts = { value = [0.700, 1.090], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the floor stands on the members." }
+mount = { value = [0.0200, 0.235, 0.285], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a mount: radius, from and to; it ends under the floor pan." }
+tower = { value = [0.434, 0.022, 0.056, 0.196], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bridge over the front axle that the springs push up: its underside, thick, wide, half its length." }
+# ---- leaf springs at the back, coil springs in front
+[leaf]
+at = { value = [0.330, 0.176, 0.240], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a leaf spring: distance from the middle of the cart, height of its upper leaf at the axle and at its ends. It hangs under the axle." }
+size = { value = [0.044, 0.0065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of a leaf." }
+half = { value = [0.270, 0.205, 0.140, 0.080], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the length of each leaf, the longest on top." }
+eye = { value = [0.0125, 0.0065, 0.0065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the eyes, of the pins through them, thickness of the plates that hold them." }
+shackle = { value = [0.018, 0.352], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the shackle at the back: how far its upper pin lies behind the eye, and its height." }
+steps = { value = 8, unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of a leaf along its bend." }
+[coil]
+at = { value = [0.115, 0.2452, 0.434], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a coil spring over the front axle: distance from the middle of the cart, from and to." }
+wire = { value = [0.0300, 0.0055], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the coil and of its wire." }
+turns = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+faces = { value = [11, 6], unit = "count", class = "invented", tier = "cosmetic", fine = true, evidence = "Pieces of one turn, facets round the wire." }
+damper = { value = [0.0165, 0.355, 0.0070], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: damper in the spring: radius of its body, where the body ends, radius of its rod." }
