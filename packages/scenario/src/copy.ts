@@ -5,7 +5,7 @@ import { type Data, type Named, tidy } from './data.ts'
 import type { Engine } from './engine.ts'
 import type { HeldProgram } from './program.ts'
 import type { AnswerFault, At, Because, Definition, FileForm, LetGo, Link, RoleForm, Stands } from './form.ts'
-import { inScenario, lastPart, plainName, scenarioOf } from './names.ts'
+import { fullName, inScenario, lastPart, plainName, scenarioOf } from './names.ts'
 
 /** What is wrong in a copy. `to`: the full name it leads to; to a role that may not see that, `less` is told and not `why` (48). */
 export type Wrong = AnswerFault & { readonly because?: Because; readonly to?: string; readonly less?: string }
@@ -53,12 +53,23 @@ export type Copy = {
   all(): Iterable<InCopy>
   put(here: InCopy): void
   drop(name: string): void
+  /** The full names of what a component is connected with, whichever of the two says it (13). */
+  connected(name: string): ReadonlySet<string>
+  /** Whether it is this one that says it. */
+  saysConnected(name: string, other: string): boolean
   begin(): Journal
   /** One as it was before the change that is being made just now, where one is; and the names of all that this change has touched. */
   settled(name: string): InCopy | undefined
   touched(): Iterable<string>
 }
 
+/** How often each says that it is connected with which other; and of each, how often which others say it. */
+type Ends = Map<string, Map<string, number>>
+const counts = (ends: Ends, name: string, other: string, by: 1 | -1): void => {
+  const all = ends.get(name) ?? new Map<string, number>(), many = (all.get(other) ?? 0) + by
+  if (many > 0) all.set(other, many); else all.delete(other)
+  if (all.size > 0) ends.set(name, all); else ends.delete(name)
+}
 const leads = ['of', 'link', 'connected', 'contains', 'parameters', 'definition', 'at'] as const
 export const copyWith = (components: Iterable<InCopy> = []): Copy => {
   let held = new Map<string, InCopy>(), shape = 0
@@ -69,6 +80,23 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
       if (goes) journal.order ??= [...held.keys()]
     }
   }
+  // Laid out when it is first asked, and from then on kept as components come, change and go: so one change that connects many reckons each once.
+  let ends: { readonly says: Ends; readonly saidBy: Ends } | undefined
+  const isSaid = (name: string, was: readonly string[] = [], is: readonly string[] = []): void => {
+    if (ends === undefined || was === is) return
+    const scenario = scenarioOf(name) ?? '/'
+    let first = 0, wasTo = was.length, isTo = is.length
+    while (first < wasTo && first < isTo && was[first] === is[first]) first += 1
+    while (wasTo > first && isTo > first && was[wasTo - 1] === is[isTo - 1]) wasTo -= 1, isTo -= 1
+    for (const [list, by] of [[was.slice(first, wasTo), -1], [is.slice(first, isTo), 1]] as const) for (const written of list) {
+      const other = fullName(scenario, written)
+      if (other !== undefined) counts(ends.says, name, other, by), counts(ends.saidBy, other, name, by)
+    }
+  }
+  const endsNow = (): NonNullable<typeof ends> => {
+    if (ends === undefined) { ends = { says: new Map(), saidBy: new Map() }; for (const here of held.values()) isSaid(here.name, [], here.connected) }
+    return ends
+  }
   const copy: Copy = {
     get shape() { return shape }, get size() { return held.size },
     get: name => held.get(name), has: name => held.has(name), all: () => held.values(),
@@ -76,10 +104,13 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
       const was = held.get(here.name)
       note(here.name, false)
       if (was === undefined || leads.some(name => was[name] !== here[name]) || was.role?.sees !== here.role?.sees) shape += 1
+      isSaid(here.name, was?.connected, here.connected)
       held.set(here.name, here)
     },
     settled: name => (journals[0]?.before.has(name) ? journals[0].before.get(name) : held.get(name)), touched: () => journals[0]?.before.keys() ?? [],
-    drop: name => { note(name, true); held.delete(name); shape += 1 },
+    drop: name => { note(name, true); isSaid(name, held.get(name)?.connected); held.delete(name); shape += 1 },
+    connected: name => new Set([...endsNow().says.get(name)?.keys() ?? [], ...endsNow().saidBy.get(name)?.keys() ?? []]),
+    saysConnected: (name, other) => endsNow().says.get(name)?.has(other) === true,
     begin: () => {
       const journal: (typeof journals)[number] = { before: new Map() }, from = shape
       journals.push(journal)
@@ -88,7 +119,10 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
         before: journal.before, stay: over,
         back: () => {
           over()
-          for (const [name, was] of journal.before) if (was === undefined) held.delete(name); else held.set(name, was)
+          for (const [name, was] of journal.before) {
+            isSaid(name, held.get(name)?.connected, was?.connected)
+            if (was === undefined) held.delete(name); else held.set(name, was)
+          }
           if (journal.order !== undefined) held =
             new Map(journal.order.flatMap(name => { const here = held.get(name); return here ? [[name, here]] : [] }))
           if (shape !== from) shape += 1

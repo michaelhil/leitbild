@@ -24,9 +24,9 @@ export const from = (here: Pick<InCopy, 'name'>, name: string): string | undefin
 export const moves = (engine: InCopy, here: InCopy): boolean => engine.engine!.moves.some(moved => here.ofs.includes(plainName(moved)))
 
 export const nearIn = once((copy: Copy): Near => {
-  const movedBy = new Map<string, string>(), moved = new Map<string, string[]>(), connected = new Map<string, string[]>()
+  const movedBy = new Map<string, string>(), moved = new Map<string, string[]>(), connected = new Map<string, Set<string>>()
   const enginesIn = new Map<string, InCopy[]>(), engines: string[] = [], roles: string[] = [], linked: string[] = [], twice: Wrong[] = []
-  const connect = (a: string, b: string): void => { const all = connected.get(a) ?? []; if (!all.includes(b)) connected.set(a, [...all, b]) }
+  const connect = (a: string, b: string): void => { const all = connected.get(a); if (all === undefined) connected.set(a, new Set([b])); else all.add(b) }
   for (const here of copy.all()) {
     if (here.engine !== undefined) {
       const around = scenarioOf(here.name) ?? ''
@@ -52,7 +52,7 @@ export const nearIn = once((copy: Copy): Near => {
       break
     }
   }
-  return { movedBy, moves: moved, connected, engines: engines.sort(), roles, linked, twice }
+  return { movedBy, moves: moved, connected: new Map([...connected].map(([name, all]) => [name, [...all]])), engines: engines.sort(), roles, linked, twice }
 }, copy => copy.shape)
 
 /** The component one link leads to, and undefined where none is there. */
