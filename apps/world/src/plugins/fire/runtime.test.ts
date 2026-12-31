@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import type { IsoTimestamp, OperationalObject } from '../../core/model/index.ts'
-import { REPORT_EVERY_S } from './fires.ts'
-import { FIRE_CLASSES, SPREAD, type FireClassId } from './law/classes.ts'
-import { fireDataOf, fireObjectId } from './model.ts'
+import { REPORT_EVERY_S } from '../../engines/fire/laws/fires.ts'
+import { FIRE_CLASSES, SPREAD, type FireClassId } from '../../engines/fire/laws/law/classes.ts'
+import { fireDataOf, fireObjectId } from '../../engines/fire/laws/model.ts'
 import { firePlugin } from './plugin.ts'
 import { BEHIND_S, createFireRuntimeAdapter } from './runtime.ts'
 import { call, openSession, timeOf, unit, type Session } from './test-session.ts'
-import { unitKindOf, UNIT_KINDS } from './units.ts'
+import { unitKindOf, UNIT_KINDS } from '../../engines/fire/laws/units.ts'
 
 const MINUTE = 60, HERE = [11.39, 59.12] as const
 const ENGINE = UNIT_KINDS['fire-engine']!

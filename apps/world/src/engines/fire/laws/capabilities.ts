@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { commandResultSchema } from '../../core/model/index.ts'
-import { defineSimulationCommandCapability } from '../../simulation/capabilities.ts'
-import type { SimulationCapability } from '../../simulation/protocol.ts'
+import { commandResultSchema } from '../../../core/model/index.ts'
+import { defineSimulationCommandCapability } from '../../../simulation/capabilities.ts'
+import type { SimulationCapability } from '../../../simulation/protocol.ts'
 import { FIRE_KINDS } from './model.ts'
 
 export const FIRE_IGNITE = 'world.fire.ignite'

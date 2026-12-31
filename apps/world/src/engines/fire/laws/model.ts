@@ -1,6 +1,6 @@
 // The fire plugin's words: what a fire's object on the map carries (a report, never the truth), and what a saved scene keeps of its fires.
 import { z } from 'zod'
-import { isoTimestampSchema, type OperationalObject } from '../../core/model/index.ts'
+import { isoTimestampSchema, type OperationalObject } from '../../../core/model/index.ts'
 import { STAGES } from './law/burning.ts'
 import { FIRE_CLASS_IDS } from './law/classes.ts'
 import { FLAMES, REPORTED_STAGES, SMOKE } from './report.ts'

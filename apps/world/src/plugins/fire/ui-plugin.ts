@@ -1,8 +1,8 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import { pluginField, pluginStatus } from '../../core/plugins/presentation.ts'
 import { createWorldPluginDescriptor, type PluginObjectPresentation, type PluginObjectStatusTone, type WorldPluginView } from '../../core/plugins/protocol.ts'
-import { fireDataOf, firePluginId, fireRuntimeId } from './model.ts'
-import type { ReportedStage } from './report.ts'
+import { fireDataOf, firePluginId, fireRuntimeId } from '../../engines/fire/laws/model.ts'
+import type { ReportedStage } from '../../engines/fire/laws/report.ts'
 
 const TONE: Readonly<Record<ReportedStage, PluginObjectStatusTone>> = { growing: 'error', flared: 'error', falling: 'working', held: 'working', out: 'idle', burnt: 'idle', 'nothing found': 'idle' }
 

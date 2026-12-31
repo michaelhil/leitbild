@@ -1,7 +1,7 @@
 // The units at a fire, as Fire hears of them: another plugin owns and moves them, and Fire reads only the objects it commits. This file
 // is the one place that names that plugin and the fields of its objects Fire relies on; what a unit brings to a fire is Fire's own table.
 import { z } from 'zod'
-import type { OperationalObject } from '../../core/model/index.ts'
+import type { OperationalObject } from '../../../core/model/index.ts'
 
 /** The plugin whose units and calls these are. */
 export const DISPATCH_PLUGIN = 'fieldwork'
