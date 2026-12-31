@@ -7,6 +7,7 @@ import { national } from "../../../packages/ground/frame.ts";
 import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Data, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { heardOf, loudAt, MOST as HEARD_AT_ONCE, readsAt } from "./hearing.ts"; import { flatOf, northAt, placeOf, saysAt } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear, soundOf } from "./visual.ts"; import { nextOf, bodied, HIGHEST, overlooking } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
+const CAR_KEPT_OF = { visuals: CAR };
 
 test("an answer says what differs: variables by name, a component that went as null", () => {
   const first: Use = { of: "traffic/roads", contains: { a: { of: "traffic/car", variables: { speed: 3, heading: 10 } }, b: { of: "traffic/car", variables: { speed: 1 } } } };
@@ -336,6 +337,26 @@ test("in a frame the agent is the person at the page round it: the proof is held
     expect(stored).toEqual([]); expect(asked).not.toContain("reload");
     // no answer from the page round it: it says so, and is let in by nobody
     const alone = new Line("https://host.test/messages", "https://host.test/letting-in", async () => undefined); await expect(alone.letIn()).rejects.toThrow(NOT_GIVEN); expect(sent.length).toBe(before);
+  } finally { Object.assign(g, had); }
+});
+
+test("a type somebody kept for fewer is asked for through the session it is in, and what is for all is not", async () => {
+  const asked: Record<string, unknown>[] = [], g = globalThis as unknown as Record<string, unknown>, had = { fetch: g.fetch, location: g.location };
+  g.location = { href: "https://host.test/worlds/norway/session.html", origin: "https://host.test" };
+  // a server that lets the kept type be seen only through the session "s", as the session server does for whoever may come in there
+  const held: Record<string, unknown> = { "agent/one/red car#1": { of: "traffic/car#1", visuals: { map: { symbol: "red" } } }, "traffic/car#1": CAR_KEPT_OF };
+  g.fetch = async (_url: string, how: { body?: string }) => { const m = JSON.parse(how.body ?? "{}") as Record<string, unknown>, name = String(m.name); if (m.do !== "look at definitions") return new Response(JSON.stringify({ done: true, seen: [] }));
+    asked.push(m); return new Response(JSON.stringify(name.startsWith("agent/") && m.session !== "s" ? { done: false, because: "name", why: "There is no such definition for you." } : { done: true, seen: held[name] })); };
+  try {
+    const line = new Line("https://host.test/messages", "https://host.test/letting-in"), kept = "agent/one/red car#1";
+    // in no session yet, and then in another one than the type is in: refused, and not asked for twice
+    expect(await line.visuals(kept)).toBeUndefined(); await line.roles("other"); expect(await line.visuals(kept)).toBeUndefined(); expect(await line.visuals(kept)).toBeUndefined();
+    expect(asked).toEqual([{ do: "look at definitions", name: kept }, { do: "look at definitions", name: kept, session: "other" }]);
+    // in the session it is in: seen, over the visuals of what it is of; the refusals of before are forgotten, and what is for all names no session
+    await line.roles("s"); asked.length = 0; expect(await line.visuals(kept)).toEqual({ ...CAR_KEPT_OF.visuals, map: { symbol: "red" } });
+    expect(asked).toEqual([{ do: "look at definitions", name: kept, session: "s" }, { do: "look at definitions", name: "traffic/car#1" }]);
+    // looked at again from the same session: nothing is asked for anew
+    await line.roles("s"); await line.visuals(kept); await line.actions(kept); expect(asked).toHaveLength(2);
   } finally { Object.assign(g, had); }
 });
 

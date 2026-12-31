@@ -5195,3 +5195,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Asked at two addresses, by name** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
   person is, and did so at leitbild.app alone; on a page opened at leitbild.ai it got no answer and was not let in. The owner decided on 31 December that leitbild.ai becomes the
   one address and leitbild.app leads there. The messages and the map still go to leitbild.app, which goes on answering them. This must be live before Leitbild's redirect.
+
+## 2026-12-31 · A type somebody kept is drawn for everybody in the session
+
+- **Asked for through the session** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `worlds/norway/session/line.ts`. The page asks for the definition of every component it sees.
+  One that somebody kept for fewer was refused to the others in the session, and the component was missing from their picture. Leitbild's own pages ask through the
+  session since `becc4cea8`; this page now does the same. It must not go live before a release of Leitbild that has that commit: an earlier server refuses the message.
