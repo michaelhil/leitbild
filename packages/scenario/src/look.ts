@@ -11,7 +11,7 @@ import { linesTold } from './lines.ts'
 import { inScenario, lastPart, nameFrom, plainName, readAgent, scenarioOf } from './names.ts'
 import { from, nearIn, through, variablesOf } from './near.ts'
 import { type Rights, hasTaken, places, rightsOf, seenNames, seenRole, toldTo } from './rights.ts'
-import { hasRoom, isScenario, notFor } from './take.ts'
+import { hasRoom, isInCharge, isScenario, notFor } from './take.ts'
 import { asText, timeInWords } from './text.ts'
 import { saysWhere, whereOf } from './where.ts'
 
@@ -36,7 +36,7 @@ const awayFrom = (on: Inside, { name, role }: InCopy): readonly string[] | undef
 const AWAY = 30
 /** A component as a role sees it, without what it contains: no name of what the role may not see (48). `isLookedAt`: it is not one inside
  *  the component looked at, of which `where` is not told. */
-const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean): Seen => {
+const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, agent: string): Seen => {
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
   const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
     nameFrom(scenario, name))
@@ -55,7 +55,7 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean): 
     'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: !isLookedAt || saysWhere(here) ? undefined : whereOf(copy, here.name),
     'may be requested': rights.requests(here.name) ? Object.keys(here.definition.actions ?? {}).filter(carries) : [],
     'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
-      ...(here.role ? ['leave'] : []), here.name === '/' ? 'end' : 'take out'],
+      ...(here.role ? ['leave'] : []), ...(here.name !== '/' ? ['take out'] : isInCharge(on, agent) ? ['end'] : [])],
   })
 }
 const inside = (on: Inside, here: InCopy, sees: Rights['sees']): NonNullable<Seen['contains']> => Object.fromEntries(here.contains.map(name => {
@@ -63,8 +63,8 @@ const inside = (on: Inside, here: InCopy, sees: Rights['sees']): NonNullable<See
   return [name, tidy<Use>({ of: one.of, at: one.at, variables: Object.keys(variables).length > 0 ? variables : undefined })]
 }))
 /** The same, from every role: one that does not see "/" is told its name and its time, and not who started the session or what it goes back to (58). */
-export const seenFrom = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean): Seen => {
-  if (here.name !== '/' || rights.sees('/')) return seenOf(on, here, rights, isLookedAt)
+export const seenFrom = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, agent: string): Seen => {
+  if (here.name !== '/' || rights.sees('/')) return seenOf(on, here, rights, isLookedAt, agent)
   const { 'started by': _by, 'goes back to': _to, 'goes forward to': _on, ...session } = sessionNow(on)
   return { name: '/', session }
 }
@@ -112,7 +112,7 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   const not = notSeen(on, rights, sent.component)
   if (not !== undefined) return not
   const here = on.copy.get(sent.component)!
-  const faults = here.name === '/' ? faultsNow(on, rights.sees) : [], seen = seenFrom(on, here, rights, true),
+  const faults = here.name === '/' ? faultsNow(on, rights.sees) : [], seen = seenFrom(on, here, rights, true, agent),
     all = { ...base, seen, ...(faults.length > 0 ? { faults } : {}) }
   return !rights.sees(here.name) ? asSent(sent, all) : cutOne(on, sent, { ...all, written: linesTold(on, role, rights.sees, here.name, sent.since, sent.undone),
     seen: here.contains.length > 0 ? { ...seen, contains: inside(on, here, rights.sees) } : seen })

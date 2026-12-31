@@ -1,7 +1,7 @@
 // The actions `take in` and `take out` (77), `take` and `leave` (41 to 53).
 
 import { type Did, type Doing, growing, overIn, refusedFor, wasTold } from './change.ts'
-import { type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
+import { type Copy, type InCopy, type RoleInCopy, dropFrom, putIn, takesNot, within } from './copy.ts'
 import { same, tidy } from './data.ts'
 import { carriesAll } from './engines.ts'
 import type { Answer, Refused, Use } from './form.ts'
@@ -9,9 +9,11 @@ import { type Grown, grow } from './grow.ts'
 import { type Inside, comes } from './inside.ts'
 import { takenOut } from './keep.ts'
 import { AROUND, mayNot, no } from './limits.ts'
+import { type Has, type May, isAtLeast } from './may.ts'
 import type { TakeIn } from './messages.ts'
-import { fullName, inScenario, isIn, keptOut, lastPart, nameFrom, readAgent, scenarioOf } from './names.ts'
-import { withNames } from './rights.ts'
+import { fullName, inScenario, isIn, keptOut, lastPart, nameFrom, plainName, readAgent, scenarioOf } from './names.ts'
+import { nearIn } from './near.ts'
+import { rightsOf, withNames } from './rights.ts'
 
 /** Whether a component can be taken into this one: a scenario is a component that contains components (15), and so is an engine that
  *  moves some, which may be in it (24). */
@@ -120,15 +122,43 @@ const withCarried = async (on: Inside, name: string): Promise<string> => {
 }
 
 const ROLES = 'Look at the session with no "from" to see its roles.'
-/** Whether a role is for this agent: for its sort, for it by its written name, or for whoever started: an AI that comes for that person
- *  is not that person (84). An engine takes a role only in the scenario it is in (31). */
-export const notFor = (on: Inside, { name, role }: InCopy, by: string): Refused | undefined => {
+/** What a person or an AI may in the session now. */
+export const mayOf = (on: Inside, agent: string): Has => on.given.may?.(agent, plainName(on.copy.get('/')!.of)) ?? { word: agent === on.startedBy ? 'in charge' : 'change', roles: [] }
+/** Whether an agent says who comes in and ends the session: a person, never an AI. */
+export const isInCharge = (on: Inside, agent: string): boolean => readAgent(agent)?.is === 'person' && mayOf(on, agent).word === 'in charge'
+/** What one has to be let in for to take a role: `change` where it leads, which is where it may change the scenario it is in, and where it sees such a scenario
+ *  whole, with all that whoever leads does; else `use`. */
+export const needs = (copy: Copy, role: InCopy): May => {
+  const leads = (one: InCopy): boolean => rightsOf(one).changes(scenarioOf(one.name) ?? '/'), { sees } = rightsOf(role)
+  return leads(role) || nearIn(copy).roles.some(name => sees(scenarioOf(name) ?? '/') && leads(copy.get(name)!)) ? 'change' : 'use'
+}
+/** Why the rights of an agent do not let it have a role, whoever the role is for. An engine comes from inside: it needs none. */
+export const notByRight = (on: Inside, here: InCopy, by: string): Refused | undefined => {
+  const who = readAgent(by)!, forWhom = here.role!.for
+  if (who.is === 'engine') return undefined
+  const has = mayOf(on, by), isOnlyForStarter = (forWhom.length === 0 || forWhom.includes('whoever started')) && !forWhom.includes(who.is) && !forWhom.includes(by)
+  if (isOnlyForStarter && by !== on.startedBy && !isInCharge(on, by)) return no('role', `The role ${here.name} is for whoever is in charge.`, 'Take a role that is for you, or tell whoever is in charge.')
+  return has.roles.includes(here.name) || isAtLeast(has, needs(on.copy, here)) ? undefined
+    : no('role', `You may not take the role ${here.name}.`, 'Take another, or tell whoever is in charge: they can let you have it.')
+}
+/** Whether a role is for this agent: for its sort, for it by its written name, or for whoever started, and so for a person in charge: an AI that comes for
+ *  that person is not that person (84). An engine takes a role only in the scenario it is in (31). And its rights let it. */
+export const notFor = (on: Inside, here: InCopy, by: string): Refused | undefined => {
+  const { name, role } = here
   const forWhom = role!.for.length > 0 ? role!.for : ['whoever started'], who = readAgent(by)!
-  if (!(forWhom.includes(who.is) || forWhom.includes(by) || (forWhom.includes('whoever started') && by === on.startedBy)))
+  if (!(forWhom.includes(who.is) || forWhom.includes(by) || (forWhom.includes('whoever started') && (by === on.startedBy || isInCharge(on, by)))))
     return no('role', `The role ${name} is not for you: it is for ${forWhom.join(', ')}.`,
       'Take a role that is for you, or tell whoever gave you the task.')
   return who.is === 'engine' && scenarioOf(who.name) !== scenarioOf(name)
-    ? no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.') : undefined
+    ? no('role', `The engine ${who.name} takes a role only in the scenario it is in.`, 'Put the role beside the engine.') : notByRight(on, here, by)
+}
+/** Whoever has a role that their rights do not let them have any more is let go from it, and told so. */
+export const letGoByRights = (on: Inside): void => {
+  for (const role of nearIn(on.copy).roles) {
+    const here = on.copy.get(role)!, has = here.role!['taken by'], stay = has.filter(agent => notByRight(on, here, agent) === undefined)
+    for (const agent of has) if (!stay.includes(agent)) on.lost.set(`${role}\n${agent}`, { may: true })
+    if (stay.length < has.length) on.copy.put({ ...here, role: { ...here.role!, 'taken by': stay } })
+  }
 }
 /** Whether an agent may have a role beside those who have it, or has it. */
 export const hasRoom = (role: RoleInCopy, by: string): boolean =>
@@ -154,6 +184,7 @@ export const leave = (on: Inside, by: string, name: string, tried: boolean, who 
   const here = on.copy.get(name), role = here?.role
   if (who !== by && !mayChange) return no('role', `Another agent is let go from ${name} only from a role that may change it.`,
     'Send "from" with such a role, or tell whoever gave you the task.')
+  if (who !== by && readAgent(by)?.is === 'ai') return no('role', 'An AI lets nobody else go.', 'Tell whoever is in charge of the session.')
   if (role === undefined) return no('name', `There is no role ${name}.`, ROLES)
   if (!role['taken by'].includes(who)) return who === by
     ? no('role', `You have not taken the role ${name}.`, 'Nothing is to be done: you do not have it.')

@@ -1,0 +1,11 @@
+# Lamps, laid on the skins of nose and tail (params/body.toml). "Own": our own judgement.
+[lamps]
+head = { value = [0.205, 0.402, 0.479, 0.541, 0.029], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a headlamp: from and to round the nose, lower and upper edge, rounding." }
+head_out = { value = [0.002, 0.0035, 0.013, 0.0145, 0.016, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep it sits; how far its dark ground, the under and the upper side of its clear cover, and its rim stand out of the skin; width of the rim." }
+eyes = { value = [0.245, 0.303, 0.361], unit = "m", class = "invented", tier = "cosmetic", evidence = "The three small lights in it: how far round the nose." }
+eye = { value = [0.0235, 0.0165, 0.0115, 0.0045], unit = "m", class = "invented", tier = "cosmetic", evidence = "One of them: a bright bowl, its radius at the rim and at its ground, how far its rim stands out, and how far its lens does, which is as wide as the ground." }
+tail = { value = [0.500, 0.552, 0.408, 0.452, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a tail lamp: from and to round the tail, lower and upper edge, rounding." }
+brake = { value = [0.500, 0.552, 0.458, 0.518, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the brake lamp over it, told the same way." }
+red_out = { value = [0.002, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep the red lamps sit and how far they stand out." }
+frame = { value = [0.492, 0.560, 0.400, 0.526, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the dark housing that both red lamps lie in, told the same way." }
+frame_out = { value = 0.007, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far it stands out." }

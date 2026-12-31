@@ -52,7 +52,7 @@ class Loose {
   readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1; private flat: { mesh: THREE.BufferGeometry; net: THREE.BufferAttribute; x: number; y: number; w: number; d: number }[] = [];
   constructor(private readonly field: Field, ground: Ground, private readonly heap: boolean) {
     const { long, wide, cell } = field; this.data = new Float32Array(long * wide * 2); this.was = field.heights.slice(); this.high = new THREE.DataTexture(this.data, long, wide, THREE.RGFormat, THREE.FloatType);
-    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell, heap); if (heap) look.side = THREE.DoubleSide;
+    const look = ground.material({ heights: this.high, cell, heap, kinds: field.kinds && !heap ? field : undefined }), shade = ground.depth(this.high, cell, heap); if (heap) look.side = THREE.DoubleSide;
     for (let y = 0; y < wide - 1; y += TILE) for (let x = 0; x < long - 1; x += TILE) {
       const w = Math.min(TILE, long - 1 - x), d = Math.min(TILE, wide - 1 - y), at = new Float32Array((w + 1) * (d + 1) * 3), faces: number[] = [];
       for (let b = 0, k = 0; b <= d; b++) for (let a = 0; a <= w; a++, k += 3) { at[k] = x + a; at[k + 2] = y + b; if (a < w && b < d) { const i = b * (w + 1) + a; faces.push(i, i + 1, i + w + 1, i + 1, i + w + 2, i + w + 1); } }
@@ -125,7 +125,7 @@ export class Yard {
       if (node) { if (!this.tool) { this.tool = node; this.holds = f.on!; this.corners = corners(node); } holder.position.set(f.at.x, f.at.y, f.at.z); holder.quaternion.setFromEuler(new THREE.Euler(f.at.roll, f.at.pitch, f.at.yaw, "ZYX")); net.rotation.x = Math.PI / 2; node.add(holder); } else { stand(holder, f.at); this.scene.add(holder); holder.updateMatrixWorld(); }
       // water has no ground to draw: its field only says how wide it is
       if (world.water && area(f) === most) holder.visible = false;
-      if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2)), this.scale, !!world.water); }
+      if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2)), this.scale, !!world.water, world.grass && { field: f.field, at: f.at, things: world.things }); }
       return loose;
     });
     this.put(world.things); Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
@@ -137,7 +137,7 @@ export class Yard {
   private put(all: World["things"]) {
     const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; this.rooms = []; for (const t of all) {
       gone.delete(t.id); let x = this.things.get(t.id);
-      if (!x) { const o = new THREE.Group(), own = this.loads.get(t.id.replace(LOADS.thing, LOADS.node)), made = own ? new THREE.Group().add(own.o) : thing(t.is, t.boxes); if (own) { own.o.position.copy(own.under).negate(); own.o.quaternion.identity(); } made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()), box: b, bulky: t.boxes.some(({ size }) => [...size].sort((p, q) => q - p)[1]! >= BULKY), takes: t.is === "lorry" }; this.things.set(t.id, x); this.scene.add(o); }
+      if (!x) { const o = new THREE.Group(), own = this.loads.get(t.id.replace(LOADS.thing, LOADS.node)), made = own ? new THREE.Group().add(own.o) : thing(t.is, t.boxes, t.at, this.ground.clear); if (own) { own.o.position.copy(own.under).negate(); own.o.quaternion.identity(); } made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()), box: b, bulky: t.boxes.some(({ size }) => [...size].sort((p, q) => q - p)[1]! >= BULKY), takes: t.is === "lorry" }; this.things.set(t.id, x); this.scene.add(o); }
       stand(x.o, t.at); if (t.is === "room") this.rooms.push(x); const shade = SHADES[t.is]; if (!shade || n + 1 >= over.size.length) continue;
       const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)), [along, across, much, soft] = shade; over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * along, x.size.z * across, much, soft);
     }

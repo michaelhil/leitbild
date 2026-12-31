@@ -165,7 +165,8 @@ test('what a session kept for itself is there however often it rests', async () 
   expect(running.definitions.names('session')).toEqual([`session/${session}#3`, `session/${session}/lamp#1`])
 })
 
-test('an AI starts a session and ends it', async () => {
+test('an AI starts a session, and the person it comes for ends it', async () => {
   const { session } = await running.send(ada, { do: 'start', scenario: 'try/room' }) as Done
-  expect(await running.send(ada, { do: 'request', session: session!, component: '/', action: 'end' })).toMatchObject({ done: true })
+  expect(await running.send(ada, { do: 'request', session: session!, component: '/', action: 'end' })).toMatchObject({ done: false, because: 'role' })
+  expect(await running.send(one, { do: 'request', session: session!, component: '/', action: 'end' })).toMatchObject({ done: true })
 })

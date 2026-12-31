@@ -1,10 +1,11 @@
 // How the yard of a driven machine looks (component-drive.ts): gravel, packed ground and stockpiles, sky, hills with trees, a lorry. All of it is
-// worked out here from a fixed seed: nothing is fetched, and the same yard comes out every time. All the shader text of the yard is in this file.
+// worked out here from a fixed seed: nothing is fetched, and the same yard comes out every time. All the shader text of the yard is in this file, but for that of
+// grass, path, sand and leaves, which only a yard that has them uses: drive-course.ts.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Sky } from "three/addons/objects/Sky.js";
-import type { World } from "../../shared/simulation.ts"; import { chance, CHIPS_GLSL, gravel, METRES } from "../../packages/place/chips.ts";
+import type { Field, Place, World } from "../../shared/simulation.ts"; import { chance, CHIPS_GLSL, gravel, METRES } from "../../packages/place/chips.ts"; import { clubhouse, course, ONCOURSE, type Course, type Lawn, type Sight } from "./drive-course.ts";
 
 /** Smooth noise from nought to one, and several sizes of it over each other. */
 function noise(x: number, y: number) {
@@ -22,17 +23,20 @@ export const DARK = .72;
 export class Ground {
   private readonly look = gravel(); readonly over: Over = { at: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)), size: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, DARK, 1)) };
   /** From where it is looked at, and what must be seen from there: the middle on the ground, and how far round it. No gravel stands in that line. */ readonly clear = { eye: { value: new THREE.Vector3() }, at: { value: new THREE.Vector4() } };
-  private readonly made: THREE.Material[] = [];
-  /** `heights`: a field's heights and how fresh they are, a square of `cell` metres for each; `heap`: nothing is drawn where nothing lies. */
-  material(field?: { heights: THREE.Texture; cell: number; heap: boolean }): THREE.MeshStandardMaterial {
-    const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }); this.made.push(m);
+  private readonly made: THREE.Material[] = []; private grown?: Course; /** The heights of the field that has kinds. */ private readonly lies = { value: null as THREE.Texture | null };
+  /** Grass, path and sand: made when the first yard asks for them. */
+  private get course() { return this.grown ??= course({ stones: this.look, over: this.over, clear: this.clear, under: UNDER, high: high(false) }); }
+  /** The land beyond a field, grown with grass, its trees and tufts: as far as `far` metres from the middle; `sun`: the way to it. */
+  round(lawn: Lawn, far: number, sun: THREE.Vector3) { return this.course.round(lawn, this.lies, far, sun, () => this.meadow()); }
+  meadow(): THREE.MeshStandardMaterial { const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }); m.customProgramCacheKey = () => "yard-meadow"; m.onBeforeCompile = (s) => this.course.paint(s); return m; }
+  /** `heights`: a field's heights and how fresh they are, a square of `cell` metres for each; `heap`: nothing is drawn where nothing lies; `kinds`: the field, if it says what lies on its squares. */
+  material(field?: { heights: THREE.Texture; cell: number; heap: boolean; kinds?: Field | undefined }): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }), kinds = field?.kinds; this.made.push(m);
+    if (field && kinds) { this.lies.value = field.heights; m.customProgramCacheKey = () => "yard-course"; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: field.heights }, cell: { value: field.cell }, clearEye: this.clear.eye, clearAt: this.clear.at }); s.vertexShader = laidOut(s.vertexShader, false, 3); this.course.paint(s, kinds); }; return m; }
     m.customProgramCacheKey = () => "yard" + (field ? field.heap ? "-heap" : "-field" : "");
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { tColour: { value: this.look.colour }, tShape: { value: this.look.shape }, tHigh: { value: field?.heights ?? null }, cell: { value: field?.cell ?? 1 }, overAt: { value: this.over.at }, overSize: { value: this.over.size }, clearEye: this.clear.eye, clearAt: this.clear.at });
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vAt, vUp, vWorld; varying vec2 vLies;${field ? high(field.heap) : ""}`)
-        .replace("#include <beginnormal_vertex>", field ? "ivec2 here = ivec2(position.xz); vec3 objectNormal = normalize(vec3(lies(vec3(here.x - 1, 0., here.y)).y - lies(vec3(here.x + 1, 0., here.y)).y, 2. * cell, lies(vec3(here.x, 0., here.y + 1)).y - lies(vec3(here.x, 0., here.y - 1)).y));" : "#include <beginnormal_vertex>")
-        .replace("#include <begin_vertex>", field ? "vec3 transformed = lies(position);" : "#include <begin_vertex>")
-        .replace("#include <project_vertex>", `#include <project_vertex>\nvAt = transformed; vUp = objectNormal; vWorld = (modelMatrix * vec4(transformed, 1.)).xyz; vLies = ${field ? "high(here)" : "vec2(position.y, 0.)"};`);
+      s.vertexShader = laidOut(s.vertexShader, field?.heap);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${GROUND}`)
         .replace("#include <map_fragment>", `${field?.heap ? "if (vLies.x < .025) discard;" : ""} vec3 slope; float open; diffuseColor.rgb = ground(slope, open, length(vViewPosition), ${field?.heap ? "1." : "0."});`)
         .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(normalMatrix * slope); vec3 nonPerturbedNormal = normal;").replace("#include <normal_fragment_maps>", "")
@@ -46,7 +50,7 @@ export class Ground {
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: heights }, cell: { value: cell }, clearEye: this.clear.eye, clearAt: this.clear.at }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${high(heap)}`).replace("#include <begin_vertex>", "vec3 transformed = lies(position);"); };
     return m;
   }
-  dispose() { for (const m of this.made) m.dispose(); this.look.colour.dispose(); this.look.shape.dispose(); }
+  dispose() { for (const m of this.made) m.dispose(); this.grown?.dispose(); this.look.colour.dispose(); this.look.shape.dispose(); }
 }
 // a vertex of a field is its place in squares: along x, and back along y
 const high = (heap: boolean) => `uniform sampler2D tHigh; uniform float cell; uniform vec3 clearEye; uniform vec4 clearAt;
@@ -55,8 +59,15 @@ const high = (heap: boolean) => `uniform sampler2D tHigh; uniform float cell; un
   float most(vec2 p) { vec2 d = clearEye.xz - clearAt.xz; float l = length(d); d /= max(l, .01); p -= clearAt.xz; float along = dot(p, d), aside = abs(p.x * d.y - p.y * d.x), r = clearAt.w;
     return clearAt.y + .3 + max(0., along - r) * (clearEye.y - clearAt.y) / max(l - r, 1.) + 30. * (smoothstep(r, r + 5., aside) + smoothstep(0., -r, along)); }
   vec3 lies(vec3 p) { vec3 q = vec3((p.x + .5) * cell, high(ivec2(p.xz)).x, -(p.z + .5) * cell); ${heap ? "" : "if (clearAt.w > 0.) q.y = min(q.y, most((modelMatrix * vec4(q, 1.)).xz) - modelMatrix[3].y);"} return q; }`;
+/** The share of the sky's light that what stands above leaves. */
+const UNDER = `float under() { float light = 1.; for (int i = 0; i < 4; i++) { if (overSize[i].x <= 0.) continue; vec2 p = vWorld.xz - overAt[i].xy, q = abs(vec2(p.x * overAt[i].z - p.y * overAt[i].w, p.x * overAt[i].w + p.y * overAt[i].z)) - overSize[i].xy; light *= 1. - overSize[i].z * smoothstep(1.1 * overSize[i].w, -1.3 * overSize[i].w, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } return light; }`;
+/** The points of the ground: of a field, `heap` or not, each where its square lies; without one as they are. `reach`: its slope is told from so many squares to either side. */
+const laidOut = (text: string, heap?: boolean, reach = 1) => { const field = heap !== undefined; return text.replace("#include <common>", `#include <common>\nvarying vec3 vAt, vUp, vWorld; varying vec2 vLies;${field ? high(heap) : ""}`)
+  .replace("#include <beginnormal_vertex>", field ? `ivec2 here = ivec2(position.xz); vec3 objectNormal = normalize(vec3(lies(vec3(here.x - ${reach}, 0., here.y)).y - lies(vec3(here.x + ${reach}, 0., here.y)).y, ${2 * reach}. * cell, lies(vec3(here.x, 0., here.y + ${reach})).y - lies(vec3(here.x, 0., here.y - ${reach})).y));` : "#include <beginnormal_vertex>")
+  .replace("#include <begin_vertex>", field ? "vec3 transformed = lies(position);" : "#include <begin_vertex>")
+  .replace("#include <project_vertex>", `#include <project_vertex>\nvAt = transformed; vUp = objectNormal; vWorld = (modelMatrix * vec4(transformed, 1.)).xyz; vLies = ${field ? "high(here)" : "vec2(position.y, 0.)"};`); };
 const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform vec4 overAt[4], overSize[4]; ${CHIPS_GLSL}
-  float under() { float light = 1.; for (int i = 0; i < 4; i++) { if (overSize[i].x <= 0.) continue; vec2 p = vWorld.xz - overAt[i].xy, q = abs(vec2(p.x * overAt[i].z - p.y * overAt[i].w, p.x * overAt[i].w + p.y * overAt[i].z)) - overSize[i].xy; light *= 1. - overSize[i].z * smoothstep(1.1 * overSize[i].w, -1.3 * overSize[i].w, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } return light; }
+  ${UNDER}
   // how deep it lies says whether it is loose stone or a floor that wheels have packed
   vec3 ground(out vec3 slope, out float open, float away, float heap) { return chips(vAt, normalize(vUp), away, ${METRES.toFixed(2)}, max(heap, smoothstep(.015, .16, vLies.x + (chNear(vAt.xz) - .5) * .05)), vLies.y, 0., slope, open); }`;
 
@@ -77,21 +88,22 @@ export interface Around {
   dispose(): void;
 }
 /** Sky, sun and its light, hills with trees round a yard of `wide` metres. `scale`: how much smaller or larger than usual the machine is; a small one has fine parts, and
- *  throws its shadow on a finer map. `water`: the yard is water as far as the hills; it can be miles wide, so the haze lets its far side be seen, and so far is drawn. */
-export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1, water = false): Around {
+ *  throws its shadow on a finer map. `water`: the yard is water as far as the hills; it can be miles wide, so the haze lets its far side be seen, and so far is drawn.
+ *  `lawn`: the land round this field is grass with trees. */
+export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1, water = false, lawn?: Lawn): Around {
   const thick = water ? Math.min(THICK, ACROSS / wide) : THICK, sight = water ? Math.max(FAR, SHORE * 1.5 * wide) : FAR;
   const sky = new Sky(), u = (sky.material as THREE.ShaderMaterial).uniforms; sky.scale.setScalar(1600); sky.frustumCulled = false;
   for (const [k, v] of Object.entries({ turbidity: 5, rayleigh: .62, mieCoefficient: .004, mieDirectionalG: .76, cloudCoverage: .52, cloudDensity: .42, cloudElevation: .55, showSunDisc: 0 })) u[k]!.value = v; u.sunPosition!.value.copy(SUN);
-  const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
+  const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: lawn ? 0x5f6a4b : 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
   const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, thick);
   const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.setScalar(scale === 1 ? SHARP : 2 * SHARP); box.near = 1; sun.shadow.radius = 2.2;
-  const above = new THREE.HemisphereLight(0xd5dbe0, 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
+  const above = new THREE.HemisphereLight(0xd5dbe0, lawn ? 0x74795a : 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
   // hills: rings further and further out; the yard is cut out of a wood
-  const rnd = chance(5), rings = [.5, .9, 1.5, 2.2, 3.1, 4.2, 5.6, 7.6, 10.4, 14].map((k) => k * wide), n = 144, at: number[] = [], tone: number[] = [], faces: number[] = [];
+  const rnd = chance(5), rings = [...(lawn ? [] : [.5]), .9, 1.5, 2.2, 3.1, 4.2, 5.6, 7.6, 10.4, 14].map((k) => k * wide), n = 144, at: number[] = [], tone: number[] = [], faces: number[] = [];
   const rise = (x: number, z: number) => { const r = Math.hypot(x, z) / wide; return Math.max(0, Math.min(1, (r - 2.1) / 9)) ** .8 * (16 + 62 * rough(x * .0021 + 3, z * .0021 + 8)) + (r > 1.9 ? Math.min(1, r - 1.9) * 2.4 * rough(x * .02, z * .02) : 0); };
   rings.forEach((r, j) => { for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI, x = Math.cos(a) * r, z = Math.sin(a) * r, g = Math.min(1, Math.max(0, (r / wide - 1.9) * 2)); at.push(x, rise(x, z), z); const k = .8 + .4 * rough(x * .03, z * .03); tone.push(...[[.24, .085], [.222, .10], [.19, .05]].map(([a, b]) => (a! + (b! - a!) * g) * k)); if (j && i) { const p = (j - 1) * (n + 1) + i - 1, q = j * (n + 1) + i - 1; faces.push(p, q + 1, q, p, p + 1, q + 1); } } });
   const hills = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("color", new THREE.Float32BufferAttribute(tone, 3)).setIndex(faces); hills.computeVertexNormals();
-  const land = new THREE.Mesh(hills, new THREE.MeshLambertMaterial({ vertexColors: true })); land.position.y = -.12; scene.add(land);
+  const land = new THREE.Mesh(hills, lawn ? ground.meadow() : new THREE.MeshLambertMaterial({ vertexColors: true })); land.position.y = -.12; land.receiveShadow = !!lawn; scene.add(land);
   // a spruce: tiers of drooping branches, each a star with its own twist, narrower and shorter towards the top
   const tier = (k: number, n = 6) => { const low = .1 + .76 * k / n, g = new THREE.ConeGeometry(.2 * (1 - k / n) ** .85 + .022, .9 / n + .13, 11, 1, true), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) { const out = i % 2 ? .62 : 1.12; p.setXYZ(i, p.getX(i) * out, p.getY(i) - (i % 2 ? 0 : .03), p.getZ(i) * out); } return g.rotateY(k * 1.9).translate(0, low + .1, 0); };
   const tree = mergeGeometries(Array.from({ length: 6 }, (_, k) => tier(k)))!, places: THREE.Matrix4[] = [], o = new THREE.Object3D(); tree.computeVertexNormals();
@@ -99,14 +111,14 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   const wood = new THREE.InstancedMesh(tree, new THREE.MeshLambertMaterial({ color: 0xffffff }), places.length), c = new THREE.Color(); places.forEach((m, i) => { wood.setMatrixAt(i, m); wood.setColorAt(i, c.setHSL(.22 + .1 * rnd(), .13 + .08 * rnd(), .07 + .06 * rnd())); }); wood.frustumCulled = false; scene.add(wood);
   // the hard ground goes on beyond the loose, and other heaps stand on it
   // or, where the yard is water, the water: calm, and as far as the hills
-  const flat = water ? new THREE.Mesh(new THREE.CircleGeometry(wide * SHORE, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SEA, roughness: .16, metalness: 0 })) : new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); flat.position.y = water ? 0 : -.015; flat.receiveShadow = true; scene.add(flat);
-  const heaps = (water ? [] : [[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
+  const grown = lawn && ground.round(lawn, wide * 2.1, SUN), flat = grown ? grown.flat : water ? new THREE.Mesh(new THREE.CircleGeometry(wide * SHORE, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: SEA, roughness: .16, metalness: 0 })) : new THREE.Mesh(new THREE.RingGeometry(wide * .3, wide * 2.1, 96, 24).rotateX(-Math.PI / 2), ground.material()); if (grown) scene.add(grown.all); else { flat.position.y = water ? 0 : -.015; flat.receiveShadow = true; scene.add(flat); }
+  const heaps = (water || lawn ? [] : [[-.95, -1.15, 8.5], [.35, -1.5, 11], [1.35, -.75, 7], [1.5, .5, 9]] as const).map(([x, z, r]) => {
     const g = new THREE.CylinderGeometry(.02, 1, 1, 72, 26, true).translate(0, .5, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getZ(i), l = Math.hypot(a, b), k = 1 + (rough(a / l * 1.6 + x * 9, b / l * 1.6) - .5) * .5, d = Math.min(1.1, l * 1.02); p.setXYZ(i, a * r * k, Math.max(0, (1 - d - .06 * Math.exp(-l * 14)) * r * .7 + (rough(a * 5 + x, b * 5) - .5) * .5 * Math.min(1, (1 - l) * 5)), b * r * k); }
     g.computeVertexNormals(); const m = new THREE.Mesh(g, ground.material()); m.position.set(x * wide, 0, z * wide); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
   });
   // what is seen of the land from high up: it goes on behind the hills until the haze has it
   const beyond = new THREE.Mesh(new THREE.RingGeometry(wide * 13.9, wide * 500, 96, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(.085, .1, .05) })); beyond.position.y = 8; beyond.visible = false; scene.add(beyond);
-  for (const m of [land, wood, flat, beyond, ...heaps]) m.position.add(middle);
+  for (const m of [land, wood, ...(grown ? [] : [flat]), beyond, ...heaps]) m.position.add(middle);
   let reach = 0, far = 0; const fit = (r: number, f: number) => {
     if (r === reach && f === far) return; reach = r; far = f; Object.assign(box, { left: -r, right: r, top: r, bottom: -r, far: f }); box.updateProjectionMatrix();
     // what a shadow stands off from what throws it, in metres, goes with the size of a point of the map
@@ -114,7 +126,7 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
   }; const usual = REACH * Math.max(1, scale); fit(usual, DEEP * usual / REACH);
   return {
     rise(up, eye) {
-      sky.position.copy(eye); fog.density = thick / (1 + up / 60); beyond.visible = up > 0;
+      sky.position.copy(eye); grown?.look(eye); fog.density = thick / (1 + up / 60); beyond.visible = up > 0;
       // three grounds lie a few centimetres apart: from far up the chip cannot tell that, and is told which is the lowest
       for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return sight + 20 * up;
     },
@@ -125,7 +137,7 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
       sun.target.position.set(Math.round(at.x / grid) * grid, Math.round(at.y / storey) * storey, Math.round(at.z / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(SUN, 70 * k); sun.target.updateMatrixWorld();
     },
     dim(by) { scene.environmentIntensity = ROUND * (1 - by); above.intensity = ABOVE * (1 - by); },
-    dispose() { round.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, beyond, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); },
+    dispose() { grown?.dispose(); round.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, beyond, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); },
   };
 }
 
@@ -144,9 +156,10 @@ function blocks({ at, size }: Boxes[number]): THREE.Object3D {
   for (let r = 0; r < rows; r++) for (let i = 0; i < per + r % 2; i++) { const half = r % 2 && (i === 0 || i === per), p = r % 2 ? (i === 0 ? one / 4 : i === per ? run - one / 4 : i * one) : (i + .5) * one, off = (rnd() - .5) * .035; o.position.set(at[0] + (across ? off : p - l / 2), at[1] + (across ? p - w / 2 : off), at[2] - h / 2 + (r + .5) * h / rows); o.scale.set(!across && half ? .5 : 1, across && half ? .5 : 1, 1); o.updateMatrix(); all.setMatrixAt(n, o.matrix); const k = .23 + .08 * rnd() - .05 * (1 - r / rows); all.setColorAt(n++, c.setRGB(k * 1.03, k, k * .94)); }
   all.count = n; return all;
 }
-/** Metres, x forward, z up, as the boxes are; put into the picture by whoever places it. */
-export function thing(is: string, boxes: Boxes): THREE.Group {
+/** Metres, x forward, z up, as the boxes are; put into the picture by whoever places it. `at`: where it stands, for what looks different from place to place; `sight`: from where the machine is looked at, for what gives way to that. */
+export function thing(is: string, boxes: Boxes, at: Place = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 }, sight?: Sight): THREE.Group {
   const all = new THREE.Group(), add = (size: readonly [number, number, number], at: readonly [number, number, number], m: THREE.Material, round = .03, turn = 0) => { const b = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, Math.min(round, ...size.map((s) => s * .45))), m); b.position.set(...at); b.rotation.y = turn; b.castShadow = b.receiveShadow = true; all.add(b); return b; };
+  const grows = is === "house" && boxes.length > 1 ? clubhouse : ONCOURSE[is]; if (grows) return all.add(...grows(boxes, at, sight));
   if (PLAIN[is]) {
     const m = matt(...PLAIN[is]), dark = matt(0x26292b), put = (g: THREE.BufferGeometry, [x, y, z]: readonly [number, number, number], of: THREE.Material) => { const b = new THREE.Mesh(g, of); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; all.add(b); };
     for (const { at, size } of boxes) {

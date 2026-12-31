@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { type Answer, type SessionForm, isPart, readDefinitionName } from '@leitbild/scenario'
+  import { type Answer, type Listed, type SessionForm, isPart, readDefinitionName } from '@leitbild/scenario'
   import { type Client, type InSession, type Mine, STARTING, mineIn, oneStartAtOnce, saidBy } from '@leitbild/view'
   import Confirm from './Confirm.svelte'
   import { asksBegunFrom } from './keeps.ts'
@@ -22,6 +22,8 @@
   } = $props()
   let mine = $state.raw<Mine>(), said = $state.raw<Answer>(), name = $state(''), means = $state(''), ended = $state(false), starting = $state(false)
   const may = (action: string): boolean => change?.may.includes(action) === true, left = $derived(about?.['when left'])
+  /** Only whoever is in charge ends it (81): the list of the own sessions says who is. */
+  const isInCharge = $derived((mine?.sessions as readonly (Listed & { readonly may?: string })[] | undefined)?.some(each => each.name === session.name && each.may === 'in charge') === true)
   const find = async (): Promise<void> => { mine = mineIn(await client.mine()) }
   $effect(() => { void find() })
 
@@ -48,7 +50,7 @@
     said = answer
     if (said.done && said.session !== undefined) goes(said.session)
   }
-  const end = async (): Promise<void> => { said = await session.request(change?.from, '/', 'end'); ended = said.done; if (ended) over() }
+  const end = async (): Promise<void> => { said = await session.request(undefined, '/', 'end'); ended = said.done; if (ended) over() }
 </script>
 
 <svelte:window onpageshow={starts.shownAgain} />
@@ -68,12 +70,14 @@
             <span>{#if may('set')}<Confirm label="Go on from it" loses="What is so now is lost, unless you keep it." does={() => goOn(each.name)} />{/if} <button type="button" disabled={starting} onclick={() => copy(each.name)}>Start a copy</button></span></li>
         {/each}
       </ul>
+      <!-- Of what was kept for all the copy is open: the list does not tell which that is. -->
+      <p class="quiet">Only you come into a copy, until you let others in. A copy of what you kept for all is open to everybody.</p>
     {/if}
     <!-- No request makes a session rest: it rests when nobody looks (78). So this only stops looking, and says so. -->
     <p class="quiet">{left?.it === 'runs on' ? 'It runs on for a while when nobody looks, and then rests.' : left === undefined ? 'When nobody looks, it does what its scenario says.' : `When nobody has looked for ${left.after ?? 30} seconds, it ${left.it ?? 'rests'}.`}
       {#if left?.it === 'rests'}“Let it rest” takes you to your sessions: it still runs for those seconds, and then rests. You keep your roles, and it goes on from there when you come back.{/if}
       {#if alsoHere.length > 0}{alsoHere.join(', ')} {alsoHere.length === 1 ? 'is' : 'are'} here too: it does not rest while any of them looks.{/if}</p>
-    <div><button type="button" onclick={() => goes()}>{left?.it === 'rests' ? 'Let it rest' : 'Stop looking'}</button> <Confirm label="End this session" loses="Its lines and what it kept for itself are gone." does={end} /></div>
+    <div><button type="button" onclick={() => goes()}>{left?.it === 'rests' ? 'Let it rest' : 'Stop looking'}</button>{#if isInCharge} <Confirm label="End this session" loses="Its lines and what it kept for itself are gone." does={end} />{/if}</div>
   {:else}<button type="button" onclick={() => goes()}>To your sessions</button>{/if}
   {#if starting}<p role="status">{STARTING}</p>
   {:else if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}

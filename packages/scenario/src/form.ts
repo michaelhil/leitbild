@@ -293,7 +293,43 @@ export const answer: Shape<Answer> = shape<Answer>({
 })
 
 /** How a look with no session tells a session (87). */
-export type Listed = { readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[] }
+export type Listed = {
+  readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[]
+  /** What the agent may in it: one of the three words, and by "in charge" they end it. Left out: they were let in for roles alone. */
+  readonly may?: string
+}
+/** What a look at all of one's own tells of each: a session, with its scenario, or a definition the agent kept, with what it means. It wakes none. */
+export type ListedOwn = {
+  readonly name: string
+  readonly scenario?: string; readonly is?: 'running' | 'resting'; readonly roles?: readonly string[]
+  /** What the agent may in the session: one of the three words, or nothing where it was let in for a role alone. */
+  readonly may?: string
+  readonly means?: string
+  /** The bytes it has on the disk, and the real time, in UTC, at which anybody last came to it or it was kept. */
+  readonly bytes: number; readonly last: string
+  /** The persons who have a role in the session, without whoever looks. */
+  readonly others?: number
+  /** The real time at which it goes into the bin where nobody comes to it. Left out: it runs, or that is switched off. */
+  readonly 'bin at'?: string
+}
+/** The same of what lies in the agent's bin. */
+export type ListedBin = {
+  readonly name: string; readonly scenario?: string; readonly means?: string; readonly bytes: number
+  /** When it came there, and who put it there: a person or an AI as it is written, or nobody where it had rested for too long. */
+  readonly since: string; readonly by?: string
+  /** The real time from which on it is gone. Left out: that is switched off. */
+  readonly 'gone at'?: string
+}
+/** One limit, as a look at the limits tells it. */
+export type ListedLimit = {
+  readonly name: string
+  /** What it holds. `off`: it is switched off. */
+  readonly is: number | 'off'
+  readonly in: 'bytes' | 'seconds' | 'signs' | 'times' | 'each'
+  readonly means: string
+  /** Who can change it: a scenario may say less, whoever runs the server sets it or switches it off, or it fits the machine and is changed in the program alone. */
+  readonly 'changed by': 'a scenario' | 'whoever runs the server' | 'the program'
+}
 /** The rows of the table of names that stand in this file. */
 export const NAMES: Named<readonly string[]> = {
   'a definition': asPeopleWrite.names, 'a use': use.names, 'one property, parameter, variable': spec.names, 'an action': action.names,

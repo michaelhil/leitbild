@@ -58,6 +58,7 @@ export const editions = [
   { asset: "tipper-truck", version: "1" },
   { asset: "police-patrol-car", version: "1" },
   { asset: "family-car", version: "1" },
+  { asset: "golf-cart", version: "1" },
   { asset: "emergency-fire-engine", version: "1" },
   { asset: "coolant-pressurizer", version: "1" },
   { asset: "pressurizer-relief-valve", version: "1" },

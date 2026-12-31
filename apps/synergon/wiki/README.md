@@ -43,6 +43,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `86-sailing-yacht/` | A cruising yacht of 34 feet whose sails draw, hang slack or are put away: how it is built, what can be seen from where, what is assumed | What can it do, and how far can it be believed? |
 | `87-family-car/` | A plain estate car for a scenario's traffic and for anybody to drive: its sizes, its four paints, and how it is one family with the patrol car | Which car does a scenario's ordinary car get, and how does it get another colour? |
 | `88-open-motor-boat/` | An open motor boat of six metres with an outboard engine, the first vessel that is sailed: how it is built, what is documented and what is our own | What can it do, and how far can it be believed? |
+| `89-golf-cart/` | A golf cart for two and the small course it is driven on: its sizes, what the ground does to it, and what is left out | What can one drive on grass, and how is a course told as data? |
 | `90-next/` | Next steps and open questions | What now? |
 | `91-horten-harbour/` | Horten harbour as a place in the 3D Norway: two ferry berths, toll and ticket point, cargo pier | What stands there, where is it from, and what is assumed? |
 | `92-moss-harbour/` | Moss harbour as a place in the 3D Norway: two ferry berths, the container quay with its crane, the yard and its stacks | What stands there, where is it from, and what is assumed? |

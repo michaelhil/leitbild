@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { CannotRead, type Definition, startSession } from '@leitbild/scenario'
@@ -96,6 +96,57 @@ test('what is kept gets its numbers, and a number is never given twice', async (
   await store.takeAway('agent/one')
   expect(store.names('agent')).toEqual([])
   expect(await (await open()).write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#5')
+})
+
+test('what an agent took away lies in its bin with its numbers, also in a store that was opened anew, and comes back with them', async () => {
+  const { open } = await folders({ 'pwr/pump': pump() })
+  let store = await open()
+  for (const name of ['monday', 'monday', 'tuesday', 'monday/late']) await store.write(keptBy(`agent/one/${name}`, 'pwr/pump#1'))
+  for (const full of ['agent/one/monday#1', 'agent/one/monday#2', 'agent/one/monday/late#1']) await store.takeAway(full)
+  const all = ['agent/one/monday#1', 'agent/one/monday#2', 'agent/one/monday/late#1']
+  expect([store.inBin('agent/one'), store.inBin('agent/two'), store.names('agent', true)]).toEqual([all, [], ['agent/one/tuesday#1']])
+  store = await open()
+  expect(store.inBin('agent/one')).toEqual(all)
+  expect((await store.sizeOf(all)).bytes).toBeGreaterThan(200)
+  expect((await store.sizeOf(['agent/one/nobody#1'])).bytes).toBe(0)
+  await store.bringBack(['agent/one/monday#1', 'agent/one/monday#2', 'agent/one/nobody#1'])
+  expect([store.inBin('agent/one'), store.names('agent', true)]).toEqual([['agent/one/monday/late#1'], ['agent/one/monday#1', 'agent/one/monday#2', 'agent/one/tuesday#1']])
+  store = await open()
+  expect(store.find('agent/one/monday')).toBe('agent/one/monday#2')
+  expect(await store.write(keptBy('agent/one/monday', 'pwr/pump#1'))).toBe('agent/one/monday#3')
+  await store.clear(0)
+  expect([store.inBin('agent/one'), await store.read('agent/one/monday#1')]).toMatchObject([[], { kept: true }])
+})
+
+test('what lies in the bin comes back with all it is of and contains, however long ago that was changed or taken away', async () => {
+  const { open, writeAll, data } = await folders({ 'pwr/pump': pump() })
+  let store = await open()
+  await store.write(keptBy('agent/one/early', 'pwr/pump#1'))
+  await store.write(keptBy('agent/one/late', 'agent/one/early#1'))
+  await store.takeAway('agent/one/early')
+  await writeAll({ 'pwr/pump': pump('Another pump.') })
+  store = await open()
+  const long = new Date(Date.now() - 100_000)
+  for (const full of ['pwr/pump#1', 'agent/one/early#1']) await utimes(join(data, 'held', `${full}.json`), long, long)
+  await store.takeAway('agent/one/late')
+  await store.clear(50)
+  await store.bringBack(['agent/one/late#1'])
+  const back = await store.read('agent/one/late')
+  expect((await store.read((await store.read(back!.of!))!.of!))?.means).toBe('A pump.')
+  // It goes with it, too.
+  await store.takeAway('agent/one/late')
+  await utimes(join(data, 'held', 'agent/one/late#1.json'), long, long)
+  await store.clear(50)
+  expect(await Promise.all(['agent/one/late#1', 'agent/one/early#1', 'pwr/pump#1'].map(store.read))).toEqual([undefined, undefined, undefined])
+})
+
+test('one that lies in both places, as where the server ended while it was moved, is there and not in the bin', async () => {
+  const { open, data } = await folders({ 'pwr/pump': pump() }), before = await open()
+  await before.write(keptBy('agent/one/monday', 'pwr/pump#1'))
+  await before.takeAway('agent/one/monday')
+  await writeFile(join(data, 'definitions', 'agent', 'one', 'monday#1.json'), JSON.stringify({ ...keptBy('agent/one/monday#1', 'pwr/pump#1') }))
+  const store = await open()
+  expect([store.inBin('agent/one'), store.find('agent/one/monday')]).toEqual([[], 'agent/one/monday#1'])
 })
 
 test('one file that this release cannot read holds up no other: it is told once, and stays as it is', async () => {

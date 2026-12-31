@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { Answer } from '@leitbild/scenario'
   import { STARTING } from '@leitbild/view'
+  import Said from './Said.svelte'
   import { type Role, whomInWords } from './scenarios.ts'
 
   /** The roles of a scenario, each with its start. What becomes of a start is said where it was pressed, for the list may be long. */
@@ -7,14 +9,14 @@
     readonly roles: readonly Role[]; readonly starting: boolean
     /** The role whose start was pressed last. Undefined: none was, or the start of a scenario with no role for a person. */
     readonly pressed: string | undefined
-    readonly refused: string | undefined
+    readonly refused: Answer | undefined
     readonly start: (role?: string) => void
   } = $props()
   const mine = $derived(roles.filter(role => role.for.some(each => each !== 'engine' && each !== 'ai')))
 </script>
 
 {#snippet said()}
-  {#if starting}<p role="status">{STARTING}</p>{:else if refused !== undefined}<p class="wrong" role="alert">{refused}</p>{/if}
+  {#if starting}<p role="status">{STARTING}</p>{:else if refused !== undefined}<p class="wrong" role="alert"><Said answer={refused} /></p>{/if}
 {/snippet}
 
 {#if roles.length > 0}<h2>Roles</h2>

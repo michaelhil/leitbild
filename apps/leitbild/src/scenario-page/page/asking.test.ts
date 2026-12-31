@@ -82,9 +82,10 @@ test('the place of the assistant is offered to no person, neither to take nor in
   ]
   const { session } = await startSession({ definitions: definitionsInMemory(written), name: SESSION, by: 'person one', scenario: 'region' })
   const messages = createMessages(async text => { const message = JSON.parse(text); return JSON.stringify(message.do === 'look at definitions' ? refused('name') : await session!.send('person one', message) as Answer) })
-  const roles = await rolesOf(messages, await messages.list({ do: 'look', session: SESSION }))
+  const roles = await rolesOf(messages, await messages.list({ do: 'look', session: SESSION }), undefined)
   expect(await offersAsking(roles, { all: async () => [] })).toBe(true)
-  for (const some of [toChoose(roles), forAnother(roles, [])]) expect(some.map(({ name }) => name).sort()).toEqual(['/desk', '/other'])
+  // Another role that is for AIs alone is told, and no other person is asked into it.
+  expect([toChoose(roles), forAnother(roles, [])].map(some => some.map(({ name }) => name).sort())).toEqual([['/desk', '/other'], ['/desk']])
   await session!.send('person one', { do: 'request', session: SESSION, component: '/', action: 'end' })
 })
 

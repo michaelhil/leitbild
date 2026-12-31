@@ -6,7 +6,7 @@
   import type { Offer } from './inside.ts'
 
   /** The roles of the session: who holds each and who of them is not here, where that is seen; "Take" where this agent may (86) and
-   *  there is room, else "full"; beside it, at a seat in a vehicle, what takes it and looks out from it at once; "Send out" where a role of this agent may let the other go (53). */
+   *  there is room, else "full", or, where that is not seen, that it is not free for them; beside it, at a seat in a vehicle, what takes it and looks out from it at once; "Send out" where a role of this agent may let the other go (53). */
   const { roles, has, definitions, take, leave, holders, sendOut, ride, inside, seat, drive }: {
     readonly roles: readonly Role[]; readonly has: (role: string) => boolean; readonly definitions: ReadonlyMap<string, Definition>
     readonly take: (role: string) => Promise<unknown>; readonly leave: (role: string) => Promise<void>
@@ -29,7 +29,7 @@
           {#if sendOut !== undefined && its?.out.includes(who)}<Confirm label="Send out" loses="{who} loses {role.name}." does={() => go(sendOut(role.name, who))} />{/if}</span>{/each}</span>
       {#if has(role.name)}{@const out = ride?.(role.name)}<span class="holder">{#if out !== undefined}<button type="button" title={role.name} onclick={() => inside?.(out.from)}>{out.words}</button>{/if}<button type="button" disabled={asked} aria-label="Leave {role.name}" onclick={() => go(leave(role.name))}>Leave</button></span>
       {:else if offer === 'take'}{@const sits = drive === undefined ? undefined : seat?.(role)}<span class="holder">{#if sits !== undefined && drive !== undefined}<button type="button" disabled={asked} aria-label="{sits}: {role.name}" title="Takes the role, and shows the picture from it." onclick={() => go(drive(role.name))}>{sits}</button>{/if}<button type="button" disabled={asked} aria-label="Take {role.name}" title={definitions.get(role.of)?.means} onclick={() => go(take(role.name))}>Take</button></span>
-      {:else if offer === 'full'}<span class="quiet">full</span>{/if}
+      {:else if offer !== undefined}<span class="quiet">{offer === 'full' ? 'full' : 'not free for you now'}</span>{/if}
     </li>
   {/each}
 </ul>

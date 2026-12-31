@@ -7,7 +7,7 @@
 // agent wrote stays data in the answer, apart from the session's own `told`, `why` and `instead` (93).
 // Who the AI is and for whom it comes is settled by whoever lets it in. No input says it (83, 84).
 
-import type { Answer } from '@leitbild/scenario'
+import { ALL, type Answer } from '@leitbild/scenario'
 import { guide } from '@leitbild/scenario/guide'
 import type { Tool, ToolContext } from '../../core/types/tool.ts'
 
@@ -45,6 +45,7 @@ export const createSessionTools = (letIn: LetIn): ReadonlyArray<Tool> => {
       parameters: input({
         name: text('pwr, or pwr/pump, or pwr/pump#2.'), word: text('Tells the definitions that have this word.'),
         after: text('What "cut" of the answer before said: tells what was cut.'),
+        session: text('With name: the session through which you look. What it is made of is told to whoever may come into it, also what somebody kept for fewer.'),
       }),
       execute: execute('look at definitions', lookAgain),
     },
@@ -61,6 +62,7 @@ export const createSessionTools = (letIn: LetIn): ReadonlyArray<Tool> => {
         session: SESSION, from: FROM, component: text('Its full name, as a look told it: /plant/unit.'), word: text('Not together with component.'),
         since: { type: 'integer', minimum: 0, description: 'The n of an answer: tells the lines written after it.' },
         as: text('Leave out for data.', { enum: ['text'] }), after: text('What "cut" of the answer before said: tells what was cut.'),
+        all: text('Alone, or with after: mine, all you have with its size and when it was last used; bin, what you took away and can bring back; limits, those that hold for you.', { enum: [...ALL] }),
       }),
       execute: execute('look', lookAgain),
     },
@@ -68,13 +70,13 @@ export const createSessionTools = (letIn: LetIn): ReadonlyArray<Tool> => {
       name: 'request', contextEffect: 'change',
       description: 'Sends the message "request": an action of a component, from a role you have taken. A look at the component says what may be requested. Done only if the answer says "done": true.',
       parameters: input({
-        session: SESSION, from: text(`${FROM.description} Leave out for take, and to end a session you started.`),
+        session: SESSION, from: text(`${FROM.description} Leave out for take.`),
         component: text('Its full name, as a look told it: /plant/unit/rcp-a.'), action: text('stop, set, take, …'),
         with: { type: 'object', description: 'What is sent with the action, by name: {"parameters": {"capacity": 60}}.' },
         once: text('A name of your own for this request: sent again with it, it is carried out once.'),
         tried: { type: 'boolean', description: 'true: you are told what would happen, and nothing is changed. Else leave it out.' },
         reverses: { type: 'integer', minimum: 1, description: 'Only to take a change back: the n of the answer to it. Refused where the same was set since.' },
-        name: text('Only for take out of what you kept, in place of session, from and component: agent/one/monday.'),
+        name: text('Only for take out and bring back of a session you started or of what you kept, in place of session, from and component: session/7kq2-m4x9, agent/one/monday.'),
       }, ['action']),
       execute: execute('request', 'Whether the request was carried out is not known: look at the component, or, if you sent "once", send the very same request again.'),
     },
