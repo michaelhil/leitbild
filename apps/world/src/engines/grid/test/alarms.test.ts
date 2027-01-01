@@ -3,7 +3,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { type Data, isPart, type Named } from '@leitbild/scenario'
 import { alarmName } from '../alarms.ts'
 import { definitionOf } from '../law.ts'
-import { onDisk, sooner, start } from './start.ts'
+import { atThePeak, onDisk, sooner, start } from './start.ts'
 
 const disk = await onDisk(), { definitions } = disk
 afterAll(disk.close)
@@ -13,6 +13,13 @@ const running = async (scenario: string): Promise<Running> => { const one = awai
 /** What a look at one alarm tells of what it is: a look at the list tells only how each is now. */
 const saysOf = async ({ look }: Running, alarm: string): Promise<unknown> => ((await look(alarm)).seen as { readonly parameters?: unknown }).parameters
 const alarmsIn = async ({ look }: Running, grid: string): Promise<Named<Alarm>> => ((await look(`${grid}/alarms`)).seen?.contains ?? {}) as unknown as Named<Alarm>
+
+test.each([['nordland-corridor-security', '/exercise/norway'], ['nordic-frequency-event', '/exercise/norway'], ['engineering-grid', '/engineering']])('%s begins with no alarm, and has none until something happens in it', async (scenario, grid) => {
+  const one = await start(definitions, scenario)
+  await one.act('/', 'set', { session: { speed: 1 } }); await one.pass(115)
+  const { alarms, 'highest-loading': highest } = await one.at(`${grid}/balance`)
+  expect(alarms).toBe(0); expect(highest as number).toBeLessThan(90)
+}, 60_000)
 
 test('every alarm that a grid can raise has a name of one part, and no two have the same', () => {
   const { model, automation: { alarms, lfdd } } = definitionOf('halden.four-unit', 'norway.summer-night-low', 'frequency.nordic-2025')
@@ -28,7 +35,8 @@ test('every alarm that a grid can raise has a name of one part, and no two have 
 })
 
 test('each alarm is a component in the list, and is acknowledged, shelved and brought back from a role', async () => {
-  const one = await running('engineering-grid'), { act, at, look, from } = one, g = '/engineering', list = `${g}/alarms`, before = await alarmsIn(one, g)
+  const one = await start(atThePeak(definitions, 'engineering-grid'), 'engineering-grid'); await one.act('/', 'set', { session: { speed: 1 } })
+  const { act, at, look, from } = one, g = '/engineering', list = `${g}/alarms`, before = await alarmsIn(one, g)
   const [first, second] = Object.keys(before).filter(name => /-(high|overload|above-emergency)$/.test(name)) as [string, string], count = Object.keys(before).length
   expect(before[first]).toMatchObject({ of: expect.stringMatching(/^grid\/alarm#/), variables: { standing: true, acknowledged: false, times: 1, why: expect.stringMatching(/[^.]\.$/) } })
   expect(await saysOf(one, `${list}/${first}`)).toMatchObject({ label: expect.stringContaining(': '), about: expect.stringMatching(/^\.\.\/lines\//) })

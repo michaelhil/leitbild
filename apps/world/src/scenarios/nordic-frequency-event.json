@@ -1,9 +1,9 @@
 {
   "form": "definition/1",
   "name": "nordic-frequency-event",
-  "means": "A winter weekday morning at the reference peak hour (2026-01-12 08:00): Norway serves about 24 GW and exports about 2.2 GW net over its interconnectors, and the rest of the Nordic synchronous area runs at winter-peak kinetic energy. A few 132 kV lines already run above their ratings and hold overload alarms. Two minutes in, Norway's largest hydropower station trips while generating about 1,080 MW. The rest of the Nordic area takes part as a synchronous equivalent with its own inertia and reserves behind the real ties to Sweden and Finland. Inertia limits the rate of fall, FCR-N and FCR-D arrest it well above the 48.8 Hz first stage of under-frequency load shedding, and aFRR and then mFRR bring the frequency back to 50 Hz within about twenty minutes. Branch flows and bus voltages come from an AC load flow of the energised island. Nothing else changes the grid: there are no weather-driven faults.",
+  "means": "A winter night: Norway takes about 20 GW and exports about 2.1 GW net over its interconnectors, and the rest of the Nordic synchronous area runs at winter-peak kinetic energy. No line runs above its rating, and no alarm stands at the start. Two minutes in, Norway's largest hydropower station trips while generating about 1,100 MW. The rest of the Nordic area takes part as a synchronous equivalent with its own inertia and reserves behind the real ties to Sweden and Finland. Inertia limits the rate of fall, FCR-N and FCR-D arrest it well above the 48.8 Hz first stage of under-frequency load shedding, and aFRR and then mFRR bring the frequency back to 50 Hz within about a quarter of an hour. Branch flows and bus voltages come from an AC load flow of the energised island. Nothing else changes the grid: there are no weather-driven faults.",
   "at": { "lon": 8.2, "lat": 60.4, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T01:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Nordic frequency event · A power station trips" },
     "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Power grid"] },

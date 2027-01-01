@@ -25,6 +25,11 @@ export const sooner = (definitions: Definitions, scenario: string): Definitions 
   const contains = Object.fromEntries(Object.entries(moments.contains ?? {}).map(([name, moment]) => [name, moment && Number(moment.parameters?.time) > 0 ? { ...moment, parameters: { ...moment.parameters, time: 10 } } : moment]))
   return { ...one, contains: { ...one.contains, moments: { ...moments, contains } } }
 } })
+/** The same definitions, with a scenario that begins at the hour of the highest demand: some lines then carry more than they may, and alarms stand. */
+export const atThePeak = (definitions: Definitions, scenario: string): Definitions => ({ ...definitions, read: async name => {
+  const one = await definitions.read(name)
+  return one?.name.split('#')[0] === scenario ? { ...one, session: { ...one.session, date: '2026-01-12T07:00:00.000Z' } } : one
+} })
 type Definitions = Awaited<ReturnType<typeof onDisk>>['definitions']
 export const start = async (definitions: Definitions, scenario: string, code = CODE) => {
   const { answer, session } = await startSession({ definitions, code, name: 'one', by: 'person one', scenario })
