@@ -10,13 +10,13 @@
   import Wordmark from './Wordmark.svelte'
   import { openAssistantConversation } from './assistant-handoff.ts'
   import { errorDiagnostic, plainError } from './error-text.ts'
-  import { cardLimits, frontHere, linkWords } from './front-lead.ts'
+  import { frontHere, guideOf, linkWords } from './front-lead.ts'
   import {
     ANSWER_TIME_TEXT, askProgress, guideHandoffRequest, INITIAL_ASK_PROGRESS, questionError, questionText,
     type AskProgress, type GuideQuestion,
   } from './guide-ask.ts'
   import {
-    chapterEyebrow, GUIDE_MAP_CREDIT, GUIDE_PAGE_IDS, GUIDE_PAGES, guideCard, guideWikiHref, QUESTION_MAX_LENGTH,
+    chapterEyebrow, GUIDE_MAP_CREDIT, GUIDE_PAGE_IDS, guideCard, guideWikiHref, QUESTION_MAX_LENGTH,
     type GuideCard, type GuidePageId, type GuideShotId,
   } from './guide-content.ts'
   import { GUIDE_DIAGRAMS, GUIDE_SHOTS, guideShotSrcset } from './guide-images.ts'
@@ -51,9 +51,10 @@
   let chapterHeading = $state<HTMLElement | null>(null)
   let index = $state(0)
   const view = $derived(pagerView(ids, index))
-  const current = $derived(GUIDE_PAGES[index]!)
-  const previousTitle = $derived(view.isFirst ? null : GUIDE_PAGES[index - 1]!.title)
-  const nextTitle = $derived(view.isLast ? null : GUIDE_PAGES[index + 1]!.title)
+  const pages = guideOf(frontHere())
+  const current = $derived(pages[index]!)
+  const previousTitle = $derived(view.isFirst ? null : pages[index - 1]!.title)
+  const nextTitle = $derived(view.isLast ? null : pages[index + 1]!.title)
 
   // In-memory for this opening only: the last chapter viewed, for "Asked from".
   let lastChapterTitle: string | null = null
@@ -83,7 +84,7 @@
   const show = async (target: number, cardId: string | null, focus: 'none' | 'heading' | 'card'): Promise<void> => {
     index = target
     contentsOpen = false
-    const shown = GUIDE_PAGES[target]!
+    const shown = pages[target]!
     if (shown.kind === 'chapter') lastChapterTitle = shown.title
     await tick()
     region?.scrollTo({ top: 0 })
@@ -217,7 +218,7 @@
   }
 
   const askChip = (index: number): void => {
-    const askPage = GUIDE_PAGES.at(-1)!
+    const askPage = pages.at(-1)!
     if (askPage.kind !== 'ask') return
     void ask({ kind: 'suggestion', prompt: askPage.prompts[index]! })
   }
@@ -288,7 +289,6 @@
 {/snippet}
 
 {#snippet cardView(item: GuideCard)}
-  {@const limits = cardLimits(frontHere(), item)}
   <article class="card" aria-labelledby={cardHeadingId(item.id)}>
     {#if item.media?.kind === 'shot'}
       {@render shotMedia(item, item.media.shot, item.media.alt)}
@@ -304,7 +304,7 @@
         </ul>
       {/if}
       {#if item.why}<p class="line"><strong>Why it matters:</strong> {item.why}</p>{/if}
-      {#if limits}<p class="line"><strong>Limits:</strong> {limits}</p>{/if}
+      {#if item.limits}<p class="line"><strong>Limits:</strong> {item.limits}</p>{/if}
       {#if item.action || item.wiki.length > 0}
         <div class="actions">
           {#if item.action?.kind === 'demo'}
@@ -392,7 +392,7 @@
         <span class="visually-hidden">Contents: </span><span class="contents-label">{view.position} · {current.title}</span><Icon name="down" size={16} />
       </button>
       <ul class="contents-list" id="guide-contents-list" hidden={!contentsOpen}>
-        {#each GUIDE_PAGES as item, position (item.id)}
+        {#each pages as item, position (item.id)}
           <li><button type="button" aria-current={position === index ? 'page' : undefined} onclick={() => { go(position); contentsOpen = false }}>{position + 1}. {item.title}</button></li>
         {/each}
       </ul>
@@ -412,7 +412,7 @@
   <div class="guide">
     <nav class="rail" aria-label="Guide contents">
       <ol>
-        {#each GUIDE_PAGES as item, position (item.id)}
+        {#each pages as item, position (item.id)}
           <li>
             <button class="rail-item" type="button" aria-current={position === index ? 'page' : undefined} onclick={() => go(position)}>
               <span class="number" aria-hidden="true">{#if item.kind === 'ask'}<Icon name="ai" size={14} />{:else}{position + 1}{/if}</span>
