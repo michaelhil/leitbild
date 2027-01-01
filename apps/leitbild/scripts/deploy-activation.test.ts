@@ -19,6 +19,10 @@ install() {
 }
 sha256sum() { cat >/dev/null; test "$FAULT" != checksum; }
 sleep() { :; }
+sudo() {
+  printf 'as %s\\n' "$*" >> "$FIXTURE/commands"
+  if test "$FAULT" = limits; then echo '"lines" is 0, and a limit is a number above 0' >&2; return 1; fi
+}
 find() { if test "$FAULT" = retention; then return 41; else command find "$@"; fi; }
 mv() {
   if test "$1" = -Tf; then
@@ -358,6 +362,22 @@ for (const fault of ['success', 'sessions-health']) {
     } finally { await f.dispose() }
   })
 }
+
+test('limits that do not hold in the new release stop it while all still runs as before', async () => {
+  const f = await fixture('limits')
+  try {
+    await f.put(`systemd/${sessions}`, `previous ${sessions}\n`)
+    await f.put(`state/${sessions}.active`, 'active\n')
+    const result = await f.run(), commands = await readFile(join(f.root, 'commands'), 'utf8')
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('"lines" is 0')
+    expect(result.stderr).toContain('Nothing was changed')
+    expect(result.stderr).not.toContain('restoring previous activation')
+    expect(commands).toContain(`as -u leitbild ${f.root}/deploy/runtime/bun run src/session-server/check-limits.ts ${f.root}/state-data/sessions`)
+    expect(commands).not.toMatch(/^(restart|stop|daemon-reload|reload) /m)
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+  } finally { await f.dispose() }
+})
 
 for (const fault of ['rollback-file', 'rollback-service', 'rollback-caddy']) {
   test(`reports original failure and incomplete rollback: ${fault}`, async () => {

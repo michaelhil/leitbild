@@ -61,6 +61,13 @@ else
   systemctl reload caddy.service
 fi`
 
+/** The server of the sessions does not start with a wrong `limits.json`. So the new release reads it first, as the user that server runs as, while
+ *  all still runs as before. */
+const limitsHold = (): string => `if test "$with_sessions" -eq 1 && ! ( cd "$release_dir/apps/world" && sudo -u ${SERVICE_USER} ${BUN_BIN} run src/session-server/check-limits.ts ${STATE_ROOT}/sessions < /dev/null ); then
+  echo "The limits set in ${STATE_ROOT}/sessions/limits.json do not hold in this release, as said above. Nothing was changed" >&2
+  exit 1
+fi`
+
 /** As a visitor: let in by the Host, one message to the server of the sessions, which needs one pair of keys; and, only where
  *  the Host is told that AIs may be asked in, which AIs there are. */
 const sessionsAnswer = (): string => `if test "$with_sessions" -eq 1; then
@@ -199,6 +206,7 @@ if test ${install ? '1' : '0'} -eq 1; then
     esac
   done
 fi
+${limitsHold()}
 activation_started=1
 if test ${install ? '1' : '0'} -eq 1; then
   install_changed=1

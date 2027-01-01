@@ -78,6 +78,15 @@ that reason, and a session that opens on a later day. So a person does it in thi
 
 Limits set in `limits.json` do not hold in the older release either: a session that was to rest for longer than seven days is deleted there after seven.
 
+Release 26 (`0439c11bc`) and those before it do not start the server of the sessions while `limits.json` holds one of these names, which came later:
+`components`, `far in`, `lines`, `speed`, `text`, `request`, `answer`, `carried`, `requests`, `requests in`, `memory`, `engineHasToBegin`, `engineHas`,
+`answerTakes`, `waitsForRoom`, `enginesRequest`, `listed`. Before going back to one of them, keep a copy of the file and take these names out of it.
+
+A release reads `limits.json` with its own program before anything stops, and ends there, with nothing changed, where the file does not hold in it.
+To read it yourself after a change, on the server and before the restart that makes it hold:
+`cd /opt/leitbild/current/apps/world && sudo -u leitbild /opt/leitbild/runtime/bun run src/session-server/check-limits.ts /var/lib/leitbild/sessions`.
+`memory` is compared with the `MemoryMax` of the unit that is installed at that moment: where both are to go up, the unit goes first.
+
 To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the service, remove its unit file and
 `sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data stays in `/var/lib/leitbild/sessions`.
 
