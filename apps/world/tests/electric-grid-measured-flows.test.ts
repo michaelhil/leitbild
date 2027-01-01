@@ -7,7 +7,7 @@ import { gridLoadProfiles } from '../src/engines/grid/laws/definitions.ts'
 import { compileGridModelV2 } from '../src/engines/grid/laws/models/compile-v2.ts'
 import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
 import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/engines/grid/laws/schemas/grid-operating-point.ts'
-import { solveOperatingPointFlow } from '../src/plugins/electric-grid/model-build/operating-point-flow.ts'
+import { solveOperatingPointFlow } from '../src/grid-workshop/model-build/operating-point-flow.ts'
 
 // Realism gate: the Norway model's AC load flow at each Operating Point against what was measured in
 // that hour (tests/fixtures/electric-grid/norway-measured-exchange.json: Svenska kraftnät, Energy-Charts

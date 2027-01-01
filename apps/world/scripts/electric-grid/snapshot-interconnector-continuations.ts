@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildFileSchemas, sidecarManifestSchema } from '../../src/plugins/electric-grid/model-build/inputs.ts'
+import { buildFileSchemas, sidecarManifestSchema } from '../../src/grid-workshop/model-build/inputs.ts'
 import {
   continuationQuery,
   continuationSnapshotSchema,
@@ -22,10 +22,10 @@ import {
   continueInterconnectors,
   overpassEndpoint,
   type ContinuationSnapshot,
-} from '../../src/plugins/electric-grid/model-build/interconnector-continuations.ts'
-import { jsonLines } from '../../src/plugins/electric-grid/model-build/json-lines.ts'
-import { norwayContinuationSeeds } from '../../src/plugins/electric-grid/model-build/norway-model.ts'
-import { readSidecarFeatures } from '../../src/plugins/electric-grid/model-build/sidecar-features.ts'
+} from '../../src/grid-workshop/model-build/interconnector-continuations.ts'
+import { jsonLines } from '../../src/grid-workshop/model-build/json-lines.ts'
+import { norwayContinuationSeeds } from '../../src/grid-workshop/model-build/norway-model.ts'
+import { readSidecarFeatures } from '../../src/grid-workshop/model-build/sidecar-features.ts'
 
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
 

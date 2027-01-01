@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { electricGridPlugin } from '../src/plugins/electric-grid/plugin.ts'
-import { gridNorwayDatasetId } from '../src/plugins/electric-grid/datasets/grid-norway.ts'
+import { gridNorwayDatasetId } from '../src/grid-workshop/datasets/grid-norway.ts'
 import { electricGridReferenceDatasetBuilders } from '../src/plugins/electric-grid/reference-datasets.ts'
 import {
   collectRegisteredDatasets,

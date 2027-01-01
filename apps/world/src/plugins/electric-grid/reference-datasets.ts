@@ -1,6 +1,6 @@
 import type { PluginReferenceDatasetBuilder } from '../../core/plugins/protocol.ts'
-import { createGridNorwayDataset, gridNorwayDatasetId } from './datasets/grid-norway.ts'
-import type { OsmPbfPin } from './sources/osm-pbf-power.ts'
+import { createGridNorwayDataset, gridNorwayDatasetId } from '../../grid-workshop/datasets/grid-norway.ts'
+import type { OsmPbfPin } from '../../grid-workshop/sources/osm-pbf-power.ts'
 
 type Env = Readonly<Record<string, string | undefined>>
 

@@ -18,9 +18,9 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { auditGridTopology } from '../../src/plugins/electric-grid/audit/grid-audit.ts'
-import { referenceGeometryFromSidecar } from '../../src/plugins/electric-grid/audit/audit-inputs.ts'
-import { auditGraphFromGridModelV2 } from '../../src/plugins/electric-grid/audit/v2-adapter.ts'
+import { auditGridTopology } from '../../src/grid-workshop/audit/grid-audit.ts'
+import { referenceGeometryFromSidecar } from '../../src/grid-workshop/audit/audit-inputs.ts'
+import { auditGraphFromGridModelV2 } from '../../src/grid-workshop/audit/v2-adapter.ts'
 import {
   biddingZoneSnapshotSchema,
   buildFileSchemas,
@@ -35,10 +35,10 @@ import {
   windSnapshotSchema,
   type BuildFile,
   type NorwayModelBuildInputs,
-} from '../../src/plugins/electric-grid/model-build/inputs.ts'
-import { jsonLines } from '../../src/plugins/electric-grid/model-build/json-lines.ts'
-import { buildNorwayGridModel } from '../../src/plugins/electric-grid/model-build/norway-model.ts'
-import { gridGoldenSchema } from '../../src/plugins/electric-grid/schemas/grid-golden.ts'
+} from '../../src/grid-workshop/model-build/inputs.ts'
+import { jsonLines } from '../../src/grid-workshop/model-build/json-lines.ts'
+import { buildNorwayGridModel } from '../../src/grid-workshop/model-build/norway-model.ts'
+import { gridGoldenSchema } from '../../src/grid-workshop/schemas/grid-golden.ts'
 import type { z } from 'zod'
 
 const modelsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/engines/grid/laws/models')

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { gridCurationCollectionSchema } from '../src/plugins/electric-grid/schemas/grid-curation.ts'
+import { gridCurationCollectionSchema } from '../src/grid-workshop/schemas/grid-curation.ts'
 import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
 import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/engines/grid/laws/schemas/grid-operating-point.ts'
 

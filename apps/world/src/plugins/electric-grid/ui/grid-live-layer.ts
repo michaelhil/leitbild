@@ -19,7 +19,7 @@ import {
   type GridMapGeometryResult,
   type GridMapStateResult,
 } from '../queries/map-schemas.ts'
-import { gridMapPalette } from './grid-map-palette.ts'
+import { gridMapPalette } from '../../../grid-workshop/datasets/grid-map-palette.ts'
 import { GRID_ATTENTION_LOADING_PERCENT, type GridLoadingBands } from '../loading-bands.ts'
 import { gridNorwayStyle } from './grid-norway-style.ts'
 

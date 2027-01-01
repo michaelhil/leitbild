@@ -5,7 +5,7 @@ import { gridOpenBranchCommandKind } from '../src/engines/grid/laws/commands/bra
 import { gridTripGeneratorCommandKind } from '../src/engines/grid/laws/commands/generator.ts'
 import { gridShedLoadCommandKind } from '../src/engines/grid/laws/commands/load.ts'
 import { gridDefinitionSchema } from '../src/engines/grid/laws/config.ts'
-import { haversineKm } from '../src/plugins/electric-grid/model-build/geo.ts'
+import { haversineKm } from '../src/grid-workshop/model-build/geo.ts'
 import { norwayGridModelRef, nordicFrequencyAutomationRef } from '../src/engines/grid/laws/definition-refs.ts'
 import { compileGridDefinition } from '../src/engines/grid/laws/definitions.ts'
 import type { GridModelDefinition } from '../src/engines/grid/laws/grid-model.ts'

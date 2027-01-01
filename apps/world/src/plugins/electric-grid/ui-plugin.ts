@@ -6,7 +6,7 @@ import { asDatasetId } from '../../reference-data/types.ts'
 import { electricGridPluginId, parseElectricGridObjectData } from '../../engines/grid/laws/model.ts'
 import { electricGridRuntimeId } from './sim/constants.ts'
 import { gridLiveLayerGroupId, gridLiveMapLayer, gridLiveStateLegend, gridOverviewPanelId } from './ui/grid-live-layer.ts'
-import { gridGenerationColor, gridVoltageLegend, neutralSwatchColor } from './ui/grid-map-palette.ts'
+import { gridGenerationColor, gridVoltageLegend, neutralSwatchColor } from '../../grid-workshop/datasets/grid-map-palette.ts'
 import { gridNorwayStyle } from './ui/grid-norway-style.ts'
 
 const mw = (value: number): string => `${Math.round(value).toLocaleString()} MW`

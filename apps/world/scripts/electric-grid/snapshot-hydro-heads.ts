@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { parseArgs } from 'node:util'
-import { fetchNveHydroHeads, nveHydroHeadsSourceId } from '../../src/plugins/electric-grid/sources/nve-hydro-heads.ts'
-import { defaultFetchContext } from '../../src/plugins/electric-grid/sources/registry-fetch.ts'
+import { fetchNveHydroHeads, nveHydroHeadsSourceId } from '../../src/grid-workshop/sources/nve-hydro-heads.ts'
+import { defaultFetchContext } from '../../src/grid-workshop/sources/registry-fetch.ts'
 import { compactDate, createWriter } from './snapshot-registries.ts'
 
 // Fetches NVE's hydropower plants in operation and writes the raw response to
