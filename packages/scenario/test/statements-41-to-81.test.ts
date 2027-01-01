@@ -1,6 +1,6 @@
 // The model, statement by statement: 41 to 81, role and session. The number of a statement begins the title of its test.
 import { expect, test } from 'bun:test'
-import { type Data, type Done, type Has, type Named, type Use, checkDefinition, definitionsInMemory } from '../src/index.ts'
+import { type Data, type Done, type Has, type Limits, type Named, type Use, checkDefinition, definitionsInMemory } from '../src/index.ts'
 import { ADA, BUS, ONE, PUMP, TWO, atDesk, begin, code, definition, done, from, handOf, refused, scenario, town } from './town.ts'
 
 const means = 'm', role = (says: object, name = 'a/desk'): object => definition(name, means, { role: { for: ['person', 'ai'], ...says } })
@@ -468,4 +468,26 @@ test('80, 81: end is requested by a person who is in charge; what it kept for it
   const its = await begin('site/town', [], { by: ADAS, may: agent => ({ word: agent === ONE ? 'in charge' : 'change', roles: [] }) })
   refused(await its.session.request(ADAS, { component: '/', action: 'end' }), 'role', 'Only a person who is in charge')
   done(await its.session.request(ONE, { component: '/', action: 'end' }))
+})
+test('68: a limit that whoever runs the server lowers holds in a session that goes on, and the session is not refused for it', async () => {
+  const { session, port, to } = await atDesk('a/one', [scenario('a/one', { street: { of: 'road/street' } }, { session: { speed: 20, limits: { lines: 400, speed: 30 } } })])
+  await to('keep', '/', { as: 'session/try-1/mine', means: 'm' })
+  await session.rest()
+  const limits = { lines: 50, speed: 5, components: 14 }, again = await begin('session/try-1', [], { definitions: port, limits }), one = handOf(again.session)
+  expect((await one.seen('/')).session).toMatchObject({ speed: 5, 'runs at': 5, limits })
+  // What is said anew is held to what holds now, and only that.
+  await one.to('set', '/', { session: { speed: 4 } })
+  refused(await one.tryTo('set', '/', { session: { limits: { lines: 60 } } }), 'limit', 'holds 50 at most')
+  // Its own says 20, and goes as fast as it may now.
+  await one.to('set', '/', { of: 'session/try-1/mine' })
+  expect((await one.seen('/')).session).toMatchObject({ speed: 5, 'runs at': 5, limits })
+  // What is kept now starts here, and says no more than what holds now.
+  await one.to('keep', '/', { as: 'agent/one/now', means: 'm' })
+  const fresh = (limits: Limits) => atDesk('agent/one/now', [], { definitions: port, limits, name: 'try-2' })
+  expect((await (await fresh(limits)).seen('/')).session?.limits).toEqual(limits)
+  expect((await (await fresh({})).seen('/')).session?.limits).toEqual({ lines: 50, speed: 5 })
+  // One that is switched off is not there, and the scenario's own holds.
+  await again.session.rest()
+  expect((await handOf((await begin('session/try-1', [], { definitions: port, limits: {} })).session).seen('/')).session?.limits).toEqual({ lines: 400, speed: 30 })
+  refused((await begin('a/one', [], { definitions: port, limits })).answer, 'limit', 'less and never more')
 })

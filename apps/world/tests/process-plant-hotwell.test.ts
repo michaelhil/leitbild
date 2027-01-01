@@ -9,9 +9,9 @@ import {
   type CompiledProcessPlant,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { valvePositionController } from '../src/plugins/process-plant/graph/valve-controller.ts'
-import { parameterNumber } from '../src/plugins/process-plant/runtime/component-helpers.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { valvePositionController } from '../src/engines/plant/laws/graph/valve-controller.ts'
+import { parameterNumber } from '../src/engines/plant/laws/runtime/component-helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

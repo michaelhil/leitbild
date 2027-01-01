@@ -1,7 +1,7 @@
 import type { SignalId, SceneId } from '../../../core/model/index.ts'
 import { nowIso } from '../../../core/model/index.ts'
 import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
-import { proposalEvent, type ProposalTransition } from '../operations/proposals.ts'
+import { proposalEvent, type ProposalTransition } from '../../../engines/plant/laws/operations/proposals.ts'
 import { processPlantSimAdapterId, processPlantSimRuntimeId } from './constants.ts'
 
 // Each change to a proposal is a durable scene event, as the I&C's alarm and

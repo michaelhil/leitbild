@@ -1,7 +1,7 @@
 import type { OperationalObject } from '../../../../../core/model/index.ts'
 import { procedureIdSchema, type ProcedureId } from '../../../../../core/model/procedures.ts'
-import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection } from '../../../model.ts'
-import { safetyFunctionStatusWords } from '../../../safety-functions.ts'
+import { processPlantUnitPluginDataSchema, type ProcessPlantUnitProjection } from '../../../../../engines/plant/laws/model.ts'
+import { safetyFunctionStatusWords } from '../../../../../engines/plant/laws/safety-functions.ts'
 
 // What the Plant's tools in the display window read from the unit's
 // projection, which the page holds already: whether its runtime has started,

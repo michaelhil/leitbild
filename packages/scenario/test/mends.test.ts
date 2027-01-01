@@ -414,3 +414,38 @@ test('8, 20: a definition that is of itself in a circle is refused, with numbers
   // It is entered from outside, and written anew: the newest of each is of the newest of the other.
   refused((await begin('a/in', [of('a/in', 'a/one'), of('a/one', 'site/town'), of('a/two', 'a/one'), of('a/one', 'a/two')])).answer, 'name', 'is of itself')
 })
+test('what an engine requests is held to what a message is: else it is a line of the engine that can be read, and the engine hears why', async () => {
+  const heard: unknown[] = [], slips = [{ component: '/amb', action: 'Start' }, { component: '/amb.along', action: 'start' }, { component: '/amb', action: 'set', with: { paramters: {} } }]
+  const wants: EngineCode = () => ({ compute: (to, read) => {
+    heard.push(...read.requested.filter(one => !one.done).map(one => [one.action, one.why]))
+    return { requests: read.roles.length === 0 ? [{ component: '/hand', action: 'take' }] : to === 2 ? slips.map(one => ({ from: '/hand', ...one })) as never : [] }
+  } })
+  const { session, look, port } = await atDesk('a/one', [deskOf({ sees: ['.'], requests: ['.'], changes: ['.'] }), definition('a/wants', means, { engine: { code: 'wants', moves: [] } }),
+    scenario('a/one', { street: { of: 'road/street' }, amb: { of: 'road/ambulance' }, wants: { of: 'a/wants' }, hand: { of: 'a/desk' } })], { code: { ...code, wants } })
+  await session.pass(4)
+  expect(heard).toEqual(slips.map(({ action }) => [action, expect.stringContaining('is not understood')]))
+  expect((await look('/wants')).written).toMatchObject(slips.map(one => ({ component: '/wants', action: 'request', with: one, answer: { done: false, because: 'message' } })))
+  expect((await look('/amb')).written ?? []).toEqual([])
+  // It rests, what was written can be read, and it goes on.
+  await session.rest()
+  expect(checkDefinition(await port.read('session/try-1')).faults).toBeUndefined()
+  done((await begin('session/try-1', [], { definitions: port, code: { ...code, wants } })).answer)
+})
+test('76, 78: nothing is of a session as it rests', async () => {
+  const { session, tryTo, to } = await atDesk()
+  await session.write()
+  for (const of of ['session/try-1', 'session/try-1#1']) {
+    refused(await tryTo('set', '/', { of }), 'name', 'as it rests')
+    refused(await tryTo('take in', '/', { name: 'again', of }), 'name', 'as it rests')
+  }
+  await session.rest()
+  expect((await to('start', '/amb')).done).toBe(true)
+})
+test('37, 78: an engine that did not start when the session went on is tried again the next time', async () => {
+  const { session, port } = await atDesk()
+  await session.pass(2), await session.rest()
+  const late = { ...code, street: () => ({ done: false as const, why: 'it was late' }) }, first = await begin('session/try-1', [], { definitions: port, code: late })
+  expect(first.session.goesOn).toBe(false)
+  await first.session.write(), await first.session.rest()
+  expect((await begin('session/try-1', [], { definitions: port })).session.goesOn).toBe(true)
+})

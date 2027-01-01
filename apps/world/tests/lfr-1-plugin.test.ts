@@ -30,10 +30,10 @@ import { onceAndTicking, playInWorld, runScene } from './fixtures/lfr-1-scene.ts
 // The plant's files lie in two folders until the removal day: its laws with the engine that computes them, the old page with the plugin.
 const pluginDirectories = [join(import.meta.dir, '../src/engines/lead-plant/laws'), join(import.meta.dir, '../src/plugins/lfr-1')]
 
-test('only the two kit files import from the process-plant plugin, one for each side, and nothing imports from LD-01', async () => {
+test('only the two kit files import from the process-plant plugin or the laws of its engine, one for each side, and nothing imports from LD-01', async () => {
   const importing: string[] = []
   for (const pluginDirectory of pluginDirectories) for await (const file of new Bun.Glob('**/*.{ts,svelte}').scan(pluginDirectory)) {
-    if (/['"][^'"\n]*(?:process-plant|ld01)\//u.test(await readFile(join(pluginDirectory, file), 'utf8'))) importing.push(file)
+    if (/['"][^'"\n]*(?:(?:process-plant|ld01)|\/plant\/laws)\//u.test(await readFile(join(pluginDirectory, file), 'utf8'))) importing.push(file)
   }
   expect(importing.map(file => file.replaceAll('\\', '/')).sort()).toEqual(['plant-kit.ts', 'ui/window-kit.ts'])
 })

@@ -2,18 +2,18 @@
 
 import { type Changed, type Did, type Doing, change, engineName, isRefused } from './change.ts'
 import type { InCopy } from './copy.ts'
-import { type Data, type Named, same, saidOf, tidy } from './data.ts'
+import { type Data, type Fault, type Named, asHeld, inOneText, isData, same, saidOf, tidy } from './data.ts'
 import { type Requested, isRefusal } from './engine.ts'
 import { byName, carriesAll, letStand, round, running } from './engines.ts'
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
 import { carryOutBy, heldNow, leversOf, ordered, standing } from './hold.ts'
-import { type CarriedOut, type Hold, type Inside, comes, letsOthers, whenLeft } from './inside.ts'
+import { type CarriedOut, type Heard, type Hold, type Inside, comes, letsOthers, whenLeft } from './inside.ts'
 import { kept, newerStands, shownNow } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
-import { addLine, keptOfRefused, lastLine } from './lines.ts'
+import { addLine, cutLogs, holdLine, keptOfRefused, lastLine, next } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
-import type { Keep, Leave, TakeIn } from './messages.ts'
+import { type Keep, type Leave, type TakeIn, checkMessage } from './messages.ts'
 import { isIn, readAgent, scenarioOf } from './names.ts'
 import { forEngine, nearIn, through } from './near.ts'
 import { endRequest, keyOf } from './open.ts'
@@ -38,6 +38,17 @@ type Hand = { readonly key: string; readonly before: Hold | undefined }
 const isSame = (on: Inside, line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
   && (same(line.with ?? {}, sent.with ?? {}) || line.answer?.done === false && same(line.with, keptOfRefused(on, sent.with))) && line.tried === sent.tried
 
+/** A request of an engine that no message could say. Nothing of it is carried out. Its line is of the engine itself, with what it requested as data, so that it can be
+ *  read again; the engine hears of it under what it requested, as of any other: a moment then says that it was not done. */
+const notUnderstood = (on: Inside, by: string, sent: Request, faults: readonly Fault[]): Answer => {
+  const answer = no('message', `What ${by} requested is not understood: ${inOneText(faults)}.`, 'Mend the component that says what is to be requested.'), said = asHeld(sent)
+  if (tooManyLines(on) !== undefined) return answer
+  const line = tidy<Line>({ n: next(on), time: on.time, component: by.slice('engine '.length), by, from: undefined, action: 'request',
+    with: isData(said) ? keptOfRefused(on, said as Named<Data>) : {}, answer, 'written at': on.given.stamps?.now() })
+  holdLine(on, line), cutLogs(on)
+  if (sent.tried !== true) on.heard.push(tidy<Heard>({ n: line.n, action: sent.action, done: false, component: sent.component, from: sent.from, refused: { by, why: answer.why }, with: sent.with ?? {} }))
+  return answer
+}
 /** Carries out one request, and writes it down with its answer. A request with a name is carried out once (104). */
 export const carry = async (on: Inside, who: Who, sent: Request, isEngine = false): Promise<Answer> => {
   comes(on, sent.from, who.agent)
@@ -49,6 +60,9 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   }
   const isEnd = sent.action === 'end' && isInCharge(on, who.agent), over = isEnd ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on, sent.action)
   if (over !== undefined) return over
+  // What an engine requests came by no message, and is held to the same: else its line would be one that nobody can read again.
+  const faults = isEngine ? checkMessage(asHeld({ do: 'request', session: on.name, ...sent })).faults : undefined
+  if (faults !== undefined) return notUnderstood(on, who.agent, sent, faults)
   const time = on.time, isFull = tooManyLines(on) !== undefined, done = await carried(on, who, sent)
   // Past the limit only what was done is written down: else somebody with no role fills with refusals what is left for keeping and leaving.
   if (isFull && (!done.answer.done || sent.tried === true)) return done.answer

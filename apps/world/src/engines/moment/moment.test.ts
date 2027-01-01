@@ -245,3 +245,16 @@ test('a time that is not ahead is refused in a sentence, and so are both a time 
   for (const sent of [{ time: 60 }, { by: 0 }, {}, { time: 90, by: 30 }]) expect(await ask('go on to', sent)).toMatchObject({ done: false, because: 'engine' })
   expect([await look('/'), await goal()]).toMatchObject([{ time: 60, seen: { session: { speed: 0 } } }, null])
 })
+
+const SLIPS: readonly (readonly [Said, string])[] = [
+  [{ component: '../unit', action: 'Open' }, 'offers: open, close'], [{ component: '../unit.powered', action: 'open' }, 'write the component alone'],
+  [{ component: '../unit', action: 'set', with: { paramters: {} } }, 'the name "paramters" is not known'], [{ component: '/', action: 'take in', with: { name: 'Hall Fire', of: 'try/part' } }, 'is not a name of one part'],
+]
+test('a slip in what a moment requests is refused where it is written, with what is right', async () => {
+  const { act } = await start({ unit: part, ...moments({ late: at(9, { say: 'late' }) }) })
+  for (const [slip, why] of SLIPS) {
+    expect(await act('/moments/late', 'set', { parameters: slip } as never)).toMatchObject({ done: false, because: 'engine', why: expect.stringContaining(why) })
+    expect(await act('/moments', 'take in', { name: 'more', of: 'tools/moment', parameters: { time: 5, ...slip } } as never)).toMatchObject({ done: false })
+  }
+  expect(await act('/moments', 'set', { parameters: { role: 'desk.at' } })).toMatchObject({ done: false })
+})

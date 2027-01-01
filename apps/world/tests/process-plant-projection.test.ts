@@ -11,9 +11,9 @@ import {
   type CompiledProcessPlant,
   type ProcessPlantIcLifecycleState,
 } from '../src/plugins/process-plant/index.ts'
-import { formatQuantity } from '../src/plugins/process-plant/quantity-text.ts'
+import { formatQuantity } from '../src/engines/plant/laws/quantity-text.ts'
 import { processPlantPresentation } from '../src/plugins/process-plant/presentation.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { objectIdSchema, pluginIdSchema } from '../src/core/model/index.ts'
-import { processPlantIdForObject } from '../src/plugins/process-plant/model.ts'
+import { processPlantIdForObject } from '../src/engines/plant/laws/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

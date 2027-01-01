@@ -8,8 +8,8 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { headerPressureBalance } from '../src/plugins/process-plant/runtime/behaviors/junction/header-pressure-balance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { headerPressureBalance } from '../src/engines/plant/laws/runtime/behaviors/junction/header-pressure-balance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

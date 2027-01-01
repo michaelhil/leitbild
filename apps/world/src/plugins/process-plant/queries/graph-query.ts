@@ -3,13 +3,13 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { idSchema, matchesLiteralSearch, objectIdSchema, type ObjectId, type OperationalObject } from '../../../core/model/index.ts'
 import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
-import type { CompiledPlantGraph, ComponentId } from '../graph/index.ts'
-import { plantGraphToMermaid } from '../graph/index.ts'
-import { processPlantComponentBehaviorSourcePathByKind } from '../runtime/behaviors/index.ts'
-import { principalCircuits, plantCarriers, plantLoops } from '../equipment/circuits.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
+import type { CompiledPlantGraph, ComponentId } from '../../../engines/plant/laws/graph/index.ts'
+import { plantGraphToMermaid } from '../../../engines/plant/laws/graph/index.ts'
+import { processPlantComponentBehaviorSourcePathByKind } from '../../../engines/plant/laws/runtime/behaviors/index.ts'
+import { principalCircuits, plantCarriers, plantLoops } from '../../../engines/plant/laws/equipment/circuits.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
 import { rejectCapabilityInput } from '../../../simulation/capability-rejection.ts'
-import { capabilityTargetNotFound, requirePlant, processPlantSearchPaginationShape, paginateProcessPlantSearch } from './common.ts'
+import { capabilityTargetNotFound, requirePlant, processPlantSearchPaginationShape, paginateProcessPlantSearch } from '../../../engines/plant/laws/queries/common.ts'
 import { graphReadQuerySchema, graphReadView } from './graph-read.ts'
 
 const artifactIdentityShape = {
@@ -63,14 +63,14 @@ interface ArtifactSourceFileView {
 // Public artifact references use repository-relative paths, the same identity
 // as product source inspection. The behavior registry is World-local only.
 const sourceRoot = new URL('../../../../../..', import.meta.url)
-const processPlantSourceRoot = new URL('apps/world/src/plugins/process-plant/', sourceRoot)
+const plantLawsRoot = new URL('apps/world/src/engines/plant/laws/', sourceRoot)
 const componentSourceCache = new Map<string, string>()
 const componentSourceImportCache = new Map<string, ReadonlyArray<ComponentSourceImportView>>()
 
 const sourceUrlFor = (sourcePath: string): URL => {
   const url = new URL(sourcePath, sourceRoot)
-  if (!url.href.startsWith(processPlantSourceRoot.href)) {
-    throw new Error(`process plant source path leaves the plugin boundary: ${sourcePath}`)
+  if (!url.href.startsWith(plantLawsRoot.href)) {
+    throw new Error(`process plant source path leaves the folder of the laws: ${sourcePath}`)
   }
   return url
 }
@@ -87,7 +87,7 @@ const importDeclarationPattern = /(?:^|\n)\s*import\s+([\s\S]*?)\s+from\s+['"]([
 const identifierCharacters = /^[A-Za-z_$][A-Za-z0-9_$]*$/
 
 const relativeSourcePathFor = (url: URL): string | null => {
-  if (!url.href.startsWith(processPlantSourceRoot.href)) return null
+  if (!url.href.startsWith(plantLawsRoot.href)) return null
   return decodeURIComponent(url.href.slice(sourceRoot.href.length))
 }
 

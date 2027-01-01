@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createProcessPlantProtectionRunner, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
-import { processPlantSignalReferenceSchema } from '../src/plugins/process-plant/signals.ts'
-import { evaluateProcessPlantProcedureCondition, processPlantProcedureConditionSchema, type ProcessPlantProcedureCondition } from '../src/plugins/process-plant/condition-evidence.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
+import { processPlantSignalReferenceSchema } from '../src/engines/plant/laws/signals.ts'
+import { evaluateProcessPlantProcedureCondition, processPlantProcedureConditionSchema, type ProcessPlantProcedureCondition } from '../src/engines/plant/laws/condition-evidence.ts'
 import { evaluateProcessPlantAssessments } from '../src/plugins/process-plant/assessments.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
-import { createProcessPlantRecordingPlan } from '../src/plugins/process-plant/recording.ts'
+import { createProcessPlantRecordingPlan } from '../src/engines/plant/laws/recording.ts'
 import { isoTimestampSchema, objectIdSchema } from '../src/core/model/index.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { expandProcessPlantProcedureEvidence } from '../src/plugins/process-plant/procedure-evidence-facts.ts'
+import { expandProcessPlantProcedureEvidence } from '../src/engines/plant/laws/procedure-evidence-facts.ts'
 
 guardPlantTests()
 
 const compiled = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'procedure-evidence', loopCount: 2 }))
 const runtime = createProcessPlantRuntime({ system: compiled })
 const plant: ProcessPlantRuntimeInstance = { plant: compiled, runtime, ramps: createProcessPlantRampRunner({ runtime }), performance: createProcessPlantRuntimePerformance() }
-const basis = { modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, source: 'source:apps/world/src/plugins/process-plant/specs/pwr-reference-template.graph.json', description: 'A bounded model comparison; no CSF adequacy claim.' }
+const basis = { modelRef: compiled.modelRef, modelDigest: compiled.modelDigest, source: 'source:apps/world/src/engines/plant/laws/specs/pwr-reference-template.graph.json', description: 'A bounded model comparison; no CSF adequacy claim.' }
 const power = (value: number, operator: '>' | '<' = '>'): ProcessPlantProcedureCondition => ({ type: 'comparison', signal: processPlantSignalReferenceSchema.parse({ path: 'core.powerMw' }), operator, value, unit: 'MW' })
 const missing: ProcessPlantProcedureCondition = { type: 'comparison', signal: processPlantSignalReferenceSchema.parse({ tagId: 'UNINSTALLED-NI' }), operator: '>', value: 0, unit: 'MW' }
 // Decision assertions inspect the explicit expanded view; the public result

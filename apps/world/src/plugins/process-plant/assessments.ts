@@ -1,8 +1,8 @@
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
-import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
-import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
-import { evaluateSafetyFunction, type SafetyFunctionComparison } from './safety-functions.ts'
-import { pressurizedWaterReactorReferenceIc } from './specs/reference-ic.ts'
+import { processPlantPwrReferenceModelRef } from '../../engines/plant/laws/plant-definitions.ts'
+import type { ProcessPlantRuntimeInstance } from '../../engines/plant/laws/runtime-instance.ts'
+import { evaluateSafetyFunction, type SafetyFunctionComparison } from '../../engines/plant/laws/safety-functions.ts'
+import { pressurizedWaterReactorReferenceIc } from '../../engines/plant/laws/specs/reference-ic.ts'
 
 // The assessments a Plant answers are the critical safety functions its I&C
 // declares, each judged by its status tree (safety-functions.ts). The trees
@@ -11,7 +11,7 @@ import { pressurizedWaterReactorReferenceIc } from './specs/reference-ic.ts'
 // evidence: neither establishes instrument validity or the adequacy of a
 // safety function at a real plant.
 
-const source = 'source:apps/world/src/plugins/process-plant/specs/reference-ic-safety-functions.ts'
+const source = 'source:apps/world/src/engines/plant/laws/specs/reference-ic-safety-functions.ts'
 const qualification = {
   qualification: 'reference-model-criteria',
   automaticCsfQualified: false,

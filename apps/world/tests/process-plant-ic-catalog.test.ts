@@ -5,7 +5,7 @@ import {
   createPwrReferencePlantDefinition,
 } from '../src/plugins/process-plant/index.ts'
 import { answerProcessPlantIcQuery, PROCESS_PLANT_IC_CATALOG_DEFAULT_LIMIT } from '../src/plugins/process-plant/ic-query.ts'
-import type { ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import type { ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 
 // One read of the reference PWR's whole catalog was 494 KB: each of its 154
 // rules repeated the full view of every signal it watches. An AI agent that

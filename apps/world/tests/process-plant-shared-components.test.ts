@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { COMMON, read, resolve } from '@shared/components'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { kindDefaultsOf } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
-import { referenceSharedComponents, sharedComponentOf } from '../src/plugins/process-plant/shared-components.ts'
-import { statedIdMatches } from '../src/plugins/process-plant/specs/reference-setpoints.ts'
+import { kindDefaultsOf } from '../src/engines/plant/laws/runtime/kind-defaults.ts'
+import { referenceSharedComponents, sharedComponentOf } from '../src/engines/plant/laws/shared-components.ts'
+import { statedIdMatches } from '../src/engines/plant/laws/specs/reference-setpoints.ts'
 import { valuesAt } from '../src/plugins/process-plant/stated-values.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { plantDeclaration } from '../src/engines/plant/laws/observation/declarations.ts'
 import { componentPageHref } from '../src/core/external-screens.ts'
 
 // A shared component says which parts of the reference PWR it describes, and which of its numbers the plant states too.

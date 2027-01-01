@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, compileResolvedProcessPlant, processPlantComponentRegistry, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
-import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-behaviors.ts'
-import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
+import { initialComponentValueFor } from '../src/engines/plant/laws/runtime/component-behaviors.ts'
+import { createProcessPlantVariableTable } from '../src/engines/plant/laws/runtime/variable-table.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { assertProcessPlantValueWithinPhysicalBounds } from '../src/plugins/process-plant/runtime/variable-validation.ts'
+import { assertProcessPlantValueWithinPhysicalBounds } from '../src/engines/plant/laws/runtime/variable-validation.ts'
 
 guardPlantTests()
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'initial-values', loopCount: 4 }))

@@ -1,9 +1,9 @@
 import type { OperationalObject } from '../../core/model/index.ts'
-import { processPlantPluginId, processPlantUnitPluginDataSchema } from './model.ts'
-import { pwrReferenceParametersSchema } from './assembly/pwr-reference-assembly.ts'
-import { processPlantLd01ModelRef, processPlantPwrReferenceModelRef, processPlantPwrFullPowerOperatingPointRef, processPlantPwrReferenceAutomationRef } from './plant-definitions.ts'
-import { compileProcessPlant } from './plant-compiler.ts'
-import { processPlantAutomationDigest } from './evidence-frame.ts'
+import { processPlantPluginId, processPlantUnitPluginDataSchema } from '../../engines/plant/laws/model.ts'
+import { pwrReferenceParametersSchema } from '../../engines/plant/laws/assembly/pwr-reference-assembly.ts'
+import { processPlantLd01ModelRef, processPlantPwrReferenceModelRef, processPlantPwrFullPowerOperatingPointRef, processPlantPwrReferenceAutomationRef } from '../../engines/plant/laws/plant-definitions.ts'
+import { compileProcessPlant } from '../../engines/plant/laws/plant-compiler.ts'
+import { processPlantAutomationDigest } from '../../engines/plant/laws/evidence-frame.ts'
 
 /** The one Plant the PWR reference procedures apply to: the four-loop reference model at its standard full-power
  *  operating point, unmodified, with standard I&C. Admission checks a target against it; publication pins its identity. */

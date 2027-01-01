@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { objectIdSchema, isoTimestampSchema } from '../../core/model/index.ts'
-import { expandProcessPlantProcedureEvidence, type ProcessPlantProcedureEvidenceFrame } from './procedure-evidence-facts.ts'
-import type { ProcessPlantProcedureCondition, ProcessPlantProcedureEvidence, ProcedureConditionStatus } from './condition-evidence.ts'
-import type { CompiledPlantGraph, ProcessSignalBinding } from './graph/index.ts'
-import { readableProcessPlantSignalBinding } from './signals.ts'
+import { expandProcessPlantProcedureEvidence, type ProcessPlantProcedureEvidenceFrame } from '../../engines/plant/laws/procedure-evidence-facts.ts'
+import type { ProcessPlantProcedureCondition, ProcessPlantProcedureEvidence, ProcedureConditionStatus } from '../../engines/plant/laws/condition-evidence.ts'
+import type { CompiledPlantGraph, ProcessSignalBinding } from '../../engines/plant/laws/graph/index.ts'
+import { readableProcessPlantSignalBinding } from '../../engines/plant/laws/signals.ts'
 
 /** World supplies the retained native acquisition of the selected starting step.
  * This is a reading frame, not a caller-selected substitute for recorded history. */

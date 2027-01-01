@@ -8,8 +8,8 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { steamGeneratorCollapsedLevelPercent, steamGeneratorWaterKg } from '../src/plugins/process-plant/steam-generator-operating-level.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { steamGeneratorCollapsedLevelPercent, steamGeneratorWaterKg } from '../src/engines/plant/laws/steam-generator-operating-level.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

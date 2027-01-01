@@ -1,7 +1,7 @@
 import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
-import type { ProcessPlantIcLifecycleState } from '../runtime/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
-import { failure, requirePlant, plantQuerySchema } from './common.ts'
+import type { ProcessPlantIcLifecycleState } from '../../../engines/plant/laws/runtime/index.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
+import { failure, requirePlant, plantQuerySchema } from '../../../engines/plant/laws/queries/common.ts'
 
 const icSummaryFor = (plant: ProcessPlantRuntimeInstance): {
   readonly configured: boolean

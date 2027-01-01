@@ -1,6 +1,6 @@
 import type { SceneId } from '../../../../../core/model/index.ts'
 import { querySceneCapability } from '../../../../../ui/scene-client.ts'
-import type { ProcessPlantProposal } from '../../../operations/proposals.ts'
+import type { ProcessPlantProposal } from '../../../../../engines/plant/laws/operations/proposals.ts'
 import { operationClient, type OperationClient } from '../operation/operation-client.ts'
 import {
   itemSignals,

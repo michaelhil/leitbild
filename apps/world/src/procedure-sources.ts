@@ -3,12 +3,12 @@ import {
   type ProcedureSourceConfig,
   type ProcedureSourceService,
 } from './features/procedures/source.ts'
-import { processPlantProcedureSourceId } from './plugins/process-plant/model.ts'
+import { processPlantProcedureSourceId } from './engines/plant/laws/model.ts'
 import { join, resolve } from 'node:path'
 import { loadKnowledge, knowledgeSnapshotPath } from '@leitbild/knowledge'
 import { assertLd01ProcedureTarget, assertPwrReferenceProcedureTarget } from './plugins/process-plant/procedure-applicability.ts'
 import { assertLfrProcedureTarget, lfrProcedureSourceId } from './engines/lead-plant/laws/procedures.ts'
-import { resolveLd01UnitArtifact } from './plugins/process-plant/engine/artifact.ts'
+import { resolveLd01UnitArtifact } from './engines/plant/laws/engine/artifact.ts'
 
 /** Product-owned procedure catalogs. The generic World procedure engine does not choose content. */
 const pwrProcedureSource: ProcedureSourceConfig = {

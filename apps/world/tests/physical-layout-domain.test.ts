@@ -19,7 +19,7 @@ import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/plu
 import { physicalSourceSchema } from '../src/plugins/physical-layout/native/drafting/source.ts'
 import { processPlantPlugin } from '../src/plugins/process-plant/plugin.ts'
 import { describeProcessPlantPhysicalTargets } from '../src/plugins/process-plant/physical-targets.ts'
-import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
+import { compileProcessPlant } from '../src/engines/plant/laws/plant-compiler.ts'
 import type { Thing } from '@shared/components'
 import type { PluginPhysicalTargetDescription, WorldPlugin } from '../src/core/plugins/protocol.ts'
 import { createLocalProcessPlantPluginRuntimeAdapter } from '../src/plugins/process-plant/sim/adapter.ts'

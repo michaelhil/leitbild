@@ -10,7 +10,7 @@ import { betweenPaths, howGoodWords, lookBackWords, nearerLimit, springsWords, t
 import { compileLfr } from '../laws/definition.ts'
 import { lfrControls, type LfrEvent, lfrEventGroups, lfrEvents, type NumberControl, type SwitchControl } from '../laws/model.ts'
 import { leadStates } from '../laws/plant/after-trip.ts'
-import { safetyFunctionStatusWords } from '../../../plugins/process-plant/safety-functions.ts'
+import { safetyFunctionStatusWords } from '../../plant/laws/safety-functions.ts'
 import type { Held } from '@leitbild/view'
 import type { PanelGiven } from '../../../views/panel.ts'
 import { standing } from '../../../views/scenario/shown.ts'

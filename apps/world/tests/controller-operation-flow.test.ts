@@ -17,7 +17,7 @@ import { readElementOperation } from '../src/plugins/process-plant/ui/displays/o
 import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/plugins/process-plant/ui/displays/operation/operation-presenter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
-import { followAllowanceMs } from '../src/plugins/process-plant/operations/control-settings.ts'
+import { followAllowanceMs } from '../src/engines/plant/laws/operations/control-settings.ts'
 
 test('real scene controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'leitbild-controller-flow-'))

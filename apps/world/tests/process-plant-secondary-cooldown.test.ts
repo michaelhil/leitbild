@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
-import { processLinkFlowSourceFor } from '../src/plugins/process-plant/runtime/links/link-flow-source-strategy.ts'
-import { steamGeneratorBehaviorDefinitions } from '../src/plugins/process-plant/runtime/behaviors/steam-generator-behaviors.ts'
-import type { ProcessPlantBehaviorContext } from '../src/plugins/process-plant/runtime/behavior-contract.ts'
+import { processLinkFlowSourceFor } from '../src/engines/plant/laws/runtime/links/link-flow-source-strategy.ts'
+import { steamGeneratorBehaviorDefinitions } from '../src/engines/plant/laws/runtime/behaviors/steam-generator-behaviors.ts'
+import type { ProcessPlantBehaviorContext } from '../src/engines/plant/laws/runtime/behavior-contract.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { steamGeneratorDomeState } from '../src/plugins/process-plant/runtime/steam-generator-dome.ts'
-import { steamGeneratorOperatingLevel, steamGeneratorWaterKg } from '../src/plugins/process-plant/steam-generator-operating-level.ts'
-import { finiteSteamGeneratorMetalRates } from '../src/plugins/process-plant/runtime/steam-generator-thermal.ts'
+import { steamGeneratorDomeState } from '../src/engines/plant/laws/runtime/steam-generator-dome.ts'
+import { steamGeneratorOperatingLevel, steamGeneratorWaterKg } from '../src/engines/plant/laws/steam-generator-operating-level.ts'
+import { finiteSteamGeneratorMetalRates } from '../src/engines/plant/laws/runtime/steam-generator-thermal.ts'
 
 guardPlantTests()
 const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'test:secondary-cooldown' }))

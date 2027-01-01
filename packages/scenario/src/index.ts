@@ -21,7 +21,7 @@ export { CannotRead, type Definitions, type NotAfter, definitionsInMemory, names
 export { type LogLines, logLinesInMemory } from './lines.ts'
 export { toldKept } from './told-kept.ts'
 export { definitionOver, isFor, keptForSome, useOver } from './whole.ts'
-export { no } from './limits.ts'
+export { HELD_BACK, no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'
 export type { Agent, Given, PartOfFile, ProgramRuns, RealTime, Session, Started, Told } from './given.ts'
 export { listedFrom, rolesWritten, startSession } from './session.ts'

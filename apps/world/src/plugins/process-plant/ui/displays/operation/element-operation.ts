@@ -1,5 +1,5 @@
 import type { SceneId } from '../../../../../core/model/index.ts'
-import type { ProcessPlantProposal, ProposalReview } from '../../../operations/proposals.ts'
+import type { ProcessPlantProposal, ProposalReview } from '../../../../../engines/plant/laws/operations/proposals.ts'
 import type { OperationClient, PlantRead } from './operation-client.ts'
 import { itemSignals, type ListedItem, type ListedReset } from './operation-presenter.ts'
 

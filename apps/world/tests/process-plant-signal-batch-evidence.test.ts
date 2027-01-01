@@ -6,8 +6,8 @@ import {
   createProcessPlantRuntime, createPwrReferencePlantDefinition,
 } from '../src/plugins/process-plant/index.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
-import { processPlantEvidenceFrame } from '../src/plugins/process-plant/evidence-frame.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { processPlantEvidenceFrame } from '../src/engines/plant/laws/evidence-frame.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'batch-evidence', loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')

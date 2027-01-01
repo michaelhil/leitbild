@@ -342,7 +342,7 @@ export type ListedLimit = {
   readonly is: number | 'off'
   readonly in: 'bytes' | 'seconds' | 'signs' | 'times' | 'each'
   readonly means: string
-  /** Who can change it: a scenario may say less, whoever runs the server sets it or switches it off, or it fits the machine and is changed in the program alone. */
+  /** Who can change it: whoever runs the server sets it or switches it off, and with `a scenario` a scenario may say less too; or it fits the machine and is changed in the program alone. */
   readonly 'changed by': 'a scenario' | 'whoever runs the server' | 'the program'
 }
 /** The rows of the table of names that stand in this file. */

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../src/plugins/process-plant/config.ts'
+import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../src/engines/plant/laws/config.ts'
 import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../../src/plugins/process-plant/library.ts'
 import { processPlantReadRecord, readRecordFullText } from '../../src/plugins/process-plant/read-record.ts'
 import { worldPlugins } from '../../src/app-assembly.ts'
@@ -9,13 +9,13 @@ import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../../src/scenes/definitions.ts'
 
 // The process-plant plugin's generated plant components and read records (src/plugins/process-plant/library.ts).
-//   bun scripts/process-plant/plant-library.ts             write them under src/plugins/process-plant/{library,read-records}
+//   bun scripts/process-plant/plant-library.ts             write them under src/engines/plant/laws/{library,read-records}
 //   bun scripts/process-plant/plant-library.ts --check     exit 1, naming each file, where a committed file differs
 //   bun scripts/process-plant/plant-library.ts --describe '<Plant definition JSON>'   print that Plant's files as JSON
 //   bun scripts/process-plant/plant-library.ts --record <plant folder | Plant definition JSON>
 //       print the full read record: every row as found, each site with its line
 
-const plugin = join(import.meta.dir, '../../src/plugins/process-plant')
+const laws = join(import.meta.dir, '../../src/engines/plant/laws')
 const [mode, argument] = process.argv.slice(2)
 /** World's shipped scenes, compiled: the plants they play. */
 const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })))
@@ -42,15 +42,15 @@ if (mode !== undefined && mode !== '--check') throw new Error(`unknown option ${
 
 const files = plantLibraryFiles(shipped)
 // A kind's defaults file and the root's units file are written by hand (step 8); they are not generated.
-const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
-const stale = [...new Set([...committed, ...files.keys()])].filter(path => !existsSync(join(plugin, path)) || files.get(path) !== readFileSync(join(plugin, path), 'utf8')).sort()
+const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: laws, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
+const stale = [...new Set([...committed, ...files.keys()])].filter(path => !existsSync(join(laws, path)) || files.get(path) !== readFileSync(join(laws, path), 'utf8')).sort()
 if (mode === '--check') {
-  for (const path of stale) console.log(`${files.has(path) ? (committed.includes(path) ? 'differs' : 'missing') : 'not generated'}: src/plugins/process-plant/${path}`)
+  for (const path of stale) console.log(`${files.has(path) ? (committed.includes(path) ? 'differs' : 'missing') : 'not generated'}: src/engines/plant/laws/${path}`)
   if (stale.length > 0) console.log(`${stale.length} generated plant file(s) differ from a fresh generation; run: bun scripts/process-plant/plant-library.ts (in apps/world)`)
   process.exit(stale.length > 0 ? 1 : 0)
 }
 for (const path of stale) {
-  const at = join(plugin, path)
+  const at = join(laws, path)
   const text = files.get(path)
   if (text !== undefined) {
     mkdirSync(dirname(at), { recursive: true })

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, createProcessPlantProtectionRunner, type VariablePath } from '../src/plugins/process-plant/index.ts'
-import { closedPrimaryCircuitDemandOpen, directedFluidDeliveryFlow, prepareDirectedFluidDelivery } from '../src/plugins/process-plant/runtime/directed-fluid-delivery.ts'
-import type { ProcessPlantBehaviorContext } from '../src/plugins/process-plant/runtime/behavior-contract.ts'
-import { shutdownCoolingWithdrawalLinks } from '../src/plugins/process-plant/runtime/shutdown-cooling.ts'
-import { processLinkFlowFidelityFor } from '../src/plugins/process-plant/runtime/links/link-flow-fidelity.ts'
-import { valveBehaviorDefinitions } from '../src/plugins/process-plant/runtime/behaviors/junction/valve-behaviors.ts'
+import { closedPrimaryCircuitDemandOpen, directedFluidDeliveryFlow, prepareDirectedFluidDelivery } from '../src/engines/plant/laws/runtime/directed-fluid-delivery.ts'
+import type { ProcessPlantBehaviorContext } from '../src/engines/plant/laws/runtime/behavior-contract.ts'
+import { shutdownCoolingWithdrawalLinks } from '../src/engines/plant/laws/runtime/shutdown-cooling.ts'
+import { processLinkFlowFidelityFor } from '../src/engines/plant/laws/runtime/links/link-flow-fidelity.ts'
+import { valveBehaviorDefinitions } from '../src/engines/plant/laws/runtime/behaviors/junction/valve-behaviors.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -23,9 +23,9 @@ import {
   isInjectedFault,
   processPlantActionCatalog,
 } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantProtectionRunner } from '../src/plugins/process-plant/runtime/index.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { createProcessPlantProtectionRunner } from '../src/engines/plant/laws/runtime/index.ts'
+import { plantDeclaration } from '../src/engines/plant/laws/observation/declarations.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { flowDrawing } from '../src/drawing/flow-symbols.ts'

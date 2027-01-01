@@ -9,7 +9,7 @@ import {
   resolveProcessPlantSignalBinding,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { saturationTemperatureCFromPressureMPa } from '../src/plugins/process-plant/runtime/thermophysics.ts'
+import { saturationTemperatureCFromPressureMPa } from '../src/engines/plant/laws/runtime/thermophysics.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -11,7 +11,7 @@ import type {
   PluginRuntimeEventHandler,
   PluginRuntimeQuery,
 } from '../../../simulation/protocol.ts'
-import { commandsForProcessPlantAction } from '../actions.ts'
+import { commandsForProcessPlantAction } from '../../../engines/plant/laws/actions.ts'
 import { processPlantCapabilities } from '../capabilities.ts'
 import {
   processPlantActionInvokeCommandKind,
@@ -28,25 +28,25 @@ import {
   processPlantControlWritePayloadSchema,
   processPlantIcLifecycleCommandKind,
   processPlantIcLifecyclePayloadSchema,
-} from '../commands.ts'
-import { processPlantDefinitionSchema,type ProcessPlantDefinition } from '../config.ts'
+} from '../../../engines/plant/laws/commands.ts'
+import { processPlantDefinitionSchema,type ProcessPlantDefinition } from '../../../engines/plant/laws/config.ts'
 import type { ProcessPlantControlProposeResult } from '../capabilities.ts'
-import { validateProcessPlantControlWrite } from '../control-write-validation.ts'
-import { aiProposeOnlyRefusal, throttledUnder, validateOperatorWrite } from '../operations/command-guard.ts'
-import { listedResetsFor, proposalPortsFor, resetContextFor } from '../operations/instance-ports.ts'
-import { resetRefusal } from '../operations/actuation-reset.ts'
-import { decideProposal, proposeOperation } from '../operations/proposals.ts'
-import { resolveProcessPlantSignalBinding } from '../signals.ts'
-import { processPlantElectricalBoundaries } from '../electrical-ports.ts'
-import { processPlantIdForObject,processPlantPluginId,processPlantUnitPluginDataSchema,type ProcessPlantUnitPluginData } from '../model.ts'
+import { validateProcessPlantControlWrite } from '../../../engines/plant/laws/control-write-validation.ts'
+import { aiProposeOnlyRefusal, throttledUnder, validateOperatorWrite } from '../../../engines/plant/laws/operations/command-guard.ts'
+import { listedResetsFor, proposalPortsFor, resetContextFor } from '../../../engines/plant/laws/operations/instance-ports.ts'
+import { resetRefusal } from '../../../engines/plant/laws/operations/actuation-reset.ts'
+import { decideProposal, proposeOperation } from '../../../engines/plant/laws/operations/proposals.ts'
+import { resolveProcessPlantSignalBinding } from '../../../engines/plant/laws/signals.ts'
+import { processPlantElectricalBoundaries } from '../../../engines/plant/laws/electrical-ports.ts'
+import { processPlantIdForObject,processPlantPluginId,processPlantUnitPluginDataSchema,type ProcessPlantUnitPluginData } from '../../../engines/plant/laws/model.ts'
 import { answerProcessPlantQuery } from '../query.ts'
 import { processPlantCatalogQueryKinds } from '../queries/catalog-query.ts'
 import { defaultSceneRuntimePolicy } from '../../../core/scenes/runtime-persistence-policy.ts'
 import { createRuntimeStateWriter } from '../../../simulation/runtime-state-writer.ts'
-import { createProcessPlantRecordingPlan } from '../recording.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
-import type { ProcessVariableValue, VariablePath } from '../graph/index.ts'
-import { componentVariablePath } from '../runtime/index.ts'
+import { createProcessPlantRecordingPlan } from '../../../engines/plant/laws/recording.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
+import type { ProcessVariableValue, VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import { componentVariablePath } from '../../../engines/plant/laws/runtime/index.ts'
 import { processPlantSimAdapterId,processPlantSimRuntimeId } from './constants.ts'
 import {
   initialProcessPlantObjects,
@@ -54,11 +54,11 @@ import {
   projectedInitialProcessPlantObjects,
 } from './object-projection.ts'
 import { proposalSignalEvents } from './proposal-signals.ts'
-import { createProcessPlantRuntimeInstances } from './runtime-instance-factory.ts'
+import { createProcessPlantRuntimeInstances } from '../../../engines/plant/laws/sim/runtime-instance-factory.ts'
 import { connectProcessPlants, refuseCheckpointsOfAnotherModel } from './native-plants.ts'
-import { compileProcessPlants } from '../plant-compiler.ts'
-import { runsOnNativeEngine } from '../engine/port.ts'
-import type { NativeEngineFailure } from '../engine/native-engine.ts'
+import { compileProcessPlants } from '../../../engines/plant/laws/plant-compiler.ts'
+import { runsOnNativeEngine } from '../../../engines/plant/laws/engine/port.ts'
+import type { NativeEngineFailure } from '../../../engines/plant/laws/engine/native-engine.ts'
 import {
   processPlantRuntimeStateSchema,
   restoredOffsiteIsolationsFor,
@@ -66,14 +66,14 @@ import {
   runtimeStateForProcessPlants,
   type ProcessPlantRuntimeState,
   type ProcessPlantRuntimeStateEntry,
-} from './runtime-state.ts'
+} from '../../../engines/plant/laws/sim/runtime-state.ts'
 import {
   coupledBoundaryEffect,
   coupledBoundaryRampRefusal,
   coupledBoundaryVariables,
   type CoupledBoundaryEffect,
   type OffsiteIsolation,
-} from './offsite-isolation.ts'
+} from '../../../engines/plant/laws/sim/offsite-isolation.ts'
 
 const updateIntervalMs = 1_000
 

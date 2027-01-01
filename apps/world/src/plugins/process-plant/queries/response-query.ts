@@ -1,9 +1,9 @@
 import type { IsoTimestamp } from '../../../core/model/index.ts'
 import type { PluginRuntimeQuery, PluginRuntimeRecordedHistory } from '../../../simulation/protocol.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
 import { evaluateProcessPlantResponse, processPlantResponseQuerySchema } from '../response-evidence.ts'
-import { refuseInjectedFaultsIn } from '../signals.ts'
-import { requirePlant } from './common.ts'
+import { refuseInjectedFaultsIn } from '../../../engines/plant/laws/signals.ts'
+import { requirePlant } from '../../../engines/plant/laws/queries/common.ts'
 
 export const processPlantResponseQueryKinds = ['world.process-plant.response.evaluate'] as const
 

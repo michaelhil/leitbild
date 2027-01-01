@@ -7,7 +7,7 @@ import type {
   ProcessPlantMultiPlantSnapshot,
   ProcessPlantTelemetrySeries,
 } from '../../src/plugins/process-plant/engineering/index.ts'
-import { saturationTemperatureCFromPressureMPa } from '../../src/plugins/process-plant/runtime/thermophysics.ts'
+import { saturationTemperatureCFromPressureMPa } from '../../src/engines/plant/laws/runtime/thermophysics.ts'
 
 export type ProcessPlantCredibilityMeasurement =
   | {
