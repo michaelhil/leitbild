@@ -41,7 +41,7 @@
       {#each all as { title, means, limits } (title)}
         <tbody>
           <tr class="who"><th scope="rowgroup" colspan="3">{title} <span class="quiet">{means}</span></th></tr>
-          {#each limits as limit, at (at)}<tr><th scope="row">{limit.means}</th><td><span class:off={limit.is === 'off'}>{valueInWords(limit)}</span>{#each moreInWords(limit) as words (words)}<p class="quiet">{words}</p>{/each}
+          {#each limits as limit, at (at)}<tr><th scope="row">{limit.means}</th><td><span class:off={limit.is === 'off'}>{valueInWords(limit)}</span>{#each moreInWords(limit) as words, at (at)}<p class="quiet">{words}</p>{/each}
             {#if said?.name === limit.name}<p role="status" class:wrong={!said.answer.done}>{saidBy(said.answer)}</p>{/if}
             {#if setsThem && limit.holds !== undefined}
               {#if changes === limit.name}
