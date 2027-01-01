@@ -27,7 +27,7 @@ function session(may: readonly string[], answers: (action: string, sent?: Named<
 test("the steps a handle goes through, and what they mean, are those of the action that puts it; one that takes no several numbers has none", () => {
   expect(handleOf(ACTS)).toEqual({ steps: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: MEANS });
   expect([5, 0, -3, -6].map((at) => standsAt(handleOf(ACTS)!, at))).toEqual([1, 0, -.5, -1]);
-  expect(handleOf({ drive: ACTS.drive!, "press awake": {} })).toBeUndefined(); expect(handleOf({ "set handle": { with: { notch: { sort: "number", "one of": [0], means: "" } } } })).toBeUndefined(); expect(handleOf(undefined)).toBeUndefined();
+  expect(handleOf({ drive: ACTS.drive!, "press awake": { means: "" } })).toBeUndefined(); expect(handleOf({ "set handle": { means: "", with: { notch: { sort: "number", "one of": [0], means: "" } } } })).toBeUndefined(); expect(handleOf(undefined)).toBeUndefined();
 });
 
 test("a role that may drive the train has its levers in its hands: what goes back by itself is a request held open, every other one request; the handle stands where the train says", async () => {

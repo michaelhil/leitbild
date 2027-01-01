@@ -16,11 +16,12 @@ const FERRY = '/ferry', BRIDGE = '/ferry/bridge', DESK = '/desk'
 let names = 0, running: Running, place: Awaited<ReturnType<typeof temporary>>
 beforeAll(async () => { place = await temporary(), running = await start(place.folder, {}, REAL) }, 60_000)
 afterAll(async () => { await running.close(); await place.clean() })
-const clientOver = (transport: Transport) => createClient({ transport, wait: async () => undefined, newName: () => `name-${++names}` })
+/** It waits for nothing, but where something is held: that is sent again each time it has waited. */
+const clientOver = (transport: Transport, wait: (seconds: number) => Promise<void> = async () => undefined) => createClient({ transport, wait, newName: () => `name-${++names}` })
 /** An agent on the net, as a program is: with the proof of who it is. */
-const clientOf = async (agent: Proven) => clientOver(overTheNet(`http://${running.at}`, (await proofOf(agent)).replace('Bearer ', '')))
-const begin = async () => {
-  const client = await clientOf(one), started = await client.start('horten-moss-ferry') as Done
+const clientOf = async (agent: Proven, wait?: (seconds: number) => Promise<void>) => clientOver(overTheNet(`http://${running.at}`, (await proofOf(agent)).replace('Bearer ', '')), wait)
+const begin = async (wait?: (seconds: number) => Promise<void>) => {
+  const client = await clientOf(one, wait), started = await client.start('horten-moss-ferry') as Done
   return { client, session: client.session(started.session!) }
 }
 type InSession = Awaited<ReturnType<typeof begin>>['session']
@@ -143,7 +144,7 @@ test('a mark follows what its visual names, and the map opens where a parameter 
 }, 30_000)
 
 test('a request that is held is steered by a hand: the last it did is carried out, and one line is written', async () => {
-  const { session } = await begin()
+  const { session } = await begin(seconds => Bun.sleep(seconds * 1000))
   await session.request(undefined, DESK, 'take')
   await setSpeed(session, 60)
   const desk = await watched(session, DESK)

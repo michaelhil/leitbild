@@ -8,8 +8,8 @@ import { alone } from './definitions.ts'
 
 const TRAIN = '/train-1', CAB = '/train-1/cab'
 /** A train on the made-up trip, in somebody's hands, before a signal that is clear. */
-const begin = async () => {
-  const line = alone({ 'train-1': { label: '1', direction: 'down', from: 'vest-3a', driver: 'hand', timetable: { list: [{ station: 'as', stands: 60 }] } } }, { line: { line: null, from: 'Vest', to: 'Øst' }, files })
+const begin = async (from = 'vest-3a', to = 'as') => {
+  const line = alone({ 'train-1': { label: '1', direction: 'down', from, driver: 'hand', timetable: { list: [{ station: to, stands: 60 }] } } }, { line: { line: null, from: 'Vest', to: 'Øst' }, files })
   await line.compute(0); line.take(CAB)
   const is = (): Named<Data> => line.own[TRAIN]!, speed = (): number => is().speed as number
   for (let left = 240; left > 0 && is()['devices say'] !== 'The signal is clear.'; left--) await line.pass(1)
@@ -63,7 +63,7 @@ test('a train that comes to a stand on the brake that is still letting go stays 
 }, 30_000)
 
 test('a person\'s doors are open while the train stands at a platform, and not while a lever pulls it', async () => {
-  const { line, is, speed, drive } = await begin()
+  const { line, is, speed, drive } = await begin('as-2', 'ost')
   const open = (): boolean => { const { own, bodies } = is().sight as unknown as { own: string; bodies: readonly { id: string; open?: true }[] }; return bodies.find(({ id }) => id === own)!.open === true }
   expect([speed(), open()]).toEqual([0, true])
   await drive({ go: 0.5 }); await line.pass(0.2, 0.1); expect([speed(), open()]).toEqual([0, false])

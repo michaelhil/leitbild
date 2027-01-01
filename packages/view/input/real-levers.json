@@ -13,6 +13,7 @@
     "left stick right": {"label": "Left stick right", "means": "The levers it works.", "sort": ["text"], "is": ["-wheel"]},
     "left stick up": {"label": "Left stick up", "means": "The levers it works.", "sort": ["text"], "is": ["thrust"]},
     "left stick down": {"label": "Left stick down", "means": "The levers it works.", "sort": ["text"], "is": ["-thrust"]},
+    "cross left": {"label": "Cross left", "means": "The levers it works.", "sort": ["text"], "is": ["left pedal"]},
     "right trigger": {"label": "Right trigger", "means": "The levers it works.", "sort": ["text"], "is": ["throttle"]}
   }
 }

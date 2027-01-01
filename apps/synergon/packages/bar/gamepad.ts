@@ -12,7 +12,7 @@ export function stick(x: number, y: number): [number, number] { const m = Math.h
 
 /** A name that is on a controller; a table's other names are keys and the levers of a station. */
 const NAME = /^(-?)(axis|button)(\d+)$/;
-const BUTTONS = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", , , "D-pad ↑", "D-pad ↓", "D-pad ←", "D-pad →"];
+const BUTTONS = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "L press", "R press", "D-pad ↑", "D-pad ↓", "D-pad ←", "D-pad →"];
 /** What a person finds on the controller under a table's name: its letters, and for an axis L or R, the stick; nothing for what is not on one. */
 export const padSign = (name: string) => { const [, , kind, n] = NAME.exec(name) ?? []; return !kind ? undefined : kind === "button" ? BUTTONS[Number(n)] : Number(n) < 2 ? "L" : "R"; };
 
