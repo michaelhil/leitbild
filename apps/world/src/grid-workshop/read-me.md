@@ -1,6 +1,6 @@
 # The grid's workshop
 
-It makes Norway's grid model (`engines/grid/laws`, the files of the model) out of public data, and checks it. No scenario runs it. Without it the model cannot be made again.
+It makes Norway's grid model (`engines/grid/laws`, the files of the model) out of public data, and checks it. Nothing that is played uses it. Without it the model cannot be made again.
 
 The scripts that run it are in `apps/world/scripts/electric-grid`. It takes the forms of the model from the grid's engine, and nothing from the old plugin or its pages.
 

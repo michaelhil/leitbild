@@ -342,23 +342,22 @@ test('a start waits for a session that was just left, until that gives way, and 
   await starts('a')
   // Sent at once after it: the first has not been alone for long enough to give way.
   expect((await starts('b')).done).toBe(true)
+  // From here on a wait would outlast the test.
+  const LONG = { givesWay: 60, waitsForRoom: 120 }
+  await begins({ ...LONG, running: 1 })
   const session = (await starts('c') as Done).session!, page = await running.socket(person('c'))
   await running.send(person('c'), { do: 'request', session, component: '/desk', action: 'take' })
   page.send({ do: 'look', session, from: '/desk', component: '/lamp', open: true })
   expect((await page.next()).done).toBe(true)
-  const sent = performance.now()
   expect(await starts('d')).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('1 run, and 1 is the most at once') })
-  expect(performance.now() - sent).toBeLessThan(300)
   await page.close()
   // One that is small is left, and one that is large is looked at: waiting would be in vain.
-  await begins({ memory: 1_000e6, measured: { 'try/room': 100e6, 'try/slow room': 500e6, 'try/apart room': 600e6 } })
+  await begins({ ...LONG, memory: 1_000e6, measured: { 'try/room': 100e6, 'try/slow room': 500e6, 'try/apart room': 600e6 } })
   const large = (await starts('a', 'try/slow room') as Done).session!, its = await running.socket(person('a'))
   await running.send(person('a'), { do: 'request', session: large, component: '/desk', action: 'take' })
   its.send({ do: 'look', session: large, from: '/desk', component: '/count', open: true })
   await its.next()
   expect((await starts('b')).done).toBe(true)
-  const again = performance.now()
   expect((await starts('c', 'try/apart room')).done).toBe(false)
-  expect(performance.now() - again).toBeLessThan(300)
   await its.close()
 })
