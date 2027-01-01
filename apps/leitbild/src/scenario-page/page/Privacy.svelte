@@ -9,6 +9,7 @@
 
 <main>
   <h1>What this site keeps</h1>
+  {#if me?.responsible !== undefined}<p>Responsible for this site is {me.responsible.called}. Write to <a href="mailto:{me.responsible.address}">{me.responsible.address}</a> with any question about what is kept here, or to have it deleted.</p>{/if}
   <h2>Of everybody</h2>
   <p>Your browser gets a name made of chance, in a cookie that no other site can read. By it the site knows that you are the same visitor when you come again. It is not used to follow you anywhere, and there is no advertising here.</p>
   <p>Under that name stand the sessions you start, the roles you take, what you request and say in them, and what you keep. Others in a session see what you do there, and the name you give yourself if you give one. What you no longer need you lay in the bin: <a href={writeAddress({ mine: true })}>All of yours</a>.</p>

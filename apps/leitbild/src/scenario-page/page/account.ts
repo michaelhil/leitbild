@@ -13,6 +13,8 @@ import { type Own, asOwn, isSession, isTheirs } from './yours.ts'
 export type Me = {
   readonly name: string; readonly called?: string; readonly 'signed in'?: boolean
   readonly 'sign in with'?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string
+  /** Left out: the site names nobody. */
+  readonly responsible?: { readonly called: string; readonly address: string }
 }
 type Ask = (address: string, how?: RequestInit) => Promise<Response>
 export const sends = async (ask: Ask, address: string, sent?: object): Promise<Answer | undefined> =>

@@ -7,6 +7,7 @@
 //   SITES_THAT_MAY_COME      sites whose pages may come and may frame the new addresses, separated by spaces; left out or empty: none (elsewhere.ts).
 //                            With the design site among them the page of a session offers its view of Norway in 3D
 //   ASK_THE_ASSISTANT        yes: a person may talk with the assistant, beside a session or outside of any, which costs the same. Else /conversations is not there
+//   RESPONSIBLE              who is responsible for this site, as "Kari Nordmann <kari@example.org>": everybody reads it under "What this site keeps"
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
 //   Whether people can sign in: signing-in.ts
@@ -20,7 +21,7 @@ import { BACK, WITH, createAccount } from './account.ts'
 import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { LIMITS, answersLimits } from './limits.ts'
-import { FORGET, ME, OUT, createMe } from './me.ts'
+import { FORGET, ME, OUT, type Responsible, createMe, responsibleIn } from './me.ts'
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
@@ -61,13 +62,13 @@ export type SwitchedOn = {
   readonly stop: () => void
 }
 /** `app`: where the assistant's app answers, and which of its addresses are switched on. */
-type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly signingIn?: SigningIn | undefined; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
+type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly signingIn?: SigningIn | undefined; readonly responsible?: Responsible | undefined; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
 
-export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, page, views, front }: Given): Promise<SwitchedOn> => {
+export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, responsible, page, views, front }: Given): Promise<SwitchedOn> => {
   const keys = await proofKeys(signing), { people, services = [], broken, limits = [], holds = 0, takes = 0, stop = () => undefined } = signingIn ?? {}, passMap = createPassMap(sessions)
   // The one place that knows who comes. Each door is handed this, and none the key: so none forgets to ask whether somebody signed out.
   const who = createWhoComes({ checking: keys.checking, sites, knows: people?.knows }), given = { who, signing: keys.signing }
-  const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), me = createMe({ ...given, people, services, broken })
+  const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), me = createMe({ ...given, people, services, broken, responsible })
   const account = people === undefined ? undefined : createAccount({ ...given, people, services, holds, takes, tell: words => console.warn(`[signing in] ${words}`) })
   const passOn = createPassOn({ ...given, to: new URL(MESSAGES, sessions).href })
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ ...given, to: app!.to, at })]))
@@ -96,10 +97,12 @@ export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, 
 /** What the environment says. Without the key or without the server of the sessions nothing is switched on, and the Host is what it was.
  *  A key that is no key is an error: the Host does not start with it. */
 export const switchedOnBy = async (env: Readonly<Record<string, string | undefined>>): Promise<SwitchedOn | undefined> => {
-  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: to, ASK_AIS_IN, ASK_THE_ASSISTANT, SITES_THAT_MAY_COME: sites, NEW_FRONT_PAGE } = env
+  const { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: sessions, AIS_SERVER: to, ASK_AIS_IN, ASK_THE_ASSISTANT, SITES_THAT_MAY_COME: sites, NEW_FRONT_PAGE, RESPONSIBLE = '' } = env
   const at = [...(ASK_AIS_IN === 'yes' ? [AIS] : []), ...(ASK_THE_ASSISTANT === 'yes' ? [CONVERSATIONS] : [])]
   if (signing === undefined || sessions === undefined) return undefined
   // The server of the sessions reads the scenarios from the same folder.
   const front = NEW_FRONT_PAGE === 'yes' ? createFront(await namesIn(resolve(import.meta.dir, '../../../world/src/scenarios'))) : undefined
-  return switchOn({ signing, sessions, sites: sitesIn(sites), front, signingIn: signingInBy(env, words => console.warn(`[signing in] ${words}`)), ...(to === undefined ? {} : { app: { to, at } }) })
+  const responsible = responsibleIn(RESPONSIBLE)
+  if (RESPONSIBLE !== '' && responsible === undefined) console.warn('[this site] RESPONSIBLE is not of the form "Kari Nordmann <kari@example.org>", so the page names nobody')
+  return switchOn({ signing, sessions, sites: sitesIn(sites), front, responsible, signingIn: signingInBy(env, words => console.warn(`[signing in] ${words}`)), ...(to === undefined ? {} : { app: { to, at } }) })
 }

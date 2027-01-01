@@ -1,6 +1,7 @@
 // Who a browser is here, and what the person at it calls themselves:
 //
-//   GET  /letting-in/me      the name, and what the person calls themselves; and where one can sign in here: with what, and whether this person did
+//   GET  /letting-in/me      the name, and what the person calls themselves; where one can sign in here: with what, and whether this person did; and who is
+//                            responsible for this site, where the environment names somebody
 //   POST /letting-in/me      {"called": "Kari"}, or {"called": ""} for nothing. Others in a session read it. Nobody checks it, and it lets nobody in
 //   POST /letting-in/out     this browser forgets who it is. A visitor cannot come back under the same name: nothing else says that they are the same.
 //                            Whoever signed in signs in again. {"all": true}: every browser in which they signed in forgets it
@@ -15,10 +16,18 @@ import { COOKIE, type WhoComes, cookieFor, cookieOf, fromAnotherSite, fromElsewh
 
 export const ME = '/letting-in/me', OUT = '/letting-in/out', FORGET = '/letting-in/forget'
 
+/** Who is responsible for this site, and where one writes to them. Everybody who comes may read it. */
+export type Responsible = { readonly called: string; readonly address: string }
+/** As the environment says it: "Kari Nordmann <kari@example.org>". Undefined: it is not said in that form. */
+export const responsibleIn = (said: string): Responsible | undefined => {
+  const [, called, address] = /^([^<>]*[^<>\s])\s*<([^<>\s@]+@[^<>\s@]+)>$/.exec(said.trim()) ?? []
+  return called === undefined || address === undefined ? undefined : { called, address }
+}
+
 /** `people` left out: there is no file of them. `services`: with what one can sign in. `broken`: why nobody can now, where somebody should. */
 export type MeGiven = { readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly people?: People | undefined
-  readonly services?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string | undefined }
-export const createMe = ({ who, signing, now = Date.now, people, services = [], broken }: MeGiven) => async (request: Request): Promise<Response | undefined> => {
+  readonly services?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string | undefined; readonly responsible?: Responsible | undefined }
+export const createMe = ({ who, signing, now = Date.now, people, services = [], broken, responsible }: MeGiven) => async (request: Request): Promise<Response | undefined> => {
   const { pathname } = new URL(request.url), { method } = request
   if (pathname !== ME && pathname !== OUT && pathname !== FORGET) return undefined
   if (method !== 'POST' && (pathname !== ME || method !== 'GET')) return answer(refused(`${pathname} is not asked with ${method}.`, 'Send POST.', 'message'), 405)
@@ -28,6 +37,7 @@ export const createMe = ({ who, signing, now = Date.now, people, services = [], 
   const told = (person: Proven): { readonly done: true; readonly [name: string]: unknown } => ({
     done: true, name: person.name, sort: person.sort, ...(person.called === undefined ? {} : { called: person.called }),
     ...(services.length === 0 && broken === undefined && signed === undefined ? {} : { 'signed in': signed !== undefined, 'sign in with': services.map(({ name, called }) => ({ name, called })), ...(broken === undefined ? {} : { broken }) }),
+    ...(responsible === undefined ? {} : { responsible }),
   })
   if (method === 'GET') return its === undefined ? nobody(came) : answer(told(its))
 

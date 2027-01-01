@@ -66,7 +66,7 @@
   {:else if at === 'guide'}<Guide {guide} {lettingIn} {ask} />
   {:else}<ScenarioList {messages} />{/if}
   <!-- A session has the whole height of the window. -->
-  {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
+  {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn || who?.responsible !== undefined}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
 </div>
 
 <style>
