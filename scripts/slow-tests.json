@@ -5,6 +5,7 @@
   "apps/agents/src/core/workspaces/runtime-registry.test.ts": 4,
   "apps/agents/src/plugins/manager.test.ts": 3,
   "apps/leitbild/scripts/deploy-activation.test.ts": 28,
+  "apps/leitbild/scripts/start-scenarios.test.ts": 40,
   "apps/leitbild/src/ui/people-session.test.ts": 2,
   "apps/leitbild/tests/server.test.ts": 15,
   "apps/planning/src/api/walk-p.test.ts": 2,

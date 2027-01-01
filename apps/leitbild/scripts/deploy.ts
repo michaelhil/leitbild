@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, posix, relative, resolve } from 'node:path'
 import { openedSince, validateKnowledgeSources } from '@leitbild/knowledge/publish'
 import { cleanRevision, knowledgeRepositoryPath, withPreparedPlatform } from '../../../scripts/prepare-platform.ts'
+import { everyScenarioStarts } from './start-scenarios.ts'
 import type { KnowledgeSnapshot } from '@leitbild/knowledge'
 import { unnamed } from '../../../scripts/commit-names.ts'
 import { programDigest, type Ask } from './release-login-server.ts'
@@ -396,6 +397,9 @@ export const createArtifact = async (root: string, baseCommit: string, branch: s
     await validateKnowledgeSources(knowledge, stageRoot)
     await writeFile(join(stageRoot, 'DEPLOYMENT.json'), `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o644 })
     await run('Create immutable Leitbild artifact', [await unixProgram('tar'), ...artifactTarArguments(archivePath, stageRoot)])
+    // The archive is made: what is installed beside its files now is not in it.
+    console.log('\n→ Start every scenario from the packed files')
+    await everyScenarioStarts(stageRoot)
     return {
       archivePath,
       archiveChecksum: await sha256File(archivePath),

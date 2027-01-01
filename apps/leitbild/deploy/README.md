@@ -32,6 +32,13 @@ by itself.
 The step hands over the whole folder, whatever lies in it; `--check` lists it. What the Host is told in its environment stands in the files
 that its unit names as `EnvironmentFile`, under `/etc/leitbild`, root's and 0600.
 
+# What a release tries before it is sent
+
+Once the files are packed, `deploy.ts` installs their dependencies beside them as the server does, and begins a session of everything that can
+be started from that folder, each for five seconds. Where a session does not start, an engine stands or the time does not run, nothing is sent
+and the release names it. A dry run does the same. Every other check runs in a whole checkout, and does not notice a file that the release
+leaves out.
+
 # The login that can only release
 
 `bun run deploy -- --release-login` releases over the user `leitbild-release`. Each of its keys starts one program of root's, whatever the
