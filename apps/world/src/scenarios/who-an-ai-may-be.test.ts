@@ -30,7 +30,8 @@ const allIn = (one: Definition, at = ''): readonly Here[] => Object.entries(one.
 const every = new Map(SCENARIOS.map(name => [name, allIn(whole(name))] as const))
 
 const LISTS = ['sees', 'requests', 'changes'] as const
-const placesOf = ({ name, says }: Here, list: (typeof LISTS)[number]): readonly string[] => (says.role?.[list] ?? []).map(place => fullName(scenarioOf(name) ?? '/', place)!)
+/** A place that names one action or parameter counts as the whole component: who may one thing of a plant acts on it. */
+const placesOf = ({ name, says }: Here, list: (typeof LISTS)[number]): readonly string[] => (says.role?.[list] ?? []).map(place => fullName(scenarioOf(name) ?? '/', place)!.split('.')[0]!)
 /** For nobody by its words is for whoever started, and that may be an AI. */
 const isForAI = ({ for: whom }: RoleForm): boolean => !whom?.length || whom.some(who => who === 'ai' || who === 'whoever started' || who.startsWith('ai '))
 const rolesForAI = (all: readonly Here[]): readonly Here[] => all.filter(({ says: { role } }) => role !== undefined && isForAI(role))

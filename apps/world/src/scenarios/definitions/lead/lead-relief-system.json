@@ -344,8 +344,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Relief system over the lead" },
-    "valve": { "means": "Steam valve: shuts, sticks.", "sort": "text", "one of": ["shuts", "sticks"] },
-    "flap as set": { "means": "Flap in the pipe: works, stuck.", "sort": "text", "one of": ["works", "stuck"] }
+    "valve": { "label": "Steam valve", "means": "What it is set to.", "sort": "text", "one of": ["shuts", "sticks"] },
+    "flap as set": { "label": "Flap in the pipe", "means": "What it is set to.", "sort": "text", "one of": ["works", "stuck"] }
   },
   "variables": {
     "pressure": { "means": "Gas over the lead", "sort": "number", "unit": "bar" },

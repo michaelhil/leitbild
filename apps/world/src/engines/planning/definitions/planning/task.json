@@ -9,16 +9,17 @@
       "is": "work",
       "one of": ["work", "takes out", "tests and puts back"]
     },
-    "on": { "means": "The items it is done on. Work is on one item or none.", "sort": ["name"], "is": [] },
+    "on": { "label": "Done on", "means": "The items it is done on. Work is on one item or none.", "sort": ["name"], "is": [] },
     "lasts": { "means": "How long it takes.", "sort": "number", "unit": "h", "limits": [0, 10000] },
-    "at least": { "means": "How long it takes if all goes well.", "sort": "number", "unit": "h", "limits": [0, 10000] },
-    "at most": { "means": "How long it takes if it goes badly.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "at least": { "label": "Lasts at least", "means": "How long it takes if all goes well.", "sort": "number", "unit": "h", "limits": [0, 10000] },
+    "at most": { "label": "Lasts at most", "means": "How long it takes if it goes badly.", "sort": "number", "unit": "h", "limits": [0, 10000] },
     "counts": {
+      "label": "Goes on during",
       "means": "Whether it goes on only while those who do it are at work, or at all hours.",
       "is": "working hours",
       "one of": ["working hours", "all hours"]
     },
-    "in one go": { "means": "Whether it is done without a break between shifts.", "is": true },
+    "in one go": { "means": "Whether it is done without a break between shifts.", "is": true, "says": ["Let it pause between shifts", "Do it without a break"] },
     "after": { "means": "The tasks that must be finished before it starts.", "sort": ["name"], "is": [] },
     "not before": { "means": "The hour before which it cannot start. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".", "sort": "text" },
     "aims at": {

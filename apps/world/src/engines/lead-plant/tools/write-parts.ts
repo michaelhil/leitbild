@@ -30,13 +30,23 @@ const variablesOf = (part: Part): Named<Spec> => Object.fromEntries(part.variabl
   const word = words.get(part.kind)!.get(localOf(path))
   return word === undefined ? [] : [[word.name, { means: meant(word), sort: of === 'boolean' ? 'true or false' : 'number', ...(word.unit === undefined ? {} : { unit: word.unit }) } satisfies Spec]]
 }))
-/** What is ordered of a part, in the words of its sort: the plant's own list of controls says what each takes and between what. */
+/** The word on a control, from the plant's own list. Where parts of a sort have one each, their number or letter at its end is left out:
+ *  "Lead pump 1" to "Lead pump 8" are "Lead pump", for one definition is of all eight. */
+const labelOf = (part: Part, action: string): string => {
+  const all = graph.components.filter(one => sortOf(one) === sortOf(part)).map(one => ordersOf(one).get(action)!.label), each = new Set(all), alike = new Set(all.map(label => label.replace(/ (?:\d|[A-Z])$/u, '')))
+  if (each.size > 1 && alike.size > 1) throw new Error(`"${action}" of ${sortOf(part)} has no one label: ${[...each].join(', ')}`)
+  return [...each.size > 1 ? alike : each][0]!
+}
+/** What is ordered of a part, in the words of its sort: the plant's own list of controls says what each takes and between what. The
+ *  meaning says the signal's own words where the label has not said them, and how the control works. */
 const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...ordersOf(part)].map(([action, control]): [string, ActionSpec] => {
-  const { label } = described(part, control.path)
-  if (control.form === 'press') return [action, { means: `${label}: press the button.`, ...(control.loses === undefined ? {} : { loses: control.loses }) }]
+  const signal = described(part, control.path).label, label = labelOf(part, action)
+  const meaning = (how: string): string => (label.toLowerCase().includes(signal.toLowerCase()) ? `${how[0]!.toUpperCase()}${how.slice(1)}` : `${signal}: ${how}`)
+  if (control.form === 'press') return [action, { label, means: meaning('a button, pressed once.'), ...(control.loses === undefined ? {} : { loses: control.loses }) }]
   if (control.form === 'switch') return [action, {
-    means: `${label}: "${control.on}" or "${control.off}".`,
+    label, means: meaning('a switch with two positions.'),
     with: {
+      // Its two positions are sent by their own words: there is nothing else to say of them.
       to: { means: 'Which of the two.', sort: 'text', 'one of': [control.on, control.off] },
       // The last steam generator in service is isolated only when that is said to be meant: the unit asks for it then, and not before.
       ...(isolates(control.path) ? { [SURE]: { means: 'That it is meant, where the unit asks for it: it is the last steam generator in service and the reactor is on.', sort: 'true or false', is: false } } : {}),
@@ -44,8 +54,8 @@ const actionsOf = (part: Part): Named<ActionSpec> => Object.fromEntries([...orde
   }]
   // No limits here: below the least the plant says why in its own sentence, which a limit of the form would say first and worse.
   return [action, {
-    means: `${label}, between ${control.min} and ${control.max} ${control.unit}.${control.note === undefined ? '' : ` ${control.note}`}`,
-    with: { to: { means: sentence(label), sort: 'number', unit: control.unit } },
+    label, means: meaning(`between ${control.min} and ${control.max} ${control.unit}.${control.note === undefined ? '' : ` ${control.note}`}`),
+    with: { to: { means: sentence(signal), sort: 'number', unit: control.unit, step: control.step } },
   }]
 }))
 /** The one variable by which a part of a sort is off, and the words for it: so its card and its mark say so at a glance, also where
@@ -240,7 +250,7 @@ export const definitions: readonly Definition[] = [
   {
     form, name: EVENTS,
     means: `What can happen to a lead-cooled unit, for whoever leads an exercise: ${Object.values(lfrEventGroups).map(group => group[0]!.toLowerCase() + group.slice(1)).join('; ')}. It has no variable: what was let happen shows only in what the plant then does. Put it beside the unit, and leave it out of the role of whoever operates the plant.`,
-    actions: Object.fromEntries(events.map(({ id, label, what, loses }) => [id, { means: `${sentence(label)} ${sentence(what)}`, ...(loses === undefined ? {} : { loses }) }])),
+    actions: Object.fromEntries(events.map(({ id, label, what, loses }) => [id, { label, means: sentence(what), ...(loses === undefined ? {} : { loses }) }])),
     // It has no place on a map: its panel opens by itself for whoever sees it.
     visuals: { panel: { code: 'lead-events', opens: 'by itself' } },
   },

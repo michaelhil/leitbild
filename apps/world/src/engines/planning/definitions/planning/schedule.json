@@ -43,17 +43,18 @@
     "work out": {
       "means": "Work out the options anew: every way through the tasks that keeps every rule, the best by the goals, and with them each planning/try the schedule contains. The recommended one is then shown. With anything sent it tries one thing instead, and what it finds comes as one more option beside the others: no rule of the schedule is changed. The server works out one plan at a time: while it does another it refuses and says so, and the place of whoever requested this is kept for some seconds.",
       "with": {
-        "label": { "means": "What the option is called that is tried.", "sort": "text" },
-        "buys": { "means": "Only these may be bought; an empty list: nothing.", "sort": ["name"] },
-        "ways": { "means": "Only in these ways.", "sort": ["name"] },
-        "task": { "means": "A task that must be finished by an hour: say \"by\" with it.", "sort": "name" },
+        "label": { "label": "Name of the option", "means": "What the option is called that is tried.", "sort": "text" },
+        "buys": { "label": "Buy only these", "means": "Only these may be bought; an empty list: nothing.", "sort": ["name"] },
+        "ways": { "label": "Only these ways", "means": "Only in these ways.", "sort": ["name"] },
+        "task": { "label": "Task to finish", "means": "A task that must be finished by an hour: say \"by\" with it.", "sort": "name" },
         "by": {
+          "label": "Finished by",
           "means": "The hour by which that task must be finished. A day and hour with its offset, such as \"2026-11-18T07:00+01:00\".",
           "sort": "text"
         },
         "group": { "means": "A group of items that may be out so many hours at most: say \"hours\" with it.", "sort": "name" },
-        "hours": { "means": "For how long that group may be out at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
-        "first": { "means": "What comes before every other goal: a goal of the schedule, or a group that is to be out as short as possible.", "sort": "name" }
+        "hours": { "label": "Out at most", "means": "For how long that group may be out at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
+        "first": { "label": "What comes first", "means": "What comes before every other goal: a goal of the schedule, or a group that is to be out as short as possible.", "sort": "name" }
       }
     }
   },

@@ -12,6 +12,7 @@ import { inScenario, lastPart, nameFrom, plainName, readAgent, scenarioOf } from
 import { from, nearIn, through, variablesOf } from './near.ts'
 import { type Rights, hasTaken, places, rightsOf, seenNames, seenRole, toldTo } from './rights.ts'
 import { hasRoom, isInCharge, isScenario, notFor } from './take.ts'
+import { wordsOfAction } from './spec.ts'
 import { asText, timeInWords } from './text.ts'
 import { saysWhere, whereOf } from './where.ts'
 
@@ -34,17 +35,24 @@ const awayFrom = (on: Inside, { name, role }: InCopy): readonly string[] | undef
   return away.length > 0 ? away : undefined
 }
 const AWAY = 30
+/** The actions of its own that may be requested of a component from a role: those that something carries out. One that would not begin from
+ *  what was kept carries out nothing any more, and what would be refused is not offered. */
+const offered = (on: Inside, here: InCopy, rights: Rights): string[] => {
+  const { copy } = on, { movedBy } = nearIn(copy)
+  return Object.keys(here.definition.actions ?? {}).filter(action => {
+    if (!rights.requests(here.name, action)) return false
+    const end = through(copy, here, 'actions', action), engine = end && (end.at.engine ? end.at.name : movedBy.get(end.at.name))
+    return engine !== undefined && !copy.get(engine)!.engine!.stands?.kept
+  })
+}
 /** A component as a role sees it, without what it contains: no name of what the role may not see (48). `isLookedAt`: it is not one inside
  *  the component looked at, of which `where` is not told. */
 const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, agent: string): Seen => {
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
   const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
     nameFrom(scenario, name))
-  const carries = (action: string): boolean => {
-    const end = through(copy, here, 'actions', action), engine = end && (end.at.engine ? end.at.name : near.movedBy.get(end.at.name))
-    // One that would not begin from what was kept carries out nothing any more: what would be refused is not offered.
-    return engine !== undefined && !copy.get(engine)!.engine!.stands?.kept
-  }
+  // Of what may not be changed as a whole: the parameters that are named one by one.
+  const set = rights.changes(here.name) ? [] : Object.keys(here.definition.parameters ?? {}).filter(name => rights.changes(here.name, name))
   return tidy<Seen>({
     name: here.name, of: here.of, at: here.at, link: to !== undefined && sees(to) ? here.link : undefined, connected: connected.length > 0
       ? connected : undefined,
@@ -53,8 +61,9 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, a
     role: here.role && seenRole(tidy({ ...here.role, away: awayFrom(on, here) }), scenario, sees), session: here.name === '/' ? sessionNow(on) : undefined,
     engine: here.engine && tidy({ 'computed to': here.engine['computed to'], stands: here.engine.stands }),
     'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: !isLookedAt || saysWhere(here) ? undefined : whereOf(copy, here.name),
-    'may be requested': rights.requests(here.name) ? Object.keys(here.definition.actions ?? {}).filter(carries) : [],
-    'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
+    'may be requested': offered(on, here, rights),
+    'may be set': set.length > 0 ? set : undefined,
+    'may be changed': !rights.changes(here.name) ? set.length > 0 ? ['set'] : [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
       ...(here.role ? ['leave'] : []), ...(here.name !== '/' ? ['take out'] : isInCharge(on, agent) ? ['end'] : [])],
   })
 }
@@ -88,6 +97,17 @@ export const notSeen = (on: Inside, rights: Rights, name: string): Answer | unde
     : undefined)
 
 const hasAll = (text: string, words: readonly string[]): boolean => words.every(word => text.includes(word))
+/** A component that has the words, or that offers this role an action that has them: some of the words may be the component's, as in
+ *  "loader dig". Then the actions are told that have one of them. */
+const foundIn = (on: Inside, here: InCopy, rights: Rights, words: readonly string[]): Named<Data>[] => {
+  const its = `${lastPart(here.name)}\n${plainName(here.of)}\n${here.definition.means}`.toLowerCase(), one = { name: here.name, of: here.of }
+  if (words.length === 0) return [one]
+  const actions = offered(on, here, rights).filter(name => {
+    const text = wordsOfAction(name, here.definition.actions![name]!)
+    return words.some(word => text.includes(word)) && hasAll(`${its}\n${text}`, words)
+  })
+  return actions.length > 0 ? [{ ...one, 'may be requested': actions }] : hasAll(its, words) ? [one] : []
+}
 
 export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   const base = { done: true as const, n: on.count, time: on.time }
@@ -104,9 +124,8 @@ export const look = (on: Inside, agent: string, sent: LookSent): Answer => {
   if (sent.component === undefined) {
     const words = sent.word === undefined ? undefined : wordsIn(sent.word)
     const seen = words === undefined ? places(role, 'sees').flatMap(place => { const here = on.copy.get(place); return here ? [told(here)] : [] })
-      : [...on.copy.all()].filter(here => rights.sees(here.name)
-        && hasAll(`${lastPart(here.name)}\n${plainName(here.of)}\n${here.definition.means}`.toLowerCase(), words)).map(told)
-    return list(seen, words !== undefined && seen.length === 0 ? { told: 'No component that this role sees has the word.' }
+      : [...on.copy.all()].flatMap(here => (rights.sees(here.name) ? foundIn(on, here, rights, words) : []))
+    return list(seen, words !== undefined && seen.length === 0 ? { told: 'No component that this role sees has the word, and none offers it an action that has it.' }
       : sent.since === undefined ? {} : { written: linesTold(on, role, rights.sees, '/', sent.since) })
   }
   const not = notSeen(on, rights, sent.component)

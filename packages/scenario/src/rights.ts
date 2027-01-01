@@ -12,12 +12,15 @@ export type List = 'sees' | 'requests' | 'changes'
 export type Sees = (component: string) => boolean
 /** The places of one list of a role by their full names: they are read from where the role is (44). */
 export const places = (role: InCopy | undefined, list: List): string[] => (role?.role?.[list] ?? []).flatMap(place => from(role!, place) ?? [])
+/** Whether a role may request, or change, a component: with `one`, this one action or parameter of it; without, all of it. */
+export type May = (component: string, one?: string) => boolean
 /** What a role may, as it is now: a change is held to what the role that requests it had before (50). */
-export type Rights = { readonly role: string; readonly sees: Sees; readonly requests: Sees; readonly changes: Sees }
+export type Rights = { readonly role: string; readonly sees: Sees; readonly requests: May; readonly changes: May }
 export const rightsOf = (role: InCopy | undefined): Rights => {
   const [sees, requests, changes] = (['sees', 'requests', 'changes'] as const).map(list => {
     const all = places(role, list)
-    return (component: string): boolean => all.some(place => isIn(component, place))
+    // A place that names one action or parameter holds no component: nothing is inside it.
+    return (component: string, one?: string): boolean => all.some(place => isIn(component, place) || (one !== undefined && place === `${component}.${one}`))
   })
   return { role: role?.name ?? '', sees: sees!, requests: requests!, changes: changes! }
 }
@@ -47,7 +50,7 @@ export const seenNames = (specs: Named<Spec> | undefined, said: Named<Data>, sce
   withNames(specs, said, name => { const to = fullName(scenario, name); return to === undefined || sees(withNoVariable(to)) ? name : undefined })
 export const seenRole = (role: RoleForm, scenario: string, sees: Sees): RoleForm => {
   const list = (all: readonly string[] | null | undefined): readonly string[] | undefined =>
-    all?.filter(place => { const to = fullName(scenario, place); return to !== undefined && sees(to) })
+    all?.filter(place => { const to = fullName(scenario, place); return to !== undefined && sees(withNoVariable(to)) })
   return tidy<RoleForm>({ ...role, sees: list(role.sees), requests: list(role.requests), changes: list(role.changes) })
 }
 /** A use that tells what a component was, without the names a role may not see: as a look at it leaves them out. What it contains is

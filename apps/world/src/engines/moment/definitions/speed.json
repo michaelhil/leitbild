@@ -14,7 +14,7 @@
       "means": "let the time pass up to a time and then stand: at that time, or less than a second after it. Send \"time\" or \"by\". Nothing is left out on the way: where the engines cannot keep up with the speed, it goes on as fast as they compute, and the session says at what it runs",
       "with": {
         "time": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "the time of the session to go on to" },
-        "by": { "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "how much time is to pass from now, in place of a time" },
+        "by": { "label": "How much time", "sort": "number", "unit": "s", "limits": [0, 31536000], "means": "how much time is to pass from now, in place of a time" },
         "speed": { "is": 60, "limits": [1, 1000], "means": "how many times as fast at most; a session that allows less is sent less" }
       }
     }

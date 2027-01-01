@@ -13,10 +13,15 @@
   },
   "actions": {
     "set feed automatic": {
-      "means": "Feedwater automatic: \"Automatic\" or \"By hand\".",
+      "label": "Feedwater",
+      "means": "Feedwater automatic: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
-    "set feed demand": { "means": "Feedwater asked for, between 0 and 100 %.", "with": { "to": { "means": "Feedwater asked for.", "sort": "number", "unit": "%" } } }
+    "set feed demand": {
+      "label": "Feedwater asked for",
+      "means": "Between 0 and 100 %.",
+      "with": { "to": { "means": "Feedwater asked for.", "sort": "number", "unit": "%", "step": 1 } }
+    }
   },
   "visuals": {
     "text": {

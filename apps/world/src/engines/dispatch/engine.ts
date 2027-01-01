@@ -10,7 +10,7 @@ import { handLostBy } from './laws/ids.ts'
 import { createRoutingAdapterFromEnv } from '../../routing/config.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 import { advise, suggested } from './advice.ts'
-import { askedOf, letGo, lostHands, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
+import { askedOf, letGo, no, refusedBy, SITE_ACTIONS, steered, toldToSteer } from './orders.ts'
 import { broughtThere, drivenOn, EARLIER, goesOn, inStep, inTheWeather, leftOf, type Run, shown, takenIn, toldToTakeIn, withNoHand } from './run.ts'
 import { createNearby } from './nearby.ts'
 import { timed } from './plan-times.ts'
@@ -43,8 +43,6 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
   let run: Run = first, told: Run | undefined
 
   const compute = async (to: number, read: Read): Promise<Computed | Refusal> => {
-    // A hand that is gone is gone, whatever becomes of this computing: it is told once.
-    run = { ...run, driven: withNoHand(run.driven, lostHands(run.driven, read)) }
     const now = inStep(run, read)
     if (typeof now === 'string') return no(now)
     // The components were changed, or the session is about to rest. It may still take the change back, so nothing is held yet.
@@ -69,6 +67,8 @@ export const dispatchOver = (routing: RoutingAdapter): EngineCode => started => 
     const { component, action } = request
     if (action === 'suggest' || action === 'propose') { const is = await suggested(now, component, action, routing); return 'done' in is ? is : { done: true, ...is } }
     if (component === read.engine || action === 'options') { const is = component === read.engine ? summed(action, read) : optionsOf(component, read, now); return 'done' in is ? is : { done: true, ...is } }
+    // Something else was ordered since, and it is in nobody's hands: there is nothing to let go of.
+    if (request['let go'] !== undefined && now.law.units.get(component)?.byHand !== true) return { done: true }
     const asked = askedOf(request, read, now)
     if ('done' in asked) return asked
     let { law } = now

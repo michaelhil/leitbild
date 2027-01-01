@@ -42,7 +42,7 @@ test('90: a look names a component, every place a role sees, or words that compo
   const { session, look, to } = await atDesk(), word = async (text: string): Promise<Done> => done(await session.look(ONE, { from, word: text }))
   expect((await word('ambulance')).seen).toEqual([{ name: '/amb', of: 'road/ambulance#1' }])
   expect(((await word('pump plant')).seen as Named<Data>[]).map(one => one.name)).toEqual(['/plant/unit', PUMP])
-  expect(await word('elephant')).toMatchObject({ seen: [], told: 'No component that this role sees has the word.' })
+  expect(await word('elephant')).toMatchObject({ seen: [], told: 'No component that this role sees has the word, and none offers it an action that has it.' })
   await to('start', '/amb')
   await to('stop', '/amb')
   expect((await look('/amb', { since: 2 })).written?.map(line => line.n)).toEqual([3])

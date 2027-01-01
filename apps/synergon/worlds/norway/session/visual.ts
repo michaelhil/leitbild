@@ -1,9 +1,9 @@
-// Follows apps/world/src/views/3d/visual.ts at 180d6c578.
+// Follows apps/world/src/views/3d/visual.ts at 8bb2afd9a.
 // What a visual of the sort "3d" may say, and what this page makes of it. A component's definition says how a view shows it, by the sort of view; no
 // name of an engine or of a definition stands here. The words are those of the model's own 3D view (apps/world/src/views/3d/visual.ts):
 //
 //   of what is on the ground:
-//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
+//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "shows": {"length": "length", "label": "label", "speed": "speed"}}
 //     body    the shared component whose body it is, by its name: the page draws the body its library has of that name, and a box of `size` where
 //             it has none. `body` under `shows` takes its place where it is set
 //     size    how long, wide and high it is, in metres; `length` under `shows` takes the place of the first
@@ -14,11 +14,6 @@
 //             and over what it stands on or floats on. Left out: the page chooses a place for the eye (./along.ts)
 //     astern  under `shows`: where that is true it goes stern first, and whoever is in its seat sits at the other end and looks the other way
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
-//     action  its own action that hands request, from a role inside it, held open
-//     hands   {"wheel": "turn", "go": "go"}: the page's name of each hand, 1 all the way to the left to -1 and 1 ahead to -1, and the name that is
-//             sent for it. Left out: both are sent under their names here
-//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own that the action takes besides, each by the name that is sent for it,
-//             with what it does at -1 and at 1. Each gets a pair of keys, in the order they are written (./way.ts), and stays at 0 while neither is held
 //     shows   which variable or parameter each part of the picture follows
 //
 // What this page reads besides (they are this sort of view's own, as `size` is):
@@ -43,19 +38,15 @@
 //                   lamps       which of its lamps are lit, by their names (head, brake, reverse, left, right, blue): a body of the library whose parts
 //                               carry those names lights them; the indicators and the blue lights blink, which is the page's doing
 //                   sight       what is seen beside it: the trains near, the lamps and the barriers. Its own place is `at`, as for all else
-//                   handle      where a hand that stays where it is put stands now (`hands`, below)
+//                   handle      where a hand that stays where it is put stands now (`handleOf`, below)
 //                   allowed, next speed, main signal, distant signal, next station, train stop, vigilance
 //                               of what runs on a line: what stands on the two screens before its driver, which the page lays out (./screens.ts)
 //                   said        in a train also: what its devices say in a sentence, for as long as they say it (./in-hand.ts)
-//     hands   {"handle": "notch"}: a hand that stays where it is put, and the name that is sent for it with `action`. It goes through the `one of`
-//             of what the action takes under that name, a step for each press, each a request that ends (./in-hand.ts). An action whose
-//             `hands` name neither `wheel` nor `go` is not driven with the two hands of ./way.ts
 //     track   of a component of its own in a train: its action that only tells the tracks ahead
-//   a car:    "3d": {"body": "road/patrol-car", "size": [4.5, 1.8, 1.5], "steps": 0.1, "action": "steer", "hands": {"wheel": "wheel", "go": "go"},
+//   a car:    "3d": {"body": "road/patrol-car", "size": [4.5, 1.8, 1.5], "steps": 0.1,
 //                    "shows": {"label": "label", "speed": "speed", "on": "road", "along": "along", "lamps": "lamps"}}
 //   a train:  "3d": {"body": "railway/electric-regional-train", "size": [105.5, 3.2, 4.3],
 //                    "shows": {"label": "label", "speed": "speed", "on": "on", "along": "along", "sight": "sight"}}
-//             no action and no hands: the panel of its cab holds the handle, and the picture only draws
 //   and the component in it that tells the tracks ahead, which who only rides may request too:  "3d": {"track": "tell"}
 //
 // And one word of another sort of view, "sound": what is heard of a machine, in it and more faintly near it (./hearing.ts).
@@ -66,8 +57,7 @@
 //             that is not named is silent. `back` sounds while its variable is under nought
 //     One with `hertz` is a signal of another kind, a train's horn, and is not this page's to play.
 //
-// No word offers an action: of the components inside the one the hands are on, the page offers each action that the look says may be requested
-// and that takes nothing and tells no more than a sentence, under its name, in the order its definition has them.
+// What a hand works is no word of a picture: each action says that itself (`lever`, ./levers.ts).
 import type { Acts, Data, Held, Visuals } from "./line.ts";
 import { goesIn, placeOf, type Goes, type Place } from "./place.ts"; import type { Voice } from "../../../shared/simulation.ts";
 
@@ -148,33 +138,12 @@ export const isBody = (s: Shown) => s.body !== undefined || s.size[0] > CAR || s
 export const shining = (lamps: readonly string[], seconds: number): ReadonlySet<string> => new Set(lamps.filter((l) => l !== "left" && l !== "right" || seconds * BLINKS % 1 < .5));
 /** The edition of the map an engine reads its roads from, where a visual says it: the checksum of the edition's list, without the word before it. */
 export const roadsOf = (visuals: Visuals | undefined): string | undefined => { const r = visuals?.["3d"]?.roads, c = typeof r === "object" && r !== null && !Array.isArray(r) ? (r as { readonly checksum?: Data }).checksum : undefined; return typeof c === "string" && c.startsWith("sha256:") ? c.slice(7) : undefined; };
-/** The action that hands request of it, if its visual names one. */
-export const actionOf = (visuals: Visuals | undefined): string | undefined => { const a = visuals?.["3d"]?.action; return typeof a === "string" ? a : undefined; };
-/** Which name the action takes each of the page's two hands under: `wheel`, 1 all the way to the left, and `go`, 1 ahead. */
-/** The names an action for hands takes what the hands do under; `brake` only where the visual names one. */ export interface Levers { wheel: string; go: string; brake?: string; more?: readonly Lever[] }
-/** A lever of the machine's own: the name that is sent for it, and what it does at -1 and at 1. */ export interface Lever { name: string; ends: readonly [string, string] }
-/** The signal under which the bar of the page has such a lever. */ export const signalOf = ({ name }: Lever) => `lever ${name}`;
-const moreIn = (x: Data | undefined): Lever[] => typeof x !== "object" || x === null || Array.isArray(x) ? [] : Object.entries(x).flatMap(([name, ends]) => Array.isArray(ends) && typeof ends[0] === "string" && typeof ends[1] === "string" ? [{ name, ends: [ends[0], ends[1]] as const }] : []);
-export const handsOf = (visuals: Visuals | undefined): Levers => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data; readonly brake?: Data; readonly more?: Data } | undefined, more = moreIn(h?.more); return { wheel: typeof h?.wheel === "string" ? h.wheel : "wheel", go: typeof h?.go === "string" ? h.go : "go", ...(typeof h?.brake === "string" ? { brake: h.brake } : {}), ...(more.length ? { more } : {}) }; };
-/** What the hands ask of a vehicle now, under those names: `wheel` 1 all the way to the left, `go` 1 ahead to -1. Where a brake is named, the stop key held is the
- *  brake full on and no `go`; a vehicle whose visual names none has no brake a hand could hold, and the key asks nothing of it. */
-export const askedOf = (names: Levers, at: Readonly<Record<string, number>>): Record<string, number> => {
-  const { steer = 0, gas = 0, brake = 0, stop = 0, go: lever = 0 } = at, within = (x: number) => +Math.max(-1, Math.min(1, x)).toFixed(2) + 0, held = names.brake !== undefined && stop > 0;
-  return { [names.wheel]: within(-steer), [names.go]: held ? 0 : within(lever + gas - brake), ...(names.brake === undefined ? {} : { [names.brake]: held ? 1 : 0 }), ...Object.fromEntries((names.more ?? []).map((l) => [l.name, within(at[signalOf(l)] ?? 0)])) };
-};
-/** The actions of a component that the page offers by their names alone: those the look says may be requested that take nothing and tell no more
- *  than a sentence, in the order the look has them, which is that of the definition. */
-export const offeredOf = (held: Held | undefined, actions: Readonly<Record<string, Acts>> | undefined): string[] => (held?.["may be requested"] ?? []).filter((name) => { const a = actions?.[name]; return a !== undefined && a.with === undefined && a.tells === undefined; });
-/** Whether a visual's action is driven with the two hands `wheel` and `go` (./way.ts): it names an action, and its `hands` are left out or name one of the two. */
-export const drivenOf = (visuals: Visuals | undefined): boolean => { const h = visuals?.["3d"]?.hands as { readonly wheel?: Data; readonly go?: Data } | null | undefined; return actionOf(visuals) !== undefined && (h === undefined || h === null || typeof h !== "object" || typeof h.wheel === "string" || typeof h.go === "string"); };
-/** A hand that stays where it is put (`"hands": {"handle": …}`): the action that puts it, the name its step is sent under, the steps it goes through from
- *  the least to the most, and what they mean, as the action itself says them (`one of` and `means` of what it takes under that name). Nothing where
- *  the visual names no such hand, or the action says fewer than two steps. */
-export interface HandleWord { action: string; sends: string; steps: readonly number[]; means: string }
-export function handleOf(visuals: Visuals | undefined, actions: Readonly<Record<string, Acts>> | undefined): HandleWord | undefined {
-  const action = actionOf(visuals), sends = (visuals?.["3d"]?.hands as { readonly handle?: Data } | null | undefined)?.handle; if (action === undefined || typeof sends !== "string") return undefined;
-  const spec = (actions?.[action]?.with as { readonly [name: string]: Data } | null | undefined)?.[sends] as { readonly "one of"?: Data; readonly means?: Data } | null | undefined, all = spec?.["one of"];
-  const steps = (Array.isArray(all) ? all : []).filter(number).sort((a, b) => a - b); return steps.length < 2 ? undefined : { action, sends, steps, means: typeof spec!.means === "string" ? spec!.means : "" };
+/** The steps of a hand that stays where it is put, from the least to the most, and what they mean: what an action takes that is one of several numbers
+ *  (`one of`). Nothing where no action says at least two. */
+export interface HandleWord { steps: readonly number[]; means: string }
+export function handleOf(actions: Readonly<Record<string, Acts>> | undefined): HandleWord | undefined {
+  for (const action of Object.values(actions ?? {})) for (const { "one of": all, means = "" } of Object.values(action.with ?? {})) { const steps = (all ?? []).filter(number).sort((a, b) => a - b); if (steps.length > 1) return { steps, means }; }
+  return undefined;
 }
 /** Which joint of a body goes by which name, times what: as the card of its component says. */
 export type Joints = Readonly<Record<string, { by: string; times: number }>>;

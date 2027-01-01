@@ -10,7 +10,8 @@
     "loads": { "means": "Who or what waits there to be carried away: by each kind of load, how many.", "sort": "data" },
     "extra-units": {
       "means": "Whether units it does not need may be sent to it too: such a unit drives there and stays until the call is closed or the unit is ordered elsewhere, and never counts towards what the call needs.",
-      "sort": "true or false"
+      "sort": "true or false",
+      "says": ["Send only what it needs", "Let extra units go too"]
     }
   },
   "variables": {
@@ -57,11 +58,12 @@
       "means": "Send units to it.",
       "with": {
         "units": { "sort": ["name"], "means": "The units, at most ten. A busy one is sent alone, and \"when\" says when." },
-        "when": { "sort": "text", "one of": ["now", "after"], "means": "Needed where it is busy: \"after\" puts this behind what it does now, \"now\" drops that." },
-        "drops": { "sort": "name", "means": "With \"now\": the call it drops, which is the one it is at or on its way to." }
+        "when": { "sort": "text", "one of": ["now", "after"], "means": "Needed where it is busy: \"after\" puts this behind what it does now, \"now\" drops that.", "says": ["Send it now, and drop what it does", "Send it after what it does now"] },
+        "drops": { "label": "Call it drops", "sort": "name", "means": "With \"now\": the call it drops, which is the one it is at or on its way to." }
       }
     },
     "suggest": {
+      "label": "Suggest units",
       "means": "Ask what to send: the smallest set of free units that serves it, those nearest first. Nothing is sent.",
       "tells": {
         "sort": "data",
@@ -69,16 +71,19 @@
       }
     },
     "propose": {
+      "label": "Units for this incident",
       "means": "Ask which units are proposed for the kind it was given. Nothing is sent.",
       "tells": { "sort": "data", "means": "The \"units\" with the seconds each needs, or \"why\" there are none." }
     },
     "ask": {
+      "label": "Ask a question",
       "means": "Ask one of its questions. The answer comes after a while.",
       "with": { "question": { "sort": "text", "means": "The \"id\" under \"may be asked\"." } }
     },
     "set kind": {
+      "label": "Say what it is",
       "means": "Say what kind of incident it is.",
-      "with": { "kind": { "sort": "text", "means": "The \"id\" of one of the \"incident-types\" of the dispatch." } }
+      "with": { "kind": { "label": "What it is", "sort": "text", "means": "The \"id\" of one of the \"incident-types\" of the dispatch." } }
     },
     "close": { "means": "Close it. Its units are free again.", "with": { "why": { "sort": "text", "means": "Why, in a few words." } } }
   },

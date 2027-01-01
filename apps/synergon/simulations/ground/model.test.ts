@@ -49,7 +49,7 @@ describe("as far, as fast and as steep as the sheets say", () => {
   for (const m of BOTH) {
     test(`${m.id}: top speed, stopping distance, slow gear`, () => {
       const top = fact(m, "top-speed", "km/h"), g = hold(on(m), { ahead: 1 }, 15); expect(now(g).speed).toBeCloseTo(top, 1); const x = g.state.x; hold(g, {}, 6); expect(now(g).speed).toBe(0); expect((g.state.x - x) / fact(m, "stopping-distance", "m")).toBeWithin(.95, 1.05);
-      g.run.set({ slow: "on" }); hold(g, { ahead: 1 }, 5); expect(now(g).speed).toBeCloseTo(top / 10, 1);
+      const before = g.run.notes().length; g.run.set({ slow: "on" }); expect(g.run.notes().slice(before).map((n) => n.text)).toEqual([`Slow gear: ${(top / 10).toFixed(1)} km/h at most.`]); g.run.set({ slow: "on" }); expect(g.run.notes().length).toBe(before + 1); hold(g, { ahead: 1 }, 5); expect(now(g).speed).toBeCloseTo(top / 10, 1);
     });
     test(`${m.id}: climbs its steepest slope with all it may carry, and not one that is 5 degrees steeper`, () => {
       const steep = fact(m, "slope", "deg"), load = m.row.loads.filter((l) => !l.heavy).at(-1)!.id, far = { fence: 1e6, reach: 100 }, up = (a: number) => hold(on(m, east(a), { ground: "road", load, ...(m.row.flippers ? { flippers: "climb" } : {}) }, far), {}, 4);

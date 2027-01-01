@@ -36,6 +36,10 @@ test('the guide is the text of the model, after how this site is reached: by the
   expect(back.text).toEndWith(guide)
   expect(back.text).toContain('curl -s https://site.test/messages -H "authorization: Bearer <your proof>"')
   expect(back.text).toContain('https://site.test/scenarios/?guide')
+  // Of the tools it speaks only where they are.
+  expect(back.text).not.toContain('/mcp')
+  const withTools = createScenarioPage({ page: join(folder, 'page'), views: join(folder, 'views'), tools: true })
+  expect(await (await withTools(new Request('http://127.0.0.1/scenarios/guide', { headers: { host: 'site.test' } })))!.text()).toContain('its tools at http://site.test/mcp, with the same proof')
   // An address alone lets nobody into a session that is not open: an AI is told so where it is told to give one.
   expect(back.text).toContain('this lets nobody in: tell the person you come for')
 })

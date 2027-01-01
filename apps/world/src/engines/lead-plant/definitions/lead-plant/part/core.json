@@ -56,31 +56,43 @@
   },
   "actions": {
     "set rods automatic": {
-      "means": "Regulating rods automatic: \"Automatic\" or \"By hand\".",
+      "label": "Regulating rods",
+      "means": "Regulating rods automatic: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
     "set rods follow b": {
-      "means": "Regulating rods follow thermometer B: \"Thermometer B\" or \"Thermometer A\".",
+      "label": "Regulating rods follow",
+      "means": "Regulating rods follow thermometer B: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Thermometer B", "Thermometer A"] } }
     },
     "set inlet from bottom": {
-      "means": "Core inlet taken from the bottom of the pool: \"Bottom of the pool\" or \"Core inlet\".",
+      "label": "Core inlet taken from",
+      "means": "Core inlet taken from the bottom of the pool: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Bottom of the pool", "Core inlet"] } }
     },
     "set rod demand": {
-      "means": "Regulating rods asked for, between 0 and 100 %. In a start the reactor is critical near 50 %: go there in steps.",
-      "with": { "to": { "means": "Regulating rods asked for.", "sort": "number", "unit": "%" } }
+      "label": "Rods withdrawn, asked for",
+      "means": "Regulating rods asked for: between 0 and 100 %. In a start the reactor is critical near 50 %: go there in steps.",
+      "with": { "to": { "means": "Regulating rods asked for.", "sort": "number", "unit": "%", "step": 1 } }
     },
     "set flow automatic": {
-      "means": "Lead pumps follow the load: \"Automatic\" or \"By hand\".",
+      "label": "Speed of all lead pumps",
+      "means": "Lead pumps follow the load: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
     "set flow demand": {
-      "means": "Speed asked for, all lead pumps by hand, between 0 and 100 %. Sets all eight at once.",
-      "with": { "to": { "means": "Speed asked for, all lead pumps by hand.", "sort": "number", "unit": "%" } }
+      "label": "Speed asked for, all lead pumps",
+      "means": "Speed asked for, all lead pumps by hand: between 0 and 100 %. Sets all eight at once.",
+      "with": { "to": { "means": "Speed asked for, all lead pumps by hand.", "sort": "number", "unit": "%", "step": 1 } }
     },
-    "press change outlet thermometer": { "means": "Have the thermometer at the core outlet changed that reads wrong or not at all: press the button." },
-    "press change inlet thermometer": { "means": "Have the thermometer at the core inlet or at the bottom of the pool changed that reads wrong or not at all: press the button." }
+    "press change outlet thermometer": {
+      "label": "Have an outlet thermometer changed",
+      "means": "Have the thermometer at the core outlet changed that reads wrong or not at all: a button, pressed once."
+    },
+    "press change inlet thermometer": {
+      "label": "Have the inlet or pool thermometer changed",
+      "means": "Have the thermometer at the core inlet or at the bottom of the pool changed that reads wrong or not at all: a button, pressed once."
+    }
   },
   "visuals": {
     "text": {

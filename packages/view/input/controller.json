@@ -1,0 +1,29 @@
+{
+  "form": "definition/1",
+  "name": "input/controller",
+  "means": "A game controller in the order that browsers call standard: which lever each stick and button works. Pushed forward raises. Of several levers, the first that the thing in hand has counts.",
+  "parameters": {
+    "label": {"means": "What it is called where it is shown.", "is": "Game controller"},
+    "left stick up": {"label": "Left stick up", "means": "The levers it works.", "sort": ["text"], "is": ["go"]},
+    "left stick down": {"label": "Left stick down", "means": "The levers it works.", "sort": ["text"], "is": ["-go"]},
+    "left stick left": {"label": "Left stick left", "means": "The levers it works.", "sort": ["text"], "is": ["turn", "aside"]},
+    "left stick right": {"label": "Left stick right", "means": "The levers it works.", "sort": ["text"], "is": ["-turn", "-aside"]},
+    "right stick up": {"label": "Right stick up", "means": "The levers it works.", "sort": ["text"], "is": ["lift", "climb", "look up"]},
+    "right stick down": {"label": "Right stick down", "means": "The levers it works.", "sort": ["text"], "is": ["-lift", "-climb", "-look up"]},
+    "right stick left": {"label": "Right stick left", "means": "The levers it works.", "sort": ["text"], "is": ["tilt", "aside", "look across"]},
+    "right stick right": {"label": "Right stick right", "means": "The levers it works.", "sort": ["text"], "is": ["-tilt", "-aside", "-look across"]},
+    "cross up": {"label": "Cross up", "means": "The levers it works.", "sort": ["text"], "is": ["reach", "look up", "own 4"]},
+    "cross down": {"label": "Cross down", "means": "The levers it works.", "sort": ["text"], "is": ["-reach", "-look up", "own 5"]},
+    "cross left": {"label": "Cross left", "means": "The levers it works.", "sort": ["text"], "is": ["swing", "look across"]},
+    "cross right": {"label": "Cross right", "means": "The levers it works.", "sort": ["text"], "is": ["-swing", "-look across"]},
+    "left trigger": {"label": "Left trigger", "means": "The levers it works.", "sort": ["text"], "is": ["brake"]},
+    "left bumper": {"label": "Left bumper", "means": "The levers it works.", "sort": ["text"], "is": ["-zoom"]},
+    "right bumper": {"label": "Right bumper", "means": "The levers it works.", "sort": ["text"], "is": ["zoom"]},
+    "button a": {"label": "A", "means": "The levers it works.", "sort": ["text"], "is": ["own 1", "next"]},
+    "button x": {"label": "X", "means": "The levers it works.", "sort": ["text"], "is": ["own 2"]},
+    "button y": {"label": "Y", "means": "The levers it works.", "sort": ["text"], "is": ["own 3"]},
+    "button b": {"label": "B", "means": "The levers it works.", "sort": ["text"], "is": ["horn"]},
+    "button view": {"label": "View", "means": "The levers it works.", "sort": ["text"], "is": ["view"]},
+    "button menu": {"label": "Menu", "means": "The levers it works.", "sort": ["text"], "is": ["pause"]}
+  }
+}

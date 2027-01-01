@@ -106,7 +106,7 @@ export interface DriverView {
   readonly seat: SeatView | null
   /** Who directs the trains, by name; nobody: the automatic dispatcher does. */
   readonly dispatcher: string | null
-  readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
+  readonly here: boolean; readonly speedKmh: number; readonly limitKmh: number; readonly notch: number; /** How far its levers that go back by themselves are moved, 1 full power to -1 full brake, while somebody holds one. */ readonly pushed?: number; /** km/h it keeps since they were let go. */ readonly keepsKmh?: number; readonly brake: number; readonly driver: 'hand' | 'automatic'
   /** To the tenth, as the posts beside the line say. */
   readonly km: number | null
   /** What the train stop holds the train to at the next signal, km/h, as the last lamps told it; `creepKmh`: what it lets a train do up to a signal it takes for red. */
@@ -160,7 +160,7 @@ export const driverView = (known: Known, id: string, holder?: string): DriverVie
   const next = km === null ? undefined : timetable.map(stop => ({ ...stop, km: (r.net.stop(stop.station).km - km) * sign })).find(stop => stop.km > -THERE_KM && !leftBehind(stop.station))
   return {
     t: r.state.t, paused: known.paused, train: id, label: own.label, seat: seatView(seat, holder), dispatcher: known.seats[DISPATCHER]?.name ?? null, here, driver: x.driver,
-    speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, brake: Math.round(x.motion.brake * 100) / 100,
+    speedKmh: Math.round(x.motion.speed * 36) / 10, limitKmh: here ? r.limit(id) : 0, notch: x.notch, ...(x.levers === undefined ? {} : { pushed: x.levers.brake > 0 ? -x.levers.brake : x.levers.go }), ...(x.keeps === undefined ? {} : { keepsKmh: Math.round(x.keeps * 36) / 10 }), brake: Math.round(x.motion.brake * 100) / 100,
     km: km === null ? null : Math.round(km * 10) / 10,
     stop: { state: x.stop.state, shows: x.stop.watches?.kmh ?? null, creepKmh: country.trainStop.creepKmh, past: x.stop.past !== undefined }, awake: x.awake.state, stuck: x.stuck ?? null,
     turn: x.turnsUntil !== undefined ? { leftS: Math.ceil((x.turnsUntil - r.state.t) / 1_000) } : here && r.canTurn(id) === undefined ? { leftS: null } : null,

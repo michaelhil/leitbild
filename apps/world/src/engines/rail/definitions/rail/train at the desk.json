@@ -16,9 +16,9 @@
     "messages": {"sort": "data", "means": "under \"list\", the last 30 messages between it and the desk: \"time\", \"from\", \"to\" and \"text\". Its station's word on when it is ready to leave comes here too, and may be wrong at first"}
   },
   "actions": {
-    "depart": {"means": "Tell a train that drives itself that it may leave when it is ready and its signal clears. Only the signal gives leave to go."},
-    "hold": {"means": "Tell a train that drives itself to stand where it is, or to stop, though its signal may be clear."},
-    "say": {"means": "Say something to its driver. It gives no leave to pass a signal.", "with": {"text": {"sort": "text", "means": "1 to 200 signs"}}}
+    "depart": {"label": "Let it leave", "means": "Tell a train that drives itself that it may leave when it is ready and its signal clears. Only the signal gives leave to go."},
+    "hold": {"label": "Tell it to wait", "means": "Tell a train that drives itself to stand where it is, or to stop, though its signal may be clear."},
+    "say": {"label": "Tell its driver", "means": "Say something to its driver. It gives no leave to pass a signal.", "with": {"text": {"sort": "text", "means": "1 to 200 signs"}}}
   },
   "visuals": {"text": {"shows": {"label": "label", "section": "section", "driven": "driven", "waits": "waits", "trouble": "trouble"}}}
 }

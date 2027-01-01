@@ -24,16 +24,9 @@ const stepsAt = (time: number): number => Math.floor(time / TICK + 1e-6)
 const numberOr = (x: Data | undefined, other: number): number => (typeof x === 'number' ? x : other)
 /** What the engine reads of itself once, when it starts. */
 const saidOf = ({ level, area, seed }: Named<Data>): string => JSON.stringify([level, area, seed])
-const ordered = (x: Named<Data>): { readonly steer: number; readonly go: number } => ({ steer: numberOr(x['ordered wheel'], 0), go: numberOr(x['ordered go'], 0) })
+const ordered = (x: Named<Data>): { readonly steer: number; readonly go: number; readonly brake: number } => ({ steer: numberOr(x['ordered wheel'], 0), go: numberOr(x['ordered go'], 0), brake: numberOr(x['ordered brake'], 0) })
 const isSteered = (cab: boolean, x: Named<Data>): boolean => cab && typeof x['ordered wheel'] === 'number'
-/** The vehicles whose "steer" was held open and has ended (105): the hand is gone, or the way to it was lost. What it ordered goes to rest, unless
- *  something else was ordered since. One that nobody held open is not told here, and holds until another order. */
-const letGo = (read: Read): ReadonlySet<string> => new Set(read.requested.flatMap(({ component, action, done, with: sent }) => {
-  const now = action === 'steer' && done ? read.component(component)?.variables : undefined
-  return now === undefined || typeof now['ordered wheel'] !== 'number' || (sent.wheel ?? now['ordered wheel']) !== now['ordered wheel'] || (sent.go ?? now['ordered go']) !== now['ordered go'] ? [] : [component]
-}))
-const NOTHING_ORDERED = { 'ordered wheel': 0, 'ordered go': 0 }
-const NOT_ORDERED = { 'ordered wheel': null, 'ordered go': null }
+const NOT_ORDERED = { 'ordered wheel': null, 'ordered go': null, 'ordered brake': null }
 
 export const engine: EngineCode = async started => {
   const own = started.component(started.engine)!, said = saidOf(own.parameters), area = areaOf(own.parameters.area), up = northAt(area.middle)
@@ -105,7 +98,7 @@ export const engine: EngineCode = async started => {
     const car = law.car(idOf(name)), steered = isSteered(taken, here.variables)
     if (car === undefined) return { ...nowhere, does: 'cannot drive', why: not ?? null, ...NOT_ORDERED }
     const stands = Math.abs(car.v) < STANDS, why = car.blocked ?? (stands && car.free && !steered ? 'It is off the road, and finds no lane near enough to come back to by itself.' : null)
-    return { ...placed(car), does: steered ? 'steered' : stands ? 'stands' : 'drives', why, ...(steered ? { 'ordered wheel': here.variables['ordered wheel']!, 'ordered go': here.variables['ordered go'] ?? 0 } : NOT_ORDERED) }
+    return { ...placed(car), does: steered ? 'steered' : stands ? 'stands' : 'drives', why, ...(steered ? { 'ordered wheel': here.variables['ordered wheel']!, 'ordered go': here.variables['ordered go'] ?? 0, 'ordered brake': here.variables['ordered brake'] ?? 0 } : NOT_ORDERED) }
   }
 
   /** Where a vehicle is: on the road, or where it is put. */
@@ -123,10 +116,9 @@ export const engine: EngineCode = async started => {
   const computeNow = (to: number, read: Read): Computed | Refusal => {
     // What was kept is read, and not carried on: a look at the engine stays short.
     const itself = (cars: number): Named<Named<Data>> => ({ [read.engine]: { cars, drive: null } })
-    const rests = letGo(read)
-    if (to === read.computedTo) return (began ? unfit(read) : undefined) ?? { variables: Object.fromEntries([...rests].map(name => [name, NOTHING_ORDERED])) }
+    if (to === read.computedTo) return (began ? unfit(read) : undefined) ?? {}
     began = true
-    const from = stepsAt(read.computedTo), until = stepsAt(to), cars = isOf(read, CAR), vehicles = isOf(read, VEHICLE).map(name => { const here = read.component(name)!; return [name, rests.has(name) ? { ...here, variables: { ...here.variables, ...NOTHING_ORDERED } } : here] as const })
+    const from = stepsAt(read.computedTo), until = stepsAt(to), cars = isOf(read, CAR), vehicles = isOf(read, VEHICLE).map(name => [name, read.component(name)!] as const)
     const trips = new Map<string, Trip>(), tripNames = new Map<string, string>(), variables: { [name: string]: Named<Data> } = {}
     for (const name of isOf(read, TRIP)) {
       const trip = tripOf(idOf(name), read.component(name)!)
@@ -156,16 +148,18 @@ export const engine: EngineCode = async started => {
     return { variables: { ...variables, ...itself(now.size) }, takesIn, takesOut: [...there, ...gone] }
   }
 
-  const carryOut = ({ component, action, from, with: sent }: Requested, read: Read): CarriedOut | Refusal => {
+  const carryOut = ({ component, action, from, with: sent, 'let go': lets }: Requested, read: Read): CarriedOut | Refusal => {
     const here = read.component(component)!
     if (action !== 'steer') return no(`This engine does not carry out "${action}".`)
+    // Nobody orders it any more, or it drives by itself by now: there is nothing to let go of.
+    if (lets !== undefined && typeof here.variables['ordered wheel'] !== 'number') return { done: true }
     if (!here.contains.includes(from ?? '')) return no('It is steered from its cab only.', `Take the role ${here.contains[0] ?? 'of a cab in it'} and request it from there.`)
-    if (law.car(idOf(component)) === undefined) return no('It is not on the road.', 'Look at it: "why" says what keeps it, or it comes as soon as time passes.')
-    if (sent.wheel === undefined && sent.go === undefined) return no('Neither "wheel" nor "go" was sent.', 'Send one or both.')
-    const was = ordered(here.variables), wheel = numberOr(sent.wheel, was.steer), go = numberOr(sent.go, was.go)
+    if (lets === undefined && law.car(idOf(component)) === undefined) return no('It is not on the road.', 'Look at it: "why" says what keeps it, or it comes as soon as time passes.')
+    if (sent.wheel === undefined && sent.go === undefined && sent.brake === undefined) return no('None of "wheel", "go" and "brake" was sent.', 'Send one of them or more.')
+    const was = ordered(here.variables), wheel = numberOr(sent.wheel, was.steer), go = numberOr(sent.go, was.go), brake = numberOr(sent.brake, was.brake)
     return {
-      done: true, variables: { [component]: { 'ordered wheel': wheel, 'ordered go': go, does: 'steered' } },
-      told: wheel === 0 && go === 0 ? 'It rolls out and stands, and stays yours to steer.' : 'It is steered as you order until you order otherwise. The others on the road see it, and nothing but you keeps it on the road.',
+      done: true, variables: { [component]: { 'ordered wheel': wheel, 'ordered go': go, 'ordered brake': brake, does: 'steered' } },
+      told: wheel === 0 && go === 0 && brake === 0 ? 'It rolls out and stands, and stays yours to steer.' : 'It is steered as you order until you order otherwise. The others on the road see it, and nothing but you keeps it on the road.',
     }
   }
   return { compute, carryOut, end: known.letGo, carries: read => ({ [read.engine]: { drive: { said, law: JSON.parse(law.kept()) as Data, squares: known.since.map(([i, j]) => [i, j]) } } }) }

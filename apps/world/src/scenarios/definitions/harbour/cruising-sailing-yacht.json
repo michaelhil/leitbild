@@ -469,11 +469,13 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Cruising sailing yacht" },
     "steers": {
-      "means": "Who steers: hand (By hand), orders (By orders), steady (Steady as she goes), stop.",
+      "label": "Who steers",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["hand", "orders", "steady", "stop"]
+      "one of": ["hand", "orders", "steady", "stop"],
+      "says": ["By hand", "By orders", "Steady as she goes", "Stop"]
     },
-    "sails": { "means": "Sails: down, set.", "sort": "text", "one of": ["down", "set"] }
+    "sails": { "means": "What it is set to.", "sort": "text", "one of": ["down", "set"] }
   },
   "variables": {
     "knots": { "means": "Speed through the water", "sort": "number", "unit": "kn" },
@@ -497,13 +499,46 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "steer": { "means": "Helm: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "ahead": { "means": "Thrust handle (it stays): -1 is Astern, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
-        "go": { "means": "Ordered speed: -1 is Slower, 1 is Faster.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Ordered course: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+        "steer": {
+          "label": "Helm",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0,
+          "lever": "wheel"
+        },
+        "ahead": {
+          "label": "Thrust handle (it stays)",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Astern", "Ahead"],
+          "springs to": 0,
+          "lever": "thrust"
+        },
+        "go": {
+          "label": "Ordered speed",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Go slower", "Go faster"],
+          "springs to": 0,
+          "lever": "go"
+        },
+        "turn": {
+          "label": "Ordered course",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
+        }
       }
     }
   },
+  "visuals": { "help": { "icons": { "go": ["sail-back", "sail-ahead"], "turn": ["steer-right", "steer-left"] } } },
   "contains": {
     "hull": { "of": "harbour/cruising-sailing-yacht/hull" },
     "keel": { "of": "harbour/cruising-sailing-yacht/keel" },

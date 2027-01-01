@@ -19,7 +19,7 @@
       "means": "Set the route from this signal to the next: its sections are held for it, points move and lock, barriers go down, and then this signal clears. Refused in words when something is in the way.",
       "with": {"to": {"sort": "name", "means": "the signal the route ends at"}}
     },
-    "take back": {"means": "Take back the route from this signal. It goes to stop at once; with a train near it the track stays locked for 90 seconds."}
+    "take back": {"label": "Take the route back", "means": "Take back the route from this signal. It goes to stop at once; with a train near it the track stays locked for 90 seconds."}
   },
   "visuals": {
     "map": {"code": "lamp", "colours": {"stop": "#d92d20", "reduced": "#e8b100", "proceed": "#12a150"}, "shows": {"says": "shows", "label": "label"}},

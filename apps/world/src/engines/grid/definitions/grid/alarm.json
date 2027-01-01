@@ -10,7 +10,7 @@
     "shelve": {
       "means": "Put it away for a time. That acknowledges it too.",
       "with": {
-        "seconds": { "means": "For how long.", "sort": "number", "unit": "s", "limits": [1, 86400] },
+        "seconds": { "label": "For how long", "means": "For how long.", "sort": "number", "unit": "s", "limits": [1, 86400] },
         "why": { "means": "Why.", "is": "" }
       }
     },

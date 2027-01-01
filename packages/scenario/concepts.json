@@ -410,7 +410,7 @@
   {
    "id": 5,
    "word": "component",
-   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
+   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. It may say what it is called where it is shown, what its two ends or its choices are called, and how far one press goes; and of what is sent with an action, where it goes when nobody holds it. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
   },
   {
    "id": 6,
@@ -595,7 +595,7 @@
   {
    "id": 42,
    "word": "role",
-   "text": "A role has three lists of places: sees, what may be seen from it; requests, where a component's own actions may be requested from it; changes, where the actions every component offers may be requested from it."
+   "text": "A role has three lists of places: sees, what may be seen from it; requests, where a component's own actions may be requested from it; changes, where the actions every component offers may be requested from it. In requests a place may name one action of a component, and in changes one parameter."
   },
   {
    "id": 43,
@@ -605,7 +605,7 @@
   {
    "id": 44,
    "word": "role",
-   "text": "A place is a name: a scenario or a component, with everything inside it. It is read from where the role is, and stays as it is written when the role is put elsewhere."
+   "text": "A place is a name: a scenario or a component, with everything inside it. With an action or a parameter after a dot it is that one alone. It is read from where the role is, and stays as it is written when the role is put elsewhere."
   },
   {
    "id": 45,
@@ -905,12 +905,12 @@
   {
    "id": 104,
    "word": "action",
-   "text": "A request may carry a name the agent gives it: sent again with that name it is carried out once, and the same answer is given. The name belongs to that one request: sent with another request, it is refused."
+   "text": "A request may carry a name the agent gives it: sent again with that name it is carried out once, and the same answer is given. The name belongs to that one request: sent with another request, or to hold again what has ended, it is refused."
   },
   {
    "id": 105,
    "word": "action",
-   "text": "A request can stay open, under a name the agent gives it: what is sent with it may change, the engine follows the latest it did not refuse, and that is written down once, when the request ends."
+   "text": "A request can stay open, under a name the agent gives it: for some seconds, and for as many again each time it is sent again. What is sent with it may change, the engine follows the latest it did not refuse, and that is written down once, when the request ends. What is held goes back then to where it springs to. Of several that hold the same, the one farthest from there counts."
   },
   {
    "id": 106,
@@ -1028,16 +1028,23 @@
     "for",
     "limits",
     "one of",
-    "known"
+    "known",
+    "label",
+    "says",
+    "step",
+    "springs to",
+    "lever"
    ]
   },
   {
    "where": "an action",
    "names": [
     "means",
+    "label",
     "with",
     "tells",
-    "loses"
+    "loses",
+    "lever"
    ]
   },
   {
@@ -1192,7 +1199,8 @@
     "faults",
     "cut",
     "stays",
-    "keeps under"
+    "keeps under",
+    "held for"
    ]
   },
   {
@@ -1257,7 +1265,8 @@
     "moved by",
     "where",
     "may be requested",
-    "may be changed"
+    "may be changed",
+    "may be set"
    ]
   },
   {

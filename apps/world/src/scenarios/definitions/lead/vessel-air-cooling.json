@@ -343,8 +343,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Air cooling of the reactor vessel" },
-    "dampers": { "means": "Dampers: open, half, shut.", "sort": "text", "one of": ["open", "half", "shut"] },
-    "outside": { "means": "Outside air: winter (-20 °C), mild (15 °C), summer (35 °C).", "sort": "text", "one of": ["winter", "mild", "summer"] }
+    "dampers": { "means": "What it is set to.", "sort": "text", "one of": ["open", "half", "shut"] },
+    "outside": { "label": "Outside air", "means": "What it is set to.", "sort": "text", "one of": ["winter", "mild", "summer"], "says": ["-20 °C", "15 °C", "35 °C"] }
   },
   "variables": {
     "mean": { "means": "Lead, on average", "sort": "number", "unit": "K" },

@@ -14,10 +14,12 @@
   },
   "actions": {
     "restore stage": {
+      "label": "Serve a stage again",
       "means": "Serve again what a stage of load shedding took off.",
       "with": { "island": { "means": "The island, by its name there.", "sort": "text" }, "stage": { "means": "The stage, by its name there.", "sort": "text" } }
     },
     "rearm stage": {
+      "label": "Make a stage ready",
       "means": "Make a restored stage ready to act again.",
       "with": { "island": { "means": "The island, by its name there.", "sort": "text" }, "stage": { "means": "The stage, by its name there.", "sort": "text" } }
     }

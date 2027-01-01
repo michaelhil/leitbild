@@ -1,19 +1,19 @@
 <script lang="ts">
   import { type Data, type Spec, sortOf } from '@leitbild/scenario'
-  import { amongOf, itemsIn, listAs, unitBeside } from './changes.ts'
+  import { amongOf, endsBeside, inChoice, itemsIn, listAs, unitBeside } from './changes.ts'
 
   /** A list in a form: a field for each item, one to add and one to take away. `text`: the list as the form holds it, and nothing where nobody
    *  touched it: then it is not sent. An empty list is sent, and may mean something else than none: so a person can say it, and sees it. */
   const { name, says, text, types }: { readonly name: string; readonly says: Spec; readonly text: string; readonly types: (text: string) => void } = $props()
-  const items = $derived(itemsIn(text)), sort = $derived((sortOf(says) as readonly [string])[0]), among = $derived(amongOf({ ...says, sort: sort as 'text' }))
+  const items = $derived(itemsIn(text)), sort = $derived((sortOf(says) as readonly [string])[0]), ofOne = $derived<Spec>({ ...says, sort: sort as 'text' }), among = $derived(amongOf(ofOne))
   const put = (at: number, to: string): void => types(listAs(items.map((item, i) => (i === at ? to : item))))
 </script>
 
 <fieldset title={says.means}>
-  <legend>{name}{unitBeside(says)}</legend>
+  <legend>{[`${name}${unitBeside(says)}`, ...endsBeside(says)].join(', ')}</legend>
   {#each items as item, i (i)}
     <div>
-      {#if among !== undefined}<select aria-label="{name}, {i + 1}" value={item} onchange={event => put(i, event.currentTarget.value)}><option value=""></option>{#each among as one (one)}<option>{one}</option>{/each}</select>
+      {#if among !== undefined}<select aria-label="{name}, {i + 1}" value={item} onchange={event => put(i, event.currentTarget.value)}><option value=""></option>{#each among as one (one)}<option value={one}>{inChoice(ofOne, one)}</option>{/each}</select>
       {:else}<input aria-label="{name}, {i + 1}" type={sort === 'number' ? 'number' : 'text'} step="any" min={says.limits?.[0]} max={says.limits?.[1]} value={item} oninput={event => put(i, event.currentTarget.value)} />{/if}
       <button type="button" aria-label="Take {name}, {i + 1} away" title="Take it away" onclick={() => types(listAs(items.filter((_, at) => at !== i)))}>×</button>
     </div>

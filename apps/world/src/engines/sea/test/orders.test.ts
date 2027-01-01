@@ -4,12 +4,12 @@ import { expect, test } from 'bun:test'
 import type { Data, Named, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
 import vessel from '../definitions/sea/vessel.json' with { type: 'json' }
-import { calledNow } from '../../../views/visuals.ts'
+import { calledBy, calledNow } from '../../../views/visuals.ts'
 import { FAR, isSteerable, offRoute, warnedOf } from '../off-route.ts'
 import { alone, ferry, route } from './definitions.ts'
 
 const text = vessel.visuals.text as unknown as Visual
-const called = (variables: Named<Data>, action: string): string | undefined => calledNow(text, { name: '/ferry', contains: [], variables } as Held, action)
+const called = (variables: Named<Data>, action: string): string | undefined => calledNow(text, { name: '/ferry', contains: [], variables } as Held, action, calledBy(action, (vessel.actions as Named<{ readonly label?: string }>)[action]))
 
 test('on a whole crossing and while it waits, the buttons for sail and wait are those the engine would carry out', async () => {
   const one = alone(), seen = new Map<string, readonly (string | undefined)[]>()
@@ -33,10 +33,10 @@ test('on a whole crossing and while it waits, the buttons for sail and wait are 
   expect([...seen.keys()]).toContain('docks no')
 })
 
-test('steered by hand it is offered neither, and is asked whether it would come in; an action no visual names is called by its name', async () => {
+test('steered by hand it is offered neither, and is asked whether it would come in; an action no visual names is called by its label or its name', async () => {
   const one = alone(); await one.pass(900); one.take(true); await one.pass(1)
   expect(one.variables.does).toBe('hand')
-  expect(['sail', 'wait', 'way back', 'leaves out', 'steer'].map(action => called(one.variables, action))).toEqual([undefined, undefined, 'Would it come in from here?', 'What its motion leaves out', 'steer'])
+  expect(['sail', 'wait', 'way back', 'leaves out', 'steer'].map(action => called(one.variables, action))).toEqual([undefined, undefined, 'Would it come in from here?', 'What its motion leaves out', 'Steer'])
   expect([calledNow(undefined, { name: '/x', contains: [] } as Held, 'sail'), calledNow({}, { name: '/x', contains: [] } as Held, 'toString')]).toEqual(['sail', 'toString'])
 })
 

@@ -115,8 +115,8 @@ test('105: every request that stays open ends first, at the time it was; tried, 
   expect((await lines()).some(line => line.once === 'hand')).toBe(false)
   await to('set', '/', at(60))
   expect((await lines()).slice(-2)).toMatchObject([{ once: 'hand', time: 90, action: 'drive' }, { action: 'set', time: 90 }])
-  // The same name is of a request that ended.
-  expect(await session.request(ONE, helm, gone.signal)).toMatchObject({ done: true, n: (await lines()).at(-2)!.n })
+  // What ended is not held again under its name.
+  expect(await session.request(ONE, helm, gone.signal)).toMatchObject({ done: false, because: 'message', why: expect.stringContaining('has ended') })
   // Started again from another definition it is the same (76).
   done(await session.request(ONE, { ...helm, once: 'other' }, gone.signal))
   await to('set', '/', { of: 'site/town' })

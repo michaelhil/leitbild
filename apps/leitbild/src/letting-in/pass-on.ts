@@ -69,6 +69,8 @@ export const socketWith = (address: string, headers: Record<string, string>, per
 export const createPassOn = (given: { readonly to: string; readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly limits?: Partial<typeof PASSES>; readonly lookedAt?: number }) => {
   const { to, who, signing, now = Date.now, lookedAt = LOOKED_AT } = given, limits = { ...PASSES, ...given.limits }, turnOf = createLine(limits), open = new Set<Bun.ServerWebSocket<OfSocket>>()
   let takes = ANSWER_TAKES
+  /** Seconds after which a connection with a message on it is closed: later than whoever sent it is told that no answer came. */
+  const mayTake = (): number => Math.ceil(takes + FOR_ITS_WORDS) + 5
   /** The server of the sessions is not told by which sign-in somebody comes. */
   const proofOf = ({ signed: _signed, ...agent }: Proven): Promise<string> => makeProof(agent, now() + PROOF_HOLDS, signing)
   const lost = (): Refused => refused('The server of the sessions does not answer.', 'Send it again, with the same "once" if it had one.', 'server')
@@ -92,7 +94,7 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
     if ('done' in agent) return Response.json(agent, { status: 401 })
     const waits = takes + FOR_ITS_WORDS, late = AbortSignal.timeout(waits * 1000), until = AbortSignal.any([request.signal, late]), turn = turnOf(Number(request.headers.get('content-length') ?? 0), until)
     if (turn === undefined) return Response.json(full(), { status: 503 })
-    server.timeout(request, Math.ceil(waits) + 5)
+    server.timeout(request, mayTake())
     let over = (): void => undefined
     try {
       over = await turn
@@ -182,5 +184,5 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
     },
     close: socket => { open.delete(socket), socket.data.to?.close() },
   }
-  return { answers, websocket }
+  return { answers, websocket, mayTake }
 }

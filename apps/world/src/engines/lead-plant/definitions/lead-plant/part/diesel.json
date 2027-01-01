@@ -8,7 +8,10 @@
     "power": { "means": "Electric output.", "sort": "number", "unit": "kW" },
     "stands": { "means": "Stands though its bus has no power.", "sort": "true or false" }
   },
-  "actions": { "press start": { "means": "Start: press the button." }, "press stop": { "means": "Stop: press the button." } },
+  "actions": {
+    "press start": { "label": "Start diesel", "means": "A button, pressed once." },
+    "press stop": { "label": "Stop diesel", "means": "A button, pressed once." }
+  },
   "visuals": {
     "text": {
       "shows": { "label": "label", "speed": "speed", "electric output": "power", "stands": "stands", "off": "speed" },

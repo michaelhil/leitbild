@@ -120,6 +120,16 @@ test('an AI stands and falls with the sign-in of its person in the browser that 
   await kari.said('/letting-in/out', { method: 'POST' })
   expect([await sends(ada.proof), await sends(third.proof), await sends(bo.proof)].map(({ status }) => status)).toEqual([401, 401, 200])
 })
+test('the tools stand at a door of their own, and an AI is refused there too once its person has signed out', async () => {
+  const on = await site(await newFolder(), { ...service.env, AIS_COME_WITH_TOOLS: 'yes' }), kari = browser(on), phone = browser(on)
+  for (const each of [kari, phone]) { await each.come(); await each.signsIn() }
+  const [ada, bo] = [await kari.said('/letting-in/ai', { body: { name: 'ada' } }), await phone.said('/letting-in/ai', { body: { name: 'bo' } })]
+  const looks = (proof: string) => browser(on).said('/mcp', { body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'look', arguments: { session: 's' } } }, headers: { authorization: `Bearer ${proof}`, 'content-type': 'application/json' } })
+  for (const each of [ada, bo]) expect(JSON.parse((await looks(each.proof)).result.content[0].text).who).toMatchObject({ name: each.name, sort: 'ai' })
+  await kari.said('/letting-in/out', { method: 'POST' })
+  expect(await looks(ada.proof)).toMatchObject({ status: 401, done: false, why: expect.stringContaining('signed out'), instead: expect.stringContaining('Ask the person you come for') })
+  expect((await looks(bo.proof)).status).toBe(200)
+})
 test('an open connection of somebody who signed out, or was stopped by the script, is closed', async () => {
   const home = await newFolder(), on = await site(home), kari = browser(on), ola = browser(on)
   await kari.come(); await kari.signsIn(); await ola.come()

@@ -71,8 +71,8 @@ export const alone = (trains: Named<Named<Data>>, given: { readonly variables?: 
     take: (role: string, are = true): void => { if (are) taken.add(role); else taken.delete(role) },
     pass: async (seconds: number, step = 1): Promise<void> => { for (const until = time + seconds; time < until - 1e-9;) await compute(Math.min(until, Math.round((time + step) * 1e6) / 1e6)) },
     keep: async (): Promise<Own> => { const more = (await engineNow()).carries!(now()) as Own; return JSON.parse(JSON.stringify({ ...own, ...Object.fromEntries(Object.entries(more).map(([name, variables]) => [name, { ...own[name], ...variables }])) })) as Own },
-    request: async (component: string, action: string, sent: Named<Data> = {}, from: string | undefined = '/desk', tried = false) => {
-      const request = { component, action, with: sent, from, ...(tried ? { tried: true } : {}) } as Requested, gave = await (await engineNow()).carryOut!(request, now())
+    request: async (component: string, action: string, sent: Named<Data> = {}, from: string | undefined = '/desk', tried = false, back?: 'let go' | 'gone') => {
+      const request = { component, action, with: sent, from, ...(tried ? { tried: true } : {}), ...(back === undefined ? {} : { 'let go': Object.keys(sent) }), ...(back === 'gone' ? { gone: true } : {}) } as Requested, gave = await (await engineNow()).carryOut!(request, now())
       if (gave.done && !tried) laid(gave.variables)
       return gave
     },

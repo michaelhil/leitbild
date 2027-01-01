@@ -113,9 +113,11 @@ export const definitionName = nameCheck(x => readDefinitionName(x) !== undefined
   'the name of a definition: 1 to 4 parts joined by "/", and its number after "#"')
 export const definitionNameWithNoNumber = nameCheck(x => readDefinitionName(x) !== undefined && !x.includes('#'),
   'the name of a definition with no number')
-/** A component by name, full or read from where it is said: also a place in the lists of a role (44). */
+/** A component by name, full or read from where it is said: also a place in the list `sees` of a role (44). */
 export const componentName = nameCheck(x => { const read = readComponentName(x); return read !== undefined && read.variable === undefined },
   'the name of a component')
+/** A place in the lists `requests` and `changes` of a role: a component, or one action or one parameter of it (44). */
+export const placeOrOne = nameCheck(x => readComponentName(x) !== undefined, 'the name of a component, or of one action or parameter of it as name.action')
 export const fullComponentName = nameCheck(x => { const read = readComponentName(x); return read?.full === true
   && read.variable === undefined }, 'a full name, with "/" first')
 /** Data of the sort `name`: a component, or one of its variables as `name.variable`. */

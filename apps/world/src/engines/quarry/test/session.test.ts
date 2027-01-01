@@ -4,15 +4,16 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkData, checkEngine, type Data, type Definition, definitionsInMemory, type EngineCode, isRefusal, type Line, type Named, type Seen, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, definitionOver, definitionsInMemory, type EngineCode, isRefusal, type Line, type Named, type Seen, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../laws/task.ts'
+import { KEYBOARD, type Held, SHIPPED, helpOf, inSentence } from '@leitbild/view'
+import { inHandOf } from '../../../views/in-hand.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
 import { droveIn } from '../driven.ts'
 import { engine as quarry } from '../engine.ts'
-import { buttonsOf, leversAt } from '../levers.ts'
 
 const WORLD = join(import.meta.dir, '../../..'), data = await mkdtemp(join(tmpdir(), 'quarry-'))
 afterAll(() => rm(data, { recursive: true, force: true }))
@@ -358,13 +359,39 @@ test('a look tells each role what it may request: the loader digs, the truck doe
   expect(await levers('machine/wheel-loader')).not.toContain('body')
 })
 
-test('the driver\'s panel has a button for each lever of the bucket or of the body, and none for one the machine has not', async () => {
-  const offered = async (name: string) => { const { drives, works } = buttonsOf((await definitions.read(name) as Definition).actions!['move the levers']!.with!); return { all: [...drives, ...works], works: works.map(one => one.name) } }
-  const loader = await offered('machine/wheel-loader'), truck = await offered('machine/tipper-truck')
-  expect(loader.works).toEqual(['Raise the bucket', 'Lower the bucket', 'Roll the bucket back', 'Tip the bucket out']); expect(truck.works).toEqual(['Raise the body', 'Lower the body'])
-  for (const { all } of [loader, truck]) { const keys = all.flatMap(one => one.keys); expect(new Set(keys).size).toBe(keys.length) }
-  expect(leversAt(loader.all, ['Forward', 'Raise the bucket'])).toEqual({ turn: 0, go: 1, horn: 0, brake: 0, lift: 1, tilt: 0 }); expect(leversAt(truck.all, [])).toEqual({ turn: 0, go: 0, horn: 0, brake: 0, body: 0 })
+test('the driver\'s panel says what each key does with the machine, its bucket or its body among it, and nothing that the machine has not', async () => {
+  const { session, take } = await begin()
+  await take('loader'); await take('truck')
+  /** A definition over those it is of, as the client of the views reads it. */
+  const read = async (name: string): Promise<Definition> => { const own = await definitions.read(definitions.find(name) ?? name) as Definition; return own.of === undefined ? own : definitionOver(await read(own.of), own) }
+  const says = async (machine: string): Promise<readonly string[]> => {
+    const components = new Map(await Promise.all([`/${machine}`, `/${machine}/stone-work`].map(async component => { const held = (await session.look(`person ${machine}`, { from: `/${machine}/driver`, component }) as unknown as { seen: Held }).seen; return [component, { ...held, name: component, contains: component === `/${machine}` ? [`/${machine}/stone-work`] : [] }] as const })))
+    const whole = new Map(await Promise.all([...components.values()].map(async ({ of = '' }) => [of, await read(of)] as const)))
+    return helpOf(inHandOf(`/${machine}`, components, whole), KEYBOARD, SHIPPED).filter(({ controls }) => controls.length > 0).map(inSentence)
+  }
+  const loader = await says('loader'), truck = await says('truck')
+  for (const all of [loader, truck]) expect(all).toEqual(expect.arrayContaining(['Hold W: Drive forward', 'Hold S: Drive back', 'Hold A: Turn left', 'Hold D: Turn right', 'Hold Space: Brake', 'Hold H: Horn', 'Press 2: Empty']))
+  expect(loader).toEqual(expect.arrayContaining(['Hold I: Raise the bucket', 'Hold K: Lower the bucket', 'Hold J: Roll the bucket back', 'Hold L: Tip the bucket out', 'Press 1: Dig']))
+  expect(truck).toEqual(expect.arrayContaining(['Hold I: Raise the body', 'Hold K: Lower the body']))
+  expect([loader.length, truck.length]).toEqual([12, 9])
 })
+
+test('a brake that was pressed stays on when whoever pressed it is gone, until somebody drives or moves it; one that is let go is off', async () => {
+  const { session, seen, take, does, pass } = await begin(), way = new AbortController()
+  await take('loader')
+  const holds = (sent: Named<Data>, once: string, until?: AbortSignal): Promise<Answer> => session.request('person loader', { from: '/loader/driver', component: '/loader', action: 'move the levers', with: sent, open: true, once }, until)
+  expect(await holds({ brake: 1, lift: 0.5 }, 'lost', way.signal)).toMatchObject({ done: true }); await pass(1)
+  way.abort(); await pass(2)
+  expect(await seen('/loader')).toMatchObject({ brake: 1, lift: 0 })
+  // Its bucket may be moved meanwhile, and the brake holds it.
+  await does('loader', 'move the levers', { tilt: 0.2 }); await pass(1)
+  expect(await seen('/loader')).toMatchObject({ brake: 1, tilt: 0.2 })
+  await does('loader', 'move the levers', { go: -0.5 }); await pass(3)
+  expect(await seen('/loader')).toMatchObject({ brake: 0, go: -0.5 }); expect((await seen('/loader')).speed).toBeGreaterThan(0.5)
+  await does('loader', 'move the levers', { go: 0, brake: 1 }, true)
+  await session.request('person loader', { from: '/loader/driver', component: '/loader', action: 'move the levers', with: { go: 0, brake: 1 }, once: 'levers' }); await pass(1)
+  expect(await seen('/loader')).toMatchObject({ brake: 0 })
+}, 60_000)
 
 test('a person raises and tips the bucket by hand, and the truck\'s body, and each stays where it is when the lever is let go', async () => {
   const { take, does, seen, pass } = await begin()
@@ -450,14 +477,11 @@ test('the step of the session changes nothing', async () => {
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
 })
 
-test('the hands of both machines have the names of their action, the brake among them', async () => {
-  for (const kind of ['wheel-loader', 'tipper-truck']) {
-    // the machine of the library says the action, and the one of the quarry how it is seen
-    const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition, visual = visuals?.['3d']
-    expect(visual).toMatchObject({ action: 'move the levers', hands: { wheel: 'turn', go: 'go', brake: 'brake' } })
-    const takes = Object.keys(actions?.['move the levers']?.with ?? {})
-    const { more, ...hands } = visual?.hands as { readonly more: Record<string, unknown>; readonly [hand: string]: unknown }
-    for (const sent of [...Object.values(hands), ...Object.keys(more)]) expect(takes).toContain(sent as string)
+test('the action of both machines says which lever works what, and how they are seen says nothing of it', async () => {
+  for (const [kind, own] of [['wheel-loader', { lift: 'lift', tilt: 'tilt' }], ['tipper-truck', { body: 'lift' }]] as const) {
+    const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition
+    expect(Object.keys(visuals!['3d']!)).not.toContain('hands'); expect(Object.keys(visuals!['3d']!)).not.toContain('action')
+    expect(Object.fromEntries(Object.entries(actions!['move the levers']!.with!).map(([name, { lever }]) => [name, lever]))).toMatchObject({ go: 'go', turn: 'turn', brake: 'brake', horn: 'horn', ...own })
   }
 })
 

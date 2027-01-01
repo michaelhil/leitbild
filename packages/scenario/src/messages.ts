@@ -1,7 +1,7 @@
 // The four messages, and what is sent with the actions every component offers.
 // Who the agent is, the server says: no message carries it (83). A message that is not understood is refused whole (106).
 
-import { type Check, type Checked, type Data, type Fault, type Named, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
+import { type Check, type Checked, type Data, type Fault, type Named, above0, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
   whole, wrong, yes } from './data.ts'
 import { NAMES, type Use, allNoneOrSeconds, forAgents, useAsSent, useSent } from './form.ts'
 import { EVERYBODY, type LetIn, MAY } from './may.ts'
@@ -24,7 +24,9 @@ export type LookMessage = {
 }
 export type RequestMessage = {
   readonly do: 'request'; readonly session: string; readonly from?: string; readonly component: string; readonly action: string
-  readonly with?: Named<Data>; readonly once?: string; readonly tried?: true; readonly open?: true
+  readonly with?: Named<Data>; readonly once?: string; readonly tried?: true
+  /** It stays open (105): for so many real seconds, or `true`, as long as whoever runs the server says; and for as long again each time it is sent again. */
+  readonly open?: true | number
   /** It takes a change back (98): the number of that change's line. Where a later line has set the same, it is refused. */
   readonly reverses?: number
 }
@@ -104,11 +106,11 @@ const look = shape<LookMessage>({
 })
 const request = shape<RequestMessage>({
   do: oneOf('request'), session: part, from: fullComponentName, component: fullComponentName, action: part, with: dataWithNames, once: part,
-    tried: yes, open: yes, reverses: whole,
+    tried: yes, open: either(x => x === true, yes, above0), reverses: whole,
 }, ['do', 'session', 'component', 'action'], (read, here, faults: Fault[]) => {
   if (isSessionAction(read.action)) sent[read.action](read.with, under(here, 'with'), faults)
-  if (read.open === true && read.once === undefined) wrong(faults, here, 'a request that stays open has a name: say "once"')
-  if (read.open === true && isSessionAction(read.action))
+  if (read.open !== undefined && read.once === undefined) wrong(faults, here, 'a request that stays open has a name: say "once"')
+  if (read.open !== undefined && isSessionAction(read.action))
     wrong(faults, here, `"${read.action}" is done at once: only a component's own action stays open`)
   if (read.reverses !== undefined && !['set', 'take in', 'take out'].includes(read.action))
     wrong(faults, under(here, 'reverses'), 'a change is taken back with "set", "take in" or "take out"')

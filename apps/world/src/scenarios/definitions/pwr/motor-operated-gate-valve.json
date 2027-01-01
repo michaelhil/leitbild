@@ -273,11 +273,23 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Motor-operated gate valve" },
-    "order": { "means": "Motor: open, stop, shut.", "sort": "text", "one of": ["open", "stop", "shut"] },
-    "supply": { "means": "Voltage: 100 (100 %), 80 (80 %), 70 (70 %), 60 (60 %), none.", "sort": "text", "one of": ["100", "80", "70", "60", "none"] },
-    "difference": { "means": "Pressure difference: none, half, full.", "sort": "text", "one of": ["none", "half", "full"] },
-    "grease": { "means": "Grease on the stem: fresh, usual, dry.", "sort": "text", "one of": ["fresh", "usual", "dry"] },
-    "hand": { "means": "By hand: off (Nobody), open (1 opens), two (2 open), shut (1 shuts).", "sort": "text", "one of": ["off", "open", "two", "shut"] }
+    "order": { "label": "Motor", "means": "What it is set to.", "sort": "text", "one of": ["open", "stop", "shut"] },
+    "supply": {
+      "label": "Voltage",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["100", "80", "70", "60", "none"],
+      "says": ["100 %", "80 %", "70 %", "60 %", "None"]
+    },
+    "difference": { "label": "Pressure difference", "means": "What it is set to.", "sort": "text", "one of": ["none", "half", "full"] },
+    "grease": { "label": "Grease on the stem", "means": "What it is set to.", "sort": "text", "one of": ["fresh", "usual", "dry"] },
+    "hand": {
+      "label": "By hand",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["off", "open", "two", "shut"],
+      "says": ["Nobody", "1 opens", "2 open", "1 shuts"]
+    }
   },
   "variables": {
     "travel": { "means": "Wedge above its seat", "sort": "number", "unit": "mm" },

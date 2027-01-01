@@ -1,10 +1,10 @@
 // Flying by hand a vehicle that goes through the air, from where it is: the keys of flying oneself (./visit.ts Fly), ahead, round and up,
 // and the arrows look. Let go, it stays where it is in the air. It meets nothing but the ground; the camera is the ride's (./chase.ts).
-import type { Control, Reading } from "../../shared/simulation.ts"; import type { Chase } from "./chase.ts"; import { SPIN, type Moving } from "./moving.ts"; import { LOOK, RISES } from "./ride.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import { SHIPPED } from "@leitbild/view"; import { keyedLevers } from "../../packages/bar/levers.ts"; import type { Reading } from "../../shared/simulation.ts"; import type { Chase } from "./chase.ts"; import { SPIN, type Moving } from "./moving.ts"; import { EYE, LOOKS, RISES } from "./ride.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 
 /** m/s ahead, and up and down; rad/s round; m over the ground at most; 1/s how soon it does what the hands ask. */
 const AHEAD = 30, UP = 8, ROUND = 1, TOP = 120, SOON = 1.6; /** rad it leans at its full speed. */ const LEAN = .2;
-const CONTROLS: readonly Control[] = [{ signal: "ahead", label: "Ahead and back", ends: ["Back", "Ahead"], from: -1, by: [["KeyS", "axis1"], ["KeyW", "-axis1"]], simple: true, stick: "Fly" }, { signal: "round", label: "Turn", ends: ["Left", "Right"], from: -1, by: [["KeyA", "-axis0"], ["KeyD", "axis0"]], simple: true, stick: "Fly" }, ...RISES, ...LOOK];
+const CONTROLS = keyedLevers([{ signal: "ahead", label: "Ahead and back", ends: ["Back", "Ahead"], from: -1, lever: "go", by: [[], []], simple: true, stick: "Fly" }, { signal: "round", label: "Turn", ends: ["Left", "Right"], from: -1, lever: "-turn", by: [[], []], simple: true, stick: "Fly" }, ...RISES, ...LOOKS], [EYE, ...SHIPPED]);
 const READINGS: readonly Reading[] = [{ id: "speed", label: "Speed", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "high", label: "Height", unit: "m", from: 0, to: 200, digits: 0, simple: true }];
 
 export class Pilot implements Way {
@@ -18,7 +18,7 @@ export class Pilot implements Way {
   private ground(world: World, east: number, north: number) { const c = world.country, [x, z] = c.into(east, north), low = c.height(x, z); return low === undefined ? undefined : Math.max(low, c.surface(x, z) ?? low); }
   begin(world: World, at: Spot) { this.at = { ...at }; this.yaw = Math.PI / 2 - at.turn; this.high = this.who().high; this.pace = [0, 0, 0]; this.level = this.ground(world, at.east, at.north) ?? 0; this.chase.ahead(); }
   step(world: World, dt: number, h: Hands): Look {
-    const real = dt, a = this.at, car = this.who().car!, { up: lift = 0, rise = 0, sink = 0, round = 0, ahead = 0 } = this.brakes ? {} as Record<string, number> : h.at, climb = Math.max(-1, Math.min(1, lift + rise - sink)); let note = ""; if (this.waits) { dt = 0; note = "The scene is paused"; }
+    const real = dt, a = this.at, car = this.who().car!, { up: lift = 0, round = 0, ahead = 0 } = this.brakes ? {} as Record<string, number> : h.at, climb = Math.max(-1, Math.min(1, lift)); let note = ""; if (this.waits) { dt = 0; note = "The scene is paused"; }
     const k = Math.min(1, dt * SOON), up = this.high > 0 || climb > 0, want = [up ? ahead * AHEAD : 0, climb * UP, up ? -round * ROUND : 0]; if (!up && (ahead || round)) note = "It stands on the ground. E takes it up"; this.pace = this.pace.map((p, i) => p + (want[i]! - p) * (i ? Math.min(1, k * 2.5) : k)) as typeof this.pace;
     this.yaw += this.pace[2] * dt; const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw), de = cos * this.pace[0] * dt, dn = sin * this.pace[0] * dt;
     // it stops in the air where the land ahead has not come yet

@@ -120,8 +120,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Reactor building of a lead-cooled plant" },
-    "dampers": { "means": "Air dampers: open, half (Half open), shut.", "sort": "text", "one of": ["open", "half", "shut"] },
-    "outside": { "means": "Air outside: mild (15 °C), frost (−20 °C), heat (35 °C).", "sort": "text", "one of": ["mild", "frost", "heat"] }
+    "dampers": { "label": "Air dampers", "means": "What it is set to.", "sort": "text", "one of": ["open", "half", "shut"], "says": ["Open", "Half open", "Shut"] },
+    "outside": { "label": "Air outside", "means": "What it is set to.", "sort": "text", "one of": ["mild", "frost", "heat"], "says": ["15 °C", "−20 °C", "35 °C"] }
   },
   "variables": {
     "lead": { "means": "Lead in the vessel", "sort": "number", "unit": "K" },

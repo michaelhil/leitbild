@@ -36,12 +36,12 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 
 /** The levers, in the order in which the record keeps them. */
 export const controls: readonly Control[] = [
-  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0", "station:joy_L.x"], ["KeyA", "-axis0", "-station:joy_L.x"]] },
-  { signal: "body", label: "Body lever", ends: ["Lower", "Raise"], from: -1, by: [["KeyK", "axis3", "-station:joy_R.y"], ["KeyI", "-axis3", "station:joy_R.y"]], simple: true, stick: "Body", glyphs: ["arms-down", "arms-up"] },
-  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7", "station:pedal_3"]] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "button6", "station:pedal_2"]], simple: true },
-  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, by: [[], ["KeyH", "button1"]] },
-  // the simple way: where to; a careful driver moves wheel, pedals and direction
+  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, lever: "wheel", by: [["station:joy_L.x"], ["-station:joy_L.x"]] },
+  { signal: "body", label: "Body lever", ends: ["Lower", "Raise"], from: -1, lever: "lift", by: [["-station:joy_R.y"], ["station:joy_R.y"]], simple: true, stick: "Body", glyphs: ["arms-down", "arms-up"] },
+  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, lever: "throttle", by: [[], ["station:pedal_3"]] },
+  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, lever: "brake", by: [[], ["station:pedal_2"]], simple: true },
+  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, lever: "horn", by: [[], []], simple: true },
+  // the simple way: where to, by the arrows, which W A S D and a controller's left stick are there (packages/bar/input.ts); a careful driver moves wheel, pedals and direction
   { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Drive", glyphs: ["drive-back", "drive-ahead"] },
   { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Drive", glyphs: ["steer-right", "steer-left"] },
 ];
@@ -231,7 +231,7 @@ export function open(values: Values, start: string, more: { lay?: Layout; letsGo
   return { run, lot, state, v, kept: { machine: state, lot: lot.state } };
 }
 
-const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
+const choice = (id: string, label: string, ...options: [string, string, (string | string[])?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(typeof by === "string" ? { lever: by } : by ? { by } : {}) })) });
 const sees = (id: string, label: string, unit: string, from: number, to: number, digits: number, more: object = {}) => ({ id, label, unit, from, to, digits, ...more }), moves = (id: string, label: string, unit: string, from: number, to: number, joint?: string) => sees(id, label, unit, from, to, 2, { unseen: true, ...(joint ? { joint } : {}) });
 export const simulation: Simulation = {
   label: "Drive and tip",
@@ -248,10 +248,10 @@ export const simulation: Simulation = {
   ],
   needs, controls,
   settings: [
-    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
-    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
-    { glyph: "pose-tip", ...choice("tip", "Tip", ["on", "On", ["Digit1", "button12"]], ["off", "Off"]) },
-    { glyph: "arms-down", ...choice("lower", "Lower", ["on", "On", ["Digit2", "button13"]], ["off", "Off"]) },
+    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button11"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
+    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button10"]], ["off", "Off", ["KeyP", "button10"]]),
+    { glyph: "pose-tip", ...choice("tip", "Tip", ["on", "On", "own 1"], ["off", "Off"]) },
+    { glyph: "arms-down", ...choice("lower", "Lower", ["on", "On", "own 2"], ["off", "Off"]) },
     { short: "Axle", ...choice("last-axle", "Last axle", ["auto", "Lifts when empty"], ["down", "Down"]) },
     choice("engine", "Engine", ["off", "Engine off", ["Escape"]], ["on", "Runs", ["Escape"]]),
   ],

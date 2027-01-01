@@ -6,14 +6,14 @@
   "takes": ["weather/area", "weather/probe", "weather/ground"],
   "parameters": {
     "grid-resolution": {"means": "how fine the ground is worked out, by the numbers of the H3 grid of hexagons, a whole number: a higher one is more work; another one takes effect when the weather begins anew, with set and of", "is": 8, "limits": [0, 11]},
-    "air-temperature": {"means": "temperature of the air wherever no weather area is (273.15 is freezing point)", "is": 281.15, "unit": "K", "limits": [173.15, 343.15]},
-    "humidity": {"means": "humidity of the air wherever no weather area is (0 to 1)", "is": 0.65, "unit": "1", "limits": [0, 1]},
-    "wind": {"means": "speed of the wind wherever no weather area is", "is": 3, "unit": "m/s", "limits": [0, 150]},
-    "wind-from": {"means": "where the wind comes from wherever no weather area is (from true north, clockwise)", "is": 240, "unit": "deg", "limits": [0, 360]},
+    "air-temperature": {"means": "temperature of the air wherever no weather area is (273.15 is freezing point)", "is": 281.15, "unit": "K", "limits": [173.15, 343.15], "step": 1},
+    "humidity": {"means": "humidity of the air wherever no weather area is (0 to 1)", "is": 0.65, "unit": "1", "limits": [0, 1], "step": 0.1},
+    "wind": {"means": "speed of the wind wherever no weather area is", "is": 3, "unit": "m/s", "limits": [0, 150], "step": 1},
+    "wind-from": {"means": "where the wind comes from wherever no weather area is (from true north, clockwise)", "is": 240, "unit": "deg", "limits": [0, 360], "step": 10},
     "visibility": {"means": "how far one sees wherever no weather area is", "is": 12000, "unit": "m", "limits": [0, 100000]},
-    "clouds": {"means": "how much of the sky is covered wherever no weather area is (0 to 1)", "is": 0.45, "unit": "1", "limits": [0, 1]},
+    "clouds": {"means": "how much of the sky is covered wherever no weather area is (0 to 1)", "is": 0.45, "unit": "1", "limits": [0, 1], "step": 0.1},
     "precipitation": {"means": "what falls wherever no weather area is (said together with rain)", "is": "none", "one of": ["none", "rain", "snow", "sleet", "freezing rain", "hail"]},
-    "rain": {"means": "how much falls wherever no weather area is, as a depth of water in a time, 0 where nothing falls", "is": 0, "unit": "mm/h", "limits": [0, 500]},
+    "rain": {"means": "how much falls wherever no weather area is, as a depth of water in a time, 0 where nothing falls", "is": 0, "unit": "mm/h", "limits": [0, 500], "step": 1},
     "ground-temperature": {"means": "temperature of the ground, when the weather begins; another one takes effect when it begins anew, with set and of", "is": 281.15, "unit": "K", "limits": [173.15, 373.15]},
     "wetness": {"means": "how wet the ground is (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
     "standing-water": {"means": "how much of the ground is under water (0 to 1), when the weather begins; another one takes effect when it begins anew, with set and of", "is": 0, "unit": "1", "limits": [0, 1]},
@@ -28,6 +28,7 @@
   "visuals": { "text": { "shows": { "off": "prepares" }, "off": { "when": [true], "says": "The weather is being prepared" } } },
   "actions": {
     "weather at": {
+      "label": "Weather at places",
       "means": "tell the weather at places now; it changes nothing",
       "with": {
         "places": {"sort": "data", "means": "under \"list\" at most 512 places, each with lon and lat"}

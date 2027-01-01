@@ -39,9 +39,9 @@ const needs = (r: Vessel): Record<string, Need> => ({
 /** The levers, in the order in which the record keeps them: the two handles, and the two that give orders. The house counts a wheel to the left as up; the law counts
  *  helm to starboard. */
 export const controls: readonly Control[] = [
-  { signal: "steer", label: "Helm", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0"], ["KeyA", "-axis0"]] },
-  { signal: "ahead", label: "Thrust handle (it stays)", ends: ["Astern", "Ahead"], from: -1, by: [["KeyS", "button6"], ["KeyW", "button7"]] },
-  // the simple way: orders; a steersman moves helm and handle
+  { signal: "steer", label: "Helm", ends: ["Right", "Left"], from: -1, lever: "wheel", by: [[], []] },
+  { signal: "ahead", label: "Thrust handle (it stays)", ends: ["Astern", "Ahead"], from: -1, lever: "thrust", by: [[], []] },
+  // the simple way: orders, by the arrows, which W A S D and a controller's left stick are there (packages/bar/input.ts); a steersman moves helm and handle
   { signal: "go", label: "Ordered speed", ends: ["Slower", "Faster"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Orders", glyphs: ["sail-back", "sail-ahead"] },
   { signal: "turn", label: "Ordered course", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Orders", glyphs: ["steer-right", "steer-left"] },
 ];
@@ -183,9 +183,9 @@ export const vesselRun = (r: Vessel): Simulation => ({
   misses: [...MISSES, "The practice water is laid out for each vessel by its own turning circle and stopping distance: the marks are far apart for a ship and close for a boat.", "Where a fact of the vessel is not stated, the run's first notes say what was taken instead.", "Nothing is felt and nothing is heard. Faster than life, an arrow that is held walks its order on faster too; a tap is one step at any speed.", ...(r.carries ? ["What each box weighs is made up, by a rule: about one in seven is empty, half of the others hold 15 to 20 t, the rest between 8 and 27 t. How the boxes stand in the holds, where the empty ship and its tanks have their middle, is assumed too; what the hull displaces is summed from the hull drawn here.", "The water in the tanks stands still, and the officers' ballast lifts no list: a ship that is loaded heavy to one side stays over, where a real one would pump water across.", "It leans in a turn and rolls out of it. There are no waves, so nothing else rolls it, and no box comes loose."] : [])],
   needs: needs(r), controls,
   settings: [
-    { id: "steers", label: "Who steers", short: "Steers", options: [{ id: "hand", label: "By hand", short: "Hand" }, { id: "orders", label: "By orders", short: "Orders" }, { id: "steady", label: "Steady as she goes", short: "Steady", by: ["Digit2", "KeyE", "button3"] }, { id: "stop", label: "Stop", short: "Stop", by: ["Digit1", "Space", "button1"] }] },
-    ...(r.carries ? [{ id: "load", label: "On board", short: "Load", options: Object.entries(LOADS).map(([id, { label, short }]) => ({ id, label, short, by: ["Digit3", "KeyX", "button2"] })) } satisfies Setting] : []),
-    ...(r.sails ? [{ id: "sails", label: "Sails", options: [{ id: "down", label: "Down", by: ["Digit3", "KeyX", "button2"] }, { id: "set", label: "Set", by: ["Digit3", "KeyX", "button2"] }] } satisfies Setting] : []),
+    { id: "steers", label: "Who steers", short: "Steers", options: [{ id: "hand", label: "By hand", short: "Hand" }, { id: "orders", label: "By orders", short: "Orders" }, { id: "steady", label: "Steady as she goes", short: "Steady", lever: "own 1" }, { id: "stop", label: "Stop", short: "Stop", lever: "brake" }] },
+    ...(r.carries ? [{ id: "load", label: "On board", short: "Load", options: Object.entries(LOADS).map(([id, { label, short }]) => ({ id, label, short, lever: "own 2" })) } satisfies Setting] : []),
+    ...(r.sails ? [{ id: "sails", label: "Sails", options: [{ id: "down", label: "Down", lever: "own 2" }, { id: "set", label: "Set", lever: "own 2" }] } satisfies Setting] : []),
   ],
   readings: [
     sees("knots", "Speed through the water", "kn", -20, 40, 1, { short: "Speed", simple: true }), sees("heading", "Heading", "deg", 0, 360, 0, { simple: true }),

@@ -287,8 +287,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Feedwater control valve" },
-    "demand as set": { "means": "Demand: auto (Automatic), 100 (100 %), 50 (50 %).", "sort": "text", "one of": ["auto", "100", "50"] },
-    "valve": { "means": "Valve: works, leaks (Loses air), sticks.", "sort": "text", "one of": ["works", "leaks", "sticks"] }
+    "demand as set": { "label": "Demand", "means": "What it is set to.", "sort": "text", "one of": ["auto", "100", "50"], "says": ["Automatic", "100 %", "50 %"] },
+    "valve": { "means": "What it is set to.", "sort": "text", "one of": ["works", "leaks", "sticks"], "says": ["Works", "Loses air", "Sticks"] }
   },
   "variables": {
     "level now": { "means": "Water level", "sort": "number", "unit": "%" },

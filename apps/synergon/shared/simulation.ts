@@ -7,9 +7,9 @@
 export interface Need { fact: string; unit: string; least: number; most: number; own?: true; as?: "list" | "limits" }
 export type Values = Readonly<Record<string, number | readonly number[]>>;
 /** One thing a person sets: one of a few named positions. `by`: the keys and buttons that choose it while the machine is steered, named as in `Control`;
- *  one that stands at several options goes on to the next of them. `short`: the word for it, or for one of its positions, where there is room for no more than one.
+ *  one that stands at several options goes on to the next of them. `lever`: the word for it, as in `Control`. `short`: the word for it, or for one of its positions, where there is room for no more than one.
  *  `glyph`: a small picture of what it does, by the viewer's name for it, beside or instead of the word. */
-export interface Setting { id: string; label: string; short?: string; glyph?: string; options: readonly { id: string; label: string; short?: string; by?: readonly string[] }[] }
+export interface Setting { id: string; label: string; short?: string; glyph?: string; options: readonly { id: string; label: string; short?: string; lever?: string; by?: readonly string[] }[] }
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
  *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest; `low`: it is
@@ -24,10 +24,11 @@ export interface Reading { id: string; label: string; short?: string; unit: stri
  *  the keyboard ("KeyW"), a button or an axis of a game controller in the browser's standard order ("button7", "axis3", "-axis3" for its negative
  *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). The run gives back, as readings named
  *  like the signals, where each lever stands as the machine has it: after any delay. `simple`: the simple way has it too, on its own keys: a lever a guest works himself;
- *  `"reversed"`: there the other way round, each end on the other end's keys and half of its stick, where the real lever goes against what a guest expects
- *  (pushed forward, a loader's arms go down). The real lever stays as it is everywhere else, a controller's too. The simple way always has the levers on the arrow keys and the digits. `stick`: the name of the stick the simple way puts it on, for those who cannot see it ("Drive").
- *  `glyphs`: a small picture of what each end does, by the viewer's name for it (its icon set), the first end's first. */
-export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]]; simple?: true | "reversed"; stick?: string; glyphs?: readonly [string, string] }
+ *  The simple way always has the levers on the arrow keys and the digits. `stick`: the name of the stick the simple way puts it on, for those who cannot see it ("Drive").
+ *  `glyphs`: a small picture of what each end does, by the viewer's name for it (its icon set), the first end's first.
+ *  `lever`: the word for what it does ("go", "lift"), from the one list of the house (packages/view/input/levers.json), a minus before it for the other way round:
+ *  the page then finds its keys and its stick there (packages/bar/levers.ts), and `by` says only what it has besides. */
+export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; lever?: string; by: readonly [readonly string[], readonly string[]]; simple?: true; stick?: string; glyphs?: readonly [string, string] }
 /** Seconds a hand takes to move a lever from rest to its end, and from there back to rest: a key that is held does so, and so does whoever moves a
  *  machine's real levers for the simple way. */
 export const HAND = { rise: .35, fall: .15 } as const;

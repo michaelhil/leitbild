@@ -42,15 +42,22 @@ export const body = (net: Network, m: Motion, lengthM: number): Stretch[] => {
   return out
 }
 
+/** N: what it pulls at full power at this speed, and what holds it back. */
+const pulls = (kind: TrainKind, speed: number): number => Math.min(kind.pullN, kind.powerW / Math.max(speed, 0.1))
+const holdsBack = ({ resistance: [a, b, c] }: TrainKind, kmh: number): number => (a + b * kmh + c * kmh * kmh) * 1_000
+/** What the handle would have to ask for the train to keep a speed, m/s: as much as holds it back there, and more the further it is below. The line is taken
+ *  to be flat, so nothing but the brake ever makes it slower than that, and nothing makes it faster. At 0 it is held by its brake. */
+export const keeping = (speed: number, kind: TrainKind, keeps: number): number =>
+  keeps === 0 ? -0.6 : Math.max(0, Math.min(1, holdsBack(kind, speed * 3.6) / pulls(kind, speed) + (keeps - speed) * 0.5))
+
 /** m/s² the train gets, with the brake as it holds now. */
 export const advance = (m: Motion, kind: TrainKind, demand: number, dt: number): void => {
   m.demand = demand
   const wants = demand < 0 ? (demand <= -2 ? kind.emergency / kind.service : -demand) : 0, most = demand <= -2 ? dt / kind.emergencyBuildUpS * kind.emergency / kind.service : dt / kind.buildUpS
   m.brake += Math.max(-most, Math.min(most, wants - m.brake))
-  const kmh = m.speed * 3.6, [a, b, c] = kind.resistance
-  const pull = demand > 0 && kmh < kind.topKmh ? demand * Math.min(kind.pullN, kind.powerW / Math.max(m.speed, 0.1)) : 0
-  const held = (a + b * kmh + c * kmh * kmh) * 1_000
-  const force = pull - held
+  const kmh = m.speed * 3.6
+  const pull = demand > 0 && kmh < kind.topKmh ? demand * pulls(kind, m.speed) : 0
+  const force = pull - holdsBack(kind, kmh)
   let gain = (m.speed === 0 && force < 0 ? 0 : force / (kind.massKg * kind.turning)) - m.brake * kind.service
   if (m.speed + gain * dt <= 0) gain = -m.speed / dt
   m.speed = Math.max(0, m.speed + gain * dt)

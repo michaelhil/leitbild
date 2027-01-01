@@ -16,7 +16,7 @@ export const maySetSpeed = (scenario: Definition | undefined, roles: readonly Pi
     const use = scenario?.contains?.[name.slice(1)], own = definitions.get(of)
     if (use === undefined || use === null || forWhom === 'engine') return []
     const places = (list: 'changes' | 'requests'): readonly string[] => (use.role?.[list] ?? own?.role?.[list] ?? []).flatMap(place => fullName('/', place) ?? [])
-    const may = places('changes').includes('/') || places('requests').some(place => speeds.some(speed => isIn(speed, place))), label = use.parameters?.label ?? own?.parameters?.label?.is
+    const may = places('changes').includes('/') || places('requests').some(place => speeds.some(speed => isIn(speed, place) || place === `${speed}.set speed`)), label = use.parameters?.label ?? own?.parameters?.label?.is
     return may ? [{ name, label: typeof label === 'string' && label !== '' ? label : name }] : []
   })
 }

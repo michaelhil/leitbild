@@ -229,9 +229,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Control rod drive" },
-    "command": { "means": "Rod: in, hold, out.", "sort": "text", "one of": ["in", "hold", "out"] },
-    "breakers": { "means": "Breakers: closed, open.", "sort": "text", "one of": ["closed", "open"] },
-    "fault": { "means": "Fault: none, latches (Latches fail), coil (Coil fails).", "sort": "text", "one of": ["none", "latches", "coil"] }
+    "command": { "label": "Rod", "means": "What it is set to.", "sort": "text", "one of": ["in", "hold", "out"] },
+    "breakers": { "means": "What it is set to.", "sort": "text", "one of": ["closed", "open"] },
+    "fault": { "means": "What it is set to.", "sort": "text", "one of": ["none", "latches", "coil"], "says": ["None", "Latches fail", "Coil fails"] }
   },
   "variables": {
     "counter": { "means": "Counter, steps", "sort": "number", "unit": "1" },

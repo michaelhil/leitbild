@@ -6,12 +6,14 @@
   "variables": { "closed": { "means": "Closed.", "sort": "true or false" }, "automatic": { "means": "Closes by itself.", "sort": "true or false" } },
   "actions": {
     "set automatic": {
-      "means": "Closes by itself: \"Automatic\" or \"By hand\".",
+      "label": "Generator breaker",
+      "means": "Closes by itself: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
-    "press close": { "means": "Close: press the button." },
+    "press close": { "label": "Close the generator breaker", "means": "A button, pressed once." },
     "press open": {
-      "means": "Open: press the button.",
+      "label": "Open the generator breaker",
+      "means": "A button, pressed once.",
       "loses": "What the unit gives the grid is gone at once, and a reactor that is on runs back to half power. The breaker is to be closed again, with the turbine at full speed, before the unit gives anything."
     }
   },

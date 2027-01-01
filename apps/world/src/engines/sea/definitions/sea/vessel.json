@@ -38,15 +38,17 @@
     "steer": {
       "means": "Order a course, a speed or both, from its bridge and on open water. The end that leads goes on leading. Nothing keeps it off the shore, shallow water or other vessels but whoever steers.",
       "with": {
-        "course": {"sort": "number", "unit": "deg", "limits": [0, 360], "means": "the way it is to go over the water, from true north"},
-        "speed": {"sort": "number", "unit": "kn", "limits": [0, 60], "means": "its speed through the water; 0 stops it"}
+        "course": {"sort": "number", "unit": "deg", "limits": [0, 360], "means": "the way it is to go over the water, from true north", "step": 5},
+        "speed": {"sort": "number", "unit": "kn", "limits": [0, 60], "means": "its speed through the water; 0 stops it", "step": 1}
       }
     },
     "way back": {
+      "label": "Would it come in?",
       "means": "tell whether it would come into its berth by itself from where it is, if the bridge were left now",
       "tells": {"sort": "data", "means": "comes in: true or false; why: where it would not, the reason and what helps"}
     },
     "leaves out": {
+      "label": "What its motion leaves out",
       "means": "tell what the law that sails it leaves out, and what is assumed of this vessel; read it before anything is judged by how it sails or docks",
       "tells": {"sort": "data", "means": "on open water, at a berth, and assumed: each a list of sentences"}
     }
@@ -62,8 +64,7 @@
           {"when": {"waits": ["berth"], "does": ["undocks", "guided-out", "sails", "docks", "guided-in"]}, "as": "Do not wait there"}
         ],
         "wait": [{"when": {"waits": ["no"], "does": ["lies", "undocks", "guided-out", "sails", "docks", "guided-in"]}, "as": "Wait"}],
-        "way back": [{"when": {"does": ["hand", "stopped"]}, "as": "Would it come in from here?"}],
-        "leaves out": [{"as": "What its motion leaves out"}]
+        "way back": [{"when": {"does": ["hand", "stopped"]}, "as": "Would it come in from here?"}]
       }
     },
     "panel": {"code": "helm", "action": "steer", "shows": {"course": "ordered course", "speed": "ordered speed", "fastest": "top-speed", "does": "does", "route": "route", "at": "at"}}

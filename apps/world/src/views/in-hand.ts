@@ -1,0 +1,13 @@
+// What a view has in hand: a component and those in it, as far as something of them may be requested. Which key works what, and what is sent, `@leitbild/view`
+// says; what the hands do the engine works out: nothing here moves anything.
+import type { Definition } from '@leitbild/scenario'
+import { type Held, type InHand, kindsOf, worksOf } from '@leitbild/view'
+
+export type Components = ReadonlyMap<string, Held>
+export type Definitions = ReadonlyMap<string, Definition>
+export const withInner = (near: string, components: Components): readonly Held[] => [near, ...components.get(near)?.contains ?? []].flatMap(name => components.get(name) ?? [])
+/** Everything that a lever works on it and in it. `may`: whether an action may be requested; left out, as the look told it. */
+export const inHandOf = (near: string, components: Components, definitions: Definitions, may = (component: string, action: string): boolean => components.get(component)?.['may be requested']?.includes(action) === true): InHand => ({
+  works: withInner(near, components).flatMap(({ name, of = '' }) => worksOf(name, definitions.get(of)?.actions, action => may(name, action))),
+  ofs: kindsOf(components.get(near)?.of, definitions),
+})
