@@ -1,68 +1,50 @@
-// The handle of a train of a session in a person's hands, without a page and without a server: the hand a visual binds to an action, where a step
-// puts it, what a role that may put it asks of the session, what stands on the screens, and what a role that only rides reads.
+// A train of a session in a person's hands, without a page and without a server: where its handle stands, what a role that may drive it asks of the session, what stands on the screens, and what a role that only rides reads.
 import { expect, test } from "bun:test";
-import { InHand, standsAt, stepped } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import type { Acts, Answer, Data, Held, Line, Message, Use, Visuals } from "./line.ts"; import { hourOf, screensOf } from "./screens.ts"; import { drivenOf, handleOf, handsOf } from "./visual.ts";
+import { InHand, standsAt } from "./in-hand.ts"; import type { Joined } from "./join.ts"; import type { Acts, Answer, Data, Held, Line, Message, Use, Visuals } from "./line.ts"; import { hourOf, screensOf } from "./screens.ts"; import { handleOf } from "./visual.ts";
 type Named<T> = { readonly [name: string]: T };
 
 const SHOWS = { label: "label", speed: "speed", sight: "sight", handle: "handle", allowed: "speed allowed", "next speed": "next speed", "main signal": "main signal", "distant signal": "distant signal", "next station": "next station", "train stop": "train stop", vigilance: "vigilance", said: "devices say" };
-const TRAIN: Visuals = { "3d": { body: "railway/electric-regional-train", size: [105.5, 3.2, 4.3], action: "set handle", hands: { handle: "notch" }, shows: SHOWS } };
+const TRAIN: Visuals = { "3d": { body: "railway/electric-regional-train", size: [105.5, 3.2, 4.3], shows: SHOWS } };
 const MEANS = "5 full power, 0 rolling, -5 full brake, -6 the emergency brake";
-const ACTS: Named<Acts> = { "set handle": { with: { notch: { sort: "number", limits: [-6, 5], "one of": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: MEANS } } }, "press awake": {}, "release brake": {}, "change ends": {}, say: { with: { text: { sort: "text" } } } };
+const ACTS: Named<Acts> = { "set handle": { with: { notch: { sort: "number", limits: [-6, 5], "one of": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: MEANS, lever: { "-6": "own 4" } } } }, drive: { with: { go: { sort: "number", limits: [-1, 1], "springs to": 0, lever: "go", label: "Speed", says: ["Go slower", "Go faster"], means: "" }, brake: { sort: "number", limits: [0, 1], "springs to": 0, lever: "brake", label: "Brake", means: "" } } },
+  "press awake": { lever: "own 1" }, "release brake": { lever: "own 2" }, "change ends": { lever: "own 3" }, say: { with: { text: { sort: "text", means: "" } } } } as unknown as Named<Acts>, MAY = Object.keys(ACTS);
 const STANDS: Use["variables"] = { speed: 0, handle: -3, "speed allowed": 40, "next speed": { speed: 50, "to go": 200 }, "main signal": { label: "Oslo S S17", kind: "exit", aspect: "proceed", size: .2 }, "distant signal": null, "next station": { station: "Ski", "to go": 22400, stops: true, last: false, due: null }, "train stop": "quiet", vigilance: "quiet", "devices say": "The signal is clear." };
 const JOINED = { session: "s", cab: "/train-1/cab", vehicle: "/train-1", kind: "line", at: { east: 0, north: 0, turn: 0 } } as Joined;
 const held = (variables: Use["variables"]): Held => ({ name: "/train-1", of: "rail/train", variables, contains: [] });
 /** A session that holds one train: it answers a look with what the role may request, and writes down every request. `answers`: what it says to each. */
 function session(may: readonly string[], answers: (action: string, sent?: Named<unknown>) => Answer = () => ({ done: true, told: "Done." }), day: { date?: string } = {}) {
-  const asked: { action: string; sent?: Named<unknown> }[] = [], looks = { atAll: 0 };
+  const asked: { action: string; sent?: Named<unknown> }[] = [], open: { action: string; sent: Named<unknown>[]; over: boolean }[] = [], looks = { atAll: 0 };
   const line = {
     send: async (m: Message): Promise<Answer> => m.component === "/" ? (looks.atAll++, { done: true, seen: { name: "/", session: { time: 0, speed: 1, ...day } } }) : ({ done: true, seen: { name: m.component, of: "rail/train", "may be requested": may, variables: { handle: -3 } } }),
-    visuals: async () => TRAIN, actions: async () => ACTS,
+    visuals: async () => TRAIN, actions: async () => ACTS, kinds: async () => new Map([["rail/train", {}]]),
+    hold: (_s: string, _f: string, _c: string, action: string, sent: Named<unknown>) => { const one = { action, sent: [sent], over: false }; open.push(one); return { change: (now: Named<unknown>) => { one.sent.push(now); }, close: () => { one.over = true; } }; },
     request: async (_s: string, _from: string | undefined, _c: string, action: string, sent?: Named<unknown>): Promise<Answer> => { asked.push({ action, ...(sent ? { sent } : {}) }); return answers(action, sent); },
   } as unknown as Line;
-  return { line, asked, looks, day };
+  return { line, asked, held: open, looks, day };
 }
 /** Until every request under way is answered. */ const settled = async () => { for (let k = 0; k < 20; k++) await Promise.resolve(); };
 
-test("a visual binds a hand that stays where it is put to an action, and the action says its steps and what they mean; such an action is not driven with wheel and go", () => {
-  expect(handleOf(TRAIN, ACTS)).toEqual({ action: "set handle", sends: "notch", steps: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: MEANS });
-  expect(drivenOf(TRAIN)).toBe(false);
-  // a car's action is driven with the two hands, named or not; it has no handle
-  const car: Visuals = { "3d": { size: [4.5, 1.8, 1.5], action: "steer" } }, truck: Visuals = { "3d": { size: [8, 2.5, 3], action: "steer", hands: { wheel: "turn", go: "go" } } };
-  expect([drivenOf(car), drivenOf(truck), drivenOf({ "3d": { size: [4, 2, 1] } })]).toEqual([true, true, false]); expect(handsOf(truck)).toEqual({ wheel: "turn", go: "go" });
-  expect(handleOf(car, { steer: { with: { wheel: {}, go: {} } } })).toBeUndefined();
-  // an action that says no steps, or one, gives no handle; nor does a visual whose action is not known
-  expect(handleOf(TRAIN, { "set handle": { with: { notch: { limits: [-6, 5] } } } })).toBeUndefined(); expect(handleOf(TRAIN, { "set handle": { with: { notch: { "one of": [0] } } } })).toBeUndefined(); expect(handleOf(TRAIN, undefined)).toBeUndefined();
+test("the steps a handle goes through, and what they mean, are those of the action that puts it; one that takes no several numbers has none", () => {
+  expect(handleOf(ACTS)).toEqual({ steps: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: MEANS });
+  expect([5, 0, -3, -6].map((at) => standsAt(handleOf(ACTS)!, at))).toEqual([1, 0, -.5, -1]);
+  expect(handleOf({ drive: ACTS.drive!, "press awake": {} })).toBeUndefined(); expect(handleOf({ "set handle": { with: { notch: { sort: "number", "one of": [0], means: "" } } } })).toBeUndefined(); expect(handleOf(undefined)).toBeUndefined();
 });
 
-test("a press is one step to the next; a key held on stops at 0 and one step before either end", () => {
-  const word = handleOf(TRAIN, ACTS)!;
-  expect([stepped(word, -3, 1), stepped(word, 5, 1), stepped(word, 0, -1), stepped(word, -5, -1), stepped(word, -6, -1), stepped(word, -6, 1), stepped(word, 4, 1)]).toEqual([-2, undefined, -1, -6, undefined, -5, 5]);
-  expect([stepped(word, -2, 1, true), stepped(word, -1, 1, true), stepped(word, 0, 1, true), stepped(word, 3, 1, true), stepped(word, 4, 1, true), stepped(word, 1, -1, true), stepped(word, 0, -1, true), stepped(word, -4, -1, true), stepped(word, -5, -1, true)]).toEqual([-1, 0, undefined, 4, undefined, 0, undefined, -5, undefined]);
-  expect([5, 0, -3, -6].map((at) => standsAt(word, at))).toEqual([1, 0, -.5, -1]);
-});
-
-test("a role that may put the handle has it in its hands: each step is one request with the step, counted on from the last asked for while one is under way, and the train's own actions have keys", async () => {
-  const { line, asked } = session(["set handle", "press awake", "release brake", "change ends", "say"], (action) => action === "release brake" ? { done: false, why: "No brake of 101 is held by force.", instead: "Drive on." } : { done: true, told: action === "press awake" ? "Awake button of 101." : "Done." });
-  const hand = await InHand.open(line, JOINED), train = held(STANDS);
-  expect(hand.mine).toBe(true);
-  expect(hand.handle(train)).toEqual({ at: -.5, says: "-3", means: MEANS, keys: [{ id: "does 1", label: "Press awake", key: "KeyG" }, { id: "does 2", label: "Release brake", key: "KeyH" }, { id: "does 3", label: "Change ends", key: "KeyJ" }] });
-  // two presses before the first is answered: the second goes on from the first; a held key adds nothing while a request is under way
-  hand.asks("up", train); hand.asks("up", train); hand.asks("up", train, true); expect(hand.handle(train)!.says).toBe("-1"); await settled();
-  expect(asked).toEqual([{ action: "set handle", sent: { notch: -2 } }, { action: "set handle", sent: { notch: -1 } }]);
-  // the last step done stands until the train says where its handle is; then what the train tells stands
-  expect(hand.handle(train)!.says).toBe("-1"); expect(hand.handle(held({ ...STANDS, handle: -1 }))!.says).toBe("-1"); expect(hand.handle(held({ ...STANDS, handle: 0 }))).toMatchObject({ at: 0, says: "0" });
-  // held on from the full brake nothing more is asked; a press of its own is the emergency brake
-  const braked = held({ ...STANDS, handle: -5 }); hand.asks("down", braked, true); await settled(); expect(asked.length).toBe(2); hand.asks("down", braked); await settled(); expect(asked.at(-1)).toEqual({ action: "set handle", sent: { notch: -6 } });
-  // what the devices say stands until a hand's request is answered; the answer then stands for a while
-  expect(hand.said(train)).toBe("The signal is clear.");
-  hand.asks("does 1", train); await settled(); expect(asked.at(-1)).toEqual({ action: "press awake" }); expect(hand.said(train)).toBe("Awake button of 101.");
-  hand.asks("does 2", train); await settled(); expect(hand.said(train)).toBe("No brake of 101 is held by force. Drive on.");
-});
-
-test("a step that is refused is said, what was asked behind it is not sent, and the hand is back at what the train tells", async () => {
-  const { line, asked } = session(["set handle"], () => ({ done: false, why: "101 is not on the line yet.", instead: "Wait until it comes." })), hand = await InHand.open(line, JOINED), train = held(STANDS);
-  hand.asks("up", train); hand.asks("up", train); await settled();
-  expect(asked).toEqual([{ action: "set handle", sent: { notch: -2 } }]); expect(hand.handle(train)!.says).toBe("-3"); expect(hand.said(train)).toBe("101 is not on the line yet. Wait until it comes.");
+test("a role that may drive the train has its levers in its hands: what goes back by itself is a request held open, every other one request; the handle stands where the train says", async () => {
+  const { line, asked, held: open } = session(MAY, (action) => action === "release brake" ? { done: false, why: "No brake of 101 is held by force.", instead: "Drive on." } : { done: true, told: action === "press awake" ? "Awake button of 101." : "Done." });
+  const hand = await InHand.open(line, JOINED), train = held(STANDS), feels = (at: Named<number>, now: number) => hand.levers!.feels(at, now); expect(hand.mine).toBe(true);
+  // the table of the bar: each lever by its word, with what the definition says it does, and the keys of a train before those of every machine
+  const table = hand.levers!.controls, by = (signal: string) => table.find((c) => c.signal === signal)!;
+  expect(table.map((c) => c.signal)).toEqual(["lever own 4", "lever go", "lever brake", "lever own 1", "lever own 2", "lever own 3", "camera-round", "camera-up"]);
+  expect(by("lever go")).toMatchObject({ from: -1, ends: ["Go slower", "Go faster"] }); expect(by("lever go").by).toEqual([["KeyS", "axis1"], ["KeyW", "-axis1"]]); expect(by("lever brake").by[1]).toContain("Space"); expect(by("lever own 1").by[1]).toContain("KeyQ"); expect(by("camera-up").by[1]).toContain("ArrowUp");
+  expect(hand.handle(train)).toMatchObject({ at: -.5, says: "-3", means: MEANS, keys: [] }); expect(hand.handle(held({ ...STANDS, handle: 0 }))).toMatchObject({ at: 0, says: "0" });
+  // laid on, moved on and let go is one request; while the brake is held nothing goes
+  feels({ "lever go": .5 }, 0); feels({ "lever go": 1 }, 10); feels({ "lever go": 1 }, 50); feels({ "lever go": 1, "lever brake": 1 }, 60); feels({}, 70);
+  expect(open.map(({ action, over }) => [action, over])).toEqual([["drive", true]]); expect(open[0]!.sent.slice(0, 3)).toEqual([{ go: .5 }, { go: 1 }, { brake: 1 }]); expect(asked).toEqual([]);
+  // what the devices say stands until a request is answered; the answer then stands for a while
+  expect(hand.said(train)).toBe("The signal is clear."); feels({ "lever own 1": 1 }, 100); feels({ "lever own 1": 1 }, 200); await settled(); expect(asked).toEqual([{ action: "press awake" }]); expect(hand.said(train)).toBe("Awake button of 101.");
+  feels({ "lever own 2": 1 }, 300); await settled(); expect(hand.said(train)).toBe("No brake of 101 is held by force. Drive on.");
+  feels({}, 400); feels({ "lever own 4": 1 }, 500); await settled(); expect(asked.at(-1)).toEqual({ action: "set handle", sent: { notch: -6 } });
 });
 
 test("the screens are laid out from what the visual follows: how it runs on the left, the signals and the next stop on the right, and a device that is not quiet flashes", () => {
@@ -85,7 +67,7 @@ test("the screens are laid out from what the visual follows: how it runs on the 
 test("a role that only rides has no handle and asks nothing; it reads the same screens, the same sentence and where the handle stands", async () => {
   const { line, asked } = session([]), hand = await InHand.open(line, { ...JOINED, cab: "/train-1/seat" }), train = held({ ...STANDS, handle: 4, "devices say": "Press awake, or the train brakes." });
   expect(hand.mine).toBe(false); expect(hand.handle(train)).toBeUndefined(); expect(hand.lever(train)).toBe(.8);
-  for (const does of ["up", "down", "does 1"]) hand.asks(does, train); await settled(); expect(asked).toEqual([]);
+  expect(hand.levers).toBeUndefined(); expect(asked).toEqual([]);
   expect(hand.desk(train)![0][0]).toEqual({ says: "Speed", is: "0 km/h", more: "Handle 4" });
   // a signal that is not in sight has no row
   expect(hand.desk(train)![1].map((r) => r.is)).toEqual(["Proceed", "Ski"]); expect(hand.desk(held({ ...STANDS, "main signal": null, "next station": null }))![1]).toEqual([]);

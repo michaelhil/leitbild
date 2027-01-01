@@ -2,7 +2,7 @@
 // near joins it: one of their own, or the one an invitation names. Its machines and the loose stone are then as the program that runs it says; where that does not answer, it
 // lies there as scenery. And the way of sitting in one of its machines. Which machine moves which joints with which reading is on the component's card.
 import * as THREE from "three"; import { ask } from "../../packages/ground/ask.ts"; import { anchorAt, type Anchor, fromGrid, toGrid, wayToGrid } from "../../packages/ground/anchor.ts"; import { Link, type Lying } from "../../packages/place/link.ts"; import type { Shown } from "../../packages/place/messages.ts";
-import { ARROW } from "../../packages/bar/input.ts"; import { known } from "../../packages/bar/words.ts"; import type { Control, Reading } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, Ground, Ring, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import { Chase } from "./chase.ts"; import { Goal } from "./goal.ts"; import { LOOK } from "./ride.ts"; import { tipSays, type Tip } from "./tip.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
+import { ARROW, stickOf } from "../../packages/bar/input.ts"; import { keyed } from "../../packages/bar/levers.ts"; import { known } from "../../packages/bar/words.ts"; import type { Control, Reading, Setting } from "../../shared/simulation.ts"; import { Falling } from "../../packages/place/chips.ts"; import type { Bare, Ground, Ring, Sheet } from "../../packages/place/ground.ts"; import { SIDE } from "./facts.ts"; import { Crushed, Stone } from "./stone.ts"; import { Chase } from "./chase.ts"; import { Goal } from "./goal.ts"; import { LOOK } from "./ride.ts"; import { tipSays, type Tip } from "./tip.ts"; import { vehicle, type Vehicle } from "./vehicle.ts"; import type { Hands, Look, Spot, Way } from "./visit.ts"; import type { World } from "./world.ts";
 import type { WorkedPlace } from "../../packages/place/files.ts"; import { national } from "../../packages/ground/frame.ts"; import type { Earth } from "@shared/components"; import type { Spotted, Worked } from "./register.ts";
 import { Plant, type PlantFile } from "./plant.ts"; import { noises, PlantSound } from "./plant-sound.ts";
 
@@ -96,9 +96,13 @@ function lay(o: THREE.Object3D, { x, y, z, yaw, pitch, roll }: Shown["at"], part
 }
 
 /** From behind: metres away, and rad to the side of straight behind it and up; rad it looks up from the seat, down to where the work is; m to its left, where one gets out. */ const AWAY = 15, BESIDE_IT: readonly [number, number] = [.5, -.14], DOWN = -.16, BESIDE = 6;
-/** A machine's own table as it is driven here: what its page has on the arrows is on W A S D, and the arrows look (and a drag; a controller's second stick is the machine's). */
-const LETTER = Object.fromEntries(Object.entries(ARROW).map(([key, arrow]) => [arrow, key])), keysOf = (c: Control, of: (k: string) => string[]): Control => ({ ...c, by: [c.by[0].flatMap(of), c.by[1].flatMap(of)] });
-export const seatTable = (controls: readonly Control[]): Control[] => [...controls.map((c) => c.by.flat().some((k) => k in LETTER) ? { ...keysOf(c, (k) => [LETTER[k] ?? k]), simple: true as const } : keysOf(c, (k) => k in ARROW ? [] : [k])), ...LOOK.map((c) => keysOf(c, (k) => /axis/.test(k) ? [] : [k]))];
+/** A machine's own table as it is driven here, the simple way of its page: what that has on the arrows is on W A S D and the left stick, the arrows look (and a drag; a controller's second stick is the machine's),
+ *  and its real wheel and pedals are its driver's. */
+const LETTER = Object.fromEntries(Object.entries(ARROW).map(([key, arrow]) => [arrow, key])), keysOf = (c: Control, of: (k: string) => readonly string[]): Control => ({ ...c, by: [c.by[0].flatMap(of), c.by[1].flatMap(of)] });
+export function seatTable(table: Pick<Tables, "settings"> & { controls: readonly Control[] }): { controls: readonly Control[]; settings: readonly Setting[] } {
+  const { controls, settings } = keyed(table), arrows = (c: Control) => c.by.flat().some((k) => k in LETTER);
+  return { settings, controls: [...controls.filter((c) => c.simple || arrows(c)).map((c): Control => arrows(c) ? { ...keysOf(c, (k) => k in LETTER ? [LETTER[k]!, ...stickOf(k)] : [k]), simple: true } : c), ...LOOK.map((c) => keysOf(c, (k) => /axis/.test(k) ? [] : [k]))] };
+}
 export class Operate implements Way {
   readonly road = false; at: Spot = { east: 0, north: 0, turn: 0 }; private chase = new Chase(false);
   /** It takes the seat, if that is free; else one looks on from outside. */
@@ -107,9 +111,9 @@ export class Operate implements Way {
   /** Beside it, where one gets out, looking at it. */
   get out(): Spot { const m = this.works.now[this.machine]; if (!m) return this.at; const { x, y, yaw } = m.at, [east, north] = this.works.grid(x - Math.sin(yaw) * BESIDE, y + Math.cos(yaw) * BESIDE); return { east, north, turn: Math.atan2(this.at.east - east, this.at.north - north) }; }
   private get tables() { const { link } = this.works; return link?.seat === this.machine ? link.whole?.machines[this.machine]?.tables : undefined; }
-  get controls(): readonly Control[] { const t = this.tables; return t ? seatTable(t.controls) : LOOK; }
+  get controls(): readonly Control[] { const t = this.tables; return t ? seatTable(t).controls : LOOK; }
   get readings(): readonly Reading[] { return this.tables?.readings.filter((r) => !r.unseen) ?? []; }
-  get switches(): Way["switches"] { const t = this.tables, { link } = this.works; return t && link && { settings: t.settings, now: () => link.settings, cannot: () => undefined, choose: (id, option) => link.set({ [id]: option }) }; }
+  get switches(): Way["switches"] { const t = this.tables, { link } = this.works; return t && link && { settings: seatTable(t).settings, now: () => link.settings, cannot: () => undefined, choose: (id, option) => link.set({ [id]: option }) }; }
   eye() { return this.chase.eye(); }
   view() { this.chase.view(); }
   zoom(to?: number) { const car = this.works.car(this.machine); return car && this.chase.zoom(car, to); }

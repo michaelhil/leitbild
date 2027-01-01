@@ -2,14 +2,14 @@
 // role is in is looked at once, so that the page knows what it is there for and where to go first. No page and no picture in here.
 //
 // What a role is for on this page, by what the "3d" visual of the component it is in says:
-//   hands   the visual names an action for the two hands of driving: a cab, and the page drives (./way.ts)
 //   line    the visual follows a sight, and something in the component tells how its track lies: a train, and the page looks out of it (./on-line.ts)
+//   hands   the role may request something of it that a lever works for as long as it is held (./levers.ts): a cab, and the page drives (./way.ts)
 //   ride    anything else that is drawn: the page goes along with it and only looks (./along.ts). So too a role that is in nothing, as a desk that sees
 //           everything: it goes along with the first thing it sees that is drawn, or with the component asked for. A single look tells of what a
 //           component contains only what is directly in it; a look held open tells everything in it, however far in. So the page holds one open
 //           for a moment and chooses from what that tells. A role whose own visual follows `opens` (a supervisor, a desk) says where it looks from:
 //           the page then begins above that point, so high as it says, looking down, and goes along with a component when one is chosen.
-import { allIn, saidBy, type Data, type Held, type Line, type Use } from "./line.ts"; import { placeOf, type Place } from "./place.ts"; import { dataOf, drivenOf, followedOf, shownOf, sightOf, spotIn, trackOf } from "./visual.ts";
+import { allIn, saidBy, type Data, type Held, type Line, type Use } from "./line.ts"; import { driven, leversIn } from "./levers.ts"; import { placeOf, type Place } from "./place.ts"; import { dataOf, followedOf, shownOf, sightOf, spotIn, trackOf } from "./visual.ts";
 
 /** Where somebody is on this page: metres on the national grid, `turn` in radians to the right of grid north. */
 export interface Spot { east: number; north: number; turn: number }
@@ -30,9 +30,9 @@ async function found(line: Line, session: string, role: string, wanted?: string)
   if (inIt !== undefined && wanted === undefined) {
     const all = await look(inIt), held = all?.get(inIt), visuals = held?.of === undefined ? undefined : await line.visuals(held.of), place = held && spotIn(held);
     if (held && visuals) {
-      if (place && drivenOf(visuals)) return { kind: "hands", vehicle: inIt, at: spotOf(place), ...labelled(held) };
       const sight = sightOf(visuals);
       if (sight) for (const name of held.contains) { const of = all!.get(name)?.of, track = of === undefined ? undefined : trackOf(await line.visuals(of)); if (track) return { kind: "line", vehicle: inIt, at: place ? spotOf(place) : { east: 0, north: 0, turn: 0 }, sight, tells: name, track, ...(followedOf(visuals, "on") === undefined ? {} : { on: followedOf(visuals, "on")! }), ...labelled(held) }; }
+      if (place && driven((await leversIn(line, all!, inIt)).works, inIt)) return { kind: "hands", vehicle: inIt, at: spotOf(place), ...labelled(held) };
       const shown = shownOf(held, visuals); if (shown) return { kind: "ride", vehicle: inIt, at: spotOf(shown.place), ...(shown.seat ? { seated: true as const } : {}), ...labelled(held) };
     }
   }

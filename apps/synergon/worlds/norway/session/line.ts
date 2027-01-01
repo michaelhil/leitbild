@@ -10,7 +10,7 @@
 // A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
 // same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
 // read that package.
-import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
+import type { worksOf } from "@leitbild/view"; import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
 
 /** Said in a frame where the page round it gives no proof of the person there. */
 export const NOT_GIVEN = "The page round this picture did not say who you are, so the picture is not let in here. Open it from the page of the scenario.";
@@ -25,7 +25,7 @@ export interface Answer { readonly done: boolean; /** Of what is held: for so ma
 export type Visuals = Named<Named<Data>>;
 export type Message = Named<Data> & { readonly do: string };
 /** What a definition says of one of its actions, as far as this page reads it. */
-export type Acts = { readonly with?: Data; readonly tells?: Data };
+export type Acts = NonNullable<Parameters<typeof worksOf>[1]>[string];
 interface Defined { readonly of?: string; readonly visuals?: Visuals; readonly actions?: Named<Acts> }
 
 const inside = (name: string, inner: string) => name === "/" ? `/${inner}` : `${name}/${inner}`;
@@ -157,6 +157,9 @@ export class Line {
   }
   /** The actions of a definition with those of every definition it is of, each as far as this page reads it: what it takes and what it tells. */
   async actions(name: string): Promise<Named<Acts>> { const d = await this.definition(name); return d ? { ...(d.of === undefined ? undefined : await this.actions(d.of)), ...d.actions } : {}; }
+
+  /** Every definition that one is of, by name. */
+  async kinds(name: string): Promise<ReadonlyMap<string, { readonly of?: string }>> { const all = new Map<string, { readonly of?: string }>(); for (let now: string | undefined = name; now !== undefined && !all.has(now);) { const of: string | undefined = (await this.definition(now))?.of; all.set(now, of === undefined ? {} : { of }); now = of; } return all; }
 
   /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. Held open, a look tells
    *  everything in its component, however far in, each whole; a single look tells of what a component contains only what is directly in it. */

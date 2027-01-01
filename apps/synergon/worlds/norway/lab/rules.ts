@@ -1,7 +1,7 @@
 // Small rules of window.lab (./lab.ts) that need no browser, so that they are tested without one (./rules.test.ts).
 
 /** The keys the page itself reads (../visit.ts, ../drive.ts and the street engine's hands), as KeyboardEvent.code names them. */
-export const KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ", "KeyT", "KeyV", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"] as const;
+export const KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyE", "KeyQ", "KeyI", "KeyK", "KeyT", "KeyV", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"] as const;
 /** The keys asked for, or an error that names the ones the page knows. */
 export function keysOf(asked: unknown): string[] {
   const list = Array.isArray(asked) ? asked : [asked], wrong = list.filter((k) => !(KEYS as readonly unknown[]).includes(k));

@@ -28,6 +28,6 @@ test("the car is told once by each quick tap: F, Q, E, Space and T; the arrows t
 test("in every seat W A S D go and turn, the arrows only look, and no key does two things", async () => {
   const keys = (table: readonly Control[]) => { const by: Record<string, string[]> = {}; for (const c of table) for (const k of new Set(c.by.flat())) (by[k] ??= []).push(c.signal); return by; };
   const seats: [string, readonly Control[], string, string][] = [["drive", new Drive().controls, "go", "steer"], ["pilot", new Pilot(undefined as never, undefined as never).controls, "ahead", "round"], ["walk", new Walk().controls, "on", "side"], ["fly", new Fly().controls, "on", "side"]];
-  for (const id of ["wheel-loader", "tipper-truck"]) seats.push([id, seatTable((await SIMULATIONS[id]!.load()).simulation.controls ?? []), "go", "turn"]);
+  for (const id of ["wheel-loader", "tipper-truck"]) seats.push([id, seatTable(await SIMULATIONS[id]!.load().then(({ simulation: { controls = [], settings } }) => ({ controls, settings }))).controls, "go", "turn"]);
   for (const [seat, table, go, aside] of seats) { const by = keys(table); expect([seat, ...["KeyW", "KeyS", "KeyA", "KeyD", "ArrowLeft", "ArrowUp"].map((k) => by[k])]).toEqual([seat, [go], [go], [aside], [aside], ["camera-round"], ["camera-up"]]); expect([seat, Object.entries(by).filter(([, s]) => s.length > 1)]).toEqual([seat, []]); }
 });

@@ -3,7 +3,7 @@
 // and draws the moment between the last two steps, at the height of the road the car is on (country.onRoad: a bridge's deck, a tunnel's
 // floor). The keys, the words and the table are the engine's (hands.ts). A lone visitor's car is no shared scene, so it runs in the page;
 // so does the traffic about it (./traffic.ts), which the same engine moves. Shared drives come from the server.
-import { addRoads, CAR, Hands as Hand, network, street, type Box, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import { LOOK } from "./ride.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
+import { addRoads, CAR, Hands as Hand, network, street, type Box, type HandsOut, type Input, type Parcel, type Row, type Stepper, type Stretch } from "@leitbild/street"; import { onKeyboard } from "../../packages/bar/input.ts"; import { keyedLevers } from "../../packages/bar/levers.ts"; import { LOOKS } from "./ride.ts"; import type { Control, Reading } from "../../shared/simulation.ts";
 import { now, span } from "./trace.ts"; import type { Hands, Look, Spot, Way as Going } from "./visit.ts"; import { BEGIN, FILL_MS, SEEN_MS, nearFirst, partsOf, sideOf, Streets } from "./streets.ts"; import { Chase } from "./chase.ts"; import type { Folk } from "./folk.ts"; import { choices, vehicle, type Vehicle } from "./vehicle.ts"; import { ABOUT, Cars, MOST, PER_KM, under } from "./traffic.ts"; import type { World } from "./world.ts"; import { settings } from "./settings.ts";
 
 const ME = "me", TICK = street.step; /** s: a vehicle that is left has this long to come to a stand; m: so far from the middle of a road, and of a one-way road, it then stands, half on the pavement where that is what it takes for others to pass. */ const PARKS = 25, ASIDE = 3, ASIDE_ONE = 1.9;
@@ -32,21 +32,22 @@ export const seated = (w: { rl: number; rr: number; fl: number; fr: number }, ba
 const turned = (a: number, b: number, f: number) => { let d = b - a; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; return a + d * f; };
 
 /** By car: W A S D drive, Space stops, T turns round, the arrows look; F lets it drive by itself, and while it does Q and E take the next road left or right. A controller has
- *  the same: its left stick and triggers drive, its right stick looks, its shoulders take the next road. */
-const CONTROLS: readonly Control[] = [{ signal: "go", label: "Drive", ends: ["Brake, then back", "Go"], from: -1, by: [["KeyS"], ["KeyW"]], simple: true, stick: "Drive yourself", glyphs: ["drive-back", "drive-ahead"] }, { signal: "steer", label: "Steer", ends: ["Left", "Right"], from: -1, by: [["KeyA", "-axis0"], ["KeyD", "axis0"]], simple: true, stick: "Drive yourself", glyphs: ["steer-left", "steer-right"] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["button6"]] }, { signal: "gas", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] },
-  { signal: "stop", label: "Stop", ends: ["Off", "On"], from: 0, by: [[], ["Space", "button1"]], simple: true }, { signal: "round", label: "Turn round", ends: ["Off", "On"], from: 0, by: [[], ["KeyT", "button3"]], simple: true },
-  { signal: "drives", label: "Drives itself", ends: ["Off", "On"], from: 0, by: [[], ["KeyF", "button2"]], simple: true }, { signal: "left", label: "Next left", ends: ["Off", "On"], from: 0, by: [[], ["KeyQ", "button4"]], simple: true }, { signal: "right", label: "Next right", ends: ["Off", "On"], from: 0, by: [[], ["KeyE", "button5"]], simple: true }];
+ *  the same: its left stick and right trigger drive, its left trigger stops, its right stick looks, its shoulders take the next road. What a street's car has alone has its key here. */
+const TABLE: readonly Control[] = [{ signal: "go", label: "Drive", ends: ["Brake, then back", "Go"], from: -1, lever: "go", by: [[], []], simple: true, stick: "Drive yourself", glyphs: ["drive-back", "drive-ahead"] }, { signal: "steer", label: "Steer", ends: ["Left", "Right"], from: -1, lever: "-turn", by: [[], []], simple: true, stick: "Drive yourself", glyphs: ["steer-left", "steer-right"] },
+  { signal: "gas", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["button7"]] },
+  { signal: "stop", label: "Stop", ends: ["Off", "On"], from: 0, lever: "brake", by: [[], []], simple: true }, { signal: "round", label: "Turn round", ends: ["Off", "On"], from: 0, by: [[], ["KeyT", "button3"]], simple: true },
+  { signal: "drives", label: "Drives itself", ends: ["Off", "On"], from: 0, by: [[], ["KeyF", "button1"]], simple: true }, { signal: "left", label: "Next left", ends: ["Off", "On"], from: 0, by: [[], ["KeyQ", "button4"]], simple: true }, { signal: "right", label: "Next right", ends: ["Off", "On"], from: 0, by: [[], ["KeyE", "button5"]], simple: true }];
+const CONTROLS = keyedLevers(TABLE);
 /** Not there while a person drives. */ const BY_ITSELF: ReadonlySet<string> = new Set(["left", "right", "way"]);
 /** s it may stand where no road is before it says so. */ const NO_ROAD = 1.5;
 /** For a vehicle that has them; the engine drives faster with them. */
 const BLUE: Control = { signal: "blue", label: "Blue lights", ends: ["Off", "On"], from: 0, by: [[], ["KeyB", "button12"]], simple: true };
 /** For one whose body tips; the keys of its own page. */
-const TIPS: readonly Control[] = [{ signal: "tip", label: "Tip", ends: ["Off", "On"], from: 0, by: [[], ["Digit1", "button12"]], simple: true }, { signal: "lower", label: "Lower", ends: ["Off", "On"], from: 0, by: [[], ["Digit2", "button13"]], simple: true }];
+const TIPS: readonly Control[] = [{ signal: "tip", label: "Tip", ends: ["Off", "On"], from: 0, lever: "own 1", by: [[], []], simple: true }, { signal: "lower", label: "Lower", ends: ["Off", "On"], from: 0, lever: "own 2", by: [[], []], simple: true }];
 const CARRIES: Reading = { id: "load", label: "Load", unit: "t", from: 0, to: 25, digits: 1, simple: true };
 const READINGS: readonly Reading[] = [{ id: "speed", label: "Speed", unit: "km/h", from: 0, to: 200, digits: 0, simple: true }, { id: "way", label: "Next road", unit: "m", from: 0, to: 1000, digits: 0, simple: true }];
 export class Drive implements Going {
-  readonly title = "Drive"; get controls() { return [...CONTROLS, ...(this.car?.blue ? [BLUE] : []), ...(this.car?.load ? TIPS : []), ...LOOK]; } get readings() { return this.car?.load ? [...READINGS, CARRIES] : READINGS; } readonly widest = { way: ["← 995 m"] };
+  readonly title = "Drive"; get controls() { return keyedLevers([...TABLE, ...(this.car?.blue ? [BLUE] : []), ...(this.car?.load ? TIPS : []), ...LOOKS]); } get readings() { return this.car?.load ? [...READINGS, CARRIES] : READINGS; } readonly widest = { way: ["← 995 m"] };
   readonly road = true; at: Spot = { east: 0, north: 0, turn: 0 };
   private begun = 0; /** Roads on their way into the engine. */ private parts: Parcel[] = [];
   private S?: Stepper; private hand = new Hand(CAR); private clock = 0; private was?: Pose; private now?: Pose;
@@ -115,7 +116,7 @@ export class Drive implements Going {
     // where the land a second ahead has not come yet, the drive stands still until it has: nobody drives out over nothing
     if (dt) { const on = now.ms + Math.sign(now.ms) * 5; if (world.country.height(...world.country.into(now.east + Math.cos(now.yaw) * on, now.north + Math.sin(now.yaw) * on)) === undefined) { dt = 0; this.tell("the land ahead has not come yet"); } }
     // the levers every picture, so that no tap is lost, each named as the key that moves it so; what they say goes to the engine at its next step
-    const { steer = 0, gas = 0, brake = 0 } = h.at, go = Math.max(-1, Math.min(1, (h.at.go ?? 0) + gas - brake)), down = this.brakes ? new Set(["Space"]) : new Set(CONTROLS.flatMap(({ signal, by }) => { const v = signal === "go" ? go : h.at[signal] ?? 0, k = v && by[v > 0 ? 1 : 0].find(onKeyboard); return k ? [k] : []; }));
+    const { steer = 0, gas = 0 } = h.at, go = Math.min(1, (h.at.go ?? 0) + gas), down = this.brakes ? new Set(["Space"]) : new Set(CONTROLS.flatMap(({ signal, by }) => { const v = signal === "go" ? go : h.at[signal] ?? 0, k = v && by[v > 0 ? 1 : 0].find(onKeyboard); return k ? [k] : []; }));
     const drives = ahead?.set !== undefined, o = this.hand.step(down, { drives, side: ahead?.choice?.side });
     // told to drive by itself where there is no road to go back to: it stands, and says why
     this.lost = drives && !ahead!.points.length && now.kmh < 1 ? this.lost + dt : 0; if (this.lost > NO_ROAD) { this.lost = 0; this.said.push({ thing: ME, word: "speed", with: {} }); this.tell("No road here: drive back by hand"); }
