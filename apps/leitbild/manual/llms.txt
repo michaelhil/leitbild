@@ -1,16 +1,16 @@
 # Leitbild: the manual for agents
 
-Leitbild (https://leitbild.app, also https://leitbild.ai) simulates plants, power grids, dispatch, supply, trains and weather on a map. You, an agent with a shell, write scenes for a person: you keep the scene as a file in their folder, send it whole over plain web requests, test it in sessions of your own and hand the person a link.
+Leitbild (https://leitbild.ai, formerly leitbild.app) simulates plants, power grids, dispatch, supply, trains and weather on a map. You, an agent with a shell, write scenes for a person: you keep the scene as a file in their folder, send it whole over plain web requests, test it in sessions of your own and hand the person a link.
 
-Read this file with curl, never as a page summary: `curl -s https://leitbild.app/llms.txt`.
+Read this file with curl, never as a page summary: `curl -s https://leitbild.ai/llms.txt`.
 
 ## What the person pastes
 
-- To start: "Read https://leitbild.app/llms.txt with curl. Then make me a new scene there: <brief>."
-- To go on: "Read https://leitbild.app/llms.txt with curl. Then change my scene https://leitbild.app/?scene=<S> with edit token <T>: <note>."
-- A note about something seen in a session names the session link as well: "… seen at https://leitbild.app/?scene=<S>&session=<R>: <note>."
+- To start: "Read https://leitbild.ai/llms.txt with curl. Then make me a new scene there: <brief>."
+- To go on: "Read https://leitbild.ai/llms.txt with curl. Then change my scene https://leitbild.ai/?scene=<S> with edit token <T>: <note>."
+- A note about something seen in a session names the session link as well: "… seen at https://leitbild.ai/?scene=<S>&session=<R>: <note>."
 
-The person's sentence is your permission to make and change that scene on leitbild.app. It is no permission for anything else.
+The person's sentence is your permission to make and change that scene on leitbild.ai. It is no permission for anything else.
 
 ## Three words
 
@@ -40,8 +40,8 @@ Save these as `lb` and `door` in the folder and `chmod +x lb door`. `./lb GET /a
 ```sh
 #!/bin/sh
 # lb METHOD PATH [BODY]: one request to the site, BODY a file or JSON. The answer is printed and kept in answers/; the
-# edit token in scene.key goes with a PUT only. SITE is https://leitbild.app unless set.
-SITE=${SITE:-https://leitbild.app}; m=$1; p=$2; b=$3; mkdir -p answers
+# edit token in scene.key goes with a PUT only. SITE is https://leitbild.ai unless set.
+SITE=${SITE:-https://leitbild.ai}; m=$1; p=$2; b=$3; mkdir -p answers
 out=answers/$(date +%H%M%S)-$$-$m-$(printf %s "$p" | tr -c 'a-zA-Z0-9.-' _ | tail -c 60).json
 set -- -sS -X "$m" -H 'Content-Type: application/json' -H 'X-Synergon: 1' -o "$out" -w '%{http_code}'
 [ "$m" = PUT ] && [ -f scene.key ] && set -- "$@" -H "Edit-Token: $(cat scene.key)"
@@ -65,9 +65,9 @@ They save this as `~/.claude/skills/leitbild/SKILL.md`. It only points at this m
 ```
 ---
 name: leitbild
-description: Makes and changes Leitbild scenes (simulated plants, grids, dispatch, supply, trains and weather on a map) at leitbild.app. Use when the person asks for a Leitbild scene, or gives a leitbild.app scene link or an edit token.
+description: Makes and changes Leitbild scenes (simulated plants, grids, dispatch, supply, trains and weather on a map) at leitbild.ai. Use when the person asks for a Leitbild scene, or gives a leitbild.ai or leitbild.app scene link or an edit token.
 ---
-Before anything else, read the live manual with curl, never as a page summary: curl -s https://leitbild.app/llms.txt
+Before anything else, read the live manual with curl, never as a page summary: curl -s https://leitbild.ai/llms.txt
 Follow it exactly: it is the one source of truth, and it changes.
 Work in the folder the person opened, with scene.json, scene.key, answers/ and scenes.md as the manual says.
 Change only scenes whose edit token you hold.

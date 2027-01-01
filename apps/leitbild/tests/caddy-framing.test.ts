@@ -46,7 +46,10 @@ test('leitbild.app sets the framing headers on every path but World\'s, which se
   }
 })
 
-test('leitbild.ai serves the root as leitbild.app does: no redirect, so a scene link opens there too', () => {
-  expect(site).toStartWith('leitbild.app, leitbild.ai {')
-  expect(site).not.toContain('redir')
+test('a page opened at leitbild.app leads to leitbild.ai at the same path; programs and frames are served at both', () => {
+  expect(site).toStartWith('leitbild.ai, leitbild.app {')
+  const lines = block('@formerAddress').split('\n').slice(1).map(line => line.trim())
+  expect(lines).toEqual(['host leitbild.app', 'method GET HEAD', 'header Sec-Fetch-Dest document'])
+  // {uri} is the path with its query. Not a lasting one (301, 308): a browser would keep it after it is taken away here.
+  expect(site.match(/^\s*redir .+$/gm)?.map(line => line.trim())).toEqual(['redir @formerAddress https://leitbild.ai{uri} 302'])
 })
