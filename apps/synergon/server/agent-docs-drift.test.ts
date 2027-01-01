@@ -42,7 +42,7 @@ test("the guide gives the requests of scenes and sessions and the agent's senten
   // the requests as the Leitbild wiki's world/scenes-and-sessions.md gives them, in the same words
   for (const request of ["`POST /api/scenes`, body `{}`", "`POST /api/scenes`, body `{\"from\": \"<scene>\"}`", "`GET /api/scenes/<S>`", "`PUT /api/scenes/<S>`, header `Edit-Token`",
     "body `{\"session\": \"<R>\"}`", "`POST /api/scenes/<S>/sessions`", "`GET /api/scenes/<S>/sessions/<R>`", "`GET /api/scenes/<S>/versions`", "`GET /api/scenes/<S>/versions/<n>`",
-    "`GET /api/scenes?author=<text>`", "`GET /api/scenes/<S>/text?view=full\\|briefing`", "403 `header`", "403 `edit_token`", "409 `version`", "422 `faults`", "422 `other_site`", "409 `not_sent`", "Synergon names `https://leitbild.app`"])
+    "`GET /api/scenes?author=<text>`", "`GET /api/scenes/<S>/text?view=full\\|briefing`", "403 `header`", "403 `edit_token`", "409 `version`", "422 `faults`", "422 `other_site`", "409 `not_sent`", "Synergon names `https://leitbild.ai`"])
     expect(guide).toContain(request);
   // the agent's sentences (the design's §3), Synergon's own among them, and the ready lines
   for (const sentence of ["Three words: a scene (one file, with an id and an edit token), a component, and a session (one playing copy).", "Write a new scene from scratch: ask for one with `POST /api/scenes {}`",

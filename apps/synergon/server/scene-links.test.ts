@@ -130,9 +130,9 @@ describe("Read and Send", () => {
     const s = site(), { scene, editToken } = await s.made();
     const theirs = { arranged: { format: "scene/1", id: scene, label: "A run", conditions: {}, parts: { truck: { is: "fire-engine" }, base: { is: "station-house" } } }, told: { version: 0 } };
     const r = await s.put(scene, editToken, theirs);
-    expect(r.status).toBe(422); expect(r.body.error.code).toBe("other_site"); expect(r.body.error.details).toEqual({ site: "https://leitbild.app" });
+    expect(r.status).toBe(422); expect(r.body.error.code).toBe("other_site"); expect(r.body.error.details).toEqual({ site: "https://leitbild.ai" });
     // the one setting of the other site (live-apps.json otherSite), which the page reads from the health answer
-    expect((await s.call("GET", "/api/health")).body).toMatchObject({ otherSite: "https://leitbild.app", guide: "/llms.txt" });
+    expect((await s.call("GET", "/api/health")).body).toMatchObject({ otherSite: "https://leitbild.ai", guide: "/llms.txt" });
     const mixed = s.room(scene, 0, w => { w.arranged.parts.truck = { is: "fire-engine" }; });
     const m = await s.put(scene, editToken, mixed);
     expect(m.status).toBe(422); expect(m.body.error.code).toBe("faults");
