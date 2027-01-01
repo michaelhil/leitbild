@@ -4,9 +4,12 @@
 //
 // It reaches the server through a port, so that a test runs it on a session in memory. It makes no time and no names itself.
 
-import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, type Seen, type Use, definitionOver, same } from '@leitbild/scenario'
+import { type Answer, type AnswerFault, type Data, type Definition, type Done, type Line, type Listed, type LookMessage, type Message, type Named, type Refused, type RequestMessage, SENT_AGAIN, type Seen, type Use, definitionOver, same } from '@leitbild/scenario'
 import { asSentence } from './sentence.ts'
 import { type Changes, type Held, allIn, between, laidOver } from './held.ts'
+
+/** For a page that has a client of its own. */
+export { SENT_AGAIN }
 
 /** What stays open, until it is closed. */
 export type Open = { send(message: RequestMessage): void; close(): void }
@@ -96,8 +99,6 @@ export const HOLDS = 1000
 const SENDS = 3
 /** The longest wait before a broken look is opened again, in real seconds. */
 const LONGEST = 30
-/** So many times what is held is sent within the time after which the server lets go: one that is lost or late on the way lets go of nothing. */
-const SENT_WITHIN = 5
 const NONE: Told = { came: [], went: [], changed: [], written: [] }
 const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
 /** Whether both are the same line, also where one of them counts and the other does not. When each was written in real time is not looked at: a server that
@@ -298,7 +299,7 @@ export const createClient = ({ transport, wait, newName, clock = () => performan
         // It has ended there: whoever still holds it is told so, and nothing is sent any more.
         if (!answer.done && answer.because === 'message') isDone()
         const holds = answer.done ? answer['held for'] : undefined, isFirst = again === 0
-        if (holds !== undefined) { again = holds / SENT_WITHIN; if (isFirst && !isOver) { holding.add(whenDue); void holdsOn() } }
+        if (holds !== undefined) { again = Math.max(SENT_AGAIN.least, holds / SENT_AGAIN.times); if (isFirst && !isOver) { holding.add(whenDue); void holdsOn() } }
         const isNew = before === undefined || !same({ ...before, n: 0, time: 0 }, { ...answer, n: 0, time: 0 })
         before = answer
         if (isNew) told(answer)

@@ -24,6 +24,9 @@ export const wrong = (faults: Fault[], here: string, why: string): void =>
 const ONE_MORE: Fault = { in: '.', why: 'one more is wrong' }
 /** How much is told of what is wrong: so many faults, and so many signs of each. A limit like the others, and told with them. */
 export const FAULTS_TOLD = { faults: 20, signs: 300 } as const
+/** How a page sends again what somebody holds, so that the server does not let go: so many `times` within the seconds it says ("held for"), so that one that
+ *  is lost or late on the way lets go of nothing; and with at least so many real seconds between two, however few it says, so that no page floods it. */
+export const SENT_AGAIN = { times: 5, least: 0.1 } as const
 /** A long text without its middle: what it begins with is what was sent, and what it ends with says what is wrong with it. */
 export const cut = (x: string, most: number = FAULTS_TOLD.signs): string =>
   (x.length <= most ? x : `${x.slice(0, Math.ceil(most / 2) - 1)}…${x.slice(x.length - Math.floor(most / 2))}`)

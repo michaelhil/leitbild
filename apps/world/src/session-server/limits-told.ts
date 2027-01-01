@@ -7,7 +7,7 @@
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type Data, FAULTS_TOLD, type Limits, type ListedLimit, type Named } from '@leitbild/scenario'
+import { type Data, FAULTS_TOLD, type Limits, type ListedLimit, type Named, SENT_AGAIN } from '@leitbild/scenario'
 import type { ServerLimits } from './limits.ts'
 
 type Told = Pick<ListedLimit, 'in' | 'means' | 'changed by'>
@@ -72,7 +72,11 @@ const OF_A_REFUSAL: { readonly [L in keyof typeof FAULTS_TOLD as `${L} told`]: T
   'faults told': program('each', 'How many faults one refusal tells. It says how many more there are.'),
   'signs told': program('signs', 'How long one fault in a refusal is. A longer one is told without its middle.'),
 }
-export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION, ...OF_A_REFUSAL }
+/** Of a page, whichever it is. */
+const OF_A_PAGE: { readonly 'sent again': Told } = {
+  'sent again': program('seconds', `How long a page waits at least before it sends again that a lever, or whatever else, is held. It sends it ${SENT_AGAIN.times} times within "heldFor", and never sooner than this, however short "heldFor" is: a page would else flood the server.`),
+}
+export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION, ...OF_A_REFUSAL, ...OF_A_PAGE }
 
 /** Room that is kept is switched off with none; what may be had at most, with no end. */
 const offOf = (name: string): number => (name === 'diskFree' ? 0 : Infinity)
@@ -81,7 +85,7 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly Name
   return [
     ...Object.entries(OF_THE_SERVER).map(([name, its]) => told(name, limits[name as keyof typeof OF_THE_SERVER], its)),
     ...Object.entries(OF_A_SESSION).flatMap(([name, its]) => { const is = session[name as keyof Limits]; return is === undefined ? [] : [told(name, is, its)] }),
-    told('faults told', FAULTS_TOLD.faults, OF_A_REFUSAL['faults told']), told('signs told', FAULTS_TOLD.signs, OF_A_REFUSAL['signs told']),
+    told('faults told', FAULTS_TOLD.faults, OF_A_REFUSAL['faults told']), told('signs told', FAULTS_TOLD.signs, OF_A_REFUSAL['signs told']), told('sent again', SENT_AGAIN.least, OF_A_PAGE['sent again']),
   ] as readonly Named<Data>[]
 }
 

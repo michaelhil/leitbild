@@ -10,7 +10,7 @@
 // A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
 // same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
 // read that package.
-import type { worksOf } from "@leitbild/view"; import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
+import { SENT_AGAIN, type worksOf } from "@leitbild/view"; import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
 
 /** Said in a frame where the page round it gives no proof of the person there. */
 export const NOT_GIVEN = "The page round this picture did not say who you are, so the picture is not let in here. Open it from the page of the scenario.";
@@ -205,12 +205,13 @@ export class Line {
       socket.onclose = () => { if (this.requests === one) this.requests = undefined; for (const h of [...one.held]) h.lost(why); };
     }
     // The server lets go when it hears no more of a hand: what is held is sent again five times within the seconds its answer says, also where it is as it was.
+    // And never sooner than SENT_AGAIN.least, however soon the server says that it lets go: a page never floods it.
     // A browser slows the timers of a page that nobody sees, and not what comes from the server: so it is sent, where it is due, with each thing a look tells too.
     let again: ReturnType<typeof setInterval> | undefined, every = Infinity, sentAt = 0; const due = () => { if (performance.now() - sentAt >= every && socket.readyState === WebSocket.OPEN) say(last, answered); }, rests = () => { clearInterval(again); this.dues.delete(due); }, ends = () => { over = true; rests(); };
     const { socket, waits, held } = this.requests!; let over = false, last = message(sent), isSent = false, isThere: boolean | undefined;
     const say = (m: Message, hears: (a: Answer) => void) => { sentAt = performance.now(); waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => {
       isThere ??= a.done; if (over) return;
-      if (a.done && a["held for"] !== undefined && again === undefined) { every = a["held for"] * 1000 / 5; this.dues.add(due); again = setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, every); }
+      if (a.done && a["held for"] !== undefined && again === undefined) { every = Math.max(SENT_AGAIN.least, a["held for"] / SENT_AGAIN.times) * 1000; this.dues.add(due); again = setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, every); }
       if (!a.done && a.because === "message") rests();
       told(a);
     };

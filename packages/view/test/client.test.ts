@@ -1,7 +1,7 @@
 // What the client does by itself, with the way to the server in the test's hand: it holds a look, applies what differs, opens a
 // broken look again, sends again what did not get through.
 import { expect, test } from 'bun:test'
-import type { Answer, Line, Message } from '@leitbild/scenario'
+import { type Answer, type Line, type Message, SENT_AGAIN } from '@leitbild/scenario'
 import { RESTS, type Told, type Transport, type Watch, createClient, isLine, namesIn, saidBy } from '../src/index.ts'
 
 let names = 0
@@ -162,6 +162,21 @@ test('what is held is sent again in time for as long as it is held, as it was la
   expect(sent.map(message => (message as { with: unknown }).with)).toEqual([{ go: 1 }, { go: 0.5 }, { go: 0.5 }])
   answers({ done: false, because: 'message', why: 'It has ended.', instead: 'Request it again.' }); await goes()
   expect([sent.length, told.length]).toEqual([3, 2])
+})
+
+test('a server that lets go at once, or says 0, is not flooded: one wait at a time, and never shorter than the least', async () => {
+  for (const holds of [0, 0.001]) {
+    const waited: { readonly seconds: number; readonly goes: () => void }[] = [], sent: Message[] = []
+    let answers: (answer: Answer) => void = () => undefined
+    const transport: Transport = { send: () => { throw new Error('not asked') }, open: (_first, hears) => { answers = hears; return { send: message => { sent.push(message) }, close: () => undefined } } }
+    const held = createClient({ transport, wait: seconds => new Promise(goes => waited.push({ seconds, goes })), newName: () => 'hand' }).session('s').hold('/r', '/a', 'steer', { go: 1 }, () => undefined)
+    for (let k = 1; k <= 4; k++) {
+      answers({ done: true, told: 'Now.', 'held for': holds, n: 1, time: k })
+      expect([sent.length, waited.map(({ seconds }) => seconds)]).toEqual([k - 1, Array(k).fill(SENT_AGAIN.least)])
+      waited.at(-1)!.goes(); await settle()
+    }
+    held.close()
+  }
 })
 
 test('in a page that nobody sees, whose timers stand still, what is held is sent again with what the looks tell; and they stay open until it is let go', async () => {
