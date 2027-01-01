@@ -50,7 +50,7 @@ export type ServerLimits = {
    *  server of its own with one session of ordinary lines, its start and the waking: with 4 MB 210 MB at the highest, with 20 MB 481, with 40 MB 752, with 100 MB 1,952. */
   readonly linesBytes: number
   /** For how many real seconds a request stays open that says no number itself, unless it is sent again: a lever springs back so long after the last word of
-   *  whoever held it, also where the way to them fell silent and nothing closed it. A page sends it again three times within that. */
+   *  whoever held it, also where the way to them fell silent and nothing closed it. A page sends it again five times within that. */
   readonly heldFor: number
   /** How many signs are written down of what was sent with a request that was refused: whoever has the address of a session may send one, also with no role. */
   readonly refusedSigns: number

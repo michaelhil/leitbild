@@ -63,6 +63,18 @@ test('held for so many seconds, it ends by itself unless it is sent again; sent 
   expect(await stands()).toEqual([0, 0, 0, 0])
 })
 
+test('to hold on is no new request: it counts against no limit, writes no line, and a look is told nothing of it', async () => {
+  const { session, one, stands, told } = await machine({ limits: { requests: 4, 'requests in': 1000 } }), seen: Answer[] = []
+  done(await session.look(ONE, { from, component: '/car', open: true }, answer => seen.push(answer)))
+  done(await one({ go: 1 }, 2))
+  const { length } = seen, before = told.length, { n } = done(await one({ go: 1 }, 2))
+  for (let k = 0; k < 20; k += 1) expect(done(await one({ go: 1 }, 2)).n).toBe(n)
+  expect([seen.length, told.length, await stands()]).toEqual([length, before, [1, 0, 0, 0]])
+  // To move it while it is held is none either, and to let go never is.
+  for (let k = 1; k < 10; k += 1) done(await one({ go: k / 10 }, 2))
+  done(await one({ go: 0 }, undefined)); expect(await stands()).toEqual([0, 0, 0, 0])
+})
+
 test('it ends in the middle of a long pass at its second, also while the time stands', async () => {
   const { session, to, ada, look } = await machine()
   done(await ada({ go: 1 }, 2)); await session.pass(10)
