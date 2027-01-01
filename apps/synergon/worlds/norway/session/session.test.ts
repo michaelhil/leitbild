@@ -169,7 +169,7 @@ test("what a hand works in a machine: what the definitions of it and of what is 
 
 test("a lever is said at once when it is taken hold of and let go, and in steps while it moves; one that goes over to its other end stays the same request", () => {
   const sent: unknown[] = [], line = { hold: (_s: string, _f: string, _c: string, _a: string, now: object) => { sent.push(now); return { change: (x: object) => { sent.push(x); }, close: () => { sent.push("let go"); } }; }, request: async () => ({ done: true }) } as unknown as Line;
-  const levers = new Levers(line, { session: "s", cab: "/car/cab" }, { works: [{ lever: "turn", component: "/car", action: "steer", name: "wheel", held: true, rest: 0, ends: [-1, 1], label: "Wheel", says: ["Right", "Left"] }], ofs: [] }, () => {}), feels = (v: number, now: number) => levers.feels({ "lever turn": v }, now);
+  const levers = new Levers(line, { session: "s", cab: "/car/cab" }, { works: [{ id: "steer.wheel", lever: "turn", component: "/car", action: "steer", name: "wheel", held: true, rest: 0, ends: [-1, 1], label: "Wheel", says: ["Right", "Left"] }], ofs: [] }, () => {}), feels = (v: number, now: number) => levers.feels({ "lever turn": v }, now);
   feels(.01, 0); expect(sent).toEqual([]); feels(.2, 1); feels(.4, 10); feels(.61, 40); expect((sent as { wheel: number }[]).map((x) => +x.wheel.toFixed(2))).toEqual([.2, .6]); sent.length = 0;
   feels(-.5, 80); expect(sent).not.toContain("let go"); expect((sent.at(-1) as { wheel: number }).wheel).toBe(-.5); levers.off(); expect(sent.at(-1)).toBe("let go");
 });

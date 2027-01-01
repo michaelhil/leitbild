@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { type Answer, type Data, type Definition, type Named, type SessionForm, scenarioOf, timeInWords } from '@leitbild/scenario'
-  import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, mineIn, ofThisProgram, placeOf, saidBy, seenIn, untilAnswered } from '@leitbild/view'
+  import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, eyeInHand, mineIn, ofThisProgram, placeOf, saidBy, seenIn, untilAnswered } from '@leitbild/view'
   import { inHandOf } from '../in-hand.ts'
   import Levers from '../Levers.svelte'
   import { addressOf, themeHere } from '../scenario/address.ts'
@@ -19,6 +19,7 @@
 
   /** One session of any scenario, seen from near by: what the roles see and has a body, and one of them that the eye goes along with. */
   const { client, session, from: asked, component, ground, screen }: { /** The screen of another site it stands on: then it shows the picture alone, and that screen says what is wrong. */ readonly screen: Screen | undefined; readonly client: Client; readonly session: InSession; readonly from: readonly string[]; /** The component the address says: the eye goes along with it. */ readonly component: string | undefined; readonly ground: MapGround } = $props()
+  const SEATS = { seat: { label: 'From on board or outside', means: 'Looks from the seat, or from outside.', lever: 'view' } }
   type Along = { readonly name: string; readonly eye: Eye }
   let roles = $state.raw<readonly Role[]>([]), watches = $state.raw<readonly Watch[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), told = $state(0)
   let said = $state.raw<Answer>(), wrong = $state<string>(), place = $state<HTMLElement>(), along = $state.raw<Along>(), about = $state.raw<SessionForm>()
@@ -35,6 +36,10 @@
   /** The role the hands request from: one of this agent's inside what the eye goes along with, as a cab is; and what it sees. */
   const handsFrom = $derived((void told, watches.find(({ from }) => near?.contains.includes(from) === true))), from = $derived(handsFrom?.from)
   const inHand = $derived((void told, near === undefined || handsFrom === undefined ? undefined : inHandOf(near.name, handsFrom.components, definitions)))
+  /** From on board, or from outside. */
+  const seats = (): void => { if (near !== undefined && seat !== undefined && along !== undefined) along = along.eye.seated === true ? { name: along.name, eye: eyeOver(bodyOf(visual, near)) } : { name: along.name, eye: seat } }
+  /** What the eye can do now: alone it goes where one likes; along with something it goes round it, and in its seat it looks about. Beside a machine it has what the machine leaves. */
+  const eye = $derived(eyeInHand(along === undefined ? ['ahead', 'aside', 'turn', 'tilt', 'near', 'faster', 'show all'] : along.eye.seated === true ? ['turn', 'tilt', 'show all'] : ['turn', 'tilt', 'near', 'faster', 'show all'], inHand === undefined, seat === undefined ? {} : SEATS))
   const others = $derived(toGoAlong(all, definitions)), missing = $derived(notDrawn(all, definitions))
 
   const learning = new Set<string>()
@@ -123,7 +128,7 @@
   $effect(() => { const every = setInterval(again, LOOKS_AGAIN); return () => clearInterval(every) })
   $effect(() => {
     if (place === undefined) return
-    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: withMark(shown.at(now)), along: goes }), rate: () => screen?.rate, first: () => { drawn = true } })
+    const made = createPicture({ element: place, style: ground.style, wrong: why => { wrong = why }, drawn: now => ({ all: withMark(shown.at(now)), along: goes }), rate: () => screen?.rate, ...(screen === undefined ? { keys: { hand: () => inHand === undefined ? eye : { ...inHand, beside: eye }, called: () => (inHand === undefined || near === undefined ? undefined : calledIn(near, nearOf)), seats } } : {}), first: () => { drawn = true } })
     picture = made
     return () => { picture = undefined; made.end() }
   })
@@ -153,7 +158,7 @@
         <h2>{calledIn(near, nearOf)}</h2>
         <dl class="rows">{#each near === undefined ? [] : onCard(visual, near, nearOf) as { name, called, words } (name)}<div><dt>{called}</dt><dd>{words}</dd></div>{/each}{#if goal !== undefined && isLonLat(nearAt)}<div><dt>Goes to</dt><dd>{goalInWords(nearAt, goal)}</dd></div>{/if}</dl>
         {#if offers.length > 0}<div class="many">{#each offers as { component, action, called, means } (`${component} ${action}`)}<button type="button" title={means} onclick={() => { void asks(component, action) }}>{called}</button>{/each}</div>{/if}
-        {#if seat !== undefined && along !== undefined}{@const { name, eye } = along}<button type="button" onclick={() => { along = eye.seated === true ? { name, eye: eyeOver(bodyOf(visual, near)) } : { name, eye: seat } }}>{eye.seated === true ? 'See it from outside' : 'See from on board'}</button>{/if}
+        {#if seat !== undefined && along !== undefined}{@const { eye } = along}<button type="button" onclick={seats}>{eye.seated === true ? 'See it from outside' : 'See from on board'}</button>{/if}
         <button type="button" onclick={() => { along = undefined }}>Stand still</button>
       </section>
     {/if}
@@ -165,8 +170,8 @@
     {#if ground.plain !== undefined}<p class="quiet">{ground.plain}</p>{/if}
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
   </aside>{/if}
-  {#if inHand !== undefined && inHand.works.length > 0 && from !== undefined}{#key `${near?.name} ${from}`}
-    <div class="hands"><Levers hand={inHand} hold={(component, action, sent, hears) => session.hold(from, component, action, sent, hears)} request={asks} refused={answer => { said = answer }} /></div>
+  {#if near !== undefined && inHand !== undefined && inHand.works.length > 0 && from !== undefined}{#key `${near.name} ${from}`}
+    <div class="hands"><Levers hand={inHand} called={calledIn(near, nearOf)} beside={eye} hold={(component, action, sent, hears) => session.hold(from, component, action, sent, hears)} request={asks} refused={answer => { said = answer }} /></div>
   {/key}{/if}
 </div>
 
@@ -175,5 +180,6 @@
   aside { position: absolute; top: 12px; left: 12px; display: grid; gap: 14px; box-sizing: border-box; width: 260px; max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
   strong { font-size: 22px; font-variant-numeric: tabular-nums; } section { display: grid; gap: 8px; } h2 { font-size: 16px; } p { overflow-wrap: anywhere; } .many { display: flex; flex-wrap: wrap; gap: 6px; }
   .hands { position: absolute; right: 60px; bottom: 34px; width: 360px; max-height: calc(100dvh - 68px); overflow: auto; box-sizing: border-box; padding: 10px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px rgb(0 0 0 / .3); }
+  .hands:has(:global(.folded)) { width: auto; }
   @media (max-width: 760px) { aside { width: 180px; max-height: 45dvh; } .hands { right: 12px; left: 12px; bottom: 12px; width: auto; max-height: 45dvh; } }
 </style>

@@ -12,7 +12,7 @@ test("a machine with its real levers has them on the keys of those, and the arms
   expect(by.wheel).toEqual([["KeyD", "axis0"], ["KeyA", "-axis0"]]); expect(by.throttle![1]).toEqual(["KeyW", "button7"]); expect(by.brake![1]).toEqual(["Space", "button6"]); expect(by.lift).toEqual([["KeyK", "axis3"], ["KeyI", "-axis3"]]);
 });
 test("something in hand is a table: one lever for each word, two ends where it goes both ways, and the look on what is left", () => {
-  const work = (lever: string, more: Partial<Work> = {}): Work => ({ lever, component: "/x", action: "a", name: lever, held: true, rest: 0, ends: [-1, 1], label: lever, says: ["Less", "More"], ...more }), look = [{ ...control("-look across", ["Left", "Right"]), signal: "camera-round" }];
+  const work = (lever: string, more: Partial<Work> = {}): Work => ({ id: lever, lever, component: "/x", action: "a", name: lever, held: true, rest: 0, ends: [-1, 1], label: lever, says: ["Less", "More"], ...more }), look = [{ ...control("-look across", ["Left", "Right"]), signal: "camera-round" }];
   const table = tableOf({ works: [work("go"), work("turn"), work("turn", { component: "/y" }), work("brake", { ends: [0, 1] }), work("own 1", { held: false, ends: [0, 1] })], ofs: [] }, look); expect(table.map((c) => [c.signal, c.from])).toEqual([["lever go", -1], ["lever turn", -1], ["lever brake", 0], ["lever own 1", 0], ["camera-round", -1]]);
   expect(table.at(-1)!.by).toEqual([["ArrowLeft", "-axis2"], ["ArrowRight", "axis2"]]); expect(tableOf({ works: [work("lift"), work("tilt")], ofs: [] }, look).at(-1)!.by).toEqual([["ArrowLeft"], ["ArrowRight"]]);
 });

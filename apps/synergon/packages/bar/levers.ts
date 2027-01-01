@@ -1,17 +1,19 @@
 // Which key and which stick works a lever, for this site's own tables. A table says with a word what a lever does ("go", "lift"), and the one list of the house
 // (packages/view/input) says what a hand finds for that word, on every machine of both sites. So a machine has no keys of its own but those of switches that no
 // other has. It names no machine and no simulation.
-import { codeOf, type InHand, inOrder, type Keys, LEVERS, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
+import { codeOf, type InHand, inOrder, type Keys, LEVERS, type Moved, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
 import type { Control, Setting } from "../../shared/simulation.ts";
-import { FIXED } from "./input.ts";
+import type { Pad } from "./gamepad.ts"; import { FIXED } from "./input.ts";
 
 export type Ends = readonly [readonly string[], readonly string[]];
 /** The controls of a controller, by the names a table uses for them (./gamepad.ts). */
 const PAD: Readonly<Record<string, string>> = {
   "left stick left": "-axis0", "left stick right": "axis0", "left stick up": "-axis1", "left stick down": "axis1", "right stick left": "-axis2", "right stick right": "axis2", "right stick up": "-axis3", "right stick down": "axis3",
-  "button a": "button0", "button b": "button1", "button x": "button2", "button y": "button3", "left bumper": "button4", "right bumper": "button5", "left trigger": "button6", "right trigger": "button7", "button view": "button8", "button menu": "button9",
+  "button a": "button0", "button b": "button1", "button x": "button2", "button y": "button3", "left bumper": "button4", "right bumper": "button5", "left trigger": "button6", "right trigger": "button7", "button view": "button8", "button menu": "button9", "left stick in": "button10", "right stick in": "button11",
   "cross up": "button12", "cross down": "button13", "cross left": "button14", "cross right": "button15",
 };
+/** How far each control of the controller that is read is moved, by the names of the house. A trigger is fine at the beginning of its way, as a stick is. */
+export const movedOn = (pad: Pick<Pad, "at">): Moved => new Map(Object.entries(PAD).map(([control, name]) => { const far = pad.at(name); return [control, control.endsWith("trigger") ? far ** 2 : far]; }));
 /** What works each thing in hand, towards its first end and its last: keys first, then the controller. What every bar has for itself is left to it. */
 export function namesOf(hand: InHand, sets: readonly Keys[] = SHIPPED): ReadonlyMap<Work, Ends> {
   const out = new Map(hand.works.map((w) => [w, [[], []] as [string[], string[]]])), all = [...new Set(sets.flatMap(({ works }) => Object.keys(works)))];
@@ -20,7 +22,7 @@ export function namesOf(hand: InHand, sets: readonly Keys[] = SHIPPED): Readonly
 }
 /** The levers that only a machine with its real wheel, pedals and handles has. */ const REAL = new Set(Object.values(REAL_LEVERS.works).flat().map((w) => w.replace(/^-/, "")));
 const word = (lever: string) => lever.replace(/^-/, "");
-/** A word alone, as something in hand that its lever works. */ const bare = (lever: string): Work => ({ lever, component: "", action: "", held: true, rest: 0, ends: [LEVERS.get(lever) === 2 ? -1 : 0, 1], label: lever, says: ["", ""] });
+/** A word alone, as something in hand that its lever works. */ const bare = (lever: string): Work => ({ id: lever, lever, component: "", action: "", held: true, rest: 0, ends: [LEVERS.get(lever) === 2 ? -1 : 0, 1], label: lever, says: ["", ""] });
 const once = (names: readonly string[], own: readonly string[] = []) => [...new Set([...names, ...own])];
 /** A table with the names of what works each lever and switch in it: those of the word it says, then those it says itself (`by`). A minus before the word is
  *  its other end. A machine that has its real levers in the table has them on the keys of those. */

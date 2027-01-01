@@ -29,6 +29,7 @@ const WHY: Readonly<Record<string, string>> = {
   'Speed.svelte: each': 'the speeds come from a Set',
   'AllLimits.svelte: title': 'our own words, each once', 'AllOfYours.svelte: under': 'each that was ticked is asked for once', 'WhoIsIn.svelte: each.may': 'our own words and names of roles',
   'YourBin.svelte: one.under': 'the server tells all numbers of a name as one', 'YourList.svelte: value': 'our own words, each once', 'YourList.svelte: one.under': 'the server tells all numbers of a name as one',
+  'Levers.svelte: drawnOf(one.reach)': 'a thing that can be done and one of its ends', 'ListedLevers.svelte: one': 'the test gives each once',
   'Report.svelte: `${medium.format} ${medium.url}`': 'mediaOf keeps them in a Map by it',
 }
 /** The heads of the lists in the text of a page, as "{#each … as one (one.name)}". */

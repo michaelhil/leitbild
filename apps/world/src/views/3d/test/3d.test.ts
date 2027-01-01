@@ -239,7 +239,8 @@ test('what takes nothing and has no lever is offered of the component the hands 
   const seen = new Map([one('/t', 'train', ['set handle', 'press awake', 'sound horn'], ['/t/door', '/t/cab']), one('/t/door', 'door', ['open']), one('/t/cab', 'cab', []), one('/other', 'door', ['open'])])
   expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', called: 'Press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', called: 'Open the door', means: 'Open it.' }])
   const { works, ofs } = inHandOf('/t', seen as never, known as never)
-  expect([works.map(({ lever, action, held }) => [lever, action, held]), ofs]).toEqual([[['go', 'set handle', true], ['horn', 'sound horn', false]], ['train']])
+  // Those with no lever are in hand too, for a key of one's own.
+  expect([works.map(({ id, lever, action, held }) => [id, lever, action, held]), ofs]).toEqual([[['do set handle.notch', 'go', 'set handle', true], ['do press awake', '', 'press awake', false], ['do sound horn', 'horn', 'sound horn', false], ['do door: open', '', 'open', false]], ['train']])
 })
 
 test('the address says one role: the one the view was opened from last, else the newest that is held', () => {

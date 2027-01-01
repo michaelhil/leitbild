@@ -1,7 +1,7 @@
 // What a key is for: the word a definition says, and the device that works that word. And a hand, which opens, changes and closes what is held.
 import { expect, test } from 'bun:test'
 import { type ActionSpec, type Answer, type Data, type Named, checkDefinition } from '@leitbild/scenario'
-import { CONTROLLER, type HandGiven, type InHand, KEYBOARD, type Keys, LEVERS, REAL_LEVERS, SHIPPED, codeOf, controlOf, createHand, heldBy, helpOf, inSentence, kindsOf, ownKeys, padMoved, pressOf, reachOf, withControl, worksOf } from '../src/index.ts'
+import { CONTROLLER, type HandGiven, type InHand, KEYBOARD, type Keys, LEVERS, REAL_LEVERS, SHIPPED, codeOf, controlOf, createHand, devicesMoved, devicesOf, heldBy, helpOf, inSentence, kindsOf, padMoved, pressOf, reachOf, sinceRest, withControl, worksOf } from '../src/index.ts'
 
 const means = 'm', both = { means, limits: [-1, 1], 'springs to': 0 } as const, one = { means, limits: [0, 1], 'springs to': 0 } as const
 const LOADER: Named<ActionSpec> = {
@@ -58,19 +58,54 @@ test('the help says with which key, by the same table', () => {
   expect(says(drone, KEYBOARD)).toContain('Hold A or J: Aside')
 })
 
-test('a key that is changed is moved: on every machine that has the lever, and what one machine alone has for its kind', () => {
-  const lift = reachOf('key i', loader, SHIPPED)!, dig = reachOf('key 1', loader, SHIPPED)!
+test('a key that is changed is moved, for what is of the same kind and nowhere else', () => {
+  const lift = reachOf('key i', loader, SHIPPED)!, dig = reachOf('key 1', loader, SHIPPED)!, truck: InHand = { ...loader, ofs: ['a/truck'] }
   const own = withControl(withControl([], loader, lift, 'key r'), loader, dig, 'key g'), sets = [...own, ...SHIPPED]
-  expect(own.map(({ for: only, works }) => [only, works])).toEqual([[['a/loader'], { 'key g': ['own 1'] }], [undefined, { 'key r': ['lift'] }]])
+  expect(own.map(({ for: only, works }) => [only, works])).toEqual([[['a/loader'], { 'key r': ['do move the levers.lift'], 'key g': ['do dig'] }]])
   expect(helpOf(loader, KEYBOARD, sets).filter(({ does }) => ['Raise the arms', 'Lower the arms', 'Dig'].includes(does)).map(inSentence)).toEqual(['Hold R: Raise the arms', 'Hold K: Lower the arms', 'Press G: Dig'])
+  expect(helpOf(truck, KEYBOARD, sets)).toEqual(helpOf(truck, KEYBOARD, SHIPPED))
   // Changed once more, the first is as it was; the controller is a device of its own.
   const again = withControl(own, loader, lift, 'key u')
-  expect([again.at(-1)!.works, reachOf('key r', loader, [...again, ...SHIPPED]), reachOf('right stick up', loader, [...again, ...SHIPPED])?.work.lever]).toEqual([{ 'key u': ['lift'] }, undefined, 'lift'])
-  expect(withControl(own, loader, lift, 'button x').at(-1)!.works).toEqual({ 'key r': ['lift'], 'button x': ['lift'] })
-  let kept: string | undefined
-  const store = ownKeys(() => ({ getItem: () => kept ?? null, setItem: (_, text) => { kept = text }, removeItem: () => { kept = undefined } }))
-  expect(store.read()).toEqual([]); store.write(own); expect(store.read()).toEqual(own); kept = '{"a":1}'; expect(store.read()).toEqual([]); store.write([]); expect(kept).toBeUndefined()
+  expect([again[0]!.works, reachOf('key r', loader, [...again, ...SHIPPED]), reachOf('right stick up', loader, [...again, ...SHIPPED])?.work.lever]).toEqual([{ 'key g': ['do dig'], 'key u': ['do move the levers.lift'] }, undefined, 'lift'])
+  expect(withControl(own, loader, lift, 'button x')[0]!.works).toEqual({ 'key r': ['do move the levers.lift'], 'key g': ['do dig'], 'button x': ['do move the levers.lift'] })
+  // What was kept by the words goes on, and gives way to what is changed since.
+  const words: Keys = { label: 'My keys', called: {}, works: { 'key r': ['lift'] } }, since = [...withControl([words], loader, lift, 'key t'), ...SHIPPED]
+  expect([reachOf('key r', truck, since)?.work.lever, reachOf('key r', loader, since), reachOf('key t', loader, since)?.work.lever]).toEqual(['lift', undefined, 'lift'])
+  // A key that is given away leaves what it did, and the help says that this has none.
+  expect(helpOf(loader, KEYBOARD, [...withControl([], loader, dig, 'key w'), ...SHIPPED]).find(({ does }) => does === 'Go: forward')!.controls).toEqual([])
   expect(kindsOf('a/b#2', new Map([['a/b#2', { of: 'a/c' }], ['a/c', {}]]))).toEqual(['a/b', 'a/c'])
+})
+test('a button of a device that no list names can be given too, and takes no key away', () => {
+  const lift = reachOf('key i', loader, SHIPPED)!, own = withControl([], loader, lift, '1234:abcd button 7', 'Panel 7'), sets = [...own, ...SHIPPED]
+  expect(helpOf(loader, undefined, sets).find(({ does }) => does === 'Raise the arms')!.called).toEqual(['Panel 7', 'I', 'Right stick up'])
+  const pad = (id: string, mapping: string, pressed: readonly boolean[]) => ({ id, mapping, connected: true, buttons: pressed.map(is => ({ pressed: is, value: is ? 1 : 0 })), axes: [] }) as unknown as Gamepad
+  const devices = devicesOf([null, pad('A panel (Vendor: 1234 Product: ABCD)', '', [false, true]), pad('1111-2222-A stick', '', [true]), pad('no numbers', '', [true]), pad('Controller (STANDARD GAMEPAD Vendor: 0001 Product: 0002)', 'standard', [true])])
+  expect(devices.map(({ id, called, known }) => [id, called, known])).toEqual([['1234:abcd', 'A panel', false], ['1111:2222', 'A stick', false], ['no numbers', 'no numbers', false], ['0001:0002', 'Controller', true]])
+  expect([...devicesMoved(devices)].filter(([, far]) => far > 0).map(([control]) => control)).toEqual(['button a', '1234:abcd button 2', '1111:2222 button 1'])
+  // A switch that stands on, and a stick that is held, are nothing until they were let go.
+  const rest = sinceRest(), at = (far: number): number => rest.of(new Map([['x', far]])).get('x')!
+  expect([at(1), at(0.5), at(0), at(0.5)]).toEqual([0, 0, 0, 0.5]); rest.anew(); expect(at(1)).toBe(0)
+})
+test('what has no word is there when it is asked for, if one press can say it whole, and has no key until it is given one', () => {
+  const FERRY: Named<ActionSpec> = { sail: { means, label: 'Sail' }, 'set speed': { means, with: { to: { means, sort: 'number' } } }, 'set lamps': { means, with: { to: { means, sort: 'text', 'one of': ['off', 'on'] } } }, call: { means, with: { who: { means, sort: 'text', 'one of': ['a'] }, text: { means, sort: 'text' } } } }
+  expect(worksOf('/ferry', FERRY)).toEqual([])
+  const ferry: InHand = { works: [...worksOf('/ferry', FERRY, undefined, '/ferry', true), ...worksOf('/ferry/ramp', { lower: { means } }, undefined, '/ferry', true)], ofs: ['a/ferry'] }
+  expect(ferry.works.map(({ id, says }) => [id, says[1]])).toEqual([['do sail', 'Sail'], ['do set lamps.to off', 'Off'], ['do set lamps.to on', 'On'], ['do ramp: lower', 'Lower']])
+  const sets = [...withControl([], ferry, { work: ferry.works[3]!, end: 1 }, 'key 1'), ...SHIPPED]
+  expect([pressOf('key 1', ferry, sets), pressOf('key 2', ferry, sets)]).toEqual([{ component: '/ferry/ramp', action: 'lower' }, undefined])
+})
+const EYE: Named<ActionSpec> = { move: { means, with: { ahead: { ...both, lever: 'go' }, up: { ...both, label: 'Rise', lever: 'climb' }, turn: { ...both, lever: 'look across' }, roll: both } } }
+const eye: InHand = { works: worksOf('view', EYE, undefined, '', true), ofs: ['view'] }
+test('a view is a thing in hand too: alone it has every key, beside a machine those that look and are left', () => {
+  const of = (control: string, hand: InHand, sets: readonly Keys[] = SHIPPED): string | undefined => { const reach = reachOf(control, hand, sets); return reach && `${reach.work.component} ${reach.work.name}` }, all: InHand = { ...loader, beside: eye }, lorry: InHand = { works: loader.works.filter(({ lever }) => lever !== 'lift'), ofs: ['a/lorry'], beside: eye }
+  expect(['key w', 'key i', 'arrow left'].map(control => of(control, eye))).toEqual(['view ahead', 'view up', 'view turn'])
+  expect(['key w', 'key i', 'arrow left'].map(control => of(control, all))).toEqual(['/loader go', '/loader lift', 'view turn'])
+  // What the machine has nothing for moves no camera by a word.
+  expect(of('key i', lorry)).toBeUndefined()
+  // By its name it can have a key beside a machine too, in every view, and never one that the machine has.
+  const up = eye.works.find(({ name }) => name === 'up')!, rises = [...withControl([], eye, { work: up, end: 1 }, 'key t'), ...SHIPPED], onW = [...withControl([], eye, { work: up, end: 1 }, 'key w'), ...SHIPPED]
+  expect([of('key t', all, rises), of('key t', eye, rises), of('key w', all, onW), of('key w', eye, onW)]).toEqual(['view up', 'view up', '/loader go', 'view up'])
+  expect(helpOf(all, KEYBOARD, SHIPPED).filter(({ reach }) => reach.work.component === 'view' && reach.end === 1).map(({ does, controls }) => [does, controls])).toEqual([['Ahead', []], ['Rise', []], ['Turn', ['arrow left']], ['Roll', []]])
 })
 test('while the brake is held the go is let go; a stick near its middle is at rest, and goes in steps', () => {
   expect([held(loader, 'key w', 'space'), held(loader, 'key w', 'space', 'key a')]).toEqual([[{ brake: 1 }], [{ turn: 1, brake: 1 }]])
@@ -87,7 +122,8 @@ const page = () => {
 test('a hand opens one request for all levers of an action, changes it, and closes it when the last is let go', () => {
   const { opened, changed, pressed, closed, hand } = page()
   expect(hand.moves('key w', 1)).toBe(false)
-  hand.takes(loader)
+  // What was down before is for nothing until it was let go: a stick that is held does not move what is taken in hand.
+  hand.takes(loader); expect([hand.moves('key w', 0.9), opened]).toEqual([true, []]); hand.moves('key w', 0)
   expect([hand.moves('key w', 1), hand.moves('key w', 1), hand.moves('key i', 1), hand.moves('key p', 1), hand.moves('key w', 0)]).toEqual([true, true, true, false, true])
   expect([opened, changed, closed()]).toEqual([[['/loader', { go: 1 }]], [{ go: 1, lift: 1 }, { lift: 1 }], 0])
   hand.moves('key i', 0); expect(closed()).toBe(1)

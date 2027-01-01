@@ -7,7 +7,7 @@ import { pageOf } from './mounted.ts'
 test('a panel that is taken away while its lever is held lets go of it, and the page does not stop', async () => {
   const page = await pageOf(join(import.meta.dir, 'ListedLevers.svelte')), did: string[] = []
   try {
-    const hand = { ofs: ['a'], works: [{ lever: 'go', component: '/a', action: 'steer', name: 'go', held: true, rest: 0, ends: [-1, 1], label: 'Drive', says: ['Drive back', 'Drive forward'] }] }
+    const hand = { ofs: ['a'], works: [{ id: 'do steer.go', lever: 'go', component: '/a', action: 'steer', name: 'go', held: true, rest: 0, ends: [-1, 1], label: 'Drive', says: ['Drive back', 'Drive forward'] }] }
     const hold = (component: string, action: string, sent: unknown) => { did.push(`holds ${component} ${action} ${JSON.stringify(sent)}`); return { change: () => undefined, close: () => void did.push('lets go') } }
     const one = page.mounted({ there: ['it'], hand, hold, request: () => undefined })
     one.does('pointerdown', 'Drive forward')

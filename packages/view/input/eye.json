@@ -1,0 +1,24 @@
+{
+  "form": "definition/1",
+  "name": "input/eye",
+  "means": "What the eye of a view can do, in the words of every definition, so that a view is worked and set up as a machine is. Each page says which of these its view can do, and moves its own eye: nothing of it is ever sent.",
+  "actions": {
+    "move": {
+      "means": "Moves the eye for as long as it is held: each is a speed, from standing still to as fast as this view goes.",
+      "with": {
+        "ahead": {"label": "along", "means": "Along where it looks, over the floor: up the picture of a map", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Move back", "Move ahead"], "lever": "go"},
+        "aside": {"label": "aside", "means": "Aside, over the floor", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Move to the right", "Move to the left"], "lever": "aside"},
+        "up": {"label": "height", "means": "Up or down", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Move down", "Move up"], "lever": "climb"},
+        "turn": {"label": "turn", "means": "Round what it looks at, or the head where it stands", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Turn right", "Turn left"], "lever": "look across"},
+        "tilt": {"label": "tilt", "means": "Over what it looks at, or the head where it stands", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Look down", "Look up"], "lever": "look up"},
+        "near": {"label": "zoom", "means": "Nearer or farther, or a narrower look", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Zoom out", "Zoom in"], "lever": "zoom"},
+        "lean": {"label": "roll", "means": "Leans the picture itself", "sort": "number", "limits": [-1, 1], "springs to": 0, "says": ["Roll to the right", "Roll to the left"], "lever": "lean"},
+        "faster": {"label": "faster", "means": "Everything faster while it is held", "sort": "true or false", "springs to": false, "lever": "faster"}
+      }
+    },
+    "show all": {"label": "Show all of it", "means": "Shows all there is, and straight.", "lever": "whole"},
+    "next place": {"label": "Next view", "means": "Looks from the next of its places.", "lever": "next"},
+    "place before": {"label": "View before", "means": "Looks from the place before.", "lever": "-next"},
+    "other kind": {"label": "Plan or 3D", "means": "Changes between the kinds of view.", "lever": "view"}
+  }
+}

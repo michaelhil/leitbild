@@ -1,8 +1,11 @@
 // The picture: the map as a ground seen slantwise, and the bodies on it. For each picture it asks `drawn` what is where now, and draws it.
 import { type MapLibreMap, createBaseMap } from '@shared/map'
+import type { InHand } from '@leitbild/view'
 import { LngLat } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { type LonLat, RADIUS, cornersOf, linesOnGround, onFrom } from './boxes.ts'
+import { PACE, eyeOnMap } from '../eye-on-map.ts'
+import { AHEAD, lookBy, lookOn, lookingFrom } from './looking.ts'
 import type { Drawn } from './shown.ts'
 import { type Eye, southBy } from './visual.ts'
 
@@ -16,6 +19,8 @@ type Given = {
   /** What is where at this real second, and what the eye goes along with, if anything. */
   /** So many pictures a second at most, and none at 0; undefined: as many as the screen shows. `first`: the first is drawn. */
   readonly rate?: () => number | undefined; readonly first?: () => void
+  /** What keys and a controller work, and what it is called. Left out: nobody moves it, as on a screen. `seats`: from on board, or from outside. */
+  readonly keys?: { readonly hand: () => InHand; readonly called: () => string | undefined; readonly seats: () => void }
   readonly drawn: (now: number) => { readonly all: readonly Drawn[]; readonly along?: { readonly name: string; readonly eye: Eye } | undefined }
 }
 type Layer = Parameters<MapLibreMap['addLayer']>[0] & { readonly type: 'custom' }
@@ -37,9 +42,9 @@ export const inMetresFrom = (matrix: ArrayLike<number>, from: LonLat): Float32Ar
   return out
 }
 
-export const createPicture = ({ element, style, wrong, drawn, rate, first }: Given): Picture => {
+export const createPicture = ({ element, style, wrong, drawn, rate, first, keys }: Given): Picture => {
   const { map, destroy } = createBaseMap({ element, styleUrl: style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 14, pitch: 55, maxPitch: 85, maxZoom: 24 })
-  let corners = new Float32Array(), from: LonLat = { lon: 10.6, lat: 59.4 }, frame = 0, isPlain = false, opened = false, last = -Infinity
+  let corners = new Float32Array(), from: LonLat = { lon: 10.6, lat: 59.4 }, frame = 0, isPlain = false, opened = false, last = -Infinity, look = AHEAD, goes: { readonly name: string; readonly eye: Eye } | undefined, stood: Parameters<Picture['opensAt']>[0] | undefined
   let paints: { readonly program: WebGLProgram; readonly held: WebGLBuffer; readonly array: WebGLVertexArrayObject; readonly seen: WebGLUniformLocation | null } | undefined
   const layer: Layer = {
     id: 'bodies', type: 'custom', renderingMode: '3d',
@@ -67,8 +72,9 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
       gl.bindVertexArray(null)
     },
   }
-  const opensAt: Picture['opensAt'] = ({ lon, lat, up = 600, turn, down }) => {
-    opened = true
+  const opensAt: Picture['opensAt'] = opens => {
+    const { lon, lat, up = 600, turn, down } = opens
+    opened = true, stood = opens
     if (turn !== undefined) { map.jumpTo(map.calculateCameraOptionsFromTo(pointOf({ lon, lat }), up, pointOf(onFrom({ lon, lat, turn }, up * 10)), 0)); return }
     map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom({ lon, lat, turn: 180 }, southBy(up, down))), up, pointOf({ lon, lat }), 0))
   }
@@ -80,15 +86,19 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
     last = at
     const { all, along } = drawn(performance.now() / 1000), with_ = along && all.find(({ name }) => name === along.name)
     if (with_ !== undefined && along !== undefined) {
-      const { back, up, ahead, turned = false } = along.eye, place = turned ? { ...with_.place, turn: with_.place.turn + 180 } : with_.place
+      const { place } = with_
+      if (goes?.name !== along.name || (goes.eye.seated === true) !== (along.eye.seated === true)) look = AHEAD
+      goes = along
+      const { from: at, up, to } = lookingFrom(place, along.eye, look)
       // With one that flies the eye flies too, and looks at a point as high as that is over the ground: the map would hold it down on it.
       const over = place.up ?? 0
       map.setCenterClampedToGround(over === 0)
-      map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(onFrom(place, -back)), over + up, pointOf(onFrom(place, ahead)), over))
+      map.jumpTo(map.calculateCameraOptionsFromTo(pointOf(at), over + up, pointOf(to), over))
       opened = true
       // For whoever measures how long it is from a key to the picture.
       element.dataset.drawn = `${place.lon} ${place.lat} ${place.turn}`
-    } else if (!opened && all[0] !== undefined) opensAt({ ...all[0].place, up: 300 })
+    } else if (goes !== undefined && along === undefined) goes = undefined
+    else if (!opened && all[0] !== undefined) opensAt({ ...all[0].place, up: 300 })
     const { lng, lat } = map.getCenter()
     from = { lon: lng, lat }
     // Metres that a dot of the picture is wide in its middle: the map is 512 dots round the earth at zoom 0.
@@ -99,7 +109,25 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first }: Giv
   map.on('error', ({ error }) => wrong(`The map is not whole: ${error.message}`))
   map.once('style.load', () => { isPlain = Object.keys(map.getStyle().sources).length === 0; map.addLayer(layer) })
   if (first !== undefined) map.once('load', first)
+  const stops = keys === undefined ? undefined : eyeOnMap({
+    map, hand: keys.hand, called: keys.called, isHere: () => true,
+    presses: action => { if (action === 'seat') keys.seats(); else if (goes !== undefined) look = AHEAD; else if (stood !== undefined) opensAt(stood) },
+    steers: (moves, seconds) => {
+      if (goes !== undefined) { look = lookOn(look, moves, seconds, goes.eye); return }
+      const { ahead, aside, turn, tilt, near, faster } = moves, fast = seconds * (faster ? PACE.faster : 1), way = map.getBearing() * Math.PI / 180, { lat } = map.getCenter()
+      // Metres that the picture is high in its middle, and so many of them a second.
+      const step = PACE.move * fast * element.clientHeight * 2 * Math.PI * RADIUS * Math.cos(lat * Math.PI / 180) / (512 * 2 ** map.getZoom()), { lng } = map.getCenter()
+      const onward = onFrom({ lon: lng, lat, turn: -way * 180 / Math.PI }, ahead * step), center = onFrom({ ...onward, turn: 90 - way * 180 / Math.PI }, aside * step)
+      map.jumpTo({ center: pointOf(center), bearing: map.getBearing() - turn * PACE.turn * seconds, pitch: Math.max(0, Math.min(map.getMaxPitch(), map.getPitch() + tilt * PACE.tilt * seconds)), zoom: map.getZoom() + near * PACE.near * fast })
+    },
+  })
+  // Along with something the map's own drag and wheel would be undone with the next picture, so they turn the look.
+  if (keys !== undefined) {
+    const canvas = map.getCanvasContainer()
+    canvas.addEventListener('pointermove', event => { if (goes !== undefined && event.buttons !== 0) look = lookBy(look, { right: event.movementX, down: event.movementY }, goes.eye) })
+    canvas.addEventListener('wheel', event => { if (goes !== undefined) look = lookBy(look, { wheel: event.deltaY }, goes.eye) }, { passive: true })
+  }
   frame = requestAnimationFrame(draw)
-  return { opensAt, end: () => { cancelAnimationFrame(frame); destroy() } }
+  return { opensAt, end: () => { stops?.(); cancelAnimationFrame(frame); destroy() } }
 }
 const pointOf = ({ lon, lat }: LonLat): LngLat => new LngLat(lon, lat)

@@ -1,6 +1,8 @@
 // The map of the page. What a component gets on it is said in its visual `map` (109), as drawing.ts writes it.
 import { Marker, createBaseMap } from '@shared/map'
+import { eyeInHand } from '@leitbild/view'
 import type { Drawing, DrawingCode, DrawingOfAll, Ground, Shown } from '../drawing.ts'
+import { PACE, STEERED, eyeOnMap, isSteered } from '../eye-on-map.ts'
 import type { LonLat } from '../visuals.ts'
 import { type ToLay, createAsides } from './asides.ts'
 import { MANY, dotsAmong, isNameless, kindOf } from './crowd.ts'
@@ -11,6 +13,11 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 
 /** How near the map is to be seen, for an eye so many metres `up`: the picture is as wide as that eye would see. */
 const zoomFrom = (up: number, lat: number, height: number): number => Math.log2((1.5 * height * 40_075_016 * Math.cos(lat * Math.PI / 180)) / (512 * up))
+
+/** What a flat map can do: it has north up, and looks nowhere else. */
+const EYE = eyeInHand(['ahead', 'aside', 'near', 'faster', 'show all'])
+/** ms after the last of our own moves: then what lies on the map is laid out anew, and not with each picture. */
+const RESTS = 120
 
 /** From how high the map is seen over a component that an address says, in metres. */
 export const NEAR = 4000
@@ -28,12 +35,12 @@ export type ScenarioMap = {
   whenDrawn(does: () => void): void
   end(): void
 }
-export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; /** A place was pressed, where no mark is. */ readonly pressed?: (at: LonLat) => void; readonly wrong: (why: string) => void }): ScenarioMap => {
+export const createScenarioMap = (given: { readonly element: HTMLElement; readonly style: string; readonly chosen: (name: string) => void; /** A place was pressed, where no mark is. */ readonly pressed?: (at: LonLat) => void; readonly wrong: (why: string) => void; /** Whether keys and a controller are for the map now. Left out: it is moved by the mouse alone, as on a screen. */ readonly hasKeys?: (event?: KeyboardEvent) => boolean }): ScenarioMap => {
   const { map, destroy } = createBaseMap({ element: given.element, styleUrl: given.style, workerUrl: maplibreWorkerUrl, center: [10.6, 59.4], zoom: 8, flat: true })
   const drawn = new Map<string, { readonly drawing: Drawing; readonly code: DrawingCode; readonly shown: Shown; readonly pointed: boolean }>(), waiting: (() => void)[] = []
   const together = new Map<DrawingOfAll, { readonly drawing: ReturnType<DrawingOfAll>; readonly told: readonly Shown[]; readonly pointed: ReadonlySet<string> }>()
   const asides = createAsides(map), heaps = createHeaps(map, () => { lay = undefined })
-  let opened = false, isStyled = false, spot: Marker | undefined
+  let opened = false, isStyled = false, spot: Marker | undefined, first: (() => void) | undefined, rests: ReturnType<typeof setTimeout> | undefined
   const ground: Ground = { map, styled: does => { if (isStyled) does(); else waiting.push(does) } }
   map.once('style.load', () => { isStyled = true; for (const does of waiting) does() })
   map.on('error', ({ error }) => given.wrong(`The map is not whole: ${error.message}`))
@@ -44,11 +51,11 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     opened = true
     // A narrow map, as beside a panel, shows as much ground across as one that is a little wider than high.
     lay = () => { const { clientHeight, clientWidth } = given.element; map.jumpTo({ center: [lon, lat], ...(up === undefined ? {} : { zoom: zoomFrom(up, lat, Math.min(clientHeight, clientWidth / 1.2)) }) }) }
-    lay()
+    first ??= lay, lay()
   }
   /** What it was opened over last, as long as nobody moved it: when a panel takes room from the map, that is still seen. */
   let lay: (() => void) | undefined
-  map.on('movestart', event => { if ('originalEvent' in event && event.originalEvent !== undefined) lay = undefined })
+  map.on('movestart', event => { if (isSteered(event) || ('originalEvent' in event && event.originalEvent !== undefined)) lay = undefined })
   map.on('resize', () => { if (given.element.clientWidth > 0 && given.element.clientHeight > 0) lay?.() })
   /** What is many and alike is dots (crowd.ts). Come nearer, and there are few enough in sight to be drawn whole again. */
   const crowd = (): void => {
@@ -63,7 +70,15 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
     heaps.lay(may.filter(one => isDot(one) && !isNameless(one.shown.visual)))
     asides.lay(all.filter(one => !(one.drawing.dot !== undefined && isDot(one)) && inSight(one)))
   }
-  map.on('moveend', crowd)
+  map.on('moveend', event => { clearTimeout(rests); if (isSteered(event)) rests = setTimeout(crowd, RESTS); else crowd() })
+  const stops = given.hasKeys === undefined ? undefined : eyeOnMap({
+    map, hand: () => EYE, isHere: event => given.hasKeys!(event),
+    presses: () => { lay = first, lay?.() },
+    steers: ({ ahead, aside, near, faster }, seconds) => {
+      const fast = seconds * (faster ? PACE.faster : 1), step = PACE.move * given.element.clientHeight * fast, { x, y } = map.project(map.getCenter())
+      map.jumpTo({ center: map.unproject([x - aside * step, y - ahead * step]), zoom: map.getZoom() + near * PACE.near * fast }, STEERED)
+    },
+  })
   return {
     opensAt, whenDrawn: does => { map.once('load', does) }, middle: () => rounded(map.getCenter()),
     spot: at => {
@@ -104,6 +119,6 @@ export const createScenarioMap = (given: { readonly element: HTMLElement; readon
       const at = opened ? undefined : shows.find(shown => shown.at !== undefined)?.at
       if (at !== undefined) opensAt({ ...at, up: 24_000 })
     },
-    end: () => { spot?.remove(); asides.end(); heaps.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
+    end: () => { clearTimeout(rests), stops?.(); spot?.remove(); asides.end(); heaps.end(); for (const { drawing } of drawn.values()) drawing.takeAway(); for (const { drawing } of together.values()) drawing.takeAway(); destroy() },
   }
 }

@@ -15,7 +15,7 @@
   $effect(() => { const { close } = openAlone(client, at, { learns: true }, said => { now = said }); return close })
   $effect(() => {
     if (place === undefined) return
-    const made = createScenarioMap({ element: place, style: ground.style, chosen: () => undefined, wrong: why => { wrong = why } })
+    const made = createScenarioMap({ element: place, style: ground.style, chosen: () => undefined, wrong: why => { wrong = why }, ...(screen === undefined ? { hasKeys: () => true } : {}) })
     made.whenDrawn(() => { drawn = true })
     map = made
     return () => { map = undefined; made.end() }

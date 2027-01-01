@@ -318,7 +318,9 @@
   $effect(() => { void begin(); return () => { isOver = true; draws.end(); for (const each of watches) each.close() } })
   $effect(() => {
     if (mapAt === undefined) return
-    const made = createScenarioMap({ element: mapAt, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
+    // They are for the map while it has the focus, or nothing has.
+    const element = mapAt, hasKeys = (event?: KeyboardEvent): boolean => { const at = (event?.target ?? document.activeElement) as Node | null; return element.closest('[inert]') === null && (at === document.body || element.contains(at)) }
+    const made = createScenarioMap({ element, hasKeys, style: ground.style, chosen: press, pressed: at => { if (sender?.pointing.places !== undefined) pressed = { at } }, wrong: why => { wrong = why } })
     drawn = made
     return () => { drawn = undefined; made.end() }
   })

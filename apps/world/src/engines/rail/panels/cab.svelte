@@ -71,7 +71,7 @@
     </div>
     <div>
       <h3>Drive</h3>
-      <Levers hand={levers} {hold} {request} asked={is.vigilance === 'warns' ? ['own 1'] : []} />
+      <Levers hand={levers} {hold} {request} called={`Train ${all.get(train)?.parameters?.label}`} asked={is.vigilance === 'warns' ? ['own 1'] : []} />
     </div>
     <div>
       <label for="{train} handle">Handle: <strong>{handleIs}</strong></label>

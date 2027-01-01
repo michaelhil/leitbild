@@ -6,8 +6,8 @@ import { type Held, type InHand, kindsOf, worksOf } from '@leitbild/view'
 export type Components = ReadonlyMap<string, Held>
 export type Definitions = ReadonlyMap<string, Definition>
 export const withInner = (near: string, components: Components): readonly Held[] => [near, ...components.get(near)?.contains ?? []].flatMap(name => components.get(name) ?? [])
-/** Everything that a lever works on it and in it. `may`: whether an action may be requested; left out, as the look told it. */
+/** Everything that can be done with it and in it by a key or a button, whether a lever works it or not. `may`: whether an action may be requested; left out, as the look told it. */
 export const inHandOf = (near: string, components: Components, definitions: Definitions, may = (component: string, action: string): boolean => components.get(component)?.['may be requested']?.includes(action) === true): InHand => ({
-  works: withInner(near, components).flatMap(({ name, of = '' }) => worksOf(name, definitions.get(of)?.actions, action => may(name, action))),
+  works: withInner(near, components).flatMap(({ name, of = '' }) => worksOf(name, definitions.get(of)?.actions, action => may(name, action), near, true)),
   ofs: kindsOf(components.get(near)?.of, definitions),
 })

@@ -24,7 +24,7 @@
   <div><dt>Load</dt><dd>{inWords(typeof now.load === 'number' ? Math.round(now.load * 10) / 10 : undefined, 't')}</dd></div>
   <div><dt>Points</dt><dd>{inWords(heading, 'deg')}{#if heading !== undefined}{' '}<span class="way" aria-hidden="true" style:transform={`rotate(${heading}deg)`}>↑</span>{/if}</dd></div>
 </dl>
-<div bind:this={box}><Levers {hand} {hold} {request} within={box} /></div>
+<div bind:this={box}><Levers {hand} {hold} {request} within={box} called={inWords(all.get(machine)?.parameters?.label)} /></div>
 <p class="quiet">Hold a button, or press one and use the keys on them. Let go, and it stays as high as it is.</p>
 {#if typeof came === 'string'}<p aria-live="polite">{came}</p>{/if}
 
