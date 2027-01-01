@@ -3,7 +3,7 @@
 // closing it ends it. The requests that stay open share one more: each message on it is answered in its turn, and a request ends when its
 // last message is sent again with no `open`. So nothing is sent beside the messages and the answers.
 
-import { type Answer, type LookMessage, type Message, type RequestMessage, checkAnswer } from '@leitbild/scenario'
+import { type Answer, type LookMessage, type Message, type RequestMessage, checkAnswer, inOneText } from '@leitbild/scenario'
 import type { Transport } from './client.ts'
 
 type Opened = ReturnType<Transport['open']>
@@ -12,7 +12,7 @@ const answerIn = (text: string): Answer => {
   let x: unknown
   try { x = JSON.parse(text) } catch { throw new Error('what came back is no answer') }
   const read = checkAnswer(x)
-  if (read.faults !== undefined) throw new Error(`what came back is no answer: ${read.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`)
+  if (read.faults !== undefined) throw new Error(`what came back is no answer: ${inOneText(read.faults)}`)
   return read.data
 }
 

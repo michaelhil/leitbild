@@ -96,7 +96,8 @@ export type HeldProof = {
   readonly renew: () => Promise<boolean>
 }
 /** `held`: left out where the cookie does it. */
-export type LetIn = { readonly done: true; readonly name: string; readonly held?: HeldProof }
+/** `signed out`: until now somebody was signed in in this browser, and is no more. */
+export type LetIn = { readonly done: true; readonly name: string; readonly held?: HeldProof; readonly 'signed out'?: true }
 const NOBODY: Refused = { done: false, because: 'server', why: 'Nobody here lets you in now.', instead: 'Load the page again later.' }
 
 /** Holds what was given, and has `give` renew it in time. */
@@ -120,7 +121,7 @@ export const letIn = async (address: string, page: PageLetIn, ask: Ask = fetch):
   const site = new URL(address, page.address).origin, isElsewhere = page.isFramedElsewhere || new URL(page.address).origin !== site
   const come = async (how: RequestInit): Promise<{ readonly status: number; readonly said: LetIn | Refused; readonly given?: GivenProof | undefined }> => {
     const back = await ask(address, { method: 'POST', ...how }).catch(() => undefined), said = await back?.json().catch(() => undefined) as { readonly done?: unknown; readonly name?: unknown; readonly why?: unknown } | undefined
-    if (said?.done === true && typeof said.name === 'string') return { status: back!.status, said: { done: true, name: said.name }, given: givenIn(said) }
+    if (said?.done === true && typeof said.name === 'string') return { status: back!.status, said: { done: true, name: said.name, ...((said as { readonly 'signed out'?: unknown })['signed out'] === true ? { 'signed out': true } : {}) }, given: givenIn(said) }
     return { status: back?.status ?? 0, said: said?.done === false && typeof said.why === 'string' ? said as Refused : NOBODY }
   }
   if (!isElsewhere) {

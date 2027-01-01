@@ -1,10 +1,11 @@
 // What is written down: the lines of a session in one count, and those of its logs (62 to 65, 67).
 
 import type { InCopy } from './copy.ts'
-import { firstPlace, saidOf, tidy } from './data.ts'
+import { type Data, type Named, firstPlace, saidOf, tidy } from './data.ts'
 import type { Line, UnderRelease } from './form.ts'
 import type { Given, RequestSent } from './given.ts'
 import type { CarriedOut, Heard, Inside } from './inside.ts'
+import { bytesOf } from './limits.ts'
 import { isIn, scenarioOf } from './names.ts'
 import { type Sees, fullNames, lineTold } from './rights.ts'
 import { withIs } from './spec.ts'
@@ -116,18 +117,25 @@ export const toldOne = (on: Inside, line: Line, role: InCopy, sees: Sees): Line 
 export const chosen = ({ undone, time }: Inside, lines: readonly Line[], how: 'all' | 'none' | number): readonly Line[] =>
   how === 'all' ? lines : how === 'none' ? [] : lines.filter(line => line.time >= time - how && undoneBy(undone, line.n) === undefined)
 
+/** What is written down of what was sent with a request that was refused: all of it, or of much how it begins and how many signs it had. */
+export const keptOfRefused = (on: Inside, sent: Named<Data> = {}): Named<Data> => {
+  const most = on.given['a refusal keeps'] ?? Infinity, text = most === Infinity ? '' : JSON.stringify(sent)
+  return text.length <= most ? sent : { 'begins with': text.slice(0, most), 'signs in all': text.length }
+}
+/** A line of the session itself, and what it has counts from then on: only so do its bytes stay counted. */
+export const holdLine = (on: Inside, line: Line): void => { on.lines.push(line), on.linesHave += bytesOf(line) }
 /** Writes a request and its answer as one line of the session, with the next number. Engines read of it, with full names in what was sent; a
  *  request that a link passed on they read of both components. */
 export const addLine = (on: Inside, by: string, sent: RequestSent, { answer, through, request, carriedBy }: CarriedOut, time = on.time): Line => {
   const { component, from, action, once, tried } = sent, specs = saidOf(on.copy.get(component)?.definition.actions, action)?.with
-  const line = tidy<Line>({ n: next(on), time, component, by, from, action, with: sent.with ?? {}, answer, once, tried, through, 'written at': on.given.stamps?.now() })
-  on.lines.push(line)
+  const said = answer.done ? sent.with ?? {} : keptOfRefused(on, sent.with), line = tidy<Line>({ n: next(on), time, component, by, from, action, with: said, answer, once, tried, through, 'written at': on.given.stamps?.now() })
+  holdLine(on, line)
   cutLogs(on)
   if (tried) return line
   const one = tidy<Heard>({
     n: line.n, action, done: answer.done, component, from, tells: answer.done ? answer.tells : undefined, carriedBy,
     refused: answer.done ? undefined : { by, why: answer.why },
-    with: request?.component === component ? request.with : fullNames(specs, withIs(specs, sent.with), scenarioOf(component) ?? '/'),
+    with: request?.component === component ? request.with : fullNames(specs, withIs(specs, said), scenarioOf(component) ?? '/'),
   })
   on.heard.push(one)
   if (request === undefined) return line

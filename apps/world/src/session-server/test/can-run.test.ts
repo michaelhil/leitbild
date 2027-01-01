@@ -29,6 +29,24 @@ test('one that is of itself, or has itself in it, holds up nothing', async () =>
   expect([await needs('a'), await needs('c'), await needs('d'), await needs('none')]).toEqual([[], [program], [program], []])
 })
 
+test('what somebody kept is read once for one answer, however many uses are of it, and by its number not again for the next', async () => {
+  const chain = Array.from({ length: 50 }, (_, i) => definition(`agent/one/c${i}#1`, i === 0 ? { engine: { code: 'pump', program } } : { of: `agent/one/c${i - 1}#1` }))
+  const uses = (more: object): object => Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`u${i}`, { of: 'agent/one/c49#1', ...more }]))
+  const said = new Map([...chain, definition('agent/one/many#1', { contains: uses({}) }), definition('agent/one/other#1', { contains: uses({ contains: {} }) }), definition('session/a#1', { of: 'agent/one/many#1' })].map(one => [one.name, one]))
+  let reads = 0
+  const inside = insideOf({ read: async name => { reads += 1; return said.get(name) }, find: name => (said.has(name) ? name : undefined) })
+  const asks = async (name: string): Promise<readonly [components: number, engines: number, reads: number]> => { reads = 0; const { components, engines } = await inside(name); return [components, engines.length, reads] }
+  expect(await asks('agent/one/many#1')).toEqual([401, 1, 51])
+  expect(await asks('agent/one/many#1')).toEqual([401, 1, 0])
+  expect(await asks('agent/one/other#1')).toEqual([401, 1, 51])
+  // How a session rested is another each time: it is not remembered.
+  expect([await asks('session/a#1'), await asks('session/a#1')].map(([components, , reads]) => [components, reads > 0])).toEqual([[401, true], [401, true]])
+  // What is not there yet is looked for again.
+  expect(await asks('agent/one/late#1')).toEqual([1, 0, 1])
+  said.set('agent/one/late#1', definition('agent/one/late#1', { of: 'agent/one/c0#1' }))
+  expect(await asks('agent/one/late#1')).toEqual([1, 1, 2])
+})
+
 let place: Awaited<ReturnType<typeof temporary>>, running: Running | undefined
 beforeEach(async () => { place = await temporary(); for (const each of all) await place.write(`said/${each.name}.json`, JSON.stringify(each)) })
 afterEach(async () => { await running?.close(); running = undefined; await place.clean() })

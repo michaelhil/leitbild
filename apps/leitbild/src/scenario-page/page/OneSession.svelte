@@ -3,6 +3,7 @@
   import { type Answer, no } from '@leitbild/scenario'
   import type { Inside as From } from '@leitbild/view'
   import { type Views, insideAddress, linkIn, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { type Holds, holdsLink, rolesHeld } from './account.ts'
   import AskPanel from './AskPanel.svelte'
   import { type Its, NOTHING, createAsking, offersAsking } from './asking.ts'
   import type { conversationsAt } from './conversations.ts'
@@ -19,7 +20,7 @@
   import YourName from './YourName.svelte'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
-  const { messages, conversations, session, wants, view, views, norway, pictures, opens, opensAsk, named, me }: {
+  const { messages, conversations, session, wants, view, views, norway, pictures, opens, opensAsk, named, me, isSignedIn, holds }: {
     readonly messages: Messages; readonly conversations: ReturnType<typeof conversationsAt>; readonly session: string
     /** The role the address names: whoever opens the address takes it. */
     readonly wants: string | undefined
@@ -31,6 +32,9 @@
     readonly opensAsk: boolean
     /** Where this browser says what the person is called, if it can. */
     readonly me: string | undefined
+    readonly isSignedIn: boolean
+    /** What this tab holds: the link by which somebody came, for when they come back signed in. */
+    readonly holds: Holds
   } = $props()
   let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), shown = $state(''), said = $state.raw<Answer>(), wrong = $state.raw<Answer>(), wait = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
   let inside = $state.raw(untrack(() => opens)), share = $state(50)
@@ -93,6 +97,7 @@
   const begin = async (): Promise<void> => {
     // Whoever comes by a link is let in first. It may be shut and they are in all the same: then the look says so.
     const link = linkIn(location.hash), went = link === undefined ? undefined : await goesIn(messages, session, link)
+    if (link !== undefined) holdsLink(holds, session, link)
     const { answer, has } = await look()
     if (!answer.done) {
       const not = went?.done === false ? went : answer, opens = opensIn(not)
@@ -106,6 +111,8 @@
       return
     }
     isByLink = went?.done === true
+    // Whoever left to sign in, or did not go through with it, has here again what they had.
+    for (const role of rolesHeld(holds, session)) if (role !== wants && !has?.roles.includes(role)) await take(messages, session, role)
     void offersAsking(roles, conversations).then(can => { canAsk = can; if (can && asks) asking.opens() })
     if (has !== undefined) void messages.definition(has.scenario, session).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
     if (wants !== undefined && has?.roles.includes(wants) !== true) return takes(wants)
@@ -139,7 +146,7 @@
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <!-- The address alone lets nobody into a session that is not open: then a link is made under "Who is in". One that opens later says so to whoever comes early. -->
       {#if !isOut && (rights === undefined || rights.open === true || typeof rights.open === 'object')}<LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />{/if}
-      <WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} />
+      <WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} {isSignedIn} />
     </div>
     <div class="sides" class:two={inside !== undefined && pictures !== undefined} class:asks={canAsk && asks} style:--share={share / 100}>
       <iframe title="The session" src={frame} bind:this={inner} onload={loaded}></iframe>
@@ -157,7 +164,7 @@
     {:else if wrong === undefined}
       <h1>{free.length > 0 ? 'Take a role' : 'This session has no role for you now'}</h1>
       {#if isByLink && rights !== undefined && !rights.inCharge}<p>This link lets you in: you may {hasInWords(rights.has)}.</p>{/if}
-      {#if rights?.inCharge}<WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} me={undefined} />{/if}
+      {#if rights?.inCharge}<WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} me={undefined} {isSignedIn} />{/if}
       {#if me !== undefined && free.length > 0}<YourName {me} inCharge={rights?.inCharge === true} changed={look} />{/if}
       <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
       {#if free.length > 0}<ul>{#each free as role (role.name)}

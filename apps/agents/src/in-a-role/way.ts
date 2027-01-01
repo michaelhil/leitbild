@@ -23,6 +23,8 @@ export const wayTo = (address: string, proof: string): Way => {
         method: 'POST', headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(message),
         signal: AbortSignal.any([AbortSignal.timeout(ANSWER_TAKES * 1000), ...(until === undefined ? [] : [until])]),
       })
+      // The Host says by these that the server of the sessions did not answer it: whether the message was carried out nobody knows.
+      if (back.status === 502 || back.status === 503) throw new Error(`the server of the sessions did not answer: ${back.status}`)
       return await back.json() as Answer
     },
     open: (message, told, broken) => {

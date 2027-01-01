@@ -33,6 +33,18 @@ Without `sessions.env`, a release leaves the service out and is as it was. Once 
 each running session is written down and rests, for which it has at most 90 seconds (`TimeoutStopSec`), and goes on when a page
 looks at it again. The Host waits for none of this.
 
+Going back to a release that knows no rights of sessions (`rights/` in its data) by turning the link alone opens every closed session to whoever
+has its address, brings back what a person laid in the bin, and deletes for good what has rested for more than seven days: what lies in the bin for
+that reason, and a session that opens on a later day. So a person does it in this order, on the owner's word:
+
+1. Stop `leitbild-sessions`, then `ssh <server> 'bash -s -- away' < apps/leitbild/deploy/sessions-aside.sh`. It lays every session that is closed, has a
+   link of its own or lies in the bin aside. Until they are home they are not there, for anybody. All others go on, and count seven days from now.
+2. Turn the link to the older release and restart the services.
+3. Once a release that knows the rights is live again: stop `leitbild-sessions`, the same with `home`, start it. Not sooner: a release that fails and
+   is taken back would open them after all. What lay in the bin goes when its days are over, and they run on meanwhile.
+
+Limits set in `limits.json` do not hold in the older release either: a session that was to rest for longer than seven days is deleted there after seven.
+
 To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the service, remove its unit file and
 `sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data stays in `/var/lib/leitbild/sessions`.
 
@@ -49,3 +61,13 @@ given its role without the Room's words around it, and only written models have 
 The front page leads to the earlier demos until the owner says otherwise. `NEW_FRONT_PAGE=yes` in `host.env`, and a restart of
 `leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
 `/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.
+
+Signing in is off until the owner says otherwise. To switch it on: the two lines `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
+`host.env`, which stays 0600, and a restart of `leitbild-host`. At Google the address to come back to is
+`https://<the site>/letting-in/back/google`, exactly so. Then press "Sign in" at the top of the list: where something is wrong with it, that page
+and the log of the Host say so, and visitors come as before. To switch it off: take the lines out and restart. Whoever signed in stays so
+until they sign out. The people lie in `/var/lib/leitbild/host/people.sqlite`, a copy of each day in `copies/` beside it, on the same
+disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a copy back.
+
+Once somebody has signed in, no release from before signing in is to be put back: it knows nothing of the file, so every cookie
+from before an account was made counts again, also that of an account that was stopped or deleted.

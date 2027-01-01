@@ -3,7 +3,7 @@
 
 import { leadsNowhere, namesWrongIn, tooMuch, wrongIn } from './check.ts'
 import type { Copy, InCopy, Wrong } from './copy.ts'
-import { same, saidOf, without } from './data.ts'
+import { FAULTS_TOLD, cut, firstOf, same, saidOf, without } from './data.ts'
 import type { AnswerFault, Definition, Refused, Use } from './form.ts'
 import { type Refusal, isRefusal } from './engine.ts'
 import { byName, carryLater, computeAll, computeOnce, end, give, gone, roomFor, running, started, startEngine } from './engines.ts'
@@ -19,9 +19,10 @@ import type { Over } from './undone.ts'
 export type Changed = { readonly moved: readonly (readonly [component: string, engine: string | undefined])[];
   readonly faults: readonly AnswerFault[] }
 export const isRefused = (x: object): x is Refused => 'done' in x && x.done === false
-/** One refusal of everything that is wrong, with every fault the role may be told. */
+/** One refusal of everything that is wrong, with the first faults the role may be told, and how many more there are. */
 export const refusedFor = (sees: Sees, wrong: readonly Wrong[], instead = 'Mend what "faults" names, and send it again.'): Refused => {
-  const faults = toldTo(sees, wrong), why = faults.map(fault => `${fault.component}: ${fault.why}`).join('; ')
+  const all = toldTo(sees, wrong), why = firstOf(all, fault => `${fault.component}: ${fault.why}`)
+  const faults = all.slice(0, FAULTS_TOLD.faults).map(fault => ({ ...fault, why: cut(fault.why) }))
   return { ...no(wrong[0]?.because ?? 'data', why === '' ? 'Something this role may not see is against it.' : why, instead),
     ...(faults.length > 0 ? { faults } : {}) }
 }

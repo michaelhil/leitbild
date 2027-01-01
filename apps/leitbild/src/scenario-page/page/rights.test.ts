@@ -78,7 +78,8 @@ test('a change that puts somebody out, closes links, or puts in or out of charge
   expect(asks(lets('person one'), { out: [{ name: 'person one' }] })).toBe('You are then no longer in charge, and cannot put yourself in charge again. You lose your role at once.')
   expect(asks(out('person one'))).toStartWith('You leave this session, and cannot come back unless Ole lets you in.')
   // What was kept for fewer is called by its own name.
-  expect(asks(lets('everybody'), { shows: ['agent/one/lamp', 'agent/one/for two'] })).toBe('Whoever comes in then sees what was not kept for everybody: “lamp”, “for two”.')
+  expect(asks(lets('everybody'), { shows: ['agent/one/lamp', 'agent/one/for two'] })).toBe('Not kept for everybody: “lamp”, “for two”. Whoever comes in can then read all of it, also what their role does not see.')
+  expect(asks(lets(KARI.name), { shows: ['agent/one/lamp'] })).toBe('Not kept for them: “lamp”. Kari can then read all of it, also what their role does not see.')
   expect(questionOf(rights, out('everybody'), { done: false, why: 'no', instead: 'no', because: 'role' })).toBeUndefined()
 })
 test('a link stands after "#", and is read as it was written', () => {

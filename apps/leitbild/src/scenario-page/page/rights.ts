@@ -141,7 +141,7 @@ export const questionOf = (rights: Pick<Rights, 'you' | 'people'>, change: Chang
     ...(!isLetOut && out.some(({ name }) => name === `person ${you}`) ? ['You lose your role at once.'] : []),
     ...(lose.length === 0 ? [] : [`${andMore(lose)} ${lose.length === 1 ? 'loses' : 'lose'} their role at once.${change.action === 'let out' && who === 'everybody' ? ' To keep them, choose “Nobody new”.' : ''}`]),
     ...(more <= 0 ? [] : [`${more === 1 ? 'One link lets' : `${more} links let`} nobody in any more.`]),
-    ...(shows.length === 0 ? [] : [`${person === undefined ? 'Whoever comes in' : called} then sees what was not kept for ${person === undefined ? 'everybody' : 'them'}: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}.`]),
+    ...(shows.length === 0 ? [] : [`Not kept for ${person === undefined ? 'everybody' : 'them'}: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}. ${person === undefined ? 'Whoever comes in' : called} can then read all of it, also what their role does not see.`]),
   ]
   if (words.length === 0) return undefined
   const yes = isLetOut ? isYou ? 'Leave' : 'Let out' : isWithLink ? 'Take it away' : change.action === 'let out' ? 'Only those I let in' : change.action === 'nobody new' ? 'Nobody new' : person !== undefined ? 'Yes, do it' : who === 'link' ? 'Make the link' : 'Open it'

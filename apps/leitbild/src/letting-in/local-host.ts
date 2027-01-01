@@ -19,13 +19,14 @@ import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { MESSAGES, createPassOn } from './pass-on.ts'
 import { createPassMap, isOfTheMap } from './switched-on.ts'
+import { createWhoComes } from './visitor.ts'
 
 const { values: said } = parseArgs({ options: { port: { type: 'string' }, to: { type: 'string' }, map: { type: 'string' }, norway: { type: 'string' } } })
 const port = Number(said.port)
 if (!Number.isInteger(port) || said.to === undefined) throw new Error('say --port <n> and --to <address of the messages>')
 
 const keys = await proofKeys(process.env.LETTING_IN_SIGNING_KEY ?? '')
-const sites = sitesIn(process.env.SITES_THAT_MAY_COME), lettingIn = createLettingIn(keys, undefined, sites), passOn = createPassOn({ to: said.to, keys, sites })
+const sites = sitesIn(process.env.SITES_THAT_MAY_COME), given = { who: createWhoComes({ checking: keys.checking, sites }), signing: keys.signing }, lettingIn = createLettingIn(given), passOn = createPassOn({ ...given, to: said.to })
 const passes = forPagesElsewhere(sites, passOn.answers), letsIn = forPagesElsewhere(sites, lettingIn)
 const scenarioPage = createScenarioPage({ page: resolve(import.meta.dir, '../scenario-page/dist'), views: resolve(import.meta.dir, '../../../world/src/views/dist'), norway: norwayIn(sites, said.norway) })
 const passMap = said.map === undefined ? undefined : createPassMap(said.map)

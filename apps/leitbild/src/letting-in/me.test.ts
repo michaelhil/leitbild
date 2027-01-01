@@ -4,14 +4,14 @@ import { type Proven, isCalled, proofKeys } from '@leitbild/scenario'
 import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
 import { createMe } from './me.ts'
-import { whoComes } from './visitor.ts'
+import { createWhoComes } from './visitor.ts'
 
-const SITE = 'https://a.test', keys = await proofKeys((await makeKeys()).signing), lettingIn = createLettingIn(keys, Date.now, [SITE]), me = createMe(keys)
+const SITE = 'https://a.test', keys = await proofKeys((await makeKeys()).signing), given = { who: createWhoComes({ checking: keys.checking, sites: [SITE] }), signing: keys.signing }, lettingIn = createLettingIn(given), me = createMe(given)
 const ask = async (path: string, headers: Record<string, string>, body?: unknown, method = 'POST') => {
   const request = new Request(`http://127.0.0.1${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }), back = (await lettingIn(request) ?? await me(request))!
   return { status: back.status, said: await back.json() as Record<string, unknown>, cookie: (back.headers.get('set-cookie') ?? '').split(';')[0]! }
 }
-const who = async (cookie: string): Promise<Proven> => await whoComes(new Request('http://127.0.0.1/any', { headers: { cookie } }), keys.checking, Date.now()) as Proven
+const who = async (cookie: string): Promise<Proven> => await given.who.comes(new Request('http://127.0.0.1/any', { headers: { cookie } })) as Proven
 
 test('a visitor says what they are called, keeps it when they come again, and takes it back', async () => {
   const first = await ask('/letting-in', {}), named = await ask('/letting-in/me', { cookie: first.cookie }, { called: 'Kari Nordmann' })

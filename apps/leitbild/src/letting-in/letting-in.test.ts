@@ -3,19 +3,19 @@ import { expect, test } from 'bun:test'
 import { type Done, checkingKey, definitionsInMemory, proofKeys, startSession } from '@leitbild/scenario'
 import { createLettingIn } from './letting-in.ts'
 import { makeKeys } from './make-keys.ts'
-import { whoComes } from './visitor.ts'
+import { createWhoComes } from './visitor.ts'
 
 const texts = await makeKeys(), keys = await proofKeys(texts.signing), checking = await checkingKey(texts.checking)
 const START = Date.UTC(2027, 0, 1), DAY = 86_400_000
 let now = START
-const lettingIn = createLettingIn(keys, () => now)
+const lettingIn = createLettingIn({ who: createWhoComes({ checking: keys.checking, now: () => now }), signing: keys.signing, now: () => now })
 const ask = async (path: string, headers: Record<string, string> = {}, body?: unknown, method = 'POST') => {
   const answered = (await lettingIn(new Request(`http://127.0.0.1${path}`, { method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })))!
   return { status: answered.status, said: await answered.json() as Record<string, unknown>, set: answered.headers.get('set-cookie') ?? '' }
 }
 /** A browser on its first visit: the name it got, and the cookie it holds from then on. */
 const browser = async () => { const { said, set } = await ask('/letting-in'); return { name: said.name as string, cookie: set.split(';')[0]! } }
-const who = (headers: Record<string, string>, at = now) => whoComes(new Request('http://127.0.0.1/any', { headers }), checking, at)
+const who = (headers: Record<string, string>, at = now) => createWhoComes({ checking, now: () => at }).comes(new Request('http://127.0.0.1/any', { headers }))
 
 test('two browsers have two names, and each keeps its own when it comes again', async () => {
   const one = await browser(), two = await browser()

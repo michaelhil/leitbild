@@ -39,7 +39,7 @@ test('an address gives a session, a role and a view, and is read as it was writt
   expect(viewAddress('map', '7kq2-m4x9', '/van/cab')).toBe('/views/map/?session=7kq2-m4x9&role=/van/cab')
   expect([writeAddress({}), readAddress('')]).toEqual(['./', {}])
   // The pages that show no scenario and no session: each has its own word, and says nothing else.
-  for (const [page, address] of [[{ guide: true }, '?guide'], [{ mine: true }, '?mine'], [{ limits: true }, '?limits']] as const) {
+  for (const [page, address] of [[{ guide: true }, '?guide'], [{ mine: true }, '?mine'], [{ limits: true }, '?limits'], [{ account: true }, '?account'], [{ privacy: true }, '?privacy']] as const) {
     expect(writeAddress(page)).toBe(address)
     expect(readAddress(address)).toEqual(page)
     expect(readAddress(`${address}&session=try-1`)).toEqual(page)

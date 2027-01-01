@@ -171,6 +171,33 @@ test('sent out while all of them doze, one is out and the other stays', async ()
   expect(session.listed('ai bob for one')).toMatchObject({ roles: ['/second'] })
 })
 
+test('an AI whose person signed out is out as soon as it is refused, awake or dozing, and is sent out with a proof made anew', async () => {
+  const ENDED: Answer = { done: false, because: 'agent', why: 'You were signed out here.', instead: 'Load the page again.' }
+  for (const dozes of [false, true]) {
+    const { ais, person, letIn, pass, session } = await begin(), signedIn = { stands: true }, letsIn: string[] = []
+    const letInOnce = async (name: string): Promise<LetIn> => {
+      const its = await letIn(name), { way } = its
+      return { ...its, way: { send: (message, until) => (signedIn.stands ? way.send(message, until) : Promise.resolve(ENDED)), open: (message, told, broken) => (signedIn.stands ? way.open(message, told, broken) : (told(ENDED), () => undefined)) } }
+    }
+    await ais.askIn(person, () => letInOnce('ada'), { session: 'hall-1', role: '/clerk' })
+    if (dozes) await pass(LIMITS.quiet + 5, 5)
+    expect((await ais.of(person)).map(({ is }) => is)).toEqual([dozes ? 'dozing' : 'listening'])
+    signedIn.stands = false
+    await pass(LIMITS.looksAgain + 45, 5)
+    // It can request nothing any more, so it still has the role, and its person is told so.
+    expect(await ais.of(person)).toMatchObject([{ is: 'not running', why: 'You were signed out here, and it still has its role' }])
+    expect(session.listed('ai ada for one')?.roles).toEqual(['/clerk'])
+    expect(await ais.sendOut(person, name => { letsIn.push(name); return letIn(name) }, 'hall-1', 'ada for one')).toMatchObject({ is: 'out' })
+    expect([letsIn, session.listed('ai ada for one')]).toEqual([['ada'], undefined])
+  }
+  // Sent out before it was refused: the one press is enough.
+  const { ais, person, letIn, session } = await begin(), signedIn = { stands: true }
+  await ais.askIn(person, async () => { const its = await letIn('bo'), { way } = its; return { ...its, way: { ...way, send: (message, until) => (signedIn.stands ? way.send(message, until) : Promise.resolve(ENDED)) } } }, { session: 'hall-1', role: '/clerk' })
+  signedIn.stands = false
+  expect(await ais.sendOut(person, letIn, 'hall-1', 'bo for one')).toMatchObject({ is: 'out' })
+  expect(session.listed('ai bo for one')).toBeUndefined()
+})
+
 test('after a hard end an AI is told as not running, and is sent out at once or asked in again', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'in-a-role-')), file = join(folder, 'ais.json'), written = async (): Promise<unknown[]> => JSON.parse(await readFile(file, 'utf8'))
   try {

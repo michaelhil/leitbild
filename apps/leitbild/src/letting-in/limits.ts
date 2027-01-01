@@ -2,11 +2,12 @@
 //
 //   GET /letting-in/limits   a list, in the form in which the server of the sessions tells its own. Anybody may read it: it says nothing of who comes
 //
-// None of them is set from outside: they fit the memory of the Host, or how long a proof may be trusted.
+// None of these is set from outside: they fit the memory of the Host, or how long a proof may be trusted. Those of signing in are (signing-in.ts), and
+// stand in the same list where people can sign in.
 
 import type { ListedLimit } from '@leitbild/scenario'
 import { COMES_BACK, HOLDS } from './held-proof.ts'
-import { ANSWER_TAKES, MAY_WAIT, PASSES, PROOF_HOLDS, TOLD_WHY } from './pass-on.ts'
+import { ANSWER_TAKES, LOOKED_AT, MAY_WAIT, PASSES, PROOF_HOLDS, TOLD_WHY } from './pass-on.ts'
 import { refused } from './visitor.ts'
 
 export const LIMITS = '/letting-in/limits'
@@ -26,11 +27,13 @@ export const HOST_LIMITS: readonly ListedLimit[] = [
   limit('toldWhy', TOLD_WHY, 'each', 'How many connections more are opened only to tell their pages that there is no room.'),
   limit('mayWait', MAY_WAIT, 'bytes', 'How much waits on one connection, each way, before it is closed. Its page opens it again.'),
   limit('answerTakes', ANSWER_TAKES, 'seconds', 'How long the answer to a message may take. After that the page is told that none came.'),
+  limit('lookedAt', LOOKED_AT / 1000, 'seconds', 'How long it takes at most until an open connection of somebody who signed out is closed.'),
   limit('proofHolds', PROOF_HOLDS / 1000, 'seconds', 'How long the proof of who you are holds that goes to the sessions with one message.'),
   limit('heldProofHolds', HOLDS / 1000, 'seconds', 'How long the proof of who you are holds where a page keeps it itself, as a page of another site does.'),
   limit('heldProofComesBack', COMES_BACK / 1000, 'seconds', 'How long after such a proof was made its page is known again by it, and given a new one.'),
 ]
 
-export const answersLimits = ({ method }: Request): Response =>
-  (method === 'GET' || method === 'HEAD' ? Response.json(HOST_LIMITS, { headers: { 'cache-control': 'no-store' } })
+/** `more`: those of signing in. */
+export const answersLimits = ({ method }: Request, more: readonly ListedLimit[] = []): Response =>
+  (method === 'GET' || method === 'HEAD' ? Response.json([...HOST_LIMITS, ...more], { headers: { 'cache-control': 'no-store' } })
     : Response.json(refused(`${LIMITS} is read with GET.`, 'Send GET.', 'message'), { status: 405, headers: { allow: 'GET, HEAD', 'cache-control': 'no-store' } }))

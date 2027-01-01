@@ -2,7 +2,7 @@
 // started again from what was kept.
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import type { Answer, Data, Done, Named } from '@leitbild/scenario'
-import { REAL, type Running, ada, one, start, temporary } from './room.ts'
+import { REAL, type Running, ada, one, start, temporary, two } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>
 beforeAll(async () => { place = await temporary(), running = await start(place.folder, {}, REAL) }, 60_000)
@@ -61,3 +61,33 @@ test('the ferry is started, taken over, watched and steered over sockets, kept i
   expect((await ferry(again.session!)).time).toBeCloseTo(before.time, 5)
   expect(running.told).toEqual([])
 }, 30_000)
+
+for (const how of ['by name', 'by the calendar'] as const) test(`whoever holds the helm and is let out ${how} has lost it at once, and the ferry sails by itself again`, async () => {
+  const { session } = await running.send(one, { do: 'start', scenario: 'horten-moss-ferry' }) as Done
+  const request = (who: typeof one, component: string, action: string, more: object = {}): Promise<Answer> => running.send(who, { do: 'request', session: session!, component, action, ...more })
+  const rights = (action: string, sent: Named<Data>): Promise<Answer> => running.send(one, { do: 'request', name: `session/${session}`, action, with: sent })
+  // Only who has come once can be let in by name.
+  expect(await running.send(two, { do: 'look', session: session! })).toMatchObject({ done: true })
+  expect(await rights('let out', { who: 'everybody' })).toMatchObject({ done: true })
+  const until = new Date(Date.now() + 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z')
+  expect(await rights('let in', { who: 'person two', may: 'change', ...(how === 'by name' ? {} : { until }) })).toMatchObject({ done: true })
+  expect(await request(two, BRIDGE, 'take')).toMatchObject({ done: true })
+  expect(await request(one, '/desk', 'take')).toMatchObject({ done: true })
+  // Only on open water does it let itself be steered.
+  for (const speed of [60, 1]) { expect(await request(one, '/', 'set', { from: '/desk', with: { session: { speed } } })).toMatchObject({ done: true }); await running.pass(speed === 60 ? 12 : 1) }
+  const helm = await running.socket(two), steer = (course: number): void => helm.send({ do: 'request', session: session!, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: true })
+  const ferry = async () => await running.send(one, { do: 'look', session: session!, from: '/desk', component: '/ferry' }) as unknown as Ferry & { written: { action: string; with: object }[] }
+  steer(80); expect(await helm.next()).toMatchObject({ done: true }); await running.pass(1)
+  expect((await ferry()).seen.variables).toMatchObject({ does: 'hand', 'ordered course': 80 })
+
+  if (how === 'by name') expect(await rights('let out', { who: 'person two' })).toMatchObject({ done: true })
+  else running.later(86_500)
+  await running.pass(1)
+  // It is written down as over, and the next change of it is refused like anything else from outside.
+  expect((await ferry()).written.filter(line => line.action === 'steer')).toMatchObject([{ with: { course: 80 } }])
+  expect((await ferry()).seen.variables).toMatchObject({ does: 'sails', 'ordered course': null })
+  steer(200); expect(await helm.next()).toMatchObject({ done: false, because: 'role' })
+  await running.pass(1)
+  expect((await ferry()).seen.variables).toMatchObject({ does: 'sails', 'ordered course': null })
+  expect(await request(one, BRIDGE, 'take')).toMatchObject({ done: true })
+}, 60_000)

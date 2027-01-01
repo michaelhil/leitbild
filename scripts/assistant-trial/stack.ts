@@ -19,7 +19,9 @@ import type { Said, Told as Conversation } from '../../apps/agents/src/conversat
 import { wayTo } from '../../apps/agents/src/in-a-role/way.ts'
 import { createLettingIn } from '../../apps/leitbild/src/letting-in/letting-in.ts'
 import { makeKeys } from '../../apps/leitbild/src/letting-in/make-keys.ts'
+import { MESSAGES, createPassOn } from '../../apps/leitbild/src/letting-in/pass-on.ts'
 import { CONVERSATIONS, createPassToApp } from '../../apps/leitbild/src/letting-in/pass-to-app.ts'
+import { createWhoComes } from '../../apps/leitbild/src/letting-in/visitor.ts'
 import { type Refused, proofKeys, timeInWords } from '../../packages/scenario/src/index.ts'
 import type { Asks, Card, Part, Requested, Told, Written } from './form.ts'
 import type { Run, State } from './states.ts'
@@ -77,11 +79,16 @@ export const startStack = async ({ deployment, until, tell }: { readonly deploym
     }
 
     // The Host, as much of it as a person needs who asks: it lets in, and it passes what is asked of the assistant on, with a proof.
-    const lettingIn = createLettingIn(keys)
+    const given = { who: createWhoComes({ checking: keys.checking }), signing: keys.signing }, lettingIn = createLettingIn(given), passOn = createPassOn({ ...given, to: messages })
     let pass: ReturnType<typeof createPassToApp> | undefined
     const host = Bun.serve({
-      hostname: HERE, port: 0, idleTimeout: 120,
-      fetch: async (request, server) => (new URL(request.url).pathname === CONVERSATIONS && pass !== undefined ? pass(request, server) : await lettingIn(request) ?? new Response('Not found', { status: 404 })),
+      hostname: HERE, port: 0, idleTimeout: 120, websocket: passOn.websocket,
+      fetch: async (request, server) => {
+        const { pathname } = new URL(request.url)
+        // The assistant reaches the sessions through the Host, as on the site.
+        if (pathname === MESSAGES) return passOn.answers(request, server)
+        return pathname === CONVERSATIONS && pass !== undefined ? pass(request, server) : await lettingIn(request) ?? new Response('Not found', { status: 404 })
+      },
     })
     ends.push(() => host.stop(true))
     const conversations = await conversationsBy(
@@ -92,7 +99,7 @@ export const startStack = async ({ deployment, until, tell }: { readonly deploym
     if (conversations === undefined) throw new Error('the conversations are not switched on')
     const app = Bun.serve({ hostname: HERE, port: 0, idleTimeout: 120, fetch: async request => await conversations.answers(request) ?? new Response('Not found', { status: 404 }) })
     ends.push(() => app.stop(true), () => conversations.stop())
-    pass = createPassToApp({ to: app.url.href, at: CONVERSATIONS, keys })
+    pass = createPassToApp({ to: app.url.href, at: CONVERSATIONS, ...given })
 
     // A person comes, as a browser does: their name and proof are in a cookie.
     const came = await fetch(new URL('/letting-in', host.url), { method: 'POST' }), cookie = came.headers.get('set-cookie')?.split(';')[0]

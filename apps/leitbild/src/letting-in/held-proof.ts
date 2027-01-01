@@ -12,8 +12,9 @@ const DAY = 24 * 60 * 60 * 1000
 export const HOLDS = DAY, COMES_BACK = 30 * DAY
 export type Held = 'page' | 'frame'
 
+/** What the person calls themselves does not stand in it. */
 export const makeHeld = async (agent: Proven, held: Held, now: number, signing: CryptoKey): Promise<{ readonly until: number; readonly proof: string }> => {
-  const said = { ...agent, held }, until = now + HOLDS
+  const { called: _called, ...rest } = agent, said = { ...rest, held }, until = now + HOLDS
   return { until, proof: await makeProof(said, until, signing) }
 }
 
