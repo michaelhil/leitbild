@@ -138,11 +138,13 @@ export const kindsOf = (of: string | undefined, definitions: ReadonlyMap<string,
 
 /** One line of the help: what an end of a lever does, and the controls that do it, each by what is written on it. `held`: for as long as it is held. */
 export type Helps = { readonly lever: string; readonly label: string; readonly does: string; readonly held: boolean; readonly controls: readonly string[]; readonly called: readonly string[] }
+/** In the order of the list of levers, whatever order a definition says its actions in: first how it drives, last what only it has. */
+export const inOrder = (works: readonly Work[]): readonly Work[] => { const at = [...LEVERS.keys()]; return [...works].sort((a, b) => at.indexOf(a.lever) - at.indexOf(b.lever)) }
 /** What can be done with what is in hand, and with which controls of a device. What no control of it reaches is told too, with none. */
 export const helpOf = (hand: InHand, device: Keys, sets: readonly Keys[]): readonly Helps[] => {
   const mine = [device, ...sets], controls = [...new Set(mine.flatMap(({ works }) => Object.keys(works)))].filter(control => isOf(control, device))
   const all = controls.map(control => ({ control, reach: reachOf(control, hand, sets) }))
-  return hand.works.flatMap(work => ([1, 0] as const).flatMap(end => {
+  return inOrder(hand.works).flatMap(work => ([1, 0] as const).flatMap(end => {
     if (end === 0 && (work.ends === undefined || work.ends[0] === work.rest)) return []
     const by = all.flatMap(({ control, reach }) => (reach?.work === work && reach.end === end ? [control] : []))
     return [{ lever: work.lever, label: work.label, does: work.says[end], held: work.held, controls: by, called: by.map(control => calledOf(control, mine)) }]

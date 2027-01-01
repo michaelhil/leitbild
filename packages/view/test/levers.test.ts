@@ -53,7 +53,7 @@ test('one\'s own keys come first, a set for one kind of thing only there, and a 
 
 test('the help says with which key, by the same table', () => {
   const says = (hand: InHand, device: Keys): string[] => helpOf(hand, device, SHIPPED).map(inSentence)
-  expect(says(loader, KEYBOARD)).toEqual(['Hold W: Go: forward', 'Hold S: Go: back', 'Hold A: Turn left', 'Hold D: Turn right', 'Hold I: Raise the arms', 'Hold K: Lower the arms', 'Hold Space: Brake', 'Hold H: Horn', 'Steering lever: left', 'Steering lever: right', 'Press 1: Dig'])
+  expect(says(loader, KEYBOARD)).toEqual(['Hold W: Go: forward', 'Hold S: Go: back', 'Hold A: Turn left', 'Hold D: Turn right', 'Hold Space: Brake', 'Hold I: Raise the arms', 'Hold K: Lower the arms', 'Hold H: Horn', 'Steering lever: left', 'Steering lever: right', 'Press 1: Dig'])
   expect(says(loader, CONTROLLER)).toContain('Hold Right stick up: Raise the arms'); expect(says(loader, CONTROLLER)).toContain('Press A: Dig')
   expect(says(drone, KEYBOARD)).toContain('Hold A or J: Aside')
 })

@@ -139,8 +139,8 @@ test('a train says what its devices say to the driver, in one sentence and with 
 
 test('the train says which lever works what: one that goes back by itself to drive, its own buttons, and the handle only by its last step', () => {
   const train = written.find(({ name }) => name === 'rail/train') as unknown as Definition, hand = { works: worksOf('/train', train.actions), ofs: ['rail/train'] }, shows = train.visuals!['3d']!.shows as Named<string>
-  expect(helpOf(hand, KEYBOARD, SHIPPED).map(inSentence)).toEqual(['Press Backspace: Put the emergency brake on', 'Hold W: Go faster', 'Hold S: Go slower', 'Hold Space: Brake',
-    'Press Q: Press awake', 'Press R: Release the forced brake', 'Press T: Change ends', 'Press H: Sound horn'])
+  expect(helpOf(hand, KEYBOARD, SHIPPED).map(inSentence)).toEqual(['Hold W: Go faster', 'Hold S: Go slower', 'Hold Space: Brake',
+    'Press H: Sound horn', 'Press Q: Press awake', 'Press R: Release the forced brake', 'Press T: Change ends', 'Press Backspace: Put the emergency brake on'])
   expect(pressOf('backspace', hand, SHIPPED)).toEqual({ component: '/train', action: 'set handle', sent: { notch: -6 } })
   const sent = train.actions!['set handle']!.with!.notch!
   expect([sent['one of'], sent.limits]).toEqual([[-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-6, 5]]); expect(sent.means).toContain('emergency brake')

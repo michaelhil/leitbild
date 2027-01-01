@@ -35,7 +35,7 @@ test("a role that may drive the train has its levers in its hands: what goes bac
   const hand = await InHand.open(line, JOINED), train = held(STANDS), feels = (at: Named<number>, now: number) => hand.levers!.feels(at, now); expect(hand.mine).toBe(true);
   // the table of the bar: each lever by its word, with what the definition says it does, and the keys of a train before those of every machine
   const table = hand.levers!.controls, by = (signal: string) => table.find((c) => c.signal === signal)!;
-  expect(table.map((c) => c.signal)).toEqual(["lever own 4", "lever go", "lever brake", "lever own 1", "lever own 2", "lever own 3", "camera-round", "camera-up"]);
+  expect(table.map((c) => c.signal)).toEqual(["lever go", "lever brake", "lever own 1", "lever own 2", "lever own 3", "lever own 4", "camera-round", "camera-up"]);
   expect(by("lever go")).toMatchObject({ from: -1, ends: ["Go slower", "Go faster"] }); expect(by("lever go").by).toEqual([["KeyS", "axis1"], ["KeyW", "-axis1"]]); expect(by("lever brake").by[1]).toContain("Space"); expect(by("lever own 1").by[1]).toContain("KeyQ"); expect(by("camera-up").by[1]).toContain("ArrowUp");
   expect(hand.handle(train)).toMatchObject({ at: -.5, says: "-3", means: MEANS, keys: [] }); expect(hand.handle(held({ ...STANDS, handle: 0 }))).toMatchObject({ at: 0, says: "0" });
   // laid on, moved on and let go is one request; while the brake is held nothing goes

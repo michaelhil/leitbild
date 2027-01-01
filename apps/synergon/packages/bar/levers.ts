@@ -1,7 +1,7 @@
 // Which key and which stick works a lever, for this site's own tables. A table says with a word what a lever does ("go", "lift"), and the one list of the house
 // (packages/view/input) says what a hand finds for that word, on every machine of both sites. So a machine has no keys of its own but those of switches that no
 // other has. It names no machine and no simulation.
-import { codeOf, type InHand, type Keys, LEVERS, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
+import { codeOf, type InHand, inOrder, type Keys, LEVERS, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
 import type { Control, Setting } from "../../shared/simulation.ts";
 import { FIXED } from "./input.ts";
 
@@ -40,7 +40,7 @@ export const PICTURES: Readonly<Record<string, readonly [string, string]>> = { g
 /** What is in hand, as a table of a bar: a lever for each thing that one works, and after them those of the page itself (`more`, the look), with the keys
  *  that are left. Of two things with one word the first has the lever. Whether it goes one way or two, and what its ends do, the definition of the thing says. */
 export function tableOf(hand: InHand, more: readonly Control[] = [], sets: readonly Keys[] = SHIPPED): readonly Control[] {
-  const works = hand.works.filter((w, i) => hand.works.findIndex((x) => x.lever === w.lever) === i), own = more.map((c) => bare(word(c.lever!))), names = namesOf({ works: [...works, ...own], ofs: hand.ofs }, sets);
+  const works = inOrder(hand.works.filter((w, i) => hand.works.findIndex((x) => x.lever === w.lever) === i)), own = more.map((c) => bare(word(c.lever!))), names = namesOf({ works: [...works, ...own], ofs: hand.ofs }, sets);
   const stick = ({ lever, label }: Work) => { const on = [DRIVES, ARMS].find((all) => all.includes(lever)), both = works.filter((w) => on?.includes(w.lever)); return on && { stick: both.length < 2 ? label : on === DRIVES ? "Drive" : both.map((w) => w.label).join(", ") }; };
   return [...works.map((w): Control => ({ signal: signalOf(w.lever), label: w.label, ends: w.says, from: w.ends && w.ends[0] !== w.rest ? -1 : 0, by: names.get(w)!, simple: true, ...(PICTURES[w.lever] ? { glyphs: PICTURES[w.lever]! } : {}), ...stick(w) })),
     ...more.map((c, i): Control => { const [first, last] = names.get(own[i]!)!; return { ...c, by: c.lever!.startsWith("-") ? [last, first] : [first, last] }; })];
