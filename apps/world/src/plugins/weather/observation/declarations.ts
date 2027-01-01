@@ -6,9 +6,9 @@ import { recordingSeriesIdFor, type OperationalObject, type SceneRecordingSelect
 import { defineObservationCapability, observationShapes, type ObservationDeclaration } from '../../../core/observation/capabilities.ts'
 import type { Observable } from '../../../core/observation/model.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
-import { weatherLevelPriority, weatherSeverityLadder } from '../conditions.ts'
-import { precipitationTypeSchema, weatherPluginDataSchema, type WeatherPluginData } from '../model.ts'
-import { weatherQuantities, weatherRecordingProfiles } from '../quantities.ts'
+import { weatherLevelPriority, weatherSeverityLadder } from '../../../engines/weather/laws/conditions.ts'
+import { precipitationTypeSchema, weatherPluginDataSchema, type WeatherPluginData } from '../../../engines/weather/laws/model.ts'
+import { weatherQuantities, weatherRecordingProfiles } from '../../../engines/weather/laws/quantities.ts'
 
 export type WeatherObjects = ReadonlyMap<string, OperationalObject>
 

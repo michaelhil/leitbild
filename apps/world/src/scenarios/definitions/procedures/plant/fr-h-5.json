@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-H.5 Response to Steam Generator Low Level" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify low level",
         "does": [
-          "SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR; identify which SG(s) below low setpoint AND trending down; AFW alignment AFW-A-CV / AFW-B-CV / AFW-C-CV / AFW-D-CV to affected SG"
+          "Check: SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR; identify which SG(s) below low setpoint AND trending down; AFW alignment AFW-A-CV / AFW-B-CV / AFW-C-CV / AFW-D-CV to affected SG"
         ],
         "cautions": [
           "A single SG transient during post-trip equalization is not FR-H.5 entry; criterion is sustained low level with downward trend, no obvious overfeed elsewhere"
@@ -112,7 +112,7 @@
       "parameters": {
         "number": 3,
         "label": "Monitor",
-        "does": ["SG level SG-A-LVL-NR (or affected SG) trend, AFW flow indication, CST CST-LVL level"],
+        "does": ["Check: SG level SG-A-LVL-NR (or affected SG) trend, AFW flow indication, CST CST-LVL level"],
         "cautions": ["Time: Re-evaluate every 5 minutes until level is stable above the low setpoint for ≥15 min"],
         "reads": {
           "list": [

@@ -3,9 +3,9 @@
 // connection points the boundaries a scene connection joins. Bindings read the declared signals. No geometry.
 import { defineObservationCapability, observationShapes } from '../../../core/observation/capabilities.ts'
 import type { TopologyGraph } from '../../../core/observation/topology.ts'
-import { gridModelAttribution } from '../model.ts'
+import { gridModelAttribution } from '../../../engines/grid/laws/model.ts'
 import { gridFor, type GridRuntimes } from '../queries/common.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
 import { gridElement, gridElementName, gridSignalId } from './declarations.ts'
 
 type Node = TopologyGraph['nodes'][number]

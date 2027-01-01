@@ -27,6 +27,8 @@ const WHY: Readonly<Record<string, string>> = {
   'GoBack.svelte: to': 'the times come from a Set', 'LargePanels.svelte: one': 'our own places', 'Legend.svelte: `${sign} ${colour} ${says}`': 'eachOnce gives each once',
   'Roles.svelte: who': 'an agent has a role once', 'SessionPage.svelte: sentence': 'they come from a Set', 'SessionPage.svelte: lot.code': 'the lots are kept in a Map',
   'Speed.svelte: each': 'the speeds come from a Set',
+  'AllLimits.svelte: title': 'our own words, each once', 'AllOfYours.svelte: under': 'each that was ticked is asked for once', 'WhoIsIn.svelte: each.may': 'our own words and names of roles',
+  'YourBin.svelte: one.under': 'the server tells all numbers of a name as one', 'YourList.svelte: value': 'our own words, each once', 'YourList.svelte: one.under': 'the server tells all numbers of a name as one',
   'Report.svelte: `${medium.format} ${medium.url}`': 'mediaOf keeps them in a Map by it',
 }
 /** The heads of the lists in the text of a page, as "{#each … as one (one.name)}". */

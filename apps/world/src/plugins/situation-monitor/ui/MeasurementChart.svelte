@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { SceneId } from '../../../core/model/index.ts'
   import { recordsPageSchema } from '../capabilities.ts'
-  import type { ExternalRecord } from '../model.ts'
+  import type { ExternalRecord } from '../../../engines/monitor/laws/model.ts'
   import { invokeSituation } from './client.ts'
   const { sceneId, sourceId, subjectId, dataRevision }: { sceneId: SceneId; sourceId: string; subjectId: string; dataRevision: number } = $props()
   let records = $state<ExternalRecord[]>([]), error = $state(''), selected = $state(''), limited = $state(false)

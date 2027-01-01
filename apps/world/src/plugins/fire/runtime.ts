@@ -10,13 +10,13 @@ import { geoPointFromLonLat, nowIso, type AdapterId, type IsoTimestamp, type Obj
 import { defaultSceneRuntimePolicy } from '../../core/scenes/runtime-persistence-policy.ts'
 import type { PluginRuntimeAdapter, PluginRuntimeEvent, PluginRuntimeEventHandler } from '../../simulation/protocol.ts'
 import { createRuntimeStateWriter } from '../../simulation/runtime-state-writer.ts'
-import { FIRE_IGNITE, fireCapabilities, igniteSchema } from './capabilities.ts'
-import { lighted, reported, stepped, withoutUnit, withUnit, type Heard } from './fires.ts'
-import { isOver } from './law/burning.ts'
-import { fireDataSchema, fireObjectId, firePluginId, fireRuntimeId, fireStateSchema, type BurningFire, type FireData, type FireState } from './model.ts'
+import { FIRE_IGNITE, fireCapabilities, igniteSchema } from '../../engines/fire/laws/capabilities.ts'
+import { lighted, reported, stepped, withoutUnit, withUnit, type Heard } from '../../engines/fire/laws/fires.ts'
+import { isOver } from '../../engines/fire/laws/law/burning.ts'
+import { fireDataSchema, fireObjectId, firePluginId, fireRuntimeId, fireStateSchema, type BurningFire, type FireData, type FireState } from '../../engines/fire/laws/model.ts'
 import { createRecorder } from './recording.ts'
-import { saysOver } from './report.ts'
-import { isCall, unitOf, type HeardUnit } from './units.ts'
+import { saysOver } from '../../engines/fire/laws/report.ts'
+import { isCall, unitOf, type HeardUnit } from '../../engines/fire/laws/units.ts'
 
 /** ms: how often it looks at the scene's clock, and how long one round of steps may take before the server goes on. */
 const LOOK_MS = 100, ROUND_MS = 25

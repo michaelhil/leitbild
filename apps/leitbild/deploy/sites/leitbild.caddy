@@ -1,4 +1,4 @@
-leitbild.app, leitbild.ai {
+leitbild.ai, leitbild.app {
 	encode zstd gzip
 
 	header {
@@ -7,6 +7,17 @@ leitbild.app, leitbild.ai {
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+
+	# One browser is one person at each address, so a page opened at the former address
+	# leads to the one of today, with its path and query; the browser itself keeps what stands
+	# after "#". Only a page that a browser opens in a window says "document": programs,
+	# sockets and frames of other sites go on at both. 302: nothing remembers it.
+	@formerAddress {
+		host leitbild.app
+		method GET HEAD
+		header Sec-Fetch-Dest document
+	}
+	redir @formerAddress https://leitbild.ai{uri} 302
 
 	# World sets its own frame-ancestors on every page it serves: a session's
 	# page may be framed by the sites World lists. World also answers the scene

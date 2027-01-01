@@ -7,10 +7,10 @@ import { z } from 'zod'
 import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
 import { commandsOf, thingSchema } from '../../core/scenes/words.ts'
 import { fieldworkCapabilities, fieldworkCommandIds } from './capabilities.ts'
-import { fieldworkConfigShapeSchema, groupSchema, loadClassSchema, taskTemplateSchema, unitTypeSchema } from './config-schema.ts'
-import { fieldworkPluginId } from './ids.ts'
+import { fieldworkConfigShapeSchema, groupSchema, loadClassSchema, taskTemplateSchema, unitTypeSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { fieldworkPluginId } from '../../engines/dispatch/laws/ids.ts'
 import { taskItemSchema, unitItemSchema } from './scene.ts'
-import { capabilityFaults } from './unit-capabilities.ts'
+import { capabilityFaults } from '../../engines/dispatch/laws/unit-capabilities.ts'
 
 /** The roles of its things: a unit (the dispatch library's base), a call, a group, which a person may play, and a kind of
  *  load. */

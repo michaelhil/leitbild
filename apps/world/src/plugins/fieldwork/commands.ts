@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import type { CommandId, SceneRole } from '../../core/model/index.ts'
 import { commandInputSchemas, fieldworkCommandIds, type CommandInput, type FieldworkCommandId } from './capabilities.ts'
-import { notInPicture, refused, type Refused } from './engine/intent-support.ts'
-import type { EngineActor, Intent } from './engine/intents.ts'
-import type { EngineState } from './engine/model.ts'
-import type { StepTarget } from './steps.ts'
-import { actorFor, controllerOnly, inPicture, taskAuthority, unitAuthority, type FieldworkViewer } from './viewer.ts'
+import { notInPicture, refused, type Refused } from '../../engines/dispatch/laws/engine/intent-support.ts'
+import type { EngineActor, Intent } from '../../engines/dispatch/laws/engine/intents.ts'
+import type { EngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import type { StepTarget } from '../../engines/dispatch/laws/steps.ts'
+import { actorFor, controllerOnly, inPicture, taskAuthority, unitAuthority, type FieldworkViewer } from '../../engines/dispatch/laws/viewer.ts'
 
 /**
  * A command as the engine runs it: the intent and the actor. Who may ask is

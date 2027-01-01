@@ -8,9 +8,9 @@
 //   numbers.json                          the last number of each name, so that no number is given twice
 
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
+import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, inOneText, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
 import { decimalsWrong } from '../views/display/decimals.ts'
 
 /** The port, and what whoever holds sessions needs beside it. */
@@ -23,6 +23,16 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   writtenAt(name: string): Promise<number>
   /** What sessions kept of themselves and has to go, so that all of it together has at most so many bytes: the oldest first. */
   above(bytes: number): readonly string[]
+  /** The names, with numbers, of what an agent took away under this name and is held yet: what lies in its bin. */
+  inBin(under: string): readonly string[]
+  /** Brings these back from the bin, each under the number it had. One that was written under the name since stays the newest. */
+  bringBack(names: readonly string[]): Promise<void>
+  /** The bytes these have on the disk, each named with its number, and when the last of them was written or taken away. With a session goes all that it kept. */
+  sizeOf(names: readonly string[]): Promise<{ readonly bytes: number; readonly at: number }>
+  /** The bytes of the file of this one alone. None: it is not there. */
+  bytesOf(name: string): Promise<number>
+  /** A session at rest counts as written at this time, in milliseconds since 1970. */
+  touch(name: string, at: number): Promise<void>
   /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
   clear(seconds: number): Promise<void>
 }
@@ -49,7 +59,7 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
     const fault = (why: string): void => void faults.push(`${file}: ${why}`)
     try {
       const raw = await readFile(file, 'utf8'), read = checkDefinition(path.endsWith('.toml') ? Bun.TOML.parse(raw) : JSON.parse(raw)), name = read.data?.name
-      if (name === undefined) read.faults!.forEach(one => fault(`${one.in}: ${one.why}`))
+      if (name === undefined) fault(inOneText(read.faults!, `\n  ${file}: `))
       else if (`/${name}`.endsWith(`/${lies}`) && byPeople(name) && !all.has(name)) all.set(name, read.data!), files.set(name, file)
       else fault(!byPeople(name) ? 'a file that people write says no "kept", and lies under no "session" and no "agent"' : all.has(name) ? `the definition ${name} is written in two files` : `it says it is ${name}, and lies at ${lies}`)
     } catch (failure) { fault(failure instanceof Error ? failure.message : String(failure)) }
@@ -61,8 +71,9 @@ export const writtenByPeople = async (folders: readonly string[]): Promise<Map<s
 }
 
 /** The store over the data folder of a server and the folders in which people's definitions lie. `tell`: what whoever runs the server should read. A file
- *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. */
-export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}): Promise<DefinitionsHeld> => {
+ *  of what was kept that this release cannot read holds up nothing else: it is told once, and it is not changed, moved or taken away for that. So it is with one of more
+ *  bytes than `most`: reading it takes several times as much memory, and the server reads all of them when it starts. */
+export const definitionsOnDisk = async (data: string, folders: readonly string[], tell: (words: string) => void = () => {}, most = Infinity): Promise<DefinitionsHeld> => {
   const people = await writtenByPeople(folders), numbersFile = join(data, 'numbers.json')
   const last = new Map(Object.entries(JSON.parse(await readFile(numbersFile, 'utf8').catch(ifThere) ?? '{}') as Named<Last>))
   /** The numbers of each name kept that are there, lowest first; and what is held, by name and number. */
@@ -113,18 +124,20 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   let isPaused = false
   const readFrom = async (where: Where, full: string): Promise<Definition> => {
     const file = fileOf(where, full)
-    let why: string
+    let why: string, large: string | undefined
     try {
+      const { size } = await stat(file)
+      if (size > most) throw new Error(large = `is too large to be read: it has ${size} bytes, and this server reads at most ${most}`)
       const checked = checkDefinition(JSON.parse(await readFile(file, 'utf8')))
       if (checked.faults === undefined) return checked.data
-      why = checked.faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')
+      why = inOneText(checked.faults)
     } catch (failure) {
       // Too many files open at once is no fault of this one, and is over in a moment.
       if (['EMFILE', 'ENFILE'].includes((failure as NodeJS.ErrnoException).code ?? '')) throw failure
       why = failure instanceof Error ? failure.message : String(failure)
     }
     if (!toldOf.has(file)) toldOf.add(file), tell(`${file} cannot be read, and is left as it is: ${why.slice(0, 500).replaceAll(/\p{Cc}+/gu, ' ')}`)
-    throw new CannotRead(full)
+    throw new CannotRead(full, large)
   }
   const read = async (name: string): Promise<Definition | undefined> => {
     const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
@@ -150,6 +163,9 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
   // Whatever writes comes after what was written before it: two that are written at once get two numbers.
   let before: Promise<unknown> = Promise.resolve()
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => { const mine = before.then(does); before = mine.catch(() => {}); return mine }
+
+  // One that lies in both places was being moved when a server ended: it is there, and not in the bin.
+  const inBin: DefinitionsHeld['inBin'] = under => [...held].filter(full => full.startsWith(`${under}/`) && full.startsWith('agent/') && !isNow(readDefinitionName(full)!.name, readDefinitionName(full)!.number!)).sort(inOrder)
 
   /** The last number that was given to a name kept, whether or not it is there still. */
   const given = (name: string): number => Math.max(last.get(name)?.number ?? 0, kept.get(name)?.at(-1) ?? 0)
@@ -196,6 +212,29 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       // Only the whole session takes along what it kept for itself (80): one of its rests, by its number, does not.
       if (isSession(name) && asked.number === undefined) await rm(join(data, 'definitions', asked.name), { recursive: true, force: true })
     }),
+    inBin,
+    bringBack: which => inTurn(async () => {
+      for (const full of which.filter(one => inBin(dirname(one)).includes(one))) {
+        const { name, number } = readDefinitionName(full)!
+        await put(fileOf('definitions', full), await readFrom('held', full))
+        kept.set(name, [...kept.get(name) ?? [], number!].sort((a, b) => a - b))
+        held.delete(full)
+        await rm(fileOf('held', full), { force: true })
+      }
+    }),
+    sizeOf: async which => {
+      const files = await Promise.all(which.map(async full => {
+        const { name, number } = readDefinitionName(full)!, own = fileOf(isNow(name, number!) ? 'definitions' : 'held', full)
+        if (!isSession(name)) return [own]
+        const folder = join(data, 'definitions', name), inside = await readdir(folder, { recursive: true }).catch(ifThere) ?? []
+        return [own, ...inside.filter(file => file.endsWith('.json')).map(file => join(folder, file))]
+      }))
+      // One may be gone since its name was read: a session lets go of what it kept while it runs.
+      const all = (await Promise.all(files.flat().map(file => stat(file).catch(ifThere)))).filter(one => one !== undefined)
+      return { bytes: all.reduce((sum, one) => sum + one.size, 0), at: Math.max(0, ...all.map(one => one.mtimeMs)) }
+    },
+    bytesOf: async name => { const number = numberNow(name); return number === undefined ? 0 : stat(fileOf('definitions', `${name}#${number}`)).then(({ size }) => size, () => 0) },
+    touch: (name, at) => inTurn(() => utimes(fileOf('definitions', `${name}#${numberNow(name)}`), new Date(at), new Date(at))),
     find: name => {
       const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name))
       return asked !== undefined && number !== undefined && isNow(asked.name, number) ? `${asked.name}#${number}` : undefined
@@ -216,6 +255,9 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
         for (const name of names) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
       }
       if (held.size > 0) for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
+      const isOver = async (full: string): Promise<boolean> => Date.now() - (await stat(fileOf('held', full))).mtimeMs >= seconds * 1000
+      // What lies in the bin comes back with all it is of and contains: that is held for as long as it lies there.
+      for (const full of [...held]) if (full.startsWith('agent/') && !named.has(full) && !await isOver(full)) named.add(full), await follow('held', full)
       // What one that cannot be read names is not known: until it is read again, or is gone, nothing that is held is cleared away.
       if (!isAllRead) {
         if (!isPaused) tell('nothing that was taken away or changed is cleared away for now: a kept file cannot be read, and what it needs is not known. Its name is in this log.')
@@ -224,10 +266,9 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       }
       isPaused = false
       for (const full of [...held]) {
-        const file = fileOf('held', full)
-        if (named.has(full) || Date.now() - (await stat(file)).mtimeMs < seconds * 1000) continue
+        if (named.has(full) || !await isOver(full)) continue
         held.delete(full)
-        await rm(file, { force: true })
+        await rm(fileOf('held', full), { force: true })
       }
     }),
   }

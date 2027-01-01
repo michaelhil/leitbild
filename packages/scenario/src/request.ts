@@ -7,10 +7,10 @@ import { type Requested, isRefusal } from './engine.ts'
 import { byName, call, carriesAll, carryLater, end, give, gone, letStand, readFor, round, running, started } from './engines.ts'
 import { type Answer, type At, type Done, type Line, type Refused, type Use, checkAtSent } from './form.ts'
 import type { RequestSent } from './given.ts'
-import { type CarriedOut, type Inside, comes, letsOthers } from './inside.ts'
-import { kept, newerStands } from './keep.ts'
+import { type CarriedOut, type Inside, comes, letsOthers, whenLeft } from './inside.ts'
+import { kept, newerStands, shownNow } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
-import { addLine, lastLine } from './lines.ts'
+import { addLine, keptOfRefused, lastLine } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
 import type { Keep, Leave, TakeIn } from './messages.ts'
 import { isIn, readAgent, scenarioOf } from './names.ts'
@@ -20,7 +20,7 @@ import { type Rights, fullNames, seenNames } from './rights.ts'
 import { fitting, namesWrong, setOne, startedAgain } from './set.ts'
 import { setSince } from './since.ts'
 import { inWords } from './told.ts'
-import { goneTo, leave, take, takeIn, takeOut } from './take.ts'
+import { goneTo, isInCharge, leave, letGoByRights, notByRight, take, takeIn, takeOut } from './take.ts'
 import { timeInWords } from './text.ts'
 import { pointFrom } from './where.ts'
 import { sortOf, withIs } from './spec.ts'
@@ -32,8 +32,8 @@ export type Request = Omit<RequestSent, 'open'>
 
 /** `over`: what a `set` of "/" went back over, and up to which line. */
 type Carried = CarriedOut & { readonly over?: Over & { readonly till: number } }
-const isSame = (line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
-  && same(line.with ?? {}, sent.with ?? {}) && line.tried === sent.tried
+const isSame = (on: Inside, line: Line, sent: Request): boolean => line.from === sent.from && line.component === sent.component && line.action === sent.action
+  && (same(line.with ?? {}, sent.with ?? {}) || line.answer?.done === false && same(line.with, keptOfRefused(on, sent.with))) && line.tried === sent.tried
 
 /** Carries out one request, and writes it down with its answer. A request with a name is carried out once (104). */
 export const carry = async (on: Inside, who: Who, sent: Request, isEngine = false): Promise<Answer> => {
@@ -41,12 +41,14 @@ export const carry = async (on: Inside, who: Who, sent: Request, isEngine = fals
   if (sent.once !== undefined) {
     const line = lastLine(on.lines, line => line.once === sent.once && line.by === who.agent)
     if (line !== undefined || on.openRequests.has(keyOf(who.agent, sent.once)))
-      return line !== undefined && isSame(line, sent) ? { ...line.answer!, n: line.n, time: line.answer!.time ?? line.time }
+      return line !== undefined && isSame(on, line, sent) ? { ...line.answer!, n: line.n, time: line.answer!.time ?? line.time }
       : no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   }
-  const over = sent.action === 'end' ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on)
+  const isEnd = sent.action === 'end' && isInCharge(on, who.agent), over = isEnd ? undefined : (isEngine ? undefined : tooMany(on, who.agent)) ?? tooManyLines(on, sent.action)
   if (over !== undefined) return over
-  const time = on.time, done = await carried(on, who, sent)
+  const time = on.time, isFull = tooManyLines(on) !== undefined, done = await carried(on, who, sent)
+  // Past the limit only what was done is written down: else somebody with no role fills with refusals what is left for keeping and leaving.
+  if (isFull && (!done.answer.done || sent.tried === true)) return done.answer
   const line = addLine(on, who.agent, sent, done, time)
   if (done.over !== undefined) on.undone = wentOver(done.over, on.lines, done.over.till, line.n)
   // What engines requested because of an engine's request waits its turn with the rest: whoever carries those out counts them all, also in a
@@ -92,10 +94,10 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
     const { who: other } = (sent.with ?? {}) as Leave
     return only((found && notSeen(on, found.rights, name)) ?? leave(on, who.agent, name, tried, other, sent.from, found?.rights.changes(name)))
   }
-  // End is requested from a role that may change "/", or with no role by whoever started the session (81).
-  if (action === 'end') return only(name === '/' && (found === undefined ? who.agent === on.startedBy : found.rights.changes('/'))
-    ? { done: true, told: `The session ${on.name} can be ended.` }
-    : no('role', 'A session is ended by the request end of "/", from a role that may change "/", or with no role by whoever started it.', TELL))
+  // A person who is in charge ends it (81), from whatever role or none. No AI does: it cannot be undone.
+  if (action === 'end' && name !== '/') return only(no('role', 'A session is ended by the request end of "/", and nothing else is ended.', 'Send it with "/" as the component.'))
+  if (action === 'end') return only(isInCharge(on, who.agent) ? { done: true, told: `The session ${on.name} can be ended.` }
+    : no('role', 'Only a person who is in charge can end this session.', 'Tell them.'))
   if (found === undefined) return only(no('message', `"${action}" is requested from a role.`, 'Say "from" too.'))
   const { rights, role } = found, not = notSeen(on, rights, name)
   if (not !== undefined) return only(not)
@@ -106,6 +108,8 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
   if (!rights.changes(name)) return only(mayNot(rights.role, 'change', name))
   const since = setSince(on, who.agent, role, rights.sees, sent)
   if (since !== undefined) return only(since)
+  if (action === 'keep' && (sent.with as unknown as Keep).for !== undefined && readAgent(who.agent)?.is === 'ai') return only(no('role', 'An AI opens nothing to others.',
+    'Keep it with no "for": the person you come for opens it.'))
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
@@ -114,7 +118,7 @@ const carried = async (on: Inside, who: Who, sent: Request): Promise<Carried> =>
       'Leave that to whoever leads: an agent with a role that may change "/" requests it.'))
     let over: Carried['over']
     const answer = await changed(doing, name, tried, () => setOne(doing, on.copy.get(name)!, sent.with as Use),
-      name === '/' && of !== undefined ? () => { startedAgain(on, of, till); over = { ...doing.over!, till: on.count } } : undefined)
+      name === '/' && of !== undefined ? () => { startedAgain(on, of, till); letGoByRights(on); over = { ...doing.over!, till: on.count } } : undefined)
     return tidy<Carried>({ answer, over })
   }
   if (action === 'take out') return only(await changed(doing, name, tried, () => takeOut(doing, on.copy.get(name)!)))
@@ -128,13 +132,35 @@ const keepsOut = async ({ on, out }: Doing): Promise<Refused | undefined> => {
   try { for (const one of out) await on.given.definitions.write(one) } catch { return no('server', 'What is taken out could not be kept, and so it stays.', 'Send it again in a while.') }
   return undefined
 }
+/** The roles each person has and how soon they are let go of one, for a change that an AI requests: it puts nobody out but the person it comes for. */
+const rolesOfOthers = ({ on, who }: Doing): ReadonlyMap<string, { readonly many: number; readonly after: number }> => {
+  const all = new Map<string, { readonly many: number; readonly after: number }>()
+  if (readAgent(who.agent)?.is === 'ai') for (const name of nearIn(on.copy).roles) {
+    const here = on.copy.get(name)!, role = here.role!
+    // In another scenario a right to a role counts no more: whoever has it by that alone would lose it.
+    for (const agent of role['taken by']) if (readAgent(agent)?.is === 'person' && agent !== `person ${who.keeps}` && notByRight(on, here, agent) === undefined) {
+      const { many, after } = all.get(agent) ?? { many: 0, after: Infinity }
+      all.set(agent, { many: many + 1, after: Math.min(after, role['when left']?.after ?? Infinity) })
+    }
+  }
+  return all
+}
+/** Why a change is not this agent's to make: it would put another person out, or have the session end by itself, which only whoever is in charge may. */
+const putsOut = (doing: Doing, had: ReturnType<typeof rolesOfOthers>, was: ReturnType<typeof whenLeft>): Refused | undefined => {
+  const { on, who } = doing, has = rolesOfOthers(doing), now = whenLeft(on)
+  const out = [...had].find(([agent, { many, after }]) => { const its = has.get(agent); return its === undefined || its.many < many || its.after < after })
+  if (out !== undefined) return no('role', `${out[0]} would lose a role or be let go sooner, and an AI lets nobody else go.`, TELL)
+  return now.it === 'ends' && (was.it !== 'ends' || now.after < was.after) && readAgent(who.agent)?.is !== 'engine' && !isInCharge(on, who.agent)
+    ? no('role', 'The session would end by itself when it is left, and only a person who is in charge of it ends it.', TELL) : undefined
+}
 /** Makes a change and says what is now so and what was (97), and what else it changed (99). */
 const changed = async (doing: Doing, name: string, tried: boolean, does: () => Promise<Refused | Did>,
   settled?: () => void): Promise<Answer> => {
   const { on, rights } = doing
   let did: Did | undefined, date: string | undefined
+  const had = rolesOfOthers(doing), left = whenLeft(on)
   const logs = nearIn(on.copy).engines
-  const made: Refused | Changed = await change(doing, tried, async () => { const x = await does(); if (isRefused(x)) return x; did = x, date = on.says.date; return tried ? undefined : keepsOut(doing) },
+  const made: Refused | Changed = await change(doing, tried, async () => { const x = await does(); if (isRefused(x)) return x; const not = putsOut(doing, had, left); if (not !== undefined) return not; did = x, date = on.says.date; return tried ? undefined : keepsOut(doing) },
     // A log that went takes its lines along.
     () => { settled?.(); for (const log of logs) if (on.copy.get(log)?.engine === undefined) on.logs.drop(log) })
   if (isRefused(made)) { if (!tried) for (const { name } of doing.out) await on.given.definitions.takeAway(name); return made }
@@ -159,12 +185,13 @@ const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; reado
     'Try again, or take the engine out.')
   if ('done' in made) return made
   const root = on.copy.get(name)!, lost = name !== '/' && (root.link !== undefined || root.connected.length > 0)
-    ? ' Its own link and connections are not kept: a definition has none.' : ''
-  if (tried) return { done: true, told: `It would be kept as ${sent.as}.${lost}` }
+    ? ' Its own link and connections are not kept: a definition has none.' : '', shown = await shownNow(on, name, sent),
+    more = `${lost}${shown.length === 0 ? '' : ` Whoever it is for sees what is in it of ${shown.join(', ')}, too, which was kept for fewer.`}`
+  if (tried) return { done: true, told: `It would be kept as ${sent.as}.${more}` }
   // Another may have kept under this name while this was made: it is looked at once more where the number is given.
   const full = await on.given.definitions.writeAfter(made, sent['begun from'])
   if (typeof full !== 'string') return newerStands(sent, full)
-  return { done: true, told: `Kept as ${full}.${lost}`, seen: [{ name: full, means: sent.means }] }
+  return { done: true, told: `Kept as ${full}.${more}`, seen: [{ name: full, means: sent.means }] }
 }
 
 const isWhere = (x: Data | undefined): x is Data & At => checkAtSent(x).faults === undefined
@@ -243,12 +270,13 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     return no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   if (open === undefined && (sent.tried || on.lines.some(line => line.once === sent.once && line.by === who.agent))) return carry(on, who, request)
   comes(on, sent.from, who.agent)
-  const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on) : undefined
+  const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on, sent.action) : undefined
   if (over !== undefined) return over
   const last = !sent.open && open !== undefined && same(open.sent.with ?? {}, sent.with ?? {})
   if (!last) {
     const done = await carried(on, who, request)
     if (open === undefined && (!done.answer.done || until?.aborted)) {
+      if (!done.answer.done && tooManyLines(on) !== undefined) return done.answer
       const { carriedBy: _by, ...how } = done, line = addLine(on, who.agent, latest, how)
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
     }

@@ -37,7 +37,7 @@ const host = (lettingIn: SwitchedOn | undefined): string => {
 }
 afterAll(async () => { for (const server of [...hosts, behind]) await server.stop(true); store.close(); await rm(folder, { recursive: true, force: true }) })
 const asked = async (url: string, more: RequestInit = {}): Promise<[number, string]> => { const back = await fetch(url, more); return [back.status, await back.text()] }
-const NEW = ['/letting-in', '/letting-in/ai', '/messages', '/ais', '/conversations', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
+const NEW = ['/letting-in', '/letting-in/ai', '/letting-in/limits', '/messages', '/ais', '/conversations', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
 
 test('without its key or the server of the sessions nothing is switched on, and a key that is none is an error', async () => {
   for (const env of [{}, { LETTING_IN_SIGNING_KEY: signing }, { SESSION_SERVER: at, AIS_SERVER: at }]) expect(await switchedOnBy(env)).toBeUndefined()

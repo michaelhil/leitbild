@@ -3,7 +3,7 @@
 import { priorityLevels, refObjectId } from '../../../core/model/alerts.ts'
 import { defineObservationCapability, observationShapes } from '../../../core/observation/capabilities.ts'
 import type { Observation } from '../../../core/observation/model.ts'
-import { weatherQuantities } from '../quantities.ts'
+import { weatherQuantities } from '../../../engines/weather/laws/quantities.ts'
 import { weatherObjectData, type WeatherObjects } from './declarations.ts'
 
 /** The values after the advised ones, by their declared lead rank. */

@@ -9,9 +9,9 @@ import {
 } from '../../core/spatial/index.ts'
 import { geoPointFromLonLat, type GeoJsonPolygon } from '../../core/model/index.ts'
 import type { PluginMapFeature } from '../../core/plugins/protocol.ts'
-import { frameAt, weatherInfluenceEllipsePolygon } from './influence.ts'
-import { sampleWeather, type WeatherField } from './cell-field.ts'
-import { weatherPresentationSeverityForState } from './conditions.ts'
+import { frameAt, weatherInfluenceEllipsePolygon } from '../../engines/weather/laws/influence.ts'
+import { sampleWeather, type WeatherField } from '../../engines/weather/laws/cell-field.ts'
+import { weatherPresentationSeverityForState } from '../../engines/weather/laws/conditions.ts'
 
 // One weather colour; a cell's severity is its fill strength (magnitude), never an alert hue (plan v3.1 §2.7).
 const weatherColor = '#4669ff'

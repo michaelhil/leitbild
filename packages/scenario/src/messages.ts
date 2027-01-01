@@ -3,15 +3,24 @@
 
 import { type Check, type Checked, type Data, type Fault, type Named, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
   whole, wrong, yes } from './data.ts'
-import { NAMES, type Use, allNoneOrSeconds, forAgents, use, useAsSent } from './form.ts'
-import { SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isSessionAction,
+import { NAMES, type Use, allNoneOrSeconds, forAgents, useAsSent, useSent } from './form.ts'
+import { EVERYBODY, type LetIn, MAY } from './may.ts'
+import { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isPart, isRightsAction, isSessionAction,
   part } from './names.ts'
 
-export type LookAtDefinitionsMessage = { readonly do: 'look at definitions'; readonly name?: string; readonly word?: string; readonly after?: string }
+export type LookAtDefinitionsMessage = {
+  readonly do: 'look at definitions'; readonly name?: string; readonly word?: string; readonly after?: string
+  /** The session through which it is looked for: whoever may come into it sees what it is made of, also what was kept for others. */
+  readonly session?: string
+}
 export type StartMessage = { readonly do: 'start'; readonly scenario: string }
 export type LookMessage = {
   readonly do: 'look'; readonly session?: string; readonly from?: string; readonly component?: string; readonly word?: string
   readonly since?: number; readonly undone?: true; readonly as?: 'text'; readonly open?: true; readonly after?: string
+  /** Who may come into what lies under a name: a session. Said together, and with nothing else: whoever holds the sessions answers it. */
+  readonly name?: string; readonly rights?: true
+  /** All that is the agent's own, its bin, or the limits. Said with "after" and nothing else: whoever holds the sessions answers it. */
+  readonly all?: (typeof ALL)[number]
 }
 export type RequestMessage = {
   readonly do: 'request'; readonly session: string; readonly from?: string; readonly component: string; readonly action: string
@@ -19,9 +28,12 @@ export type RequestMessage = {
   /** It takes a change back (98): the number of that change's line. Where a later line has set the same, it is refused. */
   readonly reverses?: number
 }
-/** A request of a definition under the agent's own name, and not of a session: the agent takes it away (88). */
-export type TakeAwayMessage = { readonly do: 'request'; readonly name: string; readonly action: 'take out' }
-export type Message = LookAtDefinitionsMessage | StartMessage | LookMessage | RequestMessage | TakeAwayMessage
+/** A request of what lies under a name, `session/` and its name or `agent/` and what the agent kept, and of nothing in a session (88). `take out`: into the bin, from
+ *  where `bring back` brings it for as long as the limits say. `end`: a session that lies there is gone for good. The others say who may come into a session.
+ *  `tried`: only told what would be so. */
+export type NameMessage<Action extends BinAction | RightsAction = BinAction | RightsAction> =
+  { readonly do: 'request'; readonly name: string; readonly action: Action; readonly with?: Named<Data>; readonly tried?: true }
+export type Message = LookAtDefinitionsMessage | StartMessage | LookMessage | RequestMessage | NameMessage
 
 /** Sent with `keep`: the name to keep under, what it means, and of "/" how much of what was written down goes along (72). */
 export type Keep = {
@@ -34,6 +46,9 @@ export type Keep = {
 /** Sent with `take in`: a name, and a use; or a name, and a component of this session, which enters as it is (77). */
 export type TakeIn = Use & { readonly name: string; readonly component?: string }
 export type Leave = { readonly who?: string }
+/** Sent with `let out`: whose right goes, as the rights say it. `stay`: of a link, those who came in by it stay. */
+export type LetOut = { readonly who: string; readonly stay?: true }
+export type GoIn = { readonly link: string }
 
 const keep = shape<Keep>({ as: definitionNameWithNoNumber, means: text, written: allNoneOrSeconds, for: forAgents, 'begun from': whole }, ['as', 'means'],
   (read, here, faults) => {
@@ -48,20 +63,39 @@ const takeIn = shape<TakeIn>({ ...useAsSent, name: part, component: fullComponen
     wrong(faults, here, 'take in is sent "of", a definition, or "component", a component of this session: not both and not neither')
 })
 const leave = shape<Leave>({ who: agent })
+const isPerson = (x: string): boolean => x.startsWith('person ') && isPart(x.slice('person '.length))
+const whoSent = (...more: readonly string[]): Check<string> => held(x => typeof x === 'string' && (x === EVERYBODY || isPerson(x) || more.some(one => (one.endsWith(' ') ? x.startsWith(one) : x === one))), 'is neither "everybody", nor "person" and a name, nor a link', EVERYBODY)
+const realTime = held(x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x) && !Number.isNaN(Date.parse(x)), 'is not a real time in UTC, as 2026-12-31T14:30:00Z', '')
+const letIn = shape<LetIn>({ who: whoSent('link', 'link '), may: either(x => typeof x === 'string' && x.startsWith('/'), fullComponentName, oneOf(...MAY)), from: realTime, until: realTime,
+  many: held(x => Number.isInteger(x) && (x as number) > 0, 'is not a whole number of 1 or more', 1) }, ['who', 'may'])
+const letOut = shape<LetOut>({ who: whoSent('link '), stay: yes }, ['who'], (read, here, faults) => {
+  if (read.stay && !read.who.startsWith('link ')) wrong(faults, under(here, 'stay'), 'only of a link it is said that those who came in stay')
+})
+const goIn = shape<GoIn>({ link: text }, ['link'])
 const nothing = (name: string): Check<unknown> => held<unknown>(x => x === undefined || same(x, {}), `"${name}" is sent nothing`, undefined)
-/** What is sent with each action of the session: a check of `with`. */
-const sent: { readonly [A in SessionAction]: Check<unknown> } = {
-  set: use, keep, 'take in': takeIn, 'take out': nothing('take out'), take: nothing('take'), end: nothing('end'),
+/** What is sent with each action of the session, and with those that say who comes in: a check of `with`. */
+const sent: { readonly [A in SessionAction | RightsAction]: Check<unknown> } = {
+  set: useSent, keep, 'take in': takeIn, 'take out': nothing('take out'), take: nothing('take'), end: nothing('end'),
+  'let in': letIn, 'let out': letOut, 'nobody new': nothing('nobody new'), 'go in': goIn,
   leave: (x, here, faults) => (x === undefined ? undefined : leave(x, here, faults)),
 }
-export const checkSent = (name: SessionAction, x: unknown): Checked<unknown> => checked(sent[name])(x)
+export const checkSent = (name: SessionAction | RightsAction, x: unknown): Checked<unknown> => checked(sent[name])(x)
 
-const lookAtDefinitions = shape<LookAtDefinitionsMessage>({ do: oneOf('look at definitions'), name: definitionName, word: text, after: text }, ['do'])
+const lookAtDefinitions = shape<LookAtDefinitionsMessage>({ do: oneOf('look at definitions'), name: definitionName, word: text, after: text, session: part }, ['do'], (read, here, faults) => {
+  if (read.session !== undefined && (read.name === undefined || read.word !== undefined || read.after !== undefined)) wrong(faults, here, '"session" is said with one "name": it is through a session that this one is seen')
+})
 const start = shape<StartMessage>({ do: oneOf('start'), scenario: definitionName }, ['do', 'scenario'])
+const isSessionName = (name: string): boolean => /^session\/[^/#]+$/.test(name)
+const OF_A_SESSION = 'who may come in is said of a session: "session/" and its name'
 const look = shape<LookMessage>({
   do: oneOf('look'), session: part, from: fullComponentName, component: fullComponentName, word: text, since: whole, undone: yes, as: oneOf('text'),
-    open: yes, after: text,
+    open: yes, after: text, name: definitionName, rights: yes, all: oneOf(...ALL),
 }, ['do'], (read, here, faults) => {
+  if (read.all !== undefined && Object.keys(read).some(name => !['do', 'all', 'after'].includes(name))) wrong(faults, here, '"all" is said with "after" and nothing else: it is of no session')
+  if (read.rights || read.name !== undefined) {
+    if (Object.keys(read).sort().join() !== 'do,name,rights') wrong(faults, here, 'who may come in is looked at with "name" and "rights", and nothing else')
+    else if (!isSessionName(read.name!)) wrong(faults, under(here, 'name'), OF_A_SESSION)
+  }
   if (read.from !== undefined && read.session === undefined) wrong(faults, here, '"from" names a role of a session: say "session" too')
   for (const name of ['component', 'word', 'since', 'undone', 'open'] as const) if (read[name] !== undefined && read.from === undefined)
     wrong(faults, here, `"${name}" is said from a role: say "from" too`)
@@ -81,11 +115,19 @@ const request = shape<RequestMessage>({
   if (read.from === undefined && !['take', 'leave', 'end'].includes(read.action))
     wrong(faults, here, `"${read.action}" is requested from a role: say "from". Only take, leave and end are requested with no role`)
 })
-const takeAway = shape<TakeAwayMessage>({ do: oneOf('request'), name: definitionName, action: oneOf('take out') }, ['do', 'name', 'action'],
+const ofName = shape<NameMessage>({ do: oneOf('request'), name: definitionName, action: oneOf(...BIN_ACTIONS, ...RIGHTS_ACTIONS), with: dataWithNames, tried: yes }, ['do', 'name', 'action'],
   (read, here, faults) => {
-    if (!read.name.startsWith('agent/')) wrong(faults, under(here, 'name'), 'an agent takes away only what lies under "agent/" and its own name')
+    const isSession = isSessionName(read.name)
+    if (isRightsAction(read.action)) {
+      sent[read.action](read.with, under(here, 'with'), faults)
+      if (!isSession) wrong(faults, under(here, 'name'), OF_A_SESSION)
+      return
+    }
+    if (read.with !== undefined) wrong(faults, under(here, 'with'), `"${read.action}" is sent nothing`)
+    if (!isSession && !read.name.startsWith('agent/')) wrong(faults, under(here, 'name'), 'an agent takes away only what lies under "agent/" and its own name, or "session/" and the name of a session')
+    if (read.action === 'end' && !isSession) wrong(faults, under(here, 'action'), 'only a session is ended: what was kept goes by itself, once nothing needs it')
   })
-const requestOfEither: Check<RequestMessage | TakeAwayMessage> = either(x => isNamed(x) && 'name' in x && !('session' in x), takeAway, request)
+const requestOfEither: Check<RequestMessage | NameMessage> = either(x => isNamed(x) && 'name' in x && !('session' in x), ofName, request)
 const byDo: Named<Check<Message>> = { 'look at definitions': lookAtDefinitions, start, look, request: requestOfEither }
 export const message: Check<Message> = (x, here, faults) => {
   const does = isNamed(x) && typeof x.do === 'string' && Object.hasOwn(byDo, x.do) ? byDo[x.do] : undefined
@@ -96,7 +138,7 @@ export const checkMessage = checked(message)
 
 /** The names of the form, in one place: each row of the table with its names. Where the model reads, a name that is not in its row is refused. */
 export const FORM: Named<readonly string[]> = {
-  ...NAMES, 'a message': [...new Set([lookAtDefinitions, start, look, request, takeAway].flatMap(does => does.names))],
-  'sent with keep': keep.names, 'sent with take in': ['name', 'component'], 'sent with leave': leave.names, 'among the variables': ['at'],
-  'a name': ['/', '.', '..', '#', 'session', 'agent'], 'actions of the session': SESSION_ACTIONS,
+  ...NAMES, 'a message': [...new Set([lookAtDefinitions, start, look, request, ofName].flatMap(does => does.names))],
+  'sent with keep': keep.names, 'sent with take in': ['name', 'component'], 'sent with leave': leave.names, 'sent with let in': letIn.names, 'sent with let out': letOut.names, 'sent with go in': goIn.names, 'among the variables': ['at'],
+  'a name': ['/', '.', '..', '#', 'session', 'agent'], 'actions of the session': SESSION_ACTIONS, 'actions on a name': [...BIN_ACTIONS, ...RIGHTS_ACTIONS],
 }

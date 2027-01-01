@@ -1,4 +1,4 @@
-import type { generatorKinds } from '../schemas/grid-ids.ts'
+import type { generatorKinds } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 
 // Per-kind dynamic and capability parameters of generating units. NVE registers capacity and
 // mean production only, so every value below is a typical published figure for the kind; each

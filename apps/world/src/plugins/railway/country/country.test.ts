@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { asCountedFirst, judge, stationAt } from '../../../../scripts/railway/right-hand.ts'
-import { createCountryNetwork, type Station } from './network.ts'
+import { createCountryNetwork, type Station } from '../../../engines/rail/laws/country/network.ts'
 import { readCountry } from './read.ts'
-import { countryRailsSchema, type JointRow } from './schema.ts'
-import { findStation } from './stations.ts'
+import { countryRailsSchema, type JointRow } from '../../../engines/rail/laws/country/schema.ts'
+import { findStation } from '../../../engines/rail/laws/country/stations.ts'
 import { drawn, type Drawing } from './test-drawing.ts'
-import { findWays, type TrainWay } from './way.ts'
+import { findWays, type TrainWay } from '../../../engines/rail/laws/country/way.ts'
 
 const network = (drawing: Drawing) => createCountryNetwork(drawn(drawing))
 const station = (net: ReturnType<typeof network>, name: string): Station => { const found = findStation(net, name); if (found.is !== 'one') throw new Error(`${name}: ${found.is}`); return found.station }

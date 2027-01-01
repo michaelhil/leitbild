@@ -1,6 +1,6 @@
 import { geoJsonGeometrySchema, type GeoJsonGeometry } from '../../core/model/geo.ts'
 import type { PluginMapFeature } from '../../core/plugins/protocol.ts'
-import { longitudeIntervals, type ExternalGeometry, type ExternalRecord, type SituationConfig, type SituationSource } from './model.ts'
+import { longitudeIntervals, type ExternalGeometry, type ExternalRecord, type SituationConfig, type SituationSource } from '../../engines/monitor/laws/model.ts'
 
 /** A record's colour names its kind, never its severity: severity is a word, and alert hues are kept for alerts (plan v3.1 §2.7, D9). */
 export const recordAppearance = (record: Pick<ExternalRecord, 'kind' | 'category'>, source?: SituationSource) => {

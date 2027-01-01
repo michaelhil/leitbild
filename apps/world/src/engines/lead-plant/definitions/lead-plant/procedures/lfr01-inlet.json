@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "LFR01-INLET Core inlet and pool bottom differ" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Use this procedure at power when the alarm \"Core inlet and pool bottom differ\" comes. Use it too when \"Core inlet: no reading\" or \"Pool bottom: no reading\" comes. It tells which of the two thermometers is right. It ends with feedwater and regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
+      "is": "Use this procedure at power when the alarm \"Core inlet and pool bottom differ\" comes. Use it too when \"Core inlet: no reading\" or \"Pool bottom: no reading\" comes. It tells which of the two thermometers is right. It ends with feedwater and regulating rods on that one, and with somebody told of the other. Where a step says to tell the person in charge, tell whoever leads the exercise. No control does that. IF you work alone, THEN you are that person: write it down and decide. A tick says that you have looked, or done what the line says where it applies. A line that begins with IF and does not apply is ticked too, and needs no reason. A tick beside a check does not say that the check is met: the way you choose says that. This procedure is our own. We wrote it for this simulated plant, and nobody who runs power plants has checked it. Its live checks only compare numbers; they do not show that the procedure is right."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -175,8 +175,8 @@
         "label": "Go by the core inlet",
         "does": [
           "Put \"Core inlet taken from\" on \"Core inlet\".",
-          "Feedwater or rods automatic — BY THE CORE INLET.",
-          "Core inlet, how far from the cold pool — AT MOST 4°C."
+          "Check whether this is so: Feedwater or rods automatic — BY THE CORE INLET.",
+          "Check whether this is so: Core inlet, how far from the cold pool — AT MOST 4°C."
         ],
         "cautions": ["The switch stands on the card of the unit, under \"All controls\". IF it stands so already, THEN leave it."],
         "otherwise": [
@@ -231,8 +231,8 @@
         "label": "Go by the bottom of the pool",
         "does": [
           "Put \"Core inlet taken from\" on \"Bottom of the pool\".",
-          "Feedwater or rods automatic — BY THE BOTTOM OF THE POOL.",
-          "Bottom of the pool, how far from the cold pool — AT MOST 4°C."
+          "Check whether this is so: Feedwater or rods automatic — BY THE BOTTOM OF THE POOL.",
+          "Check whether this is so: Bottom of the pool, how far from the cold pool — AT MOST 4°C."
         ],
         "cautions": ["The switch stands on the card of the unit, under \"All controls\". IF it stands so already, THEN leave it."],
         "otherwise": [
@@ -287,8 +287,8 @@
         "label": "Check that the lead leaves the core at 550°C",
         "does": [
           "Stay at this step until 15 minutes after the last change of the switch. The numbers can fit at once and move away later.",
-          "Core outlet by the assemblies — AT LEAST 547°C.",
-          "Core outlet by the assemblies — AT MOST 553°C."
+          "Check whether this is so: Core outlet by the assemblies — AT LEAST 547°C.",
+          "Check whether this is so: Core outlet by the assemblies — AT MOST 553°C."
         ],
         "cautions": ["The core outlet is back within about 3 minutes, the cold pool within about 20."],
         "otherwise": [

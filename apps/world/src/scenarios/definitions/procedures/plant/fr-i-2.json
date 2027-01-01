@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-I.2 Response to Low Pressurizer Level" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify low level",
         "does": [
-          "Pressurizer level PZR-LVL trending toward low-low setpoint (~14% indicated); charging flow CHG-FLOW at maximum demand; subcooling margin SUB-MARGIN; RCS pressure PT-455 stable or decreasing"
+          "Check: Pressurizer level PZR-LVL trending toward low-low setpoint (~14% indicated); charging flow CHG-FLOW at maximum demand; subcooling margin SUB-MARGIN; RCS pressure PT-455 stable or decreasing"
         ],
         "cautions": [
           "Low pressurizer level during planned cooldown is expected — FR-I.2 entry is unexpected low level OR level dropping faster than cooldown alone explains"
@@ -98,7 +98,7 @@
       "parameters": {
         "number": 3,
         "label": "Monitor",
-        "does": ["Pressurizer level PZR-LVL; RCS pressure PT-455; subcooling SUB-MARGIN; vessel level RVLS-DYN if indicated"],
+        "does": ["Check: Pressurizer level PZR-LVL; RCS pressure PT-455; subcooling SUB-MARGIN; vessel level RVLS-DYN if indicated"],
         "cautions": ["Time: Re-evaluate every 5 min during continued low-level recovery"],
         "reads": {
           "list": [

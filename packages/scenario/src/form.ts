@@ -4,7 +4,7 @@
 
 import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
   notBelow0, number, oneOf, orNull, refuse, seconds, shape, text, under, whole, wrong, yes } from './data.ts'
-import { SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isPart, isSessionAction, part, readComponentName,
+import { type ComponentName, SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isInOneOf, isPart, isSessionAction, outermostOf, part, readComponentName,
   readDefinitionName } from './names.ts'
 import { type ActionSpec, type Spec, action, spec, specKept, specForAll } from './spec.ts'
 
@@ -18,9 +18,10 @@ export type Stands = { readonly time: number; readonly why: string; readonly kep
 /** A file with its checksum, as a visual and an engine name one. */
 /** `list`: the file is a list of files, those of its folder: each that it says counts as named here. */
 export type FileForm = { readonly file: string; readonly checksum: string; readonly list?: true }
+const folderOf = (file: string): string => file.slice(0, file.lastIndexOf('/') + 1)
 /** What a file is called in the folder of a list, where it lies in one: `oslo.facts`. The list itself is not in it. */
 export const inList = ({ file: said, list }: FileForm, name: string): string | undefined => {
-  const folder = said.slice(0, said.lastIndexOf('/') + 1)
+  const folder = folderOf(said)
   return list && name !== said && name.startsWith(folder) ? name.slice(folder.length) : undefined
 }
 /** What stands under `engine`. `files` names the files its code reads: it is given those and no others.
@@ -144,14 +145,16 @@ const engineIn = (definition: boolean, bySession: boolean): Check<EngineForm> =>
   definition || bySession ? shape<EngineForm>({ ...(definition ? engineNames : {}), ...(bySession ? engineBySession : {}) })
   : refuse('under "engine" of a use only the session writes: no use changes "code", "moves", "files" or "program" (23)')
 
-/** Whether the place `seen` holds the place `place`, both read from one scenario. Undefined: only a session can tell. */
-const holds = (seen: string, place: string): boolean | undefined => {
-  const a = readComponentName(seen), b = readComponentName(place)
-  if (a === undefined || b === undefined) return undefined
-  if (a.full && a.parts.length === 0) return true
-  if (a.full !== b.full || a.up < b.up) return undefined
-  if (a.up > b.up) return a.parts.length === 0 ? true : undefined
-  return a.parts.every((name, i) => b.parts[i] === name)
+/** Whether a place may be seen where these are, all read from one scenario. False: it surely is not. Of two names that do not begin alike, one of them full or
+ *  further up than the other, only a session can tell, and they are let through. The places are read once, however many are held against them. */
+const mayBeSeen = (sees: readonly string[]): ((place: string) => boolean) => {
+  const read = sees.map(readComponentName), first = read[0]
+  const asFull = (one: ComponentName | undefined): string | undefined =>
+    (one !== undefined && first !== undefined && one.full === first.full && one.up === first.up ? `/${one.parts.join('/')}` : undefined)
+  const all = read.map(asFull)
+  if (all.includes(undefined)) return () => true
+  const isSeen = isInOneOf(all as string[])
+  return place => { const one = asFull(readComponentName(place)); return sees.length > 0 && (one === undefined || isSeen(one)) }
 }
 const WHO = ['person', 'ai', 'engine', 'whoever started']
 const forWhom: Check<string> = (x, here, faults) => (WHO.includes(x as string) ? (x as string) : agent(x, here, faults))
@@ -167,9 +170,9 @@ export const roleIn = (bySession: boolean, definition: boolean): Shape<RoleForm>
   ...(definition ? roleNames : roleInUse), ...(bySession ? { 'taken by': listOf(agent), away: listOf(agent) } : {}),
 }, [], (read, here, faults) => {
   // Where a form says `sees`, what it lets request and change is held to it (43). The whole role is checked where a scenario starts.
-  const sees = read.sees
-  if (sees) for (const list of ['requests', 'changes'] as const) for (const place of read[list] ?? [])
-    if (sees.every(seen => holds(seen, place) === false))
+  const isSeen = read.sees && mayBeSeen(read.sees)
+  if (isSeen) for (const list of ['requests', 'changes'] as const) for (const place of read[list] ?? [])
+    if (!isSeen(place))
       wrong(faults, under(here, list), `"${place}" is not seen: every place in "${list}" is also in "sees"`)
 })
 
@@ -213,16 +216,18 @@ export const lines: Check<Line[]> = (x, here, faults) => {
   return read
 }
 
-// A use is read in four ways: as people write it or as the session writes it, and at the top or inside `contains`.
-const useNames = (bySession: boolean, top: boolean): Named<Check<unknown>> => ({
+// A use is read in five ways: as people write it or as the session writes it, at the top or inside `contains`; and as it is sent with a request, which brings
+// no lines: a line has an answer, and an answer whole definitions.
+const useNames = (bySession: boolean, top: boolean, isSent = false): Named<Check<unknown>> => ({
   of: definitionName, at, link: orNull(link), connected: listOf(componentName), parameters: byName(data, isPart), variables: byName(data, isPart),
   engine: engineIn(false, bySession), role: roleIn(bySession, false),
   session: top ? sessionIn(bySession) : refuse('"session" is said of the scenario that was requested, not of a scenario inside'),
-  contains: byName(orNull(lazy(() => (bySession ? insideBySession : inside))), isPart, '/'), written: lines,
+  contains: byName(orNull(lazy(() => (bySession ? insideBySession : isSent ? insideSent : inside))), isPart, '/'),
+  written: isSent ? refuse('lines are written by the session only: send it with no "written"') : lines,
 })
-export const useAsSent = useNames(false, true)
-export const use = shape<Use>(useAsSent), useBySession = shape<Use>(useNames(true, true))
-const inside = shape<Use>(useNames(false, false)), insideBySession = shape<Use>(useNames(true, false))
+export const useAsSent = useNames(false, true, true)
+export const use = shape<Use>(useNames(false, true)), useBySession = shape<Use>(useNames(true, true)), useSent = shape<Use>(useAsSent)
+const inside = shape<Use>(useNames(false, false)), insideBySession = shape<Use>(useNames(true, false)), insideSent = shape<Use>(useNames(false, false, true))
 // What an open look tells of a component that is moved by nothing any more is `null` (92).
 const seenOnly = { name: fullComponentName, 'moved by': orNull(fullComponentName), where: orNull(at), 'may be requested': listOf(part),
   'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
@@ -262,8 +267,14 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
     if (read.role[list]?.length) wrong(faults, under(here, `role.${list}`), `the role says no "sees": every place in "${list}" is also in "sees"`)
   // Two visuals of two definitions, one with the list and one with a file of its folder, nothing holds against each other: a view reads both.
   const files = ([...read.engine?.files ?? [], ...Object.values(read.visuals ?? {})] as FileForm[]).filter(one => typeof one.file === 'string')
-  for (const one of files) for (const { file: other } of files) if (inList(one, other) !== undefined)
-    wrong(faults, here, `the file "${other}" lies in the folder of the list "${one.file}": its list names it, and no definition does`)
+  const lists = new Map<string, string>()
+  for (const { file, list } of files) if (list && !lists.has(folderOf(file))) lists.set(folderOf(file), file)
+  // Each is held against the first list of the outermost folder it lies in: where two lists lie in one folder, or one in the other's, that finds one of them.
+  const liesIn = lists.size === 0 ? () => undefined : outermostOf([...lists.keys()])
+  for (const { file: other } of files) {
+    const folder = folderOf(other), by = folder === '' ? undefined : lists.get(liesIn(folder) ?? '')
+    if (by !== undefined && by !== other) wrong(faults, here, `the file "${other}" lies in the folder of the list "${by}": its list names it, and no definition does`)
+  }
   if (read.for !== undefined && first !== 'agent')
     wrong(faults, under(here, 'for'), '"for" is said at the top of a definition under "agent" only: who else may request it')
   // Whose a definition is, its first part says (9). Only a session writes under `session` and `agent`, and it says `kept`.
@@ -293,7 +304,43 @@ export const answer: Shape<Answer> = shape<Answer>({
 })
 
 /** How a look with no session tells a session (87). */
-export type Listed = { readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[] }
+export type Listed = {
+  readonly name: string; readonly scenario: string; readonly is: 'running' | 'resting'; readonly roles: readonly string[]
+  /** What the agent may in it: one of the three words, and by "in charge" they end it. Left out: they were let in for roles alone. */
+  readonly may?: string
+}
+/** What a look at all of one's own tells of each: a session, with its scenario, or a definition the agent kept, with what it means. It wakes none. */
+export type ListedOwn = {
+  readonly name: string
+  readonly scenario?: string; readonly is?: 'running' | 'resting'; readonly roles?: readonly string[]
+  /** What the agent may in the session: one of the three words, or nothing where it was let in for a role alone. */
+  readonly may?: string
+  readonly means?: string
+  /** The bytes it has on the disk, and the real time, in UTC, at which anybody last came to it or it was kept. */
+  readonly bytes: number; readonly last: string
+  /** The persons who have a role in the session, without whoever looks. */
+  readonly others?: number
+  /** The real time at which it goes into the bin where nobody comes to it. Left out: it runs, or that is switched off. */
+  readonly 'bin at'?: string
+}
+/** The same of what lies in the agent's bin. */
+export type ListedBin = {
+  readonly name: string; readonly scenario?: string; readonly means?: string; readonly bytes: number
+  /** When it came there, and who put it there: a person or an AI as it is written, or nobody where it had rested for too long. */
+  readonly since: string; readonly by?: string
+  /** The real time from which on it is gone. Left out: that is switched off. */
+  readonly 'gone at'?: string
+}
+/** One limit, as a look at the limits tells it. */
+export type ListedLimit = {
+  readonly name: string
+  /** What it holds. `off`: it is switched off. */
+  readonly is: number | 'off'
+  readonly in: 'bytes' | 'seconds' | 'signs' | 'times' | 'each'
+  readonly means: string
+  /** Who can change it: a scenario may say less, whoever runs the server sets it or switches it off, or it fits the machine and is changed in the program alone. */
+  readonly 'changed by': 'a scenario' | 'whoever runs the server' | 'the program'
+}
 /** The rows of the table of names that stand in this file. */
 export const NAMES: Named<readonly string[]> = {
   'a definition': asPeopleWrite.names, 'a use': use.names, 'one property, parameter, variable': spec.names, 'an action': action.names,

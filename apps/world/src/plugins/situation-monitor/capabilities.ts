@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { commandResultSchema } from '../../core/model/commands.ts'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
 import { pluginMapFeatureSchema } from '../../core/plugins/protocol.ts'
-import { externalRecordSchema, recordSearchSchema, situationConfigSchema, situationStateSchema, sourceIdSchema, sourceStatusSchema, boundsSchema } from './model.ts'
+import { externalRecordSchema, recordSearchSchema, situationConfigSchema, situationStateSchema, sourceIdSchema, sourceStatusSchema, boundsSchema } from '../../engines/monitor/laws/model.ts'
 
 export const situationStatusSchema = z.object({
   revision: z.number().int(), config: situationConfigSchema, sources: z.array(sourceStatusSchema),

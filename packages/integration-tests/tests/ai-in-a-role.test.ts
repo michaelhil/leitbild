@@ -11,6 +11,7 @@ import { wayTo } from '../../../apps/agents/src/in-a-role/way.ts'
 import { writtenIn } from '../../../apps/agents/src/in-a-role/written-down.ts'
 import type { ChatRequest, LLMProvider } from '../../../apps/agents/src/core/types/llm.ts'
 import { createLettingIn } from '../../../apps/leitbild/src/letting-in/letting-in.ts'
+import { createWhoComes } from '../../../apps/leitbild/src/letting-in/visitor.ts'
 import { spoken } from '../../../apps/world/src/engines/net/spoken.ts'
 import { checkingText, one, proofOf, REAL, start, temporary, two } from '../../../apps/world/src/session-server/test/room.ts'
 
@@ -107,7 +108,7 @@ test('an AI in the bridge sleeps until it is spoken to, answers, steers when tol
 }, 60_000)
 
 test('the Host lets the AI in for the person who asks, and nobody else', async () => {
-  const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair, letsIn = createLettingIn({ signing: pair.privateKey, checking: pair.publicKey })
+  const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair, letsIn = createLettingIn({ signing: pair.privateKey, who: createWhoComes({ checking: pair.publicKey }) })
   const host = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: async come => await letsIn(come) ?? new Response(null, { status: 404 }) })
   try {
     const letIn = lettingInAt(`http://127.0.0.1:${host.port}/letting-in/ai`, 'http://127.0.0.1:1/messages', () => 0)

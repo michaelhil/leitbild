@@ -3,8 +3,8 @@ import {
   type ElectricalPortDefinition,
   type IsoTimestamp,
 } from '../../core/model/index.ts'
-import type { CompiledGridDefinition } from './grid-model.ts'
-import type { GridRuntimeInstance } from './runtime/instance.ts'
+import type { CompiledGridDefinition } from '../../engines/grid/laws/grid-model.ts'
+import type { GridRuntimeInstance } from '../../engines/grid/laws/runtime/instance.ts'
 
 export const gridElectricalPortDefinitions = (
   definition: CompiledGridDefinition,

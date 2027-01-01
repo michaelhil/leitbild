@@ -73,8 +73,8 @@ modellers who were about to apply the round-3 fixes. The timeline has no line be
 that the model on disk was byte-identical to the reviewed round-2 snapshot (same SHA-256, build at
 20:32:53), listed which pages and tools existed, and launched fresh agents with briefs saying what the
 previous agent had finished. Its first check at 20:32 failed once; the check passed at 20:33 after the
-banned-word check was changed to scan image bytes only for the never-allowed names (a three-letter
-device-maker word had matched by chance inside two compressed JPEGs; the check's file time is 20:33,
+banned-word check was changed to scan image bytes only for the never-allowed words (a short
+word had matched by chance inside two compressed JPEGs; the check's file time is 20:33,
 so the link between the two is *inferred*). Nothing was lost, because every agent wrote to files as
 it went and the coordinator keeps working notes and the timeline ([P-19](../60-lessons/patterns.md#p-19),
 [L-46](../60-lessons/lessons-learned.md#l-46)). Resuming a stopped agent on the exhausted model was not

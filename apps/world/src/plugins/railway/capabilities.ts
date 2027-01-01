@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { commandResultSchema, objectIdSchema } from '../../core/model/index.ts'
 import { defineSimulationCommandCapability, defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { SimulationCapability } from '../../simulation/protocol.ts'
-import { NOTCHES } from './engine/train.ts'
+import { NOTCHES } from '../../engines/rail/laws/engine/train.ts'
 
 const place = z.string().min(1).max(80)
 const train = objectIdSchema.describe('The train, by its id')

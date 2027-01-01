@@ -1,11 +1,11 @@
 // The weather as the law holds it, made of what the components say, and what the components are told of it. The law lies in
-// plugins/weather: the air by its areas, and the ground of each hexagon, second by second.
+// the folder laws: the air by its areas, and the ground of each hexagon, second by second.
 import type { Data, Named, Read, ReadComponent, Use } from '@leitbild/scenario'
 import { geoPointFromLonLat, type IsoTimestamp } from '../../core/model/index.ts'
 import { hexCellAtPoint, hexCellBoundary, hexCellCenter, hexCellId, hexCellResolution, hexParentCell, hexResolution, type HexCellId } from '../../core/spatial/index.ts'
-import { coverageFor, sampleWeather, weatherLimits, type WeatherField } from '../../plugins/weather/cell-field.ts'
-import { frameAt, weatherInfluenceEllipsePolygon, type WeatherInfluenceEntry } from '../../plugins/weather/influence.ts'
-import { backgroundAtmosphere, initialGround, type WeatherArea, type WeatherSurface } from '../../plugins/weather/model.ts'
+import { coverageFor, sampleWeather, weatherLimits, type WeatherField } from './laws/cell-field.ts'
+import { frameAt, weatherInfluenceEllipsePolygon, type WeatherInfluenceEntry } from './laws/influence.ts'
+import { backgroundAtmosphere, initialGround, type WeatherArea, type WeatherSurface } from './laws/model.ts'
 import { airOf, airTold, fromHeld, groundOf, held, NOWHERE, outlineOf, placeTold, rounded, severityOf } from './words.ts'
 
 /** The law counts in dates. Time 0 of the session is the first second of 1970 to it; no date is told. */

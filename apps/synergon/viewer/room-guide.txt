@@ -25,7 +25,7 @@ Every path below is on the same origin as this guide. The sections: Scenes and s
 
 ## Scenes and sessions
 
-A scene is one record `{ arranged, told }` under an id, kept by the site that plays it. Anyone who has the id reads it; only whoever holds its edit token changes it. A session is one playing copy of one version of a scene. Leitbild (leitbild.app, leitbild.ai) and Synergon (synergon.mightwork.ai) answer the same requests at the same paths and open the same addresses.
+A scene is one record `{ arranged, told }` under an id, kept by the site that plays it. Anyone who has the id reads it; only whoever holds its edit token changes it. A session is one playing copy of one version of a scene. Leitbild (leitbild.ai) and Synergon (synergon.mightwork.ai) answer the same requests at the same paths and open the same addresses.
 
 How to ask:
 - Send `Content-Type: application/json` with every body.
@@ -62,7 +62,7 @@ Read the scene as text at `GET /api/scenes/<S>/text`: check it against the brief
 
 **Commands on a scene (Synergon).** A command that changes a scene that has a token needs its `Edit-Token`, through `/command` and `/mcp` alike, or it is refused 403 `edit_token`. Reads never need it. A session has no token, so every command works there. `PUT /api/scenes/<S>` is the command `scene.write`, which runs every check the room commands run, at once.
 
-**The wrong site.** A send whose scene has at least one thing, and none that this site plays, is refused 422 `other_site`, with `error.details.site` the other site's origin and a message saying: this site plays none of these things; ask that site for a new scene and send the file there. Synergon names `https://leitbild.app`. A scene with things of both kinds is refused as `faults`, one for each thing this site does not play.
+**The wrong site.** A send whose scene has at least one thing, and none that this site plays, is refused 422 `other_site`, with `error.details.site` the other site's origin and a message saying: this site plays none of these things; ask that site for a new scene and send the file there. Synergon names `https://leitbild.ai`. A scene with things of both kinds is refused as `faults`, one for each thing this site does not play.
 
 **told.notes** is an open table of texts: `{"<word>": "<text>", …}`: `author` (the person's name as they want their scenes listed), `brief` (what the person asked for, in their words), `checks` (what done looks like, one check per line; lines are added, never weakened). Each value is text; any other value is a fault `told.notes.<word>: is a text`. Only a send changes it; a session copies it.
 

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { GridSourceInput } from '../schemas/grid-model.ts'
+import type { GridSourceInput } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import type { BuildFile, NorwayModelBuildInputs, SnapshotSource } from './inputs.ts'
 
 // The model's recorded inputs (sourceBuild.inputs) and the source ids provenance cites. Every

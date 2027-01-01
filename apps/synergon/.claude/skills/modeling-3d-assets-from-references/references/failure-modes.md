@@ -75,7 +75,7 @@ guard is an instruction in this Skill and depends on the agent following it.
 
 | Symptom | Cause | Guard |
 |---|---|---|
-| A brand, client or person's name appears in code, parameters, file names or images | Names are visible in the photos and get copied into notes and evidence text | In place: banned-word check on every `bun run check`, with the words stored encoded; outputs with photo pixels go to `private/`; published images are masked copies with metadata stripped; `scripts/check-vocabulary.sh` for this Skill and the agent definitions, which the project check does not scan |
+| A brand, client or person's name appears in code, parameters, file names or images | Names are visible in the photos and get copied into notes and evidence text | In place: banned-word check on every `bun run check`, with the words read from a private list on the machine; outputs with photo pixels go to `private/`; published images are masked copies with metadata stripped; `scripts/check-vocabulary.sh` for this Skill and the agent definitions, which the project check does not scan |
 | Asset-specific words creep into the general method | The Skill was distilled from one asset | In place: `scripts/check-vocabulary.sh`. Procedure: the promotion rule in `CHANGELOG.md` |
 
 ## How to add a row

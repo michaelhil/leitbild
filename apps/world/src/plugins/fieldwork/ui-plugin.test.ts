@@ -7,7 +7,7 @@ import { mapCameraInteractionFor, openPanelDeclaring, railStartsCollapsed, surfa
 import { borderDefinitions } from './fixtures/border-harness.ts'
 import { at, blue, config, cycles, place, red, stateWith, types } from './fixtures/combat-harness.ts'
 import { compiledScene, engineSceneWith, lonLat, openScene, taskItem, unitItem } from './fixtures/scene-harness.ts'
-import { trackDataSchema } from './engine/combat-model.ts'
+import { trackDataSchema } from '../../engines/dispatch/laws/engine/combat-model.ts'
 import { engineObjects } from './engine/objects.ts'
 import { config as engineConfig, low, templates, types as engineTypes } from './fixtures/engine-harness.ts'
 import { fieldworkCommandIds } from './capabilities.ts'

@@ -3,7 +3,7 @@
   import { componentPageHref } from '../../../core/external-screens.ts'
   import { openComponentWindow } from '../../../ui/component-window.ts'
   import { fieldworkColors } from '../colors.ts'
-  import type { Stop, UnitOrderInput } from '../order-schema.ts'
+  import type { Stop, UnitOrderInput } from '../../../engines/dispatch/laws/order-schema.ts'
   import { svgImageSource } from './fieldwork-client.ts'
   import { dispatchWords } from './dispatch-words.ts'
   import type { CardView, PlanStopView } from './presenters.ts'

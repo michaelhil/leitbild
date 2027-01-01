@@ -324,6 +324,24 @@
    ]
   },
   {
+   "word": "right",
+   "means": "Said of who may come into a session: a line beside the session that says who, what they may there, from when, until when, and how many come in by it. What everybody may in a session is a right too. The link of a right is one that a person opens, and not the link between components.",
+   "statements": [
+    113,
+    114,
+    115,
+    116
+   ]
+  },
+  {
+   "word": "bin",
+   "means": "Where what an agent took away lies until it is gone, and from where it is brought back.",
+   "statements": [
+    87,
+    88
+   ]
+  },
+  {
    "word": "rest",
    "means": "Said of a session: it is written whole, and nothing of it runs until an agent comes.",
    "statements": [
@@ -632,7 +650,7 @@
   {
    "id": 53,
    "word": "role",
-   "text": "An agent has its roles until it leaves them or is let go. A role that may change a role lets its agents go. A role may say that it lets an agent go when it is left: after a stated number of real seconds with no look and no request of that agent from the role. Where it says nothing, it lets nobody go by itself."
+   "text": "An agent has its roles until it leaves them or is let go. A role that may change a role lets its agents go, and no AI lets another agent go. An agent whose right to a role has ended is let go from it. A role may say that it lets an agent go when it is left: after a stated number of real seconds with no look and no request of that agent from the role. Where it says nothing, it lets nobody go by itself."
   },
   {
    "id": 54,
@@ -717,7 +735,7 @@
   {
    "id": 70,
    "word": "session",
-   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is seen, requested and taken in by that agent and by those the definition says it is for, named agents or all, and taken away by that agent only. No request writes under the name of another agent."
+   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is seen, requested and taken in by that agent and by those the definition says it is for, named agents or all, and taken away by that agent only. Whoever may come into a session sees every definition the session is made of, also one that is not for them. No request writes under the name of another agent."
   },
   {
    "id": 71,
@@ -757,7 +775,7 @@
   {
    "id": 78,
    "word": "session",
-   "text": "A session rests when no agent has looked or requested for as long as its scenario says: it is written whole, with its copy, its lines, who has which role and its speed, and nothing of it runs. It is the same session under the same name when an agent comes again, and each agent still has its role."
+   "text": "A session rests when no agent has looked or requested for as long as its scenario says: it is written whole, with its copy, its lines, who has which role and its speed, and nothing of it runs. It is the same session under the same name when an agent comes again, and each agent still has its role, unless its right to it has ended."
   },
   {
    "id": 79,
@@ -772,7 +790,7 @@
   {
    "id": 81,
    "word": "session",
-   "text": "End may be requested from a role that may change \"/\", and by whoever started the session."
+   "text": "End is requested by a person who is in charge of the session (114), and by no AI."
   },
   {
    "id": 82,
@@ -787,7 +805,7 @@
   {
    "id": 84,
    "word": "agent",
-   "text": "An AI comes for one person: outside a session it may do what that person may and no more, and what it keeps lies under that person's name. It is an agent of its own: a session that person started, the AI did not start."
+   "text": "An AI comes for one person: outside a session it may do what that person may and no more, and what it keeps lies under that person's name. It is an agent of its own: a session that person started, the AI did not start. In a session it may take the roles its person may, where they are for an AI. It lets nobody in or out, and ends nothing."
   },
   {
    "id": 85,
@@ -797,17 +815,17 @@
   {
    "id": 86,
    "word": "agent",
-   "text": "With no role an agent looks at the definitions it may see and at the roles of a session; it requests a scenario, takes a role and leaves it, and ends a session it started."
+   "text": "With no role an agent looks at the definitions it may see and at the roles of a session; it requests a scenario, takes a role and leaves it. A person goes in by a link, and the AIs that come for them are in with them."
   },
   {
    "id": 87,
    "word": "agent",
-   "text": "A look with no session tells an agent the sessions it started or has a role in, running or resting, and what it kept."
+   "text": "A look with no session tells an agent the sessions it started, was let in to or has a role in, running or resting, and what it kept. A look at all that is its own tells of each also its size, when it was last used, and when it goes into the bin."
   },
   {
    "id": 88,
    "word": "agent",
-   "text": "An agent takes away a definition under its own name, unless another definition under its name is of it."
+   "text": "An agent takes away what is its own: a definition under its own name, or, for a person, a session they are in charge of. It goes into the bin, from where it is brought back for as long as whoever runs the server says, and nobody else finds it there. What is of it goes on. An AI takes away a session it started itself, while the person it comes for is in charge of it and nobody else has a role in it."
   },
   {
    "id": 89,
@@ -928,6 +946,36 @@
    "id": 112,
    "word": "view",
    "text": "A file that no definition names, such as a drawing or a film that a view shows beyond the components, the view fetches itself: no look carries it, and the lists of a role do not hold for it. A file that an engine and a view both read, such as the ground, is named in a definition, with one checksum wherever it is named, so both read the same edition."
+  },
+  {
+   "id": 113,
+   "word": "session",
+   "text": "Who may come into a session is said by rights, which lie beside the session and not in it. A right says who, what they may, from when, until when, and how many come in by it. It is for everybody, for one person, or for whoever opens a link with its secret."
+  },
+  {
+   "id": 114,
+   "word": "session",
+   "text": "What a right gives is one of three words, each with what stands before it: `use`, to come in and take a role that leads nothing; `change`, to take any role that is for persons; `in charge`, to say who comes in and to end the session. Only a person who is named is put in charge, and without end. Or it gives one role and no other, in the scenario it was given for."
+  },
+  {
+   "id": 115,
+   "word": "session",
+   "text": "Whoever starts a session is in charge of it. A session of a scenario for all begins open to everybody who has its name, and a session in which something is kept for fewer begins with whoever started it alone. Somebody is always in charge."
+  },
+  {
+   "id": 116,
+   "word": "session",
+   "text": "A right that ends, or is taken away, ends at once: whoever has a role by it is let go, and is told so. Whoever is refused is told why: nobody new comes in, all places are taken, it opens later, it is over, or they were not let in."
+  },
+  {
+   "id": 117,
+   "word": "agent",
+   "text": "An AI comes into a session with the person it comes for, and may no more than that person. It lets nobody in and lets nobody go, and shows others nothing that was kept for fewer."
+  },
+  {
+   "id": 118,
+   "word": "session",
+   "text": "What is taken into a session is seen by all who come into it. So a session that everybody comes into takes in nothing that is kept for fewer, unless it was kept from that session."
   }
  ],
  "form": [
@@ -1120,7 +1168,9 @@
     "since",
     "undone",
     "as",
-    "reverses"
+    "reverses",
+    "rights",
+    "all"
    ]
   },
   {
@@ -1175,6 +1225,29 @@
    "where": "sent with leave",
    "names": [
     "who"
+   ]
+  },
+  {
+   "where": "sent with let in",
+   "names": [
+    "who",
+    "may",
+    "from",
+    "until",
+    "many"
+   ]
+  },
+  {
+   "where": "sent with let out",
+   "names": [
+    "who",
+    "stay"
+   ]
+  },
+  {
+   "where": "sent with go in",
+   "names": [
+    "link"
    ]
   },
   {
@@ -1241,6 +1314,18 @@
     "take",
     "leave",
     "end"
+   ]
+  },
+  {
+   "where": "actions on a name",
+   "names": [
+    "take out",
+    "bring back",
+    "end",
+    "let in",
+    "let out",
+    "nobody new",
+    "go in"
    ]
   }
  ],

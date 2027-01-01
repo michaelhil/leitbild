@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-C.1 Response to Inadequate Core Cooling" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify ICC",
         "does": [
-          "Core-exit thermocouples CET-AVG reading saturated (CET ≥ T_sat at PT-455) OR superheated; reactor vessel level RVLS-DYN below the upper-head two-phase mixture level; subcooling margin SUB-MARGIN negative or zero"
+          "Check: Core-exit thermocouples CET-AVG reading saturated (CET ≥ T_sat at PT-455) OR superheated; reactor vessel level RVLS-DYN below the upper-head two-phase mixture level; subcooling margin SUB-MARGIN negative or zero"
         ],
         "cautions": [
           "CETs reading high with normal pressurizer level may indicate a stuck-open PORV venting steam from the upper head — verify PORV-456A / PORV-456B status before declaring ICC",
@@ -172,7 +172,7 @@
         "number": 4,
         "label": "Verify recovery",
         "does": [
-          "Core-exit thermocouples CET-AVG subcooled (CET < T_sat - 30 °F); reactor vessel level RVLS-DYN recovering; subcooling margin SUB-MARGIN ≥ 30 °F and increasing"
+          "Check: Core-exit thermocouples CET-AVG subcooled (CET < T_sat - 30 °F); reactor vessel level RVLS-DYN recovering; subcooling margin SUB-MARGIN ≥ 30 °F and increasing"
         ],
         "cautions": ["Time: Hold this step for at least 5 minutes of stable, improving trends before exit — premature exit risks oscillation back to RED"],
         "reads": {

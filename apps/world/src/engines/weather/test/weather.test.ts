@@ -3,8 +3,8 @@ import { checkDefinition, checkEngine, type Data, type Definition, type Named, t
 import { allIn, laidOver } from '@leitbild/view'
 import { COMMON, read } from '@shared/components'
 import { geoPointFromLonLat } from '../../../core/model/index.ts'
-import { advanceWeather, createWeatherField, sampleWeather } from '../../../plugins/weather/cell-field.ts'
-import { backgroundAtmosphere, weatherAreaSchema, weatherPluginConfigSchema } from '../../../plugins/weather/model.ts'
+import { advanceWeather, createWeatherField, sampleWeather } from '../laws/cell-field.ts'
+import { backgroundAtmosphere, weatherAreaSchema, weatherPluginConfigSchema } from '../laws/model.ts'
 import { unitFaults } from '../../../scenarios/tools/units.ts'
 import { areasOf, linesIn, onMap } from '../../../views/scenario/shown.ts'
 import { legendOf, stateOf } from '../../../views/scenario/states.ts'
@@ -14,7 +14,7 @@ import { definitions, SHOWER, start, written } from './definitions.ts'
 
 const here = { lon: 11.42, lat: 59.12 }, far = { lon: 11.9, lat: 59.4 }
 const cellsOf = (parts: Named<Named<Data>>): number => Object.values(parts).reduce((sum, cells) => sum + Object.keys(cells).length, 0)
-/** The law alone, with an area in the form of plugins/weather, for so many seconds. */
+/** The law alone, with an area in the form of laws/model.ts, for so many seconds. */
 const lawAlone = (area: object, seconds: number) => {
   const field = createWeatherField(weatherPluginConfigSchema.parse({}), dateAt(0))
   field.influences = [{ objectId: 'a', label: 'a', startsAt: dateAt(0), area: weatherAreaSchema.parse({ plugin: 'weather', type: 'weather_area', id: 'a', label: 'a', ...area }) }]

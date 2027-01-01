@@ -1,4 +1,4 @@
-import type { PriceArea } from '../schemas/grid-ids.ts'
+import type { PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import { compareText } from '../topology/ids.ts'
 import { haversineKm, type LonLat } from './geo.ts'
 import { servesLoad, type Station, type StationIndex } from './stations.ts'

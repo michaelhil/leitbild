@@ -7,7 +7,7 @@ You look, and you request. Nothing else. Every answer says what you can do next.
 - A component is a building block. It has properties, which are fixed; parameters, which are set in a scenario; variables, which change while a session runs; and visuals, which say how a view shows it. It may offer actions.
 - A scenario is a component that contains components. Each has a name.
 - An engine is a component whose definition names code on the server. The code moves components: it computes their variables and carries out their actions.
-- A role is a component that can be taken: a desk, a cab. It says what may be seen, requested and changed from it, and who may take it.
+- A role is a component that can be taken: an instructor, a driver. It says what may be seen, requested and changed from it, and who may take it.
 - A session is a scenario being run, on its own copy, with one time. It is known by a name.
 - A definition is what a component is a copy of. Written again under its name it gets the next number: `pwr/pump#3`. With no number you get the newest.
 - A line is one request with its answer, written down and numbered.
@@ -26,7 +26,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## The way in
 
-1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word. One that says `session` is meant to be started; `label` is what it is called where it is shown. A server lists those it can run.
+1. Look at the definitions: with nothing, the first parts of their names; with `name`, one part or one definition; with `word`, a word. One that says `session` is meant to be started; `label` is what it is called where it is shown. What somebody kept for fewer you see through a session that you may come into and that is made of it: say `session` beside the `name`. A server lists those it can run.
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
 3. Look at the session with no `from`. You see its roles, who may take each, and `take` under `may be changed` where you may and there is room. The definition of a role says what it allows.
 4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.
@@ -70,8 +70,10 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 - To go on another day: do nothing. A session that nobody looks at rests, and goes on when you look or request in it: the same name, your role, its lines.
 - A role with `when left` lets you go after so many seconds with no look or request from it. Take it again.
 - To find a session again: look with no `session`. You are told the sessions you started or have a role in, and what you kept.
-- To take away what you kept: `{"do": "request", "name": "agent/your name/a name", "action": "take out"}`.
-- To end a session: request `end` of "/". Everything of it is gone. Try it first: others may have a role. The answer names what stays.
+- To take away what you kept: `{"do": "request", "name": "agent/your name/a name", "action": "take out"}`. A session: the same with `"name": "session/7kq2-m4x9"`. An AI may do that with a session it started, while its person is in charge of it and nobody else has a role in it. It goes into the bin: `"action": "bring back"` brings it back, for as long as the answer says. `{"do": "look", "all": "bin"}` tells what lies there.
+- To see all you have, with its size and when it was last used: `{"do": "look", "all": "mine"}`. Take away what your task needs no more. The limits that hold for you: `{"do": "look", "all": "limits"}`.
+- To end a session: a person who is in charge requests `end` of "/". Everything of it is gone. Try it first: others may have a role. The answer names what stays. An AI ends none, lets nobody else go, and keeps nothing with `for`: the person it comes for does.
+- Who may come in: a person who is in charge says it. `{"do": "look", "name": "session/7kq2-m4x9", "rights": true}` tells what you may there. A right to one role holds in the scenario it was given for, and in no other the session is set to. A session that everybody comes into is not set to what one kept for oneself, unless it was kept from that session: start a copy. Refused for `role` with no `from`: you are not let in, or not to that role. You come in with the person you come for, and by no link: tell them, and they open the link. Others they let in themselves, on the page of the session, under "Who is in".
 - To make a lesson: take in a role for whoever is led, and the guide, with one component in it for each step. Their definitions say what they need. Then keep "/".
 
 ## When you are stuck

@@ -1,11 +1,11 @@
 import type { IsoTimestamp, ObjectId, OperationalObject, PluginId } from '../../../core/model/index.ts'
-import type { Lexicon } from '../lexicon.ts'
-import { fieldworkPluginId } from '../ids.ts'
-import { refusal } from '../refusal.ts'
+import type { Lexicon } from '../../../engines/dispatch/laws/lexicon.ts'
+import { fieldworkPluginId } from '../../../engines/dispatch/laws/ids.ts'
+import { refusal } from '../../../engines/dispatch/laws/refusal.ts'
 import {
   trackDataSchema, trackIndexDataSchema, trackIndexId, trackIndexOf, trackingSides,
   type CombatRuntime, type CombatState, type Sighting, type TrackIndexRecord, type TrackRecord, type UnitCombat,
-} from './combat-model.ts'
+} from '../../../engines/dispatch/laws/engine/combat-model.ts'
 
 /**
  * Tracks and track indexes as objects. A track is an `observation` whose

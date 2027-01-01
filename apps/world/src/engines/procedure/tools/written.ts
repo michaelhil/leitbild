@@ -26,6 +26,16 @@ export const plainer = (leftOut: ReturnType<typeof leftOutFor>) => (text: string
   return line === '' ? line : line[0]!.toUpperCase() + line.slice(1)
 }
 
+/** What a line that is to be checked says itself: it asks, or tells what to do. */
+const SAYS_SO = /\?|\b(?:verify|check|recheck|read|find|select|use)\b/i
+/** A line that is to be checked. The page has the word "Check" before it, and so has the line: "Rods on bottom — ON" would read as if it were
+ *  so, and whoever ticks it, also on the way for when it is not, says only that they looked. In a `reference` many of them name no more than
+ *  what to look at. */
+export const toCheck = (line: string, reference: boolean): string =>
+  (reference ? `Check: ${line}` : SAYS_SO.test(line) ? line : line.replace(/^([a-z]\. )?/, '$1Check whether this is so: '))
+/** A line that says how a thing should stand after what was done. */
+export const toExpect = (line: string): string => (/ — /.test(line) ? `This should now be so: ${line}` : line)
+
 export type Compare = { readonly 'at least'?: number; readonly 'at most'?: number; readonly above?: number; readonly below?: number; readonly 'is true'?: boolean }
 /** What has to be so: one reading compared, or several together. */
 export type Needs = { readonly tag: string; readonly is: Compare; readonly said?: string } | { readonly judge: string } | { readonly all: readonly Needs[] } | { readonly any: readonly Needs[] }

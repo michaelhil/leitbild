@@ -6,7 +6,7 @@
 // and kept setting (core/scenes/components.ts, playersOf), never from a thing's name or component.
 import type { Scene, Thing, Things } from '@shared/components'
 import type { Players } from '../../core/scenes/components.ts'
-import type { SituationConfig } from './model.ts'
+import type { SituationConfig } from '../../engines/monitor/laws/model.ts'
 
 /** The roles of its things, and its words for them (WorldPlugin.plays). */
 export const FEED = 'feed', WATCHED = 'watched-area'

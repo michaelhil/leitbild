@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type ActionSpec, type Data, type Named, sortOf } from '@leitbild/scenario'
-  import { amongOf, isList, sentFrom, written } from './changes.ts'
+  import { amongOf, isList, sentFrom, unitBeside, written } from './changes.ts'
   import ListField from './ListField.svelte'
 
   /** One action as a definition says it: a button, and a field for each data sent with it. One that says what is lost by it asks once before it is requested: its button
@@ -29,7 +29,7 @@
   {#each fields as [name, says] (name)}
     {@const among = amongOf(says)}{@const text = typed[name] ?? written(now[name])}
     {#if isList(says)}<ListField {name} {says} {text} types={to => { typed[name] = to }} />
-    {:else}<label title={says.means}>{name}{says.unit === undefined ? '' : `, ${says.unit}`}
+    {:else}<label title={says.means}>{name}{unitBeside(says)}
       {#if among !== undefined}<select value={text} onchange={event => { typed[name] = event.currentTarget.value }}><option value=""></option>{#each among as one (one)}<option>{one}</option>{/each}</select>
       {:else if sortOf(says) === 'number'}<input type="number" step="any" min={says.limits?.[0]} max={says.limits?.[1]} value={text} oninput={event => { typed[name] = event.currentTarget.value }} />
       {:else}<input type="text" value={text} oninput={event => { typed[name] = event.currentTarget.value }} />{/if}

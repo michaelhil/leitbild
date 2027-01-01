@@ -3,7 +3,7 @@
 import { type Copy, type InCopy, type Wrong } from './copy.ts'
 import { type Named, once, same, saidOf } from './data.ts'
 import { type FileForm, inList } from './form.ts'
-import { isIn, scenarioOf, withNoVariable } from './names.ts'
+import { isInOneOf, scenarioOf, withNoVariable } from './names.ts'
 import { from, linkedTo, moves, nearIn, through } from './near.ts'
 import { type Rights, namesIn, places } from './rights.ts'
 import { sortOf } from './spec.ts'
@@ -109,11 +109,11 @@ export const wrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => {
   for (const name of names) {
     const here = copy.get(name)
     if (here === undefined) continue
-    const sees = places(here, 'sees')
+    const isSeen = isInOneOf(places(here, 'sees'))
     for (const list of ['requests', 'changes'] as const) for (const place of here.role?.[list] ?? []) {
       const to = from(here, place)
       if (to === undefined) wrong.push({ component: name, why: `"${place}" in its list "${list}" leads above "/"` })
-      else if (!sees.some(seen => isIn(to, seen))) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
+      else if (!isSeen(to)) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
     }
   }
   return wrong
@@ -131,23 +131,24 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
     if (actions.some(name => { const there = copy.get(to); return there === undefined
       || through(copy, here, 'actions', name) !== undefined }) && !rights.requests(to)) return over(to, 'request anything of')
   }
-  for (const name of here.connected) if (!was?.connected.includes(name)) {
+  const wasConnected = new Set(was?.connected)
+  for (const name of here.connected) if (!wasConnected.has(name)) {
     const to = from(here, name)
     if (to === undefined || !rights.sees(to)) return over(to ?? name, 'see')
   }
   if (here.parameters !== was?.parameters) {
-    const before = was === undefined ? [] : namesIn(was.definition.parameters, was.parameters, scenarioOf(was.name) ?? '/').map(one => one.to)
+    const before = new Set(was === undefined ? [] : namesIn(was.definition.parameters, was.parameters, scenarioOf(was.name) ?? '/').map(one => one.to))
     for (const { to } of namesIn(here.definition.parameters, here.parameters, scenarioOf(here.name) ?? '/'))
-      if (!before.includes(to) && !rights.sees(withNoVariable(to))) return over(withNoVariable(to), 'see')
+      if (!before.has(to) && !rights.sees(withNoVariable(to))) return over(withNoVariable(to), 'see')
   }
   if (here.role !== undefined && here.role !== was?.role) {
     // A change of who may take it gives those agents everything the role has.
     const anew = was?.role === undefined || was.name !== here.name || !same(was.role.for, here.role.for)
-    for (const list of ['sees', 'requests', 'changes'] as const) for (const place of here.role[list]) {
+    for (const list of ['sees', 'requests', 'changes'] as const) { const had = new Set(was?.role?.[list]); for (const place of here.role[list]) {
       const to = from(here, place)
-      if ((anew || !was.role![list].includes(place)) && (to === undefined || !rights[list](to)))
+      if ((anew || !had.has(place)) && (to === undefined || !rights[list](to)))
         return over(to ?? place, list === 'sees' ? 'see' : list === 'requests' ? 'request anything of' : 'change')
-    }
+    } }
   }
   return undefined
 }

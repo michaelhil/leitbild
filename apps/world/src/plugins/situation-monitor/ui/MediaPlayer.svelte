@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ExternalRecord } from '../model.ts'
+  import type { ExternalRecord } from '../../../engines/monitor/laws/model.ts'
   const { media, observedAt, title }: { media: ExternalRecord['media'][number]; observedAt?: string | undefined; title: string } = $props()
   let requested = $state(false)
   let video = $state<HTMLVideoElement | null>(null)

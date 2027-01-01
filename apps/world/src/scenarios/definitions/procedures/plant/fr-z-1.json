@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-Z.1 Response to High Containment Pressure" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify high pressure",
         "does": [
-          "Containment pressure CTMT-PR above containment-spray actuation setpoint AND rising; Phase B isolation signal PHASE-B-SIG status; containment radiation CTMT-RAD as a co-indicator"
+          "Check: Containment pressure CTMT-PR above containment-spray actuation setpoint AND rising; Phase B isolation signal PHASE-B-SIG status; containment radiation CTMT-RAD as a co-indicator"
         ],
         "cautions": [
           "Containment-pressure rise after a LOCA inside containment is expected; FR-Z.1 entry is the rate or magnitude exceeding spray-actuation-setpoint, not normal post-LOCA pressurization"
@@ -62,7 +62,7 @@
         "number": 2,
         "label": "Verify isolation",
         "does": [
-          "Phase A isolation complete (containment ventilation isolated, sample lines closed, non-essential penetrations closed); Phase B isolation actuated",
+          "Check: Phase A isolation complete (containment ventilation isolated, sample lines closed, non-essential penetrations closed); Phase B isolation actuated",
           "If Phase A or B not verified complete, manually initiate; verify all containment-isolation-valve indications closed"
         ],
         "cautions": ["Time: 2 minutes — every minute of unisolated containment with rising pressure adds to release potential"],
@@ -139,7 +139,7 @@
       "parameters": {
         "number": 4,
         "label": "Monitor",
-        "does": ["Containment pressure CTMT-PR trend; containment temperature; containment radiation CTMT-RAD; spray flow rate sustained"],
+        "does": ["Check: Containment pressure CTMT-PR trend; containment temperature; containment radiation CTMT-RAD; spray flow rate sustained"],
         "cautions": ["Time: Re-evaluate every 5 minutes"],
         "reads": {
           "list": [

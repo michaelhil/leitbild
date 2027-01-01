@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-H.2 Response to Steam Generator Overpressure" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify overpressure",
         "does": [
-          "Any SG pressure SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR approaching or above 1085 psig (lowest safety-valve setpoint); atmospheric relief ARV-A / ARV-B / ARV-C / ARV-D position; condenser steam dump availability"
+          "Check: Any SG pressure SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR approaching or above 1085 psig (lowest safety-valve setpoint); atmospheric relief ARV-A / ARV-B / ARV-C / ARV-D position; condenser steam dump availability"
         ],
         "cautions": ["A single SG above setpoint with relief operating normally is NOT FR-H.2 entry; criterion is overpressure WITHOUT relief"],
         "reads": {
@@ -108,7 +108,7 @@
       "parameters": {
         "number": 3,
         "label": "Monitor",
-        "does": ["SG pressures stable or declining; SG shell radiation monitors (indication of leak through tubes); main-steam-line integrity indicators"],
+        "does": ["Check: SG pressures stable or declining; SG shell radiation monitors (indication of leak through tubes); main-steam-line integrity indicators"],
         "cautions": ["Time: Re-evaluate every 5 minutes during active overpressure response"]
       },
       "contains": {

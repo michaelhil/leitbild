@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { type Answer, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Answer, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { definitions, pwr } from '@leitbild/scenario/test-plant'
 import { createAIAgent, type Decision } from '../../agents/ai-agent.ts'
 import { createToolExecutor } from '../../agents/spawn.ts'
@@ -38,6 +38,14 @@ const scripted = (steps: readonly Step[]): { readonly provider: LLMProvider; rea
     },
   } }
 }
+
+test('what an AI looks at of all its person has, and through a session, is sent as the forms say it', async () => {
+  const sent: unknown[] = [], tool = use(async message => { sent.push(message); return { done: true, seen: [] } })
+  await tool('look', { all: 'mine' })
+  await tool('look_at_definitions', { name: 'agent/one/mine#1', session: 'monday' })
+  expect(sent).toEqual([{ do: 'look', all: 'mine' }, { do: 'look at definitions', name: 'agent/one/mine#1', session: 'monday' }])
+  for (const each of sent) expect(checkMessage(each).faults).toBeUndefined()
+})
 
 test('an assistant beside a session takes a role, tells a variable by a look and requests an action', async () => {
   const { session: here, letIn } = await begin(), session = here.name

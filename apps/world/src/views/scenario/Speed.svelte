@@ -9,9 +9,9 @@
   const speeds = $derived([...new Set([0, 1, 10, 60, ...(speed === undefined ? [] : [speed])])].filter(each => each <= (limit ?? Infinity)).sort((a, b) => a - b))
 </script>
 
-<div role="group" aria-label="Speed">{#each speeds as each (each)}<button type="button" aria-pressed={each === speed} onclick={() => { if (each !== speed) void sets(each) }}>{each === 0 ? 'stands' : `× ${each}`}</button>{/each}</div>
+<div role="group" aria-label="Speed"><span class="quiet">Speed</span>{#each speeds as each (each)}<button type="button" aria-pressed={each === speed} onclick={() => { if (each !== speed) void sets(each) }}>{each === 0 ? 'stands' : `× ${each}`}</button>{/each}</div>
 
 <style>
-  div { display: flex; flex-wrap: wrap; gap: 4px; } button { padding: 4px 9px; font-variant-numeric: tabular-nums; }
+  div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } button { padding: 4px 9px; font-variant-numeric: tabular-nums; }
   [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--panel); }
 </style>

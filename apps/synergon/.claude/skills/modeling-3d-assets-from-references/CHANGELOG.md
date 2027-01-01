@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-31
+
+`scripts/check-vocabulary.sh` reads the listed words from the machine through `tools/banned.ts`; the method is unchanged.
+
 ## 0.2.0 — 2026-11-27
 
 After the second asset: a desk with displays, built by one agent following 0.1.0, reviewed

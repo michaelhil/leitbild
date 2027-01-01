@@ -1,7 +1,8 @@
 // Whether this program runs AIs in roles, as its environment says: beside the Rooms and their tools, which know nothing of it.
 //
 //   LETTING_IN_CHECKING_KEY   the key that proofs are checked with, as the server of the sessions has it; it signs none
-//   SESSION_SERVER            where that server answers, as http://127.0.0.1:4583
+//   SESSION_SERVER            that server is there. The AIs reach it through the Host, as whoever comes from outside does: the Host alone knows whether
+//                             the person they come for has signed out
 //   ASK_AIS_IN                yes: a person may ask an AI in, which costs the use of a model
 //
 // One of them left out, or the last anything but yes: there are none, and /ais is not found.
@@ -23,9 +24,10 @@ export const aisBy = async (env: Readonly<Record<string, string | undefined>>, {
   if (checking === undefined || sessions === undefined || asks !== 'yes') return undefined
   // The model that a Room falls back to, and where it is not to be had, the same row of others.
   const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
+  const tell = (words: string): void => console.log(`[ais] ${words}`)
   const ais = await runAIs({
-    host: new URL('/letting-in/ai', host).href, messages: new URL('/messages', sessions).href, checking, file: join(home, 'ais-in-roles.json'),
-    makeMind: assistantMind(llm, DEFAULT_MODEL_ID, { cost }), tell: words => console.log(`[ais] ${words}`),
+    host: new URL('/letting-in/ai', host).href, messages: new URL('/messages', host).href, checking, file: join(home, 'ais-in-roles.json'),
+    makeMind: assistantMind(llm, DEFAULT_MODEL_ID, { cost, tell }), tell,
   })
   return { at: AIS, ...ais }
 }

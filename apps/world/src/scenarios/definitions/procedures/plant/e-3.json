@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "E-3 Steam Generator Tube Rupture" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -72,7 +72,7 @@
     },
     "verify-intact-sg-available": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 2, "label": "Verify intact SG available", "does": ["At least one intact SG with normal level, pressure, and AFW capability"] },
+      "parameters": { "number": 2, "label": "Verify intact SG available", "does": ["Check: At least one intact SG with normal level, pressure, and AFW capability"] },
       "contains": {
         "intact-sg-available": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Intact SG available", "to": "../isolate-ruptured-sg" } },
         "no-intact-sg-multiple-sgtrs-or": {
@@ -114,7 +114,7 @@
       "parameters": {
         "number": 4,
         "label": "Verify MFW and blowdown",
-        "does": ["Main feedwater (MFW-A-CV etc.) and blowdown (BLOWDOWN-A etc.) isolated on ruptured SG", "If not isolated, manually isolate"],
+        "does": ["Check: Main feedwater (MFW-A-CV etc.) and blowdown (BLOWDOWN-A etc.) isolated on ruptured SG", "If not isolated, manually isolate"],
         "reads": {
           "list": [
             { "label": "MFW-A-CV: SG-A main feedwater control valve position", "variable": "feedwater-control-valve-a.position", "unit": "1" },
@@ -129,7 +129,7 @@
       "parameters": {
         "number": 5,
         "label": "Control RCS pressure",
-        "does": ["Pressurizer pressure PT-455 controllable via PORV (PORV-456A / PORV-456B), normal spray, or auxiliary spray"],
+        "does": ["Check: Pressurizer pressure PT-455 controllable via PORV (PORV-456A / PORV-456B), normal spray, or auxiliary spray"],
         "reads": {
           "list": [
             { "label": "PT-455: Pressurizer pressure (wide range)", "variable": "pressurizer.pressure", "unit": "MPa" },
@@ -210,7 +210,7 @@
     },
     "verify-leak-terminated": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 8, "label": "Verify leak terminated", "does": ["Ruptured SG level stable; no continued primary-to-secondary flow indications"] },
+      "parameters": { "number": 8, "label": "Verify leak terminated", "does": ["Check: Ruptured SG level stable; no continued primary-to-secondary flow indications"] },
       "contains": {
         "leak-terminated": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "Leak terminated", "to": "../check-si-termination" } },
         "leak-continuing": {
@@ -224,7 +224,7 @@
       "parameters": {
         "number": 9,
         "label": "Check SI termination",
-        "does": ["SI termination criteria (subcooling, heat sink, pressure stable, pressurizer level recoverable)"]
+        "does": ["Check: SI termination criteria (subcooling, heat sink, pressure stable, pressurizer level recoverable)"]
       },
       "contains": {
         "all-criteria-met": { "of": "tools/procedure/way", "parameters": { "number": 1, "label": "All criteria met", "to": "../terminate-si" } },
@@ -252,7 +252,7 @@
       "parameters": {
         "number": 11,
         "label": "Monitor during recovery",
-        "does": ["Ruptured-SG level (overfill risk), secondary-side radiation release, intact SG conditions"],
+        "does": ["Check: Ruptured-SG level (overfill risk), secondary-side radiation release, intact SG conditions"],
         "cautions": ["Monitoring throughout the post-termination phase before path selection"]
       },
       "contains": {
@@ -274,7 +274,11 @@
     },
     "select-cooldown-method": {
       "of": "tools/procedure/step",
-      "parameters": { "number": 12, "label": "Select cooldown method", "does": ["Which post-SGTR cooldown path applies — depends on ruptured-SG control method available"] },
+      "parameters": {
+        "number": 12,
+        "label": "Select cooldown method",
+        "does": ["Check: Which post-SGTR cooldown path applies — depends on ruptured-SG control method available"]
+      },
       "contains": {
         "backfill-condensate-or-afw-into-ruptured": {
           "of": "tools/procedure/way",

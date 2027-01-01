@@ -1,9 +1,9 @@
 import type { PluginSceneConfigContext, PluginSceneConfigIssue } from '../../core/plugins/protocol.ts'
-import { fieldworkConfigShapeSchema } from './config-schema.ts'
-import { lastActionByMaxLength } from './engine/model.ts'
-import { groupRoleId, isStandingOrderBy, standingOrderByPrefix } from './ids.ts'
-import { refusal, type SceneConfigRefusalCode } from './refusal.ts'
-import { rolesText } from './viewer.ts'
+import { fieldworkConfigShapeSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { lastActionByMaxLength } from '../../engines/dispatch/laws/engine/model.ts'
+import { groupRoleId, isStandingOrderBy, standingOrderByPrefix } from '../../engines/dispatch/laws/ids.ts'
+import { refusal, type SceneConfigRefusalCode } from '../../engines/dispatch/laws/refusal.ts'
+import { rolesText } from '../../engines/dispatch/laws/viewer.ts'
 
 /**
  * Checks a Fieldwork configuration against the scene it runs in, each issue

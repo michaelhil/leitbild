@@ -1,5 +1,5 @@
-import type { GridBranchV2, GridBusV2, GridProvenance, GridShuntV2 } from '../schemas/grid-model.ts'
-import type { PriceArea } from '../schemas/grid-ids.ts'
+import type { GridBranchV2, GridBusV2, GridProvenance, GridShuntV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
+import type { PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import { compareText } from '../topology/ids.ts'
 import type { TopologyBranch, TopologyBus, TopologyProvenance, TopologyResult } from '../topology/result.ts'
 import { lineParameters, sBaseMva, shuntRule, transformerParameters, transformerRule, type LineRatings } from './electrical.ts'

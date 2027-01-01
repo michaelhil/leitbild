@@ -98,7 +98,7 @@ The viewer updates as soon as the agent's command is accepted.
 ![The same split screen after the reply "Lower it 2 cm": the agent reports the monitor height and eye-to-screen distance before and after, and the viewer shows Revision 1](../img/agent-how-to/split-2.jpg)
 *After the reply "Lower it 2 cm": the agent lowered the monitor to its lowest setting, measured again (85.2 cm before, 85.1 cm after) and explained why the distance hardly changes. The viewer's footer now reads Revision 1.*
 
-To see what was done, open **Activity** (the button with the wave symbol at the bottom left). Each change has a number (r1, r2, …), the command and the object it changed.
+To see what was done, open **Activity** (the button with the wave symbol at the bottom left). Each change has a number (r1, r2, …), the command, the object it changed, its time (your own clock's) and the release of Synergon that ran. A change from before these were kept says "not recorded".
 
 ![The viewer with the Activity list open, showing three changes to Station A made by an agent](../img/agent-how-to/activity.jpg)
 *Three adjustments to Station A made by an agent, listed in Activity with their numbers.*

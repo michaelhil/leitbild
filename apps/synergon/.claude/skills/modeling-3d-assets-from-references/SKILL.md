@@ -17,7 +17,7 @@ compatibility: >-
   and viewer (run with Bun; Python 3 for the independent reader). Written for Claude Code in a
   repository with this project's structure.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Modeling 3D assets from references

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import type { CommandId } from '../../../core/model/index.ts'
 import { advance, append, arrivalAt, at, commanding, emptyState, newTask, newUnit, ports, runAll, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { refusalCode } from '../refusal.ts'
-import { executeIntent } from './engine.ts'
-import type { EngineActor, Intent } from './intents.ts'
-import type { EngineState } from './model.ts'
+import { refusalCode } from '../../../engines/dispatch/laws/refusal.ts'
+import { executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import type { EngineActor, Intent } from '../../../engines/dispatch/laws/engine/intents.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
 
 /**
  * `unit.undo {unitId, commandId}` takes back a command's order while none

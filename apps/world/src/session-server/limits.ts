@@ -1,12 +1,14 @@
-// The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them.
+// The numbers of this server (68). They are the most: a scenario says less and never more, and no request raises them. What each is for, and who can
+// change it, `limits-told.ts` says: a look at the limits tells all of them, so that none is hidden.
 
 import type { Limits, Named } from '@leitbild/scenario'
 import scenariosTake from './scenarios-take.json'
 
 /** The limits of a session, by the names the forms give them (forms 6). The session holds them; the server says them at start.
- *  `carried`: 3 MB of bytes, written as text. */
+ *  `carried`: 3 MB of bytes, written as text. `lines`: those of its logs among them, of which the oldest go; one of a whole plant has some 400 bytes, so that
+ *  a session with as many still stays below the largest file that is read (`fileBytes`). */
 export const SESSION_LIMITS = {
-  components: 20_000, 'far in': 12, lines: 100_000, speed: 60, text: 10_000, request: 1_000_000, answer: 1_000_000, carried: 4_000_000, requests: 100, 'requests in': 10,
+  components: 20_000, 'far in': 12, lines: 50_000, speed: 60, text: 10_000, request: 1_000_000, answer: 1_000_000, carried: 4_000_000, requests: 100, 'requests in': 10,
 } satisfies Limits
 
 /** The bytes a start counts with, of a scenario this server has not started since it began itself: for any, for each component, for each code
@@ -38,8 +40,22 @@ export type ServerLimits = {
   /** After how many real seconds with no agent looking or requesting a session gives way to one that finds no room: it rests then, sooner than
    *  its scenario says, and nothing of it is lost. Long enough for a page that is opened anew. */
   readonly givesWay: number
-  /** For how many real seconds a resting session is held. */
+  /** After how many real seconds at rest a session goes into the bin, and for how many what lies there can be brought back. */
   readonly restsFor: number
+  readonly binsFor: number
+  /** The bytes that are kept free on the disk: below them no session starts and nothing more is kept, and what runs is still written. */
+  readonly diskFree: number
+  /** The bytes that the lines of one session have together, those of its logs not counted: past it nothing more is requested in it. And the bytes of the largest kept
+   *  file that is read, such as a session at rest: a larger one stays as it is, since the server reads all at its start, and reading takes much more memory. MEASURED on 31 December 2026, a
+   *  server of its own with one session of ordinary lines, its start and the waking: with 4 MB 210 MB at the highest, with 20 MB 481, with 40 MB 752, with 100 MB 1,952. */
+  readonly linesBytes: number
+  /** How many signs are written down of what was sent with a request that was refused: whoever has the address of a session may send one, also with no role. */
+  readonly refusedSigns: number
+  readonly fileBytes: number
+  /** Who may come into a session: how many rights one session has, how many names came in by one of them, and how many real seconds from now one may begin. */
+  readonly rights: number
+  readonly cameByOne: number
+  readonly beginsWithin: number
   /** After how many real seconds a session that runs is written: what ran since is lost when the server ends hard. */
   readonly writtenEvery: number
   /** A session keeps itself, to be set back to: once in so many seconds of its time, at most once in so many real seconds, and so many are held.
@@ -71,8 +87,9 @@ export type ServerLimits = {
   readonly ownPrograms: number
   readonly ownProgramKeepsPlace: number
   readonly ownProgramBytes: number
-  /** How many definitions one answer lists. */
+  /** How many definitions one answer lists; and how many signs the words have together by which definitions, or the components of a session, are looked for: each word is looked for in every one. */
   readonly listed: number
+  readonly wordSigns: number
   /** How many signs may wait to be sent on one socket. One that falls further behind is cut off, and is told everything anew when it comes back. */
   readonly behind: number
 }
@@ -102,5 +119,5 @@ export type ServerLimits = {
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 const { takes, empty, together, 'on the server': more } = scenariosTake as { readonly takes: Named<number>; readonly empty: number; readonly 'on the server': number; readonly together: readonly { readonly scenarios: readonly string[]; readonly reached: number }[] }, inBytes = (mb: number): number => mb * 1e6
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, binsFor: 7 * 24 * 3600, diskFree: 2_000_000_000, linesBytes: 10_000_000, refusedSigns: 2_000, fileBytes: 40_000_000, rights: 1_000, cameByOne: 10_000, beginsWithin: 90 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, wordSigns: 200, behind: 16_000_000,
 }

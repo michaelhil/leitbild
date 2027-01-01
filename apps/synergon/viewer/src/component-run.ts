@@ -8,7 +8,7 @@ import type { At } from "./component-address.ts";
 import { KNOWN } from "./component-facts.ts"; import { number, sign } from "../../packages/bar/words.ts";
 import { button, h, refill } from "../../packages/bar/dom.ts";
 import { icon } from "../../packages/bar/icons.ts";
-import type { Lesson } from "./component-lesson.ts";
+import type { Lesson } from "./component-lesson.ts"; import { STRIDE } from "./drive-pace.ts"; import { pictureChoice } from "./drive-picture.ts";
 import type { Drive } from "./drive-stage.ts";
 import { clock, ends, keyCap, known, plain, told } from "../../packages/bar/words.ts";
 
@@ -54,13 +54,14 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   // ---- what a person sets
   const settings = h("div", "cp-set"), choose = (id: string, option: string) => { const no = run.cannot(id, option); if (run.settings[id] === option || no && !steered) return; run.set({ [id]: option }); /* what is steered says itself why not */ if (no) { draw(); drive?.changed(); return; } changes.push(run.time); noted(); sample(); drawSettings(); draw(); drive?.changed(); };
   const anew = (from = start) => { begin(from); drive?.begin(); drawBar(); drawSettings(); draw(); }, startButton = (s: Simulation["starts"][number]) => button(s.label, () => anew(s.id));
+  const picture = steered ? pictureChoice() : undefined;
   const drawSettings = () => refill(settings, ...sim.settings.map((s) => {
     const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x), caps = s.options.map((o) => steered ? keyCap(o.by) : undefined), same = caps[0] && caps.every((k) => k === caps[0]), cap = (k?: string) => k ? h("kbd", null, k) : null;      // a key that goes to the next position stands beside the name
     return h("div", null, h("span", null, s.label, same ? cap(caps[0]) : null, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o, i) => {
       const b = button(o.label, () => choose(s.id, o.id)); if (!same && caps[i]) b.append(cap(caps[i])!);
       b.setAttribute("aria-pressed", String(run.settings[s.id] === o.id)); b.setAttribute("aria-label", `${s.label}: ${o.label}`); if (run.cannot(s.id, o.id)) b.setAttribute("aria-disabled", "true"); return b;
     })));
-  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map(startButton))));
+  }), ...(picture ? [picture.row] : []), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map(startButton))));
 
   // ---- what happened, the latest on top: it stays, so that nobody has to catch it
   const notes = h("ol", "cp-notes"); notes.setAttribute("role", "log"); notes.setAttribute("aria-label", "What happened"); notes.tabIndex = 0;
@@ -119,7 +120,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm && !steered;
   function tick(now: number) {
-    const real = Math.min(steered ? .1 : 1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); drive?.steer(real, playing); if (!playing) { drive?.show(real, false); return; }
+    const real = Math.min(steered ? STRIDE / 1000 : 1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); drive?.steer(real, playing); if (!playing) { drive?.show(real, false); return; }
     run.go(real * faster); const set = Object.values(run.settings).join(); if (set !== stood) { stood = set; drawSettings(); drive?.changed(); }
     const is = run.read(); if (spins) for (const t of turning) t.angle = (t.angle + ends(is[t.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
     if (drive) drive.show(real, true); else if (spins || moved.length) stand(look === undefined ? is : pointed);
@@ -132,7 +133,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, box: page.box?.(), sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, picture: picture!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, box: page.box?.(), sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   const about = h("p", "cp-about", sim.about); about.onclick = () => about.classList.toggle("cp-whole");
   return {
     head: [about], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,

@@ -1,6 +1,6 @@
-import type { PriceArea } from '../schemas/grid-ids.ts'
+import type { PriceArea } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import type { GridMajorSiteTable } from '../schemas/grid-major-site.ts'
-import type { GridBusV2, GridGeneratorV2, GridLoadV2 } from '../schemas/grid-model.ts'
+import type { GridBusV2, GridGeneratorV2, GridLoadV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import { compareText } from '../topology/ids.ts'
 import { haversineKm, roundTo, type LonLat } from './geo.ts'
 import { aggregationThresholdMw, attachmentRadiusKm, generatorKindRules, runOfRiverTurbineOf, runOfRiverTurbineRule, runOfRiverUtilisationHours, smallHydroInertiaSeconds } from './generator-rules.ts'

@@ -5,7 +5,7 @@ import { describe, expect, test } from 'bun:test'
 import { declOf, faults, type Kept, type Settings } from '@shared/components'
 import type { z } from 'zod'
 import { worldForm } from '../../scenes/definitions.ts'
-import { unitTypeSchema } from './config-schema.ts'
+import { unitTypeSchema } from '../../engines/dispatch/laws/config-schema.ts'
 import { compiledScene, engineSceneWith, lonLat, unitItem } from './fixtures/scene-harness.ts'
 
 /** What saving a scene finds wrong with one unit of a component that sets these words. */

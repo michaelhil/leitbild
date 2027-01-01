@@ -285,7 +285,7 @@ describe('Kartverket municipalities and NVE bidding zones', () => {
 })
 
 describe('curated interconnector and major-site tables', () => {
-  const modelPath = (name: string): string => join(import.meta.dir, '..', 'src', 'plugins', 'electric-grid', 'models', name)
+  const modelPath = (name: string): string => join(import.meta.dir, '..', 'src', 'engines', 'grid', 'laws', 'models', name)
   const interconnectors = async () => interconnectorTableSchema.parse(JSON.parse(await readFile(modelPath('norway-interconnectors.json'), 'utf8')))
   const majorSites = async () => majorSiteTableSchema.parse(JSON.parse(await readFile(modelPath('norway-major-sites.json'), 'utf8')))
 

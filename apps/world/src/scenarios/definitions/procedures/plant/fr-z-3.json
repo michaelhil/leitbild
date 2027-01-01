@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-Z.3 Response to High Containment Radiation" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify high radiation",
         "does": [
-          "Containment area radiation CTMT-RAD and noble-gas monitor CTMT-NG above alert threshold (typically >10 mR/hr area dose rate, >10× background on the noble-gas channel); detector self-test status to rule out instrument failure"
+          "Check: Containment area radiation CTMT-RAD and noble-gas monitor CTMT-NG above alert threshold (typically >10 mR/hr area dose rate, >10× background on the noble-gas channel); detector self-test status to rule out instrument failure"
         ],
         "cautions": [
           "Pre-existing background from a prior event (post-LOCA settled inventory) can read elevated; FR-Z.3 entry is the RATE of rise or a new step-change, not absolute level alone"

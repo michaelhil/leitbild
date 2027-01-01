@@ -1,7 +1,7 @@
-// A task of the quarry between its component and the law that counts it (plugins/shared-place/task.ts): the engine counts with it,
+// A task of the quarry between its component and the law that counts it (engines/quarry/laws/task.ts): the engine counts with it,
 // and the task's panel says it in words.
 import type { Data, Named } from '@leitbild/scenario'
-import type { TaskData, TaskWork } from '../../plugins/shared-place/model.ts'
+import type { TaskData, TaskWork } from './laws/model.ts'
 
 /** For how many seconds of the task a machine moved, stood with a driver, and had none. */
 export type Worked = { readonly moved: number; readonly stood: number; readonly nobody: number }

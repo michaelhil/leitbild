@@ -1,5 +1,5 @@
-import { buildLine, type LineDraft } from './build.ts'
-import type { Line, Track } from './schema.ts'
+import { buildLine, type LineDraft } from '../../../engines/rail/laws/line/build.ts'
+import type { Line, Track } from '../../../engines/rail/laws/line/schema.ts'
 
 /** A straight line of stations with passing tracks, or with one track that has no points, for tests: lengths in metres, crossings by their distance from the start of a stretch. */
 export interface PracticeLine {

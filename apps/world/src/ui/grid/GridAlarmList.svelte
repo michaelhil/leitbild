@@ -2,7 +2,7 @@
   import { BellOff, Check, LocateFixed, RefreshCw } from 'lucide-svelte'
   import { untrack } from 'svelte'
   import type { SceneId } from '../../core/model/index.ts'
-  import { gridAlarmLifecycleCommandKind } from '../../plugins/electric-grid/commands/alarm.ts'
+  import { gridAlarmLifecycleCommandKind } from '../../engines/grid/laws/commands/alarm.ts'
   import type { GridAlarmsListResult } from '../../plugins/electric-grid/queries/alarms.ts'
   import {
     gridAlarmFilterStates,

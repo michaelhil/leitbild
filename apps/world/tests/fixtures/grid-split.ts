@@ -1,10 +1,10 @@
 // Finds a branch whose opening separates part of the Norway Grid from the Nordic synchronous area,
 // and re-dispatches that part to its own load so the separation starts nearly balanced.
-import type { GridBranchDefinition, GridGeneratorDefinition } from '../../src/plugins/electric-grid/grid-model.ts'
-import { generatorKineticEnergyMws } from '../../src/plugins/electric-grid/runtime/generator-dynamics.ts'
-import type { GridRuntimeInstance } from '../../src/plugins/electric-grid/runtime/instance.ts'
-import { compiledGridNetworkFor } from '../../src/plugins/electric-grid/runtime/network/compiled-network.ts'
-import { findGridIslands } from '../../src/plugins/electric-grid/runtime/network/islands.ts'
+import type { GridBranchDefinition, GridGeneratorDefinition } from '../../src/engines/grid/laws/grid-model.ts'
+import { generatorKineticEnergyMws } from '../../src/engines/grid/laws/runtime/generator-dynamics.ts'
+import type { GridRuntimeInstance } from '../../src/engines/grid/laws/runtime/instance.ts'
+import { compiledGridNetworkFor } from '../../src/engines/grid/laws/runtime/network/compiled-network.ts'
+import { findGridIslands } from '../../src/engines/grid/laws/runtime/network/islands.ts'
 
 export interface SeparablePart {
   readonly busIds: ReadonlyArray<string>

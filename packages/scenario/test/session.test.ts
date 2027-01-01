@@ -221,7 +221,7 @@ test('a session ends by the request end of "/", or by itself where its scenario 
   const ended: string[] = []
   const code: EngineCode = async read => ({ ...(await pwr(read)), end: () => void ended.push(read.engine) } as never)
   const session = await atDesk([], 'site/region', { pwr: code })
-  refused(await session.request(TWO, { component: '/', action: 'end' }), 'role', 'A session is ended by the request end of "/"')
+  refused(await session.request(TWO, { component: '/', action: 'end' }), 'role', 'a person who is in charge')
   refused(await session.request(ONE, { from, component: PUMP, action: 'end' }), 'role', 'A session is ended by the request end of "/"')
   expect(done(await session.request(ONE, { component: '/', action: 'end' })).told).toContain('The session try-1 has ended')
   expect([session.is, ended]).toEqual(['ended', [UNIT]])

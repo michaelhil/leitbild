@@ -4,8 +4,10 @@ import { constants, inflateRawSync } from 'node:zlib'
 import { type Proven, makeProof, proofKeys, whoIs } from '@leitbild/scenario'
 import { makeKeys } from './make-keys.ts'
 import { MESSAGES, type OfSocket, createPassOn, socketWith } from './pass-on.ts'
+import { createWhoComes } from './visitor.ts'
 
 const keys = await proofKeys((await makeKeys()).signing)
+const given = { who: createWhoComes({ checking: keys.checking }), signing: keys.signing }
 /** What came to the stand-in: the names of the headers that say who sent it, and what its sockets heard. */
 const came: { cookie: string | null; who: unknown }[] = []
 let closed = 0
@@ -26,7 +28,7 @@ const sessions = Bun.serve<{ name: string }>({
   },
 })
 const host = (to: string) => {
-  const { answers, websocket } = createPassOn({ to, keys })
+  const { answers, websocket } = createPassOn({ to, ...given })
   return Bun.serve<OfSocket>({ hostname: '127.0.0.1', port: 0, fetch: (request, server) => answers(request, server), websocket })
 }
 const site = host(`http://127.0.0.1:${sessions.port}${MESSAGES}`), alone = host('http://127.0.0.1:1/messages')

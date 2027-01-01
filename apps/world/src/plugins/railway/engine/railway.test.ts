@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test'
-import { norway } from './country.ts'
-import { createNetwork } from './network.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
+import { createNetwork } from '../../../engines/rail/laws/engine/network.ts'
 import { practiceLine } from '../line/practice.ts'
-import { beginRailway, createRailway, type Railway, type RailwayState, type TrainPlan } from './railway.ts'
+import { beginRailway, createRailway, type Railway, type RailwayState, type TrainPlan } from '../../../engines/rail/laws/engine/railway.ts'
 import { kinds, regional } from './random-run.ts'
 import { plainLine } from './random-runs.ts'
 

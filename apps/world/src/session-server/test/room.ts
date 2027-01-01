@@ -12,6 +12,7 @@ import { logLinesOnDisk } from '../log-lines.ts'
 import { onFiles } from '../on-files.ts'
 import { ownProgramsIn } from '../own-programs.ts'
 import { programsIn } from '../programs.ts'
+import { rightsOnDisk } from '../rights-on-disk.ts'
 import { MESSAGES, serve } from '../server.ts'
 import { holdSessions } from '../sessions.ts'
 
@@ -55,8 +56,8 @@ const slow = `export const engine = () => ({ compute: async (to, read) => {
 /** The folder in which the engines and the scenarios of this app lie. */
 export const REAL = join(import.meta.dir, '../..')
 /** `clock`: real time runs by itself, as in the program. A server on `folder`, with the room, or with what lies in `source`. Started again on the same folder it finds what the one before it wrote. `programs`: where programs lie, and `asks`, what says their memory in place of the system. `release`: the name of the release it says it runs from. The port is the one LEITBILD_TEST_PORT says, or any that is free. */
-export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3], release: string | undefined = 'try-1') => {
-  let real = 0, most = Infinity
+export const start = async (folder: string, limits: Partial<ServerLimits> = {}, source?: string, clock = false, memory = (): number => 0, programs?: string, asks?: Parameters<typeof programsIn>[3], release: string | undefined = 'try-1', free = async (): Promise<number> => Infinity) => {
+  let real = 0, most = Infinity, later = 0
   const said = join(folder, 'said'), engines = join(source ?? folder, 'engines'), told: string[] = [], collected: number[] = [], wasEmpty: boolean[] = [], tell = (words: string): void => void told.push(words)
   if (source === undefined) {
     await Promise.all(room.map(each => Bun.write(join(said, `${each.name}.json`), JSON.stringify(each))))
@@ -69,21 +70,24 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   // A start counts nothing here unless a test says so: the memory in use is a number the test sets.
   const all = { ...SERVER_LIMITS, startCounts: { any: 0, component: 0, worker: 0, listed: 0 }, measured: {}, empty: 0, together: [], ...limits }, work = onFiles({ folders: [engines], has: all.filesHave, held: all.filesHeld, letGo: all.filesLetGo, tell }), own = ownProgramsIn(all, () => performance.now() / 1000)
   // The engines of this app have in a worker what the server gives them: the traffic takes seconds to start.
-  const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code), tell)
+  const code = await engineCodeIn(engines, { engineHas: limits.engineHas === undefined && source === undefined ? 3 : all.engineHas + 1, engineHasToBegin: all.engineHasToBegin + 1 }, tell, work, own), definitions = await definitionsOnDisk(join(folder, 'data'), source === undefined ? [said] : definitionsBeside(source, code), tell, all.fileBytes)
   const held = programsIn(programs, tell, all, asks)
+  const rights = await rightsOnDisk(join(folder, 'data'), tell)
   const sessions = await holdSessions({
-    definitions, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, stamps: { now: () => `${new Date().toISOString().slice(0, 19)}Z`, ...(release === undefined ? {} : { release }) }, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
+    definitions, rights, today: () => Date.now() + later, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, free, stamps: { now: () => `${new Date().toISOString().slice(0, 19)}Z`, ...(release === undefined ? {} : { release }) }, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, tell, map: async ({ url }) => new Response(new URL(url).pathname) })
   const ticks = clock ? setInterval(() => void sessions.tick(), 100) : undefined
   const at = `127.0.0.1:${server.port}${MESSAGES}`
   return {
-    definitions, sessions, told, at, work, held, own,
+    definitions, rights, sessions, told, at, work, held, own,
     /** The real seconds at which the server collected, one after the other. */
     collected,
     /** Of each of them, whether no session was held then. */
     wasEmpty,
+    /** So many real seconds later by the calendar, with nothing passing in any session. */
+    later: (seconds: number): void => { later += seconds * 1000 },
     /** From now on what is not done is given up after so many real seconds, whatever the limit says: for a test that has all it needs and waits for what never comes. */
     giveUpAfter: (seconds: number): void => { most = seconds },
     send: async (agent: Proven, message: Named<Data>): Promise<Answer> => {

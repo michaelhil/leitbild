@@ -57,21 +57,23 @@ export async function manikinChecks(root: string): Promise<Result[]> {
   const links = all.filter((p) => lstatSync(p).isSymbolicLink()).map((p) => relative(root, p));
   add(!links.length, "manikin symlinks", links.length ? `${links.length} symbolic link(s)` : `${all.length} paths under assets/manikin/ and tools/manikin-build/, no symbolic link`, links);
 
-  // banned names: every file, binaries included (the never-allowed names in every byte; device makers in text only)
+  // the listed words (tools/banned.ts): every file, binaries included (the never-allowed in every byte; whole words in text only)
   {
-    const { NEVER, VENDORS, ALLOWED, extraWords } = await import("./banned.ts");
-    const words = [...NEVER, ...extraWords(root)], hits: string[] = [];
+    const { namesOf, NOT_CHECKED, searched, standsAlone, told } = await import("./banned.ts"), hits: string[] = [];
+    let names: ReturnType<typeof namesOf> = null, missing: string | undefined;
+    try { names = namesOf(root); } catch (e) { missing = (e as Error).message; }
     let n = 0, bytes = 0;
-    for (const p of all) {
-      const rel = relative(root, p), name = rel.split("/").pop()!.toLowerCase().split(ALLOWED).join("");
-      for (const w of [...words, ...VENDORS]) if (VENDORS.includes(w) ? new RegExp(`\\b${w}\\b`).test(name.replaceAll(/[-_.]/g, " ")) : name.includes(w)) hits.push(`${rel}: file name contains banned word #${[...words, ...VENDORS].indexOf(w) + 1}`);
+    if (names) for (const p of all) {
+      const rel = relative(root, p), name = searched(rel.split("/").pop()!, names);
+      for (const l of [...names.never.filter((l) => name.includes(l.word)), ...names.whole.filter((l) => standsAlone(name.replaceAll(/[-_.]/g, " "), l))]) hits.push(`${rel} (file name): ${told(l)}`);
       if (lstatSync(p).isDirectory()) continue;
       const data = readFileSync(p); n++; bytes += data.byteLength;
-      const low = data.toString("latin1").toLowerCase().split(ALLOWED).join("");
-      for (const w of words) if (low.includes(w)) hits.push(`${rel}: contains banned word #${words.indexOf(w) + 1}`);
-      if (TEXT.test(p) && !BINARY.test(p)) for (const w of VENDORS) if (new RegExp(`\\b${w}\\b`).test(low)) hits.push(`${rel}: device maker name #${VENDORS.indexOf(w) + 1}`);
+      const low = searched(data.toString("latin1"), names);
+      for (const l of names.never) if (low.includes(l.word)) hits.push(`${rel}: ${told(l)}`);
+      if (TEXT.test(p) && !BINARY.test(p)) for (const l of names.whole) if (standsAlone(low, l)) hits.push(`${rel}: ${told(l)}`);
     }
-    add(!hits.length, "manikin names", hits.length ? `${hits.length} hit(s)` : `${n} files (${(bytes / 1e6).toFixed(1)} MB, binaries included) scanned, no banned name`, hits);
+    if (!names) add(!missing, "manikin names", missing ?? NOT_CHECKED);
+    else add(!hits.length, "manikin names", hits.length ? `${hits.length} hit(s)` : `${n} files (${(bytes / 1e6).toFixed(1)} MB, binaries included) scanned, no banned name`, hits);
   }
 
   // packages

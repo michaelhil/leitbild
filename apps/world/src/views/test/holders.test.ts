@@ -40,8 +40,10 @@ test('a role that is held says by whom and is full, and only a role that may cha
   // The list says who may take it with no word of who has it; what a role sees goes before the list, which is not told anew.
   const listed = async (agent: string): Promise<Role> => rolesFrom(await to(session!, agent).send({ do: 'look', session: 'try-1' })).find(({ name }) => name === '/boat/bridge')!
   const now = await listed('person four'), before: Role = { ...now, may: true }
-  expect([now.may, offered(now), offered({ ...now, for: 'ai' }), offered(before)]).toEqual([false, 'full', undefined, 'take'])
+  expect([now.may, offered(now), offered({ ...now, for: 'ai' }), offered(before)]).toEqual([false, 'not free', undefined, 'take'])
   expect([offered(before, one.holders('/boat/bridge')), offered(now, { ...one.holders('/boat/bridge'), full: false })]).toEqual(['full', 'take'])
+  // A role that any number may have is never full: whoever may not take it was not let in to it, also where it is seen who has it.
+  expect([offered({ ...now, most: undefined }), offered({ ...now, most: undefined }, { ...one.holders('/leader') })]).toEqual(['not free', 'not free'])
   // For another than this agent: not where it is seen to be full, nor where this agent alone may have it; what is not known is offered.
   expect([roomForAnother(before, false, one.holders('/boat/bridge')), roomForAnother(now, false), roomForAnother(before, true), roomForAnother(before, false), roomForAnother({ ...now, for: 'ai' }, false)]).toEqual([false, false, false, true, true])
 

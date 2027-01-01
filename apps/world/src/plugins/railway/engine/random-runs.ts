@@ -1,8 +1,8 @@
 // Runs a range of random runs of one line: bun random-runs.ts <from> <to> [minutes] [line], the rough test line if none is named. Many are run in parts side by side.
-import { norway } from './country.ts'
-import { createNetwork } from './network.ts'
+import { norway } from '../../../engines/rail/laws/engine/country.ts'
+import { createNetwork } from '../../../engines/rail/laws/engine/network.ts'
 import { practiceLine } from '../line/practice.ts'
-import { lineSchema } from '../line/schema.ts'
+import { lineSchema } from '../../../engines/rail/laws/line/schema.ts'
 import { randomRun, kinds } from './random-run.ts'
 
 /** Two trains and more at each end, points in ladders, crossings before, inside and far from signals. */
@@ -22,6 +22,6 @@ export const randomRuns = (from: number, to: number, minutes: number, net = crea
 }
 if (import.meta.main) {
   const [, , from, to, minutes = '40', line] = Bun.argv
-  const net = createNetwork(line === undefined ? roughLine : lineSchema.parse(await Bun.file(new URL(`../line/${line}.json`, import.meta.url)).json()))
+  const net = createNetwork(line === undefined ? roughLine : lineSchema.parse(await Bun.file(new URL(`../../../engines/rail/laws/line/${line}.json`, import.meta.url)).json()))
   console.log(JSON.stringify(randomRuns(Number(from), Number(to), Number(minutes), net)))
 }

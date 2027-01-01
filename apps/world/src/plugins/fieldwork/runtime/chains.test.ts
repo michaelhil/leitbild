@@ -3,9 +3,9 @@ import { geoPointFromLonLat } from '../../../core/model/index.ts'
 import { fieldworkCommandIds as ids, fieldworkQueryIds } from '../capabilities.ts'
 import { low, middle, templates, top, types } from '../fixtures/engine-harness.ts'
 import { engineSceneWith, isoAt, lonLat, openScene, taskItem, unitItem, type OpenScene } from '../fixtures/scene-harness.ts'
-import { fieldworkRuntimeId } from '../ids.ts'
-import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
-import type { UnitOptions } from '../situation/schema.ts'
+import { fieldworkRuntimeId } from '../../../engines/dispatch/laws/ids.ts'
+import type { RecommendAnswer as Recommendation } from '../../../engines/dispatch/laws/recommendation-schema.ts'
+import type { UnitOptions } from '../../../engines/dispatch/laws/situation/schema.ts'
 
 /**
  * Job chains on a real scene with its clock running: every command goes

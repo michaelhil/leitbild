@@ -36,4 +36,6 @@ test('the guide is the text of the model, after how this site is reached: by the
   expect(back.text).toEndWith(guide)
   expect(back.text).toContain('curl -s https://site.test/messages -H "authorization: Bearer <your proof>"')
   expect(back.text).toContain('https://site.test/scenarios/?guide')
+  // An address alone lets nobody into a session that is not open: an AI is told so where it is told to give one.
+  expect(back.text).toContain('this lets nobody in: tell the person you come for')
 })

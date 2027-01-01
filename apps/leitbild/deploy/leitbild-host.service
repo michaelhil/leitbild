@@ -2,7 +2,8 @@
 Description=Leitbild host and workspace shell
 # The server of the sessions stands in none of these lines: named under After, it would hold up the whole site at a release until its
 # sessions rest, up to 90 seconds. Where it does not run, the Host serves all else.
-After=network-online.target leitbild-world.service leitbild-agents.service leitbild-planning.service
+# Agents starts after it and so stops before it: the AIs leave their roles through the Host.
+After=network-online.target leitbild-world.service leitbild-planning.service
 Wants=network-online.target
 Requires=leitbild-world.service leitbild-agents.service leitbild-planning.service
 

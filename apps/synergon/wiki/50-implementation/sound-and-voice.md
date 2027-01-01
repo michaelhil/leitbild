@@ -12,7 +12,7 @@ tags: [sound, voice, simulation, viewer, wheel-loader, driving]
 
 ## TL;DR
 
-- **One mechanism, no machine names:** `viewer/src/drive-sound.ts` turns the run's readings into sound. Each simulation says which of its readings feeds which voice (`Simulation.sounds`, the `Voice` type in `shared/simulation.ts`). A car, a drone or a loader uses the same code.
+- **One mechanism, no machine names:** `viewer/src/drive-sound.ts` turns the run's readings into sound. Each simulation says which of its readings feeds which voice (`Simulation.sounds`, the `Voice` type in `shared/simulation.ts`). A car, a drone or a loader uses the same code. A machine with an electric motor names a reading for `hum`, how fast it turns: a soft tone that is silent at a standstill (first used by the [golf cart](../89-golf-cart/overview.md)).
 - **Made, not played back:** every sound is synthesised with Web Audio from noise and tones. There are no audio files to fetch, license or keep in step with the model.
 - **The owner's bar:** quiet, low and natural, in the background, never a whine or a click, never the same sound twice in a row. The first sound was "super-annoying"; the second was "better for sure".
 - **Hits mean something:** how hard, against what and how fast the machine slid decide what is heard (2026-12-17, built and tested on branch `loader-sounds`, not released).

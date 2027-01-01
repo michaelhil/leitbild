@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ES-0.1 Reactor Trip Response" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
     "about": { "means": "The plant it is for.", "is": "../plant" },
@@ -26,7 +26,7 @@
       "parameters": {
         "number": 1,
         "label": "Check feed",
-        "does": ["Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
+        "does": ["Check whether this is so: Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."],
         "otherwise": [
           "1. Start motor-driven AFW pumps A and B.",
           "2. Fully open turbine-driven AFW steam valves B and C. Start the turbine-driven AFW pump.",
@@ -98,7 +98,10 @@
       "parameters": {
         "number": 2,
         "label": "Check steam release",
-        "does": ["A. Steam generator pressures — ALL BELOW 8.1 MPa.", "B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."],
+        "does": [
+          "Check whether this is so: A. Steam generator pressures — ALL BELOW 8.1 MPa.",
+          "Check whether this is so: B. RCS average temperature — STABLE AT OR TRENDING TO 292°C."
+        ],
         "otherwise": [
           "1. Select turbine bypass AUTO. Verify it opens.",
           "2. IF the bypass does not open, THEN select all four atmospheric relief valve controllers AUTO at 7.86 MPa.",
@@ -204,9 +207,9 @@
         "does": [
           "A. Is any steam generator uncontrolled: pressure falling more than 0.05 MPa a minute, or more than 0.1 MPa below the others with level dropping behind theirs?",
           "B. ALL of:",
-          "Reactor coolant leakage — AT MOST 0.063 kg/s.",
-          "Pressurizer level — ABOVE 17%.",
-          "Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."
+          "Check whether this is so: Reactor coolant leakage — AT MOST 0.063 kg/s.",
+          "Check whether this is so: Pressurizer level — ABOVE 17%.",
+          "Check whether this is so: Total AFW flow AT LEAST 27.8 kg/s, OR ANY narrow-range level ABOVE 10%."
         ],
         "otherwise": [
           "IF any is, THEN go to Step 3.",

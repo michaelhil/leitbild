@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-H.3 High Steam Generator Level" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant."
+      "is": "Written for the fictional plant of this site, to study and to practise. No licensed operator has reviewed it, and it is for no real plant. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": { "means": "Where its text comes from, and under what terms.", "is": "Written for the wiki of this site." },
     "about": { "means": "The plant it is for.", "is": "../plant" },
@@ -79,8 +79,8 @@
         "label": "Stop feed to each affected steam generator",
         "does": [
           "A. Set the AFW valve of each affected steam generator to 0%.",
-          "B. AFW flow — AT LEAST ONE BELOW 1 kg/s.",
-          "C. Each affected steam generator: flow below 1 kg/s, valve at most 1% open."
+          "Check whether this is so: B. AFW flow — AT LEAST ONE BELOW 1 kg/s.",
+          "Check whether this is so: C. Each affected steam generator: flow below 1 kg/s, valve at most 1% open."
         ],
         "cautions": ["Do not reset reactor trip, safety injection or an active loss-of-offsite-power signal. Doing so removes protection."],
         "otherwise": [
@@ -153,7 +153,7 @@
         "number": 3,
         "label": "Watch level with feed stopped",
         "does": [
-          "A. Unaffected steam generator levels — ALL ABOVE 20%.",
+          "Check whether this is so: A. Unaffected steam generator levels — ALL ABOVE 20%.",
           "B. Is an affected level still rising with its feed stopped?",
           "When this is so: ALL affected levels are BELOW 75%, THEN go to Step 4."
         ],
@@ -261,7 +261,7 @@
         "does": [
           "When this is so: ALL affected levels are BELOW 70%, THEN go on. Do not wait for a lower level.",
           "A. Set the AFW valve of each steam generator with its feed stopped to 20%.",
-          "B. AFW flow to each steam generator — ALL AT LEAST 1 kg/s."
+          "Check whether this is so: B. AFW flow to each steam generator — ALL AT LEAST 1 kg/s."
         ],
         "otherwise": ["IF refused, THEN RESET the signal that the refusal names AND set the valve again.", "Check valve motor power. Go to Step 5."],
         "reads": {

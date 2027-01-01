@@ -49,7 +49,7 @@
       {#if carriesOf(unit, said)}<p>{carriesOf(unit, said)}</p>{/if}
       {#if unit.is.condition !== undefined && unit.is.condition !== 'healthy'}<p class="alert">{unit.is.condition}</p>{/if}
     {:else if site !== undefined}<SiteState {site} {said} {given} />{:else}<p>A place units can be sent to.</p>{/if}
-    {#if ordered !== undefined}<p class="quiet" aria-live="polite">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by}</p>{/if}
+    {#if ordered !== undefined}<p class="quiet" aria-live="polite">Last order: {ordered.what}, {typeof unit.is['ordered from'] === 'string' ? labelOf(given, unit.is['ordered from']) : ordered.by.replace(/^by itself: .*/, 'by itself')}</p>{/if}
     {#each Array.isArray(unit.is.alerts) ? unit.is.alerts : [] as alert, at (at)}<p class="alert" role="alert">{alert}</p>{/each}
     {#if stops.length > 0}<ol>{#each stops as stop (stop.id)}<li>{stop.to}{#if stop['under way']}{' '}<span class="quiet">now</span>{/if}{#if typeof stop['arrives at'] === 'number'}<span class="quiet">, there in {inMinutes(stop['arrives at'] - given.time)}</span>{/if}{#if may('remove stop')} <button type="button" aria-label="Take this stop out: {stop.to}" onclick={() => tell('remove stop', { stop: stop.id })}>Take this stop out</button>{/if}</li>{/each}</ol>{/if}
     {#if unit.moves && unit.is.does !== 'destroyed'}

@@ -1,0 +1,46 @@
+# What the run of a golf cart needs beside the cart: how it pulls, eases off and stops, what each kind of ground does to it, how its body moves on its springs, and what the driver of the simple way does.
+# Grounds are always in this order: long grass, short grass, green, path of fine stone, sand.
+label = "Drive, ground and springs for one golf cart"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+crew-mass = { value = "186 kg", allowed = [0, 250], label = "Weight of the people and their bags", evidence = "Two people of 80 kg and two bags of 13 kg, as the cart's own sheet reckons." }
+# pull and brakes
+drive-share = { value = 0.85, range = 0.04, label = "Share of the motor's work that gears and axle pass on", evidence = "Usual for a small geared axle; the cart's own sheet reckons with it too." }
+turning-mass = { value = 0.06, range = 0.03, label = "Weight that motor and wheels seem to add, because they have to be spun up, as a share of the cart's", evidence = "Own estimate: a small motor that turns twelve times as fast as the wheels." }
+pull-most = { value = "1.95 kN", range = 0.3, label = "Push at the wheels, at most", evidence = "Own estimate: electric motors give it from a stand. It is what a slope of about 1 in 3 takes with two on board, which carts of this kind climb." }
+push-builds = { value = "0.3 s", range = 0.1, label = "Time in which the push has built up to two thirds", evidence = "Own estimate: the controller lets it come softly, so that nobody is thrown back." }
+engine-holds = { value = "1.2 m/s2", unit = "m/s2", range = 0.3, label = "What the cart loses of its speed each second with the foot off, motor and ground together; softer near a stand", evidence = "Own estimate: the controller lets the motor brake gently, and charges the battery with it." }
+brake-builds = { value = "0.4 s", range = 0.15, label = "Time in which the brakes come on", evidence = "Own estimate for drums on cables." }
+parking-brake = { value = "3 m/s2", unit = "m/s2", range = 0.5, label = "What the parking brake takes off the speed each second; it comes on by itself when the cart stands", evidence = "Own estimate: it acts on the rear wheels only, and holds the cart on every slope of the course." }
+brake-in-bend = { value = 0.75, allowed = [0.6, 0.9], label = "Share of the grip that the brakes leave themselves while the cart is steered; the rest is for the bend", evidence = "Own estimate: a careful foot, for these brakes have nothing that keeps the wheels from locking." }
+motor-gear = { value = 12.3, range = 1.5, label = "Turns of the motor for one of a wheel", evidence = "Usual for carts of this kind; only heard." }
+# grounds
+ground-resistance = { value = [0.12, 0.05, 0.035, 0.025, 0.26], label = "Resistance of the ground, as a share of the weight: long grass, short grass, green, path, sand", evidence = "Own estimates. Short grass is what the cart's own sheet reckons with; long grass is as a field is for the ground vehicles, 0.12." }
+ground-grip = { value = [0.95, 1, 1, 1.1, 0.75], label = "Grip there, as a share of that on short grass: long grass, short grass, green, path, sand", evidence = "Own estimates. It is for the push beyond the ground's own resistance." }
+ground-sound = { value = [0.3, 0.16, 0.1, 0.5, 0.35], label = "How loud the wheels are there, as a share of what they are on loose gravel: long grass, short grass, green, path, sand", evidence = "Own choice by ear: such a cart is quiet; only heard." }
+wet = { value = 0.6, allowed = [0.45, 0.75], label = "Grip on wet grass, as a share of that on dry grass", evidence = "Own estimate for turf tyres, which have hardly any tread." }
+reaction = { value = "1 s", allowed = [0.7, 2], label = "From seeing it to the foot on the brake", evidence = "Usual assumption." }
+# steering
+steer-rate = { value = "75 deg", unit = "deg", range = 20, label = "Turn of the front wheels in a second when it hardly rolls; the faster it drives, the calmer the hands", evidence = "Own estimate: under a second from the middle to the end." }
+answers = { value = "0.1 s", range = 0.04, label = "Time in which the cart has followed its front wheels to two thirds", evidence = "Own estimate." }
+beyond = { value = 1.1, allowed = [1, 1.4], label = "The hands turn the wheel at most so many times as far as gives the tightest bend", class = "decided", evidence = "Our choice: enough to feel it run wide on wet grass, little enough to come back soon." }
+side-most = { value = "3.4 m/s2", unit = "m/s2", allowed = [2, 4], label = "The hands let no bend push harder to the side than this", class = "decided", evidence = "Our choice: with two on board such a cart tips at about 6, own estimate; dry grass would let it get near that." }
+# the body on its springs
+lean = { value = "0.95 deg", unit = "deg", range = 0.2, label = "How far the body leans outward in a bend that pushes with 1 m/s2", evidence = "Own estimate: soft springs, two people who sit high." }
+dip = { value = "0.45 deg", unit = "deg", range = 0.1, label = "How far the body dips while the speed falls by 1 m/s in a second, and lifts while it rises so", evidence = "Own estimate." }
+springs = { value = "1.6 Hz", unit = "Hz", range = 0.4, label = "How often the body would swing in a second on its springs", evidence = "Usual for a light vehicle with people in it: between 1 and 2." }
+damping = { value = 0.5, allowed = [0.3, 0.9], label = "How soon that dies away; at 1 it would not swing back at all", evidence = "Own estimate: it nods once." }
+# the simple way: what the careful driver does who moves pedals and wheel when somebody only says where to
+driver-speed = { value = "20 km/h", allowed = [10, 24], label = "Speed the driver aims at, straight on", class = "decided", evidence = "Our choice: near the top, with something in hand." }
+driver-speed-green = { value = "8 km/h", allowed = [4, 12], label = "On a green, and before it", class = "decided", evidence = "Our choice. Most courses let no cart on a green at all." }
+driver-speed-back = { value = "5 km/h", allowed = [3, 10], label = "In reverse", class = "decided", evidence = "Our choice." }
+driver-bend = { value = "1.9 m/s2", unit = "m/s2", allowed = [1, 3], label = "How hard the driver lets a bend push sideways", class = "decided", evidence = "Our choice: nobody has to hold on." }
+# only moved
+switch-tips = { value = "20 deg", unit = "deg", label = "How far the direction switch tips each way", evidence = "As it is drawn." }
+screen-folds = { value = "178 deg", unit = "deg", label = "How far the upper half of the windscreen folds down", evidence = "As it is drawn." }
+screen-time = { value = "1.2 s", allowed = [0.3, 5], label = "Time in which it is folded", class = "decided", evidence = "Our choice: as fast as a hand does it with care." }

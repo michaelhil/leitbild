@@ -11,12 +11,12 @@ import { createWorldModuleState } from '../../core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../../core/workspaces/runtime-registry.ts'
 import { relativeDeadband } from '../../features/historian/policy.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
-import { FIRE_IGNITE } from './capabilities.ts'
-import { curveOf, thingOf } from './law/classes.ts'
-import { litFire, second, withTank, type Fire, type FireEvent } from './law/fire.ts'
-import { fireDataOf, fireObjectId, fireRuntimeId } from './model.ts'
-import { STAGE_WORD } from './report.ts'
-import { UNIT_KINDS } from './units.ts'
+import { FIRE_IGNITE } from '../../engines/fire/laws/capabilities.ts'
+import { curveOf, thingOf } from '../../engines/fire/laws/law/classes.ts'
+import { litFire, second, withTank, type Fire, type FireEvent } from '../../engines/fire/laws/law/fire.ts'
+import { fireDataOf, fireObjectId, fireRuntimeId } from '../../engines/fire/laws/model.ts'
+import { STAGE_WORD } from '../../engines/fire/laws/report.ts'
+import { UNIT_KINDS } from '../../engines/fire/laws/units.ts'
 
 // Fire beside the dispatch plugin in one scene of World as it is assembled: a call, one fire engine and a car that is lit after a
 // minute. The scene is made, played at maximum pace and read through World's own doors; nothing of either plugin is reached past them.

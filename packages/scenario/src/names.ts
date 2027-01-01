@@ -1,11 +1,21 @@
 // A name: of a definition, of a component in a session, of an agent. The rule of names stands here once.
 
-import { type Check, held } from './data.ts'
+import { type Check, firstPlace, held } from './data.ts'
 
 const PART = /^[a-z0-9](?:[a-z0-9]|[ -](?=[a-z0-9])){0,63}$/
 /** One part of a name: 1 to 64 signs, small letters and digits, and inside it single spaces and hyphens. */
 export const isPart = (x: string): boolean => PART.test(x)
 
+/** Requests of what lies on the server under a name, and of nothing in a session: whoever holds the sessions carries them out, they come from no role and are no
+ *  lines. They name no component, so an action of a component's own may have the same name. Here: into the bin, back from it, and out of it for good. */
+export const BIN_ACTIONS = ['take out', 'bring back', 'end'] as const
+export type BinAction = (typeof BIN_ACTIONS)[number]
+/** And who may come to it. */
+export const RIGHTS_ACTIONS = ['let in', 'let out', 'nobody new', 'go in'] as const
+export type RightsAction = (typeof RIGHTS_ACTIONS)[number]
+export const isRightsAction = (x: string): x is RightsAction => (RIGHTS_ACTIONS as readonly string[]).includes(x)
+/** What an agent looks at of its own beside its sessions as they run: all it has, with what each takes; what lies in its bin; and the limits that hold for it. */
+export const ALL = ['mine', 'bin', 'limits'] as const
 /** The actions every component offers, which the session carries out (96). No action of a component's own has one of these names. */
 export const SESSION_ACTIONS = ['set', 'keep', 'take in', 'take out', 'take', 'leave', 'end'] as const
 export type SessionAction = (typeof SESSION_ACTIONS)[number]
@@ -76,6 +86,18 @@ export const withNoVariable = (full: string): string => full.split('.')[0]!
 export const plainName = (name: string): string => name.split('#')[0]!
 /** Whether a full name is the place, or inside it (44). */
 export const isIn = (full: string, place: string): boolean => place === '/' || full === place || full.startsWith(`${place}/`)
+/** The same of many places: whether a full name is one of them, or inside one. They are laid in order once, without those inside another, and then at most one can
+ *  hold a name: the last that comes before it. So the work grows with how many places there are and how many names are asked of, and not with both together. */
+export const isInOneOf = (places: readonly string[]): ((full: string) => boolean) => { const holds = outermostOf(places); return full => holds(full) !== undefined }
+/** The outermost of the places that holds a name, with "/" at its end. */
+export const outermostOf = (places: readonly string[]): ((full: string) => string | undefined) => {
+  const ended = (name: string): string => (name.endsWith('/') ? name : `${name}/`), all: string[] = []
+  for (const place of places.map(ended).sort()) if (all.length === 0 || !place.startsWith(all.at(-1)!)) all.push(place)
+  return full => {
+    const name = ended(full), after = firstPlace(all.length, i => all[i]! > name)
+    return after > 0 && name.startsWith(all[after - 1]!) ? all[after - 1] : undefined
+  }
+}
 
 /** Who an agent is, written: its sort, a space, its name: `person one`, `ai ada`; an engine that has taken a role: `engine /plant/unit`. */
 export const readAgent = (x: string): { readonly is: 'person' | 'ai' | 'engine'; readonly name: string } | undefined => {

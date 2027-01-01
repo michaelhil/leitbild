@@ -66,7 +66,7 @@ sheet, most of them *assumed*.
 Name and colours were set against the trains that run in Norway in 2026, from articles and photographs: one operator is dark green,
 one pink with blue fronts, one royal blue with light slanting stripes, older trains are red and grey, and new ones anthracite with
 orange doors. None was found with a white roof, a petrol blue band and yellow doors. The airport train's colours were not looked up.
-Real makers' and models' names stand only in the links of the sources; the check of forbidden names now looks for them.
+Real makers' and models' names stand only in the links of the sources.
 
 ## Open
 

@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { advance, append, arrivalAt, at, commanding, emptyState, first, newTask, newUnit, pointOf, ports, refusalOf, run, runAll, second, send, start, taskOf, templates, top, types, unitOf } from '../fixtures/engine-harness.ts'
-import { predictedDelivery } from './delivery.ts'
-import { advanceEngine, executeIntent } from './engine.ts'
-import type { Intent } from './intents.ts'
-import type { EngineState } from './model.ts'
+import { predictedDelivery } from '../../../engines/dispatch/laws/engine/delivery.ts'
+import { advanceEngine, executeIntent } from '../../../engines/dispatch/laws/engine/engine.ts'
+import type { Intent } from '../../../engines/dispatch/laws/engine/intents.ts'
+import type { EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
 
 /**
  * `unit.order`: one atomic intent gives units a plan of stops. Every stop is

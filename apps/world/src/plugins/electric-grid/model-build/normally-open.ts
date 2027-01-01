@@ -1,5 +1,5 @@
 import type { GridCurationCollection } from '../schemas/grid-curation.ts'
-import type { GridBranchV2 } from '../schemas/grid-model.ts'
+import type { GridBranchV2 } from '../../../engines/grid/laws/schemas/grid-model.ts'
 import { compareText } from '../topology/ids.ts'
 import { curationSourceId } from './curations.ts'
 import type { BuildLedger } from './ledger.ts'

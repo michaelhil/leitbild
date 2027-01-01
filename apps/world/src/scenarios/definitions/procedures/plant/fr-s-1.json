@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-S.1 Response to Nuclear Power Generation / ATWS" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify power generation",
         "does": [
-          "Neutron flux indications NIS-PR-AVG (power range), NIS-IR (intermediate range), and NIS-SR (source range) trends; rod bottom lights ROD-POS-AVG; reactor trip pushbutton RT-PB status"
+          "Check: Neutron flux indications NIS-PR-AVG (power range), NIS-IR (intermediate range), and NIS-SR (source range) trends; rod bottom lights ROD-POS-AVG; reactor trip pushbutton RT-PB status"
         ],
         "cautions": [
           "Positive moderator temperature coefficient (during low-boron or end-of-cycle conditions) can drive reactivity insertion as RCS cools — turbine isolation is part of the response, not optional",
@@ -165,7 +165,7 @@
         "number": 4,
         "label": "Verify shutdown",
         "does": [
-          "Neutron flux at or below shutdown level (NIS-PR-AVG < 5×10⁻¹¹ A typical post-trip, source range NIS-SR count rate stable or decaying); rod position ROD-POS-AVG bottomed; RCS boron sample if available"
+          "Check: Neutron flux at or below shutdown level (NIS-PR-AVG < 5×10⁻¹¹ A typical post-trip, source range NIS-SR count rate stable or decaying); rod position ROD-POS-AVG bottomed; RCS boron sample if available"
         ],
         "cautions": ["Shutdown margin verification requires sample confirmation eventually, but flux + rod-position is sufficient for immediate procedure exit"],
         "reads": {

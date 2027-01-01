@@ -2,25 +2,25 @@ import { describe, expect, test } from 'bun:test'
 import type { ActorId, CommandEnvelope, CommandId, IsoTimestamp, ObjectId, SceneId } from '../src/core/model/index.ts'
 import { nowIso } from '../src/core/model/index.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
-import { gridDerateBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
+import { gridDerateBranchCommandKind } from '../src/engines/grid/laws/commands/branch.ts'
 import {
   gridDispatchGeneratorCommandKind,
   gridResetGeneratorTripCommandKind,
   gridSetGeneratorAvailabilityCommandKind,
   gridStartGeneratorCommandKind,
   gridTripGeneratorCommandKind,
-} from '../src/plugins/electric-grid/commands/generator.ts'
-import { gridDefinitionSchema } from '../src/plugins/electric-grid/config.ts'
-import { compileGridDefinition, compileGridModelIndex } from '../src/plugins/electric-grid/definitions.ts'
-import { norwayWinterPeakOperatingPointRef } from '../src/plugins/electric-grid/definition-refs.ts'
-import { electricGridPluginDataSchema } from '../src/plugins/electric-grid/model.ts'
+} from '../src/engines/grid/laws/commands/generator.ts'
+import { gridDefinitionSchema } from '../src/engines/grid/laws/config.ts'
+import { compileGridDefinition, compileGridModelIndex } from '../src/engines/grid/laws/definitions.ts'
+import { norwayWinterPeakOperatingPointRef } from '../src/engines/grid/laws/definition-refs.ts'
+import { electricGridPluginDataSchema } from '../src/engines/grid/laws/model.ts'
 import { createGridRecordingPlan } from '../src/plugins/electric-grid/recording.ts'
 import { electricGridPlugin } from '../src/plugins/electric-grid/plugin.ts'
-import { composeGridModel, validateGridModelAddition } from '../src/plugins/electric-grid/schemas/grid-model-addition.ts'
-import { gridModelV2 } from '../src/plugins/electric-grid/definitions.ts'
-import { dispatchGridFromLiveIslands } from '../src/plugins/electric-grid/runtime/dispatch.ts'
-import { createGridRuntimeInstance } from '../src/plugins/electric-grid/runtime/instance.ts'
-import { advanceGrid } from '../src/plugins/electric-grid/runtime/solver.ts'
+import { composeGridModel, validateGridModelAddition } from '../src/engines/grid/laws/schemas/grid-model-addition.ts'
+import { gridModelV2 } from '../src/engines/grid/laws/definitions.ts'
+import { dispatchGridFromLiveIslands } from '../src/engines/grid/laws/runtime/dispatch.ts'
+import { createGridRuntimeInstance } from '../src/engines/grid/laws/runtime/instance.ts'
+import { advanceGrid } from '../src/engines/grid/laws/runtime/solver.ts'
 import { createLocalElectricGridPluginRuntimeAdapter } from '../src/plugins/electric-grid/sim/adapter.ts'
 import { electricGridRuntimeId } from '../src/plugins/electric-grid/sim/constants.ts'
 import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
@@ -79,7 +79,7 @@ describe('electric grid plugin', () => {
       id: 'grid-test', model: { ref: modelRef }, operatingPoint: { ref: operatingPointRef }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
     }))
     const base = gridModelV2('electric-grid.norway.transmission')
-    const haldenJson = await Bun.file(new URL('../src/plugins/electric-grid/models/halden-four-unit.grid-model-addition.json', import.meta.url)).json() as object
+    const haldenJson = await Bun.file(new URL('../src/engines/grid/laws/models/halden-four-unit.grid-model-addition.json', import.meta.url)).json() as object
     const addition = validateGridModelAddition({ ...haldenJson, id: 'electric-grid.test.addition', title: 'Test addition' }, 'test addition')
     const combined = composeGridModel({ addition, base: { kind: 'model', model: base }, source: 'test addition' })
     expect(combined.id).toBe('electric-grid.test.addition')

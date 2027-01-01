@@ -4550,7 +4550,7 @@ to drive (*Drive with*, or `?vehicle=`), and B switches the blue lights of what 
 
 - **The electric regional train** (Grovberg FREM 200) is a component: a first, plain model of five cars that can be laid on a track one by one, 240 seats, 98 draws. `tools/curve.ts` lays a train's cars in a bend and looks for clashes and gaps at the gangways.
 - **The page of Norway** draws it on a told line when the body names it as its `model`. The driver's handle and the speed needle move with what the page is told, where a model has them. The train is heard: rolling, motors and gears, the brake's air, and a horn on H (`worlds/norway/line-sound.ts`), on or off with M.
-- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles. The names of two makers and two models of real trains are forbidden outside links from now on (`tools/banned.ts`).
+- **Cab, nose, colours and saloon** are on it, the same at both ends, and it fits an S-curve ([regional train](81-regional-train/overview.md)). 126 draws, by a named exception for five vehicles.
 
 ## 2026-12-23 · The people about a ride in Leitbild
 
@@ -5143,3 +5143,76 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **A new refusal:** `needs_session`, where a command names a started item without `join`. `content.show` and `content.restart` take `join` too.
 - **Held:** nothing of this is released before Leitbild's new pages are switched on; the rooms on the public site work as before until then.
 - **Laid on that day's `main` on 31 December 2026; its own tests and the types passed there, no browser yet.** Every scenario, role, component and view of the list was read against Leitbild's scenarios of that day: all are there. Two scenarios, LFR-01 and the cold leg recirculation, begin with the overview open since 29 December, and a second opening is refused: the start would have ended there. It now looks whether what is there is the display meant, and goes on.
+- **The way back of a whole release is tested on Windows too** (29 December 2026, on a branch): `tools/deploy-tests/page-release.ts`. Releases go out
+  from the Windows PC since 23 December, where the older test of the switch back cannot run (it needs symbolic links and a shared login), and GitHub's
+  quick check leaves it out. And the page's own test had not been able to start since 28 December: the release tool had come to load the wheel
+  loader's model, which its list of folders lacked. Now it copies every file of the program, has the older test's five cases, and says NOT TESTED
+  when it ends before its first switch. The release tool is unchanged. Each new case was seen to fail with its rule turned off.
+- **The control bar on a phone held on its side** (`packages/bar`, 28 December 2026): in a picture lower than 520 px the bar now starts as much smaller as the
+  picture is low (`LOW` in `bar.ts`, never under its least size), and where such a picture is at least 640 px wide the four numbered buttons lie side by side and the view's
+  button loses its word (`bar.css`). Measured in the loader's seat at 844 by 390 px with a finger: 217 px (56 % of the height) before, 141 px (36 %) after; buttons stay 44 px
+  and sticks 72 px. Higher pictures are as they were. Not changed and still wrong: on a phone held upright (390 px wide) the loader's three sticks and eight ways do not fit
+  and the bar's letters shrink to about 3 px; the released page does the same.
+
+## 2026-12-31 · Each change in a scene's history says when it was made and under which release
+
+- **The server stamps every edit** with its time (UTC) and its own release; the page sends neither. They are a record only: undo, the order of edits
+  and the check of versions do not read them. `history.list` tells them, and the Activity list shows them in the reader's own time.
+- **An older change says "not recorded"**; nothing is worked out for it. Who made a change is not in it: that waits for the design of access.
+
+## 2026-12-31 · The list of words is read from the machine
+
+- **`tools/banned.ts` reads the listed words** from `private/banned-words.txt` of the main checkout and tells a hit by its line there. A machine
+  without the list fails the check; GitHub says that this part was not checked ([C-15](40-method/checks.md#c-15)).
+
+## 2026-12-31 · In a train of a session the page tells a pause from a lost line
+
+- **"The session is paused." and "No word from the session."** (on a branch; its own tests and the types passed on 31 December, not seen in a browser yet): `worlds/norway/session/hears.ts`. The page of today
+  says "No word from the scene" also while the time is only stopped, for a session whose time stands tells nothing. A first try (28 December, never on
+  `main`) remembered that the time stood, and went on saying so after the line was cut, while the time ran (seen on 31 December in a look with a line
+  that could be cut). Now the page asks when it is quiet, asks again while it stays so, and an answer from before the line was lost counts for nothing.
+  The tests hold a clock and a line that dies in both ways, told and untold, with the time running and standing.
+## 2026-12-31 — A golf cart that is driven on grass
+
+- **What:** `golf-cart`, the Grovberg TUE-24: an electric cart for two, 2.36 m long, with a roof on four posts, a folding windscreen, two golf bags with their clubs, wheels, pedals, steering wheel and direction switch that move,
+  and a view from either seat ([its page](89-golf-cart/overview.md)). Only Synergon has it: its facts stand in `assets/golf-cart/component.toml`, not in the shared package.
+- **Driving:** the laws of the patrol car (`simulations/patrol-driving/model.ts`) now take a row, as those of the ground vehicles do; `simulations/cart-driving/` is the cart's. The patrol car drives as before.
+- **The course:** `simulations/practice-course.ts`, data only. A field may now say what lies on each of its squares (`Field.kinds`, `KINDS` in `shared/simulation.ts`), and a world that it is grass all round (`World.grass`);
+  the page draws long grass, lawn, greens, path and sand. A field without `kinds` is gravel, as before.
+- **Sound:** a voice `hum` for an electric motor (`viewer/src/drive-sound.ts`).
+- **The list of components:** one that only this site has may say its own heading (`[carried.synergon] group`); without one it stands under "Workplace", as before (`generator/component-cards.ts`; `server/room-installed.ts` reads it).
+  `assets/library.toml` knows km/h, as the shared package does.
+- **Looked at by two fresh reviewers** who had only pictures. After the first: headlamps with depth, soft shoulder straps, real iron heads, turf tyres with a round outline, the bonnet, dashboard and floor joined, a rubber strip that follows the bonnet.
+- **Checked:** the cart's and the patrol car's driving tests, the sound test, the types, and the page driven by keys in a browser without a screen. On a real phone nobody has driven it yet.
+
+## 2026-12-31 — The driving page draws coarser by itself where it is slow
+
+- **Why:** the owner drove the golf cart in a browser that drew without the graphics card, at five or six pictures a second.
+- **What:** the page of every driven machine draws a coarser picture where fewer than 28 a second come, and a plainer yard where no graphics card draws. A line says so, its button gives the full picture,
+  and the same choice stands in the panel ([how finely the driving page draws](50-implementation/driving-picture.md)). The golf cart's grass and path read their tiles fewer times without a card.
+- **Files:** new `viewer/src/drive-pace.ts` with its test; `drive-stage.ts`, `component-run.ts`, `component-drive.ts`, `drive-look.ts`, `drive-course.ts`, `drive.css` in `viewer/src`; `tools/component-drive-check.ts` looks that the line covers nothing.
+
+## 2026-12-31 — The panel's row on the picture is there from the start
+
+- **Why:** the row "Where the picture is slow" came into the panel only once the 3D stage stood. The whole check of 4de480149 failed at "component links" by it: that test compares the panel by address and by click,
+  and met it now with the row and now without.
+- **What:** the choice and its row are a file of their own (`viewer/src/drive-picture.ts`), made with the panel; the stage listens to it. The row's place moved from `drive.css` to `component.css`, which is there first.
+
+## 2026-12-31 · The 3D picture in a scenario's page is let in at leitbild.ai too
+
+- **Asked at two addresses, by name** (live since 1 January 2027, seen at both addresses): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
+  person is, and did so at leitbild.app alone; on a page opened at leitbild.ai it got no answer and was not let in. The owner decided on 31 December that leitbild.ai becomes the
+  one address and leitbild.app leads there. The messages and the map still go to leitbild.app, which goes on answering them. This must be live before Leitbild's redirect.
+
+## 2026-12-31 · A type somebody kept is drawn for everybody in the session
+
+- **Asked for through the session** (live since 1 January 2027, seen there): `worlds/norway/session/line.ts`. The page asks for the definition of every component it sees.
+  One that somebody kept for fewer was refused to the others in the session, and the component was missing from their picture. Leitbild's own pages ask through the
+  session since `becc4cea8`; this page now does the same. It must not go live before a release of Leitbild that has that commit: an earlier server refuses the message.
+
+## 2027-01-01 · Synergon names Leitbild at leitbild.ai
+
+- **Why:** leitbild.ai is Leitbild's one address; since 1 January a page opened at leitbild.app leads there. What Synergon asks of Leitbild was still asked at the old address, which goes on answering.
+- **What:** the map and the sessions of the Norway page (`worlds/norway/public.json`), the screens from Leitbild and the site that plays Leitbild's scenes (`server/live-apps.json`), and the guide for
+  programs. `askedAt` keeps both addresses, and so does the list of pages that may show the Norway page: a page that stood open before the move is still at leitbild.app.
+- **Noticed once:** a Leitbild page shown on a Synergon screen has a new visitor's name there, because a browser keeps the name by address.

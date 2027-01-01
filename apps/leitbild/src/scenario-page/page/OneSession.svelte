@@ -1,8 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import type { Answer } from '@leitbild/scenario'
+  import { type Answer, no } from '@leitbild/scenario'
   import type { Inside as From } from '@leitbild/view'
-  import { type Views, insideAddress, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { type Views, insideAddress, linkIn, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { type Holds, holdsLink, rolesHeld } from './account.ts'
   import AskPanel from './AskPanel.svelte'
   import { type Its, NOTHING, createAsking, offersAsking } from './asking.ts'
   import type { conversationsAt } from './conversations.ts'
@@ -11,11 +12,15 @@
   import LinkToSend from './LinkToSend.svelte'
   import NoPicture from './NoPicture.svelte'
   import OtherView from './OtherView.svelte'
-  import { type Messages, mineIn, saidBy, take } from './messages.ts'
-  import { type RoleHere, forAnother, labelOf, rolesOf, toChoose, whomInWords } from './scenarios.ts'
+  import { type Messages, inOwnTime, mineIn, opensIn, saidBy, take, waitsFor } from './messages.ts'
+  import { type Rights, goesIn, hasInWords, looksAtRights } from './rights.ts'
+  import Said from './Said.svelte'
+  import { type RoleHere, forAnother, labelOf, rolesOf, toChoose, toLetInFor, whomInWords } from './scenarios.ts'
+  import WhoIsIn from './WhoIsIn.svelte'
+  import YourName from './YourName.svelte'
 
   /** One session: a role is taken here, then the view in the frame does the rest. This page draws nothing of the session itself. */
-  const { messages, conversations, session, wants, view, views, norway, pictures, opens, opensAsk, named }: {
+  const { messages, conversations, session, wants, view, views, norway, pictures, opens, opensAsk, named, me, isSignedIn, holds }: {
     readonly messages: Messages; readonly conversations: ReturnType<typeof conversationsAt>; readonly session: string
     /** The role the address names: whoever opens the address takes it. */
     readonly wants: string | undefined
@@ -25,11 +30,16 @@
     readonly pictures: string | undefined; readonly opens: From | undefined
     /** Whether the address opens the panel "Ask". */
     readonly opensAsk: boolean
+    /** Where this browser says what the person is called, if it can. */
+    readonly me: string | undefined
+    readonly isSignedIn: boolean
+    /** What this tab holds: the link by which somebody came, for when they come back signed in. */
+    readonly holds: Holds
   } = $props()
-  let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), shown = $state(''), said = $state.raw<Answer>(), wrong = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
+  let roles = $state.raw<readonly RoleHere[]>([]), mine = $state.raw<readonly string[]>([]), frame = $state<string>(), shown = $state(''), said = $state.raw<Answer>(), wrong = $state.raw<Answer>(), wait = $state<string>(), looked = $state(false), busy = $state(false), inner = $state<HTMLIFrameElement>()
   let inside = $state.raw(untrack(() => opens)), share = $state(50)
   /** Whether the assistant can be asked here, whether its panel is open, and what it shows. */
-  let canAsk = $state(false), asks = $state(untrack(() => opensAsk)), its = $state.raw<Its>(NOTHING), askButton = $state<HTMLButtonElement>()
+  let canAsk = $state(false), asks = $state(untrack(() => opensAsk)), rights = $state.raw<Rights>(), its = $state.raw<Its>(NOTHING), askButton = $state<HTMLButtonElement>()
   const asking = untrack(() => createAsking({
     conversations, session, now: Date.now, isAway: () => !asks || document.hidden, tell: now => { its = now },
     later: (milliseconds, does) => { const waits = setTimeout(does, milliseconds); return () => clearTimeout(waits) },
@@ -41,7 +51,7 @@
 
   const show = async (role: string): Promise<void> => {
     const address = viewAddress(view, session, role, pictures !== undefined)
-    if ((await fetch(address, { method: 'HEAD' }).catch(() => undefined))?.ok !== true) { wrong = `The view ${view} is not to be had here now.`; return }
+    if ((await fetch(address, { method: 'HEAD' }).catch(() => undefined))?.ok !== true) { wrong = no('server', `The view ${view} is not to be had here now.`, 'Load this page again in a while.'); return }
     frame = address, shown = role
     writes(role)
   }
@@ -60,13 +70,21 @@
     const from = pictures === undefined ? undefined : asksForInside(heard, inner?.contentWindow, location.origin)
     if (from !== undefined) looksFrom(from)
   }
+  /** Whether this person came by a link just now: then they are told what they may. */
+  let isByLink = $state(false)
+  const free = $derived(toChoose(roles).filter(role => role.take || role.full)), notHere = $derived(toChoose(roles).filter(role => !role.take && !role.full))
   /** The list is no open look: who may take what is looked at again after a refused "take", and when a link is made. */
+  /** Whoever is out has no role any more, and no link of theirs lets anybody in. */
+  let isOut = $state(false)
+  const saysRights = (its: Rights | undefined, out: boolean): void => { rights = its, isOut = out; if (out) said = undefined }
   const look = async () => {
     const [answer, own] = await Promise.all([messages.list({ do: 'look', session }), messages.list({ do: 'look' })])
-    looked = true
     if (!answer.done) return { answer }
     const has = mineIn(own).sessions.find(each => each.name === session)
-    roles = await rolesOf(messages, answer), mine = has?.roles ?? []
+    // Not before the first look: that has the session go on, and only then the server says what each role needs.
+    const told = looksAtRights(messages, session).then(it => (it === undefined || 'out' in it ? undefined : it)), found = await rolesOf(messages, answer, told, session)
+    rights = await told
+    roles = found, mine = has?.roles ?? [], looked = true
     return { answer, has }
   }
   const takes = async (role: string): Promise<void> => {
@@ -77,10 +95,26 @@
     await look()
   }
   const begin = async (): Promise<void> => {
+    // Whoever comes by a link is let in first. It may be shut and they are in all the same: then the look says so.
+    const link = linkIn(location.hash), went = link === undefined ? undefined : await goesIn(messages, session, link)
+    if (link !== undefined) holdsLink(holds, session, link)
     const { answer, has } = await look()
-    if (!answer.done) { wrong = saidBy(answer); return }
+    if (!answer.done) {
+      const not = went?.done === false ? went : answer, opens = opensIn(not)
+      if (opens === undefined) wrong = not
+      else {
+        // The page comes again by itself when the session opens.
+        wait = `${inOwnTime(not.why)} Leave this page open: it goes in by itself.`
+        setTimeout(() => location.reload(), waitsFor(opens, Date.now()))
+      }
+      looked = true
+      return
+    }
+    isByLink = went?.done === true
+    // Whoever left to sign in, or did not go through with it, has here again what they had.
+    for (const role of rolesHeld(holds, session)) if (role !== wants && !has?.roles.includes(role)) await take(messages, session, role)
     void offersAsking(roles, conversations).then(can => { canAsk = can; if (can && asks) asking.opens() })
-    if (has !== undefined) void messages.definition(has.scenario).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
+    if (has !== undefined) void messages.definition(has.scenario, session).then(definition => { if (definition !== undefined) named(labelOf(definition)) })
     if (wants !== undefined && has?.roles.includes(wants) !== true) return takes(wants)
     const role = wants ?? has?.roles[0]
     if (role !== undefined) await show(role)
@@ -108,9 +142,11 @@
       {#if inside !== undefined && pictures === undefined}<NoPicture closes={() => looksFrom(undefined)} />{/if}
       <!-- First of these, so that none of the others moves when it comes. -->
       {#if canAsk}<button type="button" aria-expanded={asks} bind:this={askButton} onclick={() => asksNow(!asks)}>Ask</button>{/if}
-      {#if norway !== undefined}<a href={norwayAddress(norway, session, roles.find(({ name }) => name === shown) ?? { name: shown })} target="_blank" rel="noopener">Norway in 3D</a>{/if}
+      {#if norway !== undefined && (rights === undefined || rights.open === true)}<a href={norwayAddress(norway, session, roles.find(({ name }) => name === shown) ?? { name: shown })} target="_blank" rel="noopener">Norway in 3D</a>{/if}
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
-      <LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />
+      <!-- The address alone lets nobody into a session that is not open: then a link is made under "Who is in". One that opens later says so to whoever comes early. -->
+      {#if !isOut && (rights === undefined || rights.open === true || typeof rights.open === 'object')}<LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />{/if}
+      <WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} {isSignedIn} />
     </div>
     <div class="sides" class:two={inside !== undefined && pictures !== undefined} class:asks={canAsk && asks} style:--share={share / 100}>
       <iframe title="The session" src={frame} bind:this={inner} onload={loaded}></iframe>
@@ -120,17 +156,24 @@
   </div>
 {:else}
   <main>
-    {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p><p><a href={writeAddress({})}>To the scenarios and your sessions</a></p>{/if}
-    {#if said !== undefined && !said.done}<p class="wrong" role="alert">{saidBy(said)}</p>{/if}
-    {#if !looked || busy}<p role="status">Opening the session …</p>
-    {:else if toChoose(roles).length > 0 && wrong === undefined}
-      <h1>Take a role</h1>
+    {#if wrong !== undefined}<!-- Of one that is not there the server says how an AI goes on. A person goes on by the link below. -->
+      <p class="wrong" role="alert">{#if wrong.done || wrong.because !== 'name'}<Said answer={wrong} />{:else}{wrong.why}{/if}</p><p><a href={writeAddress({})}>To the scenarios and your sessions</a></p>{/if}
+    {#if said !== undefined && !said.done}<p class="wrong" role="alert"><Said answer={said} /></p>{/if}
+    {#if wait !== undefined}<p role="status">{wait}</p>
+    {:else if !looked || busy}<p role="status">Opening the session …</p>
+    {:else if wrong === undefined}
+      <h1>{free.length > 0 ? 'Take a role' : 'This session has no role for you now'}</h1>
+      {#if isByLink && rights !== undefined && !rights.inCharge}<p>This link lets you in: you may {hasInWords(rights.has)}.</p>{/if}
+      {#if rights?.inCharge}<WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} me={undefined} {isSignedIn} />{/if}
+      {#if me !== undefined && free.length > 0}<YourName {me} inCharge={rights?.inCharge === true} changed={look} />{/if}
       <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
-      <ul>{#each toChoose(roles) as role (role.name)}
+      {#if free.length > 0}<ul>{#each free as role (role.name)}
         <li><div><b>{role.name}</b> <span class="quiet">for {whomInWords(role)}</span><p>{role.means}</p></div>
-          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{:else if role.full}<span class="quiet">full</span>{/if}</li>
-      {/each}</ul>
-    {:else if wrong === undefined}<p>This session has no role for you.</p>{/if}
+          {#if role.take}<button type="button" class="first" aria-label="Take {role.name}" onclick={() => takes(role.name)}>Take</button>{:else}<span class="quiet">full</span>{/if}</li>
+      {/each}</ul>{/if}
+      {#if notHere.length > 0}<h2>Not for you here</h2>
+        <ul>{#each notHere as role (role.name)}<li><div><b>{role.name}</b> <span class="quiet">for {whomInWords(role)}</span><p>{role.means}</p></div></li>{/each}</ul>{/if}
+    {/if}
   </main>
 {/if}
 

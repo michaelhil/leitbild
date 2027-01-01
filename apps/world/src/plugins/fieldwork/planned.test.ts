@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
 import { append, at, controller, emptyState, newTask, newUnit, refusalOf, run, runAll, send, templates, top, types, unitOf } from './fixtures/engine-harness.ts'
-import type { EngineState } from './engine/model.ts'
-import { recommend } from './recommend.ts'
-import { situationSchema, unitOptionsSchema } from './situation/schema.ts'
-import { readSituation } from './situation/situation.ts'
+import type { EngineState } from '../../engines/dispatch/laws/engine/model.ts'
+import { recommend } from '../../engines/dispatch/laws/recommend.ts'
+import { situationSchema, unitOptionsSchema } from '../../engines/dispatch/laws/situation/schema.ts'
+import { readSituation } from '../../engines/dispatch/laws/situation/situation.ts'
 import { readUnitOptions } from './situation/unit-options.ts'
-import { openViewer } from './viewer.ts'
+import { openViewer } from '../../engines/dispatch/laws/viewer.ts'
 
 /**
  * Later stops: a call another unit's plan holds as a queued stop. Coverage

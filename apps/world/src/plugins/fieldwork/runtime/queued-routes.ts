@@ -1,13 +1,13 @@
 import type { GeoJsonPoint, OperationalObject } from '../../../core/model/index.ts'
 import type { PluginMapFeature } from '../../../core/plugins/protocol.ts'
 import { plannedPaths, queuedRouteFeature } from '../chain-path.ts'
-import { changedPlan } from '../engine/chain.ts'
-import { unitTypeOf, type EngineState } from '../engine/model.ts'
-import { legEnd, prepareLeg, type LegResult, type RoutePort } from '../engine/movement.ts'
-import { capabilityOf, type Mobility } from '../unit-capabilities.ts'
-import type { PlanExpectation } from '../order-schema.ts'
-import { stepTargetId } from '../steps.ts'
-import { inPicture, type FieldworkViewer } from '../viewer.ts'
+import { changedPlan } from '../../../engines/dispatch/laws/engine/chain.ts'
+import { unitTypeOf, type EngineState } from '../../../engines/dispatch/laws/engine/model.ts'
+import { legEnd, prepareLeg, type LegResult, type RoutePort } from '../../../engines/dispatch/laws/engine/movement.ts'
+import { capabilityOf, type Mobility } from '../../../engines/dispatch/laws/unit-capabilities.ts'
+import type { PlanExpectation } from '../../../engines/dispatch/laws/order-schema.ts'
+import { stepTargetId } from '../../../engines/dispatch/laws/steps.ts'
+import { inPicture, type FieldworkViewer } from '../../../engines/dispatch/laws/viewer.ts'
 
 // The map refreshes every few seconds. Reuse geometry from the same endpoints
 // within a scene, and leave time for the map's 1.5 s query deadline.

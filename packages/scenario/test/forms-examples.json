@@ -32,6 +32,11 @@
  {"section":"10. The four messages","sort":"message","data":{"do":"request","session":"7kq2-m4x9-p3ft","component":"/instructor","action":"take"}},
  {"section":"10. The four messages","sort":"message","data":{"do":"request","session":"7kq2-m4x9-p3ft","from":"/instructor","component":"/plant/unit/rcp-a","action":"set","with":{"parameters":{"capacity":60}},"once":"ada-41","tried":true}},
  {"section":"10. The four messages","sort":"message","data":{"do":"request","name":"agent/one/monday afternoon#2","action":"take out"}},
+ {"section":"10. The four messages","sort":"message","data":{"do":"look at definitions","name":"agent/one/monday afternoon#2","session":"7kq2-m4x9-p3ft"}},
+ {"section":"10. The four messages","sort":"message","data":{"do":"look","all":"mine"}},
+ {"section":"10. The four messages","sort":"message","data":{"do":"look","name":"session/7kq2-m4x9-p3ft","rights":true}},
+ {"section":"10. The four messages","sort":"message","data":{"do":"request","name":"session/7kq2-m4x9-p3ft","action":"bring back"}},
+ {"section":"10. The four messages","sort":"message","data":{"do":"request","name":"session/7kq2-m4x9-p3ft","action":"let in","with":{"who":"link","may":"change","until":"2026-12-31T16:30:00Z","many":12},"tried":true}},
  {"section":"11. Answers","sort":"answer","data":{"done":true,"told":"Now: capacity 60. It was 40.","now":{"parameters":{"capacity":60}},"was":{"parameters":{"capacity":40}},"n":58,"time":3}},
  {"section":"11. Answers","sort":"answer","data":{"done":true,"session":"7kq2-m4x9-p3ft","seen":{"name":"/","of":"site/region#2","session":{"time":0,"speed":1,"runs at":1,"first line":1,"started by":"person one"}},"faults":[{"component":"/plant/room/lamp-2","why":"its link leads to ../unit/buss, and no component is there"}]}},
  {"section":"11. Answers","sort":"answer","data":{"done":true,"seen":{"name":"/plant/unit/rcp-a","of":"pwr/pump#3","variables":{"running":false,"flow":0}},"written":[{"n":41,"time":3,"component":"/plant/unit/rcp-a","by":"person one","from":"/instructor","action":"stop","with":{},"answer":{"done":true}}],"n":58,"time":3}},
@@ -58,5 +63,11 @@
  {"section":"12. The actions every component offers","sort":"sent","data":{"action":"take"}},
  {"section":"12. The actions every component offers","sort":"sent","data":{"action":"leave","with":{"who":"person two"}}},
  {"section":"12. The actions every component offers","sort":"sent","data":{"action":"end"}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"let in","with":{"who":"everybody","may":"change","from":"2026-12-31T14:30:00Z","many":12}}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"let in","with":{"who":"person two","may":"in charge"}}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"let in","with":{"who":"link","may":"/instructor"}}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"let out","with":{"who":"person two"}}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"nobody new"}},
+ {"section":"12. The actions every component offers","sort":"sent","data":{"action":"go in","with":{"link":"the secret of the link"}}},
  {"section":"13. Visuals","sort":"visuals","data":{"map":{"symbol":"circle","colour":"blue"},"3d":{"file":"gauge.glb","checksum":"sha256:77b1e0","shows":{"needle":"shows"}},"text":{"shows":{"flow":"flow"}},"panel":{"code":"trend","shows":{"curve":"flow"}}}}
 ]

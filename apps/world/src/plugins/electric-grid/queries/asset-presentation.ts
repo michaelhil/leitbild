@@ -4,7 +4,7 @@ import {
   gridCloseBranchCommandKind,
   gridDerateBranchCommandKind,
   gridOpenBranchCommandKind,
-} from '../commands/branch.ts'
+} from '../../../engines/grid/laws/commands/branch.ts'
 import {
   gridDispatchGeneratorCommandKind,
   gridResetGeneratorTripCommandKind,
@@ -12,25 +12,25 @@ import {
   gridStartGeneratorCommandKind,
   gridStopGeneratorCommandKind,
   gridTripGeneratorCommandKind,
-} from '../commands/generator.ts'
+} from '../../../engines/grid/laws/commands/generator.ts'
 import {
   gridBlockHvdcCommandKind,
   gridDeblockHvdcCommandKind,
   gridResetHvdcTripCommandKind,
   gridSetHvdcSetpointCommandKind,
   gridTripHvdcCommandKind,
-} from '../commands/hvdc.ts'
+} from '../../../engines/grid/laws/commands/hvdc.ts'
 import {
   gridRestoreLoadCommandKind,
   gridSetEvChargingDemandCommandKind,
   gridShedLoadCommandKind,
-} from '../commands/load.ts'
-import { gridResetBranchProtectionCommandKind } from '../commands/protection.ts'
-import type { GridAssetDefinition, GridGeneratorDefinition, GridHvdcLinkDefinition, GridLoadDefinition } from '../grid-model.ts'
+} from '../../../engines/grid/laws/commands/load.ts'
+import { gridResetBranchProtectionCommandKind } from '../../../engines/grid/laws/commands/protection.ts'
+import type { GridAssetDefinition, GridGeneratorDefinition, GridHvdcLinkDefinition, GridLoadDefinition } from '../../../engines/grid/laws/grid-model.ts'
 import { gridLoadingBands } from '../loading-bands.ts'
-import { unpoweredHvdcTerminal } from '../runtime/hvdc.ts'
-import type { GridAssetSnapshot, GridBranchState, GridGeneratorState, GridHvdcLinkState, GridLoadState, GridRuntimeInstance } from '../runtime/instance.ts'
-import { generatorMinimumStableMw } from '../runtime/unit-commitment.ts'
+import { unpoweredHvdcTerminal } from '../../../engines/grid/laws/runtime/hvdc.ts'
+import type { GridAssetSnapshot, GridBranchState, GridGeneratorState, GridHvdcLinkState, GridLoadState, GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
+import { generatorMinimumStableMw } from '../../../engines/grid/laws/runtime/unit-commitment.ts'
 import { assetKindSchema } from './common.ts'
 
 const mapTargetSchema = z.discriminatedUnion('kind', [

@@ -1,10 +1,10 @@
-// The fires: the engine that lets fires grow, and shrink under water. The law is today's (plugins/fire/fires.ts), a second at a time;
+// The fires: the engine that lets fires grow, and shrink under water. The law is today's (engines/fire/laws/fires.ts), a second at a time;
 // this file tells it which fires there are and which units stand at the call of each, as those components say it, and gives how each
 // fire is as variables of the fire, and what was seen of it as a report. Whoever may not see a fire sees the reports only.
 import type { Computed, Data, EngineCode, Named, Read, Refusal } from '@leitbild/scenario'
-import { lighted, reported, stepped, withoutUnit, withUnit } from '../../plugins/fire/fires.ts'
-import { isOver } from '../../plugins/fire/law/burning.ts'
-import { type BurningFire, NOTHING } from '../../plugins/fire/model.ts'
+import { lighted, reported, stepped, withoutUnit, withUnit } from './laws/fires.ts'
+import { isOver } from './laws/law/burning.ts'
+import { type BurningFire, NOTHING } from './laws/model.ts'
 
 const FIRE = 'fire/fire', REPORTS = 'fire/reports', CALL = 'dispatch/call', PROBE = 'weather/probe'
 /** Seconds a fire may have burnt when it is lit, and that fires go on from what was kept of them: each is worked out one by one. */

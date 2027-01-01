@@ -108,7 +108,8 @@ The title of a test begins with the number of the statement it is about: `test/s
 `-82-to-112`. `test/try-outs.test.ts` runs longer stretches of use, `test/holes.test.ts` tries ways
 round the rules. These statements are carried out outside of this package:
 
-- By the server that holds sessions: 88 (an agent takes away what it kept); of 74 that an earlier number is held while anything
+- By the server that holds sessions: 88 (an agent takes away what is its own); 113 to 118, who may come into a session, by the
+  rules of `may.ts` (`test/may.test.ts`, and `rights.test.ts` of the server); of 74 that an earlier number is held while anything
   kept or resting names it; of 83 the proof of who an agent is.
 - By the view: 107, 110 and 111; of 109 what is drawn.
 

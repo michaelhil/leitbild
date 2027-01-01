@@ -48,8 +48,12 @@ export class RoomError extends Error {
   wire() { return { code: this.code, message: this.message, hint: this.hint, ...(this.candidates ? { candidates: this.candidates } : {}), ...(this.details ? { details: this.details } : {}) }; }
 }
 const invalid = (message: string) => new RoomError("invalid_args", message, "Use discover or the command's argument schema.");
+/** When an edit was stored (UTC, ISO 8601) and the release whose server stored it. Only the store writes it (SceneStore.save). It
+ *  is a record for people: undo, the order of edits and the check of versions never read it. An edit stored by a
+ *  release before the stamp has none, and is told without: not recorded. */
+export interface Stamp { at?: string; release?: string }
 /** One edit in the undo history: its key (and keys, when it touches several) and the way back from it (server/scene-back.ts). */
-interface Change { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; cleared?: Cleared }
+interface Change extends Stamp { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; cleared?: Cleared }
 /** Why the undo history ends (owner, 2026-12-10): the library of a new release changed something in the scene (a name, a limit,
  *  something gone), so no edit before it can be undone. On its own entry (`builds.current`), the history's first: when, and
  *  what the scene used that its components no longer have, a line for each (server/scene-today.ts). */
@@ -1552,7 +1556,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     case "state": return reply({ arranged: record.arranged, told: record.told, rooms: roomList(scene), problems: scene.problems, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
     case "history.list": {
       const by = clearedBy(record);
-      return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes})=>({version,command,key,undoes})), ...(by && { cleared: { version: by.version, ...by.cleared } })});
+      return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes,at,release})=>({version,command,key,undoes,at,release})), ...(by && { cleared: { version: by.version, ...by.cleared } })});
     }
     case "discover": return reply({ ...discover(scene, catalog, a), liveConnections });
     case "content.list": return reply(contentList(scene, catalog, ctx, a.part));

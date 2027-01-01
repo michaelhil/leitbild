@@ -13,6 +13,9 @@ export const written = (data: Data | undefined): string =>
   (data === undefined || data === null ? '' : typeof data === 'boolean' ? (data ? 'yes' : 'no') : typeof data === 'object' ? JSON.stringify(data) : String(data))
 /** The only data a field may have, as words, each once; undefined: whatever is typed. */
 export const amongOf = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? [...new Set(says['one of'].map(String))] : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
+/** What stands beside the name of a field: its unit. A share has none, and says between what it may be. */
+export const unitBeside = ({ unit, limits }: Spec): string =>
+  (unit === undefined || unit === 'count' ? '' : unit !== '1' ? `, ${unit}` : limits === undefined ? '' : `, between ${limits[0]} and ${limits[1]}`)
 export const isList = (says: Spec): boolean => Array.isArray(sortOf(says))
 /** The items of a list in a form, each as it stands in its field; and the list as the form holds it. */
 export const itemsIn = (text: string): readonly string[] => { try { const list: unknown = JSON.parse(text); return Array.isArray(list) ? list.map(item => written(item as Data)) : [] } catch { return [] } }

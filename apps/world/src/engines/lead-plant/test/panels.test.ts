@@ -129,13 +129,13 @@ test('the controls panel offers every control of the plant once, in its groups, 
   await one.pass(5)
   const after = await pageOf(one), tripped = after.all.get(UNIT)!, now = unitNow(tripped.variables!, protectionIn(tripped, after.all)?.variables)
   expect(now.heading).toMatch(/^The unit now: \d+ to look at$/)
-  expect(now.before[0]).toMatchObject({ before: 'First cause: ', strong: 'Manual reactor trip', bad: true })
+  expect(now.before[0]).toMatchObject({ before: 'The trip that came first: ', strong: 'Manual reactor trip', bad: true })
   expect(now.before.some(({ strong }) => strong?.startsWith('LFR01-TRIP') === true)).toBe(true)
   expect(now.facts.length).toBeGreaterThan(3)
   expect(now.facts.map(({ good }) => good)).toEqual(now.facts.map(({ good }) => good).sort((a, b) => Number(a) - Number(b)))
   expect(hoursKept(tripped.variables!)).toBe(true)
   const shown = await drawn('lead-controls', after, UNIT)
-  expect(shown.words).toContain('First cause: Manual reactor trip.')
+  expect(shown.words).toContain('The trip that came first: Manual reactor trip.')
   expect(shown.words).toContain('Look')
   // The way to the hours stands where the plant's definition names their panel, and nowhere else.
   const plant = after.all.get(PLANT)!, { visuals: _, ...bare } = after.definitions.get(plant.of!)!

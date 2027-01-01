@@ -1,45 +1,52 @@
 <script lang="ts">
-  import type { Answer } from '@leitbild/scenario'
+  import type { Answer, ListedOwn } from '@leitbild/scenario'
   import { writeAddress } from './address.ts'
-  import { type Messages, mineIn, saidBy } from './messages.ts'
+  import { type Messages, listIn, mineIn } from './messages.ts'
   import { pictureOf } from './pictures.ts'
+  import Said from './Said.svelte'
   import { type Scenario, scenariosFrom, tagsIn } from './scenarios.ts'
   import WhatItIs from './WhatItIs.svelte'
   import YourSessions from './YourSessions.svelte'
   import YourKept from './YourKept.svelte'
+  import { isSession, newest } from './yours.ts'
 
-  /** The front: what a scenario is, the sessions of this agent, what it kept, and every scenario to start. */
+  /** The front: what a scenario is, what this person used last, to go on with, and every scenario to start. All that is their own has a page of its own, and there alone it is
+   *  cleared away: this page is not a second list of the same. */
   const { messages }: { readonly messages: Messages } = $props()
-  let scenarios = $state.raw<readonly Scenario[]>(), mine = $state.raw<Answer>(), said = $state.raw<Answer>(), wrong = $state<string>(), chosen = $state<string>()
+  let scenarios = $state.raw<readonly Scenario[]>(), own = $state.raw<readonly ListedOwn[]>(), wrong = $state.raw<Answer>(), chosen = $state<string>()
   const tags = $derived(tagsIn(scenarios ?? [])), shown = $derived((scenarios ?? []).filter(one => chosen === undefined || one.tags.includes(chosen)))
-  const { sessions, kept } = $derived(mine === undefined ? { sessions: [], kept: [] } : mineIn(mine))
-  const find = async (): Promise<void> => { mine = await messages.list({ do: 'look' }); if (!mine.done) wrong = saidBy(mine) }
-  /** One that runs comes to rest by itself, and no look tells that: so while one runs its list is asked for again, as long as somebody sees it. */
+  /** So many sessions stand here, and so many that were kept. */
+  const FEW = 3
+  const sessions = $derived(newest((own ?? []).filter(isSession), FEW)), kept = $derived(newest((own ?? []).filter(one => !isSession(one)), FEW))
+  const find = async (): Promise<void> => { const answer = await messages.list({ do: 'look', all: 'mine' }); if (answer.done) own = listIn<ListedOwn>(answer); else wrong = answer }
+  /** One that runs comes to rest by itself, and no look tells that: so while one runs it is asked for again, as long as somebody sees it. That is asked with the look that
+   *  reads nothing from the disk; the other one only follows when one rests or is gone. */
   const LIST_AGAIN = 5_000
   let isAsked = false
   $effect(() => {
     const every = setInterval(() => {
       if (isAsked || document.hidden || !sessions.some(each => each.is === 'running')) return
       isAsked = true
-      void messages.list({ do: 'look' }).then(answer => { if (answer.done) mine = answer }).finally(() => { isAsked = false })
+      void messages.list({ do: 'look' }).then(answer => {
+        const run = new Set(mineIn(answer).sessions.filter(each => each.is === 'running').map(each => each.name))
+        return answer.done && sessions.some(each => each.is === 'running' && !run.has(each.name)) ? find() : undefined
+      }).finally(() => { isAsked = false })
     }, LIST_AGAIN)
     return () => clearInterval(every)
   })
-  /** What was answered to a request of this page: it stays where the row it was about is gone. */
-  const answered = async (answer: Answer): Promise<void> => { said = answer; await find() }
   $effect(() => {
     void find()
-    void scenariosFrom(messages).then(found => { if ('done' in found) wrong = saidBy(found); else scenarios = found })
+    void scenariosFrom(messages).then(found => { if ('done' in found) wrong = found; else scenarios = found })
   })
 </script>
 
 <main>
-  {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
-  {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
+  {#if wrong !== undefined}<p class="wrong" role="alert"><Said answer={wrong} /></p>{/if}
   <!-- Known only when the sessions are: until then nothing stands here that would jump away. -->
-  {#if mine !== undefined}<WhatItIs first={sessions.length === 0 && kept.length === 0} />{/if}
-  {#if sessions.length > 0}<YourSessions {messages} {sessions} {answered} />{/if}
-  {#if kept.length > 0}<YourKept {messages} {kept} {answered} />{/if}
+  {#if own !== undefined}<WhatItIs first={own.length === 0} />{/if}
+  {#if sessions.length > 0}<YourSessions {messages} {sessions} />{/if}
+  {#if kept.length > 0}<YourKept {kept} />{/if}
+  {#if own !== undefined && own.length > 0}<p><a href={writeAddress({ mine: true })}>All of yours ({own.length})</a> <span class="quiet">with their size, to clear away what you no longer need and to bring back what lies in the bin</span></p>{/if}
   <section aria-labelledby="scenarios">
     <h2 id="scenarios">Scenarios</h2>
     <p class="quiet">Open one to read what it is about, and to start it.</p>

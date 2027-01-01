@@ -49,7 +49,10 @@ const BEFORE = 300, OUTS = 200
 export const createAIs = ({ clock, limits, makeMind, written, tell }: Given): AIs => {
   const groups = new Map<string, Group>(), outs: { readonly person: string; readonly told: Told }[] = [], coming = new Set<string>(), leaving = new Set<string>()
   let stopping = false, left: readonly Taken[] = written.before
-  const toldOfLeft = ({ name, session, role }: Taken): Told => ({ name, session, role, is: 'not running', turns: 0, why: 'the program that ran it ended, and it still has its role' })
+  const toldOfLeft = ({ name, session, role }: Taken): Told => {
+    const why = outs.find(({ told }) => told.name === name && told.session === session)?.told.why?.replace(/\.$/, '') ?? 'the program that ran it ended'
+    return { name, session, role, is: 'not running', turns: 0, why: `${why}, and it still has its role` }
+  }
   /** The session as the person has it: undefined where they are not in it. */
   const inSession = async (way: Way, session: string): Promise<Listed | undefined> => {
     const mine = await way.send({ do: 'look' })
@@ -140,7 +143,7 @@ export const createAIs = ({ clock, limits, makeMind, written, tell }: Given): AI
     // Each is asked for by itself: one may have been sent out while the others were not.
     const are = await Promise.all([...group.ones.values()].map(async one => {
       const answer = await one.way.send({ do: 'look' })
-      if (!answer.done) return 'unknown'
+      if (!answer.done) { if (answer.because === 'agent') one.isRefused(answer.why); return 'unknown' }
       const found = (answer.seen as readonly Listed[]).find(each => each.name === group.session)
       if (found?.roles.includes(one.role) !== true) one.isSentOut()
       return found?.is
@@ -161,34 +164,41 @@ export const createAIs = ({ clock, limits, makeMind, written, tell }: Given): AI
     } else if (now - group.lookedAt >= limits.looksAgain) { group.lookedAt = now; await Promise.all(there.map(one => one.listens())) }
   }
 
+  const sendOut: AIs['sendOut'] = async (person, letIn, session, name) => {
+    const itself = `${session}\n${name}`, one = groups.get(session)?.ones.get(name)
+    const nowOf = (): Told | undefined => { const has = left.find(each => each.session === session && each.name === name); return has === undefined ? outs.find(({ told }) => told.session === session && told.name === name)?.told : toldOfLeft(has) }
+    if (one !== undefined && one.for === person.name) {
+      await one.leaves(`person ${person.name} sent it out`)
+      // Its own proof may count no more, as where its person signed in or out: then it still has the role, and is let in anew for this.
+      if (!left.some(each => each.session === session && each.name === name)) return nowOf()!
+      const again = await sendOut(person, letIn, session, name).catch(() => nowOf()!)
+      return 'done' in again ? nowOf()! : again
+    }
+    const has = left.find(each => each.session === session && each.name === name), none = no('name', `No AI ${name} that you can send out is in ${session}.`, 'Look which are there.')
+    if (has === undefined || one !== undefined || leaving.has(itself)) return none
+    leaving.add(itself)
+    try {
+      if (has.for === person.name) {
+        // Its name holds the name of its person (84); the Host is asked for the part before that.
+        const come = await letIn(name.slice(0, -` for ${person.name}`.length))
+        if ('done' in come) return come
+        if (!(await letsGoOfRole(come.way, session, has.role))) return no('server', `${has.role} could not be let go.`, 'Send it out again later.')
+      } else {
+        const mine = await inSession(person.way, session)
+        if (mine === undefined) return none
+        let answer: Answer = no('role', `You have no role in ${session}.`, 'Take one that may change the role of the AI.')
+        for (const from of mine.roles) if (!answer.done) answer = await person.way.send({ do: 'request', session, from, component: has.role, action: 'leave', with: { who: `ai ${name}` } })
+        if (!answer.done) return answer
+      }
+      outs.unshift({ person: has.for, told: { ...toldOfLeft(has), is: 'out', why: `person ${person.name} sent it out` } }), outs.splice(OUTS)
+      const told = outs[0]!.told
+      await freed(has, true)
+      return told
+    } finally { leaving.delete(itself) }
+  }
+
   return {
-    askIn,
-    sendOut: async (person, letIn, session, name) => {
-      const itself = `${session}\n${name}`, one = groups.get(session)?.ones.get(name)
-      const nowOf = (): Told | undefined => { const has = left.find(each => each.session === session && each.name === name); return has === undefined ? outs.find(({ told }) => told.session === session && told.name === name)?.told : toldOfLeft(has) }
-      if (one !== undefined && one.for === person.name) { await one.leaves(`person ${person.name} sent it out`); return nowOf()! }
-      const has = left.find(each => each.session === session && each.name === name), none = no('name', `No AI ${name} that you can send out is in ${session}.`, 'Look which are there.')
-      if (has === undefined || one !== undefined || leaving.has(itself)) return none
-      leaving.add(itself)
-      try {
-        if (has.for === person.name) {
-          // Its name holds the name of its person (84); the Host is asked for the part before that.
-          const come = await letIn(name.slice(0, -` for ${person.name}`.length))
-          if ('done' in come) return come
-          if (!(await letsGoOfRole(come.way, session, has.role))) return no('server', `${has.role} could not be let go.`, 'Send it out again later.')
-        } else {
-          const mine = await inSession(person.way, session)
-          if (mine === undefined) return none
-          let answer: Answer = no('role', `You have no role in ${session}.`, 'Take one that may change the role of the AI.')
-          for (const from of mine.roles) if (!answer.done) answer = await person.way.send({ do: 'request', session, from, component: has.role, action: 'leave', with: { who: `ai ${name}` } })
-          if (!answer.done) return answer
-        }
-        outs.unshift({ person: has.for, told: { ...toldOfLeft(has), is: 'out', why: `person ${person.name} sent it out` } }), outs.splice(OUTS)
-        const told = outs[0]!.told
-        await freed(has, true)
-        return told
-      } finally { leaving.delete(itself) }
-    },
+    askIn, sendOut,
     of: async person => {
       const ofOthers = left.filter(one => one.for !== person.name), mine = ofOthers.length === 0 ? undefined : await person.way.send({ do: 'look' })
       const isIn = (session: string): boolean => mine?.done === true && (mine.seen as readonly Listed[]).some(one => one.name === session && one.is !== undefined)

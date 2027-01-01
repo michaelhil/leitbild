@@ -1,10 +1,10 @@
 import { geoPointFromLonLat, meters, objectIdSchema, type IsoTimestamp, type OperationalObject, type PluginId } from '../../core/model/index.ts'
 import type { PluginRole, PluginSceneSupport, PluginSceneThing } from '../../core/plugins/protocol.ts'
-import type { Lines } from './line/lines.ts'
-import { lonLatAt } from './line/places.ts'
-import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type LineRef, type TrainData } from './model.ts'
-import { faceEachOther } from './run/automatic.ts'
-import { beginsAt } from './run/begins.ts'
+import type { Lines } from '../../engines/rail/laws/line/lines.ts'
+import { lonLatAt } from '../../engines/rail/laws/line/places.ts'
+import { railwayAdapterId, LINE, lineDataOf, lineSettingsSchema, railwayPluginId, TRAIN, trainDataOf, trainSettingsSchema, type LineData, type LineRef, type TrainData } from '../../engines/rail/laws/model.ts'
+import { faceEachOther } from '../../engines/rail/laws/run/automatic.ts'
+import { beginsAt } from '../../engines/rail/laws/run/begins.ts'
 
 /** The roles it plays, with the schema it checks a thing of each with. */
 export const railwayPlays: Readonly<Record<string, PluginRole>> = {

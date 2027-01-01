@@ -3,11 +3,11 @@ import type { ActorId, CommandEnvelope, IsoTimestamp, OperationalObject, SceneId
 import { createSimulationClock } from '../../core/model/time.ts'
 import type { CommandOrigin, PluginRuntimeStateStore } from '../../simulation/protocol.ts'
 import { railwayCapabilities } from './capabilities.ts'
-import type { Network } from './engine/network.ts'
-import type { Lines } from './line/lines.ts'
-import { shapeOf } from './line/shape.ts'
+import type { Network } from '../../engines/rail/laws/engine/network.ts'
+import type { Lines } from '../../engines/rail/laws/line/lines.ts'
+import { shapeOf } from '../../engines/rail/laws/line/shape.ts'
 import { createRailwayRuntimeAdapter } from './runtime.ts'
-import type { DispatcherView, DriverView } from './run/views.ts'
+import type { DispatcherView, DriverView } from '../../engines/rail/laws/run/views.ts'
 
 export const BEGIN = '2026-09-03T14:00:00.000Z' as IsoTimestamp
 /** One line for every scene, whatever the scene calls it. */

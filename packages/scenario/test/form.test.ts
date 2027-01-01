@@ -28,8 +28,8 @@ const checks: { readonly [sort: string]: (x: unknown) => Checked<unknown>[] } = 
   visuals: x => [checkVisuals(x)],
 }
 
-test('the forms have 60 examples, of the eleven sorts', () => {
-  expect(examples.length).toBe(60)
+test('the forms have 71 examples, of the eleven sorts', () => {
+  expect(examples.length).toBe(71)
   expect([...new Set(examples.map(example => example.sort))].sort()).toEqual(Object.keys(checks).sort())
 })
 

@@ -8,9 +8,9 @@ import type {
   GridHvdcRampGroupDefinition,
   GridLoadDefinition,
   GridStorageDefinition,
-} from '../grid-model.ts'
-import { gridReservesByProductSchema } from '../model.ts'
-import type { GridHvdcTerminalState } from '../runtime/hvdc-terminals.ts'
+} from '../../../engines/grid/laws/grid-model.ts'
+import { gridReservesByProductSchema } from '../../../engines/grid/laws/model.ts'
+import type { GridHvdcTerminalState } from '../../../engines/grid/laws/runtime/hvdc-terminals.ts'
 import type {
   GridBranchState,
   GridBusState,
@@ -18,7 +18,7 @@ import type {
   GridHvdcLinkState,
   GridLoadState,
   GridStorageState,
-} from '../runtime/instance.ts'
+} from '../../../engines/grid/laws/runtime/instance.ts'
 
 // Wire schemas for Grid Model definitions and runtime state as Capabilities publish them.
 // The compile-time checks below keep every runtime value assignable to its schema; the

@@ -5,6 +5,7 @@ import type { Named } from './data.ts'
 import type { EngineCode, Later, Program } from './engine.ts'
 import type { LogLines } from './lines.ts'
 import type { Answer, FileForm, Limits, Listed, Refused } from './form.ts'
+import type { Has, May } from './may.ts'
 import type { LookMessage, RequestMessage } from './messages.ts'
 
 /** Who an agent is, as the server says (83): `person one`, or `{ agent: 'ai ada', for: 'one' }` for an AI and the person it comes
@@ -57,10 +58,17 @@ export type Given = {
   /** The scenario that is requested: the name of a definition (89). A session that rests goes on where this is `session/` and the
    *  name of the session: then `by` is whoever comes, and the session still says who started it (78). */
   readonly scenario: string
+  /** What a person or an AI may in this session now, while it is of this scenario (its name with no number), by its written name: an AI as much as the person it comes for. No engine is looked up. Left out:
+   *  everybody may take any role that is for them, and whoever started the session is in charge. */
+  readonly may?: (agent: string, scenario: string) => Has
   /** The session's own step, in seconds of its time: the engines are called to compute up to each step. Left out: 1. */
   readonly step?: number
   /** The limits of whoever runs the server (68). A scenario says less and never more. Left out: only what the scenario says holds. */
   readonly limits?: Limits
+  /** How many bytes the lines of the session have together at most, as they are written, those of its logs not counted. Left out: any number. */
+  readonly 'lines have'?: number
+  /** How many signs are written down of what was sent with a request that was refused. Left out: all. */
+  readonly 'a refusal keeps'?: number
   /** Where the lines of the logs of this session lie. Left out: in memory. */
   readonly logs?: LogLines
   /** Called when every engine has started and computed for the first time, before what they then request is carried out: what the session takes is in use by then. */
@@ -107,6 +115,14 @@ export type Session = {
   keepItself(held: number, writes?: boolean): Promise<readonly { readonly engine: string; readonly why: string }[]>
   /** Whoever holds the definitions let go of this one, which the session had kept of itself. */
   wasLetGo(name: string): void
+  /** What agents may was changed, or its time has come: whoever may not have a role any more is let go from it, and told so. */
+  afterRights(): Promise<void>
+  /** Whether something was kept under this name and number from this session, as far as its lines go back: it was in it. */
+  keptHere(name: string): boolean
+  /** The names, with numbers, of the definitions its components are of now, each once. None while it rests. */
+  definitionsIn(): readonly string[]
+  /** Each role by its full name: who has it, and what one has to be let in for to take it. While the session rests: the roles that somebody has, and no `needs`. */
+  roles(): ReadonlyMap<string, { readonly 'taken by': readonly string[]; readonly needs?: May }> | undefined
   /** How a look with no session tells this one to an agent (87): undefined where the agent neither started it nor has a role in
    *  it, and when it has ended. It lets nothing go on. */
   listed(agent: Agent): Listed | undefined

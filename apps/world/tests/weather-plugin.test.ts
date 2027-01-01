@@ -27,16 +27,16 @@ import {
   interveneGround,
   sampleWeather,
   setWeatherObjects,
-} from '../src/plugins/weather/cell-field.ts'
-import { frameAt } from '../src/plugins/weather/influence.ts'
+} from '../src/engines/weather/laws/cell-field.ts'
+import { frameAt } from '../src/engines/weather/laws/influence.ts'
 import {
   weatherItemSchema,
   weatherPluginConfigSchema,
   weatherPluginDataSchema,
   weatherSampleSchema,
-} from '../src/plugins/weather/model.ts'
+} from '../src/engines/weather/laws/model.ts'
 import { weatherPlugin } from '../src/plugins/weather/plugin.ts'
-import { formatWeatherQuantity } from '../src/plugins/weather/quantities.ts'
+import { formatWeatherQuantity } from '../src/engines/weather/laws/quantities.ts'
 import { answerWeatherQuery,weatherQueryCapabilities } from '../src/plugins/weather/query.ts'
 import { createWeatherObject } from '../src/plugins/weather/scene.ts'
 import { createLocalWeatherPluginRuntimeAdapter } from '../src/plugins/weather/sim/adapter.ts'

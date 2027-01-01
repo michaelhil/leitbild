@@ -22,6 +22,21 @@ test('the button that leaves a session to rest says what it does, that the roles
   expect(said('runs on', [])).not.toContain('Let it rest')
 })
 
+test('only whoever is in charge is offered to end the session', async () => {
+  const page = await pageOf(join(import.meta.dir, '../scenario/OwnSession.svelte'))
+  const said = async (may: string): Promise<string> => {
+    const mine = async (): Promise<Answer> => ({ done: true, seen: [{ name: 'one-two', scenario: 'try/room', is: 'running', roles: ['/desk'], may }], 'keeps under': 'agent/one' } as Answer)
+    const shown = page.mounted({ client: { mine }, session: { name: 'one-two' }, about: { 'when left': { it: 'rests', after: 60 } }, change: undefined, alsoHere: [], goes: () => undefined, renewed: () => undefined, over: () => undefined })
+    await Bun.sleep(5)
+    try { return shown.text() } finally { shown.close() }
+  }
+  try {
+    expect(await said('in charge')).toContain('End this session')
+    const other = await said('change')
+    expect(other).toContain('Let it rest'); expect(other).not.toContain('End this session')
+  } finally { await page.end() }
+}, 60_000)
+
 test('while one of the sessions runs their list is asked for again, says when it rests, and then asks no more', async () => {
   const page = await pageOf(join(import.meta.dir, '../scenario/SessionList.svelte')), every: (() => void)[] = [], real = globalThis.setInterval
   let is = 'running', asked = 0

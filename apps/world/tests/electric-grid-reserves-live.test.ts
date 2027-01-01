@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { gridDispatchGeneratorCommandKind, gridStartGeneratorCommandKind } from '../src/plugins/electric-grid/commands/generator.ts'
-import { gridRestoreLoadCommandKind, gridShedLoadCommandKind } from '../src/plugins/electric-grid/commands/load.ts'
+import { gridDispatchGeneratorCommandKind, gridStartGeneratorCommandKind } from '../src/engines/grid/laws/commands/generator.ts'
+import { gridRestoreLoadCommandKind, gridShedLoadCommandKind } from '../src/engines/grid/laws/commands/load.ts'
 import { steppedGrid, type SteppedGrid } from './fixtures/grid-corridor.ts'
 import { restorationDefinition, restorationFeederIds } from './fixtures/grid-restoration.ts'
 

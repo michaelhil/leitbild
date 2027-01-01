@@ -1676,7 +1676,7 @@
       "limits": [{ "at": 20, "says": "alarm high" }, { "at": 50, "says": "trip high" }]
       },
       { "label": "Decay heat · Reactor", "quantity": "thermal-power", "unit": "kW", "ref": "core.decay-heat", "traced": true },
-      { "label": "Feedwater flow · Feed pumps", "quantity": "flow", "unit": "kg/s", "ref": "fp.flow", "traced": true },
+      { "label": "Feedwater flow · Feed pumps", "quantity": "flow", "unit": "kg/s", "ref": "fp.flow", "traced": true, "decimals": 2 },
       { "label": "Heat to the air · Vessel air cooling", "quantity": "thermal-power", "unit": "kW", "ref": "rvac.heat", "traced": true },
       {
       "label": "Power to the lead heaters · Heating and gas",
@@ -1693,7 +1693,8 @@
       "ref": "core.outlet-temperature",
       "traced": true,
       "limits": [{ "at": 590, "says": "trip high" }]
-      }
+      },
+      { "label": "Lead flow through the core · Reactor", "quantity": "flow", "unit": "kg/s", "ref": "core.lead-flow", "traced": true }
       ]
       },
       {

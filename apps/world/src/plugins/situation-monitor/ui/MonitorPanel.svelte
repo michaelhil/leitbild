@@ -6,7 +6,7 @@
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import { parseControlSurfaceRoute } from '../../../ui/scene-route.ts'
   import { situationStatusSchema, recordsPageSchema } from '../capabilities.ts'
-  import { geometryBounds, situationPluginId, type ExternalRecord, type SituationConfig } from '../model.ts'
+  import { geometryBounds, situationPluginId, type ExternalRecord, type SituationConfig } from '../../../engines/monitor/laws/model.ts'
   import { arrangedWith } from '../scene-share.ts'
   import { recordAppearance } from '../map.ts'
   import SourceEditor from './SourceEditor.svelte'

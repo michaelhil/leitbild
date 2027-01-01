@@ -431,7 +431,7 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 **L-48. Scan everything that can be committed for banned names, including file names and image bytes.**
 
 - Planning files naming the client were copied into the project folder by the application, not by an agent (F-26).
-- Now: the `banned words` check runs on every check run; the words are stored encoded. Binary files are scanned only for the never-allowed names, because short words occur by chance in compressed bytes (F-31).
+- Now: the `banned words` check runs on every check run; the words are read from a private list on the machine. Binary files are scanned only for the never-allowed words, because short words occur by chance in compressed bytes (F-31).
 
 <a id="l-49"></a>
 **L-49. State data flows literally, and publish masked copies even when confidentiality is waived.**

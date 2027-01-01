@@ -41,6 +41,8 @@ export type One = Pick<OneGiven, 'agent' | 'name' | 'for' | 'session' | 'role' |
   leaves(why: string): Promise<void>
   /** It was found to have its role no more, whoever did it: it counts as sent out, and never takes the role again by itself. */
   isSentOut(): void
+  /** Its proof counts no more, as when its person signed out. It can request nothing, so its role stays taken until it is let in anew. */
+  isRefused(why: string): void
 }
 
 const GONE = 'its role is its own no more: it was sent out or let go, or the session has ended'
@@ -72,9 +74,10 @@ export const startOne = (given: OneGiven): One => {
     try { not = await listening.sync() } catch { return given.lost() }
     if (not === undefined || over.signal.aborted) return
     if (not.because === 'role' || not.because === 'name') isSentOut()
-    else if (not.because === 'agent') ends(not.why), void given.freed(false)
+    else if (not.because === 'agent') isRefused(not.why)
     else given.lost()
   }
+  const isRefused = (why: string): void => { if (!over.signal.aborted) ends(why), void given.freed(false) }
   const isSentOut = (): void => { if (!over.signal.aborted) ends(GONE), void given.freed(true) }
   const listening: Listening = listen({
     way, session, from: role, since: given.since,
@@ -128,7 +131,7 @@ export const startOne = (given: OneGiven): One => {
   const one: One = {
     agent, name, for: given.for, session, role, letsGo, way,
     get isThinking() { return thinking }, get turns() { return turns }, get last() { return last },
-    listens, isSentOut,
+    listens, isSentOut, isRefused,
     dozes: () => listening.close(),
     leaves: async why => {
       if (over.signal.aborted) return

@@ -13,7 +13,7 @@ tags: [skill, agents, reference, process]
 | Skill (`.claude/skills/`) | Use it for |
 |---|---|
 | `making-components` | a machine known from **published documents** (pump, valve, breaker, battery), shared with Leitbild: facts with their sources, a model that can be cut open and taken apart, a job, a small simulation. Nine steps, and at each the file to open. Distilled from the coolant pump. On 15 December 2026 ten further plant components were made with it as the only brief, and more were added after that ([log](../log.md)) |
-| `modeling-3d-assets-from-references` (0.2.0) | a real object known from **photographs or measurements** (a workstation, a console, furniture). Used for the first asset, from which it was written, and for a second, the [operator desk](../75-operator-desk/overview.md). Never yet against sealed tape values ([next steps](../90-next/next-steps.md)) |
+| `modeling-3d-assets-from-references` (0.2.1) | a real object known from **photographs or measurements** (a workstation, a console, furniture). Used for the first asset, from which it was written, and for a second, the [operator desk](../75-operator-desk/overview.md). Never yet against sealed tape values ([next steps](../90-next/next-steps.md)) |
 | `operating-synergon` (v5) | working in scenes: finding, placing, moving, measuring, screens, cabling, undoing ([below](#the-operating-skill-operating-synergon)) |
 | `assessing-synergon` | whether seated viewers see their screens within the guidelines, and screening criteria that need evidence from the site |
 
@@ -50,7 +50,7 @@ Folder: `.claude/skills/modeling-3d-assets-from-references/`.
 | `references/failure-modes.md` | Symptom → cause → guard, one row per failure that happened in this project, grouped by coverage, measuring, judging by looking, process, presentation, confidentiality |
 | `playbooks/seated-workstation.md` | Asset-type knowledge for seated operator stations: usual components and groups, which joints are usually only assumed, body-contact surfaces, reference frames, what later assessment and simulation will need, typical pitfalls, what to ask for on a site visit. Marked as a starting hypothesis from one asset |
 | `playbooks/desk-console.md` | The same for a desk or console with displays, from the second asset |
-| `scripts/check-vocabulary.sh` | Keeps the core files free of asset-type words (seat, joystick, monitor …: those belong in playbooks) and every file free of banned names, which it reads from private or encoded lists and never contains itself |
+| `scripts/check-vocabulary.sh` | Keeps the core files free of asset-type words (seat, joystick, monitor …: those belong in playbooks) and every file free of banned names, which it reads from the private list of the machine and never contains itself |
 
 The twelve invariants, in one line each: numbers live in parameter records, never in code; every
 record says how it is known; nothing is sized or judged by eye; cameras are solved on fixed gauge

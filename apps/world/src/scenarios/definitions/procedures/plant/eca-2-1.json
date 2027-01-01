@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "ECA-2.1 Uncontrolled Depressurization of All Steam Generators" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Confirm all SG depress",
         "does": [
-          "All SG pressures SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR decreasing simultaneously; main steam header pressure MS-HEADER-PR decreasing; no isolatable break point evident"
+          "Check: All SG pressures SG-A-PR / SG-B-PR / SG-C-PR / SG-D-PR decreasing simultaneously; main steam header pressure MS-HEADER-PR decreasing; no isolatable break point evident"
         ],
         "reads": {
           "list": [
@@ -158,7 +158,7 @@
       "parameters": {
         "number": 4,
         "label": "Monitor recovery",
-        "does": ["SG conditions (any recovering pressure, any intact SG identifiable); RCS conditions; PTS trajectory"],
+        "does": ["Check: SG conditions (any recovering pressure, any intact SG identifiable); RCS conditions; PTS trajectory"],
         "cautions": ["Time: Re-evaluate every 5 minutes during recovery phase"]
       },
       "contains": {

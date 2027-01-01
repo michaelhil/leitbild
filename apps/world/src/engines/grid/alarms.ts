@@ -2,7 +2,7 @@
 // once its cause is gone, somebody has seen it, and the law has let it go. What an alarm and a list say is the shared form (../alarms.ts).
 // Also what is told as news, and since when the lowest frequency is counted.
 import type { Data, Named, Read, Use } from '@leitbild/scenario'
-import type { GridAlarmRecord } from '../../plugins/electric-grid/runtime/alarms.ts'
+import type { GridAlarmRecord } from './laws/runtime/alarms.ts'
 import { ALARM, tellAlarms } from '../alarms.ts'
 import type { Grid } from './law.ts'
 import { nameOf } from './names.ts'

@@ -56,18 +56,22 @@ test('the page says how long it can take', () => expect(STARTING).toBe('Starting
 test('a refusal stands at the role that was pressed, however many roles follow, and once', async () => {
   const { default: StartFrom } = await import('./StartFrom.svelte') as { default: Parameters<typeof render>[0] }
   const roles = ['/first', '/second', '/last'].map(name => ({ name, means: `It is ${name}.`, for: ['person'] }) as Role), refused = saidBy(REFUSED)
+  const LIMITS = '>All limits</a>'
   const drawn = (more: object): string => render(StartFrom, { props: { roles, starting: false, pressed: undefined, refused: undefined, start: () => undefined, ...more } as never }).body.replace(/<!--[\s\S]*?-->/g, '')
   const at = (html: string, words: string): (string | undefined)[] => html.split('<li').slice(1).filter(each => each.includes(words)).map(each => /<b>([^<]+)</.exec(each)?.[1])
   expect(drawn({})).not.toContain('role="alert"')
   for (const pressed of ['/first', '/last']) {
     expect(at(drawn({ pressed, starting: true }), STARTING)).toEqual([pressed])
-    const html = drawn({ pressed, refused })
+    const html = drawn({ pressed, refused: REFUSED })
     expect(at(html, refused)).toEqual([pressed])
+    // A limit stands in the way: the way to all limits stands beside it, and beside no other refusal.
+    expect(at(html, LIMITS)).toEqual([pressed])
+    expect(drawn({ pressed, refused: { ...REFUSED, because: 'server' } })).not.toContain(LIMITS)
     expect(html.split('role="alert"')).toHaveLength(2)
   }
   // While it is tried again it is said that it starts, and no longer that it was refused.
-  expect(drawn({ pressed: '/first', refused, starting: true })).not.toContain(refused)
+  expect(drawn({ pressed: '/first', refused: REFUSED, starting: true })).not.toContain(refused)
   // With no role for a person there is one start, and the refusal stands below it.
-  const alone = drawn({ roles: [{ ...roles[0]!, for: ['engine'] }], refused })
+  const alone = drawn({ roles: [{ ...roles[0]!, for: ['engine'] }], refused: REFUSED })
   expect(alone.indexOf(refused)).toBeGreaterThan(alone.indexOf('>Start<'))
 })

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { fieldworkConfigSchema } from '../config-validation.ts'
+import { fieldworkConfigSchema } from '../../../engines/dispatch/laws/config-validation.ts'
 import { fieldworkRuntimeStateSchema } from '../engine/objects.ts'
 
 /**

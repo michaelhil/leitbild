@@ -7,7 +7,7 @@
     "label": { "means": "What it is called where it is shown.", "is": "FR-H.1 Response to Loss of Secondary Heat Sink" },
     "applies": {
       "means": "What it was written for, and what it is not for.",
-      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise."
+      "is": "A reference, for a plant with four loops. It was not written for the plant of this site, and it is for no real plant: to study and to practise. A tick beside a check says that somebody looked, not that it is so."
     },
     "source": {
       "means": "Where its text comes from, and under what terms.",
@@ -22,7 +22,7 @@
         "number": 1,
         "label": "Verify loss",
         "does": [
-          "AFW pumps AFW-PUMP-A / AFW-PUMP-B / AFW-PUMP-T status (all stopped or faulted); main feedwater isolation MFW-A-CV status; SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR below low-low setpoint and falling"
+          "Check: AFW pumps AFW-PUMP-A / AFW-PUMP-B / AFW-PUMP-T status (all stopped or faulted); main feedwater isolation MFW-A-CV status; SG narrow-range levels SG-A-LVL-NR / SG-B-LVL-NR / SG-C-LVL-NR / SG-D-LVL-NR below low-low setpoint and falling"
         ],
         "cautions": [
           "Time: 2 minutes — establish the loss-of-heat-sink diagnosis before AFW recovery efforts diverge into too many parallel paths",
@@ -151,7 +151,7 @@
         "number": 4,
         "label": "Verify cooling",
         "does": [
-          "RCS temperatures (T_hot via TE-411-HOT; T_cold trends) stable or decreasing; pressurizer pressure PT-455 stable or decreasing; subcooling margin SUB-MARGIN maintained"
+          "Check: RCS temperatures (T_hot via TE-411-HOT; T_cold trends) stable or decreasing; pressurizer pressure PT-455 stable or decreasing; subcooling margin SUB-MARGIN maintained"
         ],
         "cautions": ["Time: Hold this step for ≥10 min of stable, improving trends — bleed-and-feed thermodynamics take longer to stabilize than valve actions suggest"],
         "reads": {
@@ -188,7 +188,9 @@
       "parameters": {
         "number": 5,
         "label": "Monitor",
-        "does": ["Feedwater restoration status (any AFW or alternate feedwater path restored); bleed-and-feed performance; ES-1.3 recirculation transfer readiness"],
+        "does": [
+          "Check: Feedwater restoration status (any AFW or alternate feedwater path restored); bleed-and-feed performance; ES-1.3 recirculation transfer readiness"
+        ],
         "cautions": ["Time: Re-evaluate every 15 minutes; RWST depletion is the critical timeline driver"]
       },
       "contains": {

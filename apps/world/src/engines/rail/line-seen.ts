@@ -2,7 +2,7 @@
 // open for everybody draw the same. No page and no session in it.
 import { type Data, type Named, timeInWords } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import type { DispatcherView, LineView } from '../../plugins/railway/run/views.ts'
+import type { DispatcherView, LineView } from './laws/run/views.ts'
 
 type Listed<T> = { readonly list?: readonly T[] } | null | undefined
 export type Route = { readonly from: string; readonly to: string; readonly is: string; readonly until?: number }

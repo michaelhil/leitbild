@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { gridModelCatalogEntry } from '../definition-refs.ts'
-import type { GridAssetLocation, GridModelDefinition } from '../grid-model.ts'
-import { gridDataError, type GridDataIssue } from '../schemas/data-issues.ts'
-import { transformerIdParts } from '../schemas/grid-ids.ts'
+import { gridModelCatalogEntry } from '../../../engines/grid/laws/definition-refs.ts'
+import type { GridAssetLocation, GridModelDefinition } from '../../../engines/grid/laws/grid-model.ts'
+import { gridDataError, type GridDataIssue } from '../../../engines/grid/laws/schemas/data-issues.ts'
+import { transformerIdParts } from '../../../engines/grid/laws/schemas/grid-ids.ts'
 import { validateGridGeometryArtifact } from '../schemas/grid-geometry.ts'
 import { defineGridQuery, gridFor, gridPayloadSchema, type ElectricGridQuery } from './common.ts'
 import { gridMapGeometryResultSchema, type GridMapGeometryWire } from './map-schemas.ts'
@@ -312,7 +312,7 @@ const catalogArtifacts = (model: GridModelDefinition): ReadonlyArray<GridMapArti
   ]
 }
 
-const modelsDirectory = new URL('../models/', import.meta.url)
+const modelsDirectory = new URL('../../../engines/grid/laws/models/', import.meta.url)
 
 export const gridMapGeometryFor = createGridMapGeometry({
   artifactsFor: catalogArtifacts,

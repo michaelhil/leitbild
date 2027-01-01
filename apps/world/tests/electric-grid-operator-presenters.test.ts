@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { gridAlarmLifecycleCommandKind } from '../src/plugins/electric-grid/commands/alarm.ts'
-import { gridOpenBranchCommandKind } from '../src/plugins/electric-grid/commands/branch.ts'
-import { gridShedLoadCommandKind } from '../src/plugins/electric-grid/commands/load.ts'
-import type { GridLoadDefinition } from '../src/plugins/electric-grid/grid-model.ts'
+import { gridAlarmLifecycleCommandKind } from '../src/engines/grid/laws/commands/alarm.ts'
+import { gridOpenBranchCommandKind } from '../src/engines/grid/laws/commands/branch.ts'
+import { gridShedLoadCommandKind } from '../src/engines/grid/laws/commands/load.ts'
+import type { GridLoadDefinition } from '../src/engines/grid/laws/grid-model.ts'
 import type { GridAlarmsListResult } from '../src/plugins/electric-grid/queries/alarms.ts'
 import type { GridContingencyScreenResult, GridRemedialEvaluationResult } from '../src/plugins/electric-grid/queries/contingency.ts'
 import type { GridIslandsResult } from '../src/plugins/electric-grid/queries/islands.ts'
 import { answerElectricGridQuery, electricGridQueryCapabilities } from '../src/plugins/electric-grid/queries/index.ts'
-import { manualShedRejection } from '../src/plugins/electric-grid/runtime/load-shedding.ts'
+import { manualShedRejection } from '../src/engines/grid/laws/runtime/load-shedding.ts'
 import {
   formatGridAlarmTime,
   gridAlarmIdsToAcknowledge,

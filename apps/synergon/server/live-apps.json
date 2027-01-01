@@ -1,11 +1,11 @@
 {
   "format": "live-surfaces/1",
-  "otherSite": "https://leitbild.app",
+  "otherSite": "https://leitbild.ai",
   "apps": [
     {
       "id": "leitbild",
       "label": "Leitbild",
-      "origin": "https://leitbild.app",
+      "origin": "https://leitbild.ai",
       "lettingIn": "/letting-in",
       "messages": "/messages",
       "items": [

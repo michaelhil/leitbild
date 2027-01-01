@@ -18,7 +18,11 @@ const boundaries: ReadonlyArray<Boundary> = [
   { owner: 'World', root: resolve(repositoryRoot, 'apps/world'), forbidden: [appImport('agents|leitbild|planning|synergon|leitfaden'), packageImport('agents|host|planning')] },
   // What World's scenarios stand on takes nothing from World's old pages, and neither does the drawing, which both sides take, nor World's core.
   ...['session-server', 'engines', 'scenarios', 'views', 'drawing', 'core/model', 'core/observation', 'core/plugins', 'features'].map((folder): Boundary => ({ owner: `World's ${folder}`, root: resolve(repositoryRoot, 'apps/world/src', folder), forbidden: [/(?:from\s*|import\s*)[('"\x60](?:\.\.\/)+ui\//], skip: /(?:^|[\\/])dist[\\/]/ })),
+  // The laws of an engine lie with it, in its folder: it takes nothing from the old plugin, which takes them from there. (Its tests may hold one against the other.)
+  ...['dispatch', 'fire', 'grid', 'monitor', 'quarry', 'rail', 'weather'].map((engine): Boundary => ({ owner: `The engine ${engine}`, root: resolve(repositoryRoot, 'apps/world/src/engines', engine), forbidden: [/(?:from\s*|import\s*)[('"\x60](?:\.\.\/)+plugins\//], skip: /(?:^|[\\/])test[\\/]|\.test\.ts$/ })),
   { owner: 'Agents', root: resolve(repositoryRoot, 'apps/agents'), forbidden: [appImport('world|leitbild|planning|synergon|leitfaden'), packageImport('world|host|planning')] },
+  // An AI in a role and the assistant's conversations stand on neither the Rooms nor their agents.
+  ...['in-a-role', 'conversation'].map((folder): Boundary => ({ owner: `Agents' ${folder}`, root: resolve(repositoryRoot, 'apps/agents/src', folder), forbidden: [/(?:from\s*|import\s*)[('"\x60](?:\.\.\/)+(?:agents|core\/rooms)\//] })),
   { owner: 'Planning', root: resolve(repositoryRoot, 'apps/planning'), forbidden: [appImport('world|agents|leitbild|synergon|leitfaden'), packageImport('world|agents|host')] },
   { owner: 'Leitbild Host', root: resolve(repositoryRoot, 'apps/leitbild'), forbidden: [appImport('world|agents|planning|synergon|leitfaden'), packageImport('world|agents|planning')] },
   { owner: 'Contracts', root: resolve(repositoryRoot, 'packages/contracts'), forbidden: [appImport('world|agents|leitbild|planning|synergon|leitfaden'), packageImport('world|agents|host|planning')] },

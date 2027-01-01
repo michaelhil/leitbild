@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
-  import { DISPATCHER, trainDataOf } from '../model.ts'
+  import { DISPATCHER, trainDataOf } from '../../../engines/rail/laws/model.ts'
   import Seat from '../../../ui/Seat.svelte'
   import { clockAt, seatAt } from './client.ts'
   import CabView from './CabView.svelte'
   import { createDesk } from './desk.svelte.ts'
-  import { EMERGENCY, handleSays, keyOf, MOST, protectionSays } from './hand.ts'
-  import Lamps from './Lamps.svelte'
+  import { EMERGENCY, handleSays, keyOf, MOST, protectionSays } from '../../../engines/rail/diagram/hand.ts'
+  import Lamps from '../../../engines/rail/diagram/Lamps.svelte'
   import Messages from './Messages.svelte'
 
   const { sceneId, dataRevision, objects, onClose }: SurfacePanelProps = $props()

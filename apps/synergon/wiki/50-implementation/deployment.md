@@ -451,7 +451,7 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 
 - **One map for both sites.** The map itself is the house's package `packages/map`; Leitbild draws its scenes on it, this page lets a visitor click on it
   (`worlds/norway/atlas-map.ts` adds the land's relief, the towns seen from afar and the mark).
-- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
+- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.ai/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
   So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
 - **When Leitbild does not answer** the page says so, and finding a place by its name still works.
 - **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.js`) lie beside the page and are fetched
@@ -532,7 +532,8 @@ one read the same, and the old one answers for up to 2 s after the switch. So th
 second, within 20 s), on the way back too.
 
 **Proven so far (22 December 2026):** the test of this path, `tools/deploy-tests/page-release.ts` (a throwaway repository, a stand-in server on
-this machine), passes on the Windows PC, all 24 of its points in about 70 seconds; it needs a `dist/` (`bun run dist`). It has not been run on the
+this machine), passes on the Windows PC; it needs a `dist/` (`bun run dist`). From 28 to 29 December 2026 it could not run: it copied a list of folders
+kept by hand, and the tool had come to load a model that was not on it. Now it copies every file of the program. It has not been run on the
 Mac, and the first page was released this way on 22 December 2026, from the Windows PC.
 
 ## From a Windows PC (2026-12-22)
@@ -563,7 +564,8 @@ one line how many are the live ones and name the others. When code of the genera
 then on.
 
 **Not checked on Windows**, each named by the whole check: the setup script of the Linux server (GitHub runs it at every push) and the older test of the
-switch back (`bun tools/deploy-tests/page-release.ts` tests it there; run it before a release that changes `tools/deploy.ts`).
+switch back. `bun tools/deploy-tests/page-release.ts` tests the switch back there, of a page and of a whole release, with the same cases: run it by hand
+before a release that changes `tools/deploy.ts` or what it loads. Its last line says how many ways back it walked; `NOT TESTED` means it says nothing about them.
 
 **An older server.** The page is checked with the live release's own server. One built before 22 December 2026 does not start on Windows, which refuses to
 wait for a folder to be on the disk; the check passes over that one refusal (`tools/windows-flush.ts`), and what ships is not touched. The file can

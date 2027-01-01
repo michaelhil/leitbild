@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { geoPointFromLonLat, nowIso, type OperationalObject } from '../../core/model/index.ts'
 import { defineSimulationQueryCapability } from '../../simulation/capabilities.ts'
 import type { PluginRuntimeAdapter, PluginRuntimeEventHandler, PluginRuntimeHealth } from '../../simulation/protocol.ts'
-import { machineDataSchema, outlineSchema, placeAddress, placeViewSchema, sharedPlacePluginId, sharedPlaceRuntimeId, type MachineState, type Outline, type PlaceAddresses, type PlaceView, type TaskState, taskDataSchema } from './model.ts'
-import { taskAfter } from './task.ts'
+import { machineDataSchema, outlineSchema, placeAddress, placeViewSchema, sharedPlacePluginId, sharedPlaceRuntimeId, type MachineState, type Outline, type PlaceAddresses, type PlaceView, type TaskState, taskDataSchema } from '../../engines/quarry/laws/model.ts'
+import { taskAfter } from '../../engines/quarry/laws/task.ts'
 import { isTask } from './ui-plugin.ts'
 
 /** How often the place is asked, and how long it may take to answer. */

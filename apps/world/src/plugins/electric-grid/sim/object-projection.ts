@@ -1,10 +1,10 @@
 import type { IsoTimestamp, ObjectId, OperationalObject, Provenance } from '../../../core/model/index.ts'
 import type { PluginRuntimeEvent, PluginRuntimeEventHistory } from '../../../simulation/protocol.ts'
-import { electricGridPluginDataSchema, gridIdForObject } from '../model.ts'
-import { gridAlarmCounts, gridAlarmShelved } from '../runtime/alarms.ts'
+import { electricGridPluginDataSchema, gridIdForObject } from '../../../engines/grid/laws/model.ts'
+import { gridAlarmCounts, gridAlarmShelved } from '../../../engines/grid/laws/runtime/alarms.ts'
 import { gridElementName, gridPriority } from '../observation/declarations.ts'
 import { gridAlarmSignal } from '../observation/read.ts'
-import type { GridRuntimeInstance } from '../runtime/instance.ts'
+import type { GridRuntimeInstance } from '../../../engines/grid/laws/runtime/instance.ts'
 import { gridElectricalPortsAt } from '../electrical-ports.ts'
 
 const projectionKey = (grid: GridRuntimeInstance): string => {

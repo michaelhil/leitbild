@@ -1,13 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { SurfacePanelProps } from '../../../core/plugins/surface-panel.ts'
-  import type { DispatcherView, LineView } from '../run/views.ts'
-  import { DISPATCHER } from '../model.ts'
+  import type { DispatcherView, LineView } from '../../../engines/rail/laws/run/views.ts'
+  import { DISPATCHER } from '../../../engines/rail/laws/model.ts'
   import { markOf, oneAtATime } from '../../../ui/person-at-page.ts'
   import Seat from '../../../ui/Seat.svelte'
   import { askRailway, clockAt, orderRailway, seatAt } from './client.ts'
   import Messages from './Messages.svelte'
-  import TrackDiagram from './TrackDiagram.svelte'
+  import TrackDiagram from '../../../engines/rail/diagram/TrackDiagram.svelte'
 
   const { sceneId, dataRevision, onClose }: SurfacePanelProps = $props()
   let line = $state.raw<LineView>(), view = $state.raw<DispatcherView & { readonly began: string }>(), fault = $state<string>(), said = $state<{ readonly text: string; readonly refused: boolean }>()

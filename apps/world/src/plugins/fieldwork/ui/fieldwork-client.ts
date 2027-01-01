@@ -3,10 +3,10 @@ import { missingArtworkMessage } from '../../../ui/map-runtime/catalogue-symbol-
 import { invokeSceneCapability, querySceneCapability } from '../../../ui/scene-client.ts'
 import type { CapabilityInvocationResponse } from '../../../ui/types.ts'
 import type { FieldworkCommandId, fieldworkQueryIds } from '../capabilities.ts'
-import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema, type PlanExpectation, type UnitOrderInput } from '../order-schema.ts'
-import { recommendAnswerSchema, type RecommendAnswer } from '../recommendation-schema.ts'
+import { unitOrderInputSchema, unitRecallInputSchema, unitStopRemoveInputSchema, unitUndoInputSchema, type PlanExpectation, type UnitOrderInput } from '../../../engines/dispatch/laws/order-schema.ts'
+import { recommendAnswerSchema, type RecommendAnswer } from '../../../engines/dispatch/laws/recommendation-schema.ts'
 import { refusalText } from './presenters.ts'
-import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema, type PackageAnswer, type Situation, type UnitOptions } from '../situation/schema.ts'
+import { packageAnswerSchema, situationInputSchema, situationSchema, unitOptionsInputSchema, unitOptionsSchema, type PackageAnswer, type Situation, type UnitOptions } from '../../../engines/dispatch/laws/situation/schema.ts'
 
 /**
  * The Dispatch panel's calls to its scene, through the World-direct scene-scoped

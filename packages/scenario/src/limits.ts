@@ -27,8 +27,8 @@ export const limitsOf = (server: Limits, says: SessionForm): Limits | string => 
   return out
 }
 
-const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Array.isArray(x) ? Math.max(0, ...x.map(longest))
-  : isNamed(x) ? Math.max(0, ...Object.values(x).map(longest)) : 0)
+const longest = (x: unknown): number => (typeof x === 'string' ? x.length : Array.isArray(x) ? x.reduce<number>((most, item) => Math.max(most, longest(item)), 0)
+  : isNamed(x) ? longest(Object.values(x)) : 0)
 /** A message above a limit is refused before anything of it is carried out. */
 export const tooLarge = (limits: Limits, message: unknown): Refused | undefined => {
   if (limits.request === undefined && limits.text === undefined) return undefined
@@ -46,11 +46,16 @@ export const tooMany = (on: Inside, agent: string): Refused | undefined => {
   on.sent.set(agent, [...sent, now])
   return undefined
 }
-/** Only the session's own lines are held against a request: those of its logs are cut (68). */
-export const tooManyLines = (on: Inside): Refused | undefined =>
-  (on.lines.length < (on.limits.lines ?? Infinity) ? undefined
-  : above(`The session holds at most ${on.limits.lines} lines, and has them.`,
-    'Keep "/" with fewer of its lines and start a session from that, or end this session.'))
+/** Only the session's own lines are held against a request: those of its logs are cut (68). Whoever keeps what is there, or leaves, still does so there, until
+ *  the lines are half as much again, and takes a role again until half of that: one large change can go far above it. Else all that is left would be to end the session, and what was done in it would be lost. */
+export const tooManyLines = (on: Inside, action?: string): Refused | undefined => {
+  const most = on.given['lines have'] ?? Infinity, up = action === 'keep' || action === 'leave' ? 1.5 : action === 'take' ? 1.25 : 1, isMany = on.lines.length >= up * (on.limits.lines ?? Infinity)
+  return !isMany && on.linesHave < up * most ? undefined
+    : above(isMany ? `The session holds at most ${on.limits.lines} lines, and has them.` : `The lines of a session have at most ${most} bytes together, and these have them.`,
+      'Keep "/" with fewer of its lines and start a session from that, or end this session.')
+}
+/** The bytes that data has where it is written. */
+export const bytesOf = (x: unknown): number => new TextEncoder().encode(JSON.stringify(x) ?? '').length
 export const tooFast = (limits: Limits, speed: number): Refused | undefined =>
   (speed <= (limits.speed ?? Infinity) ? undefined : above(`The time runs at most ${limits.speed} times as fast as it is.`,
     `Send a speed from 0 to ${limits.speed}.`))

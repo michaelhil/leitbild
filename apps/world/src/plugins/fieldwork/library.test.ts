@@ -3,9 +3,9 @@ import { COMMON, offers, read, resolve, written, type Library, type Scene } from
 import { sceneCast, sceneConfigs } from '../../core/scenes/compile.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
 import { builtinScenes, worldForm } from '../../scenes/definitions.ts'
-import { unitTypeSchema } from './config-schema.ts'
-import { fieldworkConfigSchema } from './config-validation.ts'
-import { fieldworkPluginId } from './ids.ts'
+import { unitTypeSchema } from '../../engines/dispatch/laws/config-schema.ts'
+import { fieldworkConfigSchema } from '../../engines/dispatch/laws/config-validation.ts'
+import { fieldworkPluginId } from '../../engines/dispatch/laws/ids.ts'
 import { dispatchLibraryRoot } from './library.ts'
 
 // World's dispatch library, as the Fieldwork plugin brings it.

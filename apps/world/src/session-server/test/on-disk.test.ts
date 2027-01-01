@@ -94,11 +94,14 @@ test('every list says the tags of a definition in the same way, a word finds the
   expect(await told({ word: 'dispatch' })).toEqual([['harbour#1', ['Dispatch']]])
 })
 
-test('a session that rested for seven days is gone, with all under its name', async () => {
+test('a session that was at rest and in the bin for seven days each is gone, with all under its name', async () => {
   const running = await start(join(place.folder, 'server'))
   for (const name of ['old', 'new']) { await running.definitions.write(kept(`session/${name}`)); await running.definitions.write(kept(`session/${name}/before`)) }
   const long = new Date(Date.now() - 8 * 24 * 3600 * 1000), at = join(place.folder, 'server', 'data', 'definitions', 'session')
   await utimes(join(at, 'old#1.json'), long, long), await utimes(join(at, 'old', 'before#1.json'), long, long)
+  await running.sessions.sweep()
+  expect(running.definitions.names('session')).toHaveLength(4)
+  running.later(6.5 * 24 * 3600)
   await running.sessions.sweep()
   expect(running.definitions.names('session')).toEqual(['session/new#1', 'session/new/before#1'])
   await running.close()

@@ -9,8 +9,8 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { createSceneRuntimeResolver } from '../src/core/scenes/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import type { RecommendAnswer } from '../src/plugins/fieldwork/recommendation-schema.ts'
-import type { Situation } from '../src/plugins/fieldwork/situation/schema.ts'
+import type { RecommendAnswer } from '../src/engines/dispatch/laws/recommendation-schema.ts'
+import type { Situation } from '../src/engines/dispatch/laws/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 
 /**

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
-  import TrackDiagram from '../../../plugins/railway/ui/TrackDiagram.svelte'
+  import TrackDiagram from '../diagram/TrackDiagram.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { lineSeen, sectionIn, signalIn, useInWords, withEndsFor } from '../line-seen.ts'
   import Messages from '../Messages.svelte'

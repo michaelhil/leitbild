@@ -15,17 +15,24 @@ import { nearIn } from './near.ts'
 import { endLooks, endRequest, endRequests, keyOf, openLook, tellOpen } from './open.ts'
 import { carry, carryOpen, requestsOfEngines, staysOf } from './request.ts'
 import { insideOf, startEngines } from './start.ts'
+import { letGoByRights, needs } from './take.ts'
 import { type Who, whoOf } from './whole.ts'
 
-/** How a look with no session tells a session that rests to an agent, from the definition it was written as (87): undefined where
- *  the agent neither started it nor has a role in it. Nothing goes on for it. */
-export const listedFrom = (written: Definition, agent: Agent): Listed | undefined => {
-  const who = whoOf(agent).agent, roles: string[] = []
+/** The roles that somebody has in a session that rests, from the definition it was written as. */
+export const rolesWritten = (written: Definition): ReadonlyMap<string, { readonly 'taken by': readonly string[] }> => {
+  const roles = new Map<string, { readonly 'taken by': readonly string[] }>()
   const walk = (name: string, use: { readonly role?: RoleForm; readonly contains?: Named<Use | null> }): void => {
-    if (use.role?.['taken by']?.includes(who)) roles.push(name === '' ? '/' : name)
+    const has = use.role?.['taken by'] ?? []
+    if (has.length > 0) roles.set(name === '' ? '/' : name, { 'taken by': has })
     for (const [inner, one] of Object.entries(use.contains ?? {})) if (one !== null) walk(`${name}/${inner}`, one)
   }
   walk('', written)
+  return roles
+}
+/** How a look with no session tells a session that rests to an agent, from the definition it was written as (87): undefined where
+ *  the agent neither started it nor has a role in it. Nothing goes on for it. */
+export const listedFrom = (written: Definition, agent: Agent): Listed | undefined => {
+  const who = whoOf(agent).agent, roles = [...rolesWritten(written)].flatMap(([role, { 'taken by': has }]) => (has.includes(who) ? [role] : []))
   return roles.length === 0 && written.session?.['started by'] !== who ? undefined
     : { name: plainName(written.name).split('/')[1]!, scenario: written.of ?? '', is: 'resting', roles }
 }
@@ -45,6 +52,8 @@ export const startSession = async (given: Given): Promise<Started> => {
   if ('done' in first) return { answer: first }
   const not = await startEngines(first)
   if (not !== undefined) return { answer: not }
+  // Where it goes on from what was written, a right may have ended while it rested.
+  letGoByRights(first)
 
   /** What the session holds while it runs. At rest it holds nothing, and is what was written (78). */
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()
@@ -69,6 +78,7 @@ export const startSession = async (given: Given): Promise<Started> => {
     const not = await startEngines(again)
     if (not !== undefined) { on = undefined, is = 'resting'; return not }
     written = undefined
+    letGoByRights(again)
     return again
   }
   /** The session whole, with all its engines carry (39); one that cannot give it stands in what is written. */
@@ -238,6 +248,10 @@ export const startSession = async (given: Given): Promise<Started> => {
         now.copy.settled(role)?.role?.['taken by'].includes(who.agent))
       return roles.length === 0 && who.agent !== now.startedBy ? undefined : { name, scenario: now.copy.settled('/')!.of, is: 'running', roles }
     },
+    afterRights: () => whileItRuns(async now => letGoByRights(now), undefined),
+    keptHere: kept => on !== undefined && on.lines.some(({ action, answer }) => action === 'keep' && answer?.done === true && Array.isArray(answer.seen) && answer.seen[0]?.name === kept),
+    definitionsIn: () => (on === undefined ? [] : [...new Set([...on.copy.all()].map(({ of }) => of))]),
+    roles: () => (on === undefined ? written === undefined ? undefined : rolesWritten(written) : new Map(nearIn(on.copy).roles.map(role => { const here = on!.copy.get(role)!; return [role, { 'taken by': here.role!['taken by'], needs: needs(on!.copy, here) }] }))),
     rest: () => whileItRuns(rest, undefined), write: () => whileItRuns(write, undefined),
     isToKeepItself: every => on !== undefined && Math.floor(on.time / every) > Math.floor(on.keptAt / every) && !stands(on),
     keepItself: (held, writes = false) => whileItRuns(now => keepItself(now, held, writes), []),

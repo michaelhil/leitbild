@@ -12,6 +12,8 @@ import { clock, known } from "../../packages/bar/words.ts";
 import { button, h } from "../../packages/bar/dom.ts";
 import { EASY, easyPad, simply } from "../../packages/bar/input.ts";
 import css from "./drive.css" with { type: "text" };
+import { byProcessor, drawer, Pace, paceLine } from "./drive-pace.ts";
+import type { Picture } from "./drive-picture.ts";
 import { driveSound } from "./drive-sound.ts";
 import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
@@ -31,7 +33,7 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says; `turns`: which reading, in revolutions a minute, turns which nodes of the model. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
+export interface Asks { stage: HTMLElement; /** whether the picture may be drawn coarser by itself, and its row in the panel */ picture: Picture; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -71,14 +73,21 @@ export async function openDrive(o: Asks): Promise<Drive> {
   canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === OUTSIDE) { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(yard.lowest, yard.round.up + dy * .25)); } else turnHead(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { const [least, most] = yard.range; yard.round.away = Math.min(most, Math.max(least, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
-  const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(); wide = Math.max(1, Math.round(width)); high = Math.max(1, Math.round(height)); renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high)))); renderer.setSize(wide, high, false); bar.size(wide, high); fresh = true; }); o.stage.prepend(root); watch.observe(o.stage);
+  // ---- how finely it is drawn: by itself coarser where it is slow, and plainer where no graphics card draws; or in full, however slow. A line under its name says so, with a button for the other
+  const card = !byProcessor(drawer(renderer.getContext())), pace = new Pace(o.picture.on), slowly = h("span"), other = button("", () => o.picture.let(!pace.on)), told = h("div", "dr-pace", slowly, other); told.hidden = true; about.after(told); /* as on the bar: Space stays the brake's */ told.onmousedown = (e) => e.preventDefault(); let drawnAt = 0;
+  const size = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high))) * pace.side); renderer.setSize(wide, high, false); fresh = true; };
+  const tellPace = () => { const line = paceLine({ card, on: pace.on, side: pace.side, slow: pace.slow, late: pace.late }); told.hidden = !line; slowly.textContent = line?.says ?? ""; other.textContent = line?.button ?? ""; root.style.setProperty("--dr-named", `${about.offsetWidth}px`); };
+  o.picture.heard = (on) => { pace.let(on); yard.plainly(on && !card); size(); tellPace(); }; yard.plainly(pace.on && !card);
+  /** Counts the pictures of a drive, one after the other. */ const counts = (playing: boolean) => { const now = performance.now(), gap = now - drawnAt; drawnAt = now; if (!playing || document.hidden) { pace.rest(); return; } const side = pace.side; if (!pace.took(gap)) return; if (pace.side !== side) size(); tellPace(); };
+
+  const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(), w = Math.max(1, Math.round(width)), t = Math.max(1, Math.round(height)); if (w !== wide || t !== high) pace.anew(); wide = w; high = t; size(); bar.size(wide, high); tellPace(); }); o.stage.prepend(root); watch.observe(o.stage);
   const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; bar.size(wide, high); look((views.find((v) => v.id === o.eye) ?? views[0]!).id); changed(); bar.begun(false); bar.ready();
-  (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
+  (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, pace, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
     steer(real, playing) { const now = bar.step(real, playing); if (playing) { o.run().steer?.(now); passed += real; } },
     begun(on) { fresh = true; bar.begun(on); },
     show(real, playing) {
-      if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
+      counts(playing); if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, o.turns.map((t) => most(is[t.by]!) / 60), passed); passed = 0; if (glass) yard.dash?.show(glass.map((r) => [r.short ?? r.label, known(r, is[r.id]!)]), most(is[sim.dash!.back]!) < 0); yard.draw(wide, high, real);
       const silent = run.settings[ITSELF.link] === ITSELF.lost; if (!silent || !heard) heard = is; const last = heard; bar.show(now, (r) => known(r, last[r.id]!), silent);
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === OUTSIDE; } }

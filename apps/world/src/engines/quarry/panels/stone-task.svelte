@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { type Answer, type Data, type Line, type Named, fullName, scenarioOf } from '@leitbild/scenario'
   import { placeOf } from '@leitbild/view'
-  import { clockText, metresBetween, taskText, tonnesText } from '../../../plugins/shared-place/task.ts'
+  import { clockText, metresBetween, taskText, tonnesText } from '../laws/task.ts'
   import { linesAbove } from '../../../views/display/earlier.ts'
   import { type Worked, taskOf, workOf } from '../counting.ts'
   import { droveIn } from '../driven.ts'

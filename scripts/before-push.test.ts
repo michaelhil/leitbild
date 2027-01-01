@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { faultsOf, isPrivate, keysIn, outgoing } from './before-push.ts'
@@ -33,4 +33,17 @@ test('a key that a later commit took out again is found all the same, and what i
   expect(files.map(({ path }) => path).sort()).toEqual(['private/plan.md', 'settings.txt', 'settings.txt'])
   expect([...await faultsOf(root, files)].sort()).toEqual(['private/plan.md: a private file', 'settings.txt:2: looks like a key of a provider'])
   expect(await outgoing(root, [last], [last])).toEqual([])
+})
+test('called by a push from a linked worktree, whoever asks git from a folder below is told the right top', async () => {
+  // Git tells such a hook its folder in GIT_DIR, and with it every folder is the top: the private list was looked for where none is.
+  const main = join(root, 'main'), linked = join(root, 'linked'), there = join(root, 'there.git')
+  await git(root, 'init', '-q', main); await git(root, 'init', '-q', '--bare', there)
+  await Bun.write(join(main, 'apps/one/a.txt'), 'a')
+  await Bun.write(join(main, 'scripts/before-push.ts'), `const its = Bun.spawnSync(['git', '-C', 'apps/one', 'rev-parse', '--show-prefix']).stdout.toString().trim()\nawait Bun.write(${JSON.stringify(join(root, 'told.txt'))}, its + ' ' + process.argv[2])\n`)
+  await Bun.write(join(main, '.githooks/pre-push'), ''); await copyFile(join(import.meta.dir, '../.githooks/pre-push'), join(main, '.githooks/pre-push'))
+  await git(main, 'add', '-f', '.'); await git(main, 'update-index', '--chmod=+x', '.githooks/pre-push')
+  await git(main, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-q', '-m', 'one')
+  await git(main, 'worktree', 'add', '-q', linked)
+  await git(linked, '-c', 'core.hooksPath=.githooks', 'push', '-q', there, 'HEAD:refs/heads/one')
+  expect(await Bun.file(join(root, 'told.txt')).text()).toBe(`apps/one/ ${there}`)
 })
