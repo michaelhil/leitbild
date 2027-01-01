@@ -23,6 +23,9 @@
   /** The handle where the hand has put it, until the train says where it is. */
   let hand = $state<number>(), puts = 0
   const notch = $derived(hand ?? Number(is.handle ?? 0))
+  /** What the handle does. While the levers have the train, or it keeps its speed since, the handle stands at nought and does nothing. */
+  const handleIs = $derived(hand !== undefined ? handleSays(notch) : typeof is.handle !== 'number' ? 'not set' : typeof is.pushed === 'number' ? 'Off, the levers drive'
+    : typeof is.keeps === 'number' ? (is.keeps > 0 ? `Off, the train keeps ${whole(is.keeps)} km/h` : 'Off, the train is held by its brake') : handleSays(notch))
   /** The same data in the words of the railway's own desk, which says it in sentences. */
   const view = $derived({
     speedKmh: speed, notch, awake: is.vigilance, turn: is['may turn'] === true ? { leftS: null } : walks === null ? null : { leftS: walks },
@@ -53,7 +56,7 @@
     {#if is['ran into']}<p class="alarm" role="alert">The train cannot go on: it has run into {is['ran into']}. Begin the scenario again.</p>{/if}
     <div>
       <h3>Train {all.get(train)?.parameters?.label}</h3>
-      <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}{#if typeof is.keeps === 'number' && is.keeps > 0}<span class="quiet small">{' '}keeps {whole(is.keeps)} km/h</span>{/if}</p>
+      <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}</p>
       <div class="bar" role="img" aria-label="Speed {whole(is.speed)}, allowed {whole(is['speed allowed'])}"><i style:width="{share(speed)}%"></i><b style:left="{share(allowed)}%"></b></div>
       <p>Allowed here: <strong>{whole(is['speed allowed'])}</strong>{typeof is['speed allowed'] === 'number' ? ' km/h' : ''}{#if next}. Then <strong>{next.speed}</strong> km/h in {kilometres(next['to go'])}{/if}</p>
       <p class="quiet">{is.station ? `${is.station}, ` : ''}kilometre {typeof is.kilometre === 'number' ? is.kilometre.toFixed(1) : '–'}</p>
@@ -70,8 +73,8 @@
       <Levers hand={levers} {hold} {request} asked={is.vigilance === 'warns' ? ['own 1'] : []} />
     </div>
     <div>
-      <label for="{train} handle">Handle: <strong>{hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)}</strong></label>
-      <input id="{train} handle" type="range" min={EMERGENCY} max={MOST} step="1" value={notch} aria-valuetext={hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)} onchange={event => put(event.currentTarget.valueAsNumber)} />
+      <label for="{train} handle">Handle: <strong>{handleIs}</strong></label>
+      <input id="{train} handle" type="range" min={EMERGENCY} max={MOST} step="1" value={notch} aria-valuetext={handleIs} onchange={event => put(event.currentTarget.valueAsNumber)} />
       <div class="row"><button type="button" onclick={() => put(0)}>Roll</button></div>
     </div>
     <details open><summary>Timetable</summary><ol>{#each stations as stop, at (at)}<li>{#if stop.due !== null}<span class="quiet">{timeInWords(stop.due, date, time)}</span>{' '}{/if}{stop.station}{stop.stops ? '' : ', drive through'}</li>{:else}<li class="quiet">None.</li>{/each}</ol></details>

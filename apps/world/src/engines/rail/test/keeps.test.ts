@@ -53,11 +53,30 @@ test('pushed it goes faster, pulled slower, and let go it keeps the speed it has
   expect(await drive({})).toMatchObject({ done: false, why: 'Neither "go" nor "brake" was sent.' })
 }, 30_000)
 
+test('a train that comes to a stand on the brake that is still letting go stays there', async () => {
+  const { line, is, speed, drive } = await begin()
+  await drive({ go: 1 }); await line.pass(12); await drive({ go: 0, brake: 1 })
+  for (let left = 300; left > 0 && speed() > 2; left--) await line.pass(0.1, 0.1)
+  expect(speed()).toBeWithin(1.2, 2.01)
+  await drive({ go: 0, brake: 0 }, 'let go'); expect(is().keeps).toBeGreaterThan(1)
+  await line.pass(20); expect([speed(), is().keeps]).toEqual([0, 0])
+}, 30_000)
+
+test('a person\'s doors are open while the train stands at a platform, and not while a lever pulls it', async () => {
+  const { line, is, speed, drive } = await begin()
+  const open = (): boolean => { const { own, bodies } = is().sight as unknown as { own: string; bodies: readonly { id: string; open?: true }[] }; return bodies.find(({ id }) => id === own)!.open === true }
+  expect([speed(), open()]).toEqual([0, true])
+  await drive({ go: 0.5 }); await line.pass(0.2, 0.1); expect([speed(), open()]).toEqual([0, false])
+  await drive({ brake: 1 }); await line.pass(0.2, 0.1); expect([speed(), open()]).toEqual([0, true])
+}, 30_000)
+
 test('whoever held a lever and is gone leaves a train that rolls, or that goes on braking; the emergency brake is not let go by a lever', async () => {
   const { line, is, speed, drive, does } = await begin()
   await drive({ go: 1 }); await line.pass(12); await drive({ go: 0 }, 'gone')
   expect(is()).toMatchObject({ handle: 0, pushed: null, keeps: null })
   await drive({ brake: 1 }); await drive({ brake: 0 }, 'gone'); expect(is()).toMatchObject({ handle: -5, keeps: null })
+  // Half a step of the handle is never less brake than the hand had on.
+  await drive({ go: -0.5 }); await drive({ go: 0 }, 'gone'); expect(is().handle).toBe(-3)
   await line.pass(2); await drive({ go: 1 }); expect(speed()).toBeGreaterThan(0)
   await does('set handle', { notch: -6 })
   expect(await drive({ go: 0.9 })).toMatchObject({ done: false, why: expect.stringContaining('emergency brake') }); expect(is()).toMatchObject({ handle: -6, pushed: null })

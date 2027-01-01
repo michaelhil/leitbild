@@ -457,8 +457,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     const forced = x.stuck !== undefined || x.turnsUntil !== undefined || x.stop.state === 'brakes' || x.awake.state === 'brakes'
     const asked = forced ? -2 : x.driver === 'hand' ? byHand(x) : drive(x), slows = x.stop.state === 'slows', demand = slows ? Math.min(-1, asked) : asked
     advance(x.motion, kind(x.id), demand, DT)
-    // What forced it slower stays so: it does not go faster again by itself.
-    if (x.keeps !== undefined && (forced || slows)) x.keeps = Math.min(x.keeps, x.motion.speed)
+    // What forced it slower stays so: it does not go faster again by itself. Nor does one that came to a stand on the brake that was still letting go.
+    if (x.keeps !== undefined && (forced || slows || x.motion.speed === 0)) x.keeps = Math.min(x.keeps, x.motion.speed)
     if (x.motion.speed > 0) moveOn(x)
     if (x.slow !== undefined && x.motion.run > x.slow.until) delete x.slow
     if (x.driver === 'hand') { const next = nextSignal(x); if (next !== undefined && next.metres <= country.sightM && next.signal.kind !== 'end') tell(x, next.signal.id, locks.aspect(next.signal.id, occupied)) }
@@ -552,7 +552,8 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       byNotch(x, 0)
       if (now.go !== 0 || now.brake !== 0) x.levers = now
       else if (back !== 'gone') x.keeps = v < STANDS ? 0 : Math.min(v, kind(id).topKmh / 3.6)
-      else if (wasAsked < 0) x.notch = Math.min(-1, Math.round(wasAsked * NOTCHES.most))
+      // Never less brake than the hand had on.
+      else if (wasAsked < 0) x.notch = Math.floor(wasAsked * NOTCHES.most)
       return undefined
     },
     pressAwake: id => { touched(train(id)) },

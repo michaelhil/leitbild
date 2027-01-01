@@ -56,14 +56,14 @@ export const trackView = (net: Network, shape: Shape, country: Country): TrackVi
 
 /** s before a train may go that its doors shut; m of a platform a train must lie along for them to open. */
 const SHUTS_S = 6, ALONG_M = 20
-/** Whether a train's doors are open: it stands along a platform, and is not about to go. An automatic train's open where it calls, until just before its time there is over; a person's while the handle does not pull. */
+/** Whether a train's doors are open: it stands along a platform, and is not about to go. An automatic train's open where it calls, until just before its time there is over; a person's while neither the handle nor a lever pulls. */
 export const doorsOpen = (r: Railway, id: string): boolean => {
   const { net, state } = r, x = state.trains[id]!, { head, speed } = x.motion, track = net.track(head.track), long = r.kind(id).lengthM, down = x.direction === 'down'
   if (x.stands !== 'here' || speed > 0 || x.stuck !== undefined) return false
   const lies = [down ? head.at - long : head.at, down ? head.at : head.at + long] as const, along = (platform: readonly [number, number] | undefined): boolean => platform !== undefined && Math.min(platform[1], lies[1]) - Math.max(platform[0], lies[0]) >= ALONG_M
   const halt = net.halts.find(h => h.track === track.id && along(h.platform))
   if (!along(track.platform) && halt === undefined) return false
-  if (x.driver === 'hand') return x.notch <= 0
+  if (x.driver === 'hand') return x.notch <= 0 && (x.levers === undefined || x.levers.brake > 0 || x.levers.go <= 0)
   const call = x.calls?.[0], before = (t: number | undefined): boolean => t !== undefined && state.t < t - SHUTS_S * 1_000
   return before(x.readyAt) || call !== undefined && (call.station === track.station || call.station === halt?.id) && (call.standsMs === null || before(x.leavesAt))
 }
