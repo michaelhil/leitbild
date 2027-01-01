@@ -26,7 +26,8 @@
   const reachFor = ({ lever, does }: Helps): Reach | undefined => { const work = held.works.find(one => one.lever === lever && one.says.includes(does)); return work === undefined ? undefined : { work, end: work.says[1] === does ? 1 : 0 } }
   const drawn = (one: Helps): string => { const reach = reachFor(one); return reach === undefined ? '' : drawnOf(reach) }
 
-  const works = createHand({ opens: (...given) => hold(...given), presses: (component, action, sent) => { void request(component, action, sent) }, refused: answer => refused(answer), changed: now => { moved = new Map(now) } })
+  // What is down is drawn a moment later: a panel that is taken away loses the focus while the page is being changed, and then nothing it draws may change.
+  const works = createHand({ opens: (...given) => hold(...given), presses: (component, action, sent) => { void request(component, action, sent) }, refused: answer => refused(answer), changed: now => { const is = new Map(now); queueMicrotask(() => { moved = is }) } })
   const isHere = (): boolean => !changes && (within === undefined || within.contains(document.activeElement))
   $effect(() => { works.by(sets) })
   $effect(() => { works.takes(held); return () => works.takes(undefined) })
