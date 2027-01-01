@@ -72,7 +72,7 @@
     {#if is['ran into']}<p class="alarm" role="alert">The train cannot go on: it has run into {is['ran into']}. Begin the scenario again.</p>{/if}
     <div>
       <h3>Train {all.get(train)?.parameters?.label}</h3>
-      <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}</p>
+      <p class="big"><output>{whole(is.speed)}</output>{typeof is.speed === 'number' ? ' km/h' : ''}{#if typeof is.keeps === 'number' && is.keeps > 0}<span class="quiet small">{' '}keeps {whole(is.keeps)} km/h</span>{/if}</p>
       <div class="bar" role="img" aria-label="Speed {whole(is.speed)}, allowed {whole(is['speed allowed'])}"><i style:width="{share(speed)}%"></i><b style:left="{share(allowed)}%"></b></div>
       <p>Allowed here: <strong>{whole(is['speed allowed'])}</strong>{typeof is['speed allowed'] === 'number' ? ' km/h' : ''}{#if next}. Then <strong>{next.speed}</strong> km/h in {kilometres(next['to go'])}{/if}</p>
       <p class="quiet">{is.station ? `${is.station}, ` : ''}kilometre {typeof is.kilometre === 'number' ? is.kilometre.toFixed(1) : '–'}</p>

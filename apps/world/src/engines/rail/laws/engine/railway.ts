@@ -2,7 +2,7 @@ import type { Direction, Leg, Signal } from '../line/schema.ts'
 import type { Country, TrainKind } from './country.ts'
 import { beginInterlocking, createInterlocking, type Aspect, type DistantAspect, type Interlocking, type InterlockingState, type Occupied, type Refusal, type Seen } from './interlocking.ts'
 import type { Network, Place, Stretch } from './network.ts'
-import { advance, body, demandOf, move, stopsIn, type Motion } from './train.ts'
+import { advance, body, demandOf, keeping, move, NOTCHES, stopsIn, type Motion } from './train.ts'
 
 /**
  * The running railway: trains, signals and points stepped ten times a second. It is plain data and plain functions with no
@@ -13,6 +13,8 @@ const DT = STEP_MS / 1_000
 
 /** What a train knows of the main signal ahead of it. Nobody tells a driver more than the lamps did. */
 export interface Told { readonly signal: string; readonly aspect: Aspect }
+/** The levers that go back by themselves. `go`: 1 full power, -1 full brake; `brake`: 1 full brake, which is stronger than `go`. */
+export interface Levers { readonly go: number; readonly brake: number }
 export interface Call { readonly station: string; readonly standsMs: number | null }
 export interface TrainState {
   readonly id: string
@@ -26,6 +28,10 @@ export interface TrainState {
   motion: Motion
   driver: 'automatic' | 'hand'
   notch: number
+  /** While somebody holds one of them, in place of the notch. */
+  levers?: Levers
+  /** m/s: since they were let go, and until the handle or a lever is moved, it keeps this speed; less, once it was braked by force. */
+  keeps?: number
   /** The automatic driver stands until its train is ready and nobody has told it to wait. */
   readyAt: number
   held: boolean
@@ -95,6 +101,9 @@ export interface Railway {
   readonly close: (section: string, who: string, why: string) => Refusal | undefined
   readonly reopen: (section: string) => Refusal | undefined
   readonly setNotch: (train: string, notch: number) => Refusal | undefined
+  /** Moves the levers that go back by themselves; one that is left out stays. Let go, the train keeps the speed it has. `back`: they went back since nobody holds
+   *  them any more, which is never refused; with `gone` whoever held them is gone: then no speed is kept, and a train that was braked goes on braking. */
+  readonly drive: (train: string, levers: Partial<Levers>, back?: 'let go' | 'gone') => Refusal | undefined
   readonly pressAwake: (train: string) => void
   /** The driver goes to the cab at the other end. `canTurn`: why not, or nothing. */
   readonly turn: (train: string) => Refusal | undefined
@@ -121,6 +130,8 @@ export interface Railway {
 
 export const beginRailway = (net: Network): RailwayState => ({ t: 0, trains: {}, interlocking: beginInterlocking(net), incidents: [], incidentCount: 0, wanted: [] })
 
+/** m/s: slower than this it does not keep a speed but stands. */
+const STANDS = 0.3
 /** m from its place at a platform within which a train has arrived, and so many past it a running train leaves the stop out. */
 const THERE_M = 3, MISSED_M = 10
 /** m past its place at which a train that stands on the open line still counts as standing at a halt. */
@@ -319,9 +330,11 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     if (x.motion.head.at < kind(x.id).lengthM) return refuse('not_in', 'The whole train must stand in the station first: draw forward')
     return net.turned(x.motion.head, kind(x.id).lengthM) === undefined ? refuse('not_in', 'The tail stands past the signal the train must leave by: draw forward') : undefined
   }
+  /** From now on the handle alone says what it does. */
+  const byNotch = (x: TrainState, notch: number): void => { x.notch = notch; delete x.levers; delete x.keeps }
   const turn = (x: TrainState): Refusal | undefined => {
     const refused = cannotTurn(x)
-    if (refused === undefined) { x.turnsUntil = state.t + changesMs(x); x.notch = -3 }
+    if (refused === undefined) { x.turnsUntil = state.t + changesMs(x); byNotch(x, -3) }
     return refused
   }
   /** The other end is the head now. The train has not moved: it lies on the same rails, on the track that leads back. */
@@ -431,6 +444,9 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     else if (x.awake.state === 'warns' && quiet >= country.awake.quietS + country.awake.warnS) { x.awake.state = 'brakes'; incident('not-awake', `Nobody has touched the controls of train ${called(x.id)}; it brakes by itself`, { train: x.id }) }
   }
 
+  /** What its driver asks for: by the levers, or the speed it keeps since they were let go, or by the handle. */
+  const byHand = ({ levers, keeps, notch, motion, id }: TrainState): number =>
+    levers !== undefined ? (levers.brake > 0 ? -levers.brake : levers.go) : keeps !== undefined ? keeping(motion.speed, kind(id), keeps) : demandOf(notch)
   const stepTrain = (x: TrainState): void => {
     stayAwake(x); watch(x)
     if (x.stop.past !== undefined && x.motion.speed === 0 && Object.values(state.interlocking.routes).some(r => r.train === x.id && r.state === 'passed' && net.route(r.id).from.id === x.stop.past)) {
@@ -439,8 +455,10 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     } else if (x.driver === 'automatic' && x.stop.past === undefined && x.stop.state === 'brakes' && x.motion.speed === 0) x.stop.state = 'quiet'
     if (x.turnsUntil !== undefined && state.t >= x.turnsUntil) turnDone(x)
     const forced = x.stuck !== undefined || x.turnsUntil !== undefined || x.stop.state === 'brakes' || x.awake.state === 'brakes'
-    const asked = forced ? -2 : x.driver === 'hand' ? demandOf(x.notch) : drive(x), demand = x.stop.state === 'slows' ? Math.min(-1, asked) : asked
+    const asked = forced ? -2 : x.driver === 'hand' ? byHand(x) : drive(x), slows = x.stop.state === 'slows', demand = slows ? Math.min(-1, asked) : asked
     advance(x.motion, kind(x.id), demand, DT)
+    // What forced it slower stays so: it does not go faster again by itself.
+    if (x.keeps !== undefined && (forced || slows)) x.keeps = Math.min(x.keeps, x.motion.speed)
     if (x.motion.speed > 0) moveOn(x)
     if (x.slow !== undefined && x.motion.run > x.slow.until) delete x.slow
     if (x.driver === 'hand') { const next = nextSignal(x); if (next !== undefined && next.metres <= country.sightM && next.signal.kind !== 'end') tell(x, next.signal.id, locks.aspect(next.signal.id, occupied)) }
@@ -497,6 +515,12 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
   }
 
   const refuse = (code: string, reason: string): Refusal => ({ code, reason })
+  /** Why nobody's hand is on its handle and its levers now. */
+  const handIsOff = (x: TrainState): Refusal | undefined =>
+    x.turnsUntil !== undefined ? refuse('changing_ends', 'The driver is on the way to the other end; the handle there can be moved in a moment')
+      : x.stands !== 'here' ? refuse('not_here', `Train ${called(x.id)} is not on the line yet`)
+        : x.driver !== 'hand' ? refuse('automatic', `Train ${called(x.id)} is driven by the automatic driver; take the driver's seat first`) : undefined
+  const touched = (x: TrainState): void => { x.awake.lastAt = state.t; if (x.awake.state === 'warns') x.awake.state = 'quiet' }
   return {
     net, state, interlocking: locks, step, kind, limit: id => limit(train(id)),
     occupied: () => occupied,
@@ -509,19 +533,35 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
     turn: id => turn(train(id)), canTurn: id => cannotTurn(train(id)), turnsMs: id => changesMs(train(id)),
     setNotch: (id, notch) => {
       const x = train(id)
-      if (x.turnsUntil !== undefined) return refuse('changing_ends', 'The driver is on the way to the other end; the handle there can be moved in a moment')
-      if (x.stands !== 'here') return refuse('not_here', `Train ${called(id)} is not on the line yet`)
-      if (x.driver !== 'hand') return refuse('automatic', `Train ${called(id)} is driven by the automatic driver; take the driver's seat first`)
-      x.notch = notch; x.awake.lastAt = state.t
-      if (x.awake.state === 'warns') x.awake.state = 'quiet'
+      const refused = handIsOff(x)
+      if (refused !== undefined) return refused
+      byNotch(x, notch); touched(x)
       return undefined
     },
-    pressAwake: id => { const x = train(id); x.awake.lastAt = state.t; if (x.awake.state === 'warns') x.awake.state = 'quiet' },
+    drive: (id, sent, back) => {
+      const x = train(id), was = x.levers ?? { go: 0, brake: 0 }, now = { ...was, ...sent }, v = x.motion.speed
+      if (back === undefined) {
+        const refused = handIsOff(x)
+        if (refused !== undefined) return refused
+        // A lever that is still held must not let the emergency brake go by a small move.
+        if (x.notch <= NOTCHES.least && v > 0) return refuse('emergency', 'The emergency brake is on, and holds until the train stands')
+      // The handle was moved since, or the train is driven otherwise: there is nothing to let go of.
+      } else if (x.levers === undefined) return undefined
+      if (back !== 'gone' && (x.levers === undefined || now.go !== was.go || now.brake !== was.brake)) touched(x)
+      const wasAsked = was.brake > 0 ? -was.brake : was.go
+      byNotch(x, 0)
+      if (now.go !== 0 || now.brake !== 0) x.levers = now
+      else if (back !== 'gone') x.keeps = v < STANDS ? 0 : Math.min(v, kind(id).topKmh / 3.6)
+      else if (wasAsked < 0) x.notch = Math.min(-1, Math.round(wasAsked * NOTCHES.most))
+      return undefined
+    },
+    pressAwake: id => { touched(train(id)) },
     releaseStop: id => {
       const x = train(id)
       if (x.stuck !== undefined) return refuse('stuck', `Train ${called(id)} cannot go on: it has run into ${x.stuck}`)
       if (x.motion.speed > 0) return refuse('moving', 'The brake can be let go when the train stands')
       if (x.notch > 0) return refuse('handle', 'Take the handle out of power first')
+      if ((x.levers?.go ?? 0) > 0) return refuse('handle', 'Let go of the lever for power first')
       if (x.stop.past !== undefined) {
         if (net.signal(x.stop.past).kind === 'end') return refuse('line_ends', 'The train has passed the last signal of the line; there is no way on, and its run ends here')
         if (!Object.values(state.interlocking.routes).some(r => r.train === id && r.state === 'passed' && net.route(r.id).from.id === x.stop.past)) return refuse('past_stop', `The train stands past ${net.signal(x.stop.past).label} without leave. Call the dispatcher; the brake holds until a route is set for the train`)
@@ -530,7 +570,7 @@ export const createRailway = (net: Network, country: Country, kinds: ReadonlyMap
       x.stop.state = 'quiet'; x.awake = { lastAt: state.t, state: 'quiet' }
       return undefined
     },
-    setDriver: (id, driver) => { const x = train(id); x.driver = driver; x.notch = driver === 'hand' ? Math.min(0, x.motion.speed > 0 ? 0 : -3) : 0; x.awake = { lastAt: state.t, state: 'quiet' } },
+    setDriver: (id, driver) => { const x = train(id); x.driver = driver; byNotch(x, driver === 'hand' && x.motion.speed === 0 ? -3 : 0); x.awake = { lastAt: state.t, state: 'quiet' } },
     setHeld: (id, held) => { train(id).held = held },
     setReadyAt: (id, at) => { train(id).readyAt = at },
     body: id => bodyOf(train(id)),
