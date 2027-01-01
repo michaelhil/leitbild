@@ -1,13 +1,15 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { agoInWords, bytesInWords } from './in-words.ts'
-  import { type InBin, detailsInBin } from './yours.ts'
+  import { type InBin, detailsInBin, isForThem } from './yours.ts'
 
   /** What lies in the bin: each is brought back, and a session can be ended for good. What was kept goes by itself, so nothing is offered for that. */
-  const { all, me, now, busy, asksFor }: {
+  const { all, me, ends = true, now, busy, asksFor }: {
     readonly all: readonly InBin[]
     /** The name of this person, where it is known. */
     readonly me: string | undefined
+    /** Whether this person may end one for good. */
+    readonly ends?: boolean
     readonly now: number; readonly busy: boolean; readonly asksFor: (one: InBin, action: 'bring back' | 'end') => Promise<unknown>
   } = $props()
   let ending = $state<string>(), leave = $state<HTMLButtonElement>()
@@ -27,8 +29,8 @@
           <div role="group" aria-label="End {one.called} for good"><p>Everything of it is gone then, for everybody who was in it, and nobody can bring it back.</p>
             <button type="button" disabled={busy} onclick={() => { ending = undefined; void asksFor(one, 'end') }}>End for good</button> <button type="button" bind:this={leave} onclick={() => leaves(one.under)}>No</button></div>
         {:else}<div>
-          <button type="button" disabled={busy} aria-label="Bring back {one.called}" onclick={() => asksFor(one, 'bring back')}>Bring back</button>
-          {#if one.scenario !== undefined}<button type="button" id="end {one.under}" disabled={busy} aria-label="End {one.called} for good" onclick={() => asksToEnd(one.under)}>End for good …</button>{/if}</div>{/if}
+          {#if isForThem(one)}<button type="button" disabled={busy} aria-label="Bring back {one.called}" onclick={() => asksFor(one, 'bring back')}>Bring back</button>{/if}
+          {#if ends && one.scenario !== undefined}<button type="button" id="end {one.under}" disabled={busy} aria-label="End {one.called} for good" onclick={() => asksToEnd(one.under)}>End for good …</button>{/if}</div>{/if}
       </li>
     {:else}<li>Nothing lies in the bin.</li>{/each}
   </ul>

@@ -1,7 +1,7 @@
 // Signing in, as the page has it: who this browser is, what the visitor in it has here, where the page goes on afterwards, and how an account is
 // emptied before it is deleted. What the Host answers stands in letting-in/me.ts and letting-in/account.ts.
 
-import type { Answer, ListedOwn } from '@leitbild/scenario'
+import type { Administers, Answer, ListedOwn } from '@leitbild/scenario'
 import { linkIn, readAddress, writeAddress } from './address.ts'
 import type { Listed, conversationsAt } from './conversations.ts'
 import { numberInWords } from './in-words.ts'
@@ -15,6 +15,8 @@ export type Me = {
   readonly 'sign in with'?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string
   /** Left out: the site names nobody. */
   readonly responsible?: { readonly called: string; readonly address: string }
+  /** Whether this person looks after the site. Left out: no. */
+  readonly administers?: Administers
 }
 type Ask = (address: string, how?: RequestInit) => Promise<Response>
 export const sends = async (ask: Ask, address: string, sent?: object): Promise<Answer | undefined> =>

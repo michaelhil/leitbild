@@ -5,7 +5,7 @@ import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Answer, type Definition, type ListedOwn, checkMessage } from '@leitbild/scenario'
 import { createMessages } from './messages.ts'
-import { type Choice, type InBin, type Own, asInBin, asOwn, asksEach, detailsInBin, detailsOf, doneInWords, isSession, isTheirs, newest, putsOutInWords, shownOf } from './yours.ts'
+import { type Choice, type InBin, type Own, asInBin, asOwn, asksEach, detailsInBin, detailsOf, doneInWords, isForThem, isSession, isTheirs, liesInBin, newest, numbersInWords, putsOutInWords, shownOf } from './yours.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
 
@@ -79,6 +79,25 @@ test('many are asked for one by one, four at a time, and a refusal stops none of
   expect(became.done).toEqual(of.filter((_, at) => at !== 0 && at !== 7).map(each => ({ ...each, answer: { done: true } })))
   expect(became.refused).toEqual([{ ...of[0]!, answer: refusal }, { ...of[7]!, answer: refusal }])
   expect([doneInWords(became), doneInWords({ action: 'take out', done: [{ ...of[1]!, answer: { done: true, told: 'It lies in the bin for 7 days.' } }], refused: [] })]).toEqual(['8 are back.', 'Try 1: It lies in the bin for 7 days.'])
+})
+
+test('of everything on the server it is said whose each is, all of it can go, and only whoever looks after the server brings back what they laid there', async () => {
+  const whose = { person: 'visitor-7kq2', called: 'Kari' }, its = asOwn({ ...listed[2]!, may: undefined as never, roles: [], whose }, definitions), plan = asOwn({ name: 'agent/visitor-9abc/plan#40', bytes: 5, last: before(1), numbers: 40, whose: { person: 'visitor-9abc' } }, definitions)
+  expect([its, plan].map(isTheirs)).toEqual([true, true])
+  expect(detailsOf(its)).toEqual(['of Kari (7kq2)', '7kq2-cccc', '1 other person has a role in it'])
+  expect(detailsOf(plan)).toEqual(['of a visitor (9abc)', '40 numbers under this name'])
+  expect(shownOf([its, plan], { words: '9abc', days: null, order: 'latest' }, NOW)).toEqual([plan])
+  const lies = { name: 'session/7kq2-aaaa', scenario: 'region', bytes: 10, since: before(1), by: 'administrator' }
+  expect([liesInBin(lies), liesInBin(listed[0]!), isForThem(lies), isForThem({ ...lies, whose })]).toEqual([true, false, false, true])
+  expect(detailsInBin(asInBin(lies, definitions), 'one')[1]).toContain('only they bring it back')
+  const numbers = (tells: object): readonly string[] => numbersInWords({ done: true, tells } as Answer)
+  expect(numbers({ running: 2, resting: 1, 'in the bin': 0, 'cannot be read': 0, 'memory in use': 2_000_000, 'disk free': 5_000_000_000 })).toEqual(['2 running', '1 resting', '0 in the bin', '2 MB of memory in use', '5 GB of the disk free'])
+  const drawn = (part: { default: Parameters<typeof render>[0] }, props: object): string => render(part.default, { props: props as never }).body, nothing = async (): Promise<void> => undefined, given = { now: NOW, busy: false }
+  const list = drawn(await import('./YourList.svelte') as never, { ...given, all: [its, plan], ofAll: true, looks: nothing, laysInBin: nothing })
+  expect([list.split('type="checkbox"').length - 1, list.includes('<a ')]).toEqual([2, false])
+  const bin = (more: object, one: object): readonly boolean[] => { const text = drawn(await_bin, { ...given, all: [asInBin({ ...lies, ...one }, definitions)], me: 'one', asksFor: nothing, ...more }); return [text.includes('Bring back'), text.includes('End for good')] }
+  const await_bin = await import('./YourBin.svelte') as never
+  expect([bin({}, {}), bin({ ends: false }, { whose }), bin({}, { whose })]).toEqual([[false, true], [true, false], [true, true]])
 })
 
 test('what one cannot lay in the bin has no tick, and what was kept cannot be ended', async () => {

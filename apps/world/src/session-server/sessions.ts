@@ -560,7 +560,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return session
   })().catch(failure => { one.held = undefined; throw failure })
 
-  const comes = (one: Known, who: Proven): void => { if (who.sort === 'ai') one.persons.set(written(who), who.for); else one.visitors.set(who.name, who.called ?? one.visitors.get(who.name)) }
+  const comes = (one: Known, who: Proven): void => { if (who.sort === 'ai') one.persons.set(written(who), who.for); else { one.visitors.set(who.name, who.called ?? one.visitors.get(who.name)); if (who.called !== undefined) callsAnew(one, who.name, who.called) } }
+  /** What a person is called stands in their right too, for when the session has rested. Where they say another name, or none any more, it goes from there as well. */
+  const callsAnew = (one: Known, person: string, called: string): void => {
+    const isOld = (right: Right): boolean => right.who === `person ${person}` && right.called !== undefined && right.called !== called
+    if (!rightsOf(one).some(isOld)) return
+    void inTurn(one, async () => {
+      const rights = rightsOf(one)
+      if (known.get(one.name) !== one || !rights.some(isOld)) return
+      await given.rights.write(nameOfSession(one), rights.map(right => { if (!isOld(right)) return right; const { called: _old, ...rest } = right; return { ...rest, ...(called === '' ? {} : { called }) } }))
+    }).catch((failure: unknown) => tell(`what somebody is called in the session ${one.name} could not be written: ${String(failure)}`))
+  }
   /** Whoever takes a role by a right that only so many of everybody have, is one of them from then on. If the role is not taken, they are not. All of it in one turn: no
    *  other change of the rights comes between, and of two who come at once the second finds the place taken. */
   const countsWhile = (one: Known, session: Session, person: string, role: string, takes: () => Promise<Answer>): Promise<Answer> => inTurn(one, async () => {

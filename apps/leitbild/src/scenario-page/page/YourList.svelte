@@ -5,8 +5,10 @@
   import { type Became, type Order, type Own, ORDERS, bytesOf, detailsOf, isSession, isTheirs, putsOutInWords, shownOf } from './yours.ts'
 
   /** Sessions and what was kept, in one list: narrowed and sorted as the person chooses, and several at once laid in the bin. */
-  const { all, now, busy, looks, laysInBin }: {
+  const { all, ofAll = false, now, busy, looks, laysInBin }: {
     readonly all: readonly Own[]
+    /** They are of everybody: their names lead nowhere, for whoever looks after the server comes into no session by that. */
+    readonly ofAll?: boolean
     /** When it was looked at, in milliseconds since 1970. */
     readonly now: number; readonly busy: boolean
     /** Looks at all of it anew, and says whether that came. */
@@ -43,7 +45,7 @@
 </script>
 
 <section aria-labelledby="all">
-  <h2 id="all">Sessions and what you kept</h2>
+  <h2 id="all">{ofAll ? 'Sessions and what was kept' : 'Sessions and what you kept'}</h2>
   <div class="choice">
     <label>With these words <input type="search" bind:value={words} /></label>
     <label>Not used for this many days <input type="number" min="0" step="1" placeholder="e.g. 7" bind:value={days} /></label>
@@ -66,11 +68,11 @@
       <li>
         <!-- One that somebody else is in charge of has no tick, and says so. -->
         {#if isTheirs(one)}<label class="tick"><input type="checkbox" checked={ticked.has(one.under)} disabled={busy || asks !== undefined} onchange={() => ticks(one.under)} /><span class="hidden">Tick {one.called}, {one.name}</span></label>{:else}<span class="tick"></span>{/if}
-        <div><b><a href={writeAddress(isSession(one) ? { session: one.name } : { scenario: one.name })}>{one.called}</a></b> <span class="is" class:running={one.is === 'running'}>{one.is ?? 'kept'}</span>
+        <div><b>{#if ofAll}{one.called}{:else}<a href={writeAddress(isSession(one) ? { session: one.name } : { scenario: one.name })}>{one.called}</a>{/if}</b> <span class="is" class:running={one.is === 'running'}>{one.is ?? 'kept'}</span>
           <p class="quiet">{detailsOf(one).join(' · ')}</p></div>
         <span class="size">{one.bytes === 0 ? '' : bytesInWords(one.bytes)}</span> <time datetime={one.last}>{isSession(one) ? 'used' : 'kept'} {agoInWords(one.last, now)}</time>
       </li>
-    {:else}<li>{all.length === 0 ? 'There is nothing now. The sessions you start, and what you keep of them, stand here.' : 'None of them fits what you chose above.'}</li>{/each}
+    {:else}<li>{all.length === 0 ? ofAll ? 'There is nothing now.' : 'There is nothing now. The sessions you start, and what you keep of them, stand here.' : 'None of them fits what you chose above.'}</li>{/each}
   </ul>
 </section>
 

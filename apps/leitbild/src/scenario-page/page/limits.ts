@@ -16,6 +16,14 @@ export const valueInWords = ({ is, in: unit }: Pick<ListedLimit, 'is' | 'in'>): 
   return unit === 'each' ? numberInWords(is) : counted(is, unit === 'signs' ? 'character' : 'time')
 }
 
+/** What a number that somebody writes is counted in. */
+export const unitInWords = ({ in: unit }: Pick<ListedLimit, 'in'>): string => (unit === 'each' ? '' : unit === 'signs' ? 'characters' : unit)
+/** What is said of a limit beside what it is now: that it is set, and what holds later. */
+export const moreInWords = (limit: ListedLimit): readonly string[] => {
+  const { in: unit, 'as built': built, 'next start': next } = limit
+  return [...(next === undefined ? [] : [`${valueInWords({ is: next, in: unit })} once the server has started again`]), ...(built === undefined ? [] : [`set here; the program has ${valueInWords({ is: built, in: unit })}`])]
+}
+
 /** Who can change a limit, in the order in which they are told. */
 const WHO: readonly { readonly by: ListedLimit['changed by']; readonly title: string; readonly means: string }[] = [
   { by: 'whoever runs the server', title: 'Whoever runs the server can change these', means: 'Each can be set to another number, and switched off unless it says otherwise.' },

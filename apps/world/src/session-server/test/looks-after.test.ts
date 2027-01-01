@@ -20,18 +20,21 @@ const begun = async (on: Running, who = one): Promise<string> => done(await on.s
 const take = (session: string): Named<Data> => ({ do: 'request', session, component: '/desk', action: 'take' })
 const bin = (action: string, name: string): Named<Data> => ({ do: 'request', name, action })
 const EVERYTHING = { do: 'look', all: 'everything' }
-const all = async (on: Running, who = looksAfter): Promise<readonly (ListedOwn & ListedBin)[]> => done(await on.send(who, EVERYTHING)).seen as unknown as readonly (ListedOwn & ListedBin)[]
+type Entries = readonly (ListedOwn & ListedBin)[]
+const byWhose = (all: Entries): Entries => [...all].sort((a, b) => a.whose!.person.localeCompare(b.whose!.person) || Number(b.name.startsWith('agent/')) - Number(a.name.startsWith('agent/')))
+const all = async (on: Running, who = looksAfter): Promise<Entries> => byWhose(done(await on.send(who, EVERYTHING)).seen as unknown as Entries)
 const limit = async (on: Running, name: string): Promise<ListedLimit> => (done(await on.send(one, { do: 'look', all: 'limits' })).seen as unknown as readonly ListedLimit[]).find(each => each.name === name)!
 const sets = (said: Named<Data>, more: Named<Data> = {}): Named<Data> => ({ do: 'request', name: 'limits', action: 'set', with: said, ...more })
 
 test('everything on the server is shown to whoever looks after it, whosever it is, with nothing of what is in it', async () => {
   const on = await server(), session = await begun(on)
-  done(await on.send({ ...two, called: 'Kari' }, take(session)))
+  done(await on.send({ name: 'two', sort: 'person', called: 'Kari' }, take(session)))
   for (const [means, begun] of [['A secret plan.', {}], ['A secret plan, again.', { 'begun from': 1 }]] as const) done(await on.send(two, { do: 'request', session, from: '/desk', component: '/', action: 'keep', with: { as: 'agent/two/plan', means, ...begun } }))
   const answer = done(await on.send(looksAfter, EVERYTHING))
-  expect(answer.seen).toMatchObject([
-    { name: 'agent/two/plan#2', numbers: 2, whose: { person: 'two' }, bytes: expect.any(Number) },
+  // By name, and that of a session is made of chance.
+  expect(byWhose(answer.seen as unknown as Entries)).toMatchObject([
     { name: session, scenario: 'try/room', is: 'running', others: 1, whose: { person: 'one' } },
+    { name: 'agent/two/plan#2', numbers: 2, whose: { person: 'two' }, bytes: expect.any(Number) },
   ])
   expect(answer.tells).toEqual({ running: 1, resting: 0, 'in the bin': 0, 'cannot be read': 0, 'memory in use': expect.any(Number) })
   for (const word of ['secret', '/desk', 'Kari']) expect(JSON.stringify(answer)).not.toContain(word)
@@ -63,6 +66,21 @@ test('they lay what is of others in the bin, and only they bring a session back 
   const own = `session/${await begun(on, looksAfter)}`
   done(await on.send(looksAfter, bin('take out', own)))
   done(await on.send(eva, bin('bring back', own)))
+})
+
+test('what somebody is called goes from a session with them, also where it was written there', async () => {
+  const on = await server(), session = await begun(on), rights = { do: 'look', name: `session/${session}`, rights: true }, file = async (): Promise<string> => JSON.stringify(on.rights.of(`session/${session}`))
+  done(await on.send({ name: 'two', sort: 'person', called: 'Kari' }, take(session)))
+  done(await on.send(one, { do: 'request', name: `session/${session}`, action: 'let in', with: { who: 'person two', may: 'change' } }))
+  expect(await file()).toContain('Kari')
+  done(await on.send({ name: 'two', sort: 'person', called: 'Ola' }, rights))
+  await on.send(one, rights)
+  await Bun.sleep(50)
+  expect(await file()).toContain('Ola')
+  done(await on.send({ name: 'two', sort: 'person', called: '' }, rights))
+  await Bun.sleep(50)
+  expect(await file()).not.toMatch(/Ola|Kari|called/)
+  expect(await file()).toContain('person two')
 })
 
 test('what somebody kept goes with all its numbers, and both bring it back', async () => {
