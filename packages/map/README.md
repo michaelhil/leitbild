@@ -5,7 +5,7 @@ it (`apps/world/src/ui/map-runtime`), Synergon's Norway page lets a visitor pick
 
 ```ts
 import { createBaseMap } from '@shared/map'
-const { map, destroy } = createBaseMap({ element, styleUrl: 'https://leitbild.app/map/style.json', workerUrl, center: [10.75, 59.91], zoom: 11 })
+const { map, destroy } = createBaseMap({ element, styleUrl: 'https://leitbild.ai/map/style.json', workerUrl, center: [10.75, 59.91], zoom: 11 })
 ```
 
 - **What it shows** is the style at `styleUrl`; the tiles and fonts are read from the site the style lies on. World

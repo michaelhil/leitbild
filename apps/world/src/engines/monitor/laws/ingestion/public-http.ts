@@ -39,7 +39,7 @@ export const publicHttp: PublicHttp = async (rawUrl, options = {}) => {
         signal,
         // Pin the vetted address at connection time; retain the original Host/SNI for TLS.
         lookup: (_host, settings, callback) => { if (settings.all) callback(null, [{ address: pinned.address, family: pinned.family }]); else callback(null, pinned.address, pinned.family) },
-        headers: { 'User-Agent': 'Leitbild-SituationMonitor/1.0 (+https://leitbild.app)', Accept: 'application/geo+json, application/json, application/atom+xml, application/rss+xml, application/xml, text/xml', 'Accept-Encoding': 'gzip, deflate, br', ...(options.etag ? { 'If-None-Match': options.etag } : {}), ...(options.modifiedSince ? { 'If-Modified-Since': options.modifiedSince } : {}), ...(options.bearer ? { Authorization: 'Bearer ' + options.bearer } : {}) },
+        headers: { 'User-Agent': 'Leitbild-SituationMonitor/1.0 (+https://leitbild.ai)', Accept: 'application/geo+json, application/json, application/atom+xml, application/rss+xml, application/xml, text/xml', 'Accept-Encoding': 'gzip, deflate, br', ...(options.etag ? { 'If-None-Match': options.etag } : {}), ...(options.modifiedSince ? { 'If-Modified-Since': options.modifiedSince } : {}), ...(options.bearer ? { Authorization: 'Bearer ' + options.bearer } : {}) },
       }, res => {
         const headers: Record<string, string> = {}
         for (const [key, value] of Object.entries(res.headers)) if (typeof value === 'string') headers[key] = value

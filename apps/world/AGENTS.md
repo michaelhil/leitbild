@@ -124,4 +124,4 @@ The owner adopted this policy on 21 Oct 2026 for every operator display, in the 
 
 ## Delivery Rule
 
-- Deploy to `leitbild.app` only when the owner has said yes to that release. Commit logical changes locally; push `main` to GitHub only as part of an approved release.
+- Deploy to `leitbild.ai` only when the owner has said yes to that release. Commit logical changes locally; push `main` to GitHub only as part of an approved release.

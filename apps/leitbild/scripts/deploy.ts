@@ -44,7 +44,7 @@ const SESSIONS = 'leitbild-sessions.service'
 const SESSIONS_KEY = '/etc/leitbild/sessions.env'
 const SERVICE_USER = 'leitbild'
 const BUN_BIN = `${DEPLOY_ROOT}/runtime/bun`
-const PUBLIC_HEALTH_URL = 'https://leitbild.app/health'
+const PUBLIC_HEALTH_URL = 'https://leitbild.ai/health'
 const REQUIRED_BUN_VERSION = '1.4.0'
 /**
  * The public repository a release must be built from. World's browser bundle
@@ -583,7 +583,6 @@ activation_started=1
 if test ${install ? '1' : '0'} -eq 1; then
   install_changed=1
   cat > /etc/leitbild/platform.env <<'EOF'
-WORKSPACE_HOST_URL=https://leitbild.app
 WORKSPACE_MODULES=[{"moduleId":"world","internalBaseUrl":"http://127.0.0.1:4177","manifestPath":"/.well-known/workspace-module"},{"moduleId":"agents","internalBaseUrl":"http://127.0.0.1:3000","manifestPath":"/.well-known/workspace-module"},{"moduleId":"planning","internalBaseUrl":"http://127.0.0.1:3102","manifestPath":"/.well-known/workspace-module"}]
 EOF
   chmod 0600 /etc/leitbild/platform.env
