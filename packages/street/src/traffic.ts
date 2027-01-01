@@ -953,9 +953,9 @@ export function traffic(setup: TrafficSetup): Traffic {
       // let go of a unit that only a hand drove: it is given back, and stands at the first place it can brake for
       if (!to) { const hand = driven(c) && !c.driven; c.levers = { steer: 0, go: 0 }; if (hand) { cut(c, 0); standAhead(c); } return undefined; }
       const steer = Math.max(-1, Math.min(1, to.steer)), brake = Math.max(0, Math.min(1, to.brake ?? 0));
-      // in its lane the brake is the go lever pulled back, for as long as it goes: standing, that would back it up
-      const go = brake > 0 ? (c.free || c.v < 0.3 ? 0 : -brake) : Math.max(-1, Math.min(1, to.go));
-      if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) { c.hold = undefined; if (stands(c)) unstand(c); } return undefined; }
+      // in its lane the brake is the go lever pulled back, and holds it where it stands: it takes it off the road only with the wheel
+      const go = brake > 0 ? (c.free ? 0 : -brake) : Math.max(-1, Math.min(1, to.go));
+      if (!c.free && steer === 0 && !(go < 0 && brake === 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) { c.hold = undefined; if (stands(c)) unstand(c); } return undefined; }
       if (!c.free) {
         c.level = P[c.path[0]!]!.level; dropAll(c); c.free = { v: c.v, steer: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
         c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };

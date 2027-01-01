@@ -85,7 +85,7 @@ export const createMcp = <Server>({ who, sends }: {
   if (!isNamed(given)) return fails(says(-32602, '"arguments" is data with names.', 200))
   // `do` stands last: the tool says which message it is, whatever was sent beside it.
   const body = JSON.stringify({ ...given, do: tool.does })
-  const back = await sends(new Request(new URL(MESSAGES, request.url), {
+  const back = await sends(new Request(new URL(MESSAGES, request.url).href, {
     method: 'POST', body, signal: request.signal,
     headers: { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(body)), authorization: request.headers.get('authorization')! },
   }), server)

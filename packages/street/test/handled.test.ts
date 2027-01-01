@@ -21,6 +21,9 @@ test("the brake slows it whichever way it goes, is stronger than go, and holds i
   const T = traffic({ roads: roadsOf([{ kind: "primary", line: [[0, 800], [0, -800]] }]), seed: "g", cars: 0 }), c = T.unit("me", [1.9, -700], { len: 4.5 }, Math.PI / 2); if (typeof c === "string") throw new Error(c);
   for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 1 }); T.step(); } const went = c.v; expect(went).toBeGreaterThan(4);
   for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 1, brake: 1 }); T.step(); } expect([c.v, c.free]).toEqual([0, undefined]);
+  // one that is on its way stands too for as long as the brake is held, and goes on when it is let go; ordered once it lasts
+  T.send("me", [1.9, 700]); for (let k = 0; k < 30; k++) T.step(); expect(c.v).toBe(0); T.levers("me"); for (let k = 0; k < 100; k++) T.step(); expect(c.v).toBeGreaterThan(4); T.levers("me", { steer: 0, go: 0, brake: 1 });
+  for (let k = 0; k < 200; k++) T.step(); expect([c.v, c.free]).toEqual([0, undefined]); T.levers("me"); for (let k = 0; k < 100; k++) T.step(); expect(c.v).toBeGreaterThan(4); T.levers("me", { steer: 0, go: 0, brake: 1 }); for (let k = 0; k < 60; k++) T.step();
   for (let k = 0; k < 30; k++) { T.levers("me", { steer: .5, go: 1 }); T.step(); } expect(c.free!.v).toBeGreaterThan(1);
   for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 0, brake: 1 }); T.step(); } expect(c.free!.v).toBe(0); expect(T.signals(c) & (1 << SIGNALS.indexOf("reverse"))).toBe(0);
 });

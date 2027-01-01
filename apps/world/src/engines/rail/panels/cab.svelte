@@ -20,6 +20,8 @@
   const messages = $derived([...(is.messages as unknown as Listed<Message>)?.list ?? []].reverse()), forced = $derived(is['train stop'] === 'brakes' || is.vigilance === 'brakes')
   const walks = $derived(typeof is['turned at'] === 'number' ? Math.max(0, Math.round(is['turned at'] - time)) : null)
 
+  const whole = (x: Data | undefined): string => (typeof x === 'number' ? String(Math.round(x)) : 'not set')
+
   /** The handle where the hand has put it, until the train says where it is. */
   let hand = $state<number>(), puts = 0
   const notch = $derived(hand ?? Number(is.handle ?? 0))
@@ -45,7 +47,6 @@
   /** Its levers and buttons, and of these the two that are only now and then for anything while they are. */
   const levers = $derived.by(() => { const { works, ofs } = inHandOf(train, all, definitions, may); return { ofs, works: works.filter(({ action }) => (action !== 'release brake' || forced) && (action !== 'change ends' || is['may turn'] === true)) } })
   /** A number that is not told is not 0. */
-  const whole = (x: Data | undefined): string => (typeof x === 'number' ? String(Math.round(x)) : 'not set')
   const share = (kmh: number): number => Math.min(100, kmh / 1.6)
   const kilometres = (metres: number): string => `${(metres / 1000).toFixed(1)} km`
 </script>
