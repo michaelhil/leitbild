@@ -108,6 +108,9 @@ The front page leads to the earlier demos until the owner says otherwise. `NEW_F
 `leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
 `/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.
 
+Who is responsible for the site is named under "What this site keeps", out of the line `RESPONSIBLE="Kari Nordmann <kari@example.org>"` in
+`host.env`, and a restart of `leitbild-host`. The line stands there before signing in is switched on.
+
 Signing in is off until the owner says otherwise. To switch it on: the two lines `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
 `host.env`, which stays 0600, and a restart of `leitbild-host`. At Google the address to come back to is
 `https://<the site>/letting-in/back/google`, exactly so. Then press "Sign in" at the top of the list: where something is wrong with it, that page
