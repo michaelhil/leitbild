@@ -2,7 +2,7 @@
 title: "Drones and ground robots: how they move"
 tldr: One set of forces flies all six aircraft and one drives both ground vehicles; a machine is a row of names and its sheet of facts. What they do by themselves when link, battery or position go is shared by all eight. Says what was held against the world and what was not.
 status: living
-updated: 2026-12-24
+updated: 2027-01-01
 order: 2
 tags: [drones, simulation, flight, controls, limits]
 ---
@@ -35,8 +35,8 @@ tags: [drones, simulation, flight, controls, limits]
 | Both winged aircraft | air speed and bank | it flies straight on |
 | Both ground vehicles | speed and turn | it brakes and stands |
 
-Keys: W A S D or the arrows, Q and E to turn, R and F for up and down, space to hold, H for home, K and L to take off and land, J for the load, P for a picture. A game controller works too.
-In the small line, the simple way, W A S D are the arrows: A and D turn. Opened, A and D move it sideways and Q and E turn.
+Keys: W and S ahead and back, A and D turn, I and K up and down, J and L sideways, Space to hold, 1 to take off, 2 to land, 3 for home, 4 for a picture, 5 to keep looking at one place, 7 for the load, 8 to circle. The arrows turn the camera, Z and X zoom. A game controller has the left stick for the first two and the right one for the others.
+The ground vehicles have the same: W, S, A and D drive, Space stops, 1 is the mast, 2 and I and K the flippers. The keys are the same in the small line and opened.
 
 **What a person asks for stands until a lever is moved anew.** Press *Hold* while a lever is still easing back, and the machine holds. Before this rule the wish was lost without a word, on all eight.
 

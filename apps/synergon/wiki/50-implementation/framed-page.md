@@ -2,7 +2,7 @@
 title: Pages in another page's frame
 tldr: Pages that Leitbild shows in a frame - the page of Norway (`/worlds/norway/?framed`, "Ride along" on a unit's card, or driven by hand), a component's 3D model (`/components/?framed`, "Open in 3D" on a card) and, for a building, the scene it stands in - and the few messages between them. Written once, here.
 status: living
-updated: 2026-12-24
+updated: 2027-01-01
 tags: [implementation, norway, components, contract, leitbild]
 ---
 
@@ -134,7 +134,7 @@ A message that is not in this form is ignored, and so is a single vehicle that i
 
 - **From behind the vehicle,** until the button in the bar (or C) goes to the driver's seat.
 - **The camera** is moved by the mouse (drag to look round, the wheel for nearer and farther), by the slider at the right edge, and by the bar's round stick "Look" on the arrow keys, the same whether one rides or drives. From behind it goes round the vehicle and stays there while one rides; from the seat, and from behind while one drives faster than 10 km/h, the look comes back by itself a second after it was let go. W A S D never move the camera.
-- **By hand:** the same bar then holds the vehicle's own levers: on the road those of Drive (W A S D, Space stops, F lets it drive itself, and then Q and E take the next road left or right), in the air those of Fly (W and S ahead and back, A and D turn, E and Q up and down). The camera looks straight ahead as the person takes over. The vehicle first comes to rest where the sender stopped it. When it is given back it stays where it was left until it is told a way again.
+- **By hand:** the same bar then holds the vehicle's own levers: on the road those of Drive (W A S D, Space stops, F lets it drive itself, and then Q and E take the next road left or right), in the air those of Fly (W and S ahead and back, A and D turn, I and K up and down). The camera looks straight ahead as the person takes over. The vehicle first comes to rest where the sender stopped it. When it is given back it stays where it was left until it is told a way again.
 - **A body's handle:** W is one step towards power, S one towards brake, and on for as long as one is held, with a rest where the body rolls (`at` 0). The bar draws the handle where the sender says it stands, and its keys as buttons. A and D do nothing.
 - **Where it is going:** a tall mark with the distance on it stands on the place. It is drawn over everything, as large from any distance, and at most 800 m away.
 - **2.5 seconds behind the sender:** a second to the next place, a second the motion is evened out over, half a second for the line. With less the picture jerks at every place.

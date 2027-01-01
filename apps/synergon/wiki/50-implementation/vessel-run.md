@@ -2,7 +2,7 @@
 title: "The vessel run: one law for every vessel, and a practice water"
 tldr: Every component that states the role vessel is sailed by one run on one practice water, by its two handles or by orders of course and speed. How it moves is one law in the shared package packages/sea, read from the vessel's own facts; no vessel is known by name. The water is laid out for each vessel by its own turning and stopping. Held against one published sea trial; what misses is said on the page.
 status: draft
-updated: 2026-12-25
+updated: 2027-01-01
 tags: [vessels, simulation, controls, limits, sea]
 ---
 
@@ -79,12 +79,12 @@ Alongside means: slower than 0.1 m/s, within 10 degrees of the quay's line, and 
 | Lever | Keys | Controller | What it does |
 |---|---|---|---|
 | Helm | A, D | left stick | comes back when let go; a hand on it takes the course from the steersman |
-| Thrust handle | W, S | triggers | stays where it is put; a hand on it takes the speed from the steersman |
+| Thrust handle | W, S | left stick | stays where it is put; a hand on it takes the speed from the steersman |
 | Ordered course | left and right arrow | | one step of 5 degrees for a tap; held, step after step |
 | Ordered speed | up and down arrow | | one step of a knot, down to astern |
-| Stop | 1, Space | button | orders speed nought |
-| Steady | 2, E | button | orders the heading it has |
-| Sails | 3, X | button | only on a vessel that sails |
+| Stop | Space | left trigger | orders speed nought |
+| Steady | 1 | A | orders the heading it has |
+| Sails, or what is on board | 2 | X | only on a vessel that sails, or that carries |
 
 The arrows are the simple way, as on every machine of the house: a guest sails by orders alone. An order takes effect after its delay (one second here; a scene with a bridge team sets its own), and the steersman uses at most half the helm. A tap on an arrow is one step, because a key needs a third of a second to bring a lever to its end, and only a lever at its end walks on.
 
