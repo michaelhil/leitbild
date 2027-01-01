@@ -297,6 +297,12 @@ describe("distribute", () => {
     expect(distribute(wall, VIEWS, new Set(VIEWS)))
       .toEqual({ assigned: [], skipped: [{ screen: "S_screen", why: "no more views" }], unplaced: [] });
   });
+  test("a view that says how high a frame it needs is not given to a lower screen: the next view that fits is", () => {
+    const low = [s("S_screen", 3.2, 1.35, [0, 0, 2])], high = (v: string) => v.startsWith("unit") ? 700 : 0;      // 1280 x 540
+    expect(distribute(low, ["unit-1", "unit-2", "map"], [], high)).toEqual({ assigned: [{ screen: "S_screen", view: "map" }], skipped: [], unplaced: ["unit-1", "unit-2"] });
+    expect(distribute(low, ["unit-1"], [], high)).toEqual({ assigned: [], skipped: [{ screen: "S_screen", why: "too low" }], unplaced: ["unit-1"] });
+    expect(distribute(desk, ["unit-1", "map"], [], high).assigned).toEqual([{ screen: "S_big_screen_L", view: "unit-1" }, { screen: "S_big_screen_R", view: "map" }]);      // 1280 x 717
+  });
   test("fewer views than screens: the rest keep what they showed", () => {
     const r = distribute(desk, ["dashboard", "unit-1"], []);
     expect(r.assigned.map((a) => a.screen)).toEqual(["S_big_screen_L", "S_big_screen_R"]);
@@ -1019,6 +1025,17 @@ describe("simulation.start and simulation.stop", () => {
       ["console-supervisor", "S_screen_2", "unit-lfr-unit"], ["console-supervisor", "S_screen_3", "dashboard"],
       ["console-units-3-4", "S_screen_1", "map"], ["console-units-3-4", "S_screen_2", "unit-lfr-unit"], ["console-units-3-4", "S_screen_3", "procedures-lfr-unit"],
       ["display-1", "S_screen", "unit-lfr-unit"]]);
+  });
+  test("a Halden scenario started in LFR-01's control room puts no unit's overview on a wall display, which is too low for it", () => {
+    const room = standingScenes(lib.catalog).find(s => s.label === "LFR-01, control room")!;
+    const context: ContentCtx = { content: { apps: loadLiveApps({ public: true }), mode: "public", self: SELF }, seen: new Map() };
+    const started = (item: string) => (roomCommand(openScene(room.id, room.label, room.assets), lib.catalog, { id: "simulation.start", args: { app: "leitbild", item, join: "0123-4567-89ab-cdef" } }, 0, context).result as { assigned: { part: string; view: string }[] }).assigned;
+    for (const item of ["halden-cold-leg-recirculation", "halden-offsite-power-restoration", "halden-normal-operation"]) {
+      const on = started(item), units = on.filter(a => a.view.startsWith("unit-"));
+      expect(units.length).toBeGreaterThan(0);
+      expect(units.filter(a => a.part.startsWith("display-"))).toEqual([]);
+      expect(on.find(a => a.part === "display-1")?.view).toStartWith("procedures-");
+    }
   });
   test("a started item: the page starts its session and join brings the name; without it the commands say so", () => {
     const context: ContentCtx = { content: { apps: loadLiveApps({ public: true }), mode: "public", self: SELF }, seen: new Map() }, d = demo(context);

@@ -69,7 +69,9 @@ export interface LiveItem { id: string; label: string; page: string; views: Live
 /** A view of an item. With `kind`, the app has a page for it at a component: `at` (one that is there from the start), or
  *  `in` + "/" + the last word of `of` (one the room's page opens first: `of` taken into the shelf `in`). A view of a
  *  started item without `kind` has no page: it is kept in the list, placed on no screen, and `note` says why. */
-export interface LiveView { id: string; label: string; kind?: ViewKind; in?: string; of?: string; at?: string; note?: string }
+export interface LiveView { id: string; label: string; kind?: ViewKind; in?: string; of?: string; at?: string; note?: string;
+  /** the least height of its frame, in CSS px at `LIVE.layoutWidth`, in which its page stands whole: a lower screen is not given it when views are spread */
+  high?: number }
 export const VIEW_KINDS = ["display", "map", "panel", "3d"] as const;
 export type ViewKind = (typeof VIEW_KINDS)[number];
 /** The role every screen of a started item takes: it only sees. */
@@ -328,12 +330,12 @@ export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
 
 // ---- distribution (§3.6) ---------------------------------------------------------------------------------------
 
-export type SkipWhy = "faces up" | "no more views";
+export type SkipWhy = "faces up" | "no more views" | "too low";
 export interface Distribution { assigned: { screen: string; view: string }[]; skipped: { screen: string; why: SkipWhy }[]; unplaced: string[] }
 
 /** Why a screen is not offered for live content, or null when it is (§3.6 Distribution 1). Curved screens are
  *  offered: a page that sends pictures is drawn on the curve; any other page shows a plate there (step 2). */
-export function screenWhy(s: SurfaceInfo): Exclude<SkipWhy, "no more views"> | null {
+export function screenWhy(s: SurfaceInfo): Exclude<SkipWhy, "no more views" | "too low"> | null {
   if (s.facing[2] > LIVE.facingUpLimit) return "faces up";
   return null;
 }
@@ -356,17 +358,26 @@ export function orderScreens(screens: SurfaceInfo[]): SurfaceInfo[] {
   return classes.flatMap((c) => c.sort((a, b) => b.centre[1] - a.centre[1] || b.centre[2] - a.centre[2] || (a.screen < b.screen ? -1 : 1)));
 }
 
+/** How high a screen's frame is, in CSS px: every frame is laid out `layoutWidth` wide, at the screen's aspect. */
+export const frameHeight = ([w, h]: readonly [number, number]): number => w > 0 ? Math.round(LIVE.layoutWidth * h / w) : 0;
+/** How high the frame of each of an item's views must be, for `distribute`. */
+export const leastHighOf = (item: Pick<LiveItem, "views">) => (view: string): number => item.views.find((v) => v.id === view)?.high ?? 0;
+
 /**
  * An app item's views over one asset's screens (§3.6 Distribution). `views` are the item's view ids in list order;
- * `shownElsewhere` the view ids this item shows on other parts' screens. Pure.
+ * `shownElsewhere` the view ids this item shows on other parts' screens; `leastHigh` how high a view's frame must be (0: any).
+ * A screen takes the first view left that stands whole in it; with none of those it is "too low" and keeps what it shows. Pure.
  */
-export function distribute(screens: SurfaceInfo[], views: string[], shownElsewhere: Iterable<string>): Distribution {
+export function distribute(screens: SurfaceInfo[], views: string[], shownElsewhere: Iterable<string>, leastHigh: (view: string) => number = () => 0): Distribution {
   const elsewhere = new Set(shownElsewhere), seen = new Set<string>();
   const toPlace = views.filter((v) => !elsewhere.has(v) && !seen.has(v) && seen.add(v));
   const skipped: Distribution["skipped"] = [];
   for (const s of screens) { const why = screenWhy(s); if (why) skipped.push({ screen: s.screen, why }); }
-  const ordered = orderScreens(screens), n = Math.min(ordered.length, toPlace.length);
-  const assigned = ordered.slice(0, n).map((s, i) => ({ screen: s.screen, view: toPlace[i]! }));
-  for (const s of ordered.slice(n)) skipped.push({ screen: s.screen, why: "no more views" });
-  return { assigned, skipped, unplaced: toPlace.slice(n) };
+  const assigned: Distribution["assigned"] = [];
+  for (const s of orderScreens(screens)) {
+    const n = toPlace.findIndex((v) => leastHigh(v) <= frameHeight(s.size));
+    if (n >= 0) assigned.push({ screen: s.screen, view: toPlace.splice(n, 1)[0]! });
+    else skipped.push({ screen: s.screen, why: toPlace.length ? "too low" : "no more views" });
+  }
+  return { assigned, skipped, unplaced: toPlace };
 }

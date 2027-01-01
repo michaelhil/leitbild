@@ -27,7 +27,7 @@ import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
 import { chairFindings, MEASURED_FROM, REPORT_BY, REPORT_PARTS, standFindings, stationFindings, type Findings, type Solved } from "../shared/person-report.ts";
 import rawScene from "../assets/manikin/params/runtime-scene.toml";
 import { stripRuntime } from "../shared/runtime-params.ts";
-import { appRunId, contentShapeOk, LIVE_PATTERNS, distribute, embeddable, frameAddress, LIVE, orderScreens, pagedViews, SCREEN_ROLE, screenWhy, sessionOk, validateContent,
+import { appRunId, contentShapeOk, LIVE_PATTERNS, distribute, embeddable, frameAddress, leastHighOf, LIVE, orderScreens, pagedViews, SCREEN_ROLE, screenWhy, sessionOk, validateContent,
   type ContentContext, type ContentSource, type LiveApp, type LiveItem, type RunRef, type SceneContent, type SeenReport, type Show, type SurfaceInfo } from "../shared/room-content.ts";
 import { newKey, sourceSession } from "../shared/run-name.ts";
 import { DESIGN, DESIGN_STATUSES, ROOM_OBJECT, decisionState, designCounts, designObjects, designOf, designStatus, keptOf, prevOf, settled, validDay, type DesignPrev, type DesignState, type DesignStatus } from "../shared/room-design.ts";
@@ -1310,7 +1310,7 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
           const elsewhere = new Set(shownBy.filter(s => !(s.part === i.id && s.screen === target)).map(s => s.show.view));
           put(target, a.view ?? views.find(v => !elsewhere.has(v)) ?? views[0]);
         } else {
-          const plan = distribute(screens, views, shownBy.filter(s => s.part !== i.id).map(s => s.show.view!));
+          const plan = distribute(screens, views, shownBy.filter(s => s.part !== i.id).map(s => s.show.view!), leastHighOf(found.item));
           for (const p of plan.assigned) put(p.screen, p.view);
           skipped.push(...plan.skipped.map(s => ({ part: i.id, ...s })));
           unplaced = plan.unplaced;
@@ -1443,7 +1443,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
     if (planned?.app === app.id && has(planned.view)) put(i.id, s.screen, planned.view);
     else if (was !== undefined || !planned || planned.app === app.id) (free.get(i.id) ?? free.set(i.id, []).get(i.id)!).push(s);
   }
-  for (const [part, screens] of free) for (const p of distribute(screens, views, used).assigned) put(part, p.screen, p.view);
+  for (const [part, screens] of free) for (const p of distribute(screens, views, used, leastHighOf(item)).assigned) put(part, p.screen, p.view);
   store(draft, c);
   const cleared = [...before.keys()].filter(k => !assigned.some(x => x.part + "/" + x.screen === k)).map(k => { const [part, screen] = k.split("/"); return { part: part!, screen: screen! }; });
   return { source: id, run: runIdOf(draft.arranged, ctx, c.sources[id]), session: appSessionOf(draft.arranged, c.sources[id]), assigned, cleared };

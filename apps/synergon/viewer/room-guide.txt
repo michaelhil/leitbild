@@ -153,6 +153,7 @@ What a screen is. A screen is an S_ member of a placed asset (a desk's displays,
 
 Read first: content.list {} (or {"part": "<id>"}), also GET /api/scenes/{id}/content[?part=<id>]. It returns:
 - apps [{id, label, origin, items [{id, label, page, views [{id, label}]}]}]: what this installation can show;
+- a view with high needs a frame at least that many px high (a frame is 1280 px wide, its height follows the screen): spread over an asset's screens it passes over lower ones (skipped: too low); name screen and view to put it there all the same;
 - an app's items are scenes or scenarios of that app, by their ids (Leitbild's: halden-offsite-power-restoration, supply-run, …); an item with starts is started at the app, by the viewer's page and never by this server: its session is four groups of four signs the app names, and a view without a kind has no page (Leitbild's view dashboard is the nearest panel; its label says which: alarms, or the dispatch desk);
 - publicSites: the only web sites allowed on the public site (YouTube's privacy-enhanced player, Vimeo's player and ife.no);
 - trustedSites: the public sites whose pages load at once in every browser (ife.no); pages from the other sites wait for one click per site per browser;

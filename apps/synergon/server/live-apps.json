@@ -25,28 +25,32 @@
               "label": "Unit 1 overview",
               "kind": "display",
               "in": "/exercise/halden-1/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-2",
               "label": "Unit 2 overview",
               "kind": "display",
               "in": "/exercise/halden-2/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-3",
               "label": "Unit 3 overview",
               "kind": "display",
               "in": "/exercise/halden-3/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-4",
               "label": "Unit 4 overview",
               "kind": "display",
               "in": "/exercise/halden-4/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "procedures-1",
@@ -169,28 +173,32 @@
               "label": "Unit 1 overview",
               "kind": "display",
               "in": "/halden-1/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-2",
               "label": "Unit 2 overview",
               "kind": "display",
               "in": "/halden-2/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-3",
               "label": "Unit 3 overview",
               "kind": "display",
               "in": "/halden-3/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "unit-4",
               "label": "Unit 4 overview",
               "kind": "display",
               "in": "/halden-4/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "procedures-1",
@@ -313,7 +321,8 @@
               "label": "Unit 2 overview",
               "kind": "display",
               "in": "/exercise/halden-2/displays",
-              "of": "displays/plant/overview"
+              "of": "displays/plant/overview",
+              "high": 700
             },
             {
               "id": "procedures-2",
@@ -352,7 +361,8 @@
               "label": "LFR-01 overview",
               "kind": "display",
               "in": "/unit/displays",
-              "of": "lead-plant/displays/overview"
+              "of": "lead-plant/displays/overview",
+              "high": 540
             },
             {
               "id": "procedures-lfr-unit",

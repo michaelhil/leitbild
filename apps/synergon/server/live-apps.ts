@@ -74,6 +74,10 @@ export function checkItems(items: unknown, app: Pick<LiveApp, "id" | "label" | "
       views.add(v.id);
       const view: LiveView = { id: v.id, label: label(v.label, vat + ".label") };
       if (v.note !== undefined) view.note = label(v.note, vat + ".note");
+      if (v.high !== undefined) {
+        if (!Number.isInteger(v.high) || (v.high as number) < 1 || (v.high as number) > 4000) throw new Error(vat + ".high: whole CSS px, 1 to 4000, of a frame " + LIVE.layoutWidth + " px wide");
+        view.high = v.high as number;
+      }
       if (v.kind === undefined) {
         if (v.in !== undefined || v.of !== undefined || v.at !== undefined) throw new Error(vat + ": in, of and at go with a kind");
         return view;

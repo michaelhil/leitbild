@@ -5236,3 +5236,10 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **The grid** is shown by its panel (frequency, balance, reserves, lines loaded most), no longer by a second map.
 - **Found by looking, and mended:** LFR-01 and the cold-leg recirculation begin with their overview open. Leitbild says what it is of with the number of its edition (`overview#1`), the start
   did not expect that, and both scenarios ended there. All eight were started from a room against a local Leitbild, and every view was seen in a frame of this site. Not released: it waits with the rest of the started items for Leitbild's change-over.
+
+## 2027-01-01 · A unit's overview is not put on a screen too low for it
+
+- **Why:** Leitbild's overview of a Halden unit now shows its drawing and all its numbers on a desk's screen, also through a leak (at most 690 of 717 px), but not on the low wall displays of LFR-01's
+  control room (540 px): a Halden scenario started there put it on the first of them, and the last rows were below the edge.
+- **What:** a view may say how high a frame it needs (`high` in `server/live-apps.json`), and the spreading of views heeds it
+  ([live screen content](50-implementation/live-screen-content.md)). The Halden overviews say 700, LFR-01's 540.
