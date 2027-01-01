@@ -40,7 +40,7 @@ The owner ordered on 27 December 2026 that the product be rebuilt on the scenari
 
 - Synergon is a site of its own (synergon.mightwork.ai), not a Module of the Host. Its instructions, skills and agents are in `apps/synergon/CLAUDE.md` and `apps/synergon/.claude/`; start an agent that works on it in that folder.
 - It has its own whole check (`bun run check` there), receipt and release (`bun run deploy` there). Leitbild's checks, receipt and release leave the folder to it (`scripts/own-check.ts`).
-- It may use `packages/components`, `packages/street`, `packages/map` and `packages/sea`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
+- It may use `packages/components`, `packages/street`, `packages/map`, `packages/sea` and `packages/view`, never another app, and no app uses it (`bun run check:boundaries`). A change to those packages or to a root file of the install needs both short checks: `bun run check:short` here and `bun run check --short` in `apps/synergon`.
 - Its `private/` and `work/` are never committed; no file under any `private/` folder may be tracked.
 
 ## Leitfaden (`apps/leitfaden`)
