@@ -451,7 +451,7 @@ Since 23 December 2026 a visitor of `/worlds/norway/` picks a spot on **Leitbild
 
 - **One map for both sites.** The map itself is the house's package `packages/map`; Leitbild draws its scenes on it, this page lets a visitor click on it
   (`worlds/norway/atlas-map.ts` adds the land's relief, the towns seen from afar and the mark).
-- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.app/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
+- **Read live from Leitbild:** style, tiles and fonts come from `https://leitbild.ai/map/` (`map` in `public.json`), which allows Synergon (and a page on one's own computer) to read them.
   So **a Leitbild that allows it has to be live before this page is**, and must not be taken back past that release while the page is.
 - **When Leitbild does not answer** the page says so, and finding a place by its name still works.
 - **Loaded only when it is seen:** its script (`atlas-map.<hash>.js`) and MapLibre's worker (`map-worker.<hash>.js`) lie beside the page and are fetched

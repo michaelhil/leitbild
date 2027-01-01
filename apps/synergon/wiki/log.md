@@ -5192,12 +5192,19 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 ## 2026-12-31 · The 3D picture in a scenario's page is let in at leitbild.ai too
 
-- **Asked at two addresses, by name** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
+- **Asked at two addresses, by name** (live since 1 January 2027, seen at both addresses): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
   person is, and did so at leitbild.app alone; on a page opened at leitbild.ai it got no answer and was not let in. The owner decided on 31 December that leitbild.ai becomes the
   one address and leitbild.app leads there. The messages and the map still go to leitbild.app, which goes on answering them. This must be live before Leitbild's redirect.
 
 ## 2026-12-31 · A type somebody kept is drawn for everybody in the session
 
-- **Asked for through the session** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `worlds/norway/session/line.ts`. The page asks for the definition of every component it sees.
+- **Asked for through the session** (live since 1 January 2027, seen there): `worlds/norway/session/line.ts`. The page asks for the definition of every component it sees.
   One that somebody kept for fewer was refused to the others in the session, and the component was missing from their picture. Leitbild's own pages ask through the
   session since `becc4cea8`; this page now does the same. It must not go live before a release of Leitbild that has that commit: an earlier server refuses the message.
+
+## 2027-01-01 · Synergon names Leitbild at leitbild.ai
+
+- **Why:** leitbild.ai is Leitbild's one address; since 1 January a page opened at leitbild.app leads there. What Synergon asks of Leitbild was still asked at the old address, which goes on answering.
+- **What:** the map and the sessions of the Norway page (`worlds/norway/public.json`), the screens from Leitbild and the site that plays Leitbild's scenes (`server/live-apps.json`), and the guide for
+  programs. `askedAt` keeps both addresses, and so does the list of pages that may show the Norway page: a page that stood open before the move is still at leitbild.app.
+- **Noticed once:** a Leitbild page shown on a Synergon screen has a new visitor's name there, because a browser keeps the name by address.
