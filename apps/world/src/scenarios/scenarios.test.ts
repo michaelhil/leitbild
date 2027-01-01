@@ -26,6 +26,10 @@ test('there are twenty-three scenarios, and every number in a definition is in a
 test('every scenario says what it is about, in tags that others have too or that are its own subject', () => {
   const tags = SCENARIOS.map(name => [name, people.get(name)!.parameters?.tags?.is] as const)
   expect(tags.filter(([, is]) => !Array.isArray(is) || is.length === 0 || new Set(is).size !== is.length || is.some(tag => typeof tag !== 'string' || tag.length > 20))).toEqual([])
+  // Those that stand first in the list each have a place of their own there.
+  const orders = SCENARIOS.flatMap(name => people.get(name)!.parameters?.order?.is ?? [])
+  expect([...orders].sort()).toEqual(orders.map((_, at) => at + 1))
+  expect(orders.length).toBeGreaterThan(5)
   // So few that all of them stand over the list.
   expect(new Set(tags.flatMap(([, is]) => is as readonly string[])).size).toBeLessThan(15)
 })

@@ -32,6 +32,11 @@ const ownTags = ({ parameters }: Definition): readonly string[] | undefined => {
   const tags = (parameters?.tags as { readonly is?: unknown } | undefined)?.is, words = Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === 'string' && tag !== '') : []
   return words.length > 0 ? words : undefined
 }
+/** Where a definition itself says it stands in a list of scenarios: its parameter `order`, a number, the lowest first. What is of another stands where it says itself, or nowhere. */
+const ownOrder = ({ parameters }: Definition): number | undefined => {
+  const order = (parameters?.order as { readonly is?: unknown } | undefined)?.is
+  return typeof order === 'number' && Number.isFinite(order) ? order : undefined
+}
 /** What a word is looked for in: the name of a definition, what it is of, what it means, the label it is shown under, its tags, and the actions it says itself. */
 const wordsOf = (definition: Definition): string => [definition.name, definition.of ?? '', definition.means, ownLabel(definition) ?? '', ...ownTags(definition) ?? [],
   ...Object.entries(definition.actions ?? {}).map(([name, action]) => wordsOfAction(name, action))].join('\n').toLowerCase()
@@ -62,7 +67,10 @@ export const lookAtDefinitions = async (definitions: DefinitionsHeld, keeper: st
     const seen = one.kept ? await toldKept(definitions, one) : one
     return { done: true, seen, ...(same(seen, one) ? {} : { told: 'What is for an engine alone is left out.' }) }
   }
-  const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => ({ name: as, means: definition.means, ...await wholeOf(definitions, keeper, definition) })
+  const listedAs = async (definition: Definition, as = definition.name): Promise<Named<Data>> => {
+    const order = ownOrder(definition)
+    return { name: as, means: definition.means, ...await wholeOf(definitions, keeper, definition), ...(order === undefined ? {} : { order }) }
+  }
   let all = await withoutThose(definitions, keeper, await seenBy(definitions, keeper, name ?? ''), whyNot)
   if (word !== undefined) {
     const words = wordsIn(word)
