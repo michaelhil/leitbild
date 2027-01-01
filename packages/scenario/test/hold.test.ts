@@ -25,8 +25,9 @@ const machine = async (given: Partial<Given> = {}, refuses?: (request: Requested
   const { session, variables } = begun
   done(await session.request(TWO, { component: '/desk', action: 'take' }))
   done(await session.request(ADA, { component: '/second', action: 'take' }))
-  const hand = (agent: string, role: string, component = '/car', action = 'drive') => (sent: Named<Data>, open: true | number | undefined = true, once = 'hand', until?: AbortSignal): Promise<Answer> =>
-    session.request(agent as typeof ONE, { from: role, component, action, with: sent, once, ...(open === undefined ? {} : { open }) }, until)
+  /** `open` null: it is let go. */
+  const hand = (agent: string, role: string, component = '/car', action = 'drive') => (sent: Named<Data>, open: true | number | null = true, once = 'hand', until?: AbortSignal): Promise<Answer> =>
+    session.request(agent as typeof ONE, { from: role, component, action, with: sent, once, ...(open === null ? {} : { open }) }, until)
   const stands = async (): Promise<readonly Data[]> => { const { go, turn, brake, gear } = await variables('/car'); return [go!, turn!, brake!, gear!] }
   return { ...begun, told, stands, one: hand(ONE, from), two: hand(TWO, '/desk'), ada: hand(ADA, '/second'), pedals: hand(ONE, from, '/pedals', 'press') }
 }
@@ -35,7 +36,7 @@ test('a lever springs back when its request ends, also when whoever sent it is g
   const { session, one, stands, told, look } = await machine(), way = new AbortController()
   done(await one({ go: 0.5, gear: 2 })); await session.pass(100)
   expect(await stands()).toEqual([0.5, 0, 0, 2])
-  done(await one({ go: 0.5, gear: 2 }, undefined))
+  done(await one({ go: 0.5, gear: 2 }, null))
   expect(await stands()).toEqual([0, 0, 0, 2])
   expect(told.at(-1)).toEqual({ component: '/car', action: 'drive', from, with: { go: 0 }, 'let go': ['go'] })
   done(await one({ turn: -1 }, true, 'other', way.signal))
@@ -72,7 +73,7 @@ test('to hold on is no new request: it counts against no limit, writes no line, 
   expect([seen.length, told.length, await stands()]).toEqual([length, before, [1, 0, 0, 0]])
   // To move it while it is held is none either, and to let go never is.
   for (let k = 1; k < 10; k += 1) done(await one({ go: k / 10 }, 2))
-  done(await one({ go: 0 }, undefined)); expect(await stands()).toEqual([0, 0, 0, 0])
+  done(await one({ go: 0 }, null)); expect(await stands()).toEqual([0, 0, 0, 0])
 })
 
 test('it ends in the middle of a long pass at its second, also while the time stands', async () => {
@@ -114,19 +115,19 @@ test('of several hands the one that moved a lever farthest counts, of two as far
   expect(await stands()).toEqual([0.5, 0, 1, 0])
   done(await two({ go: 0.5, turn: 1 })); done(await one({ brake: 1, turn: -1 }))
   expect(await stands()).toEqual([0.5, -1, 1, 0])
-  done(await one({ brake: 1, turn: -1 }, undefined))
+  done(await one({ brake: 1, turn: -1 }, null))
   expect(await stands()).toEqual([0.5, 1, 0, 0])
   // Through a link it is the same lever.
   done(await pedals({ go: -0.2 }, true, 'pedals'))
   expect(await stands()).toEqual([0.5, 1, 0, 0])
-  done(await two({ go: 0.5, turn: 1 }, undefined))
+  done(await two({ go: 0.5, turn: 1 }, null))
   expect(await stands()).toEqual([-0.2, 0, 0, 0])
   // Of a hand that changes nothing when it goes the engine is told nothing.
   done(await two({ go: 0.1 }, true, 'small'))
   const many = told.length
-  done(await two({ go: 0.1 }, undefined, 'small'))
+  done(await two({ go: 0.1 }, null, 'small'))
   expect(told).toHaveLength(many)
-  done(await pedals({ go: -0.2 }, undefined, 'pedals'))
+  done(await pedals({ go: -0.2 }, null, 'pedals'))
   expect(await stands()).toEqual([0, 0, 0, 0])
 })
 
@@ -134,7 +135,7 @@ test('what is ordered without being held is newer than every hand, and stays', a
   const { to, one, stands } = await machine()
   done(await one({ go: 1, turn: 1 }))
   await to('drive', '/car', { go: 0.2 })
-  done(await one({ go: 1, turn: 1 }, undefined))
+  done(await one({ go: 1, turn: 1 }, null))
   expect(await stands()).toEqual([0.2, 0, 0, 0])
 })
 
@@ -143,7 +144,7 @@ test('tried under the name of what is held, it is only told, and the hold stays 
   done(await one({ go: 0.5 }))
   done(await session.request(ONE, { from, component: '/car', action: 'drive', with: { go: 1 }, once: 'hand', open: true, tried: true }))
   expect(await stands()).toEqual([0.5, 0, 0, 0])
-  done(await one({ go: 0.5 }, undefined))
+  done(await one({ go: 0.5 }, null))
   expect((await look('/car')).written?.at(-1)).toMatchObject({ with: { go: 0.5 } })
 })
 
@@ -154,19 +155,19 @@ test('whoever leaves the role lets go; so does a session that rests; and an engi
   done(await one({ turn: 1 })); await session.rest()
   expect(await stands()).toEqual([0, 0, 0, 0])
   const tells: string[] = [], stuck = await machine({ tells: words => tells.push(words) }, request => request['let go'] !== undefined)
-  done(await stuck.one({ go: 1 })); done(await stuck.one({ go: 1 }, undefined))
+  done(await stuck.one({ go: 1 })); done(await stuck.one({ go: 1 }, null))
   expect(await stuck.stands()).toEqual([1, 0, 0, 0])
   expect(tells).toEqual(['/drives did not let go of the levers of /car: it is stuck'])
 })
 
 test('the engine is told whether whoever held a lever let go of it, or is gone', async () => {
   const { session, one, two, told } = await machine(), way = new AbortController(), last = (): readonly unknown[] => [told.at(-1)!['let go'], told.at(-1)!.gone]
-  done(await one({ brake: 1 })); done(await one({ brake: 1 }, undefined))
+  done(await one({ brake: 1 })); done(await one({ brake: 1 }, null))
   expect(last()).toEqual([['brake'], undefined])
   // Left out of what is sent next, it was let go too.
   done(await one({ brake: 1, go: 1 }, true, 'next')); done(await one({ go: 1 }, true, 'next'))
   expect(last()).toEqual([['brake'], undefined])
-  done(await one({ go: 1 }, undefined, 'next'))
+  done(await one({ go: 1 }, null, 'next'))
   done(await one({ brake: 1 }, 2, 'late')); await session.pass(3)
   expect(last()).toEqual([['brake'], true])
   done(await one({ brake: 1 }, true, 'lost', way.signal)); way.abort(); await session.pass(1)

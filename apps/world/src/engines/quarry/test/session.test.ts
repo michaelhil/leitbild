@@ -4,7 +4,7 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Answer, checkData, checkEngine, type Data, type Definition, definitionsInMemory, type EngineCode, isRefusal, type Line, type Named, type Seen, type Session, startSession } from '@leitbild/scenario'
+import { type Answer, checkData, checkEngine, type Data, type Definition, definitionOver, definitionsInMemory, type EngineCode, isRefusal, type Line, type Named, type Seen, type Session, startSession } from '@leitbild/scenario'
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../laws/task.ts'
 import { KEYBOARD, type Held, SHIPPED, helpOf, inSentence } from '@leitbild/view'
@@ -362,9 +362,11 @@ test('a look tells each role what it may request: the loader digs, the truck doe
 test('the driver\'s panel says what each key does with the machine, its bucket or its body among it, and nothing that the machine has not', async () => {
   const { session, take } = await begin()
   await take('loader'); await take('truck')
+  /** A definition over those it is of, as the client of the views reads it. */
+  const read = async (name: string): Promise<Definition> => { const own = await definitions.read(definitions.find(name) ?? name) as Definition; return own.of === undefined ? own : definitionOver(await read(own.of), own) }
   const says = async (machine: string): Promise<readonly string[]> => {
     const components = new Map(await Promise.all([`/${machine}`, `/${machine}/stone-work`].map(async component => { const held = (await session.look(`person ${machine}`, { from: `/${machine}/driver`, component }) as unknown as { seen: Held }).seen; return [component, { ...held, name: component, contains: component === `/${machine}` ? [`/${machine}/stone-work`] : [] }] as const })))
-    const whole = new Map(await Promise.all([...components.values()].map(async ({ of = '' }) => [of, (await definitions.whole(of)) as Definition] as const)))
+    const whole = new Map(await Promise.all([...components.values()].map(async ({ of = '' }) => [of, await read(of)] as const)))
     return helpOf(inHandOf(`/${machine}`, components, whole), KEYBOARD, SHIPPED).filter(({ controls }) => controls.length > 0).map(inSentence)
   }
   const loader = await says('loader'), truck = await says('truck')
@@ -475,14 +477,11 @@ test('the step of the session changes nothing', async () => {
   expect(await run([20])).toEqual(await run(Array.from({ length: 80 }, () => 0.25)))
 })
 
-test('the hands of both machines have the names of their action, the brake among them', async () => {
-  for (const kind of ['wheel-loader', 'tipper-truck']) {
-    // the machine of the library says the action, and the one of the quarry how it is seen
-    const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition, visual = visuals?.['3d']
-    expect(visual).toMatchObject({ action: 'move the levers', hands: { wheel: 'turn', go: 'go', brake: 'brake' } })
-    const takes = Object.keys(actions?.['move the levers']?.with ?? {})
-    const { more, ...hands } = visual?.hands as { readonly more: Record<string, unknown>; readonly [hand: string]: unknown }
-    for (const sent of [...Object.values(hands), ...Object.keys(more)]) expect(takes).toContain(sent as string)
+test('the action of both machines says which lever works what, and how they are seen says nothing of it', async () => {
+  for (const [kind, own] of [['wheel-loader', { lift: 'lift', tilt: 'tilt' }], ['tipper-truck', { body: 'lift' }]] as const) {
+    const { visuals } = await definitions.read(`quarry/${kind}`) as Definition, { actions } = await definitions.read(`machine/${kind}`) as Definition
+    expect(Object.keys(visuals!['3d']!)).not.toContain('hands'); expect(Object.keys(visuals!['3d']!)).not.toContain('action')
+    expect(Object.fromEntries(Object.entries(actions!['move the levers']!.with!).map(([name, { lever }]) => [name, lever]))).toMatchObject({ go: 'go', turn: 'turn', brake: 'brake', horn: 'horn', ...own })
   }
 })
 

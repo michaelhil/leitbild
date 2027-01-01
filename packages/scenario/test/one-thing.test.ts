@@ -45,8 +45,8 @@ test('a look offers that one action and that one parameter', async () => {
   const whole = await seen('/amb')
   expect(whole['may be requested']).toContain('stop'); expect(whole['may be set']).toBeUndefined()
   // A word finds it only where it is offered.
-  const seen = ((await session.look(TWO, { from: '/desk', word: 'drive' })) as Done).seen as readonly { readonly name: string }[]
-  expect(seen.find(({ name }) => name === '/amb')).toMatchObject({ 'may be requested': ['start'] })
+  const found = ((await session.look(TWO, { from: '/desk', word: 'drive' })) as Done).seen as readonly { readonly name: string }[]
+  expect(found.find(({ name }) => name === '/amb')).toMatchObject({ 'may be requested': ['start'] })
 })
 
 test('a role gives no more than that one thing, and gives that', async () => {

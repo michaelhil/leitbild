@@ -281,7 +281,7 @@ export const engine: EngineCode = async started => {
       // A brake that somebody pressed stays on when they are gone: on a slope the machine would roll. It is let go by whoever moves it next, or drives.
       const stays = gone === true ? BRAKES.filter(brake => lets!.includes(brake) && were[brake]! > 0) : [], isMoved = BRAKES.some(isSent) || DRIVES.some(lever => isSent(lever) && sent[lever] !== 0)
       const isHeld = stays.length > 0 || (held[kind] === 'who is gone' && !(lets === undefined && isMoved)), off = held[kind] === 'who is gone' && !isHeld ? BRAKES.filter(brake => signals.includes(brake)) : []
-      const levers = { ...were, ...Object.fromEntries(off.map(brake => [brake, 0])), ...Object.fromEntries(signals.flatMap(lever => (isSent(lever) && !stays.includes(lever) ? [[lever, sent[lever]]] : []))) }
+      const levers = { ...were, ...Object.fromEntries(off.map(brake => [brake, 0])), ...Object.fromEntries(signals.flatMap(lever => (isSent(lever) && !stays.includes(lever) ? [[lever, sent[lever] as number]] : []))) }
       if (!tried) { ends(kind, ' A lever was moved, and that ended it.'); run.steer!(levers); held[kind] = isHeld ? 'who is gone' : false }
       return now(`Its levers: ${signals.filter(lever => levers[lever] !== 0).map(lever => `${lever} ${levers[lever]}`).join(', ') || 'all at rest'}.${d === undefined ? '' : ` It was ${d.what === 'digs' ? 'digging' : 'emptying'}: the lever ended that.`}`)
     }
