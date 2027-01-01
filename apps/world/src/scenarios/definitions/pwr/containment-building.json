@@ -107,8 +107,14 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Containment and shield building" },
-    "water": { "means": "Water from the roof: runs (Runs by itself), none (Stays shut), more (Topped up).", "sort": "text", "one of": ["runs", "none", "more"] },
-    "inlets": { "means": "Air inlets: open, covered (Nine of ten covered).", "sort": "text", "one of": ["open", "covered"] }
+    "water": {
+      "label": "Water from the roof",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["runs", "none", "more"],
+      "says": ["Runs by itself", "Stays shut", "Topped up"]
+    },
+    "inlets": { "label": "Air inlets", "means": "What it is set to.", "sort": "text", "one of": ["open", "covered"], "says": ["Open", "Nine of ten covered"] }
   },
   "variables": {
     "pressure": { "means": "Pressure inside, gauge", "sort": "number", "unit": "bar(g)" },

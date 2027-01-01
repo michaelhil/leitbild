@@ -30,7 +30,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 2. Start a scenario. The answer says the session's name, and every fault of the scenario.
 3. Look at the session with no `from`. You see its roles, who may take each, and `take` under `may be changed` where you may and there is room. The definition of a role says what it allows.
 4. Request `take`, with the role as `component` and no `from`. The answer says what is written down of your requests, and who may read it.
-5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it: so go down, one by one; with `word`, for a word. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
+5. Look from your role: with nothing, at what the role sees; with `component`, at one, and at what is directly in it: so go down, one by one; with `word`, for a word that a component has, or that something you may request of it has: `loader`, `loader dig`. Send `"as": "text"` to be told in text. You are told the time, a component's data, what it contains, what moves it or what it is linked to, its last lines, and what you may request of it.
 6. Request an action of a component. Then look: say that something is so only when a look has told you.
 
 ## Names
@@ -52,6 +52,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 - The time: `set` of "/" with `{"session": {"speed": 0}}`. 0 lets it stand.
 - To see what a request would do: send `"tried": true`. Nothing is changed.
 - If you may have to send a request again, send `"once"` with a name of your own: it is carried out once.
+- To hold a lever: send `"open": 2` with `"once"`, a name of your own. It stays where you put it for 2 seconds, and for as long again each time you send it again under that name. Then it springs back. To let go at once, send it with no `open`. Look at how it goes meanwhile. A lever sent with no `open` stays until somebody orders otherwise: on what moves, hold it.
 
 ## What is written down
 
@@ -93,4 +94,4 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 
 ## Everything else
 
-A look at a definition tells its parameters, its actions with what each is sent, and what each means. Where an action says `loses`, that is what is lost by it: weigh it before you request it, because the request is carried out at once. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.
+A look at a definition tells its parameters, its actions with what each is sent, and what each means. `label` is what it is called where it is shown, and `says` what the least and the most do, or no and yes, or each of `one of`, in that order. `springs to` is where it goes when nobody holds it. `lever` is for a person's keyboard or controller. Where an action says `loses`, that is what is lost by it: weigh it before you request it, because the request is carried out at once. If it says `of`, look at that one for the rest. Learn everything else from such looks and from the answers.

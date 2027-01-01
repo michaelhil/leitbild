@@ -1,7 +1,7 @@
 // Looking out of a train of a session of the scenario model. The page has taken a role in the train, its cab or a seat. The train's "3d" visual
 // follows a sight: every body on the line in reach, the lamps and the barriers. A component in the train tells how the track lies, a stretch at a
 // time. Both are what the page's own told line is made of (../course.ts, ../bodies.ts), which draws the track, the trains and what stands beside it,
-// and `Aboard` is the way of being in one. A role that may put the train's handle has it in its hands, and the cab shows what the train tells of its
+// and `Aboard` is the way of being in one. A role that may drive the train has its levers in its hands, and the cab shows what the train tells of its
 // screens and says (./in-hand.ts); a role that only rides reads the same and requests nothing of the train.
 //
 // The first stretch is asked before the first picture, since the ground is built with the line laid in it. More is asked when little track is known after the one
@@ -37,7 +37,7 @@ export class OnLine {
   private watch?: Watch; private readonly stretches: string[][]; private asking = false; private askedAt = -Infinity; private heard = 0;
   /** The train as the look told it last. */ private train?: Held;
   /** Whether the session's time runs or stands, or no word of it comes: the picture says so. */ private readonly time = new Listening(() => this.ofTime());
-  private constructor(private readonly line: Line, readonly joined: Joined, first: CourseWord, private next: string | undefined, private readonly hand: InHand, people?: FolkFiles) { this.bodies = this.way.bodies = new Bodies(new Course(first), people); this.stretches = [Object.keys(first.tracks)]; this.way.takes(hand.handle(undefined)); this.way.asks = (does, held) => hand.asks(does, this.train, held); }
+  private constructor(private readonly line: Line, readonly joined: Joined, first: CourseWord, private next: string | undefined, private readonly hand: InHand, people?: FolkFiles) { this.bodies = this.way.bodies = new Bodies(new Course(first), people); this.stretches = [Object.keys(first.tracks)]; this.way.takes(hand.handle(undefined)); this.way.feels = (at) => hand.levers?.feels(at); }
   /** The line as it was told first: the ground is built with it (../builder.ts `Start`). */ get word() { return this.bodies.course.word; }
   /** For whoever measures. */ get figures() { return { tracks: this.bodies.course.tracks.size, stretches: this.stretches.length, more: this.next !== undefined, sights: this.heard, seat: this.bodies.seat, is: this.watch?.is ?? "closed", hand: this.hand.mine, handle: this.hand.handle(this.train), lever: this.hand.lever(this.train), desk: this.way.desk, said: this.way.said, word: this.way.word }; }
   /** Asks the first stretch of the line. */
@@ -57,7 +57,7 @@ export class OnLine {
     const { session, cab } = this.joined, a = await this.line.send({ do: "look", session, from: cab, component: "/" }), of = a.done ? (a.seen as { readonly session?: { readonly speed?: unknown; readonly time?: unknown } } | null | undefined)?.session : undefined;
     return typeof of?.speed === "number" && typeof of.time === "number" ? { speed: of.speed, time: of.time } : undefined;
   }
-  close() { this.watch?.close(); this.watch = undefined; }
+  close() { this.hand.levers?.off(); this.watch?.close(); this.watch = undefined; }
   private hear() {
     const w = this.watch; if (w?.is === "open") this.time.told(w.time); const train = this.train = w?.is === "open" ? w.components.get(this.joined.vehicle) : undefined, says = train?.variables, sight = sightIn(framedSight(says?.[this.joined.sight!]), this.bodies.course); if (sight) { this.bodies.hear(sight); this.heard++; }
     this.way.takes(this.hand.handle(train)); this.way.lever = this.hand.lever(train); this.way.desk = this.hand.desk(train, w?.time); this.way.said = this.hand.said(train);

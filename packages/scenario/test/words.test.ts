@@ -11,7 +11,7 @@ const never = new Set(concepts.never.map(entry => entry.word.toLowerCase()))
 const neverInCode = new Set([...never, ...['resource', 'module', 'snapshot', 'event', 'command', 'handler', 'manager', 'service',
   'context'].flatMap(word => [word, `${word}s`])])
 /** Names the language and its tools have given, and not this package: they name no concept. */
-const ofTheLanguage = new Set(['Object', 'values', 'toMatchObject', 'ScriptTarget', 'addEventListener'])
+const ofTheLanguage = new Set(['Object', 'values', 'toMatchObject', 'ScriptTarget', 'addEventListener', 'removeEventListener'])
 
 /** The text of a page as it is read: without what is quoted, and without what is code. */
 const textOf = (raw: string): string =>

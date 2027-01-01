@@ -2,7 +2,7 @@
 title: "Wheel loader: driving and lessons"
 tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way: W A S D or the arrows, I J K L for the bucket, Space to brake and four digits, or two round sticks by finger. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
 status: living
-updated: 2026-12-24
+updated: 2027-01-01
 order: 4
 tags: [wheel-loader, driving, simulation, training, remote-operation]
 ---
@@ -25,17 +25,17 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 | What | Key | Controller |
 |---|---|---|
 | Bend left, right (stays bent when let go) | A, D | left stick |
-| Raise, lower the arms | K, I | right stick back, forward |
+| Raise, lower the arms | I, K | right stick forward, back |
 | Roll the bucket back, tip it | J, L | right stick left, right |
 | Accelerator; also speeds up the pumps, so the arms | W | right trigger |
-| Left brake, lets go of the drive first | S | left trigger |
-| Brake | Space | none |
-| Forward, neutral, reverse | F, N, R | RB, Y, LB |
-| Parking brake on, off | P | X |
-| First gear for digging | G | A |
-| Return to dig: the bucket goes back to digging height by itself | O | D-pad down |
-| Raise to height | U | D-pad up |
-| Float: the arms follow the ground | B | none |
+| Left brake, lets go of the drive first | X | none |
+| Brake | Space | left trigger |
+| Forward, neutral, reverse | F, N, R | RB, right stick pressed, LB |
+| Parking brake on, off | P | left stick pressed |
+| First gear for digging | G | none |
+| Return to dig: the bucket goes back to digging height by itself | 1 | A |
+| Carry; raise to height; tip | 2; 3; 4 | X; Y; D-pad up |
+| Float: the arms follow the ground | 5 | D-pad down |
 | Horn; engine off and on | H; Esc | B; none |
 | Next view; sound on and off | C; M | View; none |
 | Start, pause, continue (the button pulses while it waits) | Enter, or simply drive: any of its keys starts it | A starts, Menu also pauses; or simply drive: a stick past half way, a trigger or a button starts it |
@@ -54,8 +54,8 @@ Until now only a made-up controller, worked by a script, has driven the loader. 
 ## The simple way
 
 W and S or the up and down arrows go, A and D or left and right turn. `1` Dig, `2` Carry, `3` Up, `4` Tip.
-**The bucket is the guest's own:** I and K move the arms, J and L the bucket, the keys of the real loader lever. In the simple way I raises the arms and K lowers them, and the top of the Bucket stick is up, as a guest expects (the owner, 2026-12-17);
-the opened line, the lessons and a controller keep the real lever, which lowers the arms pushed forward (I). The table says so (`simple = "reversed"` on the lever), not the viewer. J rolls the bucket back and L tips it everywhere.
+**The bucket is the guest's own:** I and K move the arms, J and L the bucket, the keys of the real loader lever. I raises the arms and K lowers them, and the top of the Bucket stick is up, everywhere: in the simple way, in the opened line, in the lessons and on a controller (the owner, 2026-12-31: "feels right").
+The real lever lowers the arms pushed forward. Until 2027 the opened line, the lessons and a controller had it so. J rolls the bucket back and L tips it.
 A key moves the lever as fast as a hand (0.35 s to its end). It ends whatever `1` to `4` was doing to the bucket; standing, the driver gives it the accelerator as he does for those.
 **Space brakes and never reverses:** held, it presses the real brake at a hand's pace, and the driver lets go of the drive meanwhile, even with W or S still held; let go, he holds the machine where it stands. Pulling back with S while going forward still brakes and then reverses, as before. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
 Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up.
@@ -80,7 +80,7 @@ It gives way as soon as somebody takes a real lever, pedal, direction or parking
 At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 do not have this way.
 
-**With a controller in the guest's round** the left stick is the four arrows, the right and left trigger go forward and back, and A B X Y are `1` `2` `3` `4`; the words in the line carry those letters.
+**With a controller in the guest's round** the left stick is the four arrows, the right trigger goes forward and the left trigger brakes; A, X, Y and D-pad up are `1` `2` `3` `4`, and the words in the line carry those letters.
 Before, the controller had the real levers there too. The round then asked for Carry and Tip, for which it has no button, and began in neutral, so that the trigger did nothing.
 The reason against it still holds for the lessons: a hand that learns the real levers must not learn that pulling back reverses. A guest learns no levers.
 Escape, which many press to leave a full screen, stops the engine in the opened line and in the lessons; in the simple way it only lets the run wait.

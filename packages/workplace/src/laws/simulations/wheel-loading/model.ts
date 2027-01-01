@@ -46,14 +46,14 @@ const circle = (d: number) => Math.PI / 4 * d * d;
 
 /** The levers, in the order in which the record keeps them. */
 export const controls: readonly Control[] = [
-  { signal: "steer", label: "Steering lever", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0", "station:joy_L.x"], ["KeyA", "-axis0", "-station:joy_L.x"]] },
-  { signal: "lift", label: "Loader lever, back and forward", ends: ["Lower", "Raise"], from: -1, by: [["KeyI", "-axis3", "station:joy_R.y"], ["KeyK", "axis3", "-station:joy_R.y"]], simple: "reversed", stick: "Bucket", glyphs: ["arms-down", "arms-up"] },
-  { signal: "tilt", label: "Loader lever, left and right", ends: ["Dump", "Roll back"], from: -1, by: [["KeyL", "axis2", "station:joy_R.x"], ["KeyJ", "-axis2", "-station:joy_R.x"]], simple: true, stick: "Bucket", glyphs: ["bucket-out", "bucket-in"] },
-  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7", "station:pedal_3"]] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "station:pedal_2"]], simple: true },
-  { signal: "brake-left", label: "Left brake, lets go of the drive first", ends: ["Up", "Down"], from: 0, by: [[], ["KeyS", "button6", "station:pedal_1"]] },
-  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, by: [[], ["KeyH", "button1"]] },
-  // the simple way: where to, and the loader lever and the brake above, which a guest works himself; a careful driver moves the others
+  { signal: "steer", label: "Steering lever", ends: ["Right", "Left"], from: -1, lever: "wheel", by: [["station:joy_L.x"], ["-station:joy_L.x"]] },
+  { signal: "lift", label: "Loader lever, back and forward", ends: ["Lower", "Raise"], from: -1, lever: "lift", by: [["station:joy_R.y"], ["-station:joy_R.y"]], simple: true, stick: "Bucket", glyphs: ["arms-down", "arms-up"] },
+  { signal: "tilt", label: "Loader lever, left and right", ends: ["Dump", "Roll back"], from: -1, lever: "tilt", by: [["station:joy_R.x"], ["-station:joy_R.x"]], simple: true, stick: "Bucket", glyphs: ["bucket-out", "bucket-in"] },
+  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, lever: "throttle", by: [[], ["station:pedal_3"]] },
+  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, lever: "brake", by: [[], ["station:pedal_2"]], simple: true },
+  { signal: "brake-left", label: "Left brake, lets go of the drive first", ends: ["Up", "Down"], from: 0, lever: "left pedal", by: [[], ["station:pedal_1"]] },
+  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, lever: "horn", by: [[], []], simple: true },
+  // the simple way: where to, by the arrows, which W A S D and a controller's left stick are there (packages/bar/input.ts), and the loader lever and the brake above, which a guest works himself; a careful driver moves the others
   { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Drive", glyphs: ["drive-back", "drive-ahead"] },
   { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Drive", glyphs: ["steer-right", "steer-left"] },
 ];
@@ -379,7 +379,7 @@ export function machine(v: V, yard: Yard, s: State, settle = () => yard.step()):
 /** A machine and its yard from values and a start, or going on from what was kept of both; in today's yard, or in another. */
 export function open(values: Values, start: string, kept?: { machine: State; yard: YardState }, lay: (made: Made) => Layout = today) { const v = given(values), layout = lay(v), yard = new Yard(v, layout, kept?.yard), state = kept?.machine ?? first(v, start, layout); return { run: machine(v, yard, state), yard, state, v, kept: { machine: state, yard: yard.state } }; }
 
-const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
+const choice = (id: string, label: string, ...options: [string, string, (string | string[])?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(typeof by === "string" ? { lever: by } : by ? { by } : {}) })) });
 const sees = (id: string, label: string, unit: string, from: number, to: number, digits: number, more: object = {}) => ({ id, label, unit, from, to, digits, ...more }), moves = (id: string, label: string, unit: string, from: number, to: number, joint?: string) => sees(id, label, unit, from, to, 2, { unseen: true, ...(joint ? { joint } : {}) });
 export const simulation: Simulation = {
   label: "Drive, dig and load",
@@ -397,14 +397,14 @@ export const simulation: Simulation = {
   ],
   needs, controls, traces,
   settings: [
-    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
-    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
-    choice("kick-down", "First gear", ["on", "Kick down", ["KeyG", "button0"]], ["off", "By itself"]),
-    { short: "Dig", glyph: "pose-dig", ...choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "Digit1", "button13"]], ["off", "Off"]) },
-    { glyph: "pose-carry", ...choice("carry", "Carry", ["on", "On", ["Digit2"]], ["off", "Off"]) },
-    { short: "Up", glyph: "arms-up", ...choice("raise-to-height", "Raise to height", ["on", "On", ["KeyU", "Digit3", "button12"]], ["off", "Off"]) },
-    { glyph: "pose-tip", ...choice("tip", "Tip", ["on", "On", ["Digit4"]], ["off", "Off"]) },
-    choice("float", "Float", ["on", "On", ["KeyB"]], ["off", "Off", ["KeyB"]]),
+    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button11"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
+    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button10"]], ["off", "Off", ["KeyP", "button10"]]),
+    choice("kick-down", "First gear", ["on", "Kick down", ["KeyG"]], ["off", "By itself"]),
+    { short: "Dig", glyph: "pose-dig", ...choice("return-to-dig", "Return to dig", ["on", "On", "own 1"], ["off", "Off"]) },
+    { glyph: "pose-carry", ...choice("carry", "Carry", ["on", "On", "own 2"], ["off", "Off"]) },
+    { short: "Up", glyph: "arms-up", ...choice("raise-to-height", "Raise to height", ["on", "On", "own 3"], ["off", "Off"]) },
+    { glyph: "pose-tip", ...choice("tip", "Tip", ["on", "On", "own 4"], ["off", "Off"]) },
+    choice("float", "Float", ["on", "On", "own 5"], ["off", "Off", "own 5"]),
     choice("lever-lock", "Lever lock", ["on", "Locked"], ["off", "Free"]),
     choice("engine", "Engine", ["off", "Engine off", ["Escape"]], ["on", "Runs", ["Escape"]]),
     { short: "Delay", ...choice("delay", "Added delay, constant", ["0", "None"], ["0.1", "0.1 s"], ["0.2", "0.2 s"], ["0.3", "0.3 s"], ["0.5", "0.5 s"]) },

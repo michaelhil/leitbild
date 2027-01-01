@@ -226,7 +226,7 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Vital battery" },
-    "loads": { "means": "Loads: all, needed, none.", "sort": "text", "one of": ["all", "needed", "none"] }
+    "loads": { "means": "What it is set to.", "sort": "text", "one of": ["all", "needed", "none"] }
   },
   "variables": {
     "voltage": { "means": "Battery voltage", "sort": "number", "unit": "V" },

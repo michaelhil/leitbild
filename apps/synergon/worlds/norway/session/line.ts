@@ -10,7 +10,7 @@
 // A look says `where` only of the component looked at. Where what is inside is, is worked out here (`allIn`) from that and each `at` on the way: the
 // same sum as the session's own (packages/scenario/src/where.ts: `further`, `atOf`, `told`, `saysWhere`), which goes from here when this site may
 // read that package.
-import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
+import { SENT_AGAIN, type worksOf } from "@leitbild/view"; import { AGAIN, renewedIn, type Given } from "./in-frame.ts";
 
 /** Said in a frame where the page round it gives no proof of the person there. */
 export const NOT_GIVEN = "The page round this picture did not say who you are, so the picture is not let in here. Open it from the page of the scenario.";
@@ -20,12 +20,12 @@ type Named<T> = { readonly [name: string]: T };
 export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be requested"?: readonly string[]; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
 /** A component as the page holds it, with its full name. */
 export type Held = Omit<Use, "contains"> & { readonly name: string; readonly contains: readonly string[] };
-export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
+export interface Answer { readonly done: boolean; /** Of what is held: for so many real seconds, unless it is sent again. */ readonly "held for"?: number; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
 /** What a definition says of how a view shows it, by the sort of view. */
 export type Visuals = Named<Named<Data>>;
 export type Message = Named<Data> & { readonly do: string };
 /** What a definition says of one of its actions, as far as this page reads it. */
-export type Acts = { readonly with?: Data; readonly tells?: Data };
+export type Acts = NonNullable<Parameters<typeof worksOf>[1]>[string];
 interface Defined { readonly of?: string; readonly visuals?: Visuals; readonly actions?: Named<Acts> }
 
 const inside = (name: string, inner: string) => name === "/" ? `/${inner}` : `${name}/${inner}`;
@@ -101,6 +101,7 @@ export class Line {
    *  store for this site, under the name of the site that lets in, so that the same visitor comes again. */
   private readonly elsewhere: boolean; private readonly kept: string; private readonly site: string;
   /** In a frame: the agent's name as the page round this one gave it, and the timer that asks for the next proof. */
+  /** What is held, each sent again where that is due. */ private readonly dues = new Set<() => void>();
   private name: string | undefined; private renews: ReturnType<typeof setTimeout> | undefined;
   /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page.
    *  `around`: the page is in another page's frame (./in-frame.ts), and this asks that page for a proof of the person there. The role is then that
@@ -157,6 +158,9 @@ export class Line {
   /** The actions of a definition with those of every definition it is of, each as far as this page reads it: what it takes and what it tells. */
   async actions(name: string): Promise<Named<Acts>> { const d = await this.definition(name); return d ? { ...(d.of === undefined ? undefined : await this.actions(d.of)), ...d.actions } : {}; }
 
+  /** Every definition that one is of, by name. */
+  async kinds(name: string): Promise<ReadonlyMap<string, { readonly of?: string }>> { const all = new Map<string, { readonly of?: string }>(); for (let now: string | undefined = name; now !== undefined && !all.has(now);) { const of: string | undefined = (await this.definition(now))?.of; all.set(now, of === undefined ? {} : { of }); now = of; } return all; }
+
   /** Holds open what a role sees: one look for each place it sees that lies in no other. `told` is called with each answer. Held open, a look tells
    *  everything in its component, however far in, each whole; a single look tells of what a component contains only what is directly in it. */
   async watch(session: string, from: string, told: () => void): Promise<Watch> {
@@ -172,7 +176,7 @@ export class Line {
         p.is = "broken"; p.why = why; tell(); setTimeout(() => { if (!closed && p.is === "broken") open(p, tries + 1); }, Math.min(30, 2 ** tries) * 1000);
       };
       s.onmessage = ({ data }) => {
-        if (over) return; let a: Answer; try { a = answerIn(String(data)); } catch (e) { return ends((e as Error).message); }
+        for (const due of [...this.dues]) due(); if (over) return; let a: Answer; try { a = answerIn(String(data)); } catch (e) { return ends((e as Error).message); }
         if (!a.done) { if (a.because === "server") return ends(a.why ?? "The server cannot now."); over = true; s.close(); p.is = "over"; p.why = saidBy(a); p.use = undefined; return tell(); }
         // the first answer is whole, also after a break; each one after it says what differs
         if (typeof a.seen === "object" && a.seen !== null) { const { name: _, ...said } = a.seen as Use & { name?: string }; p.use = laidOver(begins ? undefined : p.use, said); }
@@ -200,14 +204,23 @@ export class Line {
       socket.onmessage = ({ data }) => { let a: Answer; try { a = answerIn(String(data)); } catch (e) { why = (e as Error).message; return socket.close(); } one.waits.shift()?.(a); };
       socket.onclose = () => { if (this.requests === one) this.requests = undefined; for (const h of [...one.held]) h.lost(why); };
     }
+    // The server lets go when it hears no more of a hand: what is held is sent again five times within the seconds its answer says, also where it is as it was.
+    // And never sooner than SENT_AGAIN.least, however soon the server says that it lets go: a page never floods it.
+    // A browser slows the timers of a page that nobody sees, and not what comes from the server: so it is sent, where it is due, with each thing a look tells too.
+    let again: ReturnType<typeof setInterval> | undefined, every = Infinity, sentAt = 0; const due = () => { if (performance.now() - sentAt >= every && socket.readyState === WebSocket.OPEN) say(last, answered); }, rests = () => { clearInterval(again); this.dues.delete(due); }, ends = () => { over = true; rests(); };
     const { socket, waits, held } = this.requests!; let over = false, last = message(sent), isSent = false, isThere: boolean | undefined;
-    const say = (m: Message, hears: (a: Answer) => void) => { waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => { isThere ??= a.done; if (!over) told(a); };
+    const say = (m: Message, hears: (a: Answer) => void) => { sentAt = performance.now(); waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => {
+      isThere ??= a.done; if (over) return;
+      if (a.done && a["held for"] !== undefined && again === undefined) { every = Math.max(SENT_AGAIN.least, a["held for"] / SENT_AGAIN.times) * 1000; this.dues.add(due); again = setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, every); }
+      if (!a.done && a.because === "message") rests();
+      told(a);
+    };
     // the last one not sent yet goes when the socket is open: of a request that is held only the newest data count
-    const one = { begins: () => { isSent = true; say(last, answered); }, lost: (why: string) => { if (over) return; over = true; held.delete(one); told({ done: false, because: "server", why: `It is not held any more: ${why}`, instead: "Look at what is so now, and request it again." }); } };
+    const one = { begins: () => { isSent = true; say(last, answered); }, lost: (why: string) => { if (over) return; ends(); held.delete(one); told({ done: false, because: "server", why: `It is not held any more: ${why}`, instead: "Look at what is so now, and request it again." }); } };
     held.add(one); if (socket.readyState === WebSocket.OPEN) one.begins();
     return {
       change: (data) => { if (over) return; last = message(data); if (isSent && socket.readyState === WebSocket.OPEN) say(last, answered); },
-      close: () => { if (over) return; over = true; const { open: _, ...ended } = last; if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) say(ended as Message, () => {}); held.delete(one); },
+      close: () => { if (over) return; ends(); const { open: _, ...ended } = last; if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) say(ended as Message, () => {}); held.delete(one); },
     };
   }
 }

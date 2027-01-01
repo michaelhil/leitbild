@@ -8,7 +8,7 @@
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { FAULTS_TOLD, HELD_BACK, type Limits, type ListedLimit } from '@leitbild/scenario'
+import { FAULTS_TOLD, HELD_BACK, type Limits, type ListedLimit, SENT_AGAIN } from '@leitbild/scenario'
 import type { ServerLimits } from './limits.ts'
 
 type Told = Pick<ListedLimit, 'in' | 'means' | 'changed by'>
@@ -36,6 +36,7 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   binsFor: server('seconds', 'How long what lies in the bin can be brought back. Then it is gone.'),
   diskFree: server('bytes', 'How much of the disk is kept free. With less, no session starts and nothing more is kept; what runs goes on, and clearing away works.'),
   linesBytes: server('bytes', 'How much the lines of what was done in one session have together. With more, nothing more is requested in it: it can be looked at and ended, kept and left until they have half as much again, and a role taken until a quarter more. So it is with "lines" too. Whoever raises this raises the size of a file that is read too: else a session could grow so large that it is not read again.'),
+  heldFor: server('seconds', 'How long a lever, or whatever else is held, stays as it is after the last word of whoever holds it. Then it springs back. Switched off, it stays until they let go or the way to them is closed.'),
   refusedSigns: server('signs', 'How much is written down of what was sent with a request that was refused. Of more only how it begins, and how much it was.'),
   fileBytes: server('bytes', 'How large a file of a session at rest, or of what somebody kept, may be to be read. A larger one is not read, and its session does not go on: it is cleared away like any other that nobody comes to. The server does not start with one that is smaller than what the lines of a session and of its logs may have.'),
   runsOnAlone: server('seconds', 'How long a session runs on with nobody looking. Its scenario may say less. Then it rests, and goes on when somebody looks.'),
@@ -74,7 +75,11 @@ const OF_A_REFUSAL: { readonly [L in keyof typeof FAULTS_TOLD as `${L} told`]: T
   'faults told': program('each', 'How many faults one refusal tells. It says how many more there are.'),
   'signs told': program('signs', 'How long one fault in a refusal is. A longer one is told without its middle.'),
 }
-export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION, ...OF_A_REFUSAL }
+/** Of a page, whichever it is. */
+const OF_A_PAGE: { readonly 'sent again': Told } = {
+  'sent again': program('seconds', `How long a page waits at least before it sends again that a lever, or whatever else, is held. It sends it ${SENT_AGAIN.times} times within "heldFor", and never sooner than this, however short "heldFor" is: a page would else flood the server.`),
+}
+export const LIMITS_TOLD = { ...OF_THE_SERVER, ...OF_A_SESSION, ...OF_A_REFUSAL, ...OF_A_PAGE }
 
 /** Room that is kept is switched off with none; what may be had at most, with no end. */
 const offOf = (name: string): number => (name === 'diskFree' ? 0 : Infinity)
@@ -84,7 +89,7 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly List
   return [
     ...Object.entries(OF_THE_SERVER).map(([name, its]) => told(name, limits[name as keyof typeof OF_THE_SERVER], its)),
     ...Object.entries(OF_A_SESSION).map(([name, its]) => told(name, session[name as keyof Limits] ?? Infinity, its)),
-    told('faults told', FAULTS_TOLD.faults, OF_A_REFUSAL['faults told']), told('signs told', FAULTS_TOLD.signs, OF_A_REFUSAL['signs told']),
+    told('faults told', FAULTS_TOLD.faults, OF_A_REFUSAL['faults told']), told('signs told', FAULTS_TOLD.signs, OF_A_REFUSAL['signs told']), told('sent again', SENT_AGAIN.least, OF_A_PAGE['sent again']),
   ]
 }
 

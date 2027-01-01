@@ -100,7 +100,7 @@ test('of a form only what is otherwise is sent, and what was emptied is not set 
   const now = { load: 4, on: true, label: 'A', way: [1, 2] }
   expect(sentFrom(fields, { load: '4', on: 'no', label: '', way: '[1,2,3]' }, now, true)).toEqual({ sent: { on: false, label: null, way: [1, 2, 3] } })
   expect(sentFrom(fields, { load: '4' }, now, true)).toEqual({ wrong: expect.stringContaining('Nothing') })
-  expect(sentFrom(fields, { way: '[1' }, now, true)).toEqual({ wrong: 'What stands under way is not JSON.' })
+  expect(sentFrom(fields, { way: '[1' }, now, true)).toEqual({ wrong: 'What stands under Way is not JSON.' })
   expect(sentFrom(fields, { load: '7' }, {}, false)).toEqual({ sent: { load: 7 } })
 })
 

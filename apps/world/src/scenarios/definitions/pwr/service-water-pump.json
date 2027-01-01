@@ -274,10 +274,16 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Service water pump" },
-    "motor": { "means": "Motor: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "outlet": { "means": "Outlet valve: open, half (Half shut), nearly (Nearly shut), shut.", "sort": "text", "one of": ["open", "half", "nearly", "shut"] },
-    "water as set": { "means": "Water in the basin: full (Normal), low.", "sort": "text", "one of": ["full", "low"] },
-    "supply": { "means": "Power supply: normal, low (80 %), none.", "sort": "text", "one of": ["normal", "low", "none"] }
+    "motor": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "outlet": {
+      "label": "Outlet valve",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["open", "half", "nearly", "shut"],
+      "says": ["Open", "Half shut", "Nearly shut", "Shut"]
+    },
+    "water as set": { "label": "Water in the basin", "means": "What it is set to.", "sort": "text", "one of": ["full", "low"], "says": ["Normal", "Low"] },
+    "supply": { "label": "Power supply", "means": "What it is set to.", "sort": "text", "one of": ["normal", "low", "none"], "says": ["Normal", "80 %", "None"] }
   },
   "variables": {
     "flow": { "means": "Flow", "sort": "number", "unit": "m3/h" },

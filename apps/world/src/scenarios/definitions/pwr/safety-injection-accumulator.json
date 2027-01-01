@@ -265,9 +265,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Safety injection accumulator" },
-    "reactor as set": { "means": "Reactor: holds (Steady), cools, breaks.", "sort": "text", "one of": ["holds", "cools", "breaks"] },
-    "valve as set": { "means": "Valve: open, shut.", "sort": "text", "one of": ["open", "shut"] },
-    "power": { "means": "Motor: off (No power), on (Power).", "sort": "text", "one of": ["off", "on"] }
+    "reactor as set": { "label": "Reactor", "means": "What it is set to.", "sort": "text", "one of": ["holds", "cools", "breaks"], "says": ["Steady", "Cools", "Breaks"] },
+    "valve as set": { "label": "Valve", "means": "What it is set to.", "sort": "text", "one of": ["open", "shut"] },
+    "power": { "label": "Motor", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["No power", "Power"] }
   },
   "variables": {
     "reactor": { "means": "Pressure in the reactor", "sort": "number", "unit": "MPa" },

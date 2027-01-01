@@ -357,9 +357,15 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Oxygen station for lead" },
-    "dosers as set": { "means": "Dosers: auto (Automatic), off, stuck (One stuck on).", "sort": "text", "one of": ["auto", "off", "stuck"] },
-    "enters": { "means": "Gets into the lead: nothing, air.", "sort": "text", "one of": ["nothing", "air"] },
-    "sensors as set": { "means": "Sensors: good, one (One is wrong), alone (Only the wrong one is asked).", "sort": "text", "one of": ["good", "one", "alone"] }
+    "dosers as set": { "label": "Dosers", "means": "What it is set to.", "sort": "text", "one of": ["auto", "off", "stuck"], "says": ["Automatic", "Off", "One stuck on"] },
+    "enters": { "label": "Gets into the lead", "means": "What it is set to.", "sort": "text", "one of": ["nothing", "air"] },
+    "sensors as set": {
+      "label": "Sensors",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["good", "one", "alone"],
+      "says": ["Good", "One is wrong", "Only the wrong one is asked"]
+    }
   },
   "variables": {
     "oxygen": { "means": "Oxygen in all the lead", "sort": "number", "unit": "g" },

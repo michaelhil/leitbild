@@ -143,7 +143,7 @@ export const takenIn = (run: Run, read: Read): { readonly run: Run; readonly req
 
 /** These units with nobody's hand on their levers: each rolls out and stands, until somebody steers it again or it goes on by itself. */
 export const withNoHand = (driven: Driven, units: readonly string[]): Driven =>
-  Object.fromEntries(Object.entries(driven).map(([name, hand]) => [name, units.includes(name) ? { ...hand, wheel: 0, go: 0 } : hand]))
+  Object.fromEntries(Object.entries(driven).map(([name, hand]) => [name, units.includes(name) ? { ...hand, wheel: 0, go: 0, brake: 0 } : hand]))
 /** The units in the hands of their crews, so many seconds later. Whoever is in them no more is not among them. */
 export const drivenOn = (law: EngineState, driven: Driven, seconds: number, read: Read): Pick<Run, 'law' | 'driven'> => {
   const still: Record<string, InHand> = {}, motion = new Map(law.motion), all = new Map(law.units)

@@ -47,7 +47,7 @@ test('a unit that no shared component shows is no car by its size: a view may dr
   expect(sizes.filter(({ size: [long, wide, high] }) => !isPlainBox({ long: long!, wide: wide!, high: high! }))).toEqual([])
 })
 test('who sits in a unit that a shared component describes has their eyes as high as that says, in a body as long, wide and high as that', async () => {
-  const seated = [...people.keys()].map(whole).filter(({ parameters, visuals }) => parameters?.['mobility-mode'] !== undefined && parameters['described-by']?.is !== undefined && visuals?.['3d']?.action !== undefined)
+  const seated = [...people.keys()].map(whole).filter(({ parameters, actions }) => parameters?.['mobility-mode'] !== undefined && parameters['described-by']?.is !== undefined && actions?.steer !== undefined)
   expect(new Set(seated.map(({ parameters }) => parameters!['described-by']!.is)).size).toBe(4)
   for (const { name, parameters, visuals } of seated) {
     const file = join(import.meta.dir, '../../../../../../packages/components/src/common', String(parameters!['described-by']!.is).split('/')[1]!, 'component.toml')

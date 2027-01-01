@@ -13,7 +13,7 @@
     "why": {"sort": "text", "means": "why it is closed, as whoever closed it said"}
   },
   "actions": {
-    "close": {"means": "Close it to trains: no route is set over it until it is reopened.", "with": {"why": {"is": "", "means": "why it is closed"}}},
+    "close": {"label": "Close to trains", "means": "Close it to trains: no route is set over it until it is reopened.", "with": {"why": {"is": "", "means": "why it is closed"}}},
     "reopen": {"means": "Open it to trains again."}
   },
   "visuals": {"text": {"shows": {"label": "label", "use": "use", "trains": "trains", "held by": "held by", "why": "why"}}}

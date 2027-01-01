@@ -1,11 +1,12 @@
 // Every lesson can be done: hands as quick as keys drive the real run, with no page, and do what the line says until it says "Done". And the mistakes
 // a beginner makes are told while they are made.
 import { expect, setDefaultTimeout, test } from "bun:test";
-import { open, simulation } from "../../simulations/wheel-loading/model.ts";
+import { open, simulation as table } from "../../simulations/wheel-loading/model.ts";
 import { cycle, ours } from "../../simulations/wheel-loading/table.ts";
 import { Lesson } from "../../viewer/src/component-lesson.ts";
-import { simply } from "../../packages/bar/input.ts";
+import { simply } from "../../packages/bar/input.ts"; import { keyed } from "../../packages/bar/levers.ts";
 import { GUEST, HANDS, lessons, loader, on, play, type DRIVE, type Hands, type Now } from "./hands.ts";
+/** As the page has it: with the keys and the controls of the one list of the house. */ const simulation = keyed(table);
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 

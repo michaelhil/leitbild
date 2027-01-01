@@ -289,9 +289,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Turbine-driven auxiliary feedwater pump" },
-    "pump": { "means": "Pump: run (Start), stop.", "sort": "text", "one of": ["run", "stop"] },
-    "steam as set": { "means": "Steam, MPa: high (7), middle (3), low (1).", "sort": "text", "one of": ["high", "middle", "low"] },
-    "feed as set": { "means": "Feed, kg/s: some (15), full (55).", "sort": "text", "one of": ["some", "full"] }
+    "pump": { "means": "What it is set to.", "sort": "text", "one of": ["run", "stop"], "says": ["Start", "Stop"] },
+    "steam as set": { "label": "Steam, MPa", "means": "What it is set to.", "sort": "text", "one of": ["high", "middle", "low"], "says": ["7", "3", "1"] },
+    "feed as set": { "label": "Feed, kg/s", "means": "What it is set to.", "sort": "text", "one of": ["some", "full"], "says": ["15", "55"] }
   },
   "variables": {
     "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },

@@ -29,12 +29,12 @@ test('the ferry is started, taken over, watched and steered over sockets, kept i
   look.send({ do: 'look', session, from: BRIDGE, component: '/ferry', open: true })
   expect(await look.next()).toMatchObject({ done: true, seen: { name: '/ferry', of: 'sea/car-ferry#1', variables: { heading: expect.any(Number) } } })
   const steer = async (course: number): Promise<void> => {
-    helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: true })
+    helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: 600 })
     expect(await helm.next()).toMatchObject({ done: true, now: { variables: { 'ordered course': course } } })
   }
   for (const course of [80, 85]) { await steer(course); await running.pass(5) }
   // What does not fit changes nothing, and a look needs another socket.
-  helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 400 }, once: 'helm', open: true })
+  helm.send({ do: 'request', session, from: BRIDGE, component: '/ferry', action: 'steer', with: { course: 400 }, once: 'helm', open: 600 })
   expect(await helm.next()).toMatchObject({ done: false, because: 'data' })
   helm.send({ do: 'look', session, from: BRIDGE, component: '/ferry', open: true })
   expect(await helm.next()).toMatchObject({ done: false, because: 'message' })
@@ -75,7 +75,7 @@ for (const how of ['by name', 'by the calendar'] as const) test(`whoever holds t
   expect(await request(one, '/desk', 'take')).toMatchObject({ done: true })
   // Only on open water does it let itself be steered.
   for (const speed of [60, 1]) { expect(await request(one, '/', 'set', { from: '/desk', with: { session: { speed } } })).toMatchObject({ done: true }); await running.pass(speed === 60 ? 12 : 1) }
-  const helm = await running.socket(two), steer = (course: number): void => helm.send({ do: 'request', session: session!, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: true })
+  const helm = await running.socket(two), steer = (course: number): void => helm.send({ do: 'request', session: session!, from: BRIDGE, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: 600 })
   const ferry = async () => await running.send(one, { do: 'look', session: session!, from: '/desk', component: '/ferry' }) as unknown as Ferry & { written: { action: string; with: object }[] }
   steer(80); expect(await helm.next()).toMatchObject({ done: true }); await running.pass(1)
   expect((await ferry()).seen.variables).toMatchObject({ does: 'hand', 'ordered course': 80 })

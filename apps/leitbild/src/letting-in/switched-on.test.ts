@@ -37,7 +37,7 @@ const host = (lettingIn: SwitchedOn | undefined): string => {
 }
 afterAll(async () => { for (const server of [...hosts, behind]) await server.stop(true); store.close(); await rm(folder, { recursive: true, force: true }) })
 const asked = async (url: string, more: RequestInit = {}): Promise<[number, string]> => { const back = await fetch(url, more); return [back.status, await back.text()] }
-const NEW = ['/letting-in', '/letting-in/ai', '/letting-in/limits', '/messages', '/ais', '/conversations', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
+const NEW = ['/letting-in', '/letting-in/ai', '/letting-in/limits', '/messages', '/mcp', '/ais', '/conversations', '/scenarios', '/scenarios/', '/scenarios/guide', '/views/scenario/', '/views/map/style.json'], OLD = ['/', '/llms.txt', '/health', '/api/workspaces', '/api/modules', '/map/style.json', '/assets/none.js']
 
 test('without its key or the server of the sessions nothing is switched on, and a key that is none is an error', async () => {
   for (const env of [{}, { LETTING_IN_SIGNING_KEY: signing }, { SESSION_SERVER: at, AIS_SERVER: at }]) expect(await switchedOnBy(env)).toBeUndefined()
@@ -46,7 +46,7 @@ test('without its key or the server of the sessions nothing is switched on, and 
 })
 
 test('switched off, the Host finds none of the new addresses; switched on, it answers the old ones as before', async () => {
-  const off = host(await switchedOnBy({})), on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] }, page: join(folder, 'page'), views: join(folder, 'views') }))
+  const off = host(await switchedOnBy({})), on = host(await switchOn({ signing, sessions: at, app: { to: at, at: ['/ais', '/conversations'] }, tools: true, page: join(folder, 'page'), views: join(folder, 'views') }))
   for (const path of NEW) for (const method of ['GET', 'POST']) {
     const back = await fetch(off + path, { method })
     expect([path, back.status, (await back.json() as { error: { code: string } }).error.code]).toEqual([path, 404, 'route_not_found'])
@@ -74,6 +74,18 @@ test('with the keys alone nobody asks an AI in: /ais is an address that does not
   }
   // Asked by nobody who was let in, it says so.
   expect((await asked(`${host(await switchedOnBy({ ...env, ASK_AIS_IN: 'yes' }))}/ais`))[0]).toBe(401)
+})
+
+test('an AI finds the tools only where that is said by name: else /mcp is an address that does not exist, and nobody is told of it', async () => {
+  const env = { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: at, AIS_SERVER: at, ASK_AIS_IN: 'yes' }
+  for (const more of [{}, { AIS_COME_WITH_TOOLS: '' }, { AIS_COME_WITH_TOOLS: 'no' }]) {
+    const site = host(await switchedOnBy({ ...env, ...more }))
+    for (const method of ['GET', 'POST']) expect(await asked(`${site}/mcp`, { method })).toEqual(await asked(`${site}/no-such-address`, { method }))
+    expect((await asked(`${site}/scenarios/guide`))[1]).not.toContain('/mcp')
+  }
+  const site = host(await switchedOnBy({ ...env, AIS_COME_WITH_TOOLS: 'yes' }))
+  expect((await asked(`${site}/mcp`, { method: 'POST' }))[0]).toBe(401)
+  expect((await asked(`${site}/scenarios/guide`))[1]).toContain(`${site}/mcp`)
 })
 
 test('let in, a visitor asks for messages and for AIs with a proof in place of the cookie, and for the map with neither', async () => {

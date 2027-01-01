@@ -5,6 +5,6 @@
   "parameters": {
     "any of": { "means": "The crews or tools of which one does it.", "sort": ["name"], "is": [] },
     "how many": { "means": "How many of it.", "is": 1, "limits": [1, 20] },
-    "hands over": { "means": "Whether one shift may hand the task over to the next.", "is": false }
+    "hands over": { "means": "Whether one shift may hand the task over to the next.", "is": false, "says": ["Keep it in one shift", "Hand it over to the next shift"] }
   }
 }

@@ -23,11 +23,12 @@ export const definitionsOf = async (messages: Messages, names: readonly string[]
 }
 
 /** The scenarios to start: definitions for all that are filed under nothing and say `session`, which is read only of the scenario that
- *  is requested. The refusal, where the look was refused. */
+ *  is requested. First those that say where they stand (their parameter `order`, the lowest first), then the others as the server told them: by their names. The refusal, where the look was refused. */
 export const scenariosFrom = async (messages: Messages): Promise<readonly Scenario[] | Answer> => {
   const answer = await messages.list({ do: 'look at definitions' })
   if (!answer.done) return answer
-  return (answer.seen as readonly Named<Data>[]).flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means), tags: Array.isArray(each.tags) ? each.tags.map(String) : [] }]))
+  const at = ({ order }: Named<Data>): number => (typeof order === 'number' ? order : Infinity), all = [...(answer.seen as readonly Named<Data>[])].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)))
+  return all.flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means), tags: Array.isArray(each.tags) ? each.tags.map(String) : [] }]))
 }
 /** The tags of these scenarios, each once: the one that most of them have first, and of two alike the one that comes first in the alphabet. */
 export const tagsIn = (scenarios: readonly Pick<Scenario, 'tags'>[]): readonly string[] => {

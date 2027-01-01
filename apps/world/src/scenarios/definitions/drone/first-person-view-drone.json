@@ -353,15 +353,29 @@
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "First-person-view drone" },
     "flying": {
-      "means": "Who flies: hand (By hand), hold (Levels out and coasts), rise (Takes off), land (Lands), fall (Falls), ground (On the ground), down.",
+      "label": "Who flies",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["hand", "hold", "rise", "land", "fall", "ground", "down"]
+      "one of": ["hand", "hold", "rise", "land", "fall", "ground", "down"],
+      "says": ["By hand", "Levels out and coasts", "Takes off", "Lands", "Falls", "On the ground", "Down"]
     },
-    "load as set": { "means": "Load: none, parcel (Parcel, all it takes), heavy (Too much).", "sort": "text", "one of": ["none", "parcel", "heavy"] },
-    "picture": { "means": "Take a picture: off, on (Now).", "sort": "text", "one of": ["off", "on"] },
-    "link": { "means": "Radio link: on (There), lost.", "sort": "text", "one of": ["on", "lost"] },
-    "height as set": { "means": "Its height: hand (By hand), held.", "sort": "text", "one of": ["hand", "held"] },
-    "wind as set": { "means": "Wind from the west, with gusts: 0 (None), 5 (5 m/s), 10 (10 m/s), 15 (15 m/s).", "sort": "text", "one of": ["0", "5", "10", "15"] }
+    "load as set": {
+      "label": "Load",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["none", "parcel", "heavy"],
+      "says": ["None", "Parcel, all it takes", "Too much"]
+    },
+    "picture": { "label": "Take a picture", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["Off", "Now"] },
+    "link": { "label": "Radio link", "means": "What it is set to.", "sort": "text", "one of": ["on", "lost"], "says": ["There", "Lost"] },
+    "height as set": { "label": "Its height", "means": "What it is set to.", "sort": "text", "one of": ["hand", "held"], "says": ["By hand", "Held"] },
+    "wind as set": {
+      "label": "Wind from the west, with gusts",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["0", "5", "10", "15"],
+      "says": ["None", "5 m/s", "10 m/s", "15 m/s"]
+    }
   },
   "variables": {
     "height now": { "means": "Height above the ground", "sort": "number", "unit": "m" },
@@ -394,10 +408,42 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "ahead": { "means": "Lean, back and ahead: -1 is Back, 1 is Ahead.", "sort": "number", "limits": [-1, 1] },
-        "aside": { "means": "Lean, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Turn, right and left: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "up": { "means": "Less and more push: -1 is Less, 1 is More.", "sort": "number", "limits": [-1, 1] }
+        "ahead": {
+          "label": "Lean, back and ahead",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Go back", "Go ahead"],
+          "springs to": 0,
+          "lever": "go"
+        },
+        "aside": {
+          "label": "Lean, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Go aside to the right", "Go aside to the left"],
+          "springs to": 0,
+          "lever": "aside"
+        },
+        "turn": {
+          "label": "Turn, right and left",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
+        },
+        "up": {
+          "label": "Less and more push",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Less push", "More push"],
+          "springs to": 0,
+          "lever": "climb"
+        }
       }
     }
   },

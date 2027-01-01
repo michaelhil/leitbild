@@ -130,9 +130,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Belt conveyor" },
-    "cord": { "means": "Pull cord: ready, pulled.", "sort": "text", "one of": ["ready", "pulled"] },
-    "motor": { "means": "Motor: runs, stopped (Off).", "sort": "text", "one of": ["runs", "stopped"] },
-    "feed": { "means": "Stone from the crusher: on (Comes), off (None).", "sort": "text", "one of": ["on", "off"] }
+    "cord": { "label": "Pull cord", "means": "What it is set to.", "sort": "text", "one of": ["ready", "pulled"] },
+    "motor": { "means": "What it is set to.", "sort": "text", "one of": ["runs", "stopped"], "says": ["Runs", "Off"] },
+    "feed": { "label": "Stone from the crusher", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"], "says": ["Comes", "None"] }
   },
   "variables": {
     "speed": { "means": "Speed of the belt", "sort": "number", "unit": "m/s" },

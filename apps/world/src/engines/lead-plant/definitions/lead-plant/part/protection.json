@@ -5,7 +5,8 @@
   "means": "A part of the lead-cooled plant: protection. Its readings are told as its meters show them.",
   "actions": {
     "press manual trip": {
-      "means": "Manual reactor trip: press the button.",
+      "label": "Reactor trip",
+      "means": "Manual reactor trip: a button, pressed once.",
       "loses": "What power the reactor makes is gone at once, and the turbine stops with it. To get it back takes the reset of the trip and a whole start."
     }
   },

@@ -3,16 +3,14 @@
 The page takes a role in a session of the scenario model, holds a look open and draws what that tells, on its own ground
 with its own houses. The engine on the server alone decides where everything is. What the role is for decides the way of getting about:
 
-- **"Drive (session)"**, from a cab: the "3d" visual of the component the role is in names an action for hands. What the hands do goes to the
-  session as one request held open.
+- **"Drive (session)"**, from a cab: the role may request something of the component it is in that a lever works for as long as it is held. Each
+  definition says with a word which lever works each thing its actions take (`lever`, `packages/view`), and the keys and the sticks are those of the
+  house, the same on every machine (`levers.ts`, `packages/bar/levers.ts`). What goes back by itself when it is let go is one request held open for
+  each action, with the levers that are moved; a press (dig, empty) is a request that ends. What a component in the machine has is worked in the same way.
   A machine whose engine tells how it is tilted and where its arms, body and wheels are (the quarry's wheel loader and tipper truck) names
   `pitch` and `roll` and each joint under `shows` of its visual (`visual.ts`): the page puts it as told, so far above its own ground as the
   place's `up` says, and moves each joint of its body by the number told under the name the card of the shared component moves it by. `middle`
-  says how far ahead of its place the middle of its size lies. The hands go under the names its action takes (`hands`). Where it also names a
-  `brake` there, the stop key held is that brake full on with no `go` (`visual.ts`, `askedOf`); a vehicle whose visual names none is asked nothing
-  by the key. Each action of a
-  component in it that the look says may be requested, and that takes nothing and tells no more than a sentence (dig and empty), gets a key
-  under its name, G and H; what that component says in a sentence is shown when it changes.
+  says how far ahead of its place the middle of its size lies. What a component in it says in a sentence is shown when it changes.
 - **"Ride (session)"**, for a role that only sees: the eye goes along with one component that is drawn, behind it or from where somebody would sit
   in it, and nothing is requested. N goes along with the next one: switching the view is choosing a component. A role whose own visual follows
   `opens` (a supervisor, a desk) begins above the point that says: from the south, as far south of it as it is high (`up`), looking down at it at
@@ -26,10 +24,9 @@ with its own houses. The engine on the server alone decides where everything is.
   for whoever drives it. Where the place says `within` (metres) and `there` (words) too, the mark says those words to whoever is as near as that
   ("Tip here").
 - **"Ride the line"**, in a train, from its cab or a seat: the train's visual follows a sight, and a component in it tells how the track lies. The
-  page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). Where the train's visual binds a hand that stays where it is put to an action
-  (`"hands": {"handle": …}`) and the role may request it (its cab), the handle is in the person's hands: W and S a step for each press; held, they
-  stop at 0 and one step before either end, so the last step (the emergency brake) is a press of its own. Each action of the train that takes
-  nothing has a key (G, H, J). The two screens in the cab are laid out from what the visual follows (`screens.ts`), and what the train's devices say
+  page's own line, trains and lamps draw them (`../course.ts`, `../bodies.ts`). A role that may drive it (its cab) has
+  its levers in its hands as in a car: held, W pulls and S brakes, and let go the train keeps the speed it has. The handle in the cab stands where
+  the train tells (`in-hand.ts`). The two screens in the cab are laid out from what the visual follows (`screens.ts`), and what the train's devices say
   stands over the picture, for a seat too (`in-hand.ts`).
 - **In a train the picture says whether the session's time stands or no word of it comes** (`hears.ts`). By listening alone the two are the same: a
   session whose time stands tells nothing, and neither does a line that is dead. So the page looks at "/" once nothing later was told for a second,

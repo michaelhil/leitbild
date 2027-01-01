@@ -10,7 +10,7 @@ import type { Lesson } from "./component-lesson.ts";
 import { openBar } from "../../packages/bar/bar.ts";
 import { clock, known } from "../../packages/bar/words.ts";
 import { button, h } from "../../packages/bar/dom.ts";
-import { EASY, easyPad, simply } from "../../packages/bar/input.ts";
+import { easyPad, simply, twoWays } from "../../packages/bar/input.ts";
 import css from "./drive.css" with { type: "text" };
 import { byProcessor, drawer, Pace, paceLine } from "./drive-pace.ts";
 import type { Picture } from "./drive-picture.ts";
@@ -37,7 +37,7 @@ export interface Asks { stage: HTMLElement; /** whether the picture may be drawn
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
-  const { sim, lesson } = o, guided = !!lesson && simply(lesson.job.steps, sim.controls ?? []), plain = (by: readonly string[] = []) => guided ? easyPad(by) : by.filter((k) => !lesson || !EASY.test(k)), controls = (sim.controls ?? []).map((c): Control => ({ ...c, by: [plain(c.by[0]), plain(c.by[1])] })).filter((c) => c.by.flat().length), table = sim.settings.map((s): Setting => ({ ...s, options: s.options.map((x) => ({ ...x, by: plain(x.by) })) }));
+  const { sim, lesson } = o, guided = !!lesson && simply(lesson.job.steps, sim.controls ?? []), real = !!lesson && !guided && twoWays(sim.controls ?? []), plain = (by: readonly string[] = []) => guided ? easyPad(by) : by.filter((k) => !real || !k.startsWith("Arrow")), controls = (sim.controls ?? []).map(({ simple, ...c }): Control => ({ ...c, ...(simple && !real ? { simple } : {}), by: [plain(c.by[0]), plain(c.by[1])] })).filter((c) => c.by.flat().length), table = sim.settings.map((s): Setting => ({ ...s, options: s.options.map((x) => ({ ...x, by: plain(x.by) })) }));
   const [asset, box] = await Promise.all([loadRoomAsset(o.release), o.box]), joints = asset.manifest.joints as readonly ManifestJoint[];
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";

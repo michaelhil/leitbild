@@ -76,7 +76,7 @@ test('a session is written while a request is held open, which goes on, and its 
   await speed(60); await running.pass(12)
   await request(session, bridge, 'take'); await speed(1)
   const steer = async (course: number): Promise<Answer> => {
-    helm.send({ do: 'request', session, from: bridge, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: true })
+    helm.send({ do: 'request', session, from: bridge, component: '/ferry', action: 'steer', with: { course, speed: 10 }, once: 'helm', open: 600 })
     return helm.next()
   }
   expect(await steer(80)).toMatchObject({ done: true })
@@ -90,7 +90,7 @@ test('a session is written while a request is held open, which goes on, and its 
   const steers = { do: 'request', session, from: bridge, component: '/ferry', action: 'steer' }
   helm.send({ ...steers, with: { course: 85, speed: 10 }, once: 'helm' })
   helm.send({ ...steers, with: { course: 95, speed: 10 } })
-  helm.send({ ...steers, with: { course: 100, speed: 10 }, once: 'next', open: true })
+  helm.send({ ...steers, with: { course: 100, speed: 10 }, once: 'next', open: 600 })
   helm.send({ do: 'look', session, from: bridge, component: '/ferry', open: true })
   const [ended, plain, next, look] = [await helm.next(), await helm.next(), await helm.next(), await helm.next()] as Done[]
   expect([plain, next]).toMatchObject([95, 100].map(course => ({ done: true, now: { variables: { 'ordered course': course } } })))

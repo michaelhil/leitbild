@@ -386,9 +386,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Steam generator" },
-    "demand": { "means": "Turbine load: 100 (100 %), 50 (50 %), 30 (30 %), 10 (10 %).", "sort": "text", "one of": ["100", "50", "30", "10"] },
-    "feed as set": { "means": "Feedwater: auto (Automatic), 0 (Shut), 120 (120 %).", "sort": "text", "one of": ["auto", "0", "120"] },
-    "reactor": { "means": "Reactor: on (Running), off (Shut down).", "sort": "text", "one of": ["on", "off"] }
+    "demand": { "label": "Turbine load", "means": "What it is set to.", "sort": "text", "one of": ["100", "50", "30", "10"], "says": ["100 %", "50 %", "30 %", "10 %"] },
+    "feed as set": { "label": "Feedwater", "means": "What it is set to.", "sort": "text", "one of": ["auto", "0", "120"], "says": ["Automatic", "Shut", "120 %"] },
+    "reactor": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"], "says": ["Running", "Shut down"] }
   },
   "variables": {
     "level now": { "means": "Level, as on the scale", "sort": "number", "unit": "%" },

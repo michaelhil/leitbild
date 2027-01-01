@@ -20,16 +20,18 @@
   },
   "actions": {
     "set make up automatic": {
-      "means": "Make-up pump automatic: \"Automatic\" or \"By hand\".",
+      "label": "Make-up pump",
+      "means": "Make-up pump automatic: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Automatic", "By hand"] } }
     },
     "set make up run": {
-      "means": "Make-up pump run, by hand: \"Run\" or \"Stop\".",
+      "label": "Make-up pump, by hand",
+      "means": "Make-up pump run, by hand: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } }
     },
-    "press clear intake": { "means": "Have the sea water intake cleared: press the button." },
-    "press mend make up pump": { "means": "Have the make-up pump mended: press the button." },
-    "press fill make up tank": { "means": "Have the make-up tank filled: press the button." }
+    "press clear intake": { "label": "Have the sea water intake cleared", "means": "A button, pressed once." },
+    "press mend make up pump": { "label": "Have the make-up pump mended", "means": "A button, pressed once." },
+    "press fill make up tank": { "label": "Have the make-up tank filled", "means": "A button, pressed once." }
   },
   "visuals": {
     "text": {

@@ -324,9 +324,27 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Pressurizer" },
-    "loops as set": { "means": "Water in the loops: cool (Cools), steady, warm (Warms up).", "sort": "text", "one of": ["cool", "steady", "warm"] },
-    "control": { "means": "Heaters and spray: auto (Automatic), heat (Heaters), spray, both, off.", "sort": "text", "one of": ["auto", "heat", "spray", "both", "off"] },
-    "relief": { "means": "Relief valve: works, stuck (Sticks open), shut (Block valve shut).", "sort": "text", "one of": ["works", "stuck", "shut"] }
+    "loops as set": {
+      "label": "Water in the loops",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["cool", "steady", "warm"],
+      "says": ["Cools", "Steady", "Warms up"]
+    },
+    "control": {
+      "label": "Heaters and spray",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["auto", "heat", "spray", "both", "off"],
+      "says": ["Automatic", "Heaters", "Spray", "Both", "Off"]
+    },
+    "relief": {
+      "label": "Relief valve",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["works", "stuck", "shut"],
+      "says": ["Works", "Sticks open", "Block valve shut"]
+    }
   },
   "variables": {
     "pressure": { "means": "Pressure", "sort": "number", "unit": "MPa" },

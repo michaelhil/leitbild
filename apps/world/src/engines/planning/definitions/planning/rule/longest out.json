@@ -5,7 +5,7 @@
   "of": "planning/rule",
   "parameters": {
     "group": { "means": "The group.", "sort": "name" },
-    "hours": { "means": "For how long at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
-    "once": { "means": "Whether it may be taken out only once.", "is": false }
+    "hours": { "label": "Out at most", "means": "For how long at most.", "sort": "number", "unit": "h", "limits": [0.5, 10000] },
+    "once": { "means": "Whether it may be taken out only once.", "is": false, "says": ["Let it be out several times", "Take it out only once"] }
   }
 }

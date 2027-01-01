@@ -274,8 +274,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Main steam isolation valve" },
-    "order": { "means": "Valve: auto (Automatic), shut.", "sort": "text", "one of": ["auto", "shut"] },
-    "gas": { "means": "Gas: full, leaked.", "sort": "text", "one of": ["full", "leaked"] }
+    "order": { "label": "Valve", "means": "What it is set to.", "sort": "text", "one of": ["auto", "shut"], "says": ["Automatic", "Shut"] },
+    "gas": { "means": "What it is set to.", "sort": "text", "one of": ["full", "leaked"] }
   },
   "variables": {
     "gate": { "means": "Gate above its seat", "sort": "number", "unit": "mm" },

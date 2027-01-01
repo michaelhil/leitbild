@@ -12,11 +12,12 @@
   },
   "actions": {
     "shed": {
+      "label": "Serve only a part",
       "means": "Serve only a part of it.",
       "loses": "Whoever takes it is without the rest until you restore it.",
       "with": {
-        "to": { "means": "What it is still to get.", "sort": "number", "unit": "MW" },
-        "emergency": { "means": "Whether more may be shed than what was agreed with whoever uses it.", "sort": "true or false" }
+        "to": { "label": "Still served", "means": "What it is still to get.", "sort": "number", "unit": "MW" },
+        "emergency": { "means": "Whether more may be shed than what was agreed with whoever uses it.", "sort": "true or false", "says": ["Shed no more than was agreed", "Shed more than was agreed"] }
       }
     },
     "restore": { "means": "Serve it in full again." }

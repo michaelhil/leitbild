@@ -1,0 +1,19 @@
+{
+  "form": "definition/1",
+  "name": "input/real-levers",
+  "means": "A key set for whoever works the real levers of a machine, as a station has them: the wheel, the accelerator and the pedals, and not the simple levers in their place.",
+  "parameters": {
+    "label": {"means": "What it is called where it is shown.", "is": "Real levers"},
+    "key a": {"label": "A", "means": "The levers it works.", "sort": ["text"], "is": ["wheel"]},
+    "key d": {"label": "D", "means": "The levers it works.", "sort": ["text"], "is": ["-wheel"]},
+    "key w": {"label": "W", "means": "The levers it works.", "sort": ["text"], "is": ["throttle", "thrust"]},
+    "key s": {"label": "S", "means": "The levers it works.", "sort": ["text"], "is": ["-thrust"]},
+    "key x": {"label": "X", "means": "The levers it works.", "sort": ["text"], "is": ["left pedal"]},
+    "left stick left": {"label": "Left stick left", "means": "The levers it works.", "sort": ["text"], "is": ["wheel"]},
+    "left stick right": {"label": "Left stick right", "means": "The levers it works.", "sort": ["text"], "is": ["-wheel"]},
+    "left stick up": {"label": "Left stick up", "means": "The levers it works.", "sort": ["text"], "is": ["thrust"]},
+    "left stick down": {"label": "Left stick down", "means": "The levers it works.", "sort": ["text"], "is": ["-thrust"]},
+    "cross left": {"label": "Cross left", "means": "The levers it works.", "sort": ["text"], "is": ["left pedal"]},
+    "right trigger": {"label": "Right trigger", "means": "The levers it works.", "sort": ["text"], "is": ["throttle"]}
+  }
+}

@@ -15,18 +15,25 @@ export const no = (why: string, instead?: string): Refusal => ({ done: false, wh
 const INSTEAD: { readonly [code: string]: string } = {
   occupied: 'Wait until the train has left it, or set another route.', held: 'Take that route back, or wait until its train is through.',
   safety: 'Wait until its train has had time to stop, or set the way on for it.', closed: 'Reopen the section, or set another route.',
-  moving: 'Request it again in a few seconds.', already: 'Take that route back first where another is wanted.', leaving: 'Wait until its time is out.',
+  emergency: 'Wait until it stands.', moving: 'Request it again in a few seconds.', already: 'Take that route back first where another is wanted.', leaving: 'Wait until its time is out.',
 }
 /** What the law did, or its refusal with what to do instead, by its own code of why. */
 const done = (refused: Refused | undefined, told: string): Did | Refusal => (refused === undefined ? { told } : no(`${refused.reason}.`, INSTEAD[refused.code]))
 
 /** A request of a train: from its cab, by whoever drives it. */
-const ofTheTrain = ({ id, label, cabs }: Train, { component, action, with: sent, from }: Requested, says: string, desk: string, read: Read, run: Run): Did | Refusal => {
+const ofTheTrain = ({ id, label, cabs }: Train, { component, action, with: sent, from, 'let go': lets, gone }: Requested, says: string, desk: string, read: Read, run: Run): Did | Refusal => {
   if (from === undefined || !cabs.includes(from)) return no(`${label} is driven from its cab only.`,
     `${cabs[0] === undefined ? 'It has no cab, and drives itself.' : `Take ${cabs[0]}, and request it from there.`} Its driver is told something with "say" of ${desk}.`)
   const { railway } = run
   if (action === 'say') { run.say(id, DISPATCHER, says); return { told: says } }
   if (action === 'set handle') return done(railway.setNotch(id, sent.notch as number), `Handle of ${label} to ${String(sent.notch)}`)
+  if (action === 'drive') {
+    const levers = { ...(typeof sent.go === 'number' ? { go: sent.go } : {}), ...(typeof sent.brake === 'number' ? { brake: sent.brake } : {}) }
+    if (Object.keys(levers).length === 0) return no('Neither "go" nor "brake" was sent.', 'Send one or both.')
+    const refused = railway.drive(id, levers, lets === undefined ? undefined : gone ? 'gone' : 'let go'), x = railway.state.trains[id]!
+    return done(refused, x.levers !== undefined ? `Levers of ${label}: ${x.levers.brake > 0 ? `brake ${x.levers.brake}` : `go ${x.levers.go}`}`
+      : x.keeps === undefined ? `Nobody holds the levers of ${label}` : x.keeps === 0 ? `${label} stands, held by its brake` : `${label} keeps ${Math.round(x.keeps * 3.6)} km/h`)
+  }
   if (action === 'change ends') return done(railway.turn(id), `${label} changes ends`)
   if (action === 'release brake') return done(railway.releaseStop(id), `Forced brake of ${label} let go`)
   // The run knows no horn: it is heard by people, and the lamps and the devices go on as they were.

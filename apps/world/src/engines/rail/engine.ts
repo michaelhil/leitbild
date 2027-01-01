@@ -44,6 +44,8 @@ const begunOn = (started: Read, { net, shape, trip }: Awaited<ReturnType<typeof 
   /** A run. A name drawn by chance decides when each train is ready, once and for all. */
   const begun = (goesOn?: RunState): Run => createRun(net, norway, trains, crypto.randomUUID(), goesOn)
   const now = begun(left?.run)
+  // Nobody's hand came with what was kept.
+  for (const { id } of trains) now.railway.drive(id, { go: 0, brake: 0 }, 'gone')
   let isBuilt = Boolean(left)
   /** The trains with the cabs they have now. */
   const present = (read: Read): readonly Train[] => trains.map(train => ({ ...train, cabs: cabsIn(read, train.name) }))

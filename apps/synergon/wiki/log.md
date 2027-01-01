@@ -5210,6 +5210,17 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   One that somebody kept for fewer was refused to the others in the session, and the component was missing from their picture. Leitbild's own pages ask through the
   session since `becc4cea8`; this page now does the same. It must not go live before a release of Leitbild that has that commit: an earlier server refuses the message.
 
+## 2027-01-01 · One set of keys for every machine
+
+- **Why:** each machine's table had keys of its own, and the same key did other things on the next machine. The owner decided on 31 December: one set; pushing the controller's stick raises the arms;
+  Space stops every machine; the excavator has Q, E, R and F; a train keeps its speed when its lever is let go.
+- **What** (on a branch; tested there since 1 January 2027): a table says with a word which lever works a thing (`lever: "lift"`), and `packages/bar/levers.ts` finds its keys and sticks in the one list that Leitbild's pages use
+  too (`packages/view/input`). A machine that has its real wheel and pedals in the table keeps those as a second way, in the opened line. `simple: "reversed"` is gone. In the simple way a controller's left stick drives.
+- **The Norway page in a session** drives a vehicle by what its definitions say, a train too (`worlds/norway/session/levers.ts`). It needs a Leitbild server whose definitions say `lever`: both sites are released together.
+- **With a controller, the line closed:** its large buttons (Brake, Horn) carry the controller's letters, as the words do; no button is narrower than 24 px. The opened line has the real levers. C-132 drives every machine both ways.
+- **The slow gear** of a ground vehicle is told when it is switched, since nothing moves that shows it.
+- **Not there yet:** changing a key by pressing it, which Leitbild's pages have, is not on this site's own pages.
+- **Pages:** [driving and lessons](77-wheel-loader/driving-and-lessons.md), [how the drones move](78-drones/how-they-move.md), [the vessel's run](50-implementation/vessel-run.md), [framed page](50-implementation/framed-page.md).
 ## 2027-01-01 · Synergon names Leitbild at leitbild.ai
 
 - **Why:** leitbild.ai is Leitbild's one address; since 1 January a page opened at leitbild.app leads there. What Synergon asks of Leitbild was still asked at the old address, which goes on answering.

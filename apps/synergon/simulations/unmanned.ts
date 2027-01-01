@@ -28,19 +28,19 @@ export interface Common { mass: number; gross: number; low: number; critical: nu
 const LABELS: Record<State, string> = { hand: "By hand", hold: "Holds", circle: "Circles", home: "Goes home", "own-track": "Back along its own track", rise: "Takes off", land: "Lands", point: "On its way to a point", stop: "Stopped for good", glide: "Glides", fall: "Falls", ground: "On the ground", down: "Down" };
 /** The same in one word. */ const SHORT: Record<State, string> = { hand: "Hands", hold: "Hold", circle: "Circle", home: "Home", "own-track": "Back", rise: "Up", land: "Land", point: "Goes", stop: "Stopped", glide: "Glides", fall: "Falls", ground: "Stands", down: "Down" };
 /** What a person may ask for, and by what; every other state comes by itself. */
-const KEYS: Partial<Record<State, readonly string[]>> = { hand: [], hold: ["Space", "Digit3", "button1"], circle: ["KeyO", "button0"], home: ["KeyH", "Digit4", "button3"], "own-track": ["KeyH", "Digit4", "button3"], rise: ["KeyK", "Digit1", "button12"], land: ["KeyL", "Digit2", "button13"] };
-const onOff = (id: string, label: string, by: readonly string[], on = "On", short = label): Setting => ({ id, label, short, options: [{ id: "off", label: "Off", by }, { id: "on", label: on, by }] });
+const LEVERS: Partial<Record<State, string>> = { hand: "", hold: "brake", rise: "own 1", land: "own 2", home: "own 3", "own-track": "own 3", circle: "own 8" };
+const onOff = (id: string, label: string, lever: string, on = "On", short = label): Setting => ({ id, label, short, options: [{ id: "off", label: "Off", lever }, { id: "on", label: on, lever }] });
 /** The switches they share: who has it, what it carries, its camera, and what goes wrong. */
 export const switches = (r: Row, who: string, states: readonly State[], says: Partial<Record<State, string>> = {}): Setting[] => [
-  { id: "flying", label: who, options: states.map((id) => ({ id, label: says[id] ?? LABELS[id], short: SHORT[id], ...(KEYS[id]?.length ? { by: KEYS[id] } : {}) })) },
-  ...(r.loads.length ? [{ id: "load", label: "Load", options: [{ id: "none", label: "None", by: ["KeyJ"] }, ...r.loads.map(({ id, label, heavy }) => ({ id, label, short: id[0]!.toUpperCase() + id.slice(1), ...(heavy ? {} : { by: ["KeyJ"] }) }))] }] : []),
-  ...(r.camera.tilt ? [onOff("lock", "Keep looking there", ["KeyV", "button11"], "On", "Look there")] : []), onOff("picture", "Take a picture", ["KeyP", "button2"], "Now", "Picture"),
+  { id: "flying", label: who, options: states.map((id) => ({ id, label: says[id] ?? LABELS[id], short: SHORT[id], ...(LEVERS[id] ? { lever: LEVERS[id] } : {}) })) },
+  ...(r.loads.length ? [{ id: "load", label: "Load", options: [{ id: "none", label: "None", lever: "own 7" }, ...r.loads.map(({ id, label, heavy }) => ({ id, label, short: id[0]!.toUpperCase() + id.slice(1), ...(heavy ? {} : { lever: "own 7" }) }))] }] : []),
+  ...(r.camera.tilt ? [onOff("lock", "Keep looking there", "own 5", "On", "Look there")] : []), onOff("picture", "Take a picture", "own 4", "Now", "Picture"),
   { id: "link", label: "Radio link", short: "Link", options: [{ id: "on", label: "There" }, { id: "lost", label: "Lost" }] }, ...(r.when.position === "none" ? [] : [{ id: "position", label: "Its position", short: "Position", options: [{ id: "known", label: "Known" }, { id: "lost", label: "Lost" }] }]),
 ];
-/** The camera's levers; `more`: names that also turn it to the right and to the left, where nothing else needs them. */
-export const cameraLevers = (r: Row, more: readonly [readonly string[], readonly string[]] = [[], []]): Control[] => [
-  ...(r.camera.tilt ? [{ signal: "look-up", label: "Camera, down and up", ends: ["Down", "Up"], from: -1, by: [["KeyG", "button6"], ["KeyT", "button7"]] } as const] : []), ...(r.camera.pan ? [{ signal: "look-aside", label: "Camera, right and left", ends: ["Right", "Left"], from: -1, by: [["KeyN", ...more[0]], ["KeyB", ...more[1]]] } as const] : []),
-  ...(r.camera.zooms ? [{ signal: "look-near", label: "Zoom", ends: ["Wide", "Near"], from: -1, by: [["KeyZ", "button4"], ["KeyX", "button5"]] } as const] : []),
+/** The camera's levers. */
+export const cameraLevers = (r: Row): Control[] => [
+  ...(r.camera.tilt ? [{ signal: "look-up", label: "Camera, down and up", ends: ["Down", "Up"], from: -1, lever: "look up", by: [[], []], stick: "Camera" } as const] : []), ...(r.camera.pan ? [{ signal: "look-aside", label: "Camera, right and left", ends: ["Right", "Left"], from: -1, lever: "look across", by: [[], []], stick: "Camera" } as const] : []),
+  ...(r.camera.zooms ? [{ signal: "look-near", label: "Zoom", ends: ["Wide", "Near"], from: -1, lever: "zoom", by: [[], []], simple: true } as const] : []),
 ];
 /** The far end of `acts-in`, s: nothing is coming. And how far is looked, m: what is farther counts as nothing there, and reads as twice as far. */
 export const NOTHING = 600, SEES = 2e4;
@@ -133,7 +133,7 @@ export function mind(v: Common, r: Row, s: Self, where: Where, table: { settings
   // ---- what a person asks for
   function cannot(id: string, option: string): string | undefined {
     const at = state(); if (WORLD.includes(id) || !table.settings.some((x) => x.id === id && x.options.some((o) => o.id === option)) || s.set[id] === option) return undefined; if (at === "down") return "it is down"; if (lost()) return "the link is lost";
-    if (id === "flying") return !KEYS[option as State] ? "only by itself" : s.since.critical >= 0 && acts(last) ? `${r.store.toLowerCase()} nearly empty` : refuses(option as State);
+    if (id === "flying") return LEVERS[option as State] === undefined ? "only by itself" : s.since.critical >= 0 && acts(last) ? `${r.store.toLowerCase()} nearly empty` : refuses(option as State);
     if (id === "lock" && option === "on") return looks() ? undefined : "nothing there"; if (id !== "load") return body.bars?.(id, option);
     const p = body.place(), l = s.stands[option]; return body.busy(option) ?? (weight(option) > v.gross + 1e-6 ? "too heavy" : l && Math.hypot(p.x - l[0], p.y - l[1]) > v.reach + body.wide ? "too far away" : undefined);
   }

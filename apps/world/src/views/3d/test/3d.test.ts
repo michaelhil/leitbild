@@ -5,11 +5,12 @@ import { type Answer, type Definition, type Message, type Named, type Session, d
 import desk from '../../../scenarios/shared/definitions/people/desk.json' with { type: 'json' }
 import { code as ofDispatch, definitions as toDispatch } from '../../../engines/dispatch/test/tried.ts'
 import { code, files, metres, written } from '../../../engines/traffic/test/definitions.ts'
-import { type Held, type Transport, type Watch, createClient } from '@leitbild/view'
+import { type Held, type Transport, type Watch, createClient, createHand } from '@leitbild/view'
 import { cornersOf, metresFrom, onFrom } from '../boxes.ts'
 import { type Place, createMoment, createWay } from '../between.ts'
 import { goalInWords, goalOf, markOf } from '../goal.ts'
-import { type Order, createHandle, createHands, handleOf, offersOf, orderOf, pedalsOf, sentBy } from '../hands.ts'
+import { offersOf } from '../hands.ts'
+import { inHandOf } from '../../in-hand.ts'
 import { createShown, notDrawn, toGoAlong } from '../shown.ts'
 import { EYE, bodyOf, eyeOf, eyeOver, inLink, isPlainBox, onCard, opensFor, seatOf, southBy, visual3d } from '../visual.ts'
 import scenario from '../definitions/halden-drive.json' with { type: 'json' }
@@ -43,8 +44,12 @@ const begin = async (): Promise<Session> => {
   return session!
 }
 const definitions = new Map(all.map(one => [`${one.name}#1`, one])), placeOf = (watch: Watch, name = CAR): Place => watch.components.get(name)!.variables!.at as unknown as Place
-/** What the hands send where the visual says no `hands`, as a car's. */
-const asTheyAre = (order: Order): Named<number> => sentBy(order, undefined)
+/** A hand on the car, as the view has one: it holds what its keys work open from the cab, with `watch` what that sees. */
+const handOn = (driver: ReturnType<typeof pageOf>, watch: Watch, refused: Answer[]) => {
+  const hand = createHand({ opens: (component, action, sent, hears) => driver.session.hold(CAB, component, action, sent, hears), presses: () => undefined, refused: answer => refused.push(answer) })
+  hand.takes(inHandOf(CAR, watch.components, definitions))
+  return hand
+}
 const of = (watch: Watch, name: string): unknown => watch.components.get(CAR)!.variables![name]
 
 test('two views draw one car at one place: only where a look told it, or on the straight way between two such places', async () => {
@@ -52,9 +57,10 @@ test('two views draw one car at one place: only where a look told it, or on the 
   const cab = await driver.take(CAB), watch = await other.take('/desk'), views = [createShown(), createShown()], told: Place[] = []
   const drawnBy = (k: number, now: number) => views[k]!.at(now).find(({ name }) => name === CAR)?.place
   let now = 0, moved = 0, went: Place | undefined
-  const opens = (sent: Named<number>, hears: (answer: Answer) => void) => driver.session.hold(CAB, CAR, 'steer', sent, hears), refused: Answer[] = [], hands = createHands(asTheyAre, opens, answer => refused.push(answer))
+  const refused: Answer[] = []
   await session.pass(3)
-  hands.take({ wheel: 0, go: 1 })
+  const hands = handOn(driver, cab, refused)
+  hands.moves('key w', 1)
   for (let k = 0; k < 60; k += 1) {
     // Real seconds never pass quite evenly, and the time told lies between two steps of the engine.
     const seconds = 0.1 + (k % 3 - 1) * 0.02
@@ -79,26 +85,30 @@ test('two views draw one car at one place: only where a look told it, or on the 
   hands.off()
   await session.pass(0.1)
   const requests = driver.sent.filter(one => one.do === 'request' && 'action' in one && one.action === 'steer') as { with?: Named<unknown> }[]
-  expect(requests.map(one => one.with)).toEqual([{ wheel: 0, go: 1 }, { wheel: 0, go: 0 }])
+  expect(requests.map(one => one.with)).toEqual(requests.map(() => ({ go: 1 })))
+  expect(of(cab, 'ordered go')).toBe(0)
   expect(refused).toEqual([])
 }, 30_000)
 
 test('hands off, or a way to the server that is lost: the car is steered at rest, and the next key takes it again', async () => {
   const session = await begin(), driver = pageOf(session, 'person one'), watch = await driver.take(CAB), refused: Answer[] = []
-  const hands = createHands(asTheyAre, (sent, told) => driver.session.hold(CAB, CAR, 'steer', sent, told), answer => refused.push(answer))
-  const orders = async () => { await session.pass(0.2); return [of(watch, 'ordered wheel'), of(watch, 'ordered go')] }
+  const orders = async () => { await session.pass(0.2); return [of(watch, 'ordered wheel'), of(watch, 'ordered go'), of(watch, 'ordered brake')] }
   await session.pass(1)
-  hands.take({ wheel: 1, go: 1 })
-  expect(await orders()).toEqual([1, 1])
+  const hands = handOn(driver, watch, refused)
+  hands.moves('key a', 1), hands.moves('key w', 1)
+  expect(await orders()).toEqual([1, 1, 0])
   driver.cut()
   expect(refused).toMatchObject([{ done: false, because: 'server' }])
-  expect(await orders()).toEqual([0, 0])
+  expect(await orders()).toEqual([0, 0, 0])
   await session.pass(8)
   expect([of(watch, 'does'), of(watch, 'speed')]).toEqual(['steered', 0])
-  hands.take({ wheel: 0, go: -1 })
-  expect(await orders()).toEqual([0, -1])
+  hands.moves('key a', 0), hands.moves('key w', 0), hands.moves('key s', 1)
+  expect(await orders()).toEqual([0, -1, 0])
+  // The stop key brakes, and while it is held nothing drives.
+  hands.moves('space', 1)
+  expect(await orders()).toEqual([0, 0, 1])
   hands.off()
-  expect(await orders()).toEqual([0, 0])
+  expect(await orders()).toEqual([0, 0, 0])
 }, 30_000)
 
 test('what a view may draw and go along with is said in visuals: a car has a body, a cab an eye', async () => {
@@ -145,9 +155,7 @@ test('the moment that is drawn runs as fast as the answers tell, late ones too, 
   }
 })
 
-test('keys are orders, two against each other are none; each corner of a body lies where the car is and points', () => {
-  expect(orderOf(['KeyW', 'KeyA', 'ArrowUp'])).toEqual({ wheel: 1, go: 1 })
-  expect(orderOf(['KeyA', 'KeyD', 'KeyS', 'KeyX'])).toEqual({ wheel: 0, go: -1 })
+test('each corner of a body lies where the car is and points', () => {
   const from = { lon: 11.39, lat: 59.125 }, ahead = onFrom({ ...from, turn: 90 }, 10)
   // Turned 90 degrees to the left from north, its front looks west.
   expect(metresFrom(from, ahead).map(x => Math.round(x * 100) / 100 + 0)).toEqual([-10, 0])
@@ -225,89 +233,13 @@ test('the body is the one a use sets where the visual follows it, else the one t
   expect(bodyIn(follows, {})).toEqual({ long: 4, wide: 2, high: 1.5, colour: '#5b6472' })
 })
 
-test('the hands send the names and the limits of the action, as the visual says, and without that their own', () => {
-  const hands = { wheel: 'turn', go: 'go' }, limits = (least: number, most: number) => ({ sort: 'number', limits: [least, most], means: 'A lever.' }) as const
-  expect(sentBy({ wheel: 1, go: -1 }, { action: 'move', hands } as never)).toEqual({ turn: 1, go: -1 })
-  expect(sentBy({ wheel: -1, go: 1 }, { hands } as never, { turn: limits(-35, 40), go: limits(-0.5, 1) })).toEqual({ turn: -35, go: 1 })
-  expect(sentBy({ wheel: 0, go: -1 }, { hands } as never, { turn: limits(-35, 40), go: limits(-0.5, 1) })).toEqual({ turn: 0, go: -0.5 })
-  // Only the hands that are named send anything; with no word of hands both do, as before.
-  expect(sentBy({ wheel: 1, go: 1 }, { hands: { go: 'power', other: 'x' } } as never)).toEqual({ power: 1 })
-  expect(sentBy({ wheel: 1, go: 1 }, { action: 'steer' } as never)).toEqual({ wheel: 1, go: 1 })
-})
-
-test('every change of the hands is sent under the names of the action, as the opening is: a second key, one let go, all let go', () => {
-  const visual = { action: 'move', hands: { wheel: 'turn', go: 'go' } }, specs = { turn: { limits: [-35, 40] }, go: { limits: [-0.5, 1] } }, opened: unknown[] = [], changed: unknown[] = []
-  let closed = 0
-  const hands = createHands(order => sentBy(order, visual as never, specs as never), sent => { opened.push(sent); return { change: now => { changed.push(now) }, close: () => { closed += 1 } } }, () => undefined)
-  for (const down of [['KeyW'], ['KeyW', 'KeyA'], ['KeyA'], ['KeyD', 'KeyS']]) hands.take(orderOf(down))
-  expect([opened, changed, closed]).toEqual([[{ turn: 0, go: 1 }], [{ turn: 40, go: 1 }, { turn: 40, go: 0 }, { turn: -35, go: -0.5 }], 0])
-  hands.off()
-  expect([opened.length, changed.at(-1), closed]).toEqual([1, { turn: 0, go: 0 }, 1])
-})
-
-test('while the stop key is held the brake that a visual names is sent with 1 and go with 0, in the one request; let go, with 0', () => {
-  const visual = { action: 'move', hands: { wheel: 'turn', go: 'go', brake: 'brake' } }, opened: unknown[] = [], changed: unknown[] = []
-  let closed = 0
-  const hands = createHands(order => sentBy(order, visual as never), sent => { opened.push(sent); return { change: now => { changed.push(now) }, close: () => { closed += 1 } } }, () => undefined)
-  for (const down of [['KeyW'], ['KeyW', 'Space'], ['KeyW', 'Space', 'KeyA'], ['KeyW']]) hands.take(orderOf(down))
-  expect([opened, changed, closed]).toEqual([[{ turn: 0, go: 1, brake: 0 }], [{ turn: 0, go: 0, brake: 1 }, { turn: 1, go: 0, brake: 1 }, { turn: 0, go: 1, brake: 0 }], 0])
-  // Alone it opens a request of its own, which ends as the key is let go.
-  hands.off(), hands.take(orderOf(['Space']))
-  expect([opened.at(-1), closed]).toEqual([{ turn: 0, go: 0, brake: 1 }, 1])
-  hands.take(orderOf([]))
-  expect([opened.length, changed.at(-1), closed]).toEqual([2, { turn: 0, go: 0, brake: 0 }, 2])
-  // Where no brake is named the key is no hand and changes nothing that is sent.
-  expect([visual, { action: 'move', hands: { wheel: 'turn', go: 'go' } }, { action: 'steer' }].map(one => pedalsOf(one as never))).toEqual([['wheel', 'go', 'brake'], ['wheel', 'go'], ['wheel', 'go']])
-  expect(sentBy(orderOf(['KeyW', 'Space']), { action: 'move', hands: { wheel: 'turn', go: 'go' } } as never)).toEqual({ turn: 0, go: 1 })
-  expect(sentBy(orderOf(['KeyW', 'Space']), { action: 'steer' } as never)).toEqual({ wheel: 0, go: 1 })
-})
-
-/** A visual and an action of a train, as the model's own example of a handle has them. */
-const train = { '3d': { size: [105.5, 3.2, 4.3], action: 'set handle', hands: { handle: 'notch' }, shows: { handle: 'handle' } } }
-const notch = { sort: 'number', limits: [-6, 5], 'one of': [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], means: '5 full power, 0 rolling, -6 the emergency brake' } as const
-
-test('hands are offered only where the visual names one this view has: a train has no wheel and no go, and nothing is sent for them', () => {
-  expect(pedalsOf(train['3d'] as never)).toEqual([])
-  expect(sentBy({ wheel: 1, go: 1 }, train['3d'] as never, { notch })).toEqual({})
-  expect([{ action: 'steer' }, { action: 'move', hands: { go: 'power' } }, { hands: { wheel: 'turn' } }, undefined].map(visual => pedalsOf(visual as never))).toEqual([['wheel', 'go'], ['go'], [], []])
-  expect([handleOf(train['3d'] as never, { notch }), handleOf(train['3d'] as never), handleOf({ action: 'steer' } as never, { notch })]).toEqual([{ name: 'notch', steps: [...notch['one of']], means: notch.means }, undefined, undefined])
-})
-
-test('a handle goes a step at a time, each a request; held on it stops at 0 and one step before either end; a refusal drops the rest', async () => {
-  let told = -1, refuses = false
-  const sent: number[] = [], refused: Answer[] = []
-  const puts = createHandle(handleOf(train['3d'] as never, { notch })!, async ({ notch: to }) => {
-    sent.push(to!)
-    if (refuses) return { done: false, because: 'engine', why: 'It is locked.', instead: 'Wait.' }
-    told = to!
-    return { done: true }
-  }, answer => { refused.push(answer) })
-  const settles = (): Promise<void> => new Promise(done => setTimeout(done, 0))
-  /** A press, and the key held on for as long as it goes. */
-  const holds = async (by: number): Promise<number[]> => { sent.length = 0; let goes = puts(by, told); while (goes) { await settles(); goes = puts(by, told, true) } return [...sent] }
-  expect([await holds(1), await holds(1), await holds(1), await holds(1)]).toEqual([[0], [1, 2, 3, 4], [5], []])
-  expect([await holds(-1), await holds(-1), await holds(-1)]).toEqual([[4, 3, 2, 1, 0], [-1, -2, -3, -4, -5], [-6]])
-  // Presses quicker than the answers are steps of their own, in their order; a key that is only held on waits for the answer.
-  sent.length = 0
-  expect([puts(1, told), puts(1, told), puts(1, told, true)]).toEqual([true, true, true])
-  await settles()
-  expect([sent, told]).toEqual([[-5, -4], -4])
-  refuses = true, sent.length = 0
-  puts(1, told), puts(1, told)
-  await settles()
-  expect([sent, refused.length]).toEqual([[-3], 1])
-  // The next is counted from where it stands again.
-  refuses = false
-  puts(1, told)
-  await settles()
-  expect([sent, puts(1, undefined)]).toEqual([[-3, -3], false])
-})
-
-test('what takes nothing is offered of the component the hands are on and of those in it, where it may be requested', () => {
+test('what takes nothing and has no lever is offered of the component the hands are on and of those in it, where it may be requested', () => {
   const one = (name: string, of: string, may: readonly string[], contains: readonly string[] = []) => [name, { name, of, 'may be requested': may, contains }] as const
-  const known = new Map(Object.entries({ train: { actions: { 'set handle': { means: 'Put it.', with: { notch } }, 'press awake': { means: 'Show it.' }, 'change ends': { means: 'Go over.' } } }, door: { actions: { open: { means: 'Open it.' } } } }))
-  const seen = new Map([one('/t', 'train', ['set handle', 'press awake'], ['/t/door', '/t/cab']), one('/t/door', 'door', ['open']), one('/t/cab', 'cab', []), one('/other', 'door', ['open'])])
-  expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', means: 'Open it.' }])
+  const known = new Map(Object.entries({ train: { actions: { 'set handle': { means: 'Put it.', with: { notch: { means: 'How far.', limits: [0, 1], 'springs to': 0, lever: 'go' } } }, 'press awake': { means: 'Show it.' }, 'sound horn': { means: 'Sound it.', lever: 'horn' }, 'change ends': { means: 'Go over.' } } }, door: { actions: { open: { means: 'Open it.', label: 'Open the door' } } } }))
+  const seen = new Map([one('/t', 'train', ['set handle', 'press awake', 'sound horn'], ['/t/door', '/t/cab']), one('/t/door', 'door', ['open']), one('/t/cab', 'cab', []), one('/other', 'door', ['open'])])
+  expect(offersOf('/t', seen as never, known as never)).toEqual([{ component: '/t', action: 'press awake', called: 'Press awake', means: 'Show it.' }, { component: '/t/door', action: 'open', called: 'Open the door', means: 'Open it.' }])
+  const { works, ofs } = inHandOf('/t', seen as never, known as never)
+  expect([works.map(({ lever, action, held }) => [lever, action, held]), ofs]).toEqual([[['go', 'set handle', true], ['horn', 'sound horn', false]], ['train']])
 })
 
 test('the address says one role: the one the view was opened from last, else the newest that is held', () => {
@@ -424,8 +356,8 @@ test('a definition that comes moves nothing that is drawn, and a vehicle under w
 
 test('the card says a list and data under names as words, and leaves out what is for the picture or no person can read', () => {
   const shows = Object.fromEntries(['label', 'body', 'length', 'lamps', 'speed', 'main signal', 'sight', 'heights', 'on'].map(name => [name, name]))
-  const card = (variables: Named<unknown>) => onCard({ shows } as never, { name: '/it', contains: [], variables } as never, { form: 'definition/1', name: 'a/b', means: 'm', variables: { speed: { sort: 'number', unit: 'km/h', means: 'm' } } }).map(({ name, words }) => `${name}: ${words}`)
+  const card = (variables: Named<unknown>) => onCard({ shows } as never, { name: '/it', contains: [], variables } as never, { form: 'definition/1', name: 'a/b', means: 'm', variables: { speed: { sort: 'number', unit: 'km/h', means: 'm' }, on: { sort: 'true or false', label: 'Engine', says: ['Stop it', 'Start it'], means: 'm' } } }).map(({ called, words }) => `${called}: ${words}`)
   expect(card({ label: 'It', body: 'tipper-truck', length: 9, lamps: ['head', 'blue'], speed: 40, 'main signal': { label: 'A 12', aspect: 'proceed', size: 0.25 }, sight: { bodies: [{ id: 1 }] }, heights: [1, 2, 3], on: null })).toEqual([
-    'lamps: head, blue', 'speed: 40 km/h', 'main signal: label A 12, aspect proceed, size 0.25'])
-  expect(card({ lamps: [], speed: 0 })).toEqual(['lamps: none', 'speed: 0 km/h'])
+    'Lamps: head, blue', 'Speed: 40 km/h', 'Main signal: label A 12, aspect proceed, size 0.25'])
+  expect(card({ lamps: [], speed: 0, on: true })).toEqual(['Lamps: none', 'Speed: 0 km/h', 'Engine: yes'])
 })

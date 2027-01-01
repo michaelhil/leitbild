@@ -8,7 +8,7 @@ import { arrivedAt } from './diagram/hand.ts'
  * nothing. What is most pressing is said, and nothing beside it.
  */
 export const devicesSay = (is: DriverView): string | null => {
-  const { stop, awake, lamps, turn } = is, stands = is.speedKmh === 0, go = is.notch > 0 ? 'Take the handle out of power.' : 'Let the brake go.'
+  const { stop, awake, lamps, turn } = is, stands = is.speedKmh === 0, power = is.notch > 0 || (is.pushed ?? 0) > 0, go = is.notch > 0 ? 'Take the handle out of power.' : power ? 'Let go of the lever for power.' : 'Let the brake go.'
   if (is.stuck !== null) return `The train cannot go on: it has run into ${is.stuck}.`
   if (awake === 'brakes') return stands ? `Nobody touched the controls. ${go}` : 'Nobody touched the controls: the train brakes.'
   if (stop.state === 'brakes')
@@ -23,5 +23,5 @@ export const devicesSay = (is: DriverView): string | null => {
   if (turn !== null) return 'The train goes on the other way from here: change ends.'
   if (lamps.main === null) return null
   if (lamps.main.aspect === 'stop') return 'The signal is at stop: wait here.'
-  return is.notch <= 0 ? 'The signal is clear.' : null
+  return power ? null : 'The signal is clear.'
 }

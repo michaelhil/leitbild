@@ -13,8 +13,8 @@
       "sort": "data"
     },
     "words": { "means": "The words the desk uses in this scenario, by what they stand for.", "sort": "data" },
-    "needs-hidden": { "means": "Whether the desk hides what calls need. The needs still hold, and the log keeps them.", "sort": "true or false" },
-    "scripted-advice": { "means": "Whether the desk shows the scripted advice of a call in place of a suggestion of its own.", "sort": "true or false" },
+    "needs-hidden": { "means": "Whether the desk hides what calls need. The needs still hold, and the log keeps them.", "sort": "true or false", "says": ["Show what calls need", "Hide what calls need"] },
+    "scripted-advice": { "means": "Whether the desk shows the scripted advice of a call in place of a suggestion of its own.", "sort": "true or false", "says": ["Show a suggestion of its own", "Show the scripted advice"] },
     "incident-types": {
       "means": "What kinds of incident a call may be given at the desk, under \"list\": each with its \"id\", \"label\" and the units proposed for it (\"package\"). The package is a proposal, never what the call needs.",
       "sort": "data"
@@ -29,6 +29,7 @@
   "variables": { "kept": { "sort": "data", "for": ["engine"], "means": "What it holds beside the variables of its units and calls, while the session rests." } },
   "actions": {
     "situation": {
+      "label": "How things stand",
       "means": "Ask how things stand, in one answer. Nothing is changed. It tells of all calls and units, of every side: let a role request it only where it may see them all.",
       "tells": {
         "sort": "data",
@@ -36,6 +37,7 @@
       }
     },
     "outcomes": {
+      "label": "How it went",
       "means": "Ask how it went so far. Nothing is changed. It tells of all calls, of every side: let a role request it only where it may see them all.",
       "tells": {
         "sort": "data",

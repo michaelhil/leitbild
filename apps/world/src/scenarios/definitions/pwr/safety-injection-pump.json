@@ -274,9 +274,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Safety injection pump" },
-    "pump": { "means": "Pump: runs, stopped (Off).", "sort": "text", "one of": ["runs", "stopped"] },
-    "back as set": { "means": "Return line: open, shut.", "sort": "text", "one of": ["open", "shut"] },
-    "reactor as set": { "means": "Reactor: high (Stays high), falls.", "sort": "text", "one of": ["high", "falls"] }
+    "pump": { "means": "What it is set to.", "sort": "text", "one of": ["runs", "stopped"], "says": ["Runs", "Off"] },
+    "back as set": { "label": "Return line", "means": "What it is set to.", "sort": "text", "one of": ["open", "shut"] },
+    "reactor as set": { "label": "Reactor", "means": "What it is set to.", "sort": "text", "one of": ["high", "falls"], "says": ["Stays high", "Falls"] }
   },
   "variables": {
     "outlet": { "means": "Pump's pressure", "sort": "number", "unit": "MPa" },

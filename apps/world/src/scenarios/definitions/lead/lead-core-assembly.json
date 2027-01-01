@@ -363,9 +363,15 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Fuel assembly in lead" },
-    "slag": { "means": "Slag that comes: none, half (3 kg/h), usual (6 kg/h), double (12 kg/h).", "sort": "text", "one of": ["none", "half", "usual", "double"] },
-    "pumps": { "means": "Pumps: follow (Follow the power), fast (Full speed).", "sort": "text", "one of": ["follow", "fast"] },
-    "heat as set": { "means": "Power: full (100 %), three (75 %), half (50 %).", "sort": "text", "one of": ["full", "three", "half"] }
+    "slag": {
+      "label": "Slag that comes",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["none", "half", "usual", "double"],
+      "says": ["None", "3 kg/h", "6 kg/h", "12 kg/h"]
+    },
+    "pumps": { "means": "What it is set to.", "sort": "text", "one of": ["follow", "fast"], "says": ["Follow the power", "Full speed"] },
+    "heat as set": { "label": "Power", "means": "What it is set to.", "sort": "text", "one of": ["full", "three", "half"], "says": ["100 %", "75 %", "50 %"] }
   },
   "variables": {
     "mean": { "means": "Mean of all assemblies", "sort": "number", "unit": "K" },

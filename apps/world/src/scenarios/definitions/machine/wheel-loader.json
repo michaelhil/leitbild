@@ -839,20 +839,22 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Wheel loader" },
-    "direction": { "means": "Direction: forward, neutral, reverse.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
-    "parking-brake": { "means": "Parking brake: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "kick-down": { "means": "First gear: on (Kick down), off (By itself).", "sort": "text", "one of": ["on", "off"] },
-    "return-to-dig": { "means": "Return to dig: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "carry": { "means": "Carry: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "raise-to-height": { "means": "Raise to height: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "tip": { "means": "Tip: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "float": { "means": "Float: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "lever-lock": { "means": "Lever lock: on (Locked), off (Free).", "sort": "text", "one of": ["on", "off"] },
-    "engine as set": { "means": "Engine: off (Engine off), on (Runs).", "sort": "text", "one of": ["off", "on"] },
+    "direction": { "means": "What it is set to.", "sort": "text", "one of": ["forward", "neutral", "reverse"] },
+    "parking-brake": { "label": "Parking brake", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "kick-down": { "label": "First gear", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"], "says": ["Kick down", "By itself"] },
+    "return-to-dig": { "label": "Return to dig", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "carry": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "raise-to-height": { "label": "Raise to height", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "tip": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "float": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "lever-lock": { "label": "Lever lock", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"], "says": ["Locked", "Free"] },
+    "engine as set": { "label": "Engine", "means": "What it is set to.", "sort": "text", "one of": ["off", "on"], "says": ["Engine off", "Runs"] },
     "delay": {
-      "means": "Added delay, constant: 0 (None), 0.1 (0.1 s), 0.2 (0.2 s), 0.3 (0.3 s), 0.5 (0.5 s).",
+      "label": "Added delay, constant",
+      "means": "What it is set to.",
       "sort": "text",
-      "one of": ["0", "0.1", "0.2", "0.3", "0.5"]
+      "one of": ["0", "0.1", "0.2", "0.3", "0.5"],
+      "says": ["None", "0.1 s", "0.2 s", "0.3 s", "0.5 s"]
     }
   },
   "variables": {
@@ -898,15 +900,90 @@
     "move the levers": {
       "means": "Holds each lever that is named where it is said, until it is said again.",
       "with": {
-        "steer": { "means": "Steering lever: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] },
-        "lift": { "means": "Loader lever, back and forward: -1 is Lower, 1 is Raise.", "sort": "number", "limits": [-1, 1] },
-        "tilt": { "means": "Loader lever, left and right: -1 is Dump, 1 is Roll back.", "sort": "number", "limits": [-1, 1] },
-        "throttle": { "means": "Accelerator: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
-        "brake": { "means": "Brake: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
-        "brake-left": { "means": "Left brake, lets go of the drive first: 0 is let go, 1 is Down.", "sort": "number", "limits": [0, 1] },
-        "horn": { "means": "Horn: 0 is let go, 1 is On.", "sort": "number", "limits": [0, 1] },
-        "go": { "means": "Go: -1 is Back, 1 is Forward.", "sort": "number", "limits": [-1, 1] },
-        "turn": { "means": "Turn: -1 is Right, 1 is Left.", "sort": "number", "limits": [-1, 1] }
+        "steer": {
+          "label": "Steering lever",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Right", "Left"],
+          "springs to": 0,
+          "lever": "wheel"
+        },
+        "lift": {
+          "label": "Loader lever, back and forward",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Lower the bucket", "Raise the bucket"],
+          "springs to": 0,
+          "lever": "lift"
+        },
+        "tilt": {
+          "label": "Loader lever, left and right",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Tip the bucket out", "Roll the bucket back"],
+          "springs to": 0,
+          "lever": "tilt"
+        },
+        "throttle": {
+          "label": "Accelerator",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [0, 1],
+          "says": ["Up", "Down"],
+          "springs to": 0,
+          "lever": "throttle"
+        },
+        "brake": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [0, 1],
+          "says": ["Up", "Down"],
+          "springs to": 0,
+          "lever": "brake"
+        },
+        "brake-left": {
+          "label": "Left brake, lets go of the drive first",
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [0, 1],
+          "says": ["Up", "Down"],
+          "springs to": 0,
+          "lever": "left pedal"
+        },
+        "horn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Off", "On"], "springs to": 0, "lever": "horn" },
+        "go": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Drive back", "Drive forward"],
+          "springs to": 0,
+          "lever": "go"
+        },
+        "turn": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
+        }
+      }
+    }
+  },
+  "visuals": {
+    "help": {
+      "icons": {
+        "return-to-dig": "pose-dig",
+        "carry": "pose-carry",
+        "raise-to-height": "arms-up",
+        "tip": "pose-tip",
+        "lift": ["arms-down", "arms-up"],
+        "tilt": ["bucket-out", "bucket-in"],
+        "go": ["drive-back", "drive-ahead"],
+        "turn": ["steer-right", "steer-left"]
       }
     }
   },

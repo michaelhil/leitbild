@@ -27,9 +27,9 @@ export const inLabels = (answer: Answer, component: string, action: string, all:
   }
   const told: string[] = [], more: string[] = []
   for (const [variable, x] of Object.entries(now as Named<Data>)) {
-    const it = said(x, variable), old = said(was[variable], variable)
-    if (it === undefined) more.push(variable)
-    else told.push(`${variable} ${it.words}${old === undefined ? '' : ` (was ${old.words})`}`)
+    const it = said(x, variable), old = said(was[variable], variable), called = specOf(definition, variable)?.label ?? variable
+    if (it === undefined) more.push(called)
+    else told.push(`${called} ${it.words}${old === undefined ? '' : ` (was ${old.words})`}`)
   }
   const also = more.length === 0 ? '' : told.length === 0 ? `${is === 'Now' ? 'Changed' : 'It would change'}: ${more.join(', ')}.` : ` Changed too: ${more.join(', ')}.`
   return { ...answer, told: `${before ?? ''}${told.length === 0 ? '' : `${is}: ${told.join(', ')}.`}${also}` }

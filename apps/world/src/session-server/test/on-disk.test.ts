@@ -94,6 +94,14 @@ test('every list says the tags of a definition in the same way, a word finds the
   expect(await told({ word: 'dispatch' })).toEqual([['harbour#1', ['Dispatch']]])
 })
 
+test('a list says where a definition says that it stands, as a number of its own and never that of what it is of', async () => {
+  const say = (name: string, more: object, order?: unknown): Promise<unknown> => place.write(`ordered/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, session: { speed: 1 }, ...more, ...(order === undefined ? {} : { parameters: { order: { means: 'Where it stands.', is: order } } }) }))
+  await say('crossing', {}, 2); await say('crossing-night', { of: 'crossing' }); await say('harbour', { of: 'crossing' }, 1); await say('quay', {}, 'first')
+  const definitions = await definitionsOnDisk(join(place.folder, 'ordered-data'), [join(place.folder, 'ordered')])
+  const { seen } = await lookAtDefinitions(definitions, 'one', { do: 'look at definitions' }, 9) as unknown as { readonly seen: readonly { readonly name: string; readonly order?: number }[] }
+  expect(seen.map(({ name, order }) => [name, order])).toEqual([['crossing', 2], ['crossing-night', undefined], ['harbour', 1], ['quay', undefined]])
+})
+
 test('a session that was at rest and in the bin for seven days each is gone, with all under its name', async () => {
   const running = await start(join(place.folder, 'server'))
   for (const name of ['old', 'new']) { await running.definitions.write(kept(`session/${name}`)); await running.definitions.write(kept(`session/${name}/before`)) }

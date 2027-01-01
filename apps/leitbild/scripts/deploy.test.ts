@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { dirname, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { processPlantCatalog } from '../../world/src/plugins/process-plant/catalog-contributions.ts'
@@ -149,6 +149,27 @@ test('production artifact excludes development-only files', () => {
   expect(isProductKnowledgePath('apps/synergon/README.md')).toBe(false)
   expect(isProductKnowledgePath('.env')).toBe(false)
 })
+
+test('every file that a released program imports by its path is released too', async () => {
+  // Release 28 left packages/view/input behind, and every engine that imports it stood: the checks run in a whole checkout, where it lies.
+  const folders = [['apps/leitbild', 'host'], ['apps/world', 'world'], ['apps/agents', 'agents'], ['apps/planning', 'planning'], ...PRODUCTION_DEPENDENCY_WORKSPACE_PATHS.map(path => [path, 'package'] as const)] as const
+  const left: string[] = [], read = { ts: new Bun.Transpiler({ loader: 'ts' }), tsx: new Bun.Transpiler({ loader: 'tsx' }) }; let imports = 0
+  for (const [folder, kind] of folders) for (const path of ['src', 'tools', 'skills', 'examples', 'scripts', 'input'].flatMap(part => [...new Bun.Glob(`${part}/**/*.{ts,tsx}`).scanSync({ cwd: resolve(workspaceRoot, folder) })])) {
+    const from = path.replaceAll('\\', '/')
+    // What is run by hand in a checkout only: the release's own program and the workshops' tools.
+    const byHand = from === 'scripts/deploy.ts' || /^src\/.*\/tools\//.test(from)
+    if (byHand || from.endsWith('.d.ts') || from.includes('/dist/') || !isProductionSourcePath(kind, from)) continue
+    const words = (await Bun.file(resolve(workspaceRoot, folder, from)).text()).replace(/^#!.*/, '')
+    for (const { path: to } of read[from.endsWith('.tsx') ? 'tsx' : 'ts'].scanImports(words)) {
+      if (!to.startsWith('.')) continue
+      imports++
+      const target = relative(resolve(workspaceRoot, folder), resolve(workspaceRoot, folder, dirname(from), to)).replaceAll('\\', '/')
+      if (!isProductionSourcePath(kind, target)) left.push(`${folder}/${from} imports ${target}`)
+    }
+  }
+  expect(imports).toBeGreaterThan(1_000)
+  expect(left).toEqual([])
+}, 30_000)
 
 test('every credibility report the plant window offers is in the repository and in the release', async () => {
   const paths = [...processPlantCatalog.credibilityEvidenceById.values()].flatMap(evidence => evidence.artifacts.map(artifact => artifact.path))

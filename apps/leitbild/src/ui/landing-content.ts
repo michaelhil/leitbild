@@ -33,10 +33,11 @@ export const DEMO_KEYS = {
   offsite: 'world:halden-offsite-power-restoration',
   nordland: 'world:nordland-corridor-security',
   dispatch: 'world:halden-emergency',
+  leadPlant: 'world:lfr-01',
 } as const
 
 export type HeroLink =
-  | { readonly kind: 'demo'; readonly demo: string; readonly label: string; /** The slide shows the Assistant beside the simulation, which only the earlier pages have (front-lead.ts). */ readonly withAssistant?: true }
+  | { readonly kind: 'demo'; readonly demo: string; readonly label: string }
   | { readonly kind: 'guide'; readonly page: string; readonly card: string; readonly label: string }
 
 export interface HeroSlide {
@@ -65,7 +66,7 @@ export const HERO_SLIDES: ReadonlyArray<HeroSlide> = [
     blurb: 'Ask the Assistant about a simulated nuclear plant; answers can include a live display built from the model.',
     alt: 'Halden Unit 1’s live display after loss of offsite power, beside the Assistant’s written assessment of the event.',
     image: 'hero-ask-plant',
-    link: { kind: 'demo', demo: DEMO_KEYS.offsite, label: 'Try the Halden demo', withAssistant: true },
+    link: { kind: 'demo', demo: DEMO_KEYS.offsite, label: 'Try the Halden demo' },
   },
   {
     id: 'two-futures',
@@ -113,6 +114,17 @@ export const HERO_SLIDES: ReadonlyArray<HeroSlide> = [
     link: { kind: 'guide', page: 'more', card: 'inspect', label: 'How it works' },
   },
 ]
+
+/** Where the new front page comes first, this stands in place of the first one: that one shows the Assistant with a live display, which only the earlier demo has. */
+export const NEW_FIRST_SLIDE: HeroSlide = {
+  id: 'lead-plant',
+  eyebrow: 'Nuclear plant · Cooled by lead',
+  title: 'Stop two pumps and watch',
+  blurb: 'Stop two pumps of a small plant cooled by liquid lead, and watch the reactor shut itself down.',
+  alt: 'The drawing of the plant: two stopped pumps and the turbine ringed in yellow, the reactor underlined in red, steam going through the bypass.',
+  image: 'hero-lead-plant',
+  link: { kind: 'demo', demo: DEMO_KEYS.leadPlant, label: 'Try the LFR-01 demo' },
+}
 
 /** The modal a hero link opens. */
 export const heroLinkRoute = (link: HeroLink): ModalRoute =>

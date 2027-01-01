@@ -14,7 +14,7 @@
   import ScenarioList from './ScenarioList.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
-  const { messages, conversations, hearsAway, address, views, norway, showsInside, guide, lettingIn, ask, ais, holds, isSignedOut, tellsOthers }: {
+  const { messages, conversations, hearsAway, address, views, norway, showsInside, guide, lettingIn, tools, ask, ais, holds, isSignedOut, tellsOthers }: {
     readonly messages: Messages; readonly address: Address
     /** Where the assistant is asked, also where nobody answers there. */
     readonly conversations: ReturnType<typeof conversationsAt>
@@ -23,6 +23,8 @@
     readonly views: Views
     /** Where another site shows a session in 3D. Undefined: that site may not come here, and nothing is offered. */
     readonly norway: string | undefined
+    /** Where an AI's program finds the messages as tools; undefined: not on this server. */
+    readonly tools: string | undefined
     /** Whether this page can give a frame of that site a proof of the same person: the picture from inside a vehicle is shown only so. */
     readonly showsInside: boolean
     /** Where the guide lies, and where an agent is let in. */
@@ -63,10 +65,10 @@
   {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} />
   {:else if at === 'account'}<Account asks={{ messages, conversations, ask, ais, lettingIn }} me={who} {holds} {looksAnew} {tellsOthers} />
   {:else if at === 'privacy'}<Privacy me={who} />
-  {:else if at === 'guide'}<Guide {guide} {lettingIn} {ask} />
+  {:else if at === 'guide'}<Guide {guide} {lettingIn} {tools} {ask} />
   {:else}<ScenarioList {messages} />{/if}
   <!-- A session has the whole height of the window. -->
-  {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
+  {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn || who?.responsible !== undefined}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
 </div>
 
 <style>

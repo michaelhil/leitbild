@@ -28,6 +28,8 @@ const HEARD: readonly string[] = ['beat', 'effort', 'slip', 'stirs']
 const SET_AS: Readonly<Record<string, string>> = { engine: 'engine as set' }
 /** Metres ahead of a loader within which `dig` looks for the heap, and how deep the stone has to lie there. */
 const AHEAD = [3, 18] as const, DEEP = 0.3
+/** The levers that brake, and those that make it drive. */
+const BRAKES: readonly string[] = ['brake', 'brake-left'], DRIVES: readonly string[] = ['go', 'throttle']
 
 const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly assumed: string[] } => {
   const { repose, more, density } = file.values['wheel-loader'] as unknown as Readonly<Record<string, number>>, side = file.ground.dig.side
@@ -51,7 +53,9 @@ const leftOut = (file: PlaceFile): { readonly 'left out': string[]; readonly ass
 type Sat = { readonly kind: Kind; readonly name: string; readonly label: string; readonly driver: string; readonly stoneWork: string }
 type Parts = { readonly loader: Sat; readonly truck: Sat; readonly heap: string | undefined; readonly ground: string | undefined; readonly tasks: readonly string[] }
 /** What is kept beside the variables a look tells: the place as the laws hold it, and what the engine itself is in the middle of. */
-type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, boolean>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number>; readonly pushes?: Record<Kind, number> }
+/** Why its brake holds a machine, and no hand: it has no driver; or whoever pressed the brake is gone, and did not let go of it. */
+type HeldBy = false | 'no driver' | 'who is gone'
+type Work = { readonly of: string; readonly place: Data; readonly doing: Partial<Record<Kind, Doing>>; readonly held: Record<Kind, HeldBy>; readonly came: Partial<Record<Kind, string>>; readonly falls: Record<Kind, number>; readonly pushes?: Record<Kind, number> }
 
 /** Seconds a machine is driven and does not move before it says so, and what it says. */
 const HOLDS = 3, HELD = 'It does not move: something holds it, as stone on the ground, the heap or the other machine. Back off a little and go round it.'
@@ -127,9 +131,9 @@ export const engine: EngineCode = async started => {
     if (begins(parts.loader) > 0) return no('A wheel loader begins with an empty bucket here.', `Leave "load" of ${parts.loader.name} out, and let it dig.`)
     if (begins(parts.truck) > 0) quarry.fills(begins(parts.truck))
   }
-  /** What each machine is in the middle of; whether its brake holds it because it has no driver; and what its last digging or
+  /** What each machine is in the middle of; whether its brake holds it with no hand on it, and why; and what its last digging or
    *  emptying came to. */
-  const doing: Partial<Record<Kind, Doing>> = { ...kept?.doing }, held: Record<Kind, boolean> = { loader: false, truck: false, ...kept?.held }, came: Partial<Record<Kind, string>> = { ...kept?.came }
+  const doing: Partial<Record<Kind, Doing>> = { ...kept?.doing }, held: Record<Kind, HeldBy> = { loader: false, truck: false, ...kept?.held }, came: Partial<Record<Kind, string>> = { ...kept?.came }
   /** Stone that left each machine over an edge in the last step of the session, kg a second: out of the bucket over its lip, out of the
    *  truck's body over its tail or its sides. The engine's own count: what the laws call `stirs` also has stone that is cut free in the heap. */
   const falls: Record<Kind, number> = { loader: 0, truck: 0, ...kept?.falls }
@@ -186,15 +190,15 @@ export const engine: EngineCode = async started => {
     const sat = parts[kind], q = readings(kind), at = quarry.onEarth(quarry[kind].run.place!())
     return [sat.name, { label: sat.label, at: [at.lon, at.lat], heading: 0, ...(taken[kind] ? { by: sat.driver } : {}), readings: [{ id: 'speed', label: 'Speed', unit: 'km/h', value: q.speed! }, { id: 'load', label: 'Load', unit: 't', value: q.load! }] }]
   }))
-  /** Before the laws go on: who has a driver, which switches were set, and whose hold of the levers has ended. A machine is braked for
+  /** Before the laws go on: who has a driver, and which switches were set. A machine is braked for
    *  want of a driver only where time passes: what was kept does not say who drove, and they take their machines again first. */
   const heeds = (read: Read, passes: boolean): Record<Kind, boolean> => {
     const taken = { loader: false, truck: false }
     for (const kind of KINDS) {
       const sat = parts[kind], { run, settings } = quarry[kind], here = read.component(sat.name)!
       driven[kind] = taken[kind] = read.component(sat.driver)?.taken === true
-      if (passes && !taken[kind] && !held[kind]) { ends(kind, ' Its driver left.'); run.steer!({ brake: 1 }); held[kind] = true }
-      else if (passes && taken[kind] && held[kind]) { run.steer!({}); held[kind] = false }
+      if (passes && !taken[kind] && held[kind] !== 'no driver') { ends(kind, ' Its driver left.'); run.steer!({ brake: 1 }); held[kind] = 'no driver' }
+      else if (passes && taken[kind] && held[kind] === 'no driver') { run.steer!({}); held[kind] = false }
       const before = seen[kind]
       if (before !== here.parameters) {
         for (const { id, options } of settings) {
@@ -203,14 +207,6 @@ export const engine: EngineCode = async started => {
         }
         seen[kind] = here.parameters
       }
-    }
-    // A request that held the levers and has ended is told here (105), and no other: its hand is gone, or the way to it was lost. The
-    // levers go to rest, if they still stand as it held them.
-    for (const { component, action, done, with: sent } of read.requested) {
-      const kind = action === 'move the levers' && done ? KINDS.find(one => parts[one].name === component) : undefined
-      if (kind === undefined || held[kind]) continue
-      const now = leversOf(kind)
-      if (Object.keys(now).every(lever => typeof sent[lever] !== 'number' || now[lever] === sent[lever])) quarry[kind].run.steer!({})
     }
     return taken
   }
@@ -264,10 +260,12 @@ export const engine: EngineCode = async started => {
     return false
   }
 
-  const carriedOut = ({ component, action, from, with: sent, tried }: Requested): CarriedOut | Refusal => {
+  const carriedOut = ({ component, action, from, with: sent, tried, 'let go': lets, gone }: Requested): CarriedOut | Refusal => {
     const kind = KINDS.find(one => parts[one].name === component || parts[one].stoneWork === component)
     if (kind === undefined) return no('It is in no machine of this quarry.', 'Request it of the one in a wheel loader or a truck.')
     const sat = parts[kind], { run, controls } = quarry[kind], q = readings(kind), d = doing[kind]
+    // It digs or empties by itself by now, or stands braked with no driver: nobody's hand is on its levers any more.
+    if (lets !== undefined && (d !== undefined || held[kind] === 'no driver')) return { done: true }
     if (from !== sat.driver) return no('Only its driver moves it.', `Take the role ${sat.driver} and request it from there.`)
     const now = (said: string): CarriedOut => {
       if (tried) return { done: true, told: said }
@@ -279,8 +277,12 @@ export const engine: EngineCode = async started => {
     if (action === 'move the levers') {
       const signals = controls.map(({ signal }) => signal), other = Object.keys(sent).find(lever => !signals.includes(lever) && typeof sent[lever] === 'number')
       if (other !== undefined) return no(`It has no lever ${other}.`, `Send ${signals.join(', ')}.`)
-      const levers = { ...leversOf(kind), ...Object.fromEntries(signals.flatMap(lever => (typeof sent[lever] === 'number' ? [[lever, sent[lever]]] : []))) }
-      if (!tried) { ends(kind, ' A lever was moved, and that ended it.'); run.steer!(levers); held[kind] = false }
+      const were = leversOf(kind), isSent = (lever: string): boolean => typeof sent[lever] === 'number'
+      // A brake that somebody pressed stays on when they are gone: on a slope the machine would roll. It is let go by whoever moves it next, or drives.
+      const stays = gone === true ? BRAKES.filter(brake => lets!.includes(brake) && were[brake]! > 0) : [], isMoved = BRAKES.some(isSent) || DRIVES.some(lever => isSent(lever) && sent[lever] !== 0)
+      const isHeld = stays.length > 0 || (held[kind] === 'who is gone' && !(lets === undefined && isMoved)), off = held[kind] === 'who is gone' && !isHeld ? BRAKES.filter(brake => signals.includes(brake)) : []
+      const levers = { ...were, ...Object.fromEntries(off.map(brake => [brake, 0])), ...Object.fromEntries(signals.flatMap(lever => (isSent(lever) && !stays.includes(lever) ? [[lever, sent[lever] as number]] : []))) }
+      if (!tried) { ends(kind, ' A lever was moved, and that ended it.'); run.steer!(levers); held[kind] = isHeld ? 'who is gone' : false }
       return now(`Its levers: ${signals.filter(lever => levers[lever] !== 0).map(lever => `${lever} ${levers[lever]}`).join(', ') || 'all at rest'}.${d === undefined ? '' : ` It was ${d.what === 'digs' ? 'digging' : 'emptying'}: the lever ended that.`}`)
     }
     if (d !== undefined) return no(`It ${d.what} now.`, 'Request it again when that has ended; or move a lever, which ends it.')

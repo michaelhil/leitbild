@@ -16,7 +16,11 @@
     "set-by-person": { "means": "A person has set them.", "sort": "true or false" }
   },
   "actions": {
-    "set position demand": { "means": "Position asked for, between 0 and 100 %.", "with": { "to": { "means": "Position asked for.", "sort": "number", "unit": "%" } } }
+    "set position demand": {
+      "label": "Air dampers open",
+      "means": "Position asked for: between 0 and 100 %.",
+      "with": { "to": { "means": "Position asked for.", "sort": "number", "unit": "%", "step": 1 } }
+    }
   },
   "visuals": {
     "text": {

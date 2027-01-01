@@ -1,6 +1,6 @@
 // What the page works out, on a session in memory: which scenarios there are, their roles, and an address that gives a session, a role and a view.
 import { expect, test } from 'bun:test'
-import { type Answer, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
+import { type Answer, type Data, type Definition, type Listed, type Message, checkMessage, definitionsInMemory, startSession } from '@leitbild/scenario'
 import { norwayAddress, readAddress, themeIn, viewAddress, writeAddress } from './address.ts'
 import { type Messages, asksBin, createMessages, mineIn, take } from './messages.ts'
 import type { What } from './rights.ts'
@@ -30,6 +30,12 @@ const over = (answers: (message: Message) => Answer | Promise<Answer>): Messages
   const sent: Message[] = []
   return { sent, ...createMessages(async text => { const message = JSON.parse(text) as Message; expect(checkMessage(message).faults).toBeUndefined(); sent.push(message); return JSON.stringify(await answers(message)) }) }
 }
+
+test('first in the list stand the scenarios that say where, the lowest first, and then the others as they were told', async () => {
+  const one = (name: string, order?: Data) => ({ name, means: name, session: {}, ...(order === undefined ? {} : { order }) })
+  const found = await scenariosFrom(over(() => ({ done: true, seen: [one('a'), one('b', 2), one('c', 'first'), one('d', 1), one('e')] })))
+  expect('done' in found ? found : found.map(({ name }) => name)).toEqual(['d', 'b', 'a', 'c', 'e'])
+})
 
 test('an address gives a session, a role and a view, and is read as it was written', () => {
   const said = { session: '7kq2-m4x9', role: '/van/cab', view: 'map' }

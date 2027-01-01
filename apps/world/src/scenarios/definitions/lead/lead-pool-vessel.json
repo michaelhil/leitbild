@@ -458,8 +458,14 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Reactor vessel full of lead" },
-    "pumps as set": { "means": "The eight pumps: full (Full speed), slow, none (No power).", "sort": "text", "one of": ["full", "slow", "none"] },
-    "vessel": { "means": "Vessel: sound (Tight), leaks.", "sort": "text", "one of": ["sound", "leaks"] }
+    "pumps as set": {
+      "label": "The eight pumps",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["full", "slow", "none"],
+      "says": ["Full speed", "Slow", "No power"]
+    },
+    "vessel": { "means": "What it is set to.", "sort": "text", "one of": ["sound", "leaks"], "says": ["Tight", "Leaks"] }
   },
   "variables": {
     "core": { "means": "Lead through the core", "sort": "number", "unit": "%" },

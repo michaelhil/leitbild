@@ -1,7 +1,7 @@
 // What a visual of the sort "3d" may say (109), and what this view makes of it. No name of an engine or of a definition stands here.
 //
 //   of what is on the ground:
-//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
+//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "shows": {"length": "length", "label": "label", "speed": "speed"}}
 //     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`.
 //             `body` under `shows` takes its place where it is set: what differs in a use is a parameter that `shows` names
 //     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first.
@@ -13,16 +13,7 @@
 //             For a view that draws water; this one has a flat ground, and draws it there
 //     colour  its paint
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
-//     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
-//             `go`, 1 ahead to -1, which brakes and then backs
-//     hands   {"wheel": "turn", "go": "go"}: the name of each hand here, and the name that is sent for it. A hand goes over the `limits` of what is
-//             sent, 0 at 0, and one that is not named sends nothing. Left out: both are sent under their names here.
-//             "brake": "brake" beside them names the machine's brake: while the stop key is held it is sent with 1 and the name of `go` with 0,
-//             and let go with 0. Where no brake is named, there is no stop key
-//             {"handle": "notch"}: a hand that stays where it is put. It goes through the `one of` of what is sent, a step at a time, each a
-//             request that ends; `handle` under `shows` is where it stands
-//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own by the names that are sent, each with what it does at -1 and at 1.
-//             For a view that has a hand for them, as the design site's page; this one offers none
+//     What a hand can do with it is no word of the visual: its actions say which lever works what is sent (`lever`, `springs to`), and a role inside it requests
 //     seat    {"ahead": 1.6, "right": 0.75, "up": 21.6}: where whoever sits or stands in it has their eyes, in metres from its place: ahead, to the
 //             right, and over what it stands on or floats on. The view opens there from a role inside it that says no `eye` of its own, and looks
 //             ahead. This one draws bodies with nothing in them, so it leaves out the one it sits in, and `right`. Left out: from a role in
@@ -41,7 +32,7 @@
 //                                                        and 45 where it is not said
 import type { Data, Definition, Visual } from '@leitbild/scenario'
 import type { Held } from '@leitbild/view'
-import { type LonLat, followed, inWords, isLonLat, specOf, visualOf } from '../visuals.ts'
+import { type LonLat, followed, inWords, isLonLat, rowCalled, specOf, visualOf } from '../visuals.ts'
 
 export type Body = { readonly long: number; readonly wide: number; readonly high: number; readonly colour: string; /** The shared component whose body it is, by its name; not set: none, and the box is all there is. */ readonly of?: string; /** m: so far ahead of its place its middle lies; not set: 0. */ readonly middle?: number }
 export type Eye = {
@@ -76,7 +67,7 @@ const NOT_ON_THE_CARD: readonly string[] = ['label', 'length', 'body', 'opens', 
 const isPlain = (x: unknown): boolean => typeof x !== 'object' || x === null
 /** The rows of the card of what the view goes along with: what its visual shows, in words. Of data under names each is said by its name. What
  *  no person can read is left out: numbers in a row, and data in data. */
-export const onCard = (visual: Visual | undefined, held: Held, definition: Definition | undefined): readonly { readonly name: string; readonly words: string }[] => {
+export const onCard = (visual: Visual | undefined, held: Held, definition: Definition | undefined): readonly { readonly name: string; readonly called: string; readonly words: string }[] => {
   if (visual === undefined) return []
   const words = (data: Data, unit: string | undefined): string | undefined => {
     if (isPlain(data) || isLonLat(data)) return inWords(data, unit)
@@ -84,8 +75,8 @@ export const onCard = (visual: Visual | undefined, held: Held, definition: Defin
     return Object.keys(data as object).length > 0 && Object.values(data as object).every(isPlain) ? Object.entries(data as object).map(([name, one]) => `${name} ${inWords(one as Data)}`).join(', ') : undefined
   }
   return Object.entries(followed(visual, held)).flatMap(([name, data]) => {
-    const said = NOT_ON_THE_CARD.includes(name) ? undefined : words(data, specOf(definition, String((visual.shows as Record<string, string> | undefined)?.[name] ?? name))?.unit)
-    return said === undefined ? [] : [{ name, words: said }]
+    const of = String((visual.shows as Record<string, string> | undefined)?.[name] ?? name), said = NOT_ON_THE_CARD.includes(name) ? undefined : words(data, specOf(definition, of)?.unit)
+    return said === undefined ? [] : [{ name, called: rowCalled(definition, name, of), words: said }]
   })
 }
 /** m: what names no body and is longer, wider or higher than this is no car, and is drawn as a plain box. The design site's page has the same rule. */

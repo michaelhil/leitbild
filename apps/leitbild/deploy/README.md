@@ -82,6 +82,10 @@ Release 26 (`0439c11bc`) and those before it do not start the server of the sess
 `components`, `far in`, `lines`, `speed`, `text`, `request`, `answer`, `carried`, `requests`, `requests in`, `memory`, `engineHasToBegin`, `engineHas`,
 `answerTakes`, `waitsForRoom`, `enginesRequest`, `listed`. Before going back to one of them, keep a copy of the file and take these names out of it.
 
+Release 27 (`a6d6fdee9`) knows all of these, but not `heldFor`: before going back to it, take that name out in the same way. It does not open a
+session begun in a later release either, nor one that was given new units or calls there: their definitions hold words it does not know. It leaves
+their files as they are, and they open again once the later release is live again.
+
 A release reads `limits.json` with its own program before anything stops, and ends there, with nothing changed, where the file does not hold in it.
 To read it yourself after a change, on the server and before the restart that makes it hold:
 `cd /opt/leitbild/current/apps/world && sudo -u leitbild /opt/leitbild/runtime/bun run src/session-server/check-limits.ts /var/lib/leitbild/sessions`.
@@ -96,6 +100,10 @@ To switch it on: `ASK_AIS_IN=yes` in both `host.env` and `agents.env`, the check
 and `leitbild-agents`. A release then looks at it as well. Talking with the assistant outside a session is off in the same way,
 by `ASK_THE_ASSISTANT=yes` in the same two files; no release looks at that yet.
 
+An AI in a program of its own, which comes for a person with the proof they gave it, finds the four messages as tools at `/mcp`
+once `AIS_COME_WITH_TOOLS=yes` stands in `host.env` and `leitbild-host` is restarted. It is off until the owner says otherwise: a new
+way in from outside, though what it may do is what `/messages` lets it do already. It costs the use of no model of ours.
+
 **Before `ASK_AIS_IN` is turned on again: a trial with a real model, with the owner's yes for what it costs.** Since 31 December
 2026 an AI in a role takes its turns with the code of the assistant's conversations and no longer with that of the Rooms. It is
 given its role without the Room's words around it, and only written models have played it since.
@@ -103,6 +111,9 @@ given its role without the Room's words around it, and only written models have 
 The front page leads to the earlier demos until the owner says otherwise. `NEW_FRONT_PAGE=yes` in `host.env`, and a restart of
 `leitbild-host`, lead it and the old links to the new pages of the same names (`src/letting-in/front.ts`). The earlier demos stay at
 `/?earlier`, and a session that began on the old page opens there. To go back: take the line out and restart. No data changes either way.
+
+Who is responsible for the site is named under "What this site keeps", out of the line `RESPONSIBLE="Kari Nordmann <kari@example.org>"` in
+`host.env`, and a restart of `leitbild-host`. The line stands there before signing in is switched on.
 
 Signing in is off until the owner says otherwise. To switch it on: the two lines `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in
 `host.env`, which stays 0600, and a restart of `leitbild-host`. At Google the address to come back to is

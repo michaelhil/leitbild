@@ -1,6 +1,7 @@
 // What a person changes in a scenario from the page (75 to 77): parameters, a component taken in, one taken out; and the request that
 // takes such a change back. No page and no session in it.
 import { type Answer, type Data, type Named, type Spec, type Use, scenarioOf, sortOf } from '@leitbild/scenario'
+import { calledBy, choiceInWords } from '../visuals.ts'
 
 /** A request, but for the role it is requested from. */
 export type ToRequest = { readonly component: string; readonly action: string; readonly sent?: Named<Data>
@@ -12,10 +13,17 @@ export type Typed = { readonly sent: Named<Data> } | { readonly wrong: string }
 export const written = (data: Data | undefined): string =>
   (data === undefined || data === null ? '' : typeof data === 'boolean' ? (data ? 'yes' : 'no') : typeof data === 'object' ? JSON.stringify(data) : String(data))
 /** The only data a field may have, as words, each once; undefined: whatever is typed. */
-export const amongOf = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? [...new Set(says['one of'].map(String))] : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
-/** What stands beside the name of a field: its unit. A share has none, and says between what it may be. */
-export const unitBeside = ({ unit, limits }: Spec): string =>
-  (unit === undefined || unit === 'count' ? '' : unit !== '1' ? `, ${unit}` : limits === undefined ? '' : `, between ${limits[0]} and ${limits[1]}`)
+export const amongOf = (says: Spec): readonly string[] | undefined => (says['one of'] !== undefined ? [...new Set(says['one of'].map(written))] : sortOf(says) === 'true or false' ? ['yes', 'no'] : undefined)
+/** What stands at the two ends of the field of a number: its least and its most, each with what that does. None where its definition says no words for them. */
+export const endsBeside = ({ limits, says, 'one of': among }: Spec): readonly string[] => (limits === undefined || says === undefined || among !== undefined ? [] : limits.map((end, i) => `${end}: ${says[i]}`))
+/** What stands beside the name of a field: its unit. A share has none, and says between what it may be, where its ends do not say it. */
+export const unitBeside = (spec: Spec): string => {
+  const { unit, limits } = spec
+  return unit === undefined || unit === 'count' ? '' : unit !== '1' ? `, ${unit}` : limits === undefined || endsBeside(spec).length > 0 ? '' : `, between ${limits[0]} and ${limits[1]}`
+}
+/** Whether what stands in a field is held back before it is sent. A number between two steps is not, though the browser would refuse it: a step says how far one
+ *  press goes, and the session takes what lies between. */
+export const isHeldBack = ({ badInput, rangeUnderflow, rangeOverflow }: Pick<ValidityState, 'badInput' | 'rangeUnderflow' | 'rangeOverflow'>): boolean => badInput || rangeUnderflow || rangeOverflow
 export const isList = (says: Spec): boolean => Array.isArray(sortOf(says))
 /** The items of a list in a form, each as it stands in its field; and the list as the form holds it. */
 export const itemsIn = (text: string): readonly string[] => { try { const list: unknown = JSON.parse(text); return Array.isArray(list) ? list.map(item => written(item as Data)) : [] } catch { return [] } }
@@ -26,6 +34,8 @@ const read = (text: string, says: Spec): Data => {
   if (Array.isArray(sort)) return itemsIn(text).filter(item => item !== '').map(item => read(item, { ...says, sort: sort[0] as 'text' }))
   return sort === 'number' ? Number(text) : sort === 'true or false' ? text === 'yes' : sort === 'text' || sort === 'name' ? text : JSON.parse(text) as Data
 }
+/** One of what a field may have, as a person reads it: in the words its definition has for it, and else as it is. */
+export const inChoice = (says: Spec, text: string): string => choiceInWords(says, read(text, says)) ?? text
 /** What the fields of a form say. `now`: what they began with. `changes`: only what is otherwise is sent, and a field that was emptied
  *  is not set any more; else all that has something in it. */
 export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, string>>, now: Named<Data>, changes: boolean): Typed => {
@@ -34,7 +44,7 @@ export const sentFrom = (fields: Named<Spec>, typed: Readonly<Record<string, str
     const before = written(now[name]), text = typed[name] ?? before
     if (changes ? text === before : text === '') continue
     let data: Data
-    try { data = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${name} is not JSON.` } }
+    try { data = text === '' ? null : read(text, says) } catch { return { wrong: `What stands under ${calledBy(name, says)} is not JSON.` } }
     // A list with the same items again is no change, and one that was begun with a field that stayed blank is none. One that was emptied, or
     // said to be empty, is sent as empty: that is not the same as a list that nobody touched.
     if (Array.isArray(data) && ((changes && written(data) === before) || (before === '' && data.length === 0 && text !== listAs([])))) continue

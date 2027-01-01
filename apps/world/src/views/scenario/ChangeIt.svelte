@@ -18,7 +18,7 @@
   } = $props()
   type Listed = { readonly name: string; readonly means?: string }
   let listed = $state.raw<readonly Listed[]>([]), name = $state(''), of = $state(''), isHere = $state(true)
-  const parameters = $derived(Object.keys(definition?.parameters ?? {}).length > 0 ? definition?.parameters : undefined)
+  const some = $derived(Object.entries(definition?.parameters ?? {}).filter(([each]) => held['may be set']?.includes(each) !== false)), parameters = $derived(some.length > 0 ? Object.fromEntries(some) : undefined)
   const means = $derived(listed.find(each => each.name === of)?.means), takes = $derived(definition?.takes)
   const find = async (): Promise<void> => { const answer = await definitions(); listed = answer.done && Array.isArray(answer.seen) ? answer.seen as unknown as readonly Listed[] : [] }
   const takeIn = async (event: SubmitEvent): Promise<void> => {

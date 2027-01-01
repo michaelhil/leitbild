@@ -17,6 +17,6 @@
     "work": { "sort": "data", "means": "all that the engine needs to go on from where it was kept; only the engine reads it, and it is not set while the engine runs", "for": ["engine"] }
   },
   "actions": {
-    "leaves out": { "means": "tell what is not worked out here, and what is assumed; read it before anything is judged by how a machine drives, digs or tips", "tells": { "sort": "data", "means": "left out, and assumed: each a list of sentences" } }
+    "leaves out": { "label": "What it leaves out", "means": "tell what is not worked out here, and what is assumed; read it before anything is judged by how a machine drives, digs or tips", "tells": { "sort": "data", "means": "left out, and assumed: each a list of sentences" } }
   }
 }

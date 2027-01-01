@@ -379,9 +379,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Pressurizer relief valve with block valve" },
-    "order": { "means": "Relief valve: shut, auto (Automatic), open.", "sort": "text", "one of": ["shut", "auto", "open"] },
-    "valve": { "means": "Pilot: shuts (Moves freely), sticks (Sticks open).", "sort": "text", "one of": ["shuts", "sticks"] },
-    "block as set": { "means": "Block valve: open, shut.", "sort": "text", "one of": ["open", "shut"] }
+    "order": { "label": "Relief valve", "means": "What it is set to.", "sort": "text", "one of": ["shut", "auto", "open"], "says": ["Shut", "Automatic", "Open"] },
+    "valve": { "label": "Pilot", "means": "What it is set to.", "sort": "text", "one of": ["shuts", "sticks"], "says": ["Moves freely", "Sticks open"] },
+    "block as set": { "label": "Block valve", "means": "What it is set to.", "sort": "text", "one of": ["open", "shut"] }
   },
   "variables": {
     "pressure": { "means": "Pressure", "sort": "number", "unit": "MPa" },
