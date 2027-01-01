@@ -4,14 +4,14 @@
 
 import { randomBytes } from 'node:crypto'
 import {
-  type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Limits, type Listed, type LogLines, type LookMessage, type Has, type HasRole, type LetIn, type LetOut, type NameMessage, type Named, type Proven, type RealTime,
+  type Answer, type Data, type Definition, type Definitions, type EngineCode, type FileForm, type Given, type Limits, type LimitsMessage, type Listed, type LogLines, type LookMessage, type Has, type HasRole, type LetIn, type LetOut, type NameMessage, type Named, type Proven, type RealTime,
   type Refused, type RequestMessage, type RightsAction, type Now, type Right, type Seen, type Session, type Use, CannotRead, checkMessage, comesIn, goIn, hasNow, inText, isAtLeast, isFor, isOfItself, isRightsAction, keptForSome, letIn, letOut, mayComeIn, isOpen, namesIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, readAgent, whyNotIn, keptTime, listedFrom, no, rolesWritten, readDefinitionName, startSession, toldKept, inOneText,
 } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import { canRun, insideOf } from './can-run.ts'
 import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
-import { limitsTold } from './limits-told.ts'
+import type { LimitsHere } from './limits-told.ts'
 import { howLong, nameOfSession, ownThings } from './own-things.ts'
 import { noProgram, oneLine } from './programs.ts'
 import type { RightsHeld } from './rights-on-disk.ts'
@@ -26,8 +26,8 @@ export type SessionsGiven = {
   readonly programs?: { readonly start: NonNullable<Given['programs']>; readonly read: NonNullable<Given['program files']>; readonly hasNot: (program: FileForm) => Promise<string | undefined> }
   /** Where the lines of the logs of a session lie while it runs. */
   readonly logs: (session: string) => LogLines
-  readonly sessionLimits: Limits
-  readonly limits: ServerLimits
+  /** Those of the server and of each session, as they hold now. */
+  readonly limits: LimitsHere
   /** Who may come into which session. */
   readonly rights: RightsHeld
   /** Real time, in milliseconds since 1970: what a right goes by, and how long a session has rested. */
@@ -136,7 +136,7 @@ const restedAs = ({ form, name, means, of, session, ...more }: Definition): Defi
   ({ form, name, means, ...(of === undefined ? {} : { of }), session: { 'started by': session?.['started by'] ?? '' }, ...rolesOf(more as Definition) })
 
 export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
-  const { definitions, limits, now, tell } = given, known = new Map<string, Known>()
+  const { definitions, now, tell } = given, { limits, sessionLimits }: { readonly limits: ServerLimits; readonly sessionLimits: Limits } = given.limits, known = new Map<string, Known>()
   const inside = insideOf(definitions), whyNot = canRun(inside, given.programs?.hasNot ?? (async ({ file }) => noProgram(file)))
   let stopping = false
   const know = (name: string): Known => {
@@ -502,7 +502,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'engines request': limits.enginesRequest, 'lines have': limits.linesBytes, ...(limits.heldFor === Infinity ? {} : { 'held for': limits.heldFor }), 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
+      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: sessionLimits, 'engines request': limits.enginesRequest, 'lines have': limits.linesBytes, ...(limits.heldFor === Infinity ? {} : { 'held for': limits.heldFor }), 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
@@ -560,7 +560,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return session
   })().catch(failure => { one.held = undefined; throw failure })
 
-  const comes = (one: Known, who: Proven): void => { if (who.sort === 'ai') one.persons.set(written(who), who.for); else one.visitors.set(who.name, who.called ?? one.visitors.get(who.name)) }
+  const comes = (one: Known, who: Proven): void => { if (who.sort === 'ai') one.persons.set(written(who), who.for); else { one.visitors.set(who.name, who.called ?? one.visitors.get(who.name)); if (who.called !== undefined) callsAnew(one, who.name, who.called) } }
+  /** What a person is called stands in their right too, for when the session has rested. Where they say another name, or none any more, it goes from there as well. */
+  const callsAnew = (one: Known, person: string, called: string): void => {
+    const isOld = (right: Right): boolean => right.who === `person ${person}` && right.called !== undefined && right.called !== called
+    if (!rightsOf(one).some(isOld)) return
+    void inTurn(one, async () => {
+      const rights = rightsOf(one)
+      if (known.get(one.name) !== one || !rights.some(isOld)) return
+      await given.rights.write(nameOfSession(one), rights.map(right => { if (!isOld(right)) return right; const { called: _old, ...rest } = right; return { ...rest, ...(called === '' ? {} : { called }) } }))
+    }).catch((failure: unknown) => tell(`what somebody is called in the session ${one.name} could not be written: ${String(failure)}`))
+  }
   /** Whoever takes a role by a right that only so many of everybody have, is one of them from then on. If the role is not taken, they are not. All of it in one turn: no
    *  other change of the rights comes between, and of two who come at once the second finds the place taken. */
   const countsWhile = (one: Known, session: Session, person: string, role: string, takes: () => Promise<Answer>): Promise<Answer> => inTurn(one, async () => {
@@ -667,7 +677,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return scenario === undefined ? undefined : { name: one.name, scenario, is: session?.is === 'running' ? 'running' : 'resting', roles: [], ...may }
   }
   const theirOwn = ownThings({
-    definitions, rights: given.rights, limits, today: given.today, tell, known, listedFor, hasIn, insideNow, calledIn, inTurn, settle, forget, isFull,
+    definitions, rights: given.rights, limits, today: given.today, tell, known, listedFor, hasIn, insideNow, calledIn, inTurn, settle, forget, isFull, starterOf: one => personOf(one, one.starter),
+    numbers: async () => {
+      const all = [...known.values()], there = all.filter(one => !isInBin(one)), free = await given.free(), runs = there.filter(one => one.held !== undefined).length
+      return { running: runs, resting: there.length - runs, 'in the bin': all.length - there.length, 'cannot be read': unread.size, 'memory in use': Math.round(await given.memory()), ...(free === Infinity ? {} : { 'disk free': free }) }
+    },
     agentsNow: async one => [...await rolesNow(one) ?? []].flatMap(([, { 'taken by': agents }]) => agents).filter(agent => readAgent(agent)?.is !== 'engine'),
   })
   /** A look with no session: the sessions the agent started or has a role in, and what it kept (87). It wakes none of them. */
@@ -687,6 +701,15 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     return found === undefined ? undefined : { done: true, seen: await toldKept(definitions, found) }
   }
 
+  /** Who set which is told to whoever runs the server, for no answer says it later. */
+  const setsLimits = async (who: Proven, { with: said, tried }: LimitsMessage): Promise<Answer> => {
+    if (who.administers !== 'always') return no('role', who.administers === undefined ? 'The limits are set by whoever looks after this server.' : 'You look after this server for a time, and set no limits.', 'Tell whoever runs it.')
+    const its = await given.limits.set(said, tried)
+    if ('wrong' in its) return no('limit', its.wrong, 'Say another number. A look with "all": "limits" tells what each is for.')
+    if (tried !== true) tell(`${written(who)}, who looks after this server, set ${Object.entries(said).map(([name, is]) => `${name} to ${is}`).join(', ')}`)
+    return { done: true, told: tried === true ? 'It can be set. Nothing was changed.' : its.holds.length > 1 ? 'It is written down. From when on each holds, the list of limits says.' : HOLDS[its.holds[0]!] }
+  }
+
   const answerTo: Sessions['send'] = async (who, message, told, until) => {
     if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
@@ -701,9 +724,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return answer.done || sent.session === undefined ? answer : await lookThrough(sent.session, who, sent.name!) ?? answer
     }
     if (sent.do === 'start') return start(who, sent.scenario)
+    if (sent.do === 'request' && 'name' in sent && sent.action === 'set') return setsLimits(who, sent)
     if (sent.do === 'request' && 'name' in sent) return isRightsAction(sent.action) ? toItsRights(who, { ...sent, action: sent.action }) : theirOwn.request(who, { ...sent, action: sent.action })
     if (sent.do === 'look' && sent.name !== undefined) return toItsRights(who, sent)
-    if (sent.do === 'look' && sent.all !== undefined) return sent.all === 'limits' ? { done: true, seen: limitsTold(limits, given.sessionLimits) } : theirOwn.look(who, sent.all, sent.after)
+    if (sent.do === 'look' && sent.all !== undefined) return sent.all === 'limits' ? { done: true, seen: given.limits.told() } : theirOwn.look(who, sent.all, sent.after)
     return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until)
   }
 
@@ -818,5 +842,6 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     },
   }
 }
+const HOLDS = { 'at once': 'It holds now.', 'for sessions that start or go on from then': 'It holds for every session that starts or goes on from now on.', 'once the server has started again': 'It is written down, and holds once the server has started again.' } as const
 /** What was written of a session that rested does not start: its answer says why, and is passed on. */
 class CannotGoOn extends Error { constructor(readonly answer: Answer) { super('a session that rested does not go on') } }

@@ -3,12 +3,16 @@
 //
 //   {"restsFor": 2592000, "lines": 20000, "binsFor": null}       numbers as the table says them; null switches a limit off
 //
-// It is read when the server starts, and `check-limits.ts` says before that whether it holds.
+// It is read when the server starts, and `check-limits.ts` says before that whether it holds. Whoever looks after the server sets them while it runs too:
+//
+//   {"do": "request", "name": "limits", "action": "set", "with": {"restsFor": 2592000, "binsFor": "off", "lines": "as built"}}
+//
+// That is written into the same file, with what stands there, and holds from when the table says: at once, or once the server has started again.
 // A test holds this table against the limits: one that is not in it does not pass.
 
-import { readFile } from 'node:fs/promises'
+import { readFile, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { FAULTS_TOLD, HELD_BACK, type Limits, type ListedLimit, SENT_AGAIN } from '@leitbild/scenario'
+import { FAULTS_TOLD, HELD_BACK, type Limits, type LimitSaid, type ListedLimit, type Named, SENT_AGAIN } from '@leitbild/scenario'
 import type { ServerLimits } from './limits.ts'
 
 type Told = Pick<ListedLimit, 'in' | 'means' | 'changed by'>
@@ -93,6 +97,12 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly List
   ]
 }
 
+/** From when on one holds that is set while the server runs. These are read each time they are needed. */
+const AT_ONCE: readonly string[] = ['sessions', 'running', 'restsFor', 'binsFor', 'diskFree', 'runsOnAlone', 'givesWay', 'keptBytes', 'keptHeld', 'rights', 'cameByOne', 'beginsWithin', 'memory', 'listed', 'wordSigns'] satisfies readonly (keyof ServerLimits)[]
+/** These a session is given when it starts or goes on. All others hold from the next start of the server: what reads them is made once, or they go together with one of those. */
+const FOR_SESSIONS: readonly string[] = [...['heldFor', 'refusedSigns', 'enginesRequest'] satisfies readonly (keyof ServerLimits)[], ...['components', 'far in', 'speed', 'text', 'carried', 'requests', 'requests in'] satisfies readonly (keyof Limits)[]]
+const holdsFrom = (name: string): NonNullable<ListedLimit['holds']> => (AT_ONCE.includes(name) ? 'at once' : FOR_SESSIONS.includes(name) ? 'for sessions that start or go on from then' : 'once the server has started again')
+
 /** Those that are set in limits.json. */
 const SET_HERE = Object.entries({ ...OF_THE_SERVER, ...OF_A_SESSION }).filter(([, its]) => its['changed by'] !== 'the program').map(([name]) => name)
 /** The bytes of one line of a log, counted from the largest that is written often: the log of a whole plant. */
@@ -124,23 +134,29 @@ const notTogether = ({ linesBytes, fileBytes }: ServerLimits, { lines = Infinity
       grows === Infinity ? 'Switch "fileBytes" off too, or leave the others on' : `Set "fileBytes" to ${grows} at least, or one of the others lower`}`
 }
 export type LimitsHeld = { readonly limits: ServerLimits; readonly sessionLimits: Limits }
-/** The limits as they hold: those of the program, and over them what whoever runs the server has set. With a name or a number that is wrong the server does not start:
- *  it would else hold to another limit than was said. All that is wrong is told at once. `unitHas`: the bytes at which the system ends the program (`unit.ts`). */
-export const limitsSet = async (data: string, limits: ServerLimits, session: Limits, unitHas = Infinity): Promise<LimitsHeld> => {
-  const file = join(data, 'limits.json'), text = await readFile(file, 'utf8').catch(failure => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure })
-  if (text === undefined) return { limits, sessionLimits: session }
-  const wrong = (faults: readonly string[]): Error => new Error(`${file}: ${faults.join('. ')}.`)
+type Table = { readonly [name: string]: unknown }
+/** What is wrong with a table of limits, all at once. */
+class Wrong extends Error { constructor(readonly faults: readonly string[]) { super(`${faults.join('. ')}.`) } }
+const fileIn = (data: string): string => join(data, 'limits.json')
+/** What stands in the file. Undefined: there is none. */
+const readSet = async (data: string): Promise<Table | undefined> => {
+  const text = await readFile(fileIn(data), 'utf8').catch(failure => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure })
+  if (text === undefined) return undefined
   let said: unknown
-  try { said = JSON.parse(text) } catch (failure) { throw wrong([`it is not JSON: ${failure instanceof Error ? failure.message : String(failure)}`]) }
-  if (typeof said !== 'object' || said === null || Array.isArray(said)) throw wrong(['it is no table of limits'])
-  const all = Object.entries(said), not = all.flatMap(([name, is]) => {
+  try { said = JSON.parse(text) } catch (failure) { throw new Wrong([`it is not JSON: ${failure instanceof Error ? failure.message : String(failure)}`]) }
+  if (typeof said !== 'object' || said === null || Array.isArray(said)) throw new Wrong(['it is no table of limits'])
+  return said as Table
+}
+/** The limits of the program, and over them those of the table. */
+const heldBy = (said: Table, limits: ServerLimits, session: Limits, unitHas: number): LimitsHeld => {
+  const wrong = (faults: readonly string[]): Error => new Wrong(faults), all = Object.entries(said), not = all.flatMap(([name, is]) => {
     if (!SET_HERE.includes(name)) return [`"${name}" is no limit that is set here`]
     if (is === null && Object.hasOwn(STAYS_ON, name)) return [`"${name}" is not switched off: ${STAYS_ON[name]}`]
     if (is !== null && !(typeof is === 'number' && Number.isFinite(is) && is > 0)) return [`"${name}" is ${JSON.stringify(is)}, and a limit is a number above 0, or null where it is switched off`]
     return is !== null && !Number.isInteger(is) && LIMITS_TOLD[name as keyof typeof LIMITS_TOLD].in === 'each' ? [`"${name}" is ${is}, and it counts whole ones`] : []
   })
   if (not.length > 0) throw wrong(all.every(([name]) => SET_HERE.includes(name)) ? not : [...not, `These are set here: ${SET_HERE.join(', ')}`])
-  const set = all.map(([name, is]) => [name, is ?? offOf(name)] as const), isOfSession = ([name]: readonly [string, number]): boolean => Object.hasOwn(OF_A_SESSION, name)
+  const set = all.map(([name, is]) => [name, is === null ? offOf(name) : is as number] as const), isOfSession = ([name]: readonly [string, number]): boolean => Object.hasOwn(OF_A_SESSION, name)
   const held: LimitsHeld = { limits: { ...limits, ...Object.fromEntries(set.filter(one => !isOfSession(one))) },
     // One that is switched off is left out: a look at "/" tells those that hold.
     sessionLimits: Object.fromEntries(Object.entries({ ...session, ...Object.fromEntries(set.filter(isOfSession)) }).filter(([, is]) => is !== Infinity)) }
@@ -148,4 +164,52 @@ export const limitsSet = async (data: string, limits: ServerLimits, session: Lim
   if (faults.length > 0) throw wrong(faults)
   // What an engine works out of its files is part of its step: it is told in time where that takes too long.
   return { ...held, limits: { ...held.limits, filesHave: Math.min(held.limits.filesHave, held.limits.engineHas * 0.8) } }
+}
+/** The limits as they hold: those of the program, and over them what whoever runs the server has set. With a name or a number that is wrong the server does not start:
+ *  it would else hold to another limit than was said. All that is wrong is told at once. `unitHas`: the bytes at which the system ends the program (`unit.ts`). */
+export const limitsSet = async (data: string, limits: ServerLimits, session: Limits, unitHas = Infinity): Promise<LimitsHeld> => {
+  try { const said = await readSet(data); return said === undefined ? { limits, sessionLimits: session } : heldBy(said, limits, session, unitHas) }
+  catch (failure) { throw failure instanceof Wrong ? new Error(`${fileIn(data)}: ${failure.message}`) : failure }
+}
+
+/** The limits of a server that runs. `limits` and `sessionLimits` stay the same two tables, and what is set at once changes in them. */
+export type LimitsHere = LimitsHeld & {
+  /** All of them, with what the program has and what holds from the next start where that is another. */
+  readonly told: () => readonly ListedLimit[]
+  /** Sets some of them, one table after the other. What comes back: why not, in words, or from when on they hold. */
+  readonly set: (said: Named<LimitSaid>, tried?: true) => Promise<{ readonly wrong: string } | { readonly holds: readonly NonNullable<ListedLimit['holds']>[] }>
+}
+export const limitsHere = async (data: string, limits: ServerLimits, session: Limits, unitHas = Infinity): Promise<LimitsHere> => {
+  const first = await limitsSet(data, limits, session, unitHas), now: LimitsHeld = { limits: { ...first.limits }, sessionLimits: { ...first.sessionLimits } }
+  const built = new Map(limitsTold(limits, session).map(({ name, is }) => [name, is]))
+  let next = first, last: Promise<unknown> = Promise.resolve()
+  const becomes = (of: object, from: object): void => {
+    for (const name of [...AT_ONCE, ...FOR_SESSIONS]) if (name in from) Object.assign(of, { [name]: from[name as keyof typeof from] }); else if (name in of) delete of[name as keyof typeof of]
+  }
+  const sets = async (said: Named<LimitSaid>, tried?: true): ReturnType<LimitsHere['set']> => {
+    try {
+      const before = await readSet(data) ?? {}, table = Object.fromEntries(Object.entries({ ...before, ...Object.fromEntries(Object.entries(said).map(([name, is]) => [name, is === 'off' ? null : is])) })
+        .filter(([name, is]) => is !== 'as built' || !SET_HERE.includes(name)))
+      const held = heldBy(table, limits, session, unitHas)
+      if (tried !== true) {
+        if (Object.keys(table).length === 0) await rm(fileIn(data), { force: true })
+        else await Bun.write(`${fileIn(data)}.new`, `${JSON.stringify(table, null, 2)}\n`), await rename(`${fileIn(data)}.new`, fileIn(data))
+        next = held
+        becomes(now.limits, held.limits), becomes(now.sessionLimits, held.sessionLimits)
+      }
+      return { holds: [...new Set(Object.keys(said).map(holdsFrom))] }
+    } catch (failure) { if (failure instanceof Wrong) return { wrong: failure.message }; throw failure }
+  }
+  return {
+    ...now,
+    told: () => {
+      const later = new Map(limitsTold(next.limits, next.sessionLimits).map(({ name, is }) => [name, is]))
+      return limitsTold(now.limits, now.sessionLimits).map(one => {
+        const as = built.get(one.name)!, then = later.get(one.name)!
+        // What follows from another limit is no setting of its own.
+        return !SET_HERE.includes(one.name) ? one : { ...one, holds: holdsFrom(one.name), ...(as === one.is && as === then ? {} : { 'as built': as }), ...(then === one.is ? {} : { 'next start': then }) }
+      })
+    },
+    set: (said, tried) => { const does = last.then(() => sets(said, tried)); last = does.catch(() => undefined); return does },
+  }
 }

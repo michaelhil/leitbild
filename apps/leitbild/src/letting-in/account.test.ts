@@ -259,6 +259,38 @@ test('whoever looks after the site sees who signed in, stops them and lets them 
   expect(looksAfter([home, 'bring-back', copy]).at(-1)).toContain('Restart the Host')
   expect(looksAfter([home, 'list'])[0]).toEndWith('Kari · since ' + new Date().toISOString().slice(0, 10) + ' · signed in in 0 browsers')
 })
+test('that somebody looks after the site stands in the proof of their own messages alone, from the word of the script until it is over', async () => {
+  const home = await newFolder(), on = await site(home), kari = browser(on), other = { origin: 'https://b.test' }
+  const { name } = await kari.come(), word = async () => [(await kari.message()).said.administers, (await kari.said('/letting-in/me')).administers]
+  // A visitor is known by a cookie alone: nobody is put in charge who did not sign in.
+  expect(() => looksAfter([home, 'administers', name])).toThrow()
+  await kari.signsIn()
+  expect(await word()).toEqual([undefined, undefined])
+  expect(looksAfter([home, 'administers', name])).toEqual([`${name} looks after the site`])
+  expect(await word()).toEqual(['always', 'always'])
+  expect(looksAfter([home, 'list'])[0]).toEndWith('LOOKS AFTER THE SITE')
+  // Not in the cookie, in no proof a page or an AI holds, and not from another site.
+  await kari.come()
+  const inText = (proof: string): object => JSON.parse(Buffer.from(proof.split('.')[0]!, 'base64url').toString()) as object, ai = (await kari.said('/letting-in/ai', { body: { name: 'ada' } })).proof as string
+  const held = (await kari.said('/letting-in', { body: { proof: 'in the answer' }, headers: { authorization: `Bearer ${kari.jar.get('agent')}` } })).proof as string
+  for (const proof of [kari.jar.get('agent')!, ai, held]) {
+    expect(inText(proof)).not.toHaveProperty('administers')
+    expect((await browser(on).said('/messages', { body: { do: 'look' }, headers: { authorization: `Bearer ${proof}` } })).said).not.toHaveProperty('administers')
+  }
+  expect((await kari.said('/messages', { body: { do: 'look' }, headers: other })).status).toBe(401)
+  // For a time, then no more; and a time that is over is none.
+  const soon = new Date(Date.now() + 1_500).toISOString()
+  looksAfter([home, 'administers', name, 'until', soon])
+  expect(await word()).toEqual(['for a time', 'for a time'])
+  await Bun.sleep(1_600)
+  expect(await word()).toEqual([undefined, undefined])
+  for (const wrong of [[name, 'until', soon], [name, 'until', 'noon'], ['nobody']]) expect(() => looksAfter([home, 'administers', ...wrong])).toThrow()
+  looksAfter([home, 'administers', name]); looksAfter([home, 'administers-no-more', name])
+  expect(await word()).toEqual([undefined, undefined])
+  // Whoever is stopped does nothing here, whatever they look after.
+  looksAfter([home, 'administers', name]); looksAfter([home, 'stop', name])
+  expect((await kari.message()).status).toBe(401)
+}, 20_000)
 test('its limits stand in the list that everybody can read, and each can be switched off', async () => {
   const home = await newFolder(), told: string[] = [], its = signingInBy({ ...service.env, WORKSPACE_HOST_HOME: home, SIGNED_IN_DAYS: 'off', COPIES_OF_PEOPLE: 'off' }, words => told.push(words))!
   its.stop()

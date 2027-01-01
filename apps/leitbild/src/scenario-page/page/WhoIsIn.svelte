@@ -14,8 +14,8 @@
     /** The roles that a person can be let in for. */
     readonly roles: readonly string[]
     readonly rights: Rights | undefined
-    /** `isOut`: this person is in the session no more. */
-    readonly changed: (rights: Rights | undefined, isOut: boolean) => void
+    /** `out`: this person is in the session no more, and why. */
+    readonly changed: (rights: Rights | undefined, out: string | undefined) => void
     /** Where this browser says what the person is called. Undefined: this page cannot, as in a frame of another site, or it is said elsewhere on it. */
     readonly me: string | undefined
     /** Then this person is the same one in any browser. */
@@ -33,7 +33,7 @@
   const look = async (): Promise<void> => {
     const its = await looksAtRights(messages, session)
     out = its !== undefined && 'out' in its ? its.out : undefined
-    changed(its === undefined || 'out' in its ? undefined : its, out !== undefined)
+    changed(its === undefined || 'out' in its ? undefined : its, out)
     looked = true
   }
   const sends = async (change: Change): Promise<void> => {

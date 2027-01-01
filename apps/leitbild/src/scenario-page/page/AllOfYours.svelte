@@ -7,27 +7,31 @@
   import { definitionsOf } from './scenarios.ts'
   import YourBin from './YourBin.svelte'
   import YourList from './YourList.svelte'
-  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords } from './yours.ts'
+  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords, liesInBin, numbersInWords } from './yours.ts'
 
-  /** All that is this person's own: every session and everything they kept, and below it what lies in the bin. */
-  const { messages, out }: {
+  /** All that is this person's own: every session and everything they kept, and below it what lies in the bin. Or, for whoever looks after the server, all that lies
+   *  on it, whosever it is. */
+  const { messages, out, looksAfter }: {
     readonly messages: Messages
     /** Where this browser is told to forget who the person is. Undefined: it does not know it, as in a frame of another site. */
     readonly out: string | undefined
+    /** Left out: this person's own. `endsForGood`: whether they may. */
+    readonly looksAfter?: { readonly endsForGood: boolean }
   } = $props()
-  let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>()
+  let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>(), numbers = $state.raw<readonly string[]>([])
   let now = $state(Date.now()), wrong = $state.raw<Answer>(), busy = $state(false), left = $state(0), became = $state.raw<Became>(), says = $state<HTMLElement>()
   const all = $derived((own ?? []).map(one => asOwn(one, definitions)))
   const inBin = $derived((bin ?? []).map(one => asInBin(one, definitions)).sort((a, b) => Date.parse(b.since) - Date.parse(a.since)))
 
   /** Looks at both anew, and says whether they came. Where one did not, what stood here stays, and why is said. */
   const look = async (): Promise<boolean> => {
-    const [mine, lies] = await Promise.all([messages.list({ do: 'look', all: 'mine' }), messages.list({ do: 'look', all: 'bin' })])
-    wrong = [mine, lies].find(answer => !answer.done)
+    const answers = await Promise.all((looksAfter === undefined ? ['mine', 'bin'] as const : ['everything'] as const).map(all => messages.list({ do: 'look', all })))
+    wrong = answers.find(answer => !answer.done)
     if (wrong !== undefined) return false
-    const has = listIn<ListedOwn>(mine), lie = listIn<ListedBin>(lies)
+    const told = answers.flatMap(answer => listIn<ListedOwn | ListedBin>(answer)), lie = told.filter(liesInBin), has = told.filter(one => !liesInBin(one)) as readonly ListedOwn[]
+    numbers = looksAfter === undefined ? [] : numbersInWords(answers[0]!)
     own = has, bin = lie, now = Date.now()
-    void definitionsOf(messages, [...has, ...lie].flatMap(({ scenario }) => (scenario === undefined ? [] : [scenario]))).then(found => { definitions = found })
+    void definitionsOf(messages, [...has, ...lie].flatMap(({ scenario }) => (scenario === undefined || (looksAfter !== undefined && scenario.startsWith('agent/')) ? [] : [scenario]))).then(found => { definitions = found })
     return true
   }
   const sends = async (of: readonly OfBin[], action: BinAction): Promise<Became> => {
@@ -50,8 +54,9 @@
 <!-- Whoever comes back from a session finds the list as it is now. -->
 <svelte:document onvisibilitychange={() => { if (!document.hidden && !busy) void look() }} />
 <main>
-  <h1>All of yours</h1>
-  <p>Your sessions and what you kept. What you no longer need, lay in the bin: from there you can bring it back for as long as the bin holds it. <a class="bin" href="#bin">In the bin{bin === undefined ? '' : `: ${bin.length}`}</a></p>
+  <h1>{looksAfter === undefined ? 'All of yours' : 'Everything on this server'}</h1>
+  {#if looksAfter !== undefined}<p>All sessions and all that somebody kept, whosever it is: names, sizes and times, and nothing of what is in them. Whoever has a role in a session that goes into the bin is put out of it.{looksAfter.endsForGood ? '' : ' You look after this server for a time: you end nothing for good.'}</p>{#if numbers.length > 0}<p>{numbers.join(' · ')}</p>{/if}{/if}
+  <p>{looksAfter === undefined ? 'Your sessions and what you kept. What you no longer need,' : 'What is no longer needed,'} lay in the bin: from there you can bring it back for as long as the bin holds it. <a class="bin" href="#bin">In the bin{bin === undefined ? '' : `: ${bin.length}`}</a></p>
   {#if wrong !== undefined}<p class="wrong" role="alert"><Said answer={wrong} /></p>{/if}
   {#if busy}<p role="status">{left === 0 ? 'Looking …' : `${left} to go …`}</p>{/if}
   {#if became !== undefined}
@@ -63,8 +68,8 @@
     </div>
   {/if}
   {#if own !== undefined && bin !== undefined}
-    <YourList {all} {now} {busy} looks={look} laysInBin={of => sends(of, 'take out')} />
-    <YourBin all={inBin} {me} {now} {busy} asksFor={(one, action) => sends([one], action)} />
+    <YourList {all} ofAll={looksAfter !== undefined} {now} {busy} looks={look} laysInBin={of => sends(of, 'take out')} />
+    <YourBin all={inBin} {me} ends={looksAfter?.endsForGood !== false} {now} {busy} asksFor={(one, action) => sends([one], action)} />
   {:else if wrong === undefined}<p role="status">Looking …</p>{/if}
   {#if out !== undefined}<ForgetMe {out} />{/if}
 </main>

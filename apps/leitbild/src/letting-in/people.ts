@@ -2,12 +2,12 @@
 // sign-ins stand. Nothing else is kept: no e-mail, no picture, no name that the service gives, not which browser it was.
 //
 // A person has the name of the visitor they were before, so all that the visitor made is theirs, and nothing is moved. From then on a proof of that
-// name counts only where it says a sign-in that stands. A row stays when its person is gone, with the name alone: else old proofs would count again.
+// name counts only where it says a sign-in that stands. Who looks after the site stands here too, by name; nobody does until the script on the server says so. A row stays when its person is gone, with the name alone: else old proofs would count again.
 
 import { Database } from 'bun:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { Proven } from '@leitbild/scenario'
+import type { Administers, Proven } from '@leitbild/scenario'
 import { visitorName } from './visitor.ts'
 
 const FORM = 1, DAY = 24 * 60 * 60 * 1000
@@ -33,6 +33,7 @@ export const openPeople = (file: string, now: () => number = Date.now, tell: (wo
         CREATE TABLE signed (id TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES person, until INTEGER NOT NULL) STRICT;
         PRAGMA user_version = ${FORM}`)
       else if (is !== FORM) throw new Error(`it has the form ${is}, and this program reads ${FORM}`)
+      db.exec('CREATE TABLE IF NOT EXISTS administers (person TEXT PRIMARY KEY REFERENCES person, until INTEGER) STRICT')
     }).immediate()
   } catch (failure) { db.close(); throw failure }
 
@@ -40,6 +41,7 @@ export const openPeople = (file: string, now: () => number = Date.now, tell: (wo
   const row = db.query<Row, [string]>('SELECT called, stopped, gone FROM person WHERE name = ?')
   const ofService = db.query<{ person: string }, [string, string]>('SELECT person FROM service WHERE service = ? AND number = ?')
   const signedBy = db.query<{ until: number }, [string, string]>('SELECT until FROM signed WHERE id = ? AND person = ?')
+  const looksAfter = db.query<{ until: number | null }, [string, number]>('SELECT until FROM administers WHERE person = ? AND (until IS NULL OR until > ?)')
   let isBroken = false
   const endsAll = (name: string): void => { db.query('DELETE FROM signed WHERE person = ?').run(name) }
 
@@ -60,6 +62,18 @@ export const openPeople = (file: string, now: () => number = Date.now, tell: (wo
         return signed === undefined ? agent : undefined
       }
     },
+    /** Whether this person looks after the site. Where the file fails, nobody does. */
+    administers: (name: string): Administers | undefined => {
+      try { const its = looksAfter.get(name, now()); return its === null ? undefined : its.until === null ? 'always' : 'for a time' } catch { return undefined }
+    },
+    /** Whether there is such a person. `until`: null, for good; undefined, no more. */
+    putsInCharge: db.transaction((name: string, until: number | null | undefined): boolean => {
+      db.query('DELETE FROM administers WHERE person = ?').run(name)
+      const is = row.get(name)
+      if (is === null || is.gone !== null) return false
+      if (until !== undefined) db.query('INSERT INTO administers VALUES (?, ?)').run(name, until)
+      return true
+    }),
     signIn: db.transaction(({ service, number, until, had, called = '' }: SignIn): { readonly name: string; readonly signed: string; readonly isNew: boolean } | 'stopped' => {
       const known = ofService.get(service, number)?.person, name = known ?? (had !== undefined && row.get(had) === null ? had : visitorName()), signed = crypto.randomUUID()
       if (known === undefined) {
@@ -81,6 +95,7 @@ export const openPeople = (file: string, now: () => number = Date.now, tell: (wo
     forgets: db.transaction((name: string): void => {
       endsAll(name)
       db.query('DELETE FROM service WHERE person = ?').run(name)
+      db.query('DELETE FROM administers WHERE person = ?').run(name)
       db.query("UPDATE person SET called = '', made = 0, stopped = NULL, gone = ? WHERE name = ?").run(now(), name)
     }),
     /** Whether there is such a person. Stopped, they come no more, nor do their AIs; what is theirs stays. */
@@ -88,8 +103,8 @@ export const openPeople = (file: string, now: () => number = Date.now, tell: (wo
       if (stopped) endsAll(name)
       return db.query('UPDATE person SET stopped = ? WHERE name = ? AND gone IS NULL').run(stopped ? now() : null, name).changes > 0
     }),
-    all: () => db.query<{ name: string; called: string; made: number; stopped: number | null; signed: number }, [number]>(
-      'SELECT name, called, made, stopped, (SELECT count(*) FROM signed WHERE person = name AND until > ?) AS signed FROM person WHERE gone IS NULL ORDER BY made').all(now()),
+    all: () => db.query<{ name: string; called: string; made: number; stopped: number | null; signed: number; administers: number; until: number | null }, [number]>(
+      'SELECT name, called, made, stopped, (SELECT count(*) FROM signed WHERE person = name AND until > ?) AS signed, administers.person IS NOT NULL AS administers, administers.until AS until FROM person LEFT JOIN administers ON administers.person = name WHERE gone IS NULL ORDER BY made').all(now()),
     /** Everybody signs in anew: as after a copy was brought back, which knows nothing of who signed out since. */
     endsEverySignIn: (): void => { db.query('DELETE FROM signed').run() },
     /** A whole copy, which is another file by itself. It must not be there yet. */

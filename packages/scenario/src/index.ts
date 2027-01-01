@@ -10,11 +10,11 @@ export {
   type Answer, type AnswerFault, type At, type Because, type Definition, type Done, type EngineForm, type FileForm, type LetGo,
     type Line, type Link, type Refused, type RoleForm,
   type Seen, type SeenInside, type SessionForm, type Stands, type UnderRelease, type Use, type Visual, type WhenLeft,
-  LIMITS, type Limits, type Listed, type ListedBin, type ListedLimit, type ListedOwn, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
+  LIMITS, type Limits, type Listed, type ListedBin, type ListedLimit, type ListedOwn, type Whose, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
 } from './form.ts'
 export { type Changed, type Has, type HasRole, type LetIn, type May, type Now, type Right, EVERYBODY, MAY, comesIn, goIn, hasNow, inText, isAtLeast, isOpen, isWord, letIn, letOut, mayComeIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, whyNotIn } from './may.ts'
 export { FORM, type GoIn, type Keep, type Leave, type LetOut, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,
-  type NameMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
+  type LimitSaid, type LimitsMessage, type NameMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Program, type Read, type ReadComponent,
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
 export { CannotRead, type Definitions, type NotAfter, definitionsInMemory, namesIn, naming } from './definitions.ts'
@@ -29,4 +29,4 @@ export { listedFrom, rolesWritten, startSession } from './session.ts'
 export { realTimeInWords, timeInWords } from './text.ts'
 export { MESSAGE_TOOLS, type MessageTool } from './tools.ts'
 export { NOTHING_SAID, type SoFar, atOf, further, metresOfLat, metresOfLon, saysWhere, told } from './where.ts'
-export { type ProofKeys, type Proven, checkingKey, isCalled, makeProof, proofKeys, readProof, whoIs } from './proof.ts'
+export { type Administers, type ProofKeys, type Proven, checkingKey, isCalled, makeProof, proofKeys, readProof, whoIs } from './proof.ts'

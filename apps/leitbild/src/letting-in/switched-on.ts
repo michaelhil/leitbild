@@ -73,7 +73,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, 
   const who = createWhoComes({ checking: keys.checking, sites, knows: people?.knows }), given = { who, signing: keys.signing }
   const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), me = createMe({ ...given, people, services, broken, responsible })
   const account = people === undefined ? undefined : createAccount({ ...given, people, services, holds, takes, tell: words => console.warn(`[signing in] ${words}`) })
-  const passOn = createPassOn({ ...given, to: new URL(MESSAGES, sessions).href })
+  const passOn = createPassOn({ ...given, to: new URL(MESSAGES, sessions).href, administers: people?.administers })
   const mcp = tools ? createMcp({ who: request => who.comes(request), sends: passOn.answers }) : undefined
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ ...given, to: app!.to, at })]))
   const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist'), norway: norwayIn(sites), tools })

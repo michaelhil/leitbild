@@ -38,8 +38,8 @@
   } = $props()
   const { session, scenario } = $derived(address)
   /** What this address shows, and what the tab of the browser says of it. */
-  const at = $derived(session !== undefined ? 'session' : scenario !== undefined ? 'scenario' : address.mine ? 'mine' : address.limits ? 'limits' : address.account ? 'account' : address.privacy ? 'privacy' : address.guide ? 'guide' : 'list')
-  const TITLES = { session: 'Scenarios', scenario: 'Scenarios', list: 'Scenarios', mine: 'All of yours', limits: 'All limits', account: 'Your account', privacy: 'What this site keeps', guide: 'The guide' }
+  const at = $derived(session !== undefined ? 'session' : scenario !== undefined ? 'scenario' : address.mine ? 'mine' : address.limits ? 'limits' : address.everything ? 'everything' : address.account ? 'account' : address.privacy ? 'privacy' : address.guide ? 'guide' : 'list')
+  const TITLES = { session: 'Scenarios', scenario: 'Scenarios', list: 'Scenarios', mine: 'All of yours', limits: 'All limits', everything: 'Everything on this server', account: 'Your account', privacy: 'What this site keeps', guide: 'The guide' }
   let called = $state<string>(), away = $state<string>(), who = $state.raw<Me>(), saysOut = $state(untrack(() => isSignedOut))
   /** Where this browser says who it is. A page that holds its proof itself, in a frame of another site, has no account. */
   const me = $derived(showsInside ? `${lettingIn}/me` : undefined), canSignIn = $derived(who?.['signed in'] !== undefined)
@@ -62,13 +62,14 @@
   {#if session !== undefined}<OneSession {messages} {conversations} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} opensAsk={address.ask === true} {me} isSignedIn={who?.['signed in'] === true} {holds} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
   {:else if at === 'mine'}<AllOfYours {messages} out={showsInside && who !== undefined && who['signed in'] !== true ? `${lettingIn}/out` : undefined} />
-  {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} />
+  {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} setsThem={who?.administers === 'always'} />
+  {:else if at === 'everything'}<AllOfYours {messages} out={undefined} looksAfter={{ endsForGood: who?.administers !== 'for a time' }} />
   {:else if at === 'account'}<Account asks={{ messages, conversations, ask, ais, lettingIn }} me={who} {holds} {looksAnew} {tellsOthers} />
   {:else if at === 'privacy'}<Privacy me={who} />
   {:else if at === 'guide'}<Guide {guide} {lettingIn} {tools} {ask} />
   {:else}<ScenarioList {messages} />{/if}
   <!-- A session has the whole height of the window. -->
-  {#if session === undefined}<footer><a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn || who?.responsible !== undefined}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
+  {#if session === undefined}<footer>{#if who?.administers !== undefined}<a href={writeAddress({ everything: true })} aria-current={at === 'everything' ? 'page' : undefined}>Everything on this server</a>{' · '}{/if}<a href={writeAddress({ limits: true })} aria-current={at === 'limits' ? 'page' : undefined}>All limits of this server</a>{#if canSignIn || who?.responsible !== undefined}{' · '}<a href={writeAddress({ privacy: true })} aria-current={at === 'privacy' ? 'page' : undefined}>What this site keeps</a>{/if}</footer>{/if}
 </div>
 
 <style>

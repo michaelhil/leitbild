@@ -8,6 +8,8 @@ export type Address = {
   /** All that is this person's own, with the bin; and every limit. Each is a page of its own. */
   readonly mine?: true
   readonly limits?: true
+  /** Everything on the server, for whoever looks after it. */
+  readonly everything?: true
   /** Where one signs in, and what one has as an account; and what this site keeps of whoever comes. */
   readonly account?: true
   readonly privacy?: true
@@ -40,6 +42,7 @@ export const readAddress = (search: string): Address => {
   if (said.has('guide')) return { guide: true }
   if (said.has('mine')) return { mine: true }
   if (said.has('limits')) return { limits: true }
+  if (said.has('everything')) return { everything: true }
   if (said.has('account')) return { account: true }
   if (said.has('privacy')) return { privacy: true }
   return {
@@ -55,8 +58,8 @@ export const themeIn = (search: string): 'dark' | 'light' | undefined => { const
 const themeHere = (): string | undefined => globalThis.document?.documentElement.dataset.theme
 
 /** The same as text, with "?" first; of nothing: the page itself. */
-export const writeAddress = ({ guide, mine, limits, account, privacy, ask, ...said }: Address): string => {
-  const theme = themeHere(), page = guide ? 'guide' : mine ? 'mine' : limits ? 'limits' : account ? 'account' : privacy ? 'privacy' : undefined
+export const writeAddress = ({ guide, mine, limits, everything, account, privacy, ask, ...said }: Address): string => {
+  const theme = themeHere(), page = guide ? 'guide' : mine ? 'mine' : limits ? 'limits' : everything ? 'everything' : account ? 'account' : privacy ? 'privacy' : undefined
   if (page !== undefined) return theme === undefined ? `?${page}` : `?${page}&theme=${theme}`
   const text = Object.entries({ ...said, ...(theme === undefined ? {} : { theme }) }).map(([name, is]) => `${name}=${encodeURIComponent(is).replaceAll('%2F', '/')}`).join('&')
   return text === '' ? './' : `?${text}${ask === true ? '&ask' : ''}`

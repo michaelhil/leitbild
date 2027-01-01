@@ -4,6 +4,9 @@
 //   POST /messages          the message is the body, its answer is the body that comes back
 //   a socket at /messages   for one look or request that stays open; the first text sent on it is the message
 //
+// Whoever looks after the site is said to do so in the proof of a message that came with the cookie of this site's own page, and nowhere else: so no page of
+// another site, no AI and no socket has that word.
+//
 // A page that holds its proof itself (elsewhere.ts) sends it as `authorization` with POST. A browser lets no page say that of a socket: there
 // the first text is `Bearer <proof>`, which is not answered, and the message may be sent right behind it. The server of the sessions hears
 // nothing of this: it gets a proof of the Host's own, as for a cookie.
@@ -12,7 +15,7 @@
 // would only be unpacked and packed again. After each answer that went on to the page the Host sends that server an empty text, and only
 // then is it sent the next: so a look of a page on a slow way is sent less often, and nothing piles up here.
 
-import { type Proven, type Refused, makeProof } from '@leitbild/scenario'
+import { type Administers, type Proven, type Refused, makeProof } from '@leitbild/scenario'
 import { listedSite } from './elsewhere.ts'
 import { createLine } from './line.ts'
 import { type WhoComes, fromAnotherSite, refused } from './visitor.ts'
@@ -66,13 +69,14 @@ export type OfSocket = { agent?: Proven; readonly refusal?: Refused; readonly ma
 export const socketWith = (address: string, headers: Record<string, string>, perMessageDeflate = true): WebSocket => new WebSocket(address.replace(/^http/, 'ws'), { headers, perMessageDeflate } satisfies Bun.WebSocketOptions as unknown as string[])
 
 /** `to`: where the server of the sessions takes messages, as `http://127.0.0.1:4583/messages`. */
-export const createPassOn = (given: { readonly to: string; readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly limits?: Partial<typeof PASSES>; readonly lookedAt?: number }) => {
+export const createPassOn = (given: { readonly to: string; readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly limits?: Partial<typeof PASSES>; readonly lookedAt?: number; readonly administers?: ((name: string) => Administers | undefined) | undefined }) => {
   const { to, who, signing, now = Date.now, lookedAt = LOOKED_AT } = given, limits = { ...PASSES, ...given.limits }, turnOf = createLine(limits), open = new Set<Bun.ServerWebSocket<OfSocket>>()
   let takes = ANSWER_TAKES
   /** Seconds after which a connection with a message on it is closed: later than whoever sent it is told that no answer came. */
   const mayTake = (): number => Math.ceil(takes + FOR_ITS_WORDS) + 5
   /** The server of the sessions is not told by which sign-in somebody comes. */
-  const proofOf = ({ signed: _signed, ...agent }: Proven): Promise<string> => makeProof(agent, now() + PROOF_HOLDS, signing)
+  const proofOf = ({ signed: _signed, administers: _administers, ...agent }: Proven, administers?: Administers): Promise<string> => makeProof({ ...agent, ...(administers === undefined ? {} : { administers }) } as Proven, now() + PROOF_HOLDS, signing)
+  const looksAfter = (request: Request, { sort, name, signed }: Proven): Administers | undefined => (sort !== 'person' || signed === undefined || request.headers.has('authorization') || fromAnotherSite(request) ? undefined : given.administers?.(name))
   const lost = (): Refused => refused('The server of the sessions does not answer.', 'Send it again, with the same "once" if it had one.', 'server')
 
   /** It may have been carried out all the same: whoever sent it is told so, and what to do. */
@@ -101,7 +105,7 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
       until.addEventListener('abort', over, { once: true })
       const back = await fetch(to, {
         method: 'POST', body: request.body, signal: until,
-        headers: { 'content-type': request.headers.get('content-type') ?? '', authorization: `Bearer ${await proofOf(agent)}` },
+        headers: { 'content-type': request.headers.get('content-type') ?? '', authorization: `Bearer ${await proofOf(agent, looksAfter(request, agent))}` },
       })
       const says = Number(back.headers.get(TAKES))
       if (says > 0 && says <= 240) takes = says

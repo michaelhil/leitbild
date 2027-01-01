@@ -13,6 +13,7 @@
   <h2>Of everybody</h2>
   <p>Your browser gets a name made of chance, in a cookie that no other site can read. By it the site knows that you are the same visitor when you come again. It is not used to follow you anywhere, and there is no advertising here.</p>
   <p>Under that name stand the sessions you start, the roles you take, what you request and say in them, and what you keep. Others in a session see what you do there, and the name you give yourself if you give one. What you no longer need you lay in the bin: <a href={writeAddress({ mine: true })}>All of yours</a>.</p>
+  <p>Whoever looks after this site sees of everything on it the name, the size, when it was last used and who it is of, and can lay it in the bin. What is in a session or in something kept is not shown to them there. A session that is open to everybody with its address is open to them as well.</p>
   <p>What you say to the assistant, and what it looks at to answer you, goes to the company that runs its language model. The talk is kept here until you end it. Tell it nothing that has to stay secret.</p>
   <h2>If you sign in</h2>
   <p>{services === '' ? 'Where one can sign in with an account of another site, that site' : services} tells this site who you are. Of its answer one number is kept, by which you are known again. Your name, your address and your picture there are not read and not kept. That site learns that you signed in here, and not what you do here.</p>

@@ -1,7 +1,7 @@
 // Who a browser is here, and what the person at it calls themselves:
 //
-//   GET  /letting-in/me      the name, and what the person calls themselves; where one can sign in here: with what, and whether this person did; and who is
-//                            responsible for this site, where the environment names somebody
+//   GET  /letting-in/me      the name, and what the person calls themselves; where one can sign in here: with what, and whether this person did; who is
+//                            responsible for this site, where the environment names somebody; and whether this person looks after it
 //   POST /letting-in/me      {"called": "Kari"}, or {"called": ""} for nothing. Others in a session read it. Nobody checks it, and it lets nobody in
 //   POST /letting-in/out     this browser forgets who it is. A visitor cannot come back under the same name: nothing else says that they are the same.
 //                            Whoever signed in signs in again. {"all": true}: every browser in which they signed in forgets it
@@ -34,10 +34,11 @@ export const createMe = ({ who, signing, now = Date.now, people, services = [], 
   if (fromAnotherSite(request)) return answer(fromElsewhere(), 403)
   if (request.headers.has('authorization')) return answer(refused('Only the browser itself is asked here, by its cookie.', 'Send no "authorization".'), 401)
   const came = await who.again(cookieOf(request)), its = 'done' in came || came.agent.sort !== 'person' || came.held !== undefined ? undefined : came.agent, { signed } = its ?? {}
+  const looksAfter = ({ name, signed }: Proven): object => { const administers = signed === undefined ? undefined : people?.administers(name); return administers === undefined ? {} : { administers } }
   const told = (person: Proven): { readonly done: true; readonly [name: string]: unknown } => ({
     done: true, name: person.name, sort: person.sort, ...(person.called === undefined ? {} : { called: person.called }),
     ...(services.length === 0 && broken === undefined && signed === undefined ? {} : { 'signed in': signed !== undefined, 'sign in with': services.map(({ name, called }) => ({ name, called })), ...(broken === undefined ? {} : { broken }) }),
-    ...(responsible === undefined ? {} : { responsible }),
+    ...(responsible === undefined ? {} : { responsible }), ...looksAfter(person),
   })
   if (method === 'GET') return its === undefined ? nobody(came) : answer(told(its))
 

@@ -2,7 +2,7 @@
 import { expect, test } from 'bun:test'
 import type { ListedLimit } from '@leitbild/scenario'
 import { agoInWords, bytesInWords, secondsInWords } from './in-words.ts'
-import { byWhom, limitsOfHost, valueInWords } from './limits.ts'
+import { byWhom, limitsOfHost, moreInWords, unitInWords, valueInWords } from './limits.ts'
 import { listIn } from './messages.ts'
 
 const limit = (name: string, by: ListedLimit['changed by'], more: Partial<ListedLimit> = {}): ListedLimit => ({ name, is: 5, in: 'each', means: `How many ${name}.`, 'changed by': by, ...more })
@@ -19,6 +19,12 @@ test('a limit is told in units that a person reads, and one that is switched off
   // How a thousand is written, and a part of one, is whoever reads' own.
   expect(said(10_000, 'signs')).toMatch(/^10\D?000 characters$/)
   expect(said(1_200_000_000, 'bytes')).toMatch(/^1[.,]2 GB$/)
+})
+
+test('one that is set here says what the program has, and one that holds later says so', () => {
+  expect(moreInWords(limit('a', 'the program'))).toEqual([])
+  expect(moreInWords(limit('a', 'whoever runs the server', { in: 'seconds', 'as built': 86_400, 'next start': 'off' }))).toEqual(['switched off once the server has started again', 'set here; the program has 1 day'])
+  expect((['each', 'signs', 'bytes', 'seconds'] as const).map(unit => unitInWords({ in: unit }))).toEqual(['', 'characters', 'bytes', 'seconds'])
 })
 
 test('a length of time is told exactly, a size with one place behind the point, and how long ago roughly', () => {

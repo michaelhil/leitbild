@@ -74,9 +74,9 @@
   let isByLink = $state(false)
   const free = $derived(toChoose(roles).filter(role => role.take || role.full)), notHere = $derived(toChoose(roles).filter(role => !role.take && !role.full))
   /** The list is no open look: who may take what is looked at again after a refused "take", and when a link is made. */
-  /** Whoever is out has no role any more, and no link of theirs lets anybody in. */
-  let isOut = $state(false)
-  const saysRights = (its: Rights | undefined, out: boolean): void => { rights = its, isOut = out; if (out) said = undefined }
+  /** Why this person is out, where they are. They have no role any more, no link of theirs lets anybody in, and nothing that was said to them before holds still. */
+  let out = $state<string>()
+  const saysRights = (its: Rights | undefined, now: string | undefined): void => { rights = its, out = now; if (now !== undefined) said = undefined }
   const look = async () => {
     const [answer, own] = await Promise.all([messages.list({ do: 'look', session }), messages.list({ do: 'look' })])
     if (!answer.done) return { answer }
@@ -92,7 +92,11 @@
     said = await take(messages, session, role)
     busy = false
     if (said.done) return show(role)
-    await look()
+    const { answer } = await look()
+    if (answer.done) return
+    // They may have been let out while they chose.
+    const now = await looksAtRights(messages, session)
+    if (now !== undefined && 'out' in now) saysRights(undefined, now.out)
   }
   const begin = async (): Promise<void> => {
     // Whoever comes by a link is let in first. It may be shut and they are in all the same: then the look says so.
@@ -145,7 +149,7 @@
       {#if norway !== undefined && (rights === undefined || rights.open === true)}<a href={norwayAddress(norway, session, roles.find(({ name }) => name === shown) ?? { name: shown })} target="_blank" rel="noopener">Norway in 3D</a>{/if}
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <!-- The address alone lets nobody into a session that is not open: then a link is made under "Who is in". One that opens later says so to whoever comes early. -->
-      {#if !isOut && (rights === undefined || rights.open === true || typeof rights.open === 'object')}<LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />{/if}
+      {#if out === undefined && (rights === undefined || rights.open === true || typeof rights.open === 'object')}<LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />{/if}
       <WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} {isSignedIn} />
     </div>
     <div class="sides" class:two={inside !== undefined && pictures !== undefined} class:asks={canAsk && asks} style:--share={share / 100}>
@@ -159,7 +163,8 @@
     {#if wrong !== undefined}<!-- Of one that is not there the server says how an AI goes on. A person goes on by the link below. -->
       <p class="wrong" role="alert">{#if wrong.done || wrong.because !== 'name'}<Said answer={wrong} />{:else}{wrong.why}{/if}</p><p><a href={writeAddress({})}>To the scenarios and your sessions</a></p>{/if}
     {#if said !== undefined && !said.done}<p class="wrong" role="alert"><Said answer={said} /></p>{/if}
-    {#if wait !== undefined}<p role="status">{wait}</p>
+    {#if out !== undefined}<p role="status">{out}</p><p><a href={writeAddress({})}>To the scenarios and your sessions</a></p>
+    {:else if wait !== undefined}<p role="status">{wait}</p>
     {:else if !looked || busy}<p role="status">Opening the session …</p>
     {:else if wrong === undefined}
       <h1>{free.length > 0 ? 'Take a role' : 'This session has no role for you now'}</h1>

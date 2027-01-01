@@ -5,7 +5,7 @@ import { type Check, type Checked, type Data, type Fault, type Named, above0, ch
   whole, wrong, yes } from './data.ts'
 import { NAMES, type Use, allNoneOrSeconds, forAgents, useAsSent, useSent } from './form.ts'
 import { EVERYBODY, type LetIn, MAY } from './may.ts'
-import { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isPart, isRightsAction, isSessionAction,
+import { ALL, BIN_ACTIONS, OF_LIMITS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isPart, isRightsAction, isSessionAction,
   part } from './names.ts'
 
 export type LookAtDefinitionsMessage = {
@@ -19,7 +19,7 @@ export type LookMessage = {
   readonly since?: number; readonly undone?: true; readonly as?: 'text'; readonly open?: true; readonly after?: string
   /** Who may come into what lies under a name: a session. Said together, and with nothing else: whoever holds the sessions answers it. */
   readonly name?: string; readonly rights?: true
-  /** All that is the agent's own, its bin, or the limits. Said with "after" and nothing else: whoever holds the sessions answers it. */
+  /** All that is the agent's own, its bin, the limits, or everything on the server. Said with "after" and nothing else: whoever holds the sessions answers it. */
   readonly all?: (typeof ALL)[number]
 }
 export type RequestMessage = {
@@ -35,7 +35,11 @@ export type RequestMessage = {
  *  `tried`: only told what would be so. */
 export type NameMessage<Action extends BinAction | RightsAction = BinAction | RightsAction> =
   { readonly do: 'request'; readonly name: string; readonly action: Action; readonly with?: Named<Data>; readonly tried?: true }
-export type Message = LookAtDefinitionsMessage | StartMessage | LookMessage | RequestMessage | NameMessage
+/** Sets limits of the server, for whoever looks after it: each by its name, to a number, to "off", or to "as built", the number the program has. `tried`: only told
+ *  whether it can be. */
+export type LimitsMessage = { readonly do: 'request'; readonly name: typeof OF_LIMITS; readonly action: 'set'; readonly with: Named<LimitSaid>; readonly tried?: true }
+export type LimitSaid = number | 'off' | 'as built'
+export type Message = LookAtDefinitionsMessage | StartMessage | LookMessage | RequestMessage | NameMessage | LimitsMessage
 
 /** Sent with `keep`: the name to keep under, what it means, and of "/" how much of what was written down goes along (72). */
 export type Keep = {
@@ -129,7 +133,13 @@ const ofName = shape<NameMessage>({ do: oneOf('request'), name: definitionName, 
     if (!isSession && !read.name.startsWith('agent/')) wrong(faults, under(here, 'name'), 'an agent takes away only what lies under "agent/" and its own name, or "session/" and the name of a session')
     if (read.action === 'end' && !isSession) wrong(faults, under(here, 'action'), 'only a session is ended: what was kept goes by itself, once nothing needs it')
   })
-const requestOfEither: Check<RequestMessage | NameMessage> = either(x => isNamed(x) && 'name' in x && !('session' in x), ofName, request)
+const limitSaid: Check<LimitSaid> = either(x => typeof x === 'number', above0, oneOf('off', 'as built'))
+const ofLimits = shape<LimitsMessage>({ do: oneOf('request'), name: oneOf(OF_LIMITS), action: oneOf('set'), with: (x, here, faults) => {
+  const read = dataWithNames(x, here, faults)
+  if (Object.keys(read).length === 0) wrong(faults, here, 'names no limit')
+  return Object.fromEntries(Object.entries(read).map(([name, is]) => [name, limitSaid(is, under(here, name), faults)]))
+}, tried: yes }, ['do', 'name', 'action', 'with'])
+const requestOfEither: Check<RequestMessage | NameMessage | LimitsMessage> = either(x => isNamed(x) && 'name' in x && !('session' in x), either(x => isNamed(x) && x.name === OF_LIMITS, ofLimits, ofName), request)
 const byDo: Named<Check<Message>> = { 'look at definitions': lookAtDefinitions, start, look, request: requestOfEither }
 export const message: Check<Message> = (x, here, faults) => {
   const does = isNamed(x) && typeof x.do === 'string' && Object.hasOwn(byDo, x.do) ? byDo[x.do] : undefined
