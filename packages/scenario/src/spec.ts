@@ -31,6 +31,9 @@ export type Spec = {
   readonly step?: number
   /** Of what is sent with an action: where it goes when nobody holds it. So whoever moves it holds it. Left out: it stays where it was put. */
   readonly 'springs to'?: Data
+  /** Of what is sent with an action: which lever of a keyboard, a controller or a panel works it, by a word that means the same on every machine, as "go" or "lift".
+   *  Of `one of`, for each choice that has one, by its words: `{"home": "own 3"}`. Left out: no key touches it. It is told and never read by the session. */
+  readonly lever?: string | Named<string>
   /** How the data is known. It is carried and never read. */
   readonly known?: Named<Data>
 }
@@ -40,6 +43,8 @@ export type ActionSpec = {
   readonly label?: string
   /** What is lost by it, for whoever is about to request it: a view may say it first, and request only once that is confirmed. It is told and never read by the session. */
   readonly loses?: string
+  /** The lever that requests it with one press, where nothing has to be sent with it: as `lever` of what is sent. */
+  readonly lever?: string
 }
 
 const sort: Check<SortOf> = (x, here, faults) => {
@@ -95,10 +100,11 @@ const limits: Check<readonly [number, number]> = (x, here, faults) => {
   return [read[0] ?? 0, read[1] ?? 0]
 }
 const forEngine = held<readonly ['engine']>(x => same(x, ['engine']), 'is ["engine"]: a variable is for all, or for its engine alone', ['engine'])
+const lever: Check<string | Named<string>> = (x, here, faults) => (isNamed(x) ? byName(text, () => true)(x, here, faults) : text(x, here, faults))
 // A unit is a text here: whoever writes definitions holds it to the table of units.
 /** `isSent`: it is of what is sent with an action. Only that can be held, and go back when it is let go. */
 const specBy = (byEngine: boolean, isSent = false): Shape<Spec> => shape<Spec>({ means: text, is: plain, sort, unit: text, limits, 'one of': listOf(plain),
-  known: dataWithNames, for: forEngine, label: text, says: listOf(text), step: number, 'springs to': plain }, ['means'], (read, here, faults) => {
+  known: dataWithNames, for: forEngine, label: text, says: listOf(text), step: number, 'springs to': plain, lever }, ['means'], (read, here, faults) => {
   const says = sortOf(read)
   if (says === undefined) return wrong(faults, here, 'says no "sort", and no "is" to take the sort from')
   if (read.limits !== undefined && says !== 'number' && says[0] !== 'number') wrong(faults, under(here, "limits"), 'limits are for a number')
@@ -107,6 +113,9 @@ const specBy = (byEngine: boolean, isSent = false): Shape<Spec> => shape<Spec>({
   if (read.is !== undefined) fits(byEngine ? withoutLimits(read) : read, read.is, under(here, "is"), faults)
   if (read['springs to'] !== undefined && !isSent) wrong(faults, under(here, 'springs to'), 'only what is sent with an action is held, and goes back when it is let go')
   else if (read['springs to'] !== undefined) fits(read, read['springs to'], under(here, 'springs to'), faults)
+  if (read.lever !== undefined && !isSent) wrong(faults, under(here, 'lever'), 'only what is sent with an action is worked by a lever')
+  else if (isNamed(read.lever)) for (const choice of Object.keys(read.lever)) if (!all?.some(one => String(one) === choice))
+    wrong(faults, under(here, `lever.${choice}`), 'is none of "one of": a lever is said for each choice, or for all of it with one word')
   if (read.step !== undefined && (says !== 'number' || read.step <= 0)) wrong(faults, under(here, 'step'), 'a step is above 0, and for a number')
   const ends = endsOf(read)
   if (read.says !== undefined && read.says.length !== ends?.length) wrong(faults, under(here, 'says'), ends === undefined
@@ -125,7 +134,9 @@ const forAll = (check: Check<Spec>): Check<Spec> => (x, here, faults) => {
 /** Of a property, a parameter and what an action tells, which are for all. */
 export const specForAll = forAll(spec)
 const specSent = forAll(specBy(false, true))
-export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, label: text, with: byName(specSent, isPart), tells: specForAll, loses: text }, ['means'])
+export const action: Shape<ActionSpec> = shape<ActionSpec>({ means: text, label: text, with: byName(specSent, isPart), tells: specForAll, loses: text, lever: text }, ['means'], (read, here, faults) => {
+  if (read.lever !== undefined && Object.values(read.with ?? {}).some(({ is }) => is === undefined)) wrong(faults, under(here, 'lever'), 'one press sends nothing, and this action is sent something: say the lever there')
+})
 /** All a word is looked for in of an action: its name and label, what it means, and the same of what is sent with it. */
 export const wordsOfAction = (name: string, { means, label = '', with: sent = {} }: ActionSpec): string => [name, label, means,
   ...Object.entries(sent).flatMap(([under, one]) => [under, one.label ?? '', one.means, ...one.says ?? [], ...(one['one of'] ?? []).filter(x => typeof x === 'string')])].join('\n').toLowerCase()

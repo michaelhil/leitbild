@@ -37,6 +37,15 @@ test('a step is above 0 and for a number; a label is a text', () => {
   expect(faultsOf({ actions: { move: { means, label: 3 } } })).toEqual(['actions.move.label: is not a text'])
 })
 
+test('a lever is a word, or one for each of the choices that have one; of an action it stands where nothing has to be sent', () => {
+  expect(sent({ sort: 'number', limits: [-1, 1], 'springs to': 0, lever: 'lift' })).toEqual([])
+  expect(sent({ 'one of': ['hold', 'home'], sort: 'text', lever: { home: 'own 3' } })).toEqual([])
+  expect(sent({ 'one of': ['hold', 'home'], sort: 'text', lever: { land: 'own 2' } })).toEqual(['actions.move.with.lift.lever.land: is none of "one of": a lever is said for each choice, or for all of it with one word'])
+  expect(faultsOf({ parameters: { lift: { means, is: 0, lever: 'lift' } } })).toEqual(['parameters.lift.lever: only what is sent with an action is worked by a lever'])
+  expect(faultsOf({ actions: { dig: { means, lever: 'own 1' }, empty: { means, lever: 'own 2', with: { deep: { means, is: 1 } } } } })).toEqual([])
+  expect(faultsOf({ actions: { say: { means, lever: 'own 1', with: { text: { means, sort: 'text' } } } } })).toEqual(['actions.say.lever: one press sends nothing, and this action is sent something: say the lever there'])
+})
+
 const DEFINITIONS = [
   { form: 'definition/1', name: 'a/loader', means: 'A machine that moves stone.', actions: {
     'move the levers': { label: 'Drive and load', means: 'Holds each lever.', with: { lift: { label: 'Arms', means: 'The arms.', sort: 'number', limits: [-1, 1], says: ['Lower the arms', 'Raise the arms'] } } },

@@ -1,0 +1,91 @@
+// What a key is for: the word a definition says, and the device that works that word. And a hand, which opens, changes and closes what is held.
+import { expect, test } from 'bun:test'
+import { type ActionSpec, type Answer, type Data, type Named, checkDefinition } from '@leitbild/scenario'
+import { CONTROLLER, DRAWN, type HandGiven, type InHand, KEYBOARD, type Keys, LEVERS, REAL_LEVERS, SHIPPED, codeOf, controlOf, createHand, heldBy, helpOf, inSentence, pressOf, reachOf, worksOf } from '../src/index.ts'
+
+const means = 'm', both = { means, limits: [-1, 1], 'springs to': 0 } as const, one = { means, limits: [0, 1], 'springs to': 0 } as const
+const LOADER: Named<ActionSpec> = {
+  'move the levers': { means, with: {
+    go: { ...both, says: ['Back', 'Forward'], lever: 'go' }, turn: { ...both, says: ['Turn right', 'Turn left'], lever: 'turn' },
+    lift: { ...both, label: 'arms', says: ['Lower the arms', 'Raise the arms'], lever: 'lift' }, brake: { ...one, says: ['Up', 'Down'], lever: 'brake' }, horn: { means, sort: 'true or false', 'springs to': false, lever: 'horn' },
+    steer: { ...both, label: 'steering lever', says: ['Right', 'Left'], lever: 'wheel' } } },
+  dig: { means, label: 'Dig', lever: 'own 1' }, say: { means, with: { text: { means, sort: 'text' } } },
+}
+const DRONE: Named<ActionSpec> = { fly: { means, with: { ahead: { ...both, lever: 'go' }, aside: { ...both, lever: 'aside' }, up: { ...both, limits: [-2, 5], lever: 'climb' }, flying: { means, sort: 'text', 'one of': ['hold', 'home'], lever: { home: 'own 3', hold: 'brake' } } } } }
+const loader: InHand = { works: worksOf('/loader', LOADER), ofs: ['a/loader'] }, drone: InHand = { works: worksOf('/drone', DRONE), ofs: ['a/drone'] }
+const moved = (...controls: (string | readonly [string, number])[]) => new Map(controls.map(one => (typeof one === 'string' ? [one, 1] as const : one)))
+const held = (hand: InHand, ...controls: (string | readonly [string, number])[]) => heldBy(moved(...controls), hand, SHIPPED).map(({ sent }) => sent)
+
+test('the devices and the list of levers are definitions, and a device names no lever that is not in the list, nor an end that it has not', async () => {
+  const folder = `${import.meta.dir}/../input`
+  for (const file of new Bun.Glob('*.json').scanSync(folder)) expect({ file, faults: checkDefinition(await Bun.file(`${folder}/${file}`).json()).faults ?? [] }).toEqual({ file, faults: [] })
+  for (const { works } of [...SHIPPED, REAL_LEVERS, DRAWN]) for (const word of Object.values(works).flat()) expect({ word, ends: LEVERS.get(word.replace(/^-/, '')) ?? 0 }).toEqual({ word, ends: word.startsWith('-') ? 2 : expect.toBeWithin(1, 3) })
+  for (const control of Object.keys(KEYBOARD.works)) expect(controlOf(codeOf(control)!)).toBe(control)
+  expect(['KeyW', 'Digit3', 'Space', 'ArrowUp', 'ShiftLeft'].map(controlOf)).toEqual(['key w', 'key 3', 'space', 'arrow up', 'shift left'])
+  expect([codeOf('left stick up'), codeOf('button a'), codeOf('left trigger')]).toEqual([undefined, undefined, undefined])
+})
+
+test('a key goes to the first of its levers that the machine has, and a machine nobody wrote keys for has them', () => {
+  expect([held(loader, 'key w'), held(loader, 'key a', 'key i'), held(loader, 'space', 'key h'), held(loader, 'left stick up', 'right stick down')])
+    .toEqual([[{ go: 1 }], [{ turn: 1, lift: 1 }], [{ brake: 1, horn: true }], [{ go: 1, lift: -1 }]])
+  // The same keys go aside and climb where nothing turns or lifts, each to the limits of its own lever.
+  expect([held(drone, 'key d'), held(drone, 'key i'), held(drone, 'key k'), held(drone, ['right stick up', 0.5])]).toEqual([[{ aside: -1 }], [{ up: 5 }], [{ up: -2 }], [{ up: 2.5 }]])
+  // Two ends at once work against each other, of two at one end the farther counts, and what is at rest is not sent.
+  expect([held(loader, 'key w', 'key s'), held(loader, 'key w', ['left stick down', 0.4]), held(loader, 'key w', ['left stick up', 0.4])]).toEqual([[], [{ go: 0.6 }], [{ go: 1 }]])
+  expect([held(loader, 'arrow up'), held(loader, 'key 9'), held(loader, 'key p')]).toEqual([[], [], []])
+})
+
+test('a press requests an action, or a choice of it; what only goes one way has nothing at its other end', () => {
+  const press = (control: string, hand: InHand) => pressOf(control, hand, SHIPPED)
+  expect([press('key 1', loader), press('key 3', drone), press('space', drone)]).toEqual([{ component: '/loader', action: 'dig' }, { component: '/drone', action: 'fly', sent: { flying: 'home' } }, { component: '/drone', action: 'fly', sent: { flying: 'hold' } }])
+  expect([press('key w', loader), press('key 2', loader)]).toEqual([undefined, undefined])
+  expect(reachOf('back', loader, [{ label: 'x', called: {}, works: { back: ['-brake'] } }])).toBeUndefined()
+  expect(worksOf('/loader', LOADER, action => action === 'dig').map(({ lever }) => lever)).toEqual(['own 1'])
+  expect(() => worksOf('/x', { a: { means, with: { b: { means, sort: 'number', lever: 'go' } } } })).toThrow('has the lever "go" and no ends')
+})
+
+test('one\'s own keys come first, a set for one kind of thing only there, and a key that is emptied does nothing', () => {
+  const own: Keys = { label: 'Mine', called: {}, works: { 'key r': ['lift'], 'key i': [] } }, sets = [own, ...SHIPPED], train: InHand = { works: worksOf('/train', { awake: { means, lever: 'own 1' } }), ofs: ['rail/train'] }
+  expect([heldBy(moved('key r'), loader, sets), heldBy(moved('key i'), loader, sets)].map(all => all.map(({ sent }) => sent))).toEqual([[{ lift: 1 }], []])
+  expect([pressOf('key q', train, SHIPPED)?.action, pressOf('key 1', train, SHIPPED)?.action, pressOf('key q', { ...train, ofs: [] }, SHIPPED)]).toEqual(['awake', 'awake', undefined])
+  expect(heldBy(moved('key a'), loader, [REAL_LEVERS, ...SHIPPED]).map(({ sent }) => sent)).toEqual([{ steer: 1 }])
+  expect(helpOf(loader, KEYBOARD, sets).find(({ does }) => does === 'Raise the arms')!.controls).toEqual(['key r'])
+})
+
+test('the help says with which key, by the same table', () => {
+  const says = (hand: InHand, device: Keys): string[] => helpOf(hand, device, SHIPPED).map(inSentence)
+  expect(says(loader, KEYBOARD)).toEqual(['Hold W: Go: forward', 'Hold S: Go: back', 'Hold A: Turn left', 'Hold D: Turn right', 'Hold I: Raise the arms', 'Hold K: Lower the arms', 'Hold Space: Brake', 'Hold H: Horn', 'Steering lever: left', 'Steering lever: right', 'Press 1: Dig'])
+  expect(says(loader, CONTROLLER)).toContain('Hold Right stick up: Raise the arms'); expect(says(loader, CONTROLLER)).toContain('Press A: Dig')
+  expect(says(drone, KEYBOARD)).toContain('Hold A or J: Aside')
+})
+
+const page = () => {
+  const opened: [string, Named<Data>][] = [], changed: Named<Data>[] = [], pressed: unknown[] = [], refused: Answer[] = []
+  let closed = 0, hears: (answer: Answer) => void = () => undefined
+  const given: HandGiven = { opens: (component, _action, sent, told) => { opened.push([component, sent]), hears = told; return { change: now => { changed.push(now) }, close: () => { closed += 1 } } }, presses: (component, action, sent) => { pressed.push([component, action, sent]) }, refused: answer => { refused.push(answer) } }
+  return { opened, changed, pressed, refused, closed: () => closed, hears: (answer: Answer) => hears(answer), hand: createHand(given) }
+}
+test('a hand opens one request for all levers of an action, changes it, and closes it when the last is let go', () => {
+  const { opened, changed, pressed, closed, hand } = page()
+  expect(hand.moves('key w', 1)).toBe(false)
+  hand.takes(loader)
+  expect([hand.moves('key w', 1), hand.moves('key w', 1), hand.moves('key i', 1), hand.moves('key p', 1), hand.moves('key w', 0)]).toEqual([true, true, true, false, true])
+  expect([opened, changed, closed()]).toEqual([[['/loader', { go: 1 }]], [{ go: 1, lift: 1 }, { lift: 1 }], 0])
+  hand.moves('key i', 0); expect(closed()).toBe(1)
+  hand.moves('key 1', 1), hand.moves('key 1', 1), hand.moves('key 1', 0); expect(pressed).toEqual([['/loader', 'dig', undefined]])
+  // A lever that is drawn is a control as any other.
+  hand.moves('drawn -lift', 1); expect(opened.at(-1)).toEqual(['/loader', { lift: -1 }]); hand.off(); expect(closed()).toBe(2)
+})
+test('a key that is down when another thing is taken in hand is silent until it was let go', () => {
+  const { opened, closed, hand } = page()
+  hand.takes(loader), hand.moves('key w', 1), hand.takes(drone)
+  expect([opened.length, closed()]).toEqual([1, 1])
+  hand.moves('key i', 1); expect(opened.at(-1)).toEqual(['/drone', { up: 5 }])
+  hand.moves('key w', 0), hand.moves('key i', 0), hand.moves('key w', 1); expect(opened.at(-1)).toEqual(['/drone', { ahead: 1 }])
+})
+test('after a refusal the next move opens another request, and the refusal is told once', () => {
+  const { opened, refused, closed, hears, hand } = page(), no: Answer = { done: false, because: 'engine', why: 'It is stuck.', instead: 'Wait.' }
+  hand.takes(loader), hand.moves('key w', 1); hears(no), hears(no)
+  expect([refused, closed()]).toEqual([[no], 1])
+  hand.moves('key a', 1); expect(opened.at(-1)).toEqual(['/loader', { go: 1, turn: 1 }])
+})

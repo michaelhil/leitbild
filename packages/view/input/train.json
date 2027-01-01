@@ -1,0 +1,13 @@
+{
+  "form": "definition/1",
+  "name": "input/train",
+  "means": "A key set for the cab of a train: the keys its buttons have had from the beginning.",
+  "parameters": {
+    "label": {"means": "What it is called where it is shown.", "is": "Train"},
+    "for": {"means": "The definitions of what it is for.", "sort": ["text"], "is": ["rail/train"]},
+    "key q": {"label": "Q", "means": "The levers it works.", "sort": ["text"], "is": ["own 1"]},
+    "key r": {"label": "R", "means": "The levers it works.", "sort": ["text"], "is": ["own 2"]},
+    "key t": {"label": "T", "means": "The levers it works.", "sort": ["text"], "is": ["own 3"]},
+    "backspace": {"label": "Backspace", "means": "The levers it works.", "sort": ["text"], "is": ["own 4"]}
+  }
+}
